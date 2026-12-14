@@ -1,30 +1,666 @@
 # Ideas
 
-The live recommendation queue, kept by Lane 9 (recommendations and research). It was
-reset on 14 December 2026 under the founder's master directive; everything proposed
-before that is kept, word for word, in `docs/ideas/ARCHIVE-2026-12-14.md`, with a
-table of what was carried forward and why the rest was closed.
+The live recommendation queue, kept by Lane 9 (recommendations and research).
+
+**Reset twice on 14 December 2026:**
+
+- **First reset**, under the master directive. Everything proposed before it is kept,
+  word for word, in `docs/ideas/ARCHIVE-2026-12-14.md`.
+- **Second reset, late night**, under the founder's world-expansion and next-generation
+  quality directives (`docs/refs/chat-prompts/2026-12-14-vehicle-collection-and-directives.md`).
+  They ask the recommendation agent to clear its active queue of old-standard items,
+  keep the history, and publish a fresh programme.
+  - Items R-01 to R-48 and C-1 to C-7 are now in **Archive (superseded 14 December)**
+    at the bottom of this file, word for word.
+  - The table just below gives each one's status: implemented, adopted by a lane,
+    routed as a bug, superseded, or carried into the new programme.
 
 How this file works:
 
-- **Only live ideas.** Nothing already built, nothing already owned as a task in
-  `docs/LANES.md` or `docs/TODO.md`, nothing that looks good in a screenshot but does
-  not change what a player does.
-- **Ranked.** The queue is in the order Lane 9 would build it. High-impact items are
-  marked as such; optional ones are marked optional.
-- **Each item says** what it is, why it matters, the system it touches, the lane that
-  would own it, what it depends on, roughly how big it is, and what the player gets.
+- **Only live ideas.** It holds nothing already built, nothing already owned as a task
+  in `docs/LANES.md` or `docs/TODO.md`, and nothing that looks good in a screenshot but
+  does not change what a player does.
+- **Ranked.** The programme is in the order Lane 9 would build it. Each tier says what
+  it proves.
+- **Each item says:**
+  - why it matters;
+  - the system it touches;
+  - the owning lane;
+  - what it depends on;
+  - roughly how big it is;
+  - what the player gets;
+  - how it is tested.
 - **Small polish** inside a lane's own scope is done by that lane without asking. An
   item here that changes scope or what the founder sees waits for his yes, or the
   coordinator's under the delegation in `CLAUDE.md` §0.
-- **Sources** for the techniques and assets named here are in `docs/RESEARCH.md`.
-- Reference games are described, never named (`tools/guards/naming.test.ts`).
+- **Evidence.**
+  - What we aim at: `docs/research/QUALITY-BOARD.md` (the video is the primary
+    benchmark).
+  - Where we fall short: `docs/research/2026-12-14-quality-gaps.md`.
+  - The architecture study: `docs/research/2026-12-14-galleries.md`.
+- **Naming.** Reference games are described, never named
+  (`tools/guards/naming.test.ts`).
 
-Effort: **S** under a day for one lane, **M** two to four days, **L** a week or more.
+**Effort:** **S** is under a day for one lane, **M** two to four days, **L** a week or
+more.
 
 ---
 
-## What the game looks like today, and what the queue answers
+## Status of the earlier queue (R-01 to R-48, C-1 to C-7)
+
+Checked against the code and docs at `claude/audit-2026-12-09` (2f30871), 14 December,
+late night. "Adopted" means a lane owns the work in `docs/LANES.md` or
+`docs/DECISIONS.md`, so it leaves this queue. "Carried" means the idea lives on,
+rewritten at the new standard, as the W item named.
+
+| Item | Title                                          | Status                     | Evidence or new home                                                                                                            |
+| ---- | ---------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| R-01 | Render foundation                              | **Adopted**, not yet built | Approved 14 Dec 19:40 (DECISIONS). Lane 2. Gap 1 in the quality-gap review                                                      |
+| R-02 | The ground as a built thing                    | **Adopted**                | "The ground is a hero asset", 14 Dec 19:00. Lane 21's road kit with Lane 2                                                      |
+| R-03 | Nothing floats                                 | **Partly implemented**     | People and indoor props have contact shadows (`scene/props/Prop.tsx`). Cars and street furniture are part of Gap 1, Lane 2      |
+| R-04 | One place registry for map and world           | **Implemented**            | 077d2bc, "One destination registry the map and the world both read" (Lane 15), merged into `claude/audit-2026-12-09` at b3f7850 |
+| R-05 | One junction that works                        | **Superseded**             | Lane 21's road kit (`docs/design/ROADS.md`)                                                                                     |
+| R-06 | Night with reflections, signs and glow         | **Superseded**             | Lane 2 (render, Gap 1) and Lane 13's signage                                                                                    |
+| R-07 | Shopfronts you can see into                    | **Superseded**             | Lane 11, every venue built. The shopfront slot is R-31                                                                          |
+| R-08 | Tower Quay from a kit                          | **Superseded**             | Lane 10's kit version 1 and Lane 11's plaza complex                                                                             |
+| R-09 | A kit card for every district                  | **Implemented** as a spec  | `docs/design/DISTRICT-KITS.md`. Lane 2 still owes the typed `districtKit` table                                                 |
+| R-10 | Six speeds from a CC0 animation library        | **Carried**                | W-08                                                                                                                            |
+| R-11 | Rain that changes what people do               | **Superseded**             | Lane 2 weather (`docs/design/WEATHER.md`)                                                                                       |
+| R-12 | Terraces you can sit at                        | **Carried**                | W-07                                                                                                                            |
+| R-13 | A few hero cars                                | **Superseded**             | The vehicle collection programme (Lane 19, first milestone)                                                                     |
+| R-14 | Street vendors as tiny shops                   | **Superseded**             | Lane 11, every venue built                                                                                                      |
+| R-15 | Today in the city                              | **Archived**               | Old standard. Live events now come through W-20 and Lane 17                                                                     |
+| R-16 | A contrast guard for the interface             | **Superseded**             | Lane 25's identity system                                                                                                       |
+| R-17 | Comfort settings                               | **Archived**               | Inside Lane 5's scope as polish                                                                                                 |
+| R-18 | Characters near the camera dissolve            | **Routed as a bug**        | Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots                                                                  |
+| R-19 | One purse, said plainly                        | **Routed as a bug**        | Lane 6 check, Lane 5 labels                                                                                                     |
+| R-20 | The Mend needs a building                      | **Superseded**             | Lane 10 owns civic exteriors. The front is still a canopy (Gap 2)                                                               |
+| R-21 | One sim clock that survives a reload           | **Carried**                | W-09                                                                                                                            |
+| R-22 | One "people in a place" component              | **Adopted**                | Lane 1 builds it first (`docs/LANES.md`)                                                                                        |
+| R-23 | Staff who lead you                             | **Archived**               | Inside Lane 1's scope                                                                                                           |
+| R-24 | A receipt in Papers                            | **Archived**               | Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet                                               |
+| R-25 | Queue numbers that move                        | **Archived**               | Optional polish, Lane 1                                                                                                         |
+| R-26 | Camera spec per mode, retire the 28% floor     | **Adopted**                | Ruled (DECISIONS, R-26). Lane 3. Gap 3                                                                                          |
+| R-27 | Budgets in the hand-back gate, 8 MB first load | **Adopted**                | Ruled. Lane 23                                                                                                                  |
+| R-28 | One asset intake script                        | **Adopted**                | Ruled. Lane 23                                                                                                                  |
+| R-29 | Trees and hedges from EZ-Tree                  | **Adopted**                | Ruled. Lane 28                                                                                                                  |
+| R-30 | A skyline band beyond 260 m                    | **Adopted**                | Ruled. Lanes 10 and 2. Gap 3                                                                                                    |
+| R-31 | A shopfront slot in the building kit           | **Adopted**                | Ruled. Lanes 10 and 11                                                                                                          |
+| R-32 | Every outdoor hand-back by day and night       | **Adopted**                | Ruled. All lanes                                                                                                                |
+| R-33 | One brand mark pipeline                        | **Adopted**                | Ruled. Lane 11                                                                                                                  |
+| R-34 | Board crops                                    | **Implemented**            | `docs/refs/benchmark/2026-12-14-high-gen/`                                                                                      |
+| R-35 | The city built in ordered stages               | **Carried**                | W-04                                                                                                                            |
+| R-36 | A facade grammar per family                    | **Carried**                | W-02                                                                                                                            |
+| R-37 | Crowds by distance                             | **Adopted**                | Lane 23 (LODs, streaming) with Lane 17                                                                                          |
+| R-38 | Six pre-filtered skies                         | **Carried**                | W-05                                                                                                                            |
+| R-39 | Interiors by building type and price band      | **Superseded**             | Lane 26, homes by price tier                                                                                                    |
+| R-40 | Prefetch on "Go here"                          | **Adopted**                | Lane 23 owns district streaming                                                                                                 |
+| R-41 | Baked light for the big interiors              | **Carried**                | W-19                                                                                                                            |
+| R-42 | A hero block per district                      | **Carried**                | W-02                                                                                                                            |
+| R-43 | A viaduct generator                            | **Superseded**             | Lane 21 (bridges, elevated road) with Lane 14                                                                                   |
+| R-44 | Water and shoreline as one shader              | **Carried**                | W-11                                                                                                                            |
+| R-45 | A nightlife sign and light kit                 | **Superseded**             | Lane 13, with Lane 11's mark pipeline (R-33)                                                                                    |
+| R-46 | Junctions to real street dimensions            | **Superseded**             | Lane 21's road kit                                                                                                              |
+| R-47 | Car parks as data                              | **Superseded**             | The vehicle programme: Lane 12 owns parking, ownership and storage                                                              |
+| R-48 | Megascans                                      | **Waiting on the founder** | See "Waiting on the founder" below                                                                                              |
+| C-1  | "Not been yet" filter, places-found count      | **Superseded**             | Lane 15's map                                                                                                                   |
+| C-2  | Colourways                                     | **Archived**               | Old standard                                                                                                                    |
+| C-3  | Saved outfits                                  | **Archived**               | Old standard                                                                                                                    |
+| C-4  | Weather chooses the coat                       | **Archived**               | Old standard                                                                                                                    |
+| C-5  | A passenger seat and a lift                    | **Superseded**             | The vehicle programme (Lanes 12 and 3)                                                                                          |
+| C-6  | A want on every roommate, and gifts            | **Archived**               | Old standard. Social life comes back through W-17                                                                               |
+| C-7  | An invented civic system                       | **Superseded**             | Lane 10, civic buildings                                                                                                        |
+
+---
+
+## The active programme (world-expansion standard, 14 December, late night)
+
+Drawn from five sources:
+
+- reading the repository: the place list in `packages/content/src/city/places.ts`, the
+  building content, the lighting code, the clip set;
+- the screenshot review in `docs/research/2026-12-14-quality-gaps.md`;
+- the galleries study;
+- the founder's directives;
+- the lanes' incoming ideas.
+
+The directive's own lists of districts and destinations are already owned by lanes.
+These items are what connects them, proves them or fills what is missing.
+
+**Tier A: prove the standard.** W-01 to W-06. The residential showcase cannot pass the
+directive's §12 review without these.
+
+**Tier B: make the places alive.** W-07 to W-12. A beautiful home nobody can use fails
+the directive's "every interaction should have purpose".
+
+**Tier C: connect and expand.** W-13 to W-21. They give reasons to travel and come back.
+
+### W-01. One review harness: every place at five distances, by day and at dusk — Tier A
+
+- **Why:** the directive's §12 asks every place to be judged from a distance, at
+  street level and on approach. Today each lane shoots one or two frames its own way,
+  and the newest shots of the districts are four days old.
+- **What:**
+  - **The shots:** one Playwright script takes any place id from the registry and
+    shoots a fixed set at 844x390:
+    - an aerial at 300 m;
+    - a street view at 60 m;
+    - the low follow camera at 10 m;
+    - the entrance at 2 m;
+    - one interior frame.
+
+    Each is shot by day and at dusk. The 780x360 and 1440x900 sizes are added for the
+    street frame.
+
+  - **The contact sheet:** the script writes a sheet that puts each frame beside the
+    board frame named for that category in `docs/research/QUALITY-BOARD.md`.
+  - **The cost:** it saves the cost JSON (draw calls, triangles, texture memory) for
+    each frame.
+- **System:** test tooling. **Owner:** Lane 6, with Lane 23 for the cost read-out.
+- **Depends on:** the registry (R-04, built).
+- **Effort:** M.
+- **Player benefit:** indirect but large. Every later item is judged the same way, so
+  weak work is caught before the founder sees it.
+- **How tested:**
+  - The script runs on two existing places (the corner-shop street, the Mend).
+  - It produces the sheet.
+  - It fails if a frame shows the clear colour.
+
+### W-02. Designed variation: lot recipes, one strong move, and a no-twins test — Tier A
+
+- **Why:**
+  - **The directive:** "no repetitive buildings, identical streets, cloned houses";
+    "variation must be designed and curated".
+  - **The galleries:** every memorable house has one strong move and two materials,
+    and no two neighbours share a move.
+  - **Today:** every block in the shots is the same box with the same roof.
+- **What:**
+  - **A lot recipe** in Lane 10's kit data with seven curated axes:
+    - massing;
+    - material pair;
+    - roof;
+    - the one move (floating roof, planted split, raised box, curved wall, glass
+      lantern, courtyard tree);
+    - boundary;
+    - planting set;
+    - light set.
+  - **A district's allowed values** for each axis come from its kit card
+    (`DISTRICT-KITS.md`).
+  - **A hero lot per district:** one lot that breaks the district's rules on purpose
+    (from R-42).
+  - **No random variation.** Recipes are written by hand or picked from a curated list.
+- **System:** building content and layout. **Owner:** Lane 10, with Lane 2 placing.
+- **Depends on:** kit version 1.
+- **Effort:** M.
+- **Player benefit:** streets you can tell apart, and homes you remember.
+- **How tested:** a vitest fails if two adjacent lots share more than four of the seven
+  axes, or share a move. W-01's aerial shows it.
+
+### W-03. Two seams for the showcase: the planter slot and the glass threshold — Tier A
+
+- **Why:**
+  - **Planting:** in all sixteen architecture images the planting is part of the
+    building. In our kit it would be placed afterwards, by a different lane.
+  - **The threshold:** every high-end interior reference opens a glass wall onto a
+    terrace or garden. Flat 3B has no way out but the front door.
+- **What:**
+  - **The planter slot.** Lane 10's facade modules carry planter slots (balcony
+    trough, slab-edge planter, roof bed, podium bed) that Lane 28 fills by climate
+    band. It works like the shopfront slot (R-31): neither lane edits the other's
+    files.
+  - **The threshold module.** Lane 7's kit gains a sliding or French glass wall that
+    is a door, with a terrace or balcony floor beyond it that continues the
+    interior's level.
+  - **Colliders** let the raccoon walk through only where the glass is open.
+- **System:** building kit, interior kit, planting. **Owners:** Lanes 10, 28 and 7.
+- **Depends on:** kit version 1 and Lane 28's library.
+- **Effort:** M.
+- **Player benefit:** homes that open to a garden or a view, and balconies used as
+  rooms.
+- **How tested:**
+  - A walk test from the sofa through the open glass to the rail, and back.
+  - A test that a closed pane blocks.
+  - A shot showing every planter slot filled.
+
+### W-04. The showcase as one walk: a street that climbs from bungalows to the penthouse — Tier A
+
+- **Why:**
+  - **The directive:** it asks for the five-home residential showcase first, and for
+    "believable transitions" between places.
+  - **The risk:** five homes built as five islands are five demos.
+  - **The answer:** built along one street as a transect, they prove the variety and
+    the transition at once (R-35's ordered stages, at the new standard).
+- **What:** one route, about 400 to 600 m:
+  1. the bungalow lane;
+  2. the duplex estate's gate;
+  3. the walled luxury compound;
+  4. the boulevard;
+  5. the tower podium;
+  6. a lift to the penthouse.
+
+  A density field (plot size, height, street section) rises along it. It ends at
+  Tower Quay, so the showcase joins the city.
+
+- **System:** city layout. **Owner:** Lane 2 (layout), with Lanes 10, 26, 28 and 21.
+- **Depends on:** W-02, W-03 and Lane 21's sections.
+- **Effort:** L.
+- **Player benefit:** a walk that shows the whole range of homes and makes them want
+  the next one up.
+- **How tested:**
+  - W-01 run at each of the five homes.
+  - A recorded walk from end to end with no load screen.
+  - The cost JSON every 100 m.
+
+### W-05. Dusk as the hero hour: a long blue hour and light slots on every building — Tier A
+
+- **Why:**
+  - **The references:** half of the sixteen architecture images and much of the video
+    are shot at dusk or night. Warm interiors behind glass, soffit downlights, step
+    lights and a lit pool sell a home more than any texture.
+  - **Today:** we have lit windows and lamp pools, and nothing else.
+- **What:**
+  - **The time-of-day rig** (R-38's six pre-filtered skies) holds a long blue hour:
+    about 20 sim minutes between sunset and full night.
+  - **Light slots.** Lane 10's kit modules carry light slots: soffit downlight, step
+    light, wall washer, pool light, tree uplight. Each is an emissive point with a
+    light card on low and mid tiers, and a real light only for the few nearest on
+    high.
+  - **Interior emissive at about 2700 K**, seen through the glass.
+- **System:** lighting, building kit. **Owner:** Lane 2 (rig), Lane 10 (slots),
+  Lane 28 (uplights).
+- **Depends on:** R-01 (Gap 1).
+- **Effort:** M.
+- **Player benefit:** the city looks its best at the hour players are most likely to be
+  online after work.
+- **How tested:** W-01's dusk frames beside `arch/ref-modern-villa-evening` and
+  `arch/ref-retail-street-towers-dusk`, and the light count per tier in the cost JSON.
+
+### W-06. Pools and water as a construction kit — Tier A
+
+- **Why:**
+  - **The references:** eight of the sixteen architecture images have a pool. A pool
+    drawn as a blue box is the fastest way to look cheap.
+  - **The founder:** he asked for "big duplex swimming pull" by name.
+- **What:**
+  - **One pool kit:**
+    - coping of 0.3 to 0.4 m;
+    - steps and a ladder;
+    - an infinity-edge option;
+    - an underwater light;
+    - a turquoise floor;
+    - caustics as a scrolling texture on low and mid tiers.
+  - **One water surface** shared with lakes and the shore (R-44), with a ripple when
+    something enters.
+  - **Towels and loungers** as placeables.
+- **System:** world props, materials. **Owner:** Lane 27, shared with Lane 26 for
+  private pools and Lane 2 for lakes.
+- **Depends on:** R-01.
+- **Effort:** M.
+- **Player benefit:** a pool that looks like a pool, and a reason to throw a party.
+- **How tested:** a shot of a pool at 2 m and at 60 m beside
+  `arch/ref-lake-resort-pool`, and a test that every pool has coping and a way out.
+
+### W-07. Interaction points from furniture kinds — Tier B
+
+- **Why:**
+  - **The directive:** "every interior should feel lived in"; "every interaction
+    should have purpose".
+  - **Today:** interactions are written per place. The new homes, terraces, resorts
+    and mall will hold hundreds of seats.
+- **What:**
+  - **Points from kinds.** Every furniture and prop kind in content declares its
+    interaction points: seat, lie, lean, cook, wash, watch, swim entry. Placing the
+    piece places the points.
+  - **Sharing.** Points are used by the player and by Lane 1's people-in-a-place
+    system.
+  - **Terraces:** the seat-steps of a rooftop are a row of seat points (R-12 at the
+    new standard).
+- **System:** content and sim. **Owner:** Lane 7 (kinds), with Lanes 1 and 3.
+- **Depends on:** R-22 (Lane 1) and W-08 for the clips.
+- **Effort:** M.
+- **Player benefit:** anything that looks usable is usable, by you and by everyone
+  else.
+- **How tested:**
+  - A vitest that every furniture kind with a seat has a seat point.
+  - A walk test that sits at a random seat in each new home.
+
+### W-08. The clips the new places need — Tier B, a dependency to flag
+
+- **Why:** the character set has about ten clips (`docs/TODO.md`). The new places need
+  poses it does not have:
+  - swim;
+  - lie on a lounger;
+  - sit on a step;
+  - lean on a rail;
+  - climb stairs;
+  - stand in a lift;
+  - sit at a bar stool;
+  - cook at an island.
+
+  Without them, W-06, W-07 and every resort are blocked, and the directive asks for
+  blockers to be reported plainly.
+
+- **What:**
+  - **The list:** in Lane 3's queue, ranked by the places that need each clip.
+  - **The source, in order:**
+    1. CC0 libraries first (R-10's research);
+    2. Meshy within the founder's allowance;
+    3. hand-keyed poses.
+  - **The approved T-poses** are unchanged.
+- **System:** animation. **Owner:** Lane 3.
+- **Depends on:** nothing. Meshy credits come from the allowance he set.
+- **Effort:** M to L.
+- **Player benefit:** a raccoon that swims, lounges and leans, instead of standing in
+  the pool.
+- **How tested:** a clip test per pose and a screenshot of each pose at its place.
+
+### W-09. One sim clock that survives a reload — Tier B
+
+- **Why:** carried from R-21, which is still unbuilt. Hotel nights (Lane 27),
+  timetables (Lane 14), rent, shifts and the dusk hour (W-05) all need one clock that a
+  reload does not reset. The Mend already had to rebase its stay around this gap.
+- **What:**
+  - **Saving:** the sim clock is saved with the game and restored on load.
+  - **Offline time:** time away is applied by one rule (capped).
+  - **One source:** every system reads the same clock.
+- **System:** sim and save. **Owner:** Lane 6, with Lane 2 for the client.
+- **Depends on:** nothing.
+- **Effort:** M.
+- **Player benefit:** a booked room is still booked, and the evening is still evening.
+- **How tested:** a vitest that a save and reload keeps the minute, and an end-to-end
+  test that books a hotel night, reloads and still holds it.
+
+### W-10. Homes that look lived in by who lives there — Tier B
+
+- **Why:**
+  - **The directive:** "every home should have its own personality".
+  - **The references:** they are full but tidy.
+  - **Today:** set dressing is the same whoever lives there.
+- **What:**
+  - **A lived-in profile per character:**
+    - mess level;
+    - personal objects (the Boss's trophies, the Freeloader's takeaway boxes);
+    - laundry;
+    - a pet's bowl;
+    - books and plants.
+  - **Driven by the sim:** the profile places set dressing from Lane 26's lists, and
+    changes as the sim changes (chores done, money in the jar).
+- **System:** content, sim state. **Owner:** Lane 26, with Lane 7.
+- **Depends on:** W-07.
+- **Effort:** M.
+- **Player benefit:** you know whose room it is before anyone speaks, and doing chores
+  visibly changes it.
+- **How tested:**
+  - Two characters' homes, shot side by side.
+  - A test that doing the dishes removes the dish pile.
+
+### W-11. The roof as a park — Tier B
+
+- **Why:** two references (`arch/ref-rooftop-pool-amphitheatre`,
+  `veh/ref-tower-lobby-rooftop-pool`) make the roof the best place in the tower. A
+  rooftop is also where the directive's "The Terrace" district and a home party
+  belong.
+- **What:**
+  - **The roof kit**, for podium and tower roofs:
+    - deck, seat-steps and garden on three levels;
+    - a pool from W-06;
+    - planters from W-03;
+    - fire-pit circles;
+    - a bar counter.
+  - **Access:** reached by the tower's lift.
+  - **Events:** a film night or a set from Lane 13 or Lane 18 uses the seat-steps.
+- **System:** building kit, events. **Owner:** Lanes 10 and 27, with Lanes 13 and 18.
+- **Depends on:** W-03, W-06 and W-07.
+- **Effort:** M.
+- **Player benefit:** a place to watch the city at dusk with friends.
+- **How tested:** a lift ride to the roof, and W-01 at the roof.
+
+### W-12. Estate life: the gate, the guard and the clubhouse — Tier B
+
+- **Why:** the gated estate and the clubhouse are in the references and the directive
+  (Kingswell, Crownwood, Stonebridge). An estate with an unmanned gate is a set, not a
+  place.
+- **What:**
+  - **The gate:** a gatehouse with a guard on a routine, a barrier, visitor parking,
+    and a visitor log. A friend visiting is let in, and a stranger is turned away
+    politely.
+  - **The clubhouse:** pool, gym and court slots booked from the phone, paid through
+    the real wallet.
+  - **Events:** residents' events on the estate board.
+- **System:** places, sim, phone. **Owner:** Lane 27 (clubhouse), Lane 10 (gate), Lane 4
+  (booking), Lane 1 (staff).
+- **Depends on:** W-09 and R-22.
+- **Effort:** M.
+- **Player benefit:** living somewhere exclusive feels exclusive, and visiting a friend
+  there is a small event.
+- **How tested:** an end-to-end test of a visitor let in and a court booked and paid.
+
+### W-13. Built, open, planned and locked, said plainly on the map — Tier C
+
+- **Why:** the directive's §2: "clearly distinguish built, accessible, planned and
+  locked destinations". As the world expands faster than it is built, a player must
+  never travel to a promise.
+- **What:**
+  - **A status field** per destination in the registry (R-04).
+  - **The map** draws each status differently. "Planned" can be seen but not
+    travelled to.
+  - **Unlocks:** a locked place says how to unlock it.
+- **System:** registry, map. **Owner:** Lane 15.
+- **Depends on:** R-04 (built).
+- **Effort:** S.
+- **Player benefit:** trust: every "Go" leads somewhere real.
+- **How tested:** a vitest that no unbuilt place offers a journey.
+
+### W-14. The day trip: countryside and forest reached by train — Tier C
+
+- **Why:**
+  - **The directive:** Priorities 3 and 4 ask for a countryside destination and a
+    forest.
+  - **The rail sim:** Lane 14's Tailway network now has a pure sim with timetables
+    and fares (209df72, merged into `claude/audit-2026-12-09` at b3f7850).
+  - **The fit:** the two should meet, so the first nature destination is reached by a
+    journey, not a teleport.
+- **What:**
+  - **The route:** one line out of the city to a small station.
+  - **The places:**
+    - a farm shop;
+    - a field path;
+    - a woodland trail to a lake with benches, a picnic area and a visitor hut.
+  - **The look:** Lane 28's pine and temperate bands.
+  - **Activities:** walk, picnic, fish and photograph, then the train home before the
+    last departure.
+- **System:** destinations, rail, landscape. **Owner:** Lane 18 (recreation), with
+  Lanes 14, 28 and 2.
+- **Depends on:** W-09 (the last train must be real) and W-13.
+- **Effort:** L.
+- **Player benefit:** a reason to leave the city, and a journey that feels like going
+  somewhere.
+- **How tested:** an end-to-end test that buys a ticket, rides, walks the trail and
+  rides home, and W-01 at the lake.
+
+### W-15. The everyday places that are missing — Tier C
+
+- **Why:** the seed world has thirteen places (`content/city/places.ts`). The
+  directive's "missing everyday facilities" are the places a life sim's days are made
+  of. None of these exist yet:
+  - pharmacy;
+  - launderette;
+  - parcel lockers;
+  - fuel and charging station;
+  - barber;
+  - vet;
+  - car wash;
+  - recycling point.
+- **What:** each as a small complete place on the kit, with one action that touches a
+  sim system:
+  - **launderette:** clean clothes for the wardrobe;
+  - **parcel lockers:** shop deliveries;
+  - **charging station:** the vehicle programme;
+  - **vet:** the pet;
+  - **pharmacy:** the Mend's prescriptions.
+
+  Names come from Lane 11's brand bible.
+
+- **System:** places, sim. **Owner:** Lane 11, with Lanes 10 and 1.
+- **Depends on:** kit version 1.
+- **Effort:** M each, small ones first.
+- **Player benefit:** errands that make a day feel like a day.
+- **How tested:** for each place, a test that the action changes the system it touches.
+
+### W-16. Home listings: the spec line and a dusk tour — Tier C
+
+- **Why:**
+  - **The founder:** he wants richer characters in richer homes, and moving to a
+    better one.
+  - **The galleries:** they present homes with three facts and an image.
+  - **Today:** there is no screen to browse a home before moving.
+- **What:**
+  - **The listing card:** a picture rendered from the game, bedrooms, area and district
+    (Lane 25's spec line), then the price and one action.
+  - **The tour:** "Tour" plays a 20-second dolly through the home at dusk, using the
+    same camera rig as the vehicle showroom.
+- **System:** UI, camera. **Owner:** Lane 25, with Lanes 4 and 26.
+- **Depends on:** W-04 (homes to list) and the showroom rig.
+- **Effort:** M.
+- **Player benefit:** a goal to save for, which they can see.
+- **How tested:** listing cards at 844x390 and 780x360, and a tour recorded end to end.
+
+### W-17. Open house: invite people round — Tier C
+
+- **Why:** a beautiful home is a social object. The directive asks every place to have
+  social reasons to visit.
+- **What:**
+  - **The invite:** a housewarming or viewing sent from the phone to friends and
+    roommates.
+  - **The guests:** they arrive (Lane 1's people-in-a-place), use the interaction
+    points (W-07), and react to the home (a mark above the head, from the home's tier
+    and tidiness).
+  - **The host:** buys snacks through the real wallet.
+- **System:** social, sim. **Owner:** Lane 4, with Lanes 26, 1 and 8.
+- **Depends on:** W-07 and W-10.
+- **Effort:** M.
+- **Player benefit:** something to do with the home you worked for.
+- **How tested:** an end-to-end test with three guests that checks the wallet and the
+  reactions.
+
+### W-18. The street sections, named and placed by district — Tier C
+
+- **Why:** the boulevard, the estate road and the pedestrian street are different
+  places in the references. Today every road in the shots has the same section.
+- **What:**
+  - **The sections:** Lane 21 writes four to six named street sections:
+    - a boulevard with a cycle lane and median;
+    - a high street;
+    - an estate road with an arrival loop;
+    - a pedestrian street;
+    - a country lane.
+  - **Choice by district:** each district's kit card picks its sections, and Lane 2's
+    layout uses them.
+- **System:** roads, layout. **Owner:** Lane 21, with Lane 2.
+- **Depends on:** Lane 21's road kit.
+- **Effort:** M.
+- **Player benefit:** every district feels different from the moment you arrive.
+- **How tested:** the W-01 street frame in each district, side by side.
+
+### W-19. The big interiors lit once and well — Tier C
+
+- **Why:** the mall atrium, hotel lobby and terminal are large and seen for a long
+  time. Real-time lights at that size are too costly on phones (R-41, carried).
+- **What:**
+  - **Baked light** (lightmaps or baked vertex colour) for the static shell of each
+    big interior.
+  - **Dynamic light** for people and moving parts only.
+  - **The atrium:** its skylight drives the bake.
+- **System:** render pipeline. **Owner:** Lane 23, with Lanes 20 and 27.
+- **Depends on:** R-01 and the intake script.
+- **Effort:** M.
+- **Player benefit:** the mall looks like the reference, on a phone.
+- **How tested:** the atrium frame beside `arch/ref-mall-atrium-skylight`, with the cost
+  JSON on each tier.
+
+### W-20. A Saturday at the mall — Tier C
+
+- **Why:** a mall that is only shops is a menu. The references are full of people, and
+  the directive asks for "evening crowds" and events.
+- **What:**
+  - **The rhythm:** rush hours from Lane 17's routines.
+  - **Atrium events** on the sim clock: a seasonal market, a fashion show from our own
+    brands, a band.
+  - **Film times** at the cinema.
+  - **The food court** fills at lunch.
+- **System:** venues, crowds, events. **Owner:** Lane 20, with Lanes 17, 11 and 13.
+- **Depends on:** W-09 and R-22.
+- **Effort:** M.
+- **Player benefit:** a reason to go on a particular day.
+- **How tested:** a sim test of crowd counts by hour, and W-01 at noon and at 21:00.
+
+### W-21. Story consequences you can see in the world — Tier C
+
+- **Why:** this is Lane 8's incoming ideas 1 and 4, ranked. A choice that only changes
+  a number is forgotten. One seen in the flat is remembered.
+- **What:**
+  - **Trust:** when a story choice moves a roommate's trust, a warm or cool mark rises
+    over them the next time you meet.
+  - **Remarks:** their idle remarks refer to it for a sim day.
+- **System:** story, remarks. **Owner:** Lane 8.
+- **Depends on:** W-09 for "a sim day".
+- **Effort:** S.
+- **Player benefit:** the story lives in the home, not in a log.
+- **How tested:** a test that the mark shows once and the remark flag clears after a day.
+
+---
+
+## Waiting on the founder
+
+These need his money, his account or his ruling. Nothing is bought, and no account is
+opened.
+
+- **R-48, Megascans:** his own Epic or Fab account, and a ruling on a web game serving
+  textures.
+- **Paid vehicle models:** Lane 19's shortlist (licence, format, triangles, price),
+  for his word, per the vehicle programme's money rule. CC0 bases need no decision.
+
+---
+
+## Incoming from the lanes
+
+Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
+queue at its next round and records the result above, keeping each lane's original
+wording below.
+
+### 14 December — Lane 1, the Mend visit (ranked: R-21 to R-25)
+
+- **A shared "people in a place" component.** `MendPeople` (sitters on rest
+  anchors plus walkers on rounds) is exactly what the airport, the station
+  and the hotel lobby need. Lift it to `world/people/` with the sitters and
+  rounds passed in as data. Small; saves each place a copy.
+- **Queue numbers that move.** The now-serving board and the ticket machine
+  could show the player's own ticket number and step through the numbers as
+  the list moves. Small, and it makes the wait readable at a glance.
+- **A nurse walks the player to the bed.** When called, Pip leaves her round,
+  stops beside the player and leads the way to bed one. Medium; the rounds
+  planner already walks clear legs.
+- **The sim clock saved with the game.** A reload starts the flat's clock over;
+  the Mend now rebases a stay, but rent, shifts and flights all want one clock
+  that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
+- **Get-well card in Papers.** The paid bill lands in the phone as a receipt
+  with the itemised lines, so a player can see where 162 coins went. Small.
+
+### 14 December — Lane 8, story missions (ranked: 1 and 4 as W-21; 2 and 5 are inside Lanes 8 and 4; 3 goes to Lane 29)
+
+1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.
+2. **Replay a finished chapter** from the pause hub, in a sandbox that does not pay twice and does not touch the live save, so players can try the other side of a decision (the directive asks for replay). Medium.
+3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
+4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
+5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
+
+---
+
+## Archive (superseded 14 December)
+
+Everything in the active queue before the second reset, word for word. Headings are one level lower than before. Each item carries its status line from the table at the top of this file. Nothing here is live: an idea that still matters has been rewritten as a W item.
+
+### What the game looks like today, and what the queue answers
 
 Read on 14 December from the newest merged street shots
 (`docs/screens/audit/district-after/street-day-844x390.png` and `-night-`) beside
@@ -50,9 +686,11 @@ because the time-based items depend on it.
 
 ---
 
-## The ranked queue (new standard, 14 December)
+### The ranked queue (new standard, 14 December)
 
-### R-01. The render foundation: device tiers, PBR, an HDRI and KTX2 — high impact
+#### R-01. The render foundation: device tiers, PBR, an HDRI and KTX2 — high impact
+
+> **Status, 14 December late night:** **Adopted**, not yet built. Approved 14 Dec 19:40 (DECISIONS). Lane 2. Gap 1 in the quality-gap review.
 
 - **What:** a quality tier picked on the first frames (low, mid, high) and stepped
   down on sustained slow frames; `MeshStandardMaterial` in the existing batches on mid
@@ -71,7 +709,9 @@ because the time-based items depend on it.
 - **Effort:** L. **Player gets:** a world that reads as real at a glance, on the
   phone they have, without the game running hot.
 
-### R-02. The ground as a built thing — high impact
+#### R-02. The ground as a built thing — high impact
+
+> **Status, 14 December late night:** **Adopted**. "The ground is a hero asset", 14 Dec 19:00. Lane 21's road kit with Lane 2.
 
 - **What:** a tiling PBR base per surface (asphalt, slab paving, brick paving,
   concrete, grass) with large-scale tone variation; one instanced **decal batch** for
@@ -88,7 +728,9 @@ because the time-based items depend on it.
 - **Effort:** L. **Player gets:** the thing they look at most stops looking like a
   board game.
 
-### R-03. Nothing floats: blob shadows and a grounding test — high impact
+#### R-03. Nothing floats: blob shadows and a grounding test — high impact
+
+> **Status, 14 December late night:** **Partly implemented**. People and indoor props have contact shadows (`scene/props/Prop.tsx`). Cars and street furniture are part of Gap 1, Lane 2.
 
 - **What:** the crowd, the player and indoor props already have ground shadows
   (`world/life/GroundShadow.tsx`, `scene/props/Prop.tsx`). Extend the same soft
@@ -103,7 +745,9 @@ because the time-based items depend on it.
 - **Depends on:** nothing. **Effort:** S. **Player gets:** a world where things stand
   on the ground.
 
-### R-04. One place registry for the map and the world — high impact
+#### R-04. One place registry for the map and the world — high impact
+
+> **Status, 14 December late night:** **Implemented**. 077d2bc, "One destination registry the map and the world both read" (Lane 15), merged into `claude/audit-2026-12-09` at b3f7850.
 
 - **What:** one record per place (ID, district, category, entrance position and facing,
   opening hours, price band, activities, availability) that both the map and the 3D
@@ -118,7 +762,9 @@ because the time-based items depend on it.
 - **Depends on:** nothing new; it gathers data that exists. **Effort:** M.
 - **Player gets:** the map never lies, and nobody travels to a closed shop.
 
-### R-05. One junction that works — high impact
+#### R-05. One junction that works — high impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 21's road kit (`docs/design/ROADS.md`).
 
 - **What:** at one crossing per district, traffic lights that cycle on the sim clock;
   cars that stop at a painted stop line on red and move off on green; pedestrians who
@@ -136,7 +782,9 @@ because the time-based items depend on it.
   (CC0). **Effort:** M. **Player gets:** a street that behaves like a street, and a
   reason to look both ways.
 
-### R-06. Night with reflections, signs and glow — high impact
+#### R-06. Night with reflections, signs and glow — high impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 2 (render, Gap 1) and Lane 13's signage.
 
 - **What:** lit windows and lamp pools already exist; add wet-asphalt reflection
   (roughness lowered by `wetness`, stretched emissive streaks under lamps and signs),
@@ -150,7 +798,9 @@ because the time-based items depend on it.
 - **Depends on:** R-01, R-02 (wetness). **Effort:** M. **Player gets:** a night out
   that looks like one.
 
-### R-07. Shopfronts you can see into, that say open or shut — high impact
+#### R-07. Shopfronts you can see into, that say open or shut — high impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 11, every venue built. The shopfront slot is R-31.
 
 - **What:** a shallow lit interior behind every shop window (shelves, stock that
   matches what the shop sells, a keeper at the counter during opening hours), done
@@ -163,7 +813,9 @@ because the time-based items depend on it.
 - **Player gets:** they can tell from the pavement what a shop sells and whether it is
   open.
 
-### R-08. Tower Quay from a kit, with doors that lead somewhere — high impact
+#### R-08. Tower Quay from a kit, with doors that lead somewhere — high impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 10's kit version 1 and Lane 11's plaza complex.
 
 - **What:** a one-day spike that builds one Tower Quay block from the free part of the
   Quaternius Downtown City MegaKit (CC0 on its pack page) on a 3 m storey grid,
@@ -178,7 +830,9 @@ because the time-based items depend on it.
 - **Depends on:** R-01. **Effort:** S for the spike, L for the district.
 - **Player gets:** a skyline to walk under, and a reason to go inside it.
 
-### R-09. A kit card for every district — high impact
+#### R-09. A kit card for every district — high impact
+
+> **Status, 14 December late night:** **Implemented** as a spec. `docs/design/DISTRICT-KITS.md`. Lane 2 still owes the typed `districtKit` table.
 
 **Status, 14 December evening:** written, `docs/design/DISTRICT-KITS.md`. It covers
 all nine names and raises a district-naming conflict for the coordinator to rule
@@ -197,7 +851,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** nothing. **Effort:** S. **Player gets:** districts that feel like
   different places.
 
-### R-10. Six speeds from a CC0 animation library — high impact
+#### R-10. Six speeds from a CC0 animation library — high impact
+
+> **Status, 14 December late night:** **Carried**. W-08.
 
 - **What:** a spike that retargets the Quaternius Universal Animation Library (CC0 on
   its pack page; jog, sprint, eight-way locomotion, sit, emotes) onto one raccoon rig,
@@ -211,7 +867,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** nothing. **Effort:** S for the spike. **Player gets:** a raccoon
   whose feet match the ground at every pace.
 
-### R-11. Rain that changes what people do — medium impact
+#### R-11. Rain that changes what people do — medium impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 2 weather (`docs/design/WEATHER.md`).
 
 - **What:** when Lane 2's weather turns wet: the crowd opens umbrellas or hurries,
   some shelter under awnings and bus shelters, café terraces empty, taxis are harder to
@@ -224,7 +882,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** the weather state; R-02 for wet ground. **Effort:** M.
 - **Player gets:** a rainy day that plays differently.
 
-### R-12. Terraces you can sit at — medium impact
+#### R-12. Terraces you can sit at — medium impact
+
+> **Status, 14 December late night:** **Carried**. W-07.
 
 - **What:** outdoor café and restaurant terraces with tables that are seat anchors,
   NPC diners on schedules, a waiter who takes the order, and the player able to sit,
@@ -237,7 +897,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** the venue counter flow (built). **Effort:** M.
 - **Player gets:** somewhere to sit outside with a roommate.
 
-### R-13. A few hero cars worth owning — medium impact
+#### R-13. A few hero cars worth owning — medium impact
+
+> **Status, 14 December late night:** **Superseded**. The vehicle collection programme (Lane 19, first milestone).
 
 - **What:** two to four original cars (a sports car, an executive saloon, a city car,
   an SUV) built to the racing-series presentation standard (clear coat, wheel depth,
@@ -250,7 +912,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** R-01; a logged Meshy spend or a Blender build; no car maker's shape
   or badge. **Effort:** M. **Player gets:** a car to save up for.
 
-### R-14. Street vendors as real tiny shops — medium impact
+#### R-14. Street vendors as real tiny shops — medium impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 11, every venue built.
 
 - **What:** coffee carts, a fruit stall, a snack van on the plazas and market streets,
   each a small venue with a keeper, a short menu, honest prices, a queue of NPCs and
@@ -262,7 +926,9 @@ on. Waiting for Lane 2 to adopt it.
 - **Depends on:** R-04 for hours. **Effort:** S to M per vendor type.
 - **Player gets:** a coffee on the way to work, from someone they recognise.
 
-### R-15. Today in the city — medium impact
+#### R-15. Today in the city — medium impact
+
+> **Status, 14 December late night:** **Archived**. Old standard. Live events now come through W-20 and Lane 17.
 
 - **What:** one or two street events a day drawn from a seeded table: a market day on
   the square, roadworks with barriers and a diverted crossing, a busker on the plaza, a
@@ -274,7 +940,9 @@ on. Waiting for Lane 2 to adopt it.
   rules in `packages/sim` with tuning in `packages/content`.
 - **Depends on:** R-04. **Effort:** M. **Player gets:** a city that is different today.
 
-### R-16. A contrast guard for the interface over a brighter world — optional
+#### R-16. A contrast guard for the interface over a brighter world — optional
+
+> **Status, 14 December late night:** **Superseded**. Lane 25's identity system.
 
 - **What:** a Playwright check that samples the pixels behind each HUD text box in the
   day, night and rain shots at the four sizes and fails under a 4.5:1 contrast ratio.
@@ -283,7 +951,9 @@ on. Waiting for Lane 2 to adopt it.
 - **System:** HUD. **Lane:** 5, with 6. **Depends on:** R-01, R-06.
 - **Effort:** S. **Player gets:** text they can read on any street.
 
-### R-17. Comfort settings for the new camera and world — optional
+#### R-17. Comfort settings for the new camera and world — optional
+
+> **Status, 14 December late night:** **Archived**. Inside Lane 5's scope as polish.
 
 - **What:** reduce motion (no camera bob or shake, gentler transitions), a field-of-view
   slider, a graphics setting (Auto, Battery saver, Best) mapped to R-01's tiers, and
@@ -296,7 +966,7 @@ on. Waiting for Lane 2 to adopt it.
 
 ---
 
-## Review round 1: the Mend, 14 December evening
+### Review round 1: the Mend, 14 December evening
 
 Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
 `docs/screens/street/the-mend-front-844x390.png`, `the-mend-desk-844x390.png`,
@@ -305,7 +975,9 @@ Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
 where the code could settle it. Three findings become new queue items; the rest go
 to work a lane already owns, with the evidence.
 
-### R-18. Characters near the camera dissolve into noise — high impact
+#### R-18. Characters near the camera dissolve into noise — high impact
+
+> **Status, 14 December late night:** **Routed as a bug**. Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots.
 
 - **Seen:** in the ward, desk and bill shots, every raccoon between the camera and
   the player is drawn as a coarse stipple of pixels: four or five characters in a
@@ -321,7 +993,9 @@ to work a lane already owns, with the evidence.
 - **Depends on:** nothing. **Effort:** S to M. **Ranks:** before R-04.
 - **Player gets:** a waiting room full of people who look like people.
 
-### R-19. One purse, said plainly, before a bill — high impact
+#### R-19. One purse, said plainly, before a bill — high impact
+
+> **Status, 14 December late night:** **Routed as a bug**. Lane 6 check, Lane 5 labels.
 
 - **Seen:** the HUD's coin pill shows the **household jar** (250, a coin icon:
   `hud/CoinPill.tsx` reads `household.balance`). The Mend's bill panel shows the
@@ -339,7 +1013,9 @@ to work a lane already owns, with the evidence.
 - **Depends on:** nothing. **Effort:** S. **Ranks:** before R-04.
 - **Player gets:** they know whose money they are spending.
 
-### R-20. The Mend needs a building, not a canopy — high impact
+#### R-20. The Mend needs a building, not a canopy — high impact
+
+> **Status, 14 December late night:** **Superseded**. Lane 10 owns civic exteriors. The front is still a canopy (Gap 2).
 
 - **Seen:** `the-mend-front`: a teal canopy beam on posts, two large red hearts on
   white slabs, a blank wall behind, flat asphalt and an unmarked pavement. Inside, the
@@ -355,7 +1031,7 @@ to work a lane already owns, with the evidence.
 - **Depends on:** R-02 for the ground. **Effort:** M.
 - **Player gets:** a hospital they can recognise from across the road.
 
-### Routed to work a lane already owns (evidence, not new items)
+#### Routed to work a lane already owns (evidence, not new items)
 
 | Seen                                                                                                                                                                                       | Evidence                                     | Owner and the work it belongs to                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -368,7 +1044,7 @@ to work a lane already owns, with the evidence.
 | Ward walls are low dividers. That is right for the overhead cutaway, but at player height the founder asked for full-height walls.                                                         | `the-mend-ward`                              | Lane 7: the interior upgrade (full-height walls, faded for the overhead camera only), checked at player height.                                                                              |
 | The street in front of the Mend has the flat ground the founder singled out: no kerb paint, no drains, no wear.                                                                            | `the-mend-front`                             | Lane 2: R-02.                                                                                                                                                                                |
 
-### What is good, and should be kept
+#### What is good, and should be kept
 
 The ward is complete in the way the founder asked for (beds with curtains,
 clipboards, drip stands, sharps bins, a trolley, a desk with a screen, a queue
@@ -379,12 +1055,14 @@ present framing the quality bar asks for.
 
 ---
 
-## Carried forward from before the reset
+### Carried forward from before the reset
 
 Still valid against the new standard, still unbuilt on 14 December, still tied to
 play. The original wording is in the archive.
 
-### C-1. Discovery you can read: a "not been yet" filter and a places-found count
+#### C-1. Discovery you can read: a "not been yet" filter and a places-found count
+
+> **Status, 14 December late night:** **Superseded**. Lane 15's map.
 
 - **What:** one more filter chip on the map ("Not been yet"), and a lifetime "places
   found" count on the Mileposts beside chores done and rent paid.
@@ -396,7 +1074,9 @@ play. The original wording is in the archive.
 - **Effort:** S. **Impact:** medium.
 - **Player gets:** an errand list for exploring the city, and a number that grows.
 
-### C-2. Colourways instead of new items
+#### C-2. Colourways instead of new items
+
+> **Status, 14 December late night:** **Archived**. Old standard.
 
 - **What:** a colour choice per wearable, driven by the cut system that already
   separates shape from colour; owned colourways listed under the piece.
@@ -408,7 +1088,9 @@ play. The original wording is in the archive.
 - **Effort:** M. **Impact:** medium.
 - **Player gets:** a look that is theirs, not one of fifteen identical caps.
 
-### C-3. Saved outfits that close their own loops
+#### C-3. Saved outfits that close their own loops
+
+> **Status, 14 December late night:** **Archived**. Old standard.
 
 - **What:** "Keep over this one" on each saved-outfit card when all four slots are
   full; and when a saved outfit names a piece the player no longer owns, the toast
@@ -419,7 +1101,9 @@ play. The original wording is in the archive.
 - **Depends on:** nothing new. **Effort:** S. **Impact:** low to medium.
 - **Player gets:** no sentence that tells them about a thing they cannot do.
 
-### C-4. Weather chooses the coat
+#### C-4. Weather chooses the coat
+
+> **Status, 14 December late night:** **Archived**. Old standard.
 
 - **What:** when the player leaves home into rain or cold, the game suggests the
   owned outfit that suits it (one tap to change, never automatic), and NPCs in the
@@ -431,7 +1115,9 @@ play. The original wording is in the archive.
 - **Depends on:** the weather state Lane 2 is building. **Effort:** M.
 - **Impact:** medium. **Player gets:** a city that reacts to the sky.
 
-### C-5. A passenger seat, and a roommate who asks for a lift
+#### C-5. A passenger seat, and a roommate who asks for a lift
+
+> **Status, 14 December late night:** **Superseded**. The vehicle programme (Lanes 12 and 3).
 
 - **What:** a second seat in owned cars and taxis; a roommate occasionally asks for a
   lift to work or the market; the player can say yes, drive them, and drop them at the
@@ -443,7 +1129,9 @@ play. The original wording is in the archive.
 - **Depends on:** enter, drive, park and exit (Lane 1 queue). **Effort:** M.
 - **Impact:** medium. **Player gets:** a reason to own a car beyond getting somewhere.
 
-### C-6. A want on every roommate, and gifts that answer it
+#### C-6. A want on every roommate, and gifts that answer it
+
+> **Status, 14 December late night:** **Archived**. Old standard. Social life comes back through W-17.
 
 - **What:** each roommate carries one small, visible want (a snack, a lamp, a quiet
   evening); the gift action gives the thing in the player's paws, and meeting a want
@@ -455,7 +1143,9 @@ play. The original wording is in the archive.
 - **Depends on:** nothing new. **Effort:** M. **Impact:** medium to high.
 - **Player gets:** a reason to buy something for someone else.
 
-### C-7. An invented civic system, written down before the police station is built
+#### C-7. An invented civic system, written down before the police station is built
+
+> **Status, 14 December late night:** **Superseded**. Lane 10, civic buildings.
 
 - **What:** a one-page design of an invented civic body (name, uniform, what it does,
   what it never does, how a report or a fine works), country-neutral, with the humour
@@ -469,12 +1159,14 @@ play. The original wording is in the archive.
 
 ---
 
-## Ranked from the lanes: Lane 1's Mend ideas (14 December, late)
+### Ranked from the lanes: Lane 1's Mend ideas (14 December, late)
 
 Ranked against the queue above. Where each one fits in the overall order is given
 under **Ranks**.
 
-### R-21. One sim clock that survives a reload — high impact
+#### R-21. One sim clock that survives a reload — high impact
+
+> **Status, 14 December late night:** **Carried**. W-09.
 
 - **What:** the sim clock (day and minute) is saved with the game and restored on
   reload, so the day does not start again. A test reloads mid-stay and mid-shift and
@@ -490,7 +1182,9 @@ under **Ranks**.
   every travel item, because they depend on it.
 - **Player gets:** the day they left is the day they come back to.
 
-### R-22. One "people in a place" component for every venue — high impact
+#### R-22. One "people in a place" component for every venue — high impact
+
+> **Status, 14 December late night:** **Adopted**. Lane 1 builds it first (`docs/LANES.md`).
 
 - **What:** lift `world/hospital/MendPeople.tsx` (people sitting at rest anchors,
   plus walkers doing rounds) into `world/people/`, with seats, rounds, staff and a
@@ -509,7 +1203,9 @@ under **Ranks**.
 - **Player gets:** every public place looks used, and nobody stands on top of
   anyone.
 
-### R-23. Staff who lead you, not a jump to the spot — medium impact
+#### R-23. Staff who lead you, not a jump to the spot — medium impact
+
+> **Status, 14 December late night:** **Archived**. Inside Lane 1's scope.
 
 - **What:** when the player is called at the Mend, the nurse leaves her round,
   stops beside the player, and walks them to the bed. Once it works, the same
@@ -523,7 +1219,9 @@ under **Ranks**.
 - **Depends on:** R-22 for the staff rounds. **Effort:** M.
 - **Player gets:** places that receive them, the way real ones do.
 
-### R-24. A receipt in Papers for every paid service — medium impact
+#### R-24. A receipt in Papers for every paid service — medium impact
+
+> **Status, 14 December late night:** **Archived**. Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet.
 
 - **What:** each paid service (the Mend first, then hotels, flights, taxis) leaves an
   itemised receipt in Papers on the phone, from the same lines the bill showed,
@@ -536,7 +1234,9 @@ under **Ranks**.
 - **Depends on:** R-19. **Effort:** S per service.
 - **Player gets:** they can see where 162 coins went.
 
-### R-25. Queue numbers that move — optional
+#### R-25. Queue numbers that move — optional
+
+> **Status, 14 December late night:** **Archived**. Optional polish, Lane 1.
 
 - **What:** the ticket machine gives the player a number, the now-serving board steps
   through the numbers as patients are called, and the player's number is shown in
@@ -549,7 +1249,7 @@ under **Ranks**.
 
 ---
 
-## Review of BUILD-FLOW.md and the six reference studies (14 December, night)
+### Review of BUILD-FLOW.md and the six reference studies (14 December, night)
 
 The six studies are in `docs/research/` (index: `docs/research/README.md`). Writing
 them against `docs/BUILD-FLOW.md` found the gaps below. Each is something the plan
@@ -557,7 +1257,9 @@ does not yet say, or says in a way that collides with code already merged. Lane
 numbers from here on use the twelve-lane table in BUILD-FLOW. Older items keep the
 lane numbers they were written with; the coordinator maps them.
 
-### R-26. A camera spec per mode, and retire the 28% floor — high impact
+#### R-26. A camera spec per mode, and retire the 28% floor — high impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled (DECISIONS, R-26). Lane 3. Gap 3.
 
 - **What:** one table in Lane 3's scale and framing work giving, for each camera mode
   (street follow, interior, close-in, map), the vertical field of view, the pitch,
@@ -591,7 +1293,9 @@ lane numbers they were written with; the coordinator maps them.
 - **Player gets:** a city seen from the street, not a model village seen from a
   crane.
 
-### R-27. Budgets in the hand-back gate, and the 8 MB first load — high impact
+#### R-27. Budgets in the hand-back gate, and the 8 MB first load — high impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lane 23.
 
 - **What:** add three numbers to BUILD-FLOW's "Gate for every hand-back", read by the
   cost harness already approved in DECISIONS (14 December, 19:40), for the place in
@@ -618,7 +1322,9 @@ lane numbers they were written with; the coordinator maps them.
 - **Player gets:** a game that opens fast on a phone and still looks like the
   references once it is in.
 
-### R-28. An asset intake pipeline: decimate, bake, compress, log — high impact
+#### R-28. An asset intake pipeline: decimate, bake, compress, log — high impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lane 23.
 
 - **What:** one script in `tools/` that every imported model and texture goes
   through:
@@ -640,7 +1346,9 @@ lane numbers they were written with; the coordinator maps them.
 - **Depends on:** R-27 for the budgets. **Effort:** M.
 - **Player gets:** detailed props that do not cost the frame rate.
 
-### R-29. Trees and hedges from a real pipeline — high impact
+#### R-29. Trees and hedges from a real pipeline — high impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lane 28.
 
 - **What:** replace the icosahedron `blob` tree crowns (`world/districtMaterials.ts`,
   a 20-face `IcosahedronGeometry`), and add hedges, which the world has none of
@@ -660,7 +1368,9 @@ lane numbers they were written with; the coordinator maps them.
 - **System:** landscaping. **Lane:** 2. **Depends on:** R-28. **Effort:** M.
 - **Player gets:** streets that feel grown, not placed.
 
-### R-30. A skyline band beyond 260 m — high impact
+#### R-30. A skyline band beyond 260 m — high impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lanes 10 and 2. Gap 3.
 
 - **What:** a fourth level-of-detail band, from 260 to about 1,500 m. It is a ring of
   tower impostors in one draw call, with lit-window masks for night, faded by height
@@ -676,7 +1386,9 @@ lane numbers they were written with; the coordinator maps them.
   **Effort:** M.
 - **Player gets:** the sense of a big city from any street.
 
-### R-31. A shopfront slot in the building kit — medium impact
+#### R-31. A shopfront slot in the building kit — medium impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lanes 10 and 11.
 
 - **What:** `content/building/kit.ts` (Lane 10) defines a shopfront slot on
   ground-floor bays. The slot gives:
@@ -696,7 +1408,9 @@ lane numbers they were written with; the coordinator maps them.
 - **Depends on:** kit version 1. **Effort:** S.
 - **Player gets:** shops that are part of their buildings.
 
-### R-32. Every outdoor hand-back shot by day and by night — medium impact
+#### R-32. Every outdoor hand-back shot by day and by night — medium impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. All lanes.
 
 - **What:** two changes to the plan.
   - The gate asks for each outdoor screenshot twice, at midday and at 22:00, and
@@ -719,7 +1433,9 @@ lane numbers they were written with; the coordinator maps them.
   earlier rather than growing.
 - **Player gets:** a city that is worth going out in after dark.
 
-### R-33. One brand mark pipeline — medium impact
+#### R-33. One brand mark pipeline — medium impact
+
+> **Status, 14 December late night:** **Adopted**. Ruled. Lane 11.
 
 - **What:** each mark from the brand bible is drawn once as a vector. A script turns
   it into:
@@ -737,7 +1453,9 @@ lane numbers they were written with; the coordinator maps them.
 - **Depends on:** the brand bible. **Effort:** M.
 - **Player gets:** brands that look designed and look the same everywhere they appear.
 
-### R-34. The reference table names every district and the missing crop — optional
+#### R-34. The reference table names every district and the missing crop — optional
+
+> **Status, 14 December late night:** **Implemented**. `docs/refs/benchmark/2026-12-14-high-gen/`.
 
 - **What:** two additions to BUILD-FLOW's "What we match" table:
   - a column linking each of the seven ruled districts to the category reference it
@@ -757,7 +1475,7 @@ lane numbers they were written with; the coordinator maps them.
 
 ---
 
-## From the founder's links and the reference library (14 December, late night)
+### From the founder's links and the reference library (14 December, late night)
 
 Sources: [`docs/research/founder-links.md`](research/founder-links.md) (his eight
 links, each answered against the seven questions of §13) and
@@ -772,7 +1490,9 @@ dependencies, effort, priority, player impact, how it is tested.
 - The Unity pack ($399) and a studio commission were studied and are **not
   recommended**. Nothing was bought, and no account was opened.
 
-### R-35. The city built in ordered stages, with leftover lots and a massing view — high
+#### R-35. The city built in ordered stages, with leftover lots and a massing view — high
+
+> **Status, 14 December late night:** **Carried**. W-04.
 
 - **Problem:** our districts are data, but there is no fixed order of generation. A
   change to one street can leave lots, buildings and furniture out of step. Leftover
@@ -808,7 +1528,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - Every street connects to the network.
   - Massing screenshots of each new district are reviewed beside its reference.
 
-### R-36. A facade grammar per architectural family — high
+#### R-36. A facade grammar per architectural family — high
+
+> **Status, 14 December late night:** **Carried**. W-02.
 
 - **Problem:** kit version 1 is a set of buildings. The directive asks for variety:
   bungalows, townhouses, duplexes and villas, towers with distinct crowns, older-style
@@ -838,7 +1560,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - Every recipe's storeys match the scale table.
   - Each family is screenshotted at the four playing sizes beside its reference.
 
-### R-37. Crowds by distance: skinned near, vertex-animated in the middle, cards far — high
+#### R-37. Crowds by distance: skinned near, vertex-animated in the middle, cards far — high
+
+> **Status, 14 December late night:** **Adopted**. Lane 23 (LODs, streaming) with Lane 17.
 
 - **Problem:** the references (the retail street, the nightlife boulevard, the
   airport) need dozens to hundreds of people in view. Skinned characters cost a draw
@@ -866,7 +1590,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - Band changes are invisible in a recorded walk-through at 844x390.
   - The near band never exceeds its cap.
 
-### R-38. One time-of-day rig: six pre-filtered skies blended by the sim clock — high
+#### R-38. One time-of-day rig: six pre-filtered skies blended by the sim clock — high
+
+> **Status, 14 December late night:** **Carried**. W-05.
 
 - **Problem:** the founder wants day, overcast, morning, golden hour, sunset and
   night as "a completely different atmosphere". Re-capturing the sky every frame, as
@@ -891,7 +1617,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - A vitest that the blend weights sum to one at every minute.
   - The cost harness shows no extra pass.
 
-### R-39. Interiors generated by building type and price band — high
+#### R-39. Interiors generated by building type and price band — high
+
+> **Status, 14 December late night:** **Superseded**. Lane 26, homes by price tier.
 
 - **Problem:** the directive asks that players can go into buildings and that places
   have their interiors. Hand-building a room behind every door cannot scale to a
@@ -920,7 +1648,9 @@ dependencies, effort, priority, player impact, how it is tested.
     seat and counter.
   - Screenshots of three generated interiors per type beside the hand-built heroes.
 
-### R-40. No pop-in: prefetch the destination when a journey is confirmed — medium
+#### R-40. No pop-in: prefetch the destination when a journey is confirmed — medium
+
+> **Status, 14 December late night:** **Adopted**. Lane 23 owns district streaming.
 
 - **Problem:** the browser open-world site admits that "the first moment after you
   arrive somewhere new can look empty". R-27 streams districts in. Without a plan,
@@ -941,7 +1671,9 @@ dependencies, effort, priority, player impact, how it is tested.
   district and asserts that the tile was ready before arrival. Screenshots of the
   first arrival frame.
 
-### R-41. Baked light for the big interiors — high
+#### R-41. Baked light for the big interiors — high
+
+> **Status, 14 December late night:** **Carried**. W-19.
 
 - **Problem:** the mall atrium, the terminal hall, the station concourse, the car
   park and the club are large spaces. Real-time lights in them cost too much on a
@@ -966,7 +1698,9 @@ dependencies, effort, priority, player impact, how it is tested.
     lightmap on mid).
   - Screenshots of the atrium at the four sizes beside the mall pages in the library.
 
-### R-42. A hero block per district — high
+#### R-42. A hero block per district — high
+
+> **Status, 14 December late night:** **Carried**. W-02.
 
 - **Problem:** a generated district can be consistent and still have nowhere that
   stops you.
@@ -989,7 +1723,9 @@ dependencies, effort, priority, player impact, how it is tested.
 - **How tested:** the hero block is the BUILD-FLOW gate frame for its district, shot
   by day and by night, at the four sizes, beside the district's reference.
 
-### R-43. One generator for viaducts, flyovers and elevated decks — medium
+#### R-43. One generator for viaducts, flyovers and elevated decks — medium
+
+> **Status, 14 December late night:** **Superseded**. Lane 21 (bridges, elevated road) with Lane 14.
 
 - **Problem:** the airport images show a monorail on a viaduct and a flyover
   system. Lane 14 needs elevated lines, and Lane 2 needs flyovers and bridges.
@@ -1014,7 +1750,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - Ramps stay under the maximum slope.
   - Screenshots beside `ref-airport-terminal-monorail-viaduct.jpg`.
 
-### R-44. Water and shoreline as one shader — medium
+#### R-44. Water and shoreline as one shader — medium
+
+> **Status, 14 December late night:** **Carried**. W-11.
 
 - **Problem:** the waterfront, pools, the river and the ferry all need water. There is
   none today.
@@ -1036,7 +1774,9 @@ dependencies, effort, priority, player impact, how it is tested.
 - **How tested:** screenshots of the beach and an estate pool at noon and dusk. The
   cost harness shows one draw call for the sea.
 
-### R-45. A nightlife sign and light kit — medium
+#### R-45. A nightlife sign and light kit — medium
+
+> **Status, 14 December late night:** **Superseded**. Lane 13, with Lane 11's mark pipeline (R-33).
 
 - **Problem:** the nightclub reference is layered signage: marquee bulbs, neon
   script, blade signs, LED walls, searchlights, cove lighting along floor lines.
@@ -1063,7 +1803,9 @@ dependencies, effort, priority, player impact, how it is tested.
   `ref-nightlife-boulevard-neon-facades.jpg`, and no venue shares another's form and
   colour.
 
-### R-46. Junctions generated to real street-design dimensions — medium
+#### R-46. Junctions generated to real street-design dimensions — medium
+
+> **Status, 14 December late night:** **Superseded**. Lane 21's road kit.
 
 - **Problem:** roads need corner radii, stop lines, crossings with dropped kerbs,
   turn arrows, box hatching, drains, signal poles and a kerb with height. They must
@@ -1092,7 +1834,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - Screenshots beside `ref-rainy-downtown-taxi-sportscar.jpg` and
     `ref-downtown-crossing.jpg`.
 
-### R-47. Car parks as data the cars use — medium
+#### R-47. Car parks as data the cars use — medium
+
+> **Status, 14 December late night:** **Superseded**. The vehicle programme: Lane 12 owns parking, ownership and storage.
 
 - **Problem:** kit version 1 has a multi-level car park. Lane 12 owns parking in use.
   Nothing yet says that a bay is a record: whether it is occupied, by whose car, and
@@ -1116,7 +1860,9 @@ dependencies, effort, priority, player impact, how it is tested.
   - No two cars share a bay.
   - The map pin matches the bay.
 
-### R-48. Megascans: a founder decision — needs his account
+#### R-48. Megascans: a founder decision — needs his account
+
+> **Status, 14 December late night:** **Waiting on the founder**. See "Waiting on the founder" below.
 
 - **Problem:** the CC0 libraries are good but thin for scanned ground surfaces:
   asphalt, paving, kerbs, worn plaster.
@@ -1205,6 +1951,42 @@ wording below.
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
 
+## Lane 18 — recreation (14 December 2026, late night)
+
+- **A jump video in the phone.** Record the jump's state every half second (it is
+  already pure data) and replay it as a short clip with the chase camera in the
+  phone's gallery. Shareable, costs almost nothing. Small to medium.
+- **Weekly league nights.** Bowling on Tuesdays, five-a-side on Thursdays, with a
+  table on the venue's board built from settled grades. Gives a reason to return on
+  a day. Medium; data plus a board prop.
+- **Personal bests per skill.** The settled grade and a few numbers (landing
+  distance, lengths swum) kept per activity, shown on the Den's profile. Small.
+- **Roommates come along.** A roommate with a high social or a fitness habit (the Gym
+  Bro) books the same session and is on the court with the player, through the AI
+  schedule. Medium; touches Lane 17's schedules.
+- **Weather-aware suggestions.** In rain the phone's activity card leads with the
+  indoor ones (pool, bowling, cinema). Small, reads the weather Lane 2 owns.
+
+### 14 December — Lane 22, people at work (item 1)
+
+- **Shift change you can watch.** At 07:00 and 19:00 the Mend's night nurse
+  hands over to the day nurse at the desk: two raccoons, a clipboard passed, a
+  yawn. The rota already knows the minute; the client needs a two-person beat.
+  Small, and it is the single best proof that the city runs without you.
+- **"Where is everyone?" on the phone.** A contacts card that says where a cast
+  member is right now ("At Plot Seven until three", "Off today") from
+  `atWorkState`. Lets a player find the Crypto Degen to talk to him. Small; Lane 4
+  owns the phone.
+- **A work-board pin for side jobs.** The cast's side jobs (flyers on Lantern
+  Parade, the Saturday shelf job at the Green Crate) offered to the player as
+  one-off shifts when the cast member is off sick. Medium; reuses `work/jobs.ts`.
+- **Staff remember the player.** A keeper who has served you five times says a
+  different greeting; a nurse who treated you asks how the arm is. Medium; the
+  relationship store already exists.
+- **The rota as a dev overlay.** A debug panel (dev builds only) with a week
+  strip per workplace showing who is on, so lanes can see cover holes at a
+  glance. Small; reads `auditRota`.
+
 ### 14 December — Lane 8, story missions
 
 1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.
@@ -1233,3 +2015,20 @@ wording below.
 - **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
+
+### 14 December — Lane 11, the brand bible
+
+- **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
+  as a receipt drawn with the brand's receipt mark, its lines and the total. The
+  pipeline already makes the mark; small once the till intent exists.
+- **Loyalty stamps that are honest.** A card per café brand: the tenth coffee is
+  free, and the stamp count is saved. A reason to pick Slow Pour over Grindshift,
+  and it is a real saving (tested like a combo). Small to medium.
+- **Brand adverts from the pipeline.** The media wall at Glasswharf, bus shelters
+  and the phone's feed show ads composed from mark, palette, tagline and one menu
+  line, so no advert is ever drawn by hand or off-brand. Medium.
+- **Recognise it without reading.** A tiny quiz in the phone's city guide shows a
+  flat mark and asks which place it is; a player learns the city's brands the way
+  the brief wants (§12). Small, and a good test of whether the marks work.
+- **Night price boards.** After 22:00, Still Open and Last Drop show a different
+  hot-food board, from the same data with an `hours` field per line. Small.

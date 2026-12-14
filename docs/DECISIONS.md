@@ -2021,6 +2021,8 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **Money moves before it is named.** A reward is earned through the Jar and claimed in the save before the card says "+10 to the Jar"; a priced option (Mirek's tab) is checked with `canChoose`, then debited through the Jar, then reported. A reward a closed tab left owed is paid the next time the game is up.
 - **Story trust is real trust.** The story keeps its running total per roommate in its save and hands it to the flat's roommates on mount (they are rebuilt each session), then each new nudge as the difference.
 - **Scenes never trap.** One tap per line, Skip per scene, a decision can be put off with "Not yet" and comes back from the pill.
+- **One card in the flat's card column (14 Dec, late night).** The quest card and the story pill stacked came to 21.2% of an 844x390 screen against the 19% ruling. They now share one slot. A story mission the player started takes it. Otherwise the house's quest has it. With no quest, the story's offer or its "picks up at" pill shows. The street HUD has no quest card, so every chapter's offer is always on the street.
+  - Why: the founder's "one thing on screen at a time". The rent and chores quests are the game's spine and are not hidden by an offer. A mission in progress is what the player is doing right now, so it outranks them.
 
 - **14 Dec · Cast costumes** (`docs/design/CAST-COSTUMES.md`). Approved looks stay as they are. A work costume is a second outfit worn only on shift. Small work pieces (hard hat, hi-vis, apron, tabard, lanyard, tool belt, white coat) are wearables on sockets, built now by Lane 7. Full costumes wait for the founder's art, as he asked to design them. Barefoot stays the default; safety boots are worn only on the building site, and the Night Nurse wears clogs on shift. The Night Nurse keeps her home in Flat 3C and works the night shift at the Mend. Lettering and maker marks on clothes are removed (the Meter Man's chest, the Influencer's hat label, the swoosh-shaped trainer mark).
 - **14 Dec 17:00 · The quality bar** (`docs/QUALITY-BAR.md`). He set a high-fidelity third-person city game as the visual bar for the whole game, while keeping our identity. This overrides GRAPHICS.md wherever they disagree: the look moves from flat colours to PBR materials, real light, post-processing by device tier, dense and ordered streets, and no void anywhere. Raccoons, humour, the global setting and invented names stay. The first load stays small, and high-resolution textures stream in after it. Graphics-pipeline work (lighting, post-processing, materials, skyline) is Lane 2's first job.
@@ -2189,6 +2191,62 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
 
+## 14 December 2026, late night: Lane 18, recreation (`docs/design/ACTIVITIES.md`)
+
+- **Activities are paid at the door, before the first beat.** What: the price is read
+  from content, the wallet debits it, and only then is the session marked paid; an
+  unpaid session never starts, never moves a need, never pays a prize. Why: a venue
+  charges on the way in, unlike the Mend's bill, and the money rule says nothing is
+  announced before the transaction succeeds.
+- **Nothing completes at once: every activity is a run of beats.** What: each beat is
+  sim minutes at one prop with one Lane 3 clip; needs move across the beats, and
+  leaving early keeps what was earned and forfeits the finish bonus. Why: the
+  founder's "do not use an instant-complete action".
+- **Grades are seeded, and skill helps.** What: rough, decent or great from the save's
+  seeded generator plus 0.08 per skill level; five skills (fitness, ball, bowling,
+  reflex, sky). A house prize never exceeds what the door took. Why: deterministic
+  for the server later, and never a money machine.
+- **The jump is its own pure phase machine, tandem first.** What: briefing, kit-up,
+  board, climb, door, freefall, canopy, landed, stepped in fixed 0.05 s ticks so any
+  frame rate lands in the same place; the automatic opener always fires; a flare in
+  the window lands soft; distance from the target grades it. A tandem's practice
+  opens the solo jump. Why: the founder's "an actual experience ... not a button".
+- **Lane 18's rooftop events are community events, never a bar.** Thin Air stays Lane
+  13's. Why: one owner per venue.
+- **Free things stay free.** The Green and the beach cost nothing; five-a-side is a
+  share of the pitch hire. Why: The Green's card, "free things to do when the jar is
+  empty".
+
+## 14 December 2026, late night: Lane 22, people at work (`docs/design/CAST-AT-WORK.md`)
+
+- **A rota is data and where somebody is is a pure function of it and the clock.**
+  What: `content/atwork/` holds workplaces, posts and rotas; `sim/atwork/` answers
+  who is where, in what, at a minute, and audits a whole week. Why: the same nurse
+  must be on the same ward at the same minute on every device and on the server,
+  and a person nobody is looking at must cost nothing.
+- **A shift belongs to the day it starts, and the week is Lane 13's.** What: move-in
+  day is a Friday (`NIGHT_WEEK`), read through `WORK_WEEK`. Why: one week in the
+  game; the club's door must be staffed on the night its programme says.
+- **The Mend never shuts.** What: fourteen staff, nurses on twelve-hour shifts four
+  on and three off; the Night Nurse runs the night desk Monday to Thursday. Why:
+  the founder asked for the hospital lady to be in the hospital, and a hospital
+  with nobody at three in the morning reads as a set.
+- **Safety boots are worn by everybody on the building site.** What: the crew, the
+  foreman, the Boss on his visits and the night patrol. Why: the ruling of
+  14 December puts boots "on the building site and nowhere else"; it names the
+  place, not a role. Clogs stay the Night Nurse's alone.
+  **Confirmed by the main coordinator, 14 December late night:** boots on Plot
+  Seven only (crew, foreman, the Boss on site visits, the site patrol). Barefoot
+  stays the default everywhere else.
+- **Staff share approved models at their own builds.** What: as the Mend already
+  did (its doctor is the Bill-Payer's model), and the audit fails two staff on one
+  model at one build in one workplace at once. Why: no new models are needed to
+  staff the city, and two of one model never read as one.
+- **Nobody at work is placed on a lie anchor or on furniture.** What: a post is a
+  staff spot, a seat's sit anchor, a round or a counter; a test fails any staff
+  spot or round stop inside a floor object. Why: the founder's photo of a raccoon
+  standing on a ward bed.
+
 ## 14 December 2026, late night: Lane 23, the budget harness and the first-load test
 
 - **Scene budgets per tier and kind live in `packages/content/src/perf/budgets.ts`.**
@@ -2275,3 +2333,56 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
+
+- **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
+- **Lanes 31 and 32 build 17 of the 21 new recommendations** (80%, as he asked). The four left out depend on places not yet built.
+- **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
+- **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
+- **Story mode is skippable.**
+
+## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
+
+- **L11-1. A brand is data, in one typed and zod-checked shape.**
+  - What: name, category, tagline, packaging, interior, mark, palette, signage, format, district, hours, staff, uniform, and what it sells as a menu, shelves or services. 47 brands: 40 new ones and the Row's 7.
+  - Why: the brief asks for a catalogue that keeps one identity in every place. A schema test fails the build on a broken rule (word limits, whole Coins, marks in their box, sign contrast).
+- **L11-2. Menu lines are bought through the one purchase path.**
+  - What: `buyable()` falls back to a brand's menu line after shop and catalogue items, so `buyItem` and the one wallet sell a Crumbcoat box exactly like a loaf.
+  - Why: no second till, no second price list, and a save file only ever holds ids the game knows.
+- **L11-3. Shops sell slices of the one catalogue.**
+  - What: a shop brand declares `ShelfRule`s and a price multiplier, the way venues do. It never keeps a list of its own.
+  - Why: two shops of one category differ by which end of the shelf they buy from and by price, which is what a player can feel.
+- **L11-4. The Row's seven shops keep their names and hours.**
+  - What: The Late Shelf, The Green Crate, Second Thread, Nail and Bucket, Market Hall, The Long Room and The Short Lease are on the brand standard. Their hours are read from their venue.
+  - Why: players already know them, and a sign that disagrees with the door is a bug.
+- **L11-5. Uniforms are wearables on sockets, never shoes.**
+  - Why: D-002 and barefoot by default (tested).
+- **L11-6. Dealers split by size.**
+  - What: The Short Lease sells small wheels (bicycle to hatchback), Keyturn Motors the car floor.
+  - Takes effect with Lane 12's vehicle work.
+- **L11-7. Sign letters stand at 3:1 or better against the face.**
+  - Why: WCAG contrast, tested on every brand, so a sign is readable from the street on a phone.
+- **L11-8. R-33 is implemented as pure SVG strings in content.**
+  - What: `brands/pipeline.ts` makes, from each mark's one shape list, the full-colour mark, the day and night sign face (night follows `signage.light`), the district sign atlas, and three flat marks (interface in `currentColor`, receipt in black, uniform in its trim) drawn through an SVG mask so a cut stays a cut.
+  - Why: the client paints these to textures at run time, so there are no downloaded bytes (R-27), and no version can drift from another.
+- **L11-9. Competing names in the big categories.**
+  - What: coffee, burgers and fashion get a second brand (Slow Pour, Hotplate, Off The Rail), joining the pairs that already existed. A shoe shop (Toe Room), a street kiosk (Pocket Stop) and a hotel (The Overnight) are added. A test keeps two names in each contested category.
+  - Why: the next-gen brief, §8 and §12.
+- **L11-10. The retail street is called Linden Walk for now.**
+  - What: the district id `linden-walk`, with a fill plan in `docs/design/RETAIL-STREET.md`.
+  - Why: brands need an address now. Lane 2 lays the street out and may rename it; that is a one-word change.
+- **L11-11. Clubs, bars and activities are built by their new lanes.**
+  - What: The Deep End and Half Measures go to Lane 13. The cinema's showings, the arcade and the gym's workouts are Lane 18's activities. Their brand identity stays in the bible and is supplied through the coordinator.
+  - Why: the eighteen-lane split. One brand catalogue keeps one identity.
+- **L11-12. The convenience store is Still Open, and Small Hours is Lane 13's late-food counter.**
+  - What: Lane 13 had already merged a late-food venue called Small Hours in Lampside. The bible's 24-hour convenience store, not yet merged, takes the name Still Open (id `still-open`), with the same mark, palette and tagline.
+  - Why: one name, one place. Renaming the unmerged one moves nothing a player or another lane already holds. Lane 13's three new venues (Thin Air, Loud Neighbours, Small Hours) are entered in the bible from its data (`brands/night.ts`), and a test holds all five of its venues equal to their bible entries.
+- **L11-13. Every brand front has a frame finish.**
+  - What: `signage.finish`, one of nine materials, on all 50 brands. Shopfront modules read it for the portal, soffit and fascia.
+  - Why: the 14 December architecture references (`ref-mall-atrium-skylight`, `ref-retail-street-towers-dusk`). Each unit there is known at a glance by its frame. Tested for variety.
+- **L11-14. The vehicle market has twelve makers of our own.**
+  - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
+  - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.

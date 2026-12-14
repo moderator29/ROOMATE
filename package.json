@@ -30,7 +30,9 @@
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",
     "asset:intake": "tsx tools/perf/intake/intake.ts",
-    "asset:check": "tsx tools/perf/intake/check.ts"
+    "asset:check": "tsx tools/perf/intake/check.ts",
+    "brands:board": "tsx tools/brands/brand-board.ts",
+    "brands:doc": "tsx tools/brands/brand-doc.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.38.0",

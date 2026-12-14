@@ -1,3 +1,4 @@
+export { StoryCardSlot } from './StoryCardSlot.tsx';
 export { StoryPill } from './StoryPill.tsx';
 export { StoryStage } from './StoryStage.tsx';
 export { useStoryRunner } from './runner.ts';

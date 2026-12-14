@@ -3,30 +3,53 @@
  * the arrival (directive §9D). Nothing is charged until the player confirms;
  * nothing is announced until it happened.
  *
- * The ways offered are the travel store's choices for this journey, priced
- * against the purse. Lane 15's item 3 replaces their source with the real
- * network (`planJourneys`) and pays through the sim wallet.
+ * The ways offered come from `../ways.ts`: the same street walk the panel
+ * shows, the one taxi fare, and whatever the Tailway planner returns. The
+ * fare is paid through the sim wallet when the player confirms.
  */
 
-import { useState } from 'react';
-import { CarTaxiFront, Check, ChevronLeft, Clock, Footprints, House, MapPin } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  Bus,
+  CarTaxiFront,
+  Check,
+  ChevronLeft,
+  Clock,
+  Footprints,
+  House,
+  MapPin,
+  Ship,
+  TrainFront,
+  TramFront,
+} from 'lucide-react';
 import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
-import { formatClock, type DestinationRecord } from '@roomate/sim';
+import { formatClock, type CityPoint, type DestinationRecord } from '@roomate/sim';
+import { useGameStore } from '../../game/store.ts';
+import { useJarClock } from '../../state/jar.ts';
+import { useProfile } from '../../state/profile.ts';
 import { cx, vars } from '../../ui/index.ts';
-import { minutesLabel } from '../format.ts';
-import { journeyView, useChoices, useTravel, type Arrival } from '../travelStore.ts';
+import { mapMinute, minutesLabel } from '../format.ts';
+import { journeyView, useTravel, type Arrival } from '../travelStore.ts';
+import { waysTo, type WayKind } from '../ways.ts';
 import { MapButton, MapIconButton } from './controls.tsx';
 import { accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
-const MODE_ICON: Readonly<Record<string, React.JSX.Element>> = {
+const MODE_ICON: Readonly<Record<WayKind, React.JSX.Element>> = {
   walk: <Footprints size={18} strokeWidth={2.2} />,
-  cab: <CarTaxiFront size={18} strokeWidth={2.2} />,
+  taxi: <CarTaxiFront size={18} strokeWidth={2.2} />,
+  bus: <Bus size={18} strokeWidth={2.2} />,
+  metro: <TrainFront size={18} strokeWidth={2.2} />,
+  intercity: <TrainFront size={18} strokeWidth={2.2} />,
+  glide: <TramFront size={18} strokeWidth={2.2} />,
+  ferry: <Ship size={18} strokeWidth={2.2} />,
 };
 
 export interface GoPanelProps {
   readonly record: DestinationRecord;
   readonly fromName: string;
+  /** Where the player stands, in city metres: the same point the panel measured from. */
+  readonly from: CityPoint;
   readonly onBack: () => void;
   readonly onWalkIn: () => void;
 }
@@ -100,16 +123,31 @@ function ArrivalView({
   );
 }
 
-export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): React.JSX.Element {
+export function GoPanel({
+  record,
+  fromName,
+  from,
+  onBack,
+  onWalkIn,
+}: GoPanelProps): React.JSX.Element {
   const journey = useTravel((s) => s.journey);
   const arrival = useTravel((s) => s.arrival);
   const refusal = useTravel((s) => s.refusal);
-  const depart = useTravel((s) => s.depart);
+  const departOn = useTravel((s) => s.departOn);
   const acknowledge = useTravel((s) => s.acknowledge);
-  const choices = useChoices().filter((choice) => choice.offered);
-  const firstAffordable = choices.find((choice) => choice.affordable)?.option.mode.id ?? null;
+  const clock = useGameStore((s) => s.clock);
+  const balanceMinor = useProfile((s) => s.coinsMinor);
+  const at = useJarClock();
+  const minuteOfDay = mapMinute(clock);
+  const ways = useMemo(
+    () => waysTo(record, from, clock.day * 1440 + minuteOfDay, minuteOfDay, balanceMinor),
+    [record, from, clock.day, minuteOfDay, balanceMinor],
+  );
   const [picked, setPicked] = useState<string | null>(null);
-  const chosen = picked ?? firstAffordable;
+  const chosen =
+    ways.find((way) => way.id === picked && way.available) ??
+    ways.find((way) => way.recommended) ??
+    null;
 
   if (arrival !== null) {
     return (
@@ -171,48 +209,55 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
           </span>
           <span className={styles.legText}>{record.name}</span>
         </div>
-        {choices.length === 0 ? (
+        {ways.length === 0 ? (
           <p className={styles.empty} data-testid="travel-none">
             {t('travel.none')}
           </p>
         ) : (
           <ul className={styles.options} role="radiogroup" aria-label={t('nav.how')}>
-            {choices.map((choice) => {
-              const mode = choice.option.mode;
-              const on = chosen === mode.id;
+            {ways.map((way) => {
+              const on = chosen?.id === way.id;
               return (
-                <li key={mode.id}>
+                <li key={way.id}>
                   <button
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    disabled={!choice.affordable}
+                    disabled={!way.available}
                     className={cx(styles.option, on && styles.optionOn)}
                     onClick={() => {
-                      setPicked(mode.id);
+                      setPicked(way.id);
                     }}
-                    data-testid={`travel-${mode.id}`}
+                    data-testid={`travel-${way.id}`}
+                    data-fare-minor={String(way.fareMinor)}
+                    data-minutes={way.minutes.toFixed(3)}
                   >
                     <span className={styles.optionIcon} aria-hidden="true">
-                      {MODE_ICON[mode.kind] ?? MODE_ICON['walk']}
+                      {MODE_ICON[way.kind]}
                     </span>
                     <span className={styles.optionText}>
-                      <span className={styles.optionName}>{mode.label}</span>
+                      <span className={styles.optionName}>
+                        {way.label}
+                        {way.recommended ? (
+                          <span className={styles.optionBest}>{t('nav.way.best')}</span>
+                        ) : null}
+                      </span>
                       <span className={styles.optionFacts}>
-                        {minutesLabel(choice.option.minutes)}
-                        {mode.waitMinutes > 0
-                          ? ` · ${t('travel.wait', { minutes: formatNumber(Math.round(mode.waitMinutes)) })}`
-                          : ''}
+                        {way.available || way.reason === null
+                          ? [minutesLabel(way.minutes), way.detail]
+                              .filter((part) => part !== '')
+                              .join(' · ')
+                          : way.reason}
                       </span>
                     </span>
-                    <span
-                      className={cx(styles.optionFare, !choice.affordable && styles.optionShort)}
-                      data-testid={`fare-${mode.id}`}
-                    >
-                      {choice.option.coins === 0
-                        ? t('travel.free')
-                        : formatCoins(choice.option.coins)}
-                    </span>
+                    {way.available || way.fareMinor > 0 ? (
+                      <span
+                        className={cx(styles.optionFare, !way.available && styles.optionShort)}
+                        data-testid={`fare-${way.id}`}
+                      >
+                        {way.fareMinor === 0 ? t('travel.free') : formatCoins(way.fareMinor)}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );
@@ -230,7 +275,18 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
         <MapButton
           disabled={chosen === null}
           onClick={() => {
-            if (chosen !== null) depart(chosen);
+            if (chosen === null) return;
+            departOn(
+              {
+                to: record.place,
+                modeId: chosen.kind,
+                coins: chosen.fareMinor,
+                minutes: chosen.minutes,
+                distanceM: chosen.metres,
+              },
+              t('nav.paid.note', { way: chosen.label, place: record.name }),
+              at,
+            );
           }}
           testId="go-confirm"
         >

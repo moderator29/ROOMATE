@@ -465,6 +465,7 @@ export function CityMap(): React.JSX.Element {
           <GoPanel
             record={selected}
             fromName={recordOf(hereId)?.name ?? t('map.here')}
+            from={player}
             onBack={stepBack}
             onWalkIn={() => {
               useTravel.getState().acknowledge();

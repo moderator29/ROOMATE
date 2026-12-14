@@ -2469,3 +2469,15 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
 - **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
 - No new dependency.
+
+## 14 December 2026, late night: Lane 15, journeys on the map
+
+- **One taxi fare: the Flag's.**
+  - What: the map's taxi is priced by `HAIL_FARE` through `sim/transit`'s `quoteFlag`, the same table and time-of-day bands the Kerb already charges. The map's old `TRAVEL_MODES` cab is no longer offered by the map (the Go sheet keeps it until Lane 15's Q9).
+  - Why: the coordinator asked for one fare source, the content value the vehicle and transit lanes already use. Two taxis with two prices for one trip is the mismatch the founder would notice first.
+- **One distance and time for a walk, everywhere on the map.**
+  - What: the list, the place panel and the confirm step all measure a walk with `navigation`'s street route at the travel table's walking speed (`map/ways.ts` `walkTo`). Public transport options are exactly what `planJourneys` returns, with its own walks to and from the stations.
+  - Why: the confirm step said "under 1 min" while the panel said 80 m from a different calculation.
+- **A map journey is paid through the sim wallet.**
+  - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
+  - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.

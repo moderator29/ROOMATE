@@ -1068,7 +1068,7 @@ Survey done; no code changed yet. Statuses use the founder's words.
 - [ ] Q3. Live markers: open or shut by hours from the brand bible (`content/brands/`), tonight's events from Lane 13's programme, closures — **Not started**.
 - [ ] Q4. Friends on the map from real presence (never faked), with privacy — **Not started**.
 - [ ] Q5. The route line on the map and in the world (a ground line to the door) — **Not started** (map line done; world line with Lane 21's road kit).
-- [ ] Q6. The journey flow with real options from `planJourneys`: walk, taxi (one fare source, Lane 12's), rail, bus; confirm, then pay through the sim wallet's `debit` — **Not started**.
+- [x] Q6. The journey flow with real options — **Tested** (Lane 15, 14 Dec). `map/ways.ts`: walk on the street route the panel shows, taxi on the one Flag fare (`HAIL_FARE`, DECISIONS), rail, bus and ferry exactly as `planJourneys` returns; the practical choice marked; refusals in words; confirm, then `travelStore.departOn` pays through the Jar's `debit`. Evidence: `apps/client/src/map/ways.test.ts`, `tests/e2e/map.spec.ts` (panel and confirm agree; purse moves by exactly the fare shown, plus the first-visit reward). Still to come: buying a Tailway ticket and riding it (Q7).
 - [ ] Q7. Fast travel by rail or taxi through the travel transition, and the arrival card — **Not started**.
 - [ ] Q8. Search, saved places and collections polished; W-13 stages (open, built, planned, locked) from Lane 32 through the registry's `stage` — **Not started** (`stage` field ready).
 - [ ] Q9. The Go sheet (`hud/go/goPlaces.ts`) reads the registry, not the graph — **Not started** (with Lane 35/36).

@@ -889,6 +889,8 @@ the interface rulings).
 What changed: one lift machine in `packages/sim/src/lift`; lift banks, stairs, escalators and lobbies in the building kit (`packages/content/src/building/vertical.ts`, `packages/world/src/building/vertical.ts`); `LiftShafts` running cars on the client; `liftRows` and `LiftPanel` taking any building's plate; Tern House on Tower Quay; lifts and stairs added to the glass tower, apartment tower, block, car park and terminal; night rooms fixed (the interior material was stuck at noon).
 Who it serves: Lane 20 (mall lifts and escalators), Lanes 26 and 27 (towers, Studio 12A on floor 12), Lane 1 (terminal), Lane 17 (people riding them, through `callLift`), Lane 2 (placing Tern House).
 
+Review fixes, same night: the harness sky is a gradient dome with an afterglow at dusk; the villa shot sees its garden and pool over a knee-high wall; the shadow box fits each framing, so no acne stripes; the harness street stands on the road kit's paving, asphalt and kerbs; shots are JPEG, 1280 wide. Cloud B's sound is wired: lobbies set the ear's zone, escalators hum as area emitters, lift dings and doors play at the landing (`BuildingSounds`, `playAt`).
+
 ## Lane 24b — Nosy's engine on the Anthropic API (cloud B), 14 December, late night
 
 Read in full: `CLAUDE.md`, the cloud B common brief, `docs/design/COPILOT.md`, the

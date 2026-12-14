@@ -49,9 +49,11 @@ import {
 import { assembleBuilding, skylineStandIns, type BuildingPlacement } from '@roomate/world';
 import { lampGlow } from '@roomate/sim';
 import { BuildingSet } from '../kit/BuildingSet.tsx';
+import { BuildingSounds } from '../kit/BuildingSounds.tsx';
 import { LiftShafts } from '../kit/LiftShafts.tsx';
 import { outdoorSky } from '../../OutdoorLight.tsx';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
+import { SkyDome, skyColours } from './SkyDome.tsx';
 import { StreetGround, STREET } from './StreetGround.tsx';
 import '../../preview/preview.css';
 
@@ -113,7 +115,10 @@ const PLACEMENTS: readonly BuildingPlacement[] = [
 ];
 
 /** Every lift shaft on the street, for the cars: records are the same at every tier. */
-const SHAFTS = PLACEMENTS.flatMap((placement) => assembleBuilding(placement, 'far').lifts);
+const ASSEMBLED = PLACEMENTS.map((placement) => assembleBuilding(placement, 'far'));
+const SHAFTS = ASSEMBLED.flatMap((building) => building.lifts);
+const INCLINES = ASSEMBLED.flatMap((building) => building.inclines);
+const LOBBIES = ASSEMBLED.flatMap((building) => building.lobbies);
 
 /** Where each framing stands and what it looks at, world metres. */
 const VIEWS = {
@@ -139,7 +144,7 @@ const VIEWS = {
   'tern-house': { at: [270, 2.4, 6], look: [288, 26, 40] },
   'tern-lobby': { at: [292, 1.7, 22.5], look: [289, 1.9, 36] },
   'tower-lobby': { at: [40, 1.7, -4], look: [38, 2, -22] },
-  boss: { at: [37, 3.4, 3.2], look: [46, 4.2, 26] },
+  boss: { at: [36, 5.2, 0.6], look: [46, 3, 27] },
   estate: { at: [-66, 4.5, 11.5], look: [-100, 5, -6] },
   'estate-aerial': { at: [-58, 48, 52], look: [-100, 0, -8] },
 } as const;
@@ -204,9 +209,17 @@ function Sun({
   const dz = bx * Math.sin(turn) + bz * Math.cos(turn);
   const up = Math.tan((40 * Math.PI) / 180);
   const reach = 160;
+  /*
+   * The shadow box hugs what the framing looks at: a close crop gets a few
+   * centimetres a texel, so a grazing wall shows no acne stripes.
+   */
+  const half = Math.min(90, Math.max(28, Math.hypot(fx, fz, look[1] - at[1]) * 1.3));
+  const dark = Math.max(0, Math.min(1, 1 - sky.sunIntensity / 1.1));
+  const skyLow = skyColours(sky.behind, dark, hour).horizon;
   return (
     <>
-      <color attach="background" args={[sky.behind]} />
+      <color attach="background" args={[skyLow]} />
+      <SkyDome horizon={sky.behind} dark={dark} hour={hour} />
       {/* Harder than the district's light: the kit is judged on its reveals and shadows. */}
       <hemisphereLight args={[sky.sky, sky.ground, sky.hemisphere * 0.6]} />
       <ambientLight intensity={sky.fill * 0.45} color={sky.sky} />
@@ -217,16 +230,16 @@ function Sun({
         color={sky.sun}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
-        shadow-camera-left={-90}
-        shadow-camera-right={90}
-        shadow-camera-top={90}
-        shadow-camera-bottom={-90}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.05}
+        shadow-camera-left={-half}
+        shadow-camera-right={half}
+        shadow-camera-top={half}
+        shadow-camera-bottom={-half}
         shadow-camera-near={1}
         shadow-camera-far={420}
       />
-      <fog attach="fog" args={[sky.behind.getHex(), 140, 2600]} />
+      <fog attach="fog" args={[skyLow.getHex(), 140, 2600]} />
     </>
   );
 }
@@ -292,6 +305,7 @@ export function ArchitecturePreview(): React.JSX.Element {
           {...(tier === undefined ? {} : { tier })}
         />
         <LiftShafts shafts={SHAFTS} viewerRef={viewerRef} />
+        <BuildingSounds inclines={INCLINES} lobbies={LOBBIES} viewerRef={viewerRef} />
         <FollowCamera viewerRef={viewerRef} />
         <OrbitControls target={[frame.look[0], frame.look[1], frame.look[2]]} makeDefault />
         <Measure onSample={setCost} />

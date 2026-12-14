@@ -1945,13 +1945,19 @@ MALL_LIFT_TUNING)`, its five tests kept in `lift/machine.test.ts`;
         one `ESCALATOR` standard in `content/building/vertical.ts`.
   - [x] Lobbies name their sound zone (`tower-lobby`, `mall-atrium`;
         `LobbyDef.zone`), recorded as `lobbies` on every assembled building.
-  - [ ] When Cloud B's engine lands on integration: `useSoundZone` from the
-        `lobbies` records, one `BUILDING_SOUND.escalator` area emitter per
-        escalator incline, and `liftArrives`/`liftDoors` through `playAt`
-        in `LiftShafts` instead of the earshot check.
+  - [x] Cloud B's engine wired: `BuildingSounds` puts the ear in a lobby's
+        zone (`lobbyAt`, tested) and runs one `BUILDING_SOUND.escalator` area
+        emitter per escalator; `LiftShafts` plays `liftArrives`/`liftDoors`
+        through `playAt` at the landing doors.
   - [ ] Merge the cars into one draw per material (today about 8 meshes a car,
         drawn only within 60 m).
   - [ ] People using them (Lane 17): the kit's `callLift` is the hook.
+- [x] Coordinator review fixes (14 Dec): gradient sky dome with afterglow
+      (harness `SkyDome`, fog follows the horizon); villa camera raised and
+      the street wall at knee height; shadow box fitted to each framing (no
+      acne stripes); harness ground, pavements and kerbs on the road kit's
+      paving, asphalt and kerb materials (Lane 2's CC0 sets swap in through
+      `setRoadMaterialSet`); shots JPEG q72 at 1280 wide (`helpers/jpeg.ts`).
 - [ ] Tower shells with real floors behind the glass: floor plates, cores
       and plant room as records for Lanes 7, 26, 27; a per-floor assembly
       entry so an interior scene draws its own landing.

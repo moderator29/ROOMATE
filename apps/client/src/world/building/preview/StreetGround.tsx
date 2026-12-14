@@ -6,7 +6,8 @@
  */
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Color, Matrix4, type InstancedMesh } from 'three';
+import { BoxGeometry, Color, Matrix4, PlaneGeometry, type InstancedMesh } from 'three';
+import { roadMaterials } from '../../road/roadMaterials.ts';
 
 /** The cross-section, metres from the north building line. */
 export const STREET = {
@@ -18,10 +19,16 @@ export const STREET = {
   kerb: 0.14,
 } as const;
 
-const ASPHALT = '#3c3e41';
-const PAVING = '#a7a39b';
-const KERB = '#c4c0b7';
-const GROUND = '#7b7973';
+/** The ground plane past the lots; the road kit's paving runs out to it. */
+const GROUND_SIZE = 3200;
+
+/** The road kit's maps tile in metres, so every surface's UVs are metres. */
+function inMetres<T extends PlaneGeometry | BoxGeometry>(geometry: T, u: number, v: number): T {
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
+  uv.needsUpdate = true;
+  return geometry;
+}
 
 export function StreetGround({ night }: { night: number }): React.JSX.Element {
   const { pavement, carriageway, width, length, kerb } = STREET;
@@ -37,6 +44,16 @@ export function StreetGround({ night }: { night: number }): React.JSX.Element {
     return out;
   }, []);
   const road = pavement + carriageway / 2;
+  const surfaces = roadMaterials();
+  const geometry = useMemo(
+    () => ({
+      ground: inMetres(new PlaneGeometry(GROUND_SIZE, GROUND_SIZE), GROUND_SIZE, GROUND_SIZE),
+      carriageway: inMetres(new PlaneGeometry(length, carriageway), length, carriageway),
+      pavement: inMetres(new BoxGeometry(length, kerb, pavement), length, pavement),
+      kerb: inMetres(new BoxGeometry(length, kerb + 0.01, 0.3), length, 0.3),
+    }),
+    [length, carriageway, kerb, pavement],
+  );
   const dashMesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = dashMesh.current;
@@ -48,29 +65,42 @@ export function StreetGround({ night }: { night: number }): React.JSX.Element {
 
   return (
     <group name="harness-street">
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, 0]} receiveShadow>
-        <planeGeometry args={[6000, 6000]} />
-        <meshStandardMaterial color={GROUND} roughness={0.95} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, road]} receiveShadow>
-        <planeGeometry args={[length, carriageway]} />
-        <meshStandardMaterial color={ASPHALT} roughness={0.9} />
-      </mesh>
+      <mesh
+        rotation-x={-Math.PI / 2}
+        position={[0, -0.01, 0]}
+        geometry={geometry.ground}
+        material={surfaces.paving}
+        receiveShadow
+      />
+      <mesh
+        rotation-x={-Math.PI / 2}
+        position={[0, 0.002, road]}
+        geometry={geometry.carriageway}
+        material={surfaces.asphalt}
+        receiveShadow
+      />
       <instancedMesh ref={dashMesh} args={[undefined, undefined, dashes.length]}>
         <boxGeometry args={[3, 0.01, 0.14]} />
         <meshStandardMaterial color="#d9d6cc" roughness={0.7} />
       </instancedMesh>
       {[pavement / 2, width - pavement / 2].map((z) => (
-        <mesh key={z} position={[0, kerb / 2, z]} receiveShadow castShadow>
-          <boxGeometry args={[length, kerb, pavement]} />
-          <meshStandardMaterial color={PAVING} roughness={0.85} />
-        </mesh>
+        <mesh
+          key={z}
+          position={[0, kerb / 2, z]}
+          geometry={geometry.pavement}
+          material={surfaces.paving}
+          receiveShadow
+          castShadow
+        />
       ))}
       {[pavement - 0.15, width - pavement + 0.15].map((z) => (
-        <mesh key={z} position={[0, kerb / 2 + 0.004, z]} receiveShadow>
-          <boxGeometry args={[length, kerb + 0.01, 0.3]} />
-          <meshStandardMaterial color={KERB} roughness={0.7} />
-        </mesh>
+        <mesh
+          key={z}
+          position={[0, kerb / 2 + 0.004, z]}
+          geometry={geometry.kerb}
+          material={surfaces.kerb}
+          receiveShadow
+        />
       ))}
       {lamps.map((x) => (
         <group key={x} position={[x, kerb, pavement - 0.6]}>

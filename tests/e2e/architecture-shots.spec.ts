@@ -9,6 +9,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import { shootJpeg } from './helpers/jpeg.ts';
 
 const OUT = 'docs/screens/architecture';
 
@@ -95,7 +96,7 @@ test('the building kit, every framing, day and night', async ({ page }, info) =>
     const cost = await page.evaluate(() => (window as Probe).__architectureCost);
     expect(cost).toBeDefined();
     if (cost !== undefined) costs[`${shot.view}-${shot.time}`] = cost;
-    await page.screenshot({ path: `${OUT}/${shot.view}-${shot.time}-${info.project.name}.png` });
+    await shootJpeg(page, `${OUT}/${shot.view}-${shot.time}-${info.project.name}.jpg`);
   }
   if (only === undefined)
     await writeFile(`${OUT}/cost-${info.project.name}.json`, `${JSON.stringify(costs, null, 2)}\n`);

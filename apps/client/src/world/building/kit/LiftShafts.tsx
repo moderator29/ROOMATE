@@ -23,7 +23,7 @@ import {
   MeshStandardMaterial,
   Object3D,
 } from 'three';
-import { LIFT } from '@roomate/content';
+import { BUILDING_SOUND, LIFT } from '@roomate/content';
 import type { LiftShaft } from '@roomate/world';
 import {
   createRng,
@@ -37,7 +37,7 @@ import {
   type LiftState,
   type RngState,
 } from '@roomate/sim';
-import { playSound } from '../../../audio/bus.ts';
+import { playAt } from '../../../audio/engine/engine.ts';
 
 interface Car {
   readonly shaft: LiftShaft;
@@ -252,10 +252,17 @@ export function LiftShafts({ shafts, viewerRef }: LiftShaftsProps): React.JSX.El
       if (step.events.length === 0 || viewer === null) continue;
       const near = Math.hypot(viewer.x - car.shaft.x, viewer.z - car.shaft.z) < EARSHOT;
       if (!near) continue;
+      /* At the landing doors, on the car's level, so the engine places and occludes it. */
+      const doors = {
+        x: car.shaft.x + Math.sin(car.shaft.rotationY) * car.shaft.landing,
+        y: step.state.y + 1.2,
+        z: car.shaft.z + Math.cos(car.shaft.rotationY) * car.shaft.landing,
+      };
       for (const event of step.events) {
-        if (event.kind === 'chime') playSound('liftDing', { gain: 0.6 });
-        if (event.kind === 'arrived') playSound('slideOpen', { gain: 0.5 });
-        if (event.kind === 'doors-shut') playSound('slideClose', { gain: 0.5 });
+        const { liftArrives, liftDoors } = BUILDING_SOUND;
+        if (event.kind === 'chime') playAt(liftArrives.sound, doors, { cls: liftArrives.cls });
+        if (event.kind === 'arrived') playAt(liftDoors.sound, doors, { cls: liftDoors.cls });
+        if (event.kind === 'doors-shut') playAt('slideClose', doors, { cls: liftDoors.cls });
       }
     }
   });

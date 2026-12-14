@@ -160,11 +160,11 @@ export const BOSS_DUPLEX: BuildingDesign = {
     ],
     hedges: [{ x: 8.4, z: -35.4, width: 6, depth: 1, height: 1.6 }],
     walls: [
-      /* White boundary: a low wall to the street with a gate gap, tall walls down the sides and back. */
-      { x: -15, z: -0.4, width: 11.6, depth: 0.3, height: 1.2, finish: 'render-white' },
-      { x: 0.4, z: -0.4, width: 14.6, depth: 0.3, height: 1.2, finish: 'render-white' },
-      { x: -3.9, z: -0.5, width: 0.5, depth: 0.5, height: 2.2, finish: 'render-white' },
-      { x: 0, z: -0.5, width: 0.5, depth: 0.5, height: 2.2, finish: 'render-white' },
+      /* White boundary: a low wall to the street (knee height, so the garden reads) with a gate gap, tall walls down the sides and back. */
+      { x: -15, z: -0.4, width: 11.6, depth: 0.3, height: 0.9, finish: 'render-white' },
+      { x: 0.4, z: -0.4, width: 14.6, depth: 0.3, height: 0.9, finish: 'render-white' },
+      { x: -3.9, z: -0.5, width: 0.5, depth: 0.5, height: 1.6, finish: 'render-white' },
+      { x: 0, z: -0.5, width: 0.5, depth: 0.5, height: 1.6, finish: 'render-white' },
       { x: -15, z: -36, width: 0.3, depth: 35.5, height: 2.1, finish: 'render-white' },
       { x: 14.7, z: -36, width: 0.3, depth: 35.5, height: 2.1, finish: 'render-white' },
       { x: -15, z: -36, width: 30, depth: 0.3, height: 2.1, finish: 'render-white' },

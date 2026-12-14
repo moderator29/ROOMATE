@@ -126,3 +126,15 @@ The founder's words: every character has a place where they do their work; the b
 - **Lane 4**: messaging upgraded to a real **inbox** listing every conversation, tap to open a direct message, **group chats with invite**, sending in groups, online dots, unread counts and moderation; the character studio redesign (large preview, rotate, zoom, categories, saved looks, wearables fitted on sockets).
 - **Lane 6**: support tickets saved in Supabase with status the player can track; the admin queue with roles, server-side permission checks and audit log; COPILOT.md and ADMIN.md.
 - **Lane 8**: story missions that use the new places (hospital, construction site, court) as they land.
+
+# Master directive, 14 December 19:00
+
+Every lane reads `docs/QUALITY-BAR.md` in full and `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` line by line. Then it records an acknowledgement in `docs/ACKNOWLEDGEMENTS.md` in its next hand-back. The acknowledgement covers: its ownership area, its deliverables, its dependencies, its testing duty, its visual-quality duty, and the first task it is doing now.
+
+- **Lane 2** adds Tower Quay skyscrapers and plazas (glass towers, stone towers, a footbridge, a tree-lined boulevard) and puts the ground first.
+- **Lane 5** moves the UI to the neutral base, with place colour as the accent layer.
+- **Lane 9 — Recommendations and research (new).** It writes docs only, never game code. Its jobs:
+  1. Archive the superseded active ideas in `docs/IDEAS.md` to `docs/ideas/ARCHIVE-2026-12-14.md`, keeping the history.
+  2. Write `docs/RESEARCH.md` from the prompt's research library (§13 and §14): what was studied, why it works, which lane it helps, and its licence and performance notes.
+  3. Keep a new ranked queue in `docs/IDEAS.md` to the new standard, each item with impact, system, dependencies, effort and player benefit.
+  4. Each round, review the merged game's screenshots and propose fixes.

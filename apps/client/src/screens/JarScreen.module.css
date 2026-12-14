@@ -78,6 +78,7 @@
 
 .papers {
   composes: row from '../ui/family.module.css';
+  composes: card from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
@@ -96,7 +97,7 @@
   height: 40px;
   border-radius: var(--radius-m);
   background: var(--c-night-lift);
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .papersTitle {

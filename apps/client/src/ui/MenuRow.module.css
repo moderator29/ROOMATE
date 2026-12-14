@@ -27,6 +27,8 @@
   pointer-events: none;
 }
 
+/* Spelled out so the ring does not replace the bevel the row stands on. */
+
 .icon {
   display: grid;
   place-items: center;

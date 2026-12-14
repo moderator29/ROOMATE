@@ -22,8 +22,45 @@
   height: var(--bar-key);
 }
 
+/* Go wears the HUD's quiet plate over the room, not the menu's key. */
+.key > button {
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+.key > button::before {
+  content: none;
+}
+
+.key svg {
+  color: var(--hud-ink);
+}
+
+.near svg {
+  color: var(--theme-accent);
+}
+
+/*
+ * A phone held sideways: the key is the glyph, 36 px to the eye; its word
+ * stays for a screen reader (design system v2).
+ */
+@media (max-height: 560px) {
+  .key > button > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .near > button {
-  border-color: var(--c-gold);
+  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
 }
 
 /* Left-handed: the stick takes the right corner, so the bar takes the left. */
@@ -49,6 +86,21 @@
 :global(html[data-stick='right']) .trip {
   right: auto;
   left: calc(var(--safe-left) + var(--s-4) + var(--bar-key) + var(--s-2));
+}
+
+/* The buttons put away for a look at the room (`HideHudKey.tsx`). */
+:global(html[data-hud='hidden']) .key,
+:global(html[data-hud='hidden']) .trip {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.key,
+.trip {
+  transition:
+    opacity var(--dur-base) var(--ease),
+    visibility var(--dur-base);
 }
 
 /* --- the sheet ---------------------------------------------------------- */

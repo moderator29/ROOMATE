@@ -5,11 +5,8 @@
  * moulded panel catches a room light rather than how ink draws a box.
  */
 .panel {
+  composes: panel from './surface.module.css';
   position: relative;
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  color: var(--c-cream);
   overflow: hidden;
   /*
    * A panel is the column its own contents stand in, so its contents ask how

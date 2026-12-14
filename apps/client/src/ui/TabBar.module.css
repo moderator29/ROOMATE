@@ -30,6 +30,8 @@
   composes: selected from './family.module.css';
 }
 
+/* The ring must not swallow the bevel the active tab stands on. */
+
 .icon {
   display: block;
   transition: transform var(--dur-base) var(--ease);

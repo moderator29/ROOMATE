@@ -5,13 +5,12 @@
 
 .key {
   composes: iconKey from './family.module.css';
-  position: relative;
+  composes: reach from './surface.module.css';
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  overflow: hidden;
 }
 
 .key::before {
@@ -27,7 +26,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  color: var(--c-gold);
 }
 
 .label {
@@ -41,4 +39,3 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-

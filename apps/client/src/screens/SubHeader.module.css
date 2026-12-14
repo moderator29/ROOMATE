@@ -12,10 +12,13 @@
 
 .back {
   composes: iconKey from '../ui/family.module.css';
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   flex: none;
 }
+
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
 
 .title {
   font-family: var(--font-display);

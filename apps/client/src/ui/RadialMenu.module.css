@@ -119,3 +119,11 @@
     0 var(--bevel-h) 0 var(--c-night-deep),
     var(--focus-ring);
 }
+
+/* Drawn at its size, pressed at 44 at least (design system v2). */
+.centre::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch-min)) / 2));
+  border-radius: inherit;
+}

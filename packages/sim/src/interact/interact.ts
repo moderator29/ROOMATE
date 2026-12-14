@@ -12,6 +12,7 @@ import {
   REFUSAL,
   WORLD_TAGS,
   type ApartmentDef,
+  type Footwear,
   type InteractionDef,
   type InteractionTargetKind,
   type InteractionVerb,
@@ -21,6 +22,7 @@ import {
 import type { Needs } from '../needs/needs.js';
 import type { SimClock } from '../clock/clock.js';
 import { findInteraction, interactionsForKind } from './catalogue.js';
+import { offeredWithFeet, withFeetTag } from './feet.js';
 
 export interface ActorState {
   readonly id: string;
@@ -29,6 +31,8 @@ export interface ActorState {
   readonly needs: Needs;
   /** True while a timed interaction is running. */
   readonly busy: boolean;
+  /** What shows on his feet (`feetOf`), so a feet verb is only offered when it fits. */
+  readonly feet: Footwear;
 }
 
 export interface HouseholdState {
@@ -124,6 +128,8 @@ export function resolveInteraction(
 
   if (actor.busy) return { ok: false, reason: REFUSAL.busy };
 
+  if (!offeredWithFeet(def, actor.feet)) return { ok: false, reason: REFUSAL.alreadyWearing };
+
   if (residency === 'guest' && def.residentsOnly === true) {
     return { ok: false, reason: REFUSAL.guest };
   }
@@ -162,7 +168,11 @@ export interface Interactable {
   /** The room name, for the prompt. */
   readonly room: ObjectDef['room'];
   readonly distance: number;
-  /** Every verb the object offers, whether or not it would be allowed now. */
+  /**
+   * Every verb the object offers, whether or not it would be allowed now —
+   * except a verb that contradicts what he is wearing, which is not offered
+   * at all — each with the tag he should read for it.
+   */
   readonly interactions: readonly InteractionDef[];
   /**
    * True for the things that are never what the player meant: the rug under
@@ -189,7 +199,9 @@ export function interactablesInRange(
 
   const found: Interactable[] = [];
   for (const object of world.apartment.objects) {
-    const interactions = interactionsForKind(object.kind);
+    const interactions = interactionsForKind(object.kind)
+      .filter((def) => offeredWithFeet(def, actor.feet))
+      .map((def) => withFeetTag(def, actor.feet));
     if (interactions.length === 0) continue;
     const distance = distanceToObject(actor, object);
     if (distance > reach) continue;

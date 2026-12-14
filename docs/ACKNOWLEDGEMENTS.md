@@ -15,6 +15,110 @@ How I prove it: data tests for every rule a brand keeps; the brand board at the 
 
 First now: the brand bible and the pipeline are done; next is Glasswharf's plaza and unit data, then the Forkyard counters working end to end inside Lane 20's hall.
 
+## Lane 6 — Bugs, help and admin (14 December 2026, night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
+(the master directive, the re-split and the twelve-lane section), and line by line
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` (§19 admin
+and support as mine; §20, the copilot, moved to Lane 24) and
+`docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. Looked at
+`docs/refs/founder-bugs/2026-12-14/` and the reference frames named in BUILD-FLOW.
+
+- **Ownership:** the founder's bugs (collision, the slippers option, the portrait
+  card, the two purses, the sim clock), help and support, the admin panel and its
+  database rules, and the repo-wide audit of old-look and
+  life-sim leftovers. I fix anywhere for a bug; I list, and do not fix, other lanes'
+  old-look leftovers.
+- **Deliverables:** each bug as cause, fix, test and commit; the support tables, five
+  staff roles (super administrator, administrator, moderator, support, community
+  manager), server-side checks and the audit log; Help and Report and the player's
+  ticket list; the admin screens on real data only; `docs/design/ADMIN.md` and
+  `docs/design/COPILOT.md`; the audit kept in `docs/TODO.md` with owners.
+- **Dependencies:** Lane 5's design system v2 for the help and admin screens; Lane 3
+  for the physical slippers swap and the speckle; Lane 7 for full-height walls; the
+  founder for applying the migration to the hosted database, the first super
+  administrator.
+- **Testing duty:** every fix has a test that fails on the old code; database rules are
+  tested against a real Postgres playing every role (`tools/db/test.sh`, CI job
+  "Database rules"); typecheck, lint, format and the whole suite green before each
+  hand-back; e2e for anything a player sees.
+- **Visual-quality duty:** every screen I touch is shot at 844x390, 780x360, 1180x820 and
+  1440x900 and looked at beside the reference before I call it done; no control above
+  the tokens, nothing over the middle of the screen, no fake success anywhere.
+- **First task now:** done in this hand-back — collision, the wardrobe, the slippers
+  option, the portrait card, the purses and the clock. Next: the old-look audit (listed
+  in `docs/TODO.md`), then Help and Report and the admin screens.
+
+## Lane 5: design system v2 and the reorganisation (14 December 2026, night)
+
+Read line by line: `docs/BUILD-FLOW.md` (the master plan, which wins over
+older plans), the "Additions to every lane" and Lane 5 sections of
+`docs/LANES.md`, `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`,
+and his photo `docs/refs/founder-bugs/2026-12-14/boss-standing-on-ward-bed.jpg`
+(the HUD too big, "Playing offline" taking a whole row).
+
+- **Ownership now:** design system v2 (tokens, the kit in `ui/`, `styles/`),
+  the HUD, the opening, and every other screen first page to last. The map
+  and the destination registry move to Lane 15, which builds on the v2 kit;
+  Lane 5 had no map work in progress to hand over.
+- **The ruling, applied:** keys 40 px to the eye (36 on a phone held
+  sideways) inside a 44 px touch area drawn as an invisible `reach` margin;
+  icons 18 px with one stroke; chips 28 px; text never under 14 px; the
+  neutral base with place colour as the accent; the HUD under 10% of
+  780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **Deliverables, in order:** (1) foundation: v2 tokens and kit, and the HUD
+  under 10%, published early for Lanes 4, 12 and 15; (2) the sweep, every
+  screen first page to last: opening, menu, creator, pause, settings, phone,
+  wallet, inventory, jobs, housing, travel, help, loading, empty and error
+  states, and the dealership screens for Lane 12.
+- **Testing and visual duty:** gates through `tools/dev/heavy.sh`; shots at
+  the four sizes for Lane 5 and the coordinator only; the founder sees the
+  finished sweep once.
+- **Doing now:** the foundation hand-back.
+
+## Lane 5: frontend transformation (14 December 2026, evening)
+
+Read: QUALITY-BAR.md including "Added 19:00", and both documents of the
+master directive, with the second document's §2 (visual direction), §7 (the
+world map), §8 (travel as one system), §9 (frontend product-wide) and §13
+(research library) read closely, and the first document's §9 (map and
+destination navigation) and §13 (complete frontend redesign).
+
+- **Ownership:** the design system (tokens, the container kit, the context
+  theme layer, icon and state rules), the in-play HUD, the opening and first
+  seconds, the map as a navigation product (its interface; Lane 1 owns the
+  journeys themselves), and every other screen including the vehicle
+  dealership and character creation.
+- **Deliverables, in order:** (1) the neutral design system, applied through
+  the tokens so every lane follows (done tonight, see below); (2) the compact
+  contextual HUD under 15% of 780x360, contextual actions only, hide toggle,
+  customisable layout with reset, opacity and size; (3) the first seconds:
+  live world camera, animated identity, returning and first-time flows,
+  skip; (4) the map per the directive's flow: opens on the player, search,
+  categories, zoom levels with clustering, district/landmark/business panels
+  with distance and time, Go here, a confirmation step, transport options
+  with fare and transfers for multi-stage routes, route line, arrival
+  reflected in world and map; (5) every other screen: character studio,
+  phone, wallet, messages, inventory, shopping, settings, notifications,
+  dealership with a rotating 3D preview, compare and specs.
+- **Dependencies:** Lane 1 for journeys, fares and the route graph the map
+  plans over; the world lanes for district and place ids (the theme layer
+  reads them); Lane 2 for weather and the hour the HUD shows.
+- **Testing duty:** `pnpm typecheck`, `lint`, `format:check`, `test` green
+  before each hand-back; `tests/e2e/hud-layout.spec.ts` holds the HUD's
+  coverage, overlap and touch-size rules at the four playing sizes; guards
+  for colour literals and hand-drawn containers.
+- **Visual-quality duty:** screenshots at 844x390, 780x360, 1180x820 and
+  1440x900 for every change, in `docs/screens/<area>/`, looked at beside the
+  reference frames before reporting.
+- **Doing now:** the neutral base. The surface tokens are charcoal and
+  near-black, type off-white and grey; the one important key is off-white on
+  charcoal instead of yellow; gold is `--c-earned` and used only for coins,
+  grades, milestones and the jar; purple is `--c-identity-*` and used only
+  by the wordmark and the boot screen; the context theme layer now tints the
+  accent only (choice marks and edge rules, place headers, markers). Then the
+  compact HUD hand-back, then the map flow as the directive describes it.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

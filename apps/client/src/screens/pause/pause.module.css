@@ -31,14 +31,11 @@
  * when there is nothing behind it.
  */
 .card {
+  composes: card from '../../ui/surface.module.css';
   display: block;
   width: 100%;
   text-align: left;
   padding: var(--s-3);
-  border-radius: var(--radius-l);
-  border: var(--outline-w) solid var(--c-night-line);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
   color: var(--c-cream);
   transition:
     transform var(--dur-fast) var(--ease),
@@ -176,13 +173,11 @@
 }
 
 .nextMark {
+  composes: disc from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-gold);
 }
 
@@ -287,6 +282,7 @@
 
 .wayRow {
   composes: row from '../../ui/family.module.css';
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -377,13 +373,11 @@
 }
 
 .helpIcon {
+  composes: disc from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-gold);
 }
 
@@ -399,4 +393,3 @@
   padding: var(--s-2) var(--s-3);
   font-size: var(--t-small);
 }
-

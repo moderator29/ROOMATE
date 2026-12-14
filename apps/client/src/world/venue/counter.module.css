@@ -22,15 +22,12 @@
 }
 
 .face {
+  composes: disc from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: 50%;
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
 }
 
 .who {
@@ -100,6 +97,7 @@
 
 .row {
   composes: row from '../../ui/family.module.css';
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--s-3);
@@ -146,13 +144,11 @@
 /* ---- What a chosen line opens ---- */
 
 .chosen {
+  composes: well from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-2);
   margin-top: var(--s-2);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-deep);
   animation: counterOpen var(--dur-base) var(--ease);
 }
 
@@ -201,13 +197,11 @@
 }
 
 .stepper {
+  composes: tag from '../../ui/surface.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
   padding: 2px;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
 }
 
 .step {
@@ -247,5 +241,4 @@
   .chosen {
     animation: none;
   }
-
 }

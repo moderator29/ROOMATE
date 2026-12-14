@@ -43,6 +43,8 @@ export const ROUTES = [
   'kerb',
   'forecourt',
   'raccoon',
+  'spin',
+  'cast',
   'play',
 ] as const;
 

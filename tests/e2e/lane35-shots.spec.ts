@@ -63,8 +63,8 @@ interface Shot {
 
 const SHOTS: readonly Shot[] = [
   { name: 'boot', hash: '', fresh: true, settle: 300 },
-  { name: 'title', hash: '#title', settle: 1400 },
-  { name: 'title-new', hash: '#title', fresh: true, settle: 1400 },
+  { name: 'title', hash: '#title', settle: 7000 },
+  { name: 'title-new', hash: '#title', fresh: true, settle: 7000 },
   { name: 'welcome', hash: '#welcome', fresh: true, settle: 900 },
   { name: 'home', hash: '#home', settle: 900 },
   { name: 'settings', hash: '#settings', settle: 700 },
@@ -88,6 +88,18 @@ const SHOTS: readonly Shot[] = [
     },
   },
   { name: 'recap', hash: '?recap', settle: 1500 },
+  { name: 'spin-closed', hash: '#spin', settle: 900 },
+  { name: 'spin-advert', hash: '?spinwith', settle: 900 },
+  {
+    name: 'spin-reveal',
+    hash: '?spinwith',
+    settle: 6000,
+    before: async (page) => {
+      await page.getByTestId('spin-keys').click();
+      await expect(page.getByTestId('spin-reveal')).toBeVisible({ timeout: 10_000 });
+    },
+  },
+  { name: 'cast', hash: '#cast', settle: 5000 },
   { name: 'title-slow', hash: '#title', settle: 8000 },
   { name: 'den', hash: '#den', settle: 700 },
   { name: 'den-night', hash: '#den', settle: 700, night: true },

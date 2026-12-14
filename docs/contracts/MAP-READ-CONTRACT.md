@@ -69,12 +69,11 @@ That is the whole of it. The map knows nothing else about the world.
 
 ## What ships today
 
-`worldMapSource` in `packages/content/src/world.ts` implements the interface
-from `WORLD_AREAS`: it populates the `building` level with Flat 3B's nine
-rooms, taken off the apartment data the simulation itself walks in, and
-returns `null` for every other level. The landing Lane C is building becomes
-an area in `WORLD_AREAS` with an exit through the front door; nothing in the
-screen changes when it lands.
+**Superseded, 14 December 2026 (Lane 15).** `worldMapSource` was never
+consumed and is removed. The map reads the world graph through
+`graphMapSource` (`apps/client/src/map/mapSource.ts`), and what each place
+_is_ for the map (purpose, filter, hours, door, distance, transport) comes
+from the one destination registry: `docs/design/MAP.md`.
 
 ## How Lane D's graph maps onto this, concretely
 

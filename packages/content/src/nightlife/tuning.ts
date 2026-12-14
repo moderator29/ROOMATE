@@ -100,6 +100,7 @@ export const NIGHT_LINES = {
   holding: 'You already have a ticket for this one.',
   short: 'Not enough in the wallet for this.',
   unknown: 'There is no such night on.',
+  doorOnly: 'No tickets for this one. Pay at the door.',
   notOnMenu: 'Not on the menu here.',
   barShut: 'The bar is shut.',
 } as const;

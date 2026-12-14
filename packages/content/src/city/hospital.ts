@@ -46,6 +46,7 @@ import { PALETTE, PROPS } from '../palette.js';
 import type { NeedKey } from '../needs.js';
 import type { InteriorDef, InteriorObjectDef, WallDef, WallFinish } from '../apartment/types.js';
 import type { KeeperLook } from './keepers.js';
+import type { PlaceCrowdDef, VisitorDef } from './people.js';
 import type { CharacterId } from '../characters.js';
 import { LIFE } from '../life/tuning.js';
 
@@ -475,14 +476,6 @@ export interface RoundsDef {
   readonly stops: readonly RoundStop[];
 }
 
-/** Somebody waiting or being treated: on a seat or in a bed, and staying there. */
-export interface PatientDef {
-  readonly id: string;
-  readonly model: CharacterId;
-  /** The object they are on, and which of its rest anchors. */
-  readonly objectId: string;
-  readonly seat: number;
-}
 
 /**
  * The doctor and the ward nurse, on their rounds.
@@ -560,22 +553,35 @@ export const MEND_ROUNDS = {
 export const MEND_ATTEND = { x: 11.15, z: 2.95, facing: 207 } as const;
 
 /**
- * Who is in the Mend when the player walks in: five on the benches, one in
- * the wheelchair, two in the far beds, one on the exam bed. Bed one is
- * always free, because it is the player's, and the benches keep seats free
- * so a player has somewhere to wait.
+ * The Mend's patients. The ones being treated are in their beds and on the
+ * exam couch; the ones waiting take a free bench seat before standing, as
+ * every visitor does (`world/people/`), leaving a seat between strangers
+ * where they can. The last to arrive stands by the window, never at the desk.
  */
-export const MEND_PATIENTS: readonly PatientDef[] = [
-  { id: 'patient-bench-front', model: 'student', objectId: 'mend-bench-front', seat: 3 },
-  { id: 'patient-bench-back', model: 'musician', objectId: 'mend-bench-back', seat: 0 },
-  { id: 'patient-bench-side', model: 'caretaker', objectId: 'mend-bench-side', seat: 1 },
-  { id: 'patient-bed-2', model: 'banker', objectId: 'mend-bed-2', seat: 0 },
-  { id: 'patient-bed-3', model: 'cook', objectId: 'mend-bed-3', seat: 0 },
-  { id: 'patient-exam', model: 'meterreader', objectId: 'mend-exam-bed', seat: 0 },
-  { id: 'patient-bench-front-2', model: 'shopkeeper', objectId: 'mend-bench-front', seat: 0 },
-  { id: 'patient-bench-back-2', model: 'rider', objectId: 'mend-bench-back', seat: 2 },
-  { id: 'patient-wheelchair', model: 'landlord', objectId: 'mend-wheelchair', seat: 0 },
+export const MEND_VISITORS: readonly VisitorDef[] = [
+  { id: 'patient-bed-2', model: 'banker', seats: ['mend-bed-2'] },
+  { id: 'patient-bed-3', model: 'cook', seats: ['mend-bed-3'] },
+  { id: 'patient-exam', model: 'meterreader', seats: ['mend-exam-bed'] },
+  { id: 'patient-wheelchair', model: 'landlord', seats: ['mend-wheelchair'] },
+  ...(
+    [
+      ['patient-1', 'student'],
+      ['patient-2', 'musician'],
+      ['patient-3', 'caretaker'],
+      ['patient-4', 'shopkeeper'],
+      ['patient-5', 'rider'],
+    ] as const
+  ).map(
+    ([id, model]): VisitorDef => ({
+      id,
+      model,
+      seats: ['mend-bench-front', 'mend-bench-back', 'mend-bench-side'],
+      stand: { x: 1.3, z: 8.6, facing: 90 },
+    }),
+  ),
 ];
+
+
 
 /* -------------------------------------------------------------------- copy */
 
@@ -1653,3 +1659,29 @@ export const THE_MEND: InteriorDef = {
 
 /** Where a raccoon who went down wakes up: standing beside the first bed. */
 export const MEND_WAKE_SPOT = { x: 10.5, z: 3.1, facing: 0 } as const;
+
+/**
+ * Everyone in the Mend, for `world/people/`. Pip, the ward nurse, is the one
+ * who comes for a player whose name is called and walks them to bed one
+ * (IDEAS.md R-23).
+ */
+export const MEND_CROWD: PlaceCrowdDef = {
+  interior: THE_MEND,
+  posted: [],
+  walkers: Object.values(MEND_ROUNDS),
+  visitors: MEND_VISITORS,
+  escort: {
+    walkerId: 'pip',
+    pace: 1.05,
+    waitBeyond: 2.2,
+    routes: {
+      /* Round the end of the half-wall, down the aisle, to the side of bed one. */
+      bed: [
+        { x: 7.6, z: 9.3 },
+        { x: 10.2, z: 8.7 },
+        { x: 11.3, z: 5.8 },
+        { x: 11.3, z: 3.5 },
+      ],
+    },
+  },
+};

@@ -1,0 +1,164 @@
+/**
+ * The people in a place: one component for every venue (IDEAS.md R-22).
+ *
+ * Given a place's crowd (`packages/content/src/city/people.ts`) it draws
+ * everyone in it on the cast's own clips: people at their posts, visitors
+ * seated by `crowdPlan.ts` (a seat before standing, no clumps), and walkers
+ * on their loops. One walker can be an escort (R-23): asked to lead, they
+ * leave the loop, walk to the player, and lead them along a clear route to
+ * where they need to be, stopping to wait if the player falls behind, then
+ * go back to the loop.
+ */
+
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { MathUtils } from 'three';
+import type { PlaceCrowdDef, RoundsDef, StanderDef } from '@roomate/content';
+import { restFrame } from '@roomate/sim';
+import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
+import { placeVisitors, type Placement } from './crowdPlan.ts';
+import { roundsPlan, roundsPose } from './rounds.ts';
+import { escortStep, type EscortState } from './escort.ts';
+
+/** How quickly a walker turns onto a new heading, per second. */
+const TURN_RATE = 7;
+const DEG = Math.PI / 180;
+
+/** Somebody standing at their post, or in their place in a queue. */
+function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
+  const motion = useMemo<MotionRef>(
+    () => ({
+      current: {
+        x: def.x,
+        z: def.z,
+        facing: def.facing * DEG,
+        speed: 0,
+        action: def.busy ? 'stand-use' : null,
+      },
+    }),
+    [def],
+  );
+  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+}
+
+/** A visitor where the plan put them: settled on a seat, or standing. */
+function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
+  const motion = useMemo<MotionRef>(() => {
+    if (place.kind === 'seat') {
+      const frame = restFrame(place.anchor);
+      return {
+        current: {
+          x: place.anchor.x,
+          z: place.anchor.z,
+          facing: frame.facing,
+          speed: 0,
+          action: place.anchor.pose,
+          rest: frame,
+        },
+      };
+    }
+    return {
+      current: {
+        x: place.x,
+        z: place.z,
+        facing: place.facing * DEG,
+        speed: 0,
+        action: place.visitor.busy === true ? 'stand-use' : null,
+      },
+    };
+  }, [place]);
+  return <CharacterRig characterId={place.visitor.model} motion={motion} build={place.visitor.build} />;
+}
+
+/** Where the player is, and where an escort is taking them. Null: nobody is being led. */
+export interface LeadRequest {
+  readonly route: string;
+  readonly player: MotionRef;
+}
+
+/** Somebody walking a loop, from where `offset` seconds puts them; maybe the escort. */
+function Walker({
+  def,
+  offset,
+  crowd,
+  lead,
+}: {
+  readonly def: RoundsDef;
+  readonly offset: number;
+  readonly crowd: PlaceCrowdDef;
+  readonly lead: LeadRequest | null;
+}): React.JSX.Element {
+  const plan = useMemo(() => roundsPlan(def), [def]);
+  const clock = useRef(offset);
+  const start = roundsPose(plan, def.pace, offset);
+  const motion = useRef<Motion>({
+    x: start.x,
+    z: start.z,
+    facing: start.facing,
+    speed: start.speed,
+    action: start.busy ? 'stand-use' : null,
+  });
+  const escort = crowd.escort?.walkerId === def.id ? crowd.escort : undefined;
+  const state = useRef<EscortState>({ phase: 'rounds', leg: 0 });
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const m = motion.current;
+    let target: { x: number; z: number; facing: number; speed: number; busy: boolean };
+
+    const route = escort !== undefined && lead !== null ? escort.routes[lead.route] : undefined;
+    const home = roundsPose(plan, def.pace, clock.current);
+    if (escort !== undefined && (route !== undefined || state.current.phase !== 'rounds')) {
+      const step = escortStep(state.current, {
+        at: { x: m.x, z: m.z, facing: m.facing, speed: m.speed, busy: m.action !== null },
+        player: lead === null ? null : lead.player.current,
+        route: route ?? [],
+        home,
+        pace: escort.pace,
+        waitBeyond: escort.waitBeyond,
+        dt,
+      });
+      state.current = step.state;
+      target = step.pose;
+    } else {
+      clock.current += dt;
+      target = roundsPose(plan, def.pace, clock.current);
+    }
+
+    m.x = target.x;
+    m.z = target.z;
+    m.speed = target.speed;
+    m.action = target.busy ? 'stand-use' : null;
+    const turn = Math.atan2(Math.sin(target.facing - m.facing), Math.cos(target.facing - m.facing));
+    m.facing += turn * MathUtils.clamp(dt * TURN_RATE, 0, 1);
+  });
+
+  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+}
+
+/**
+ * Everyone in a place. Walkers start a different way round their loops, so
+ * a player walking in never finds them all stood still at once.
+ */
+export function PlacePeople({
+  crowd,
+  lead = null,
+}: {
+  readonly crowd: PlaceCrowdDef;
+  readonly lead?: LeadRequest | null;
+}): React.JSX.Element {
+  const placed = useMemo(() => placeVisitors(crowd), [crowd]);
+  return (
+    <>
+      {crowd.posted.map((def) => (
+        <Posted key={def.id} def={def} />
+      ))}
+      {placed.map((place) => (
+        <Visitor key={place.visitor.id} place={place} />
+      ))}
+      {crowd.walkers.map((def, i) => (
+        <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} />
+      ))}
+    </>
+  );
+}

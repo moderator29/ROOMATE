@@ -112,6 +112,18 @@ export const DEALER = `${DEALER_BLOCK}/short-lease`;
  * face a player looks at on the walk there. The illness chapter's
  * `THE_MEND_PLACE` hook names this place.
  */
+/**
+ * Riverside International, at the edge of the home city.
+ *
+ * Its own district, because an airport is a place you are driven to rather
+ * than a door on a street: the cab ride is the way in (`docs/design/AIRPORT.md`
+ * §7, steps 12 to 14). One block, one building, and the building is the
+ * terminal, with an inside drawn from `packages/content/src/flight/terminal.ts`.
+ */
+export const AIRPORT_DISTRICT = `${SEED_CITY}/airport-edge`;
+export const AIRPORT_BLOCK = `${AIRPORT_DISTRICT}/terminal-block`;
+export const AIRPORT = `${AIRPORT_BLOCK}/riverside-international`;
+
 export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
 export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
 /** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
@@ -563,6 +575,33 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 4.6, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_DISTRICT,
+    name: 'Airport Edge',
+    line: 'Runways, hangars and the long glass terminal.',
+    position: { x: 820, y: 0, z: -640 },
+    size: { width: 320, depth: 220 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_BLOCK,
+    name: 'The terminal',
+    line: 'Drop-off under the canopy, then the doors.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 60, depth: 40 },
+    arrival: { x: 7, z: 36, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT,
+    name: 'Riverside International',
+    line: 'Check in, drop the bag, sit at the gate.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 7, z: 32.4, facing: NORTH },
     status: 'open',
   },
   {

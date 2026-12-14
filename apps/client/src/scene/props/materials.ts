@@ -18,6 +18,7 @@ import {
   MeshBasicMaterial,
   MeshDepthMaterial,
   MeshLambertMaterial,
+  MeshPhongMaterial,
   RGBADepthPacking,
   Vector3,
 } from 'three';
@@ -218,6 +219,34 @@ export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
   return material;
 }
 
+/** How much of the scene shows through glass, and how tight its highlight is. */
+const GLASS = { opacity: 0.32, shininess: 110, specular: '#d8e4ec' } as const;
+/** A polished surface: a clear, tight highlight without going mirror-black. */
+const GLOSS = { shininess: 70, specular: '#5a5a5a' } as const;
+
+/**
+ * A surface with a highlight on it. Phong rather than a physical material:
+ * it needs no environment map to read as polished, which the interiors do
+ * not have yet, and it keeps the cutaway exactly as the matte surfaces do.
+ */
+function polished(colour: string, glass: boolean, vertexColors = false): MeshPhongMaterial {
+  const material = new MeshPhongMaterial({
+    color: new Color(colour),
+    vertexColors,
+    shininess: glass ? GLASS.shininess : GLOSS.shininess,
+    specular: new Color(glass ? GLASS.specular : GLOSS.specular),
+    transparent: glass,
+    opacity: glass ? GLASS.opacity : 1,
+    depthWrite: !glass,
+  });
+  material.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    cut(shader, false);
+  };
+  material.customProgramCacheKey = () => (glass ? 'roomate-glass' : 'roomate-gloss');
+  return material;
+}
+
 function light(colour: string, sway: boolean, vertexColors = false): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color: new Color(colour), vertexColors });
   material.onBeforeCompile = (shader) => {
@@ -248,6 +277,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number): Material 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  } else if (surface === 'gloss' || surface === 'glass') {
+    material = polished(UNPAINTED, surface === 'glass', true);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,
@@ -273,6 +304,8 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
+  } else if (surface === 'gloss' || surface === 'glass') {
+    material = polished(colour, surface === 'glass');
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       color: new Color(colour),

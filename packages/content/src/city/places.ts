@@ -28,6 +28,13 @@ export interface SeedPlace {
   readonly line: string;
   readonly position: { readonly x: number; readonly y: number; readonly z: number };
   readonly size: { readonly width: number; readonly depth: number };
+  /**
+   * Where a raccoon arriving here stands, in this place's **own** metres:
+   * relative to `position`, never in its parent's. Travel adds the
+   * position on. Eight blocks once wrote it in district metres, so every
+   * journey to them landed at twice the lot's distance from the centre —
+   * inside a building, or out past the edge of the Row.
+   */
   readonly arrival: SeedArrival;
   readonly status: 'open' | 'closed' | 'listed';
   readonly venue?: { readonly kind: string; readonly ref: string };
@@ -112,6 +119,18 @@ export const DEALER = `${DEALER_BLOCK}/short-lease`;
  * face a player looks at on the walk there. The illness chapter's
  * `THE_MEND_PLACE` hook names this place.
  */
+/**
+ * Riverside International, at the edge of the home city.
+ *
+ * Its own district, because an airport is a place you are driven to rather
+ * than a door on a street: the cab ride is the way in (`docs/design/AIRPORT.md`
+ * §7, steps 12 to 14). One block, one building, and the building is the
+ * terminal, with an inside drawn from `packages/content/src/flight/terminal.ts`.
+ */
+export const AIRPORT_DISTRICT = `${SEED_CITY}/airport-edge`;
+export const AIRPORT_BLOCK = `${AIRPORT_DISTRICT}/terminal-block`;
+export const AIRPORT = `${AIRPORT_BLOCK}/riverside-international`;
+
 export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
 export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
 /** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
@@ -447,7 +466,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'One shop, one lamp, one argument about parking.',
     position: { x: SHOP_LOTS.cornerShop.x, y: 0, z: SHOP_LOTS.cornerShop.z },
     size: { width: SHOP_LOTS.cornerShop.width, depth: SHOP_LOTS.cornerShop.depth },
-    arrival: { x: SHOP_LOTS.cornerShop.x, z: SHOP_LOTS.cornerShop.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -466,7 +485,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Crates on the pavement from eight every morning.',
     position: { x: SHOP_LOTS.grocer.x, y: 0, z: SHOP_LOTS.grocer.z },
     size: { width: SHOP_LOTS.grocer.width, depth: SHOP_LOTS.grocer.depth },
-    arrival: { x: SHOP_LOTS.grocer.x, z: SHOP_LOTS.grocer.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -485,7 +504,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Rails outside, mirror inside, nothing matching.',
     position: { x: SHOP_LOTS.clothingStall.x, y: 0, z: SHOP_LOTS.clothingStall.z },
     size: { width: SHOP_LOTS.clothingStall.width, depth: SHOP_LOTS.clothingStall.depth },
-    arrival: { x: SHOP_LOTS.clothingStall.x, z: SHOP_LOTS.clothingStall.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -504,7 +523,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Buckets stacked to the awning, every single day.',
     position: { x: SHOP_LOTS.hardwareStall.x, y: 0, z: SHOP_LOTS.hardwareStall.z },
     size: { width: SHOP_LOTS.hardwareStall.width, depth: SHOP_LOTS.hardwareStall.depth },
-    arrival: { x: SHOP_LOTS.hardwareStall.x, z: SHOP_LOTS.hardwareStall.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -523,7 +542,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Wide windows, warm lamps, prices in the window.',
     position: { x: SHOP_LOTS.showroom.x, y: 0, z: SHOP_LOTS.showroom.z },
     size: { width: SHOP_LOTS.showroom.width, depth: SHOP_LOTS.showroom.depth },
-    arrival: { x: SHOP_LOTS.showroom.x, z: SHOP_LOTS.showroom.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -546,7 +565,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Water, benches, and somebody always on the bandstand.',
     position: { x: SQUARE_ANCHOR.x, y: 0, z: SQUARE_ANCHOR.z },
     size: { width: 44, depth: 34 },
-    arrival: { x: SQUARE_ANCHOR.x + 16, z: SQUARE_ANCHOR.z, facing: WEST },
+    arrival: { x: 16, z: 0, facing: WEST },
     status: 'open',
   },
   {
@@ -567,7 +586,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'A heart over the door and a queue inside.',
     position: { x: HOSPITAL_LOT.x, y: 0, z: HOSPITAL_LOT.z },
     size: { width: HOSPITAL_LOT.width, depth: HOSPITAL_LOT.depth },
-    arrival: { x: HOSPITAL_LOT.x, z: HOSPITAL_LOT.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -580,12 +599,39 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
   },
   {
+    id: AIRPORT_DISTRICT,
+    name: 'Airport Edge',
+    line: 'Runways, hangars and the long glass terminal.',
+    position: { x: 820, y: 0, z: -640 },
+    size: { width: 320, depth: 220 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_BLOCK,
+    name: 'The terminal',
+    line: 'Drop-off under the canopy, then the doors.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 60, depth: 40 },
+    arrival: { x: 7, z: 36, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT,
+    name: 'Riverside International',
+    line: 'Check in, drop the bag, sit at the gate.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 7, z: 32.4, facing: NORTH },
+    status: 'open',
+  },
+  {
     id: DEALER_BLOCK,
     name: 'The end of the Row',
     line: 'Wheels along the kerb, and a kettle going inside.',
     position: { x: SHOP_LOTS.dealer.x, y: 0, z: SHOP_LOTS.dealer.z },
     size: { width: SHOP_LOTS.dealer.width, depth: SHOP_LOTS.dealer.depth },
-    arrival: { x: SHOP_LOTS.dealer.x, z: SHOP_LOTS.dealer.z + 7, facing: NORTH },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {

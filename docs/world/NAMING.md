@@ -68,9 +68,12 @@ someone editing one file.
 Roster** is work that repeats _into_ it. They are different things and they
 keep different names, so a screen cannot borrow one for the other.
 
-No employer in ROOMATE is a company with a brand. Work happens at a place
-that already exists on the Row — the market hall, a stall, the shop on the
-corner — and a job is named after the work, never after who owns it.
+A job is named after the work, never after who owns it. Until 14 December
+no employer in ROOMATE had a brand. The founder then asked for brand shops,
+restaurants and a plaza with "characters as workers there", so the city now
+has brands of its own (below). Every one of them is invented, and none is a
+real company. A shift at Crumbcoat is still called by the work: "a shift on
+the fryer", not "a Crumbcoat job".
 
 ### The world
 
@@ -113,6 +116,70 @@ invented, reads international, and is named for what it does.
 | **Nocturne** | Solenne's luxury saloon                 |
 | **Ledger**   | Solenne's executive car                 |
 
+### Brands (14 December, Lane 11)
+
+Every brand is invented and drawn by us. None is, or resembles, a real chain.
+The full bible is `docs/world/BRANDS.md` and the data is
+`packages/content/src/brands/`. These names are taken: a new place, product or
+character may not reuse one for something else.
+
+| Name                 | What it is                                             |
+| -------------------- | ------------------------------------------------------ |
+| **Crumbcoat**        | Fried chicken, counter and tables, in the plaza.       |
+| **Ember Wing**       | Hot wings until two in the morning, Lampside.          |
+| **Bunline**          | Smash burgers, in the plaza.                           |
+| **Doughwheel**       | Pizza, eat in or delivered.                            |
+| **Grindshift**       | Coffee, Tower Quay, with a counter in the food court.  |
+| **Proof Hour**       | The bakery on Market Row.                              |
+| **Long Pull**        | Hand-pulled noodles.                                   |
+| **Coalyard Grill**   | Open-fire grill house, table service, the Old Lanes.   |
+| **Drip Theory**      | Ice cream.                                             |
+| **Pearlwell**        | Bubble tea.                                            |
+| **Pulp Mill**        | Juice bar.                                             |
+| **Forkyard**         | The plaza's food court: eight counters, one hall.      |
+| **The Ninth Course** | Fine dining in Hillcrest.                              |
+| **Aisle Nine**       | The supermarket under the plaza.                       |
+| **Still Open**       | The convenience store that never shuts.                |
+| **Well Kept**        | The pharmacy. Its sign is a leaf, never a cross.       |
+| **Fullbar**          | Phones and electronics, with a repair bench.           |
+| **Laceway**          | Trainers and sportswear.                               |
+| **Mirror Test**      | Fashion, at the dear end.                              |
+| **Velvet Hour**      | Beauty.                                                |
+| **Nestwell**         | Home and furniture, the big box on the Ring Road.      |
+| **Plumb Line**       | Hardware and timber, on the Ring Road.                 |
+| **Dog-Ear Books**    | The bookshop in the Old Lanes.                         |
+| **Late Bloom**       | The florist in Larkhill.                               |
+| **Short Back**       | The barber.                                            |
+| **The Lint Trap**    | The laundromat.                                        |
+| **Quiet Please**     | The cinema, on the plaza's top floor.                  |
+| **The Deep End**     | The club in Lampside.                                  |
+| **Half Measures**    | The bar in Lampside.                                   |
+| **Sweat Equity**     | The gym.                                               |
+| **Tilt Hall**        | The arcade.                                            |
+| **Copperhold**       | The bank, with cash machines.                          |
+| **Last Drop**        | The fuel station with a shop.                          |
+| **Keyturn Motors**   | The car dealership.                                    |
+| **Slow Pour**        | The pour-over café on Linden Walk, Grindshift's rival. |
+| **Hotplate**         | The cheap smash-burger counter, Bunline's rival.       |
+| **Off The Rail**     | Cheap fashion, the other end from Mirror Test.         |
+| **Toe Room**         | The shoe shop.                                         |
+| **Pocket Stop**      | The street kiosk.                                      |
+| **The Overnight**    | The hotel in Tower Quay.                               |
+| **Thin Air**         | Lane 13's rooftop lounge in Lampside.                  |
+| **Loud Neighbours**  | Lane 13's live music hall in Lampside.                 |
+| **Small Hours**      | Lane 13's late-night noodle and grill counter.         |
+
+Places Lane 11 named on 14 December:
+
+| Name                 | What it is                                                                  |
+| -------------------- | --------------------------------------------------------------------------- |
+| **Glasswharf**       | The plaza complex in Tower Quay: mall podium, food court, cinema, car park. |
+| **Glasswharf Plaza** | The open plaza on top of and in front of it.                                |
+| **Linden Walk**      | The pedestrian retail street (a working name until Lane 2 lays it out).     |
+
+The Row's own shops (The Late Shelf, The Green Crate, Second Thread, Nail and
+Bucket, Market Hall, The Long Room, The Short Lease) keep their names and are
+brought onto the same standard.
 ---
 
 ## When a new thing needs a name

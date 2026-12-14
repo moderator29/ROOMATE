@@ -1,0 +1,81 @@
+/*
+ * The stick's zone and the pad drawn under the thumb (`Joystick.tsx`).
+ *
+ * The zone is the outer quarter of the screen on the thumb's side, from the
+ * bottom edge up to just under the top line of the HUD: a thumb landing
+ * anywhere in it gets a stick. It is invisible; the pad is what is drawn.
+ */
+
+.zone {
+  position: absolute;
+  left: var(--safe-left);
+  bottom: var(--safe-bottom);
+  width: min(25vw, 300px);
+  height: 62%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.right {
+  left: auto;
+  right: var(--safe-right);
+}
+
+/*
+ * The pad. At rest it is a faint ghost in the corner, so a player knows the
+ * game has a stick; held, it stands under the thumb at full strength.
+ *
+ * In the HUD's own colours: night panel, a cream edge, the knob in cream as
+ * the brightest thing in the control and the part that moves.
+ */
+.pad {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-night-lift) 62%, transparent);
+  border: 2px solid color-mix(in srgb, var(--c-cream) 34%, transparent);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+.resting {
+  left: var(--s-4);
+  bottom: var(--s-4);
+  opacity: 0.45;
+  transform: scale(0.82);
+  transform-origin: bottom left;
+}
+
+.right .resting {
+  left: auto;
+  right: var(--s-4);
+  transform-origin: bottom right;
+}
+
+.knob {
+  border-radius: 50%;
+  background: var(--c-panel);
+  border: 3px solid var(--c-ink);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Following the thumb: no easing, or the knob lags behind it. */
+.knobHeld {
+  transition: none;
+}
+
+/* The buttons put away for a look at the room: the ghost goes too, the
+   stick still answers a thumb. */
+:global(html[data-hud='hidden']) .resting {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad,
+  .knob {
+    transition: none;
+  }
+}

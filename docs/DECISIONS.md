@@ -2021,6 +2021,8 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **Money moves before it is named.** A reward is earned through the Jar and claimed in the save before the card says "+10 to the Jar"; a priced option (Mirek's tab) is checked with `canChoose`, then debited through the Jar, then reported. A reward a closed tab left owed is paid the next time the game is up.
 - **Story trust is real trust.** The story keeps its running total per roommate in its save and hands it to the flat's roommates on mount (they are rebuilt each session), then each new nudge as the difference.
 - **Scenes never trap.** One tap per line, Skip per scene, a decision can be put off with "Not yet" and comes back from the pill.
+- **One card in the flat's card column (14 Dec, late night).** The quest card and the story pill stacked came to 21.2% of an 844x390 screen against the 19% ruling. They now share one slot. A story mission the player started takes it. Otherwise the house's quest has it. With no quest, the story's offer or its "picks up at" pill shows. The street HUD has no quest card, so every chapter's offer is always on the street.
+  - Why: the founder's "one thing on screen at a time". The rent and chores quests are the game's spine and are not hidden by an offer. A mission in progress is what the player is doing right now, so it outranks them.
 
 - **14 Dec · Cast costumes** (`docs/design/CAST-COSTUMES.md`). Approved looks stay as they are. A work costume is a second outfit worn only on shift. Small work pieces (hard hat, hi-vis, apron, tabard, lanyard, tool belt, white coat) are wearables on sockets, built now by Lane 7. Full costumes wait for the founder's art, as he asked to design them. Barefoot stays the default; safety boots are worn only on the building site, and the Night Nurse wears clogs on shift. The Night Nurse keeps her home in Flat 3C and works the night shift at the Mend. Lettering and maker marks on clothes are removed (the Meter Man's chest, the Influencer's hat label, the swoosh-shaped trainer mark).
 - **14 Dec 17:00 · The quality bar** (`docs/QUALITY-BAR.md`). He set a high-fidelity third-person city game as the visual bar for the whole game, while keeping our identity. This overrides GRAPHICS.md wherever they disagree: the look moves from flat colours to PBR materials, real light, post-processing by device tier, dense and ordered streets, and no void anywhere. Raccoons, humour, the global setting and invented names stay. The first load stays small, and high-resolution textures stream in after it. Graphics-pipeline work (lighting, post-processing, materials, skyline) is Lane 2's first job.
@@ -2070,6 +2072,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+- **Lane 6, 14 December night: five staff roles, checked in the database.**
+  - What: super administrator, administrator, moderator, support and community manager. Three functions decide everything: `staff_role_can` (actions), `staff_role_handles` (which tickets) and `staff_role_manages` (who may grant what). Only a super administrator makes an administrator, and the last super administrator cannot be removed. The design is in `docs/design/ADMIN.md`.
+  - Why: the master directive, §19, names these roles and asks for clear responsibility boundaries, so no moderator gets administrator access.
+- **Lane 6: the cutaway leaves nothing drawn across the raccoon.**
+  - What: within the last quarter of the line from the camera to him, a solid surface cuts a clean hole, with no ghost of dots. Nearer the camera the ghost stays. The numbers are `CUTAWAY.clearFrom` and `CUTAWAY.clearBy`.
+  - Why: the founder's photo, `inside-wardrobe.png`. Collision held, but the ghost of the wardrobe drawn over him read as him standing inside it.
+- **Lane 6: a verb that contradicts what he wears is hidden, not refused.**
+  - What: feet verbs carry a `feet` rule. "Slippers On" is offered barefoot or in socks. From shoes or sandals it becomes "Swap Shoes" or "Swap Sandals". It is not offered at all in slippers. Each character's own footwear is recorded from the rendered portraits.
+  - Why: a need gate is temporary and worth explaining. Offering to put on slippers he already wears is just a wrong option.
+- **Lane 6: the flat's day is saved.**
+  - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
+  - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
@@ -2144,6 +2158,24 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: ffmpeg in the intake tool, howler in the client. No new dependency.
   - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
 
+## 14 December 2026, late night: Lane 16, the sound engine (item 2)
+
+- **D-S6. The engine plays through Web Audio directly, on Howler's own context.**
+  - What: beds, emitters, music and the scattered life are AudioBufferSource voices on a bus graph the engine builds on `Howler.ctx`; Howler keeps the one-shots with no place (footsteps under the raccoon, an object's voice) and the unlock. Howler's auto-suspend is turned off, because it only counts Howler's own sounds and would put the city to sleep after 30 s without a footstep.
+  - Why: a voice cap, a loop that resumes in phase, a panner per emitter and ramps instead of timers all need the nodes; Howler hides them. No new dependency.
+- **D-S7. The world bus keeps the saved key `sfx`.**
+  - What: SOUND.md §4 renames the effects channel to `world`; the saved setting and the profile field keep their old names (`sfx`, `soundVolume`), and only the engine calls the bus `world`.
+  - Why: a saved slider carries over with no migration, and Lane 5's Settings screen keeps working untouched.
+- **D-S8. Ambience and voices are cut by the sound switch, each with its own slider.**
+  - What: two new profile settings, `ambienceVolume` (0.8) and `voiceVolume` (1). The Den's sound switch cuts effects, ambience and voices; the music switch cuts music only.
+  - Why: the city's air is sound, not music. Before this, turning the tune off also silenced the city.
+- **D-S9. The life next door is heard only through a portal opened wide.**
+  - What: an interior plays its district's beds through the walls, but the district's scattered life (a car, a coin, a stall call) only plays when that zone is heard at half level or more, which means standing in an open doorway or on the balcony.
+  - Why: a coin landing through a wall reads as a sound the player made, and the HUD test that no control makes a money sound must stay true indoors.
+- **D-S10. The voice tier comes from the screen and the pointer until Lane 2 publishes device tiers.**
+  - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
+  - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
@@ -2170,6 +2202,76 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
+
+## 14 December 2026, late night: Lane 18, recreation (`docs/design/ACTIVITIES.md`)
+
+- **Activities are paid at the door, before the first beat.** What: the price is read
+  from content, the wallet debits it, and only then is the session marked paid; an
+  unpaid session never starts, never moves a need, never pays a prize. Why: a venue
+  charges on the way in, unlike the Mend's bill, and the money rule says nothing is
+  announced before the transaction succeeds.
+- **Nothing completes at once: every activity is a run of beats.** What: each beat is
+  sim minutes at one prop with one Lane 3 clip; needs move across the beats, and
+  leaving early keeps what was earned and forfeits the finish bonus. Why: the
+  founder's "do not use an instant-complete action".
+- **Grades are seeded, and skill helps.** What: rough, decent or great from the save's
+  seeded generator plus 0.08 per skill level; five skills (fitness, ball, bowling,
+  reflex, sky). A house prize never exceeds what the door took. Why: deterministic
+  for the server later, and never a money machine.
+- **The jump is its own pure phase machine, tandem first.** What: briefing, kit-up,
+  board, climb, door, freefall, canopy, landed, stepped in fixed 0.05 s ticks so any
+  frame rate lands in the same place; the automatic opener always fires; a flare in
+  the window lands soft; distance from the target grades it. A tandem's practice
+  opens the solo jump. Why: the founder's "an actual experience ... not a button".
+- **Lane 18's rooftop events are community events, never a bar.** Thin Air stays Lane
+  13's. Why: one owner per venue.
+- **Free things stay free.** The Green and the beach cost nothing; five-a-side is a
+  share of the pitch hire. Why: The Green's card, "free things to do when the jar is
+  empty".
+
+## 14 December 2026, late night: Lane 22, people at work (`docs/design/CAST-AT-WORK.md`)
+
+- **A rota is data and where somebody is is a pure function of it and the clock.**
+  What: `content/atwork/` holds workplaces, posts and rotas; `sim/atwork/` answers
+  who is where, in what, at a minute, and audits a whole week. Why: the same nurse
+  must be on the same ward at the same minute on every device and on the server,
+  and a person nobody is looking at must cost nothing.
+- **A shift belongs to the day it starts, and the week is Lane 13's.** What: move-in
+  day is a Friday (`NIGHT_WEEK`), read through `WORK_WEEK`. Why: one week in the
+  game; the club's door must be staffed on the night its programme says.
+- **The Mend never shuts.** What: fourteen staff, nurses on twelve-hour shifts four
+  on and three off; the Night Nurse runs the night desk Monday to Thursday. Why:
+  the founder asked for the hospital lady to be in the hospital, and a hospital
+  with nobody at three in the morning reads as a set.
+- **Safety boots are worn by everybody on the building site.** What: the crew, the
+  foreman, the Boss on his visits and the night patrol. Why: the ruling of
+  14 December puts boots "on the building site and nowhere else"; it names the
+  place, not a role. Clogs stay the Night Nurse's alone.
+  **Confirmed by the main coordinator, 14 December late night:** boots on Plot
+  Seven only (crew, foreman, the Boss on site visits, the site patrol). Barefoot
+  stays the default everywhere else.
+- **Staff share approved models at their own builds.** What: as the Mend already
+  did (its doctor is the Bill-Payer's model), and the audit fails two staff on one
+  model at one build in one workplace at once. Why: no new models are needed to
+  staff the city, and two of one model never read as one.
+- **Nobody at work is placed on a lie anchor or on furniture.** What: a post is a
+  staff spot, a seat's sit anchor, a round or a counter; a test fails any staff
+  spot or round stop inside a floor object. Why: the founder's photo of a raccoon
+  standing on a ward bed.
+
+## 14 December 2026, late night: Lane 23, the budget harness and the first-load test
+
+- **Scene budgets per tier and kind live in `packages/content/src/perf/budgets.ts`.**
+  - What: draw calls, triangles, texture memory, geometry memory and script heap for `outdoor` and `interior` scenes at low, mid and high. Mid is the gate tier: outdoor 150 calls, 300,000 triangles, 150 MB textures; interior 120 calls, 220,000 triangles, 110 MB. Main-thread time per frame is reported and flagged above 12 ms on the measuring machine, never failed.
+  - Why: the 40-call street of `docs/FEEL.md` predates the high-gen look; the 19:40 ruling says the budget is re-measured per tier, not assumed. The numbers come from `docs/BUILD_SPEC.md` (heap, first load, script), `docs/RESEARCH.md` (texture memory, 150k to 250k street triangles on mid) and `docs/design/NIGHTLIFE.md` (140 and 120 calls). Raising one is a new dated line here.
+- **Draw calls and triangles count every pass of the frame** (the probe turns `renderer.info.autoReset` off while it samples). Shadow maps count toward texture memory; the framebuffer is listed apart because it follows the screen.
+- **The scene harness measures the dev server.** The `?at=` instrument that stands a raccoon in a place is dev-only (`placeStore.ts`), and walking there under software rendering takes minutes. Draw calls, triangles and memory are the same in both builds; script time and heap read higher in dev, and `docs/perf/BUDGETS.md` says so.
+- **The first load is a cold session, measured, not summed from files.** The production build under `vite preview`, a fresh Chromium with an empty cache and service workers blocked, one tab: title, character studio, the flat. Each file is counted once, as a compressing host serves it (brotli for text, the file itself for media). Over 8 MB fails. The first screen's script (450 KB) is reported, not failed, until the title stops preloading the game chunks.
+- **CI gains a "Performance budgets" job.** The first load gates. The two CI scenes are measured and uploaded but do not fail the job yet, because Market Row was over its triangle budget on the day the harness landed; the step becomes a gate when the street's LOD work brings it under.
+- **`docs/perf/` is left out of Prettier.** It is written by the tools on every run; Prettier's reflow would make `format:check` fail after each measurement.
+- **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
+  - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
+  - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
 
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
@@ -2227,6 +2329,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
 
+## 14 December 2026, late night: the room owns the calendar (Lane 6)
+
+- **A room's sim calendar is anchored once and read from real time, never stepped.**
+  - What: `packages/sim/src/clock/calendar.ts` — `openCalendar(openedAtMs, start?)` and
+    `calendarAt(calendar, nowMs)`. `HouseRoom` opens one when the room opens (move-in day,
+    the content's start hour) and reads it for the box office and every ledger line it
+    stamps (vehicles used to be stamped day 0). It is published as `state.calendar`
+    (`day`, whole `minuteOfDay`), written only when the minute moves. `roomSimClock` is
+    gone; `nightTickets.ts` takes the clock it is handed.
+  - Why: a clock a client reports can be wound back. Reading anchor plus elapsed time means
+    a slow or skipped tick cannot lose or gain a minute, and real time that runs backwards
+    cannot rewind the day.
+  - Not yet: the calendar starts again when a room is recreated, and the client in a shared
+    flat still shows its own flat clock. Making the shared flat's HUD follow
+    `state.calendar`, and resuming a room from the host's saved day, are the next steps.
+
 ## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
 
 - **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
@@ -2272,3 +2390,51 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Every registry record carries a category.**
   - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
   - Why: the map and the copilot (Lane 24) file places by this one field.
+
+## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
+
+- **L11-1. A brand is data, in one typed and zod-checked shape.**
+  - What: name, category, tagline, packaging, interior, mark, palette, signage, format, district, hours, staff, uniform, and what it sells as a menu, shelves or services. 47 brands: 40 new ones and the Row's 7.
+  - Why: the brief asks for a catalogue that keeps one identity in every place. A schema test fails the build on a broken rule (word limits, whole Coins, marks in their box, sign contrast).
+- **L11-2. Menu lines are bought through the one purchase path.**
+  - What: `buyable()` falls back to a brand's menu line after shop and catalogue items, so `buyItem` and the one wallet sell a Crumbcoat box exactly like a loaf.
+  - Why: no second till, no second price list, and a save file only ever holds ids the game knows.
+- **L11-3. Shops sell slices of the one catalogue.**
+  - What: a shop brand declares `ShelfRule`s and a price multiplier, the way venues do. It never keeps a list of its own.
+  - Why: two shops of one category differ by which end of the shelf they buy from and by price, which is what a player can feel.
+- **L11-4. The Row's seven shops keep their names and hours.**
+  - What: The Late Shelf, The Green Crate, Second Thread, Nail and Bucket, Market Hall, The Long Room and The Short Lease are on the brand standard. Their hours are read from their venue.
+  - Why: players already know them, and a sign that disagrees with the door is a bug.
+- **L11-5. Uniforms are wearables on sockets, never shoes.**
+  - Why: D-002 and barefoot by default (tested).
+- **L11-6. Dealers split by size.**
+  - What: The Short Lease sells small wheels (bicycle to hatchback), Keyturn Motors the car floor.
+  - Takes effect with Lane 12's vehicle work.
+- **L11-7. Sign letters stand at 3:1 or better against the face.**
+  - Why: WCAG contrast, tested on every brand, so a sign is readable from the street on a phone.
+- **L11-8. R-33 is implemented as pure SVG strings in content.**
+  - What: `brands/pipeline.ts` makes, from each mark's one shape list, the full-colour mark, the day and night sign face (night follows `signage.light`), the district sign atlas, and three flat marks (interface in `currentColor`, receipt in black, uniform in its trim) drawn through an SVG mask so a cut stays a cut.
+  - Why: the client paints these to textures at run time, so there are no downloaded bytes (R-27), and no version can drift from another.
+- **L11-9. Competing names in the big categories.**
+  - What: coffee, burgers and fashion get a second brand (Slow Pour, Hotplate, Off The Rail), joining the pairs that already existed. A shoe shop (Toe Room), a street kiosk (Pocket Stop) and a hotel (The Overnight) are added. A test keeps two names in each contested category.
+  - Why: the next-gen brief, §8 and §12.
+- **L11-10. The retail street is called Linden Walk for now.**
+  - What: the district id `linden-walk`, with a fill plan in `docs/design/RETAIL-STREET.md`.
+  - Why: brands need an address now. Lane 2 lays the street out and may rename it; that is a one-word change.
+- **L11-11. Clubs, bars and activities are built by their new lanes.**
+  - What: The Deep End and Half Measures go to Lane 13. The cinema's showings, the arcade and the gym's workouts are Lane 18's activities. Their brand identity stays in the bible and is supplied through the coordinator.
+  - Why: the eighteen-lane split. One brand catalogue keeps one identity.
+- **L11-12. The convenience store is Still Open, and Small Hours is Lane 13's late-food counter.**
+  - What: Lane 13 had already merged a late-food venue called Small Hours in Lampside. The bible's 24-hour convenience store, not yet merged, takes the name Still Open (id `still-open`), with the same mark, palette and tagline.
+  - Why: one name, one place. Renaming the unmerged one moves nothing a player or another lane already holds. Lane 13's three new venues (Thin Air, Loud Neighbours, Small Hours) are entered in the bible from its data (`brands/night.ts`), and a test holds all five of its venues equal to their bible entries.
+- **L11-13. Every brand front has a frame finish.**
+  - What: `signage.finish`, one of nine materials, on all 50 brands. Shopfront modules read it for the portal, soffit and fascia.
+  - Why: the 14 December architecture references (`ref-mall-atrium-skylight`, `ref-retail-street-towers-dusk`). Each unit there is known at a glance by its frame. Tested for variety.
+- **L11-14. The vehicle market has twelve makers of our own.**
+  - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
+  - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+- **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
+- **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.

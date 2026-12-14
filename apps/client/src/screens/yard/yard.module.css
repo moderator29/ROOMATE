@@ -38,12 +38,10 @@
 }
 
 .row {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
 }
 
 .head {
@@ -59,27 +57,23 @@
  * shape before the image has loaded, so a list never jumps as it fills.
  */
 .shot {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   flex: none;
   width: 84px;
   height: 54px;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-s);
-  background: var(--c-night);
   color: var(--c-gold);
 }
 
 .shotLook {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 100%;
   aspect-ratio: 232 / 148;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night);
   color: var(--c-gold);
 }
 
@@ -143,12 +137,10 @@
 
 /* What taking it would mean: the kerb, the buy-back, the room, the Jar. */
 .keep {
+  composes: well from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-1);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-deep);
 }
 
 /* The press, on the floor of the sheet however tall the sheet is. */

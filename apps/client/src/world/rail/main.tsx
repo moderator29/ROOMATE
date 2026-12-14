@@ -1,0 +1,14 @@
+/** Entry point for the Riverside Central harness at `/rail.html`. Developer tool. */
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { RailHarness } from './RailHarness.tsx';
+
+const host = document.getElementById('root');
+if (host !== null) {
+  createRoot(host).render(
+    <StrictMode>
+      <RailHarness />
+    </StrictMode>,
+  );
+}

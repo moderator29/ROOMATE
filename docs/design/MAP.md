@@ -54,8 +54,10 @@ is the same door the map measured to.
    pavement.
 5. **Transport stops** (Lane 14): supply them as `NavStop` (`id`, `name`, `place` it
    serves, `at` in city metres, `lines`, `mode`). The Loop's kerbs are joined today by
-   `loopStops`; Tailway stops join the same way from `TAILWAY_STOPS`. Each stop
-   becomes a `transport` destination `stop:<id>` behind the place it serves.
+   `loopStops`; Tailway stops join from `TAILWAY_STOPS` through `tailwayNavStops`
+   (Lane 14, `sim/transit/network/navStops.ts`), carrying their own `line` and a
+   `listed` flag while their district is not yet a place (`TAILWAY_DISTRICTS[].place`).
+   Each stop becomes a `transport` destination `stop:<id>` behind the place it serves.
 
 Run `pnpm exec vitest run packages/sim/src/navigation packages/world/src/navigation.test.ts`.
 It fails, with a sentence naming the place, on any of:

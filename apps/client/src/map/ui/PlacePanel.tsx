@@ -10,6 +10,9 @@
  */
 
 import {
+  Ship,
+  TrainFront,
+  TramFront,
   Bookmark,
   BookmarkCheck,
   ChevronLeft,
@@ -44,6 +47,11 @@ const REACH_ICON: Readonly<Record<ReachMode, React.JSX.Element>> = {
   walk: <Footprints size={16} strokeWidth={2.2} />,
   taxi: <CarTaxiFront size={16} strokeWidth={2.2} />,
   loop: <Bus size={16} strokeWidth={2.2} />,
+  bus: <Bus size={16} strokeWidth={2.2} />,
+  metro: <TrainFront size={16} strokeWidth={2.2} />,
+  glide: <TramFront size={16} strokeWidth={2.2} />,
+  intercity: <TrainFront size={16} strokeWidth={2.2} />,
+  ferry: <Ship size={16} strokeWidth={2.2} />,
 };
 
 export interface PlacePanelProps {

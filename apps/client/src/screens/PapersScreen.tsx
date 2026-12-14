@@ -21,16 +21,17 @@ import {
 } from '@roomate/content';
 import { daysLeft, documentValid, expiringSoon, lapsed } from '@roomate/sim';
 import type { DocumentDef, HeldDocument, Permission } from '@roomate/content';
-import { Badge, EmptyState, Screen, cx } from '../ui/index.ts';
+import { Badge, EmptyState, cx } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { FileText, FileWarning, Lock } from './lifekit/icons.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
 import { TicketsPanel } from '../world/nightlife/tickets/TicketsPanel.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './PapersScreen.module.css';
 
 /** What each permission lets the player do, in the game's own words. */
@@ -133,6 +134,7 @@ function MissingRow({ def }: { readonly def: DocumentDef }): React.JSX.Element {
 }
 
 export function PapersScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   const back = useRouter((s) => s.back);
   const at = useJarClock();
@@ -151,17 +153,13 @@ export function PapersScreen(): React.JSX.Element {
   );
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('papers.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="papers-screen"
-      header={
-        <SubHeader
-          title={t('papers.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         summary={
@@ -219,6 +217,6 @@ export function PapersScreen(): React.JSX.Element {
           </LifeSection>
         )}
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }

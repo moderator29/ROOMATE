@@ -13,17 +13,7 @@ import {
   type NeedKey,
 } from '@roomate/content';
 import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  Modal,
-  Screen,
-  Sheet,
-  TabBar,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Modal, Sheet, TabBar, vars } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
@@ -34,8 +24,10 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useJarClock } from '../state/jar.ts';
 import { useThings, sellPriceMinor } from '../state/things.ts';
 import { useToasts } from '../state/toasts.ts';
+import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
-import { SubHeader } from './SubHeader.tsx';
+import { AboveSheet } from './lifekit/AboveSheet.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import styles from './parts/itemGrid.module.css';
 
 /**
@@ -103,19 +95,12 @@ export function InventoryScreen(): React.JSX.Element {
      * Full of things this is a grid of tiles and wants the room; empty it is
      * one apology, which should not be stretched across a whole laptop.
      */
-    <Screen
-      fill
-      wide={lines.length > 0}
-      testId="inventory-screen"
-      header={
-        <SubHeader
-          title={t('inventory.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('inventory.title')}
+      onBack={() => {
+        back();
+      }}
+      rail={
         <TabBar
           items={SHELL_TABS}
           onSelect={(id) => {
@@ -123,6 +108,8 @@ export function InventoryScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="inventory-screen"
     >
       {lines.length === 0 ? (
         <div className={styles.centre}>
@@ -238,7 +225,16 @@ export function InventoryScreen(): React.JSX.Element {
                           data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
                         >
                           <span className={styles.art} aria-hidden="true">
-                            <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />
+                            <ItemThumb
+                              kind="prop"
+                              id={line.itemId}
+                              fallback={
+                                <ItemIcon
+                                  icon={getShopItem(line.itemId)?.icon ?? 'key'}
+                                  size={22}
+                                />
+                              }
+                            />
                           </span>
                           <span className={styles.name}>{item.name}</span>
                           <span className={styles.line}>{item.line}</span>
@@ -275,7 +271,12 @@ export function InventoryScreen(): React.JSX.Element {
           <div className={styles.sheet}>
             <div className={styles.sheetHead}>
               <span className={styles.art} aria-hidden="true">
-                <ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />
+                <ItemThumb
+                  kind="prop"
+                  id={open.itemId}
+                  fallback={<ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />}
+                  large
+                />
               </span>
               <div className={styles.sheetText}>
                 <span className={styles.name}>{shown.name}</span>
@@ -402,57 +403,59 @@ export function InventoryScreen(): React.JSX.Element {
         )}
       </Sheet>
 
-      <Modal
-        open={selling !== null}
-        title={t('inventory.sell.title')}
-        onClose={() => {
-          setSelling(null);
-        }}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSelling(null);
-              }}
-              testId="inventory-sell-keep"
-            >
-              {t('inventory.sell.keep')}
-            </Button>
-            <Button
-              feedback="none"
-              onClick={() => {
-                if (selling === null) return;
-                const done = sell(selling.id, at);
-                setSelling(null);
-                if (done.ok) {
-                  feedback('coin');
-                  pushToast(t('inventory.sold.toast'), 'info');
-                } else {
-                  feedback('error');
-                  pushToast(done.reason, 'warning');
-                }
-              }}
-              testId="inventory-sell-go"
-            >
-              {t('inventory.sell.go')}
-            </Button>
-          </>
-        }
-        testId="inventory-sell-modal"
-      >
-        {selling === null ? null : (
-          <div className={styles.confirm}>
-            <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
-            <span className={styles.line}>{t('inventory.sell.line')}</span>
-            <span className={styles.price}>
-              <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-              {formatCoinsFull(sellPriceMinor(selling.itemId))}
-            </span>
-          </div>
-        )}
-      </Modal>
-    </Screen>
+      <AboveSheet>
+        <Modal
+          open={selling !== null}
+          title={t('inventory.sell.title')}
+          onClose={() => {
+            setSelling(null);
+          }}
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSelling(null);
+                }}
+                testId="inventory-sell-keep"
+              >
+                {t('inventory.sell.keep')}
+              </Button>
+              <Button
+                feedback="none"
+                onClick={() => {
+                  if (selling === null) return;
+                  const done = sell(selling.id, at);
+                  setSelling(null);
+                  if (done.ok) {
+                    feedback('coin');
+                    pushToast(t('inventory.sold.toast'), 'info');
+                  } else {
+                    feedback('error');
+                    pushToast(done.reason, 'warning');
+                  }
+                }}
+                testId="inventory-sell-go"
+              >
+                {t('inventory.sell.go')}
+              </Button>
+            </>
+          }
+          testId="inventory-sell-modal"
+        >
+          {selling === null ? null : (
+            <div className={styles.confirm}>
+              <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
+              <span className={styles.line}>{t('inventory.sell.line')}</span>
+              <span className={styles.price}>
+                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                {formatCoinsFull(sellPriceMinor(selling.itemId))}
+              </span>
+            </div>
+          )}
+        </Modal>
+      </AboveSheet>
+    </ScreenSheet>
   );
 }
 

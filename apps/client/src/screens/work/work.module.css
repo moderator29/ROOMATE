@@ -69,9 +69,13 @@
 
 .head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2);
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.head > .name {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .name {

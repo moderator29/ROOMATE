@@ -34,6 +34,11 @@ export const WORK_COPY = {
   'work.at': 'At {place}',
 
   'work.status.open': 'Open now',
+  'work.status.opens': 'Opens {time}',
+  'work.start.there': 'Start it there',
+  'work.summary.there': 'A shift starts where it happens. Walk there, then start.',
+  'work.summary.next': 'Next to open: {name} at {time}',
+  'work.summary.done': 'Jobs done today',
   'work.status.soon': 'Opens later today',
   'work.status.late': 'Late, pays less',
   'work.status.gone': 'Gone for today',

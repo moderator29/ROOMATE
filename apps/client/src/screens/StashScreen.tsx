@@ -11,7 +11,7 @@
 import { useMemo, useState } from 'react';
 import { formatCoins, formatNumber, t } from '@roomate/content';
 import { goalProgress, unreached } from '@roomate/sim';
-import { Button, Field, Meter, Screen } from '../ui/index.ts';
+import { Button, Field, Meter } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeQuiet, LifeSection } from './lifekit/LifeSection.tsx';
@@ -19,15 +19,17 @@ import { PiggyBank, Target } from './lifekit/icons.ts';
 import { savedPerDay, useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import { amountFromText } from './SendScreen.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './StashScreen.module.css';
 
 /** How many days of putting by the "n days at this rate" line averages over. */
 const SAVING_WINDOW_DAYS = 7;
 
 export function StashScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   const back = useRouter((s) => s.back);
   const at = useJarClock();
@@ -90,17 +92,13 @@ export function StashScreen(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('stash.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="stash-screen"
-      header={
-        <SubHeader
-          title={t('stash.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         testId="stash-pot"
@@ -272,6 +270,6 @@ export function StashScreen(): React.JSX.Element {
           </div>
         </LifeSection>
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }

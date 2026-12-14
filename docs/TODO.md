@@ -80,6 +80,54 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 
 ## Lane 36 — Life screens and places (Cloud E, 14 December 2026, night)
 
+Old-look leftovers found in the area (each ticked as it passes):
+
+- [x] 6.1 The Jar: hero panel ate the phone; owe list below the fold. Now summary + lists.
+- [x] 6.2 Trail: search box first, ledger below the fold. Now summary (filter, totals, search) + statement rows.
+- [x] 6.2 Stash: two stacked panels and a giant empty-state drawing. Now summary + sections.
+- [x] 6.2 Papers: one long column of tall cards. Now summary (on file, lapsed, missing) + compact cards.
+- [x] 6.2 Send: Send key as a full-width footer bar. Now a preview summary at the right edge with the key under the thumb.
+- [x] 6.3 Inventory: summary strip + shelves in one panel, gold shelf names. Now summary with shelf chips + compact tiles.
+- [x] 6.4 Shop: chips row over one big panel, gold prices. Now purse + aisles summary and compact tiles.
+- [x] 6.5 Work: tall cards with full-width keys. Now the time summary, two-column compact rows.
+- [x] 6.6 Larder: three big tab tiles with an off-white slab. Now a segmented strip in the summary.
+- [x] 6.7 Life: an empty-state drawing for being well. Now a summary and tonight's bill.
+- [x] 6.8 Friends, ranks, events: stacked panels, purple bond bar, gold accents. Now on the layout.
+- [x] 7.3 Kerb: one column of panels. Now where-to on the left, how at the right edge.
+- [ ] Night: `html[data-hour]` changes nothing yet on these screens; Lane 25's night tokens are not merged.
+
+Done from the coordinator's reviews (14 December, late night):
+
+- [x] Work: status chips quiet (outline), one chip "Opens 06:00" instead of two; "Not here" said once in the summary, the disabled key reads "Start it there"; "What the job is" is a real secondary key; the summary carries the next shift to open and jobs done today; the summary column is capped at 380px on wide screens.
+- [x] Shop: the stack chip reads "3 owned".
+- [x] Real item art: `lifekit/thumbs.ts` renders the actual prop (from `scene/props/registry.ts`) offscreen, one at a time as tiles come into view, cached per item for the session; shimmer while it renders; line icon for items with no prop and on failure. Proof: `docs/screens/lane36/crops/shop-tile-*.png`.
+- [x] Material and motion: lit, grained summary surface; the place's brand tile (The Late Shelf, `flatMarkSvg`) heads the shop; cards and tiles stagger in on Lane 25's motion names, mirrored in `lifekit/motion.css` until that branch lands.
+- [x] Jar copy: "Lasts about 34 days at this rate".
+- [x] zz-populated skips with a stated reason when no game server is on port 2567.
+- [x] A-3 one seeded save (`tests/e2e/lane36Fixture.ts`): day 200 at 14:02 on every screen. Shell screens read the flat's saved clock and needs (`lifekit/useSavedDay.ts`); Events counts the rent week from that day; rewards are labelled "Reward"; Larder's bar reads "How fed you are"; Friends with no shared days reads "First impressions only". Night shots dropped until the frame shows the world (A-13).
+- [x] Contrast: "Put it down" grey text now `--c-cream-soft`; `tools/guards/lane36-contrast.test.ts` fails on hairline or cream-card tokens used as text in Lane 36's sheets.
+- [x] A-2 (first pass): Shop, Bag and Larder rows lead with a rendered object through `ItemThumb` (furniture from the prop registry; food and drink through stand-ins in `thumbs/standIns.ts`: bowl, mug, bottle); Work cards lead with the place's brand tile.
+
+Queue, in order (each closed item is replaced by a new one):
+
+1. [ ] **Adopt Lane 35's ScreenSheet** (`shell/ScreenSheet.tsx`, on claude/cloud-e-frontend 81a18832) on every §6/§7 screen: side sheet over the dimmed world, rail only from 1180px, LifeLayout collapsing inside the `sheet` container at 780x360; delete the full-page wrappers. Proof: four sizes, day and night.
+2. [ ] **§9 Map and Kerb as a drawn map with a chosen-destination panel; Forecourt vehicles through ItemThumb (vehicle kind); Put it down in the room view.** Proof: four sizes.
+3. [ ] **Thumbnails kept across sessions** — the session cache in `thumbs.ts` into IndexedDB, keyed by item id and a build hash. Proof: second visit shows art without the shimmer.
+4. [ ] **Sheets and modals in §6** — inventory item sheet, sell confirm, shop confirm and receipt (art arrives with the receipt, after the wallet says yes), send receipt, job sheet. Proof: shots with each open.
+5. [ ] **6.5 Shift run and pay slip** — on the layout; pay announced after the ledger line exists. Proof: shots mid-shift and on the slip.
+6. [ ] **6.6 Buy and cook lists, cook sheet** — rows instead of panels. Proof: shots with a stocked larder.
+7. [ ] **Ticket sheets, one pattern, three skins** — box office (Lane 13: tonight's programme, price, sold out; sends `buyTicket`, shows `ticketRefused` reasons with a retry; ticket lands in Papers), rail (Lane 14: machine and gate), flight (Lane 1). Confirm before charge. Proof: a fixture route mounting each sheet, shots at four sizes.
+8. [ ] **Activity card** (Lane 18, `state/activity.ts`): book, pay, under way, collect. Proof: fixture route shots of each state.
+9. [ ] **"Split it" on the bill sheet** (`economy/split.ts`): who owes what, sent as asks. Proof: shots, asks appear in the Jar.
+10. [ ] **Eating through `larder/eating.ts`** — confirm end to end, or route the eat action through it so portions and fullness show, with feedback. Proof: a unit test and shots.
+11. [ ] **Eviction warning and final eviction card** (`journey/*`, `localGame.ts`): not only an alert. Proof: fixture route shots.
+12. [ ] **3.22 Counters** — counter prompt and panel, brand hours from the brand record. Proof: fixture route shots.
+13. [ ] **3.22 Lift panel** — call key, floor panel, display, doors, arrival. Proof: fixture route shots.
+14. [ ] **3.23 Mend visit** (plus collapse and pharmacy counter look with Lane 1). Proof: fixture route shots.
+15. [ ] **Map registry search and filters** (Lane 15 data, my look), **7.5 place**, **7.4 forecourt and 360 showroom** (online `buyVehicle` waits for the server), **7.3 jar drop**, **7.2 journey and travel sheet**, portal and drive prompts. Proof: shots of each.
+16. [ ] **6.2 send-coin sheet, 6.1 live wallet panels and live shop.** Proof: fixture route shots.
+17. [ ] Night pass and reshoot of every touched row once Cloud C (Lane 25) lands: swap `lifekit/icons.ts` and delete `lifekit/motion.css`. Proof: guard green, day and night shots.
+
 ## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
 
 | Item                                                                                            | Status                     | Evidence                                                                              |

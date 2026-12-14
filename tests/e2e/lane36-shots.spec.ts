@@ -11,7 +11,8 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { seed } from './jarSeed.ts';
+import { seedLane36 } from './lane36Fixture.ts';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 interface Shot {
   readonly name: string;
@@ -19,16 +20,28 @@ interface Shot {
   readonly testId: string;
   /** Anything to do once the screen is up, before the picture. */
   readonly then?: (page: Page) => Promise<void>;
+  /** A close crop of one tile or row, beside the summary's own crop. */
+  readonly tile?: string;
 }
 
 const SHOTS: readonly Shot[] = [
-  { name: 'jar', route: 'jar', testId: 'jar-screen' },
+  { name: 'jar', route: 'jar', testId: 'jar-screen', tile: '[data-testid^="request-"]' },
   { name: 'trail', route: 'trail', testId: 'trail-screen' },
   { name: 'stash', route: 'stash', testId: 'stash-screen' },
   { name: 'papers', route: 'papers', testId: 'papers-screen' },
   { name: 'send', route: 'send', testId: 'send-screen' },
-  { name: 'inventory', route: 'inventory', testId: 'inventory-screen' },
-  { name: 'shop', route: 'shop', testId: 'shop-screen' },
+  {
+    name: 'inventory',
+    route: 'inventory',
+    testId: 'inventory-screen',
+    tile: '[data-testid^="inventory-item-desk-lamp"]',
+  },
+  {
+    name: 'shop',
+    route: 'shop',
+    testId: 'shop-screen',
+    tile: '[data-testid="shop-item-desk-lamp"]',
+  },
   { name: 'work', route: 'work', testId: 'work-screen' },
   { name: 'larder', route: 'larder', testId: 'larder-screen' },
   { name: 'life', route: 'life', testId: 'life-screen' },
@@ -41,31 +54,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'map', route: 'map', testId: 'map-screen' },
 ];
 
-/** A few things owned, one on each shelf, so the bag is not an apology. */
-const line = (id: number, itemId: string, place: string, paid: number, count = 1): object => ({
-  id,
-  itemId,
-  count,
-  place,
-  acquiredDay: 190,
-  paidMinor: paid * 100,
-  stacks: count > 1,
-});
-const THINGS = {
-  items: [
-    line(1, 'instant-noodles', 'carried', 35, 3),
-    line(2, 'good-coffee', 'carried', 70),
-    line(3, 'flat-cap', 'worn', 60),
-    line(4, 'desk-lamp', 'flat', 120),
-    line(5, 'house-plant', 'flat', 80),
-    line(6, 'rain-umbrella', 'stored', 45),
-  ],
-  nextId: 7,
-  placements: [],
-};
-
 const only = process.env['LANE36_ONLY'];
-const night = process.env['LANE36_NIGHT'] === '1';
 
 for (const shot of SHOTS) {
   if (only !== undefined && only !== '' && !only.split(',').includes(shot.name)) continue;
@@ -75,19 +64,23 @@ for (const shot of SHOTS) {
     if (!view) throw new Error('This spec needs a fixed viewport.');
     test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
-    await seed(page);
-    await page.addInitScript(
-      `window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(JSON.stringify(THINGS))});`,
-    );
-    if (night) {
-      await page.addInitScript(`document.documentElement.dataset['hour'] = 'night';`);
-    }
+    await seedLane36(page);
     await page.goto(`/#${shot.route}`);
     await expect(page.getByTestId(shot.testId)).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(700);
     if (shot.then !== undefined) await shot.then(page);
-    const suffix = night ? '-night' : '';
-    await page.screenshot({ path: `docs/screens/lane36/${shot.name}${suffix}-${size}.jpg` });
+    await jpegShot(page, `docs/screens/lane36/${shot.name}-${size}.jpg`);
+    const summary = page.locator('aside').first();
+    if ((await summary.count()) > 0) {
+      await jpegShot(page, `docs/screens/lane36/crops/${shot.name}-summary-${size}.jpg`, summary);
+    }
+    if (shot.tile !== undefined) {
+      const tile = page.locator(shot.tile).first();
+      await tile.scrollIntoViewIfNeeded();
+      // A rendered thumbnail lands a moment after the tile is on screen.
+      await page.waitForTimeout(600);
+      await jpegShot(page, `docs/screens/lane36/crops/${shot.name}-tile-${size}.jpg`, tile);
+    }
     info.annotations.push({ type: 'frame', description: size });
   });
 }

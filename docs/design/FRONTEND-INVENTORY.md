@@ -127,13 +127,13 @@ all on Lane 5's kit. "Content" names the lane that owns what is in a surface.
 
 ## 7. Travel, map, vehicles, places
 
-| #   | Surface                                            | File(s)                                             | Owner                             | Status                           | Reference    |
-| --- | -------------------------------------------------- | --------------------------------------------------- | --------------------------------- | -------------------------------- | ------------ |
-| 7.1 | Map and navigation                                 | `screens/MapScreen.tsx`, `screens/map/*`            | L36 on L5 kit (content: L15)      | Old                              | CHAT (map)   |
-| 7.2 | Journey card and sheet, travel sheet               | `screens/journey/*`, `screens/map/TravelSheet.tsx`  | L36 on L5 kit (content: L15, L1)  | Old                              | CHAT (map)   |
-| 7.3 | Kerb (ride), jar drop                              | `screens/transit/*`                                 | L36 on L5 kit (content: L12)      | v2 kit (L36: kerb; jar drop Old) | BAR          |
-| 7.4 | Forecourt (dealership), vehicle shot, 360 showroom | `screens/yard/*`, `world/transit/VehicleStudio.tsx` | L36 on L5 kit (content: L12, L25) | Old                              | BAR vehicles |
-| 7.5 | Place screen, destination and property cards       | `screens/PlaceScreen.tsx` (cards from L25)          | L36 on L5 kit                     | Old                              | BAR          |
+| #   | Surface                                            | File(s)                                                       | Owner                             | Status                           | Reference    |
+| --- | -------------------------------------------------- | ------------------------------------------------------------- | --------------------------------- | -------------------------------- | ------------ |
+| 7.1 | Map and navigation                                 | `map/ui/*` (Cloud A Lane 15; `screens/MapScreen.tsx` removed) | L15 product, L36 look             | Old                              | CHAT (map)   |
+| 7.2 | Journey card and sheet, travel sheet               | `screens/journey/*`, `screens/map/TravelSheet.tsx`            | L36 on L5 kit (content: L15, L1)  | Old                              | CHAT (map)   |
+| 7.3 | Kerb (ride), jar drop                              | `screens/transit/*`                                           | L36 on L5 kit (content: L12)      | v2 kit (L36: kerb; jar drop Old) | BAR          |
+| 7.4 | Forecourt (dealership), vehicle shot, 360 showroom | `screens/yard/*`, `world/transit/VehicleStudio.tsx`           | L36 on L5 kit (content: L12, L25) | Old                              | BAR vehicles |
+| 7.5 | Place screen, destination and property cards       | `screens/PlaceScreen.tsx` (cards from L25)                    | L36 on L5 kit                     | Old                              | BAR          |
 
 ## 8. Story mode
 

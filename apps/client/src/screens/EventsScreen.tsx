@@ -14,16 +14,17 @@ import {
   type HouseEventDef,
   type QuestDef,
 } from '@roomate/content';
-import { Badge, Button, Chip, EmptyState, Screen, TabBar, cx, vars } from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './EventsScreen.module.css';
 
 /** The lease is one week, so the calendar is one week long. */
@@ -72,6 +73,7 @@ function questDone(
  * economy tuning. Nothing is invented and nothing says "coming soon".
  */
 export function EventsScreen(): React.JSX.Element {
+  useSavedDay();
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const history = useDayRecap((s) => s.history);
@@ -81,26 +83,27 @@ export function EventsScreen(): React.JSX.Element {
   const live = useGameStore((s) => s.roommates).length > 0;
 
   const lastDay = history[0]?.day ?? 0;
-  const today = Math.min(lastDay + 1, ECONOMY.rentEveryDays);
+  /*
+   * Which day of the rent week it is, from the day the flat is on (live, or
+   * as saved): day 200 is day 4 of its week, not day 1 because no recap was
+   * kept. Before the first day ends the recap is the only clock there is.
+   */
+  const clockDay = useGameStore((s) => s.clock.day);
+  const dayNow = Math.max(clockDay, lastDay + 1);
+  const today = ((dayNow - 1) % ECONOMY.rentEveryDays) + 1;
 
   return (
-    <Screen
-      wide
-      testId="events-screen"
-      header={
-        <SubHeader
-          title={t('events.title')}
-          onBack={() => {
-            back();
-          }}
-          right={
-            <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
-              {t('events.day.n', { day: today })}
-            </Chip>
-          }
-        />
+    <ScreenSheet
+      title={t('events.title')}
+      onBack={() => {
+        back();
+      }}
+      right={
+        <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
+          {t('events.day.n', { day: today })}
+        </Chip>
       }
-      nav={
+      rail={
         <TabBar
           items={SHELL_TABS}
           onSelect={(id) => {
@@ -108,6 +111,8 @@ export function EventsScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="events-screen"
     >
       <TonightPanel />
 
@@ -175,7 +180,7 @@ export function EventsScreen(): React.JSX.Element {
                   </Badge>
                   <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                   <span className={styles.note}>
-                    {t('events.quest.due.n', { day: quest.dueDay })} ·{' '}
+                    {t('events.quest.due.n', { day: quest.dueDay })} · {t('events.quest.reward')}{' '}
                     <img
                       className={styles.coin}
                       src="/brand/coin.svg"
@@ -280,6 +285,6 @@ export function EventsScreen(): React.JSX.Element {
           )}
         </LifeSection>
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }

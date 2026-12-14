@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   SLOT_EMPTY,
+  brandForVenue,
   SLOT_LABEL,
   formatCoinsFull,
   formatNumber,
@@ -18,18 +19,7 @@ import {
   type WearSlot,
 } from '@roomate/content';
 import type { ItemPlace } from '@roomate/sim';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  Modal,
-  Screen,
-  TabBar,
-  cx,
-  feedback,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Modal, TabBar, cx, feedback, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -38,11 +28,13 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { useSession } from '../auth/index.ts';
 import { LiveShop } from './account/LiveShop.tsx';
+import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
+import { PlaceMark } from './lifekit/PlaceMark.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
-import { SubHeader } from './SubHeader.tsx';
+import { AboveSheet } from './lifekit/AboveSheet.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
-import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { BadgeCheck, Store } from './lifekit/icons.ts';
@@ -50,8 +42,11 @@ import styles from './parts/itemGrid.module.css';
 
 type Filter = ShopCategory | 'all';
 
+/** The corner shop is The Late Shelf: its tile heads the summary. */
+const shopBrand = brandForVenue('corner-shop');
+
 /** How tall the raccoon stands inside the till card on a phone. */
-const TRY_ON_HEIGHT = 170;
+const TRY_ON_HEIGHT = 150;
 
 /**
  * The shelves, read off the catalogue rather than typed out here: a new
@@ -141,18 +136,13 @@ function LocalShop(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
-      testId="shop-screen"
-      header={
-        <SubHeader
-          title={t('shop.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('shop.title')}
+      onBack={() => {
+        back();
+      }}
+      right={<Coins amountMinor={coinsMinor} size="row" testId="shop-purse" />}
+      rail={
         <TabBar
           items={SHELL_TABS}
           activeId="shop"
@@ -161,19 +151,18 @@ function LocalShop(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="shop-screen"
     >
       <LifeLayout
         summary={
           <>
-            <Figure
-              label={t('shop.purse')}
-              value={<Coins amountMinor={coinsMinor} size="hero" testId="shop-purse" />}
-              notes={[
-                filter === 'all'
-                  ? t('shop.count.n', { count: formatNumber(shown.length) })
-                  : SHOP_CATEGORY_LINE[filter],
-              ]}
-            />
+            {shopBrand === undefined ? null : <PlaceMark brand={shopBrand} testId="shop-brand" />}
+            <p className={styles.shelfLine}>
+              {filter === 'all'
+                ? t('shop.count.n', { count: formatNumber(shown.length) })
+                : SHOP_CATEGORY_LINE[filter]}
+            </p>
             <div className={styles.shelves} role="group" aria-label={t('shop.heading')}>
               {FILTERS.map((option) => (
                 <Chip
@@ -217,7 +206,11 @@ function LocalShop(): React.JSX.Element {
                   >
                     <div className={styles.tileHead}>
                       <span className={styles.art} aria-hidden="true">
-                        <ItemIcon icon={item.icon} />
+                        <ItemThumb
+                          kind="prop"
+                          id={item.id}
+                          fallback={<ItemIcon icon={item.icon} size={22} />}
+                        />
                       </span>
                       <span className={styles.name}>{item.name}</span>
                       <span className={styles.line}>
@@ -237,7 +230,7 @@ function LocalShop(): React.JSX.Element {
                       </span>
                       {item.consumable && held > 0 ? (
                         <Badge tone="quiet" label={t('shop.held.n', { count: formatNumber(held) })}>
-                          {t('inventory.stack', { count: formatNumber(held) })}
+                          {t('shop.held.badge', { count: formatNumber(held) })}
                         </Badge>
                       ) : null}
                       {keepsakeOwned ? (
@@ -267,132 +260,144 @@ function LocalShop(): React.JSX.Element {
         </LifeSection>
       </LifeLayout>
 
-      <Modal
-        open={till !== null}
-        title={till?.stage === 'receipt' ? t('shop.receipt.title') : t('shop.confirm.title')}
-        onClose={() => {
-          setTill(null);
-        }}
-        actions={
-          till?.stage === 'receipt' ? (
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setTill(null);
-                }}
-                testId="shop-receipt-keep"
-              >
-                {t('shop.receipt.keep')}
-              </Button>
-              {till.place === 'flat' ? (
+      <AboveSheet>
+        <Modal
+          open={till !== null}
+          title={till?.stage === 'receipt' ? t('shop.receipt.title') : t('shop.confirm.title')}
+          onClose={() => {
+            setTill(null);
+          }}
+          actions={
+            till?.stage === 'receipt' ? (
+              <>
                 <Button
+                  variant="secondary"
                   onClick={() => {
                     setTill(null);
-                    go('place');
                   }}
-                  testId="shop-receipt-place"
+                  testId="shop-receipt-keep"
                 >
-                  {t('inventory.sheet.place')}
+                  {t('shop.receipt.keep')}
                 </Button>
-              ) : wearableFor(till.item.id) === undefined ? (
-                <Button
-                  onClick={() => {
-                    setTill(null);
-                    go('inventory');
-                  }}
-                  testId="shop-receipt-bag"
-                >
-                  {t('shop.receipt.bag')}
-                </Button>
-              ) : (
-                <Button
-                  onClick={() => {
-                    setTill(null);
-                    go('inventory');
-                  }}
-                  testId="shop-receipt-wear"
-                >
-                  {t('shop.receipt.wear')}
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setTill(null);
-                }}
-              >
-                {t('shop.confirm.keep')}
-              </Button>
-              <Button
-                feedback="none"
-                onClick={() => {
-                  if (till !== null) confirm(till.item);
-                }}
-                testId="shop-confirm"
-              >
-                {t('shop.confirm.go')}
-              </Button>
-            </>
-          )
-        }
-        testId={till?.stage === 'receipt' ? 'shop-receipt' : 'shop-confirm-modal'}
-      >
-        {till === null ? null : (
-          <div className={styles.confirm}>
-            <span className={styles.art} aria-hidden="true">
-              <ItemIcon icon={till.item.icon} />
-            </span>
-            <span className={styles.name}>{till.item.name}</span>
-            <span className={styles.line}>
-              {till.stage === 'receipt' ? t('shop.receipt.line') : till.item.line}
-            </span>
-            {till.stage === 'ask' && wearableFor(till.item.id) !== undefined ? (
-              <TryOn
-                slot={wearableFor(till.item.id)?.slot ?? 'head'}
-                wearingId={outfit[wearableFor(till.item.id)?.slot ?? 'head']}
-                characterId={characterId}
-                build={playerBuild}
-              />
-            ) : null}
-            {till.stage === 'ask' ? (
-              <span className={styles.price}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-                {formatCoinsFull(till.item.price)}
-              </span>
+                {till.place === 'flat' ? (
+                  <Button
+                    onClick={() => {
+                      setTill(null);
+                      go('place');
+                    }}
+                    testId="shop-receipt-place"
+                  >
+                    {t('inventory.sheet.place')}
+                  </Button>
+                ) : wearableFor(till.item.id) === undefined ? (
+                  <Button
+                    onClick={() => {
+                      setTill(null);
+                      go('inventory');
+                    }}
+                    testId="shop-receipt-bag"
+                  >
+                    {t('shop.receipt.bag')}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => {
+                      setTill(null);
+                      go('inventory');
+                    }}
+                    testId="shop-receipt-wear"
+                  >
+                    {t('shop.receipt.wear')}
+                  </Button>
+                )}
+              </>
             ) : (
-              <dl className={styles.receipt}>
-                <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
-                <dd className={styles.receiptValue}>
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setTill(null);
+                  }}
+                >
+                  {t('shop.confirm.keep')}
+                </Button>
+                <Button
+                  feedback="none"
+                  onClick={() => {
+                    if (till !== null) confirm(till.item);
+                  }}
+                  testId="shop-confirm"
+                >
+                  {t('shop.confirm.go')}
+                </Button>
+              </>
+            )
+          }
+          testId={till?.stage === 'receipt' ? 'shop-receipt' : 'shop-confirm-modal'}
+        >
+          {till === null ? null : (
+            <div className={styles.confirm}>
+              <span className={styles.art} aria-hidden="true">
+                <ItemThumb
+                  kind="prop"
+                  id={till.item.id}
+                  fallback={<ItemIcon icon={till.item.icon} size={22} />}
+                />
+              </span>
+              <span className={styles.name}>{till.item.name}</span>
+              <span className={styles.line}>
+                {till.stage === 'receipt' ? t('shop.receipt.line') : till.item.line}
+              </span>
+              {till.stage === 'ask' && wearableFor(till.item.id) !== undefined ? (
+                <TryOn
+                  slot={wearableFor(till.item.id)?.slot ?? 'head'}
+                  wearingId={outfit[wearableFor(till.item.id)?.slot ?? 'head']}
+                  characterId={characterId}
+                  build={playerBuild}
+                />
+              ) : null}
+              {till.stage === 'ask' ? (
+                <span className={styles.price}>
                   <img
                     className={styles.coin}
                     src="/brand/coin.svg"
                     alt=""
-                    width={16}
-                    height={16}
+                    width={18}
+                    height={18}
                   />
                   {formatCoinsFull(till.item.price)}
-                </dd>
-                <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
-                <dd className={styles.receiptValue}>
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={16}
-                    height={16}
-                  />
-                  {formatCoinsFull(till.leftMinor)}
-                </dd>
-              </dl>
-            )}
-          </div>
-        )}
-      </Modal>
-    </Screen>
+                </span>
+              ) : (
+                <dl className={styles.receipt}>
+                  <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
+                  <dd className={styles.receiptValue}>
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {formatCoinsFull(till.item.price)}
+                  </dd>
+                  <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
+                  <dd className={styles.receiptValue}>
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {formatCoinsFull(till.leftMinor)}
+                  </dd>
+                </dl>
+              )}
+            </div>
+          )}
+        </Modal>
+      </AboveSheet>
+    </ScreenSheet>
   );
 }
 

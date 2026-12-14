@@ -1,0 +1,49 @@
+{
+  "id": "ph-tea-set-01",
+  "file": "assets/gallery/candidates/ph-tea-set-01/ph-tea-set-01.glb",
+  "bytes": 1008012,
+  "triangles": 40296,
+  "vertices": 21875,
+  "meshes": 10,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "tea_set_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 18184
+    },
+    {
+      "name": "tea_set_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55006
+    },
+    {
+      "name": "tea_set_01_metal-tea_set_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 76136
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.918,
+    0.165,
+    0.484
+  ],
+  "min": [
+    -0.441,
+    -0.001,
+    -0.284
+  ],
+  "max": [
+    0.478,
+    0.164,
+    0.2
+  ]
+}

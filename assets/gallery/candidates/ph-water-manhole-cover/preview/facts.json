@@ -1,0 +1,39 @@
+{
+  "bytes": 538324,
+  "triangles": 6301,
+  "vertices": 5141,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["water_manhole_cover"],
+  "textures": [
+    {
+      "name": "water_manhole_cover_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 218576
+    },
+    {
+      "name": "water_manhole_cover_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33482
+    },
+    {
+      "name": "water_manhole_cover_metal-water_manhole_cover_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81256
+    }
+  ],
+  "textureBytes": 333314,
+  "sizeMetres": [0.69, 0.068, 0.69],
+  "min": [-0.345, -0.029, -0.345],
+  "max": [0.345, 0.039, 0.345],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

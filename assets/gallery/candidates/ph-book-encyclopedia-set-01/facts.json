@@ -1,0 +1,63 @@
+{
+  "id": "ph-book-encyclopedia-set-01",
+  "file": "assets/gallery/candidates/ph-book-encyclopedia-set-01/ph-book-encyclopedia-set-01.glb",
+  "bytes": 2772984,
+  "triangles": 67306,
+  "vertices": 67003,
+  "meshes": 20,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "book_encyclopedia_set_01_cover_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 2874
+    },
+    {
+      "name": "book_encyclopedia_set_01_cover_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 47476
+    },
+    {
+      "name": "book_encyclopedia_set_01_cover_metallic-book_encyclopedia_set_01_cover_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 74786
+    },
+    {
+      "name": "book_encyclopedia_set_01_paper_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44796
+    },
+    {
+      "name": "book_encyclopedia_set_01_paper_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 24812
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.551,
+    0.237,
+    0.163
+  ],
+  "min": [
+    -0.019,
+    0,
+    -0.062
+  ],
+  "max": [
+    0.532,
+    0.237,
+    0.101
+  ]
+}

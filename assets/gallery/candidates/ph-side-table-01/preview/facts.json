@@ -1,0 +1,39 @@
+{
+  "bytes": 278452,
+  "triangles": 2756,
+  "vertices": 3164,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["side_table_01"],
+  "textures": [
+    {
+      "name": "side_table_01_gl_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 27704
+    },
+    {
+      "name": "side_table_01_BaseColor.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89618
+    },
+    {
+      "name": "side_table_01_metallic-side_table_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 41390
+    }
+  ],
+  "textureBytes": 158712,
+  "sizeMetres": [0.55, 0.55, 0.45],
+  "min": [-0.275, -0.002, -0.225],
+  "max": [0.275, 0.548, 0.225],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

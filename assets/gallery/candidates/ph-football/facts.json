@@ -1,0 +1,49 @@
+{
+  "id": "ph-football",
+  "file": "assets/gallery/candidates/ph-football/ph-football.glb",
+  "bytes": 654412,
+  "triangles": 4296,
+  "vertices": 2621,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "football_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 193926
+    },
+    {
+      "name": "football_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 151118
+    },
+    {
+      "name": "football_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 196966
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.509,
+    0.222,
+    0.222
+  ],
+  "min": [
+    -0.249,
+    0,
+    -0.112
+  ],
+  "max": [
+    0.26,
+    0.222,
+    0.11
+  ]
+}

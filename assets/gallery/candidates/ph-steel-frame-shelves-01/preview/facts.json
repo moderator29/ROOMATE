@@ -1,0 +1,39 @@
+{
+  "bytes": 288432,
+  "triangles": 4348,
+  "vertices": 3632,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["steel_frame_shelves_01"],
+  "textures": [
+    {
+      "name": "steel_frame_shelves_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 10100
+    },
+    {
+      "name": "steel_frame_shelves_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 57204
+    },
+    {
+      "name": "steel_frame_shelves_01_metal-steel_frame_shelves_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 76832
+    }
+  ],
+  "textureBytes": 144136,
+  "sizeMetres": [10.974, 21.405, 5.022],
+  "min": [-5.487, -0.011, -2.511],
+  "max": [5.487, 21.394, 2.511],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

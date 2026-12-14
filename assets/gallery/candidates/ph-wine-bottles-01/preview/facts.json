@@ -1,0 +1,112 @@
+{
+  "bytes": 1228944,
+  "triangles": 28848,
+  "vertices": 16091,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": [
+    "wine_bottles_01_glass_orange",
+    "wine_bottles_01_seal_cork",
+    "wine_bottles_01_wine_red",
+    "wine_bottles_01_ftero_vinea_02",
+    "wine_bottles_01_wine_clear",
+    "wine_bottles_01_clearwater",
+    "wine_bottles_01_wine_light_red",
+    "wine_bottles_01_intertwine",
+    "wine_bottles_01_ftero_vinea_01"
+  ],
+  "textures": [
+    {
+      "name": "wine_bottles_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19616
+    },
+    {
+      "name": "wine_bottles_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15512
+    },
+    {
+      "name": "wine_bottles_01_metal-wine_bottles_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44268
+    },
+    {
+      "name": "wine_bottles_01_paper_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 203202
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 83060
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21204
+    },
+    {
+      "name": "wine_bottles_01_label_clearwater_crystals_01_diff-wine_bottles_01_label_clearwater_crystals_01_alpha",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 27632
+    },
+    {
+      "name": "wine_bottles_01_label_clearwater_crystals_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19776
+    },
+    {
+      "name": "wine_bottles_01_label_intertwine_01_diff-wine_bottles_01_label_intertwine_01_alpha",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28818
+    },
+    {
+      "name": "wine_bottles_01_label_intertwine_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13044
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_02_diff-wine_bottles_01_label_ftero_vinea_02_alpha",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56346
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_02_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 16338
+    }
+  ],
+  "textureBytes": 548816,
+  "sizeMetres": [0.676, 0.331, 0.08],
+  "min": [-0.036, 0, -0.04],
+  "max": [0.64, 0.331, 0.04],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_transmission"],
+  "generator": "glTF-Transform v4.5.1"
+}

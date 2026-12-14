@@ -1,0 +1,39 @@
+{
+  "bytes": 894912,
+  "triangles": 18745,
+  "vertices": 17068,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["GothicBed_01"],
+  "textures": [
+    {
+      "name": "GothicBed_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 100698
+    },
+    {
+      "name": "GothicBed_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48598
+    },
+    {
+      "name": "GothicBed_01_metallic-GothicBed_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85032
+    }
+  ],
+  "textureBytes": 234328,
+  "sizeMetres": [1.493, 1.534, 2.04],
+  "min": [-0.711, 0, -1.053],
+  "max": [0.782, 1.534, 0.987],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

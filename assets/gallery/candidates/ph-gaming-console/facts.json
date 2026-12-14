@@ -1,0 +1,56 @@
+{
+  "id": "ph-gaming-console",
+  "file": "assets/gallery/candidates/ph-gaming-console/ph-gaming-console.glb",
+  "bytes": 1621156,
+  "triangles": 31710,
+  "vertices": 38024,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "gaming_console_emissive",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 2690
+    },
+    {
+      "name": "gaming_console_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 69094
+    },
+    {
+      "name": "gaming_console_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39276
+    },
+    {
+      "name": "gaming_console_metal-gaming_console_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 99910
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.325,
+    0.1,
+    0.319
+  ],
+  "min": [
+    -0.163,
+    0,
+    -0.137
+  ],
+  "max": [
+    0.163,
+    0.1,
+    0.182
+  ]
+}

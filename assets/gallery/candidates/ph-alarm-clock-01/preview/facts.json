@@ -1,0 +1,39 @@
+{
+  "bytes": 459160,
+  "triangles": 8985,
+  "vertices": 7203,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": ["alarm_clock_01", "alarm_clock_01_Glass"],
+  "textures": [
+    {
+      "name": "alarm_clock_01_nor_gl.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48568
+    },
+    {
+      "name": "alarm_clock_01_diff.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56846
+    },
+    {
+      "name": "alarm_clock_01_metal.png-alarm_clock_01_rough.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63958
+    }
+  ],
+  "textureBytes": 169372,
+  "sizeMetres": [0.132, 0.174, 0.067],
+  "min": [-0.066, -0.001, -0.024],
+  "max": [0.066, 0.173, 0.043],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

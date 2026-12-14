@@ -1,0 +1,49 @@
+{
+  "id": "ph-gamepad",
+  "file": "assets/gallery/candidates/ph-gamepad/ph-gamepad.glb",
+  "bytes": 359920,
+  "triangles": 9546,
+  "vertices": 6235,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "gamepad_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28194
+    },
+    {
+      "name": "gamepad_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21628
+    },
+    {
+      "name": "gamepad_metal-gamepad_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51388
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.404,
+    0.019,
+    0.435
+  ],
+  "min": [
+    -0.211,
+    -0.001,
+    -0.214
+  ],
+  "max": [
+    0.194,
+    0.018,
+    0.221
+  ]
+}

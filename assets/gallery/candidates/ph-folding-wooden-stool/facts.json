@@ -1,0 +1,49 @@
+{
+  "id": "ph-folding-wooden-stool",
+  "file": "assets/gallery/candidates/ph-folding-wooden-stool/ph-folding-wooden-stool.glb",
+  "bytes": 512960,
+  "triangles": 6324,
+  "vertices": 4846,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "folding_wooden_stool_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 112144
+    },
+    {
+      "name": "folding_wooden_stool_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 115834
+    },
+    {
+      "name": "folding_wooden_stool_metal-folding_wooden_stool_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89986
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.528,
+    0.442,
+    0.547
+  ],
+  "min": [
+    -0.263,
+    0,
+    -0.272
+  ],
+  "max": [
+    0.265,
+    0.442,
+    0.275
+  ]
+}

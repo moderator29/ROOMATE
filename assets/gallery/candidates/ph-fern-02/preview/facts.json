@@ -1,0 +1,39 @@
+{
+  "bytes": 307028,
+  "triangles": 6232,
+  "vertices": 4337,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": ["fern_02"],
+  "textures": [
+    {
+      "name": "fern_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51776
+    },
+    {
+      "name": "fern_02_diff-fern_02_alpha",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32030
+    },
+    {
+      "name": "fern_02_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 42858
+    }
+  ],
+  "textureBytes": 126664,
+  "sizeMetres": [1.972, 0.428, 1.724],
+  "min": [-0.528, -0.031, -0.422],
+  "max": [1.444, 0.397, 1.302],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

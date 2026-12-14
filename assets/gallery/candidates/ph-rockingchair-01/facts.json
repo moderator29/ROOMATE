@@ -1,0 +1,49 @@
+{
+  "id": "ph-rockingchair-01",
+  "file": "assets/gallery/candidates/ph-rockingchair-01/ph-rockingchair-01.glb",
+  "bytes": 578640,
+  "triangles": 11866,
+  "vertices": 10017,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "Rockingchair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 74268
+    },
+    {
+      "name": "Rockingchair_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58772
+    },
+    {
+      "name": "Rockingchair_01_metallic-Rockingchair_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51910
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.708,
+    0.995,
+    0.833
+  ],
+  "min": [
+    -0.354,
+    0.102,
+    -0.354
+  ],
+  "max": [
+    0.354,
+    1.097,
+    0.479
+  ]
+}

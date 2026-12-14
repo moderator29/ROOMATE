@@ -1,0 +1,39 @@
+{
+  "bytes": 345416,
+  "triangles": 3520,
+  "vertices": 2299,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["wooden_cutting_board"],
+  "textures": [
+    {
+      "name": "wooden_cutting_board_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68640
+    },
+    {
+      "name": "wooden_cutting_board_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 161948
+    },
+    {
+      "name": "wooden_cutting_board_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 18166
+    }
+  ],
+  "textureBytes": 248754,
+  "sizeMetres": [0.45, 0.041, 0.246],
+  "min": [-0.224, 0, -0.123],
+  "max": [0.226, 0.041, 0.123],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

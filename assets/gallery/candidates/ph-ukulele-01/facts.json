@@ -1,0 +1,49 @@
+{
+  "id": "ph-ukulele-01",
+  "file": "assets/gallery/candidates/ph-ukulele-01/ph-ukulele-01.glb",
+  "bytes": 560820,
+  "triangles": 8912,
+  "vertices": 8235,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "Ukulele_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 66012
+    },
+    {
+      "name": "Ukulele_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 104290
+    },
+    {
+      "name": "Ukulele_01_metallic-Ukulele_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71588
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.178,
+    0.527,
+    0.051
+  ],
+  "min": [
+    -0.089,
+    0,
+    -0.022
+  ],
+  "max": [
+    0.089,
+    0.527,
+    0.029
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "ph-dartboard",
+  "file": "assets/gallery/candidates/ph-dartboard/ph-dartboard.glb",
+  "bytes": 766840,
+  "triangles": 6800,
+  "vertices": 4409,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "dartboard_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 265834
+    },
+    {
+      "name": "dartboard_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 154466
+    },
+    {
+      "name": "dartboard_metal-dartboard_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 162736
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.451,
+    0.451,
+    0.04
+  ],
+  "min": [
+    -0.225,
+    -0.225,
+    0
+  ],
+  "max": [
+    0.225,
+    0.225,
+    0.04
+  ]
+}

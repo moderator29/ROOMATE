@@ -1,0 +1,70 @@
+{
+  "id": "ph-hanging-picture-frame-02",
+  "file": "assets/gallery/candidates/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.glb",
+  "bytes": 296264,
+  "triangles": 3678,
+  "vertices": 2907,
+  "meshes": 1,
+  "materials": 3,
+  "textures": [
+    {
+      "name": "hanging_picture_frame_02_artwork_nor_gl.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7104
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_diff.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53026
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19024
+    },
+    {
+      "name": "hanging_picture_frame_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15416
+    },
+    {
+      "name": "hanging_picture_frame_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 54054
+    },
+    {
+      "name": "hanging_picture_frame_02_metallic-hanging_picture_frame_02_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28366
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.752,
+    0.5,
+    0.033
+  ],
+  "min": [
+    -0.376,
+    -0.279,
+    0.002
+  ],
+  "max": [
+    0.376,
+    0.221,
+    0.035
+  ]
+}

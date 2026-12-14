@@ -1,0 +1,18 @@
+{
+  "id": "acg-grass004",
+  "file": "assets/gallery/candidates/acg-grass004/acg-grass004.glb",
+  "bytes": 1291188,
+  "kind": "material",
+  "tileMetres": 1.4,
+  "previewTriangles": 4098,
+  "source": "Grass004",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "NormalDX",
+    "NormalGL",
+    "Roughness"
+  ],
+  "resolution": "1k"
+}

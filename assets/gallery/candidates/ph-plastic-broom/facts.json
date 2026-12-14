@@ -1,0 +1,49 @@
+{
+  "id": "ph-plastic-broom",
+  "file": "assets/gallery/candidates/ph-plastic-broom/ph-plastic-broom.glb",
+  "bytes": 668068,
+  "triangles": 18736,
+  "vertices": 14937,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "plastic_broom_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8872
+    },
+    {
+      "name": "plastic_broom_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21570
+    },
+    {
+      "name": "plastic_broom_metal-plastic_broom_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44444
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.416,
+    1.198,
+    0.567
+  ],
+  "min": [
+    -0.208,
+    0,
+    -0.528
+  ],
+  "max": [
+    0.208,
+    1.197,
+    0.039
+  ]
+}

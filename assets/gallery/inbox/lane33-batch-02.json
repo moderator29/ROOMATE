@@ -165,77 +165,6 @@
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
     {
-      "id": "ph-modern-coffee-table-01",
-      "name": "Modern Coffee Table 01",
-      "category": "Furniture and household objects",
-      "subcategory": "Tables",
-      "source": {
-        "site": "Poly Haven",
-        "url": "https://polyhaven.com/a/modern_coffee_table_01",
-        "creator": "Amin",
-        "needsAccount": false,
-        "paid": false,
-        "price": null
-      },
-      "licence": {
-        "name": "CC0 1.0",
-        "commercialUse": true,
-        "modification": true,
-        "redistribution": true,
-        "attribution": null,
-        "url": "https://polyhaven.com/license"
-      },
-      "technical": {
-        "formats": ["gltf", "blend", "fbx", "usd"],
-        "triangles": 4504,
-        "vertices": 3995,
-        "materials": 1,
-        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
-        "textureFiles": [
-          {
-            "name": "modern_coffee_table_01_nor_gl",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 19876
-          },
-          {
-            "name": "modern_coffee_table_01_diff",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 47072
-          },
-          {
-            "name": "modern_coffee_table_01_rough",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 62294
-          }
-        ],
-        "scale": "real-world metres, Y up",
-        "sizeMetres": [0.6, 0.39, 1.202],
-        "rigged": false,
-        "animated": false,
-        "animations": [],
-        "downloadBytes": 1331297
-      },
-      "intendedUse": "Coffee table for modern living rooms",
-      "replaces": "The box coffee table in Flat 3B",
-      "qualityNotes": "Concrete top with pale timber inlays on an open timber frame. Distinctive, modern, 4,504 triangles. Pairs with ph-modern-arm-chair-01.",
-      "previews": [
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/close.webp",
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/front.webp",
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/side.webp",
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/top.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
-      "status": "shortlisted",
-      "note": "Shortlisted by Lane 33 after looking at five rendered views."
-    },
-    {
       "id": "ph-coffee-table-round-01",
       "name": "Coffee Table Round 01",
       "category": "Furniture and household objects",
@@ -511,7 +440,7 @@
       },
       "intendedUse": "Desk lamp for home offices and study bedrooms",
       "replaces": null,
-      "qualityNotes": "Orange articulated architect lamp. Characterful, reads clearly at small size, the orange suits the game palette. 25,710 triangles is far too many for a desk prop: needs simplifying to about 3,000.",
+      "qualityNotes": "Orange articulated architect lamp. Characterful, reads clearly at small size, the orange suits the game palette. 24,102 triangles is far too many for a desk prop: needs simplifying to about 3,000.",
       "previews": [
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/close.webp",
@@ -751,77 +680,6 @@
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
     {
-      "id": "ph-potted-plant-04",
-      "name": "Potted Plant 04",
-      "category": "Furniture and household objects",
-      "subcategory": "Plants",
-      "source": {
-        "site": "Poly Haven",
-        "url": "https://polyhaven.com/a/potted_plant_04",
-        "creator": "James Ray Cock",
-        "needsAccount": false,
-        "paid": false,
-        "price": null
-      },
-      "licence": {
-        "name": "CC0 1.0",
-        "commercialUse": true,
-        "modification": true,
-        "redistribution": true,
-        "attribution": null,
-        "url": "https://polyhaven.com/license"
-      },
-      "technical": {
-        "formats": ["gltf", "blend", "fbx", "usd"],
-        "triangles": 8929,
-        "vertices": 5882,
-        "materials": 1,
-        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
-        "textureFiles": [
-          {
-            "name": "potted_plant_04_nor_gl",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 175640
-          },
-          {
-            "name": "potted_plant_04_diff",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 97622
-          },
-          {
-            "name": "potted_plant_04_rough",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 56632
-          }
-        ],
-        "scale": "real-world metres, Y up",
-        "sizeMetres": [0.168, 0.267, 0.185],
-        "rigged": false,
-        "animated": false,
-        "animations": [],
-        "downloadBytes": 2122625
-      },
-      "intendedUse": "Small succulent for shelves, desks and window sills",
-      "replaces": "Primitive potted plants in Flat 3B",
-      "qualityNotes": "Haworthia in a white ceramic pot with gravel. Excellent at any distance and only 6,097 triangles.",
-      "previews": [
-        "assets/gallery/candidates/ph-potted-plant-04/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/front.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/side.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
-      "status": "shortlisted",
-      "note": "Shortlisted by Lane 33 after looking at five rendered views."
-    },
-    {
       "id": "ph-potted-plant-02",
       "name": "Potted Plant 02",
       "category": "Furniture and household objects",
@@ -981,77 +839,6 @@
         "assets/gallery/candidates/ph-ottoman-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-ottoman-01/ph-ottoman-01.glb",
-      "status": "discovered",
-      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
-    },
-    {
-      "id": "ph-sofa-02",
-      "name": "Sofa 02",
-      "category": "Furniture and household objects",
-      "subcategory": "Sofas",
-      "source": {
-        "site": "Poly Haven",
-        "url": "https://polyhaven.com/a/sofa_02",
-        "creator": "Kirill Sannikov",
-        "needsAccount": false,
-        "paid": false,
-        "price": null
-      },
-      "licence": {
-        "name": "CC0 1.0",
-        "commercialUse": true,
-        "modification": true,
-        "redistribution": true,
-        "attribution": null,
-        "url": "https://polyhaven.com/license"
-      },
-      "technical": {
-        "formats": ["gltf", "blend", "fbx", "usd"],
-        "triangles": 2728,
-        "vertices": 1828,
-        "materials": 1,
-        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
-        "textureFiles": [
-          {
-            "name": "sofa_02_nor_gl",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 68584
-          },
-          {
-            "name": "sofa_02_diff",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 27842
-          },
-          {
-            "name": "sofa_02_metallic-sofa_02_roughness",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 48240
-          }
-        ],
-        "scale": "real-world metres, Y up",
-        "sizeMetres": [1.807, 0.709, 0.818],
-        "rigged": false,
-        "animated": false,
-        "animations": [],
-        "downloadBytes": 427171
-      },
-      "intendedUse": "Period sofa for an antique shop or a themed bar",
-      "replaces": "The red box sofa in Flat 3B (apps/client/src/scene/props/kinds/living.ts)",
-      "qualityNotes": "Black buttoned chesterfield-style settee on red cabriole legs. Good model, wrong century for the homes. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-sofa-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/close.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/front.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/side.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/top.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/ph-sofa-02/ph-sofa-02.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1751,8 +1538,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [3, 1.224, 1.6],
+        "scale": "pack units, not metres: the file measures 3 x 1.224 x 1.6 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -1808,8 +1595,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1.8, 1.224, 1.6],
+        "scale": "pack units, not metres: the file measures 1.8 x 1.224 x 1.6 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -1865,8 +1652,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [3.1, 1, 3],
+        "scale": "pack units, not metres: the file measures 3.1 x 1 x 3 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -1922,8 +1709,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1.6, 1, 3],
+        "scale": "pack units, not metres: the file measures 1.6 x 1 x 3 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -1979,8 +1766,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2.042, 1.827, 1.002],
+        "scale": "pack units, not metres: the file measures 2.042 x 1.827 x 1.002 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2036,8 +1823,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 0.818, 0.5],
+        "scale": "pack units, not metres: the file measures 2 x 0.818 x 0.5 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2093,8 +1880,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [3, 1, 2],
+        "scale": "pack units, not metres: the file measures 3 x 1 x 2 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2150,8 +1937,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2.4, 0.5, 1.5],
+        "scale": "pack units, not metres: the file measures 2.4 x 0.5 x 1.5 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2207,8 +1994,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.75, 1.258, 0.845],
+        "scale": "pack units, not metres: the file measures 0.75 x 1.258 x 0.845 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2264,8 +2051,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1, 2.52, 1],
+        "scale": "pack units, not metres: the file measures 1 x 2.52 x 1 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2321,8 +2108,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1, 1.022, 1],
+        "scale": "pack units, not metres: the file measures 1 x 1.022 x 1 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2378,8 +2165,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [3, 0.1, 2],
+        "scale": "pack units, not metres: the file measures 3 x 0.1 x 2 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2435,8 +2222,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1.01, 1.2, 0.2],
+        "scale": "pack units, not metres: the file measures 1.01 x 1.2 x 0.2 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2492,8 +2279,8 @@
             "bytes": 6496
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.88, 0.827, 0.837],
+        "scale": "pack units, not metres: the file measures 0.88 x 0.827 x 0.837 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2549,8 +2336,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 2.5, 2.24],
+        "scale": "pack units, not metres: the file measures 2 x 2.5 x 2.24 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2606,8 +2393,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 2.02, 2.348],
+        "scale": "pack units, not metres: the file measures 2 x 2.02 x 2.348 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2663,8 +2450,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2.2, 1.716, 2.288],
+        "scale": "pack units, not metres: the file measures 2.2 x 1.716 x 2.288 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2720,8 +2507,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 1.802, 2.042],
+        "scale": "pack units, not metres: the file measures 2 x 1.802 x 2.042 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2777,8 +2564,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2.006, 2.095, 2.263],
+        "scale": "pack units, not metres: the file measures 2.006 x 2.095 x 2.263 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2834,8 +2621,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 2, 1.609],
+        "scale": "pack units, not metres: the file measures 2 x 2 x 1.609 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2891,8 +2678,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [2, 2, 1.042],
+        "scale": "pack units, not metres: the file measures 2 x 2 x 1.042 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -2948,8 +2735,8 @@
             "bytes": 8098
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [1.2, 1.095, 1.2],
+        "scale": "pack units, not metres: the file measures 1.2 x 1.095 x 1.2 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],

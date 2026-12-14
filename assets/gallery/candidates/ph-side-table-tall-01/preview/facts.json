@@ -1,0 +1,39 @@
+{
+  "bytes": 303024,
+  "triangles": 6408,
+  "vertices": 4534,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["side_table_tall_01"],
+  "textures": [
+    {
+      "name": "side_table_tall_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 23824
+    },
+    {
+      "name": "side_table_tall_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34100
+    },
+    {
+      "name": "side_table_tall_01_metal-side_table_tall_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 59596
+    }
+  ],
+  "textureBytes": 117520,
+  "sizeMetres": [0.384, 0.761, 0.384],
+  "min": [-0.192, 0, -0.192],
+  "max": [0.192, 0.761, 0.192],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

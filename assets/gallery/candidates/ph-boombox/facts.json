@@ -1,0 +1,63 @@
+{
+  "id": "ph-boombox",
+  "file": "assets/gallery/candidates/ph-boombox/ph-boombox.glb",
+  "bytes": 739700,
+  "triangles": 10168,
+  "vertices": 8367,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "boombox_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39974
+    },
+    {
+      "name": "boombox_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 62328
+    },
+    {
+      "name": "boombox_metal-boombox_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50488
+    },
+    {
+      "name": "boombox_speakers_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 126828
+    },
+    {
+      "name": "boombox_speakers_metal-boombox_speakers_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128246
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.724,
+    0.47,
+    0.186
+  ],
+  "min": [
+    -0.362,
+    0,
+    -0.073
+  ],
+  "max": [
+    0.362,
+    0.47,
+    0.113
+  ]
+}

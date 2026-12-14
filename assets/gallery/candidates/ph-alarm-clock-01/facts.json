@@ -1,0 +1,49 @@
+{
+  "id": "ph-alarm-clock-01",
+  "file": "assets/gallery/candidates/ph-alarm-clock-01/ph-alarm-clock-01.glb",
+  "bytes": 459160,
+  "triangles": 8985,
+  "vertices": 7203,
+  "meshes": 4,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "alarm_clock_01_nor_gl.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48568
+    },
+    {
+      "name": "alarm_clock_01_diff.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56846
+    },
+    {
+      "name": "alarm_clock_01_metal.png-alarm_clock_01_rough.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63958
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.132,
+    0.174,
+    0.067
+  ],
+  "min": [
+    -0.066,
+    -0.001,
+    -0.024
+  ],
+  "max": [
+    0.066,
+    0.173,
+    0.043
+  ]
+}

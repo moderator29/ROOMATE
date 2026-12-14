@@ -1,0 +1,49 @@
+{
+  "id": "ph-pot-enamel-01",
+  "file": "assets/gallery/candidates/ph-pot-enamel-01/ph-pot-enamel-01.glb",
+  "bytes": 400340,
+  "triangles": 11416,
+  "vertices": 6311,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "pot_enamel_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 24798
+    },
+    {
+      "name": "pot_enamel_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60096
+    },
+    {
+      "name": "pot_enamel_01_metal-pot_enamel_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 42342
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.263,
+    0.178,
+    0.18
+  ],
+  "min": [
+    -0.131,
+    0,
+    -0.09
+  ],
+  "max": [
+    0.131,
+    0.178,
+    0.09
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ph-vintage-suitcase",
+  "file": "assets/gallery/candidates/ph-vintage-suitcase/ph-vintage-suitcase.glb",
+  "bytes": 695452,
+  "triangles": 16474,
+  "vertices": 13076,
+  "meshes": 8,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "vintage_suitcase_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86050
+    },
+    {
+      "name": "vintage_suitcase_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 35318
+    },
+    {
+      "name": "vintage_suitcase_01_metal-vintage_suitcase_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86828
+    },
+    {
+      "name": "vintage_suitcase_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86710
+    },
+    {
+      "name": "vintage_suitcase_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 47870
+    },
+    {
+      "name": "vintage_suitcase_02_metal-vintage_suitcase_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86898
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    1.608,
+    0.568,
+    0.239
+  ],
+  "min": [
+    -0.803,
+    0,
+    -0.129
+  ],
+  "max": [
+    0.805,
+    0.568,
+    0.11
+  ]
+}

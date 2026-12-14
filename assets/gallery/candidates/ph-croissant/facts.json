@@ -1,0 +1,49 @@
+{
+  "id": "ph-croissant",
+  "file": "assets/gallery/candidates/ph-croissant/ph-croissant.glb",
+  "bytes": 371020,
+  "triangles": 1990,
+  "vertices": 1031,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "croissant_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 170696
+    },
+    {
+      "name": "croissant_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 73348
+    },
+    {
+      "name": "croissant_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 80104
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.2,
+    0.062,
+    0.076
+  ],
+  "min": [
+    -0.102,
+    -0.001,
+    -0.032
+  ],
+  "max": [
+    0.098,
+    0.061,
+    0.043
+  ]
+}

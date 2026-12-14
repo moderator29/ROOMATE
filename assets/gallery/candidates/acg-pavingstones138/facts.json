@@ -1,0 +1,18 @@
+{
+  "id": "acg-pavingstones138",
+  "file": "assets/gallery/candidates/acg-pavingstones138/acg-pavingstones138.glb",
+  "bytes": 363228,
+  "kind": "material",
+  "tileMetres": 1.25,
+  "previewTriangles": 4098,
+  "source": "PavingStones138",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "NormalDX",
+    "NormalGL",
+    "Roughness"
+  ],
+  "resolution": "1k"
+}

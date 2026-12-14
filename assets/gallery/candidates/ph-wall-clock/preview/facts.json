@@ -1,0 +1,46 @@
+{
+  "bytes": 269596,
+  "triangles": 3658,
+  "vertices": 3452,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": ["wall_clock", "wall_clock_glass"],
+  "textures": [
+    {
+      "name": "wall_clock_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19762
+    },
+    {
+      "name": "wall_clock_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34774
+    },
+    {
+      "name": "wall_clock_metal-wall_clock_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46430
+    },
+    {
+      "name": "wall_clock_glass_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 31000
+    }
+  ],
+  "textureBytes": 131966,
+  "sizeMetres": [0.32, 0.32, 0.047],
+  "min": [-0.16, -0.16, 0],
+  "max": [0.16, 0.16, 0.047],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_transmission"],
+  "generator": "glTF-Transform v4.5.1"
+}

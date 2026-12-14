@@ -1,0 +1,39 @@
+{
+  "bytes": 789116,
+  "triangles": 10106,
+  "vertices": 6479,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["wooden_bookshelf_worn"],
+  "textures": [
+    {
+      "name": "wooden_bookshelf_worn_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 238446
+    },
+    {
+      "name": "wooden_bookshelf_worn_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 188608
+    },
+    {
+      "name": "wooden_bookshelf_worn_metal-wooden_bookshelf_worn_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92118
+    }
+  ],
+  "textureBytes": 519172,
+  "sizeMetres": [1.374, 2.063, 0.582],
+  "min": [-0.687, 0, -0.291],
+  "max": [0.687, 2.063, 0.291],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

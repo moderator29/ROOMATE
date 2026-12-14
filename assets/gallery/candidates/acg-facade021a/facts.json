@@ -1,0 +1,20 @@
+{
+  "id": "acg-facade021a",
+  "file": "assets/gallery/candidates/acg-facade021a/acg-facade021a.glb",
+  "bytes": 320524,
+  "kind": "material",
+  "tileMetres": 6,
+  "previewTriangles": 4098,
+  "source": "Facade021A",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "Emission",
+    "Metalness",
+    "NormalDX",
+    "NormalGL",
+    "Roughness"
+  ],
+  "resolution": "1k"
+}

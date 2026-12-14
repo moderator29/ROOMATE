@@ -1,0 +1,49 @@
+{
+  "id": "ph-food-apple-01",
+  "file": "assets/gallery/candidates/ph-food-apple-01/ph-food-apple-01.glb",
+  "bytes": 312172,
+  "triangles": 7012,
+  "vertices": 4019,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "food_apple_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15604
+    },
+    {
+      "name": "food_apple_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 104616
+    },
+    {
+      "name": "food_apple_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19328
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.098,
+    0.085,
+    0.096
+  ],
+  "min": [
+    -0.048,
+    0,
+    -0.046
+  ],
+  "max": [
+    0.049,
+    0.085,
+    0.05
+  ]
+}

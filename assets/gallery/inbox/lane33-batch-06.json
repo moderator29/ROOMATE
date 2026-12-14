@@ -37,8 +37,8 @@
             "bytes": 7894
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.419, 0.369, 0.806],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.806 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -94,8 +94,8 @@
             "bytes": 7894
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.419, 0.369, 0.938],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -151,8 +151,8 @@
             "bytes": 7894
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.419, 0.369, 0.938],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -208,8 +208,8 @@
             "bytes": 7894
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.419, 0.434, 0.938],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.434 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -265,8 +265,8 @@
             "bytes": 7894
           }
         ],
-        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
-        "sizeMetres": [0.419, 0.413, 0.938],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.413 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
         "rigged": false,
         "animated": false,
         "animations": [],

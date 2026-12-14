@@ -1,0 +1,112 @@
+{
+  "id": "ph-wine-bottles-01",
+  "file": "assets/gallery/candidates/ph-wine-bottles-01/ph-wine-bottles-01.glb",
+  "bytes": 1228944,
+  "triangles": 28848,
+  "vertices": 16091,
+  "meshes": 4,
+  "materials": 9,
+  "textures": [
+    {
+      "name": "wine_bottles_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19616
+    },
+    {
+      "name": "wine_bottles_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15512
+    },
+    {
+      "name": "wine_bottles_01_metal-wine_bottles_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44268
+    },
+    {
+      "name": "wine_bottles_01_paper_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 203202
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 83060
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21204
+    },
+    {
+      "name": "wine_bottles_01_label_clearwater_crystals_01_diff-wine_bottles_01_label_clearwater_crystals_01_alpha",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 27632
+    },
+    {
+      "name": "wine_bottles_01_label_clearwater_crystals_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19776
+    },
+    {
+      "name": "wine_bottles_01_label_intertwine_01_diff-wine_bottles_01_label_intertwine_01_alpha",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28818
+    },
+    {
+      "name": "wine_bottles_01_label_intertwine_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13044
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_02_diff-wine_bottles_01_label_ftero_vinea_02_alpha",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56346
+    },
+    {
+      "name": "wine_bottles_01_label_ftero_vinea_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 16338
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.676,
+    0.331,
+    0.081
+  ],
+  "min": [
+    -0.036,
+    0,
+    -0.04
+  ],
+  "max": [
+    0.64,
+    0.331,
+    0.04
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "acg-road012a",
+  "file": "assets/gallery/candidates/acg-road012a/acg-road012a.glb",
+  "bytes": 547176,
+  "kind": "material",
+  "tileMetres": 3,
+  "previewTriangles": 4098,
+  "source": "Road012A",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "NormalDX",
+    "NormalGL",
+    "Roughness"
+  ],
+  "resolution": "1k"
+}

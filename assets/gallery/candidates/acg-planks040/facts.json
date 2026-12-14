@@ -1,0 +1,19 @@
+{
+  "id": "acg-planks040",
+  "file": "assets/gallery/candidates/acg-planks040/acg-planks040.glb",
+  "bytes": 419228,
+  "kind": "material",
+  "tileMetres": 1.2,
+  "previewTriangles": 4098,
+  "source": "Planks040",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "Metalness",
+    "NormalDX",
+    "NormalGL",
+    "Roughness"
+  ],
+  "resolution": "1k"
+}

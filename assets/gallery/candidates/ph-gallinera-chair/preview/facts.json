@@ -1,0 +1,39 @@
+{
+  "bytes": 594680,
+  "triangles": 11560,
+  "vertices": 8888,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["gallinera_chair"],
+  "textures": [
+    {
+      "name": "gallinera_chair_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 103786
+    },
+    {
+      "name": "gallinera_chair_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52266
+    },
+    {
+      "name": "gallinera_chair_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82904
+    }
+  ],
+  "textureBytes": 238956,
+  "sizeMetres": [0.581, 1.034, 0.604],
+  "min": [-0.291, 0, -0.266],
+  "max": [0.29, 1.034, 0.338],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

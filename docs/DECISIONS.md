@@ -2362,3 +2362,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec · Footsteps take Lane 6's five footwear kinds.**
   - What: `FOOTSTEP_SOUND` is keyed by `StepFootwear` ('none', 'socks', 'slippers', 'sandals', 'shoes'), the same literals as Lane 6's `Footwear`, named apart so both live in `@roomate/content`.
   - Why: one model of the feet, owned by Lane 6; the sound follows it rather than keeping its own.
+
+## 14 December 2026, late night: Lane 28, landscape and planting
+
+- **L28-1. Trees are built procedurally in house for now; EZ-Tree waits.**
+  - What: every species is generated in the client at start-up from its numbers in `content/landscape/species.ts` (limbs, leaf-cluster cards, whorls, spline palms, frond cards), with a foliage atlas painted by a deterministic software painter. No dependency is added. R-29's EZ-Tree pass stays allowed for hero near-tier trees later, through Lane 23's intake.
+  - Why: zero bytes on the 8 MB first load, one shared atlas so every species shares one material, and no CC0 palm light enough exists (the brief's own note). EZ-Tree needs an offline build step and intake that are not on this branch yet.
+- **L28-2. All planting draws in four calls: a BatchedMesh for near and mid, instanced impostors, shadows and containers.**
+  - What: three.js's own `BatchedMesh` (no new dependency) holds every species' two geometries; a plant changes tier by changing its geometry id. Far trees are photographed once on the device into an impostor atlas.
+  - Why: the street's budget is 40 calls and it already spends about 30; instanced meshes per species would have cost two or three dozen.
+- **L28-3. The layout keeps deciding where; the library decides what.**
+  - What: Lane 2's `dressing` still rolls tree and planter points; `districtPlanting` grows a species there, fits it to the walls (lean away, then prune) or drops it. The kit draws no tree and no planter shrub any more.
+  - Why: the founder's "avoid objects intersecting buildings or roads". On Market Row this drops 39 trees that stood within a door's clear circle, 13 on crossing landings and the courtyard trees that stood inside the backs of buildings.
+- **L28-4. Real heights for trees.** Street trees 7.5 to 10 m, garden trees 4 to 7.5 m, palms 3.4 to 10.5 m, against a 1.6 m townsperson and 3 m storeys. The old 6.4 m cap in `streetProps.test.ts` is replaced by a check on the library's street palette (2.4 to 8 times a townsperson).
+- **L28-6. Neat streets.** Street, residential, median, verge, plaza and front-garden planting keeps an exact rhythm; only parks, forest and estate grounds scatter. Why: the founder's "make it organized neat street", 14 December. Tested.
+- **L28-5. A temperate city may plant windmill palms in tubs and pool gardens.** They are hardy in temperate climates; date palms stay on the warm coast and no palm grows in the snowy north (tested).

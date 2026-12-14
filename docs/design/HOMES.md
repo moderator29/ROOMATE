@@ -130,13 +130,13 @@ built yet, the interior stands in the kit's surround (a building of the
 right height on a real street), and that stand-in is listed in each
 hand-back.
 
-| Showcase                        | District   | Tier         | Home                    | Interior         | State               |
-| ------------------------------- | ---------- | ------------ | ----------------------- | ---------------- | ------------------- |
-| High-rise apartment development | Tower Quay | Studio       | Studio 12A, Tern House  | `tern-house-12a` | **Built, playable** |
-| Luxury penthouse                | Tower Quay | Penthouse    | Tower Nine penthouse    | —                | Next                |
-| Modern bungalow neighbourhood   | Larkhill   | Family house | Glasshouse (bungalow B) | —                | Queued              |
-| Family duplex estate            | Larkhill   | Duplex       | A Larkhill duplex       | —                | Queued              |
-| Premium luxury compound         | Hillcrest  | Luxury villa | The Crest               | —                | Queued              |
+| Showcase                        | District   | Tier         | Home                    | Interior                           | State               |
+| ------------------------------- | ---------- | ------------ | ----------------------- | ---------------------------------- | ------------------- |
+| High-rise apartment development | Tower Quay | Studio       | Studio 12A, Tern House  | `tern-house-12a`                   | **Built, playable** |
+| Luxury penthouse                | Tower Quay | Penthouse    | Tower Nine penthouse    | —                                  | Next                |
+| Modern bungalow neighbourhood   | Larkhill   | Family house | Glasshouse (bungalow B) | —                                  | Queued              |
+| Family duplex estate            | Larkhill   | Duplex       | Number 4, Fern Close    | `larkhill-duplex-ground`, `-upper` | **Built, playable** |
+| Premium luxury compound         | Hillcrest  | Luxury villa | The Crest               | —                                  | Queued              |
 
 ## A4. Studio 12A, Tern House: what is built
 
@@ -181,6 +181,35 @@ studio's pale oak and boucle.
 Stand-ins: the kit's surround puts it among the Row's terraces until Lane
 10's bungalow shell and Lane 28's garden land; the front door says the
 garden is still being planted, and Go takes the player out.
+
+## A4c. Number 4, Fern Close, Larkhill: what is built
+
+`packages/content/src/homes/larkhill-duplex.ts`, matched to
+`ref-interior-kitchen-dining-oak.jpg` downstairs and
+`ref-interior-apartment-four-rooms.jpg` upstairs. Two floors of 12 by 9
+metres joined by a stair (a portal each way, like Number 14's landings).
+
+- **Ground:** hall with the stair, a shoe bench and a mirror; a cloakroom; a
+  living room with glass either side of the TV, a sofa, an armchair, a
+  bookcase; dining for six under a pendant with a sideboard; an oak kitchen
+  with open shelves, a run, an island with three stools; a utility with a
+  washer, a rack, a basket and the recycling.
+- **Upstairs:** a landing with a linen cupboard; a bathroom; a main bedroom
+  with two lamps and a wardrobe; a children's room with a single bed, a desk,
+  a beanbag and a toy basket; an upstairs hall with a console; a snug with a
+  sofa, beanbag, bookcase and TV; a study with two screens.
+- **Different from the others:** the only home on two floors; the stair is
+  its spine; the long table and the children's room make it the family home.
+
+## A4d. Gardens and frontages (Lane 28's planting)
+
+`packages/content/src/homes/frontage.ts` gives each house its footprint,
+doorsteps, path, drive, lawn and planting slots in its own plan metres, in
+the shapes Lane 28's `plantSlot` and `Keepouts` take. Every house on Fern
+Close has the same rhythm, for the neat-street ruling: a straight path to the
+door, a bed either side, a pot by the door, a lawn behind and one tree.
+`packages/world/src/homeGardens.test.ts` grows them and checks nothing stands
+on the path, the drive or in the house. Lane 10's shells read the same data.
 
 ## A5. What the kit does not do yet (asked of other lanes)
 

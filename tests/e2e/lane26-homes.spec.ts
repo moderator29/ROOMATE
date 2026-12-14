@@ -3,11 +3,11 @@
  * night, and held to the no-void rule (`docs/QUALITY-BAR.md` rule four):
  * opened with `?void`, the sky is taken away and the clear colour is
  * magenta, so a magenta pixel below the horizon is a home floating in
- * nothing. Shots go to `docs/screens/lane26/`, beside the references named
- * in `docs/design/HOMES.md`.
+ * nothing. Shots go to `docs/screens/lane26/` as JPEG, beside the
+ * references named in `docs/design/HOMES.md`.
  */
 
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/lane26';
@@ -28,14 +28,14 @@ const HOMES = [
   {
     tag: 'duplex-ground',
     place: 'mainland/riverside/larkhill/fern-close/number-4/f0',
-    /* The long table, with the kitchen and the living room either side. */
-    focus: '&focus=5.6,4.6',
+    /* The living room and the kitchen island, the open side of the plan. */
+    focus: '&focus=6.4,2.4',
   },
   {
     tag: 'duplex-upper',
     place: 'mainland/riverside/larkhill/fern-close/number-4/f1',
-    /* The main bedroom from the upstairs hall. */
-    focus: '&focus=5.0,3.4',
+    /* The children's room and the upstairs hall. */
+    focus: '&focus=9.4,2.6',
   },
 ] as const;
 
@@ -45,6 +45,27 @@ const VIEWS = [
   { tag: 'day-wide', query: '&hours=11&distance=13' },
   { tag: 'night', query: '&hours=21' },
 ] as const;
+
+/** The widest a shot is kept, in pixels: the screens folder is JPEG, 1280 wide at most. */
+const MAX_WIDTH = 1280;
+
+/** A screenshot as a JPEG no wider than `MAX_WIDTH`, scaled in the page itself. */
+async function asJpeg(page: Page, shot: Buffer): Promise<Buffer> {
+  const base64 = await page.evaluate(
+    async ({ png, max }: { png: string; max: number }) => {
+      const blob = await (await fetch(`data:image/png;base64,${png}`)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const scale = Math.min(1, max / bitmap.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.82).split(',')[1] ?? '';
+    },
+    { png: shot.toString('base64'), max: MAX_WIDTH },
+  );
+  return Buffer.from(base64, 'base64');
+}
 
 /** Share of the lower part of the frame that is magenta. */
 async function voidShare(page: Page, shot: Buffer): Promise<number> {
@@ -87,7 +108,10 @@ for (const { tag, place, focus } of HOMES) {
       await page.goto(`/?room&place=${place}${view.query}${focus}`);
       await page.waitForSelector('[data-testid="house-scene"] canvas');
       await page.waitForTimeout(6000);
-      await page.screenshot({ path: `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.png` });
+      await writeFile(
+        `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.jpg`,
+        await asJpeg(page, await page.screenshot()),
+      );
       expect(errors).toEqual([]);
     });
   }

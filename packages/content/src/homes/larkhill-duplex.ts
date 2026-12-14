@@ -202,13 +202,13 @@ export const DUPLEX_GROUND: InteriorDef = {
     onTop('mug-coffee', 'mug', 'living', [4.55, 1.9], [0.11, 0.11, 0.1], MOUNT.coffeeTable),
     onTop('books-coffee', 'books', 'living', [5.15, 2.0], [0.28, 0.2, 0.06], MOUNT.coffeeTable),
     onTop('remote-bowl', 'bowl', 'living', [4.85, 2.05], [0.2, 0.2, 0.06], MOUNT.coffeeTable),
-    piece('sofa', 'sofa', 'living', [4.85, 3.35], [2.4, 0.92, 0.8], 180, {
+    piece('sofa', 'sofa', 'living', [4.85, 3.5], [2.4, 0.92, 0.8], 180, {
       verbs: ['use'],
       interactAt: { x: 3.2, z: 2.6, facing: 90 },
       restAt: [
-        { x: 4.3, z: 3.29, surfaceY: 0.66, facing: 180, pose: 'sit' },
-        { x: 5.4, z: 3.29, surfaceY: 0.66, facing: 180, pose: 'sit' },
-        { x: 3.9, z: 3.29, surfaceY: 0.66, facing: 90, pose: 'lie' },
+        { x: 4.3, z: 3.44, surfaceY: 0.66, facing: 180, pose: 'sit' },
+        { x: 5.4, z: 3.44, surfaceY: 0.66, facing: 180, pose: 'sit' },
+        { x: 3.9, z: 3.44, surfaceY: 0.66, facing: 90, pose: 'lie' },
       ],
     }),
     piece('armchair', 'armchair', 'living', [6.45, 1.95], [0.75, 0.75, 0.8], 270, {
@@ -439,7 +439,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     piece('toy-basket', 'basket', 'kids', [11.5, 3.9], [0.5, 0.4, 0.36]),
     piece('beanbag-kids', 'beanbag', 'kids', [8.3, 3.6], [0.7, 0.7, 0.5]),
     piece('rug-kids', 'rug', 'kids', [9.4, 2.6], [2.0, 1.4, 0.01], 0, { solid: false }),
-    onTop('shelf-kids', 'wall-shelf', 'kids', [9.5, 0.2], [1.0, 0.26, 0.3], 1.7),
+    onTop('shelf-kids', 'wall-shelf', 'kids', [11.2, 0.2], [1.0, 0.26, 0.3], 1.7),
 
     // The upstairs hall: a console with a lamp, a plant, a runner, a picture.
     onTop('art-corridor', 'picture', 'corridor', [11.88, 5.25], [0.6, 0.04, 0.5], 1.4, 270),

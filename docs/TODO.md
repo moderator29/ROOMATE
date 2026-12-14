@@ -23,8 +23,18 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       bar orders (`orderAtBar`) — **Tested** (Lane 13):
       `packages/sim/src/events/night/night.test.ts`, 38 cases including short, sold out,
       past, not on sale, door-only, shut, last entry, over capacity, group, dress, wobbly.
-- [~] `buyTicket` intent: zod schema in `packages/shared`, server handler in
-  `apps/server` — **In progress** (Lane 13).
+- [x] `buyTicket` intent: `buyTicketIntentSchema`, `ticketBoughtSchema`,
+      `ticketRefusedSchema` in `packages/shared/src/protocol.ts`; the box office in
+      `apps/server/src/rooms/nightTickets.ts`, wired into `HouseRoom` (flats only, as
+      vehicles) — **Tested** (Lane 13): `packages/shared/src/ticket.test.ts`,
+      `apps/server/src/rooms/nightTickets.test.ts` (pure sale and a real flat over
+      Colyseus: content price whatever the wire says, request id sells once, malformed
+      intent ignored, unknown night refused).
+- [ ] **Needs improvement** — the room's calendar for ticket sales starts at move-in
+      when the room opens (`roomSimClock`); it must read the one server-owned sim clock
+      once Lane 6 lands it. Owner: Lane 6, with Lane 13.
+- [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
+      `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
 - [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
       wet road, string-lit trees, queue and security, taxis, terrace, groups; bloom on
       mid and high tiers — **Not started** (Lane 13).

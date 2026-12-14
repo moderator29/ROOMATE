@@ -2173,3 +2173,15 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Rail headways are 15 to 30 sim minutes.**
   - What: Lane 14's proposal is approved.
   - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.
+
+## 14 December 2026, late night: the box office's calendar (Lane 13)
+
+- **The flat's room keeps its own sim calendar for ticket sales.**
+  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
+    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
+    A night is judged past, on sale or sold out on that clock. The programme's seed is the
+    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
+  - Why: the sim clock is still the client's, and a clock the client reports could be
+    wound back to buy a sold-out night. The server has to own the calendar it sells on.
+    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
+    place to change.

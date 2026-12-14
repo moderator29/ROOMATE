@@ -21,6 +21,8 @@ export const LIFE_COPY = {
 
   /* ------------------------------------------------------------ keeping well */
   'life.well.title': 'Nothing wrong with you',
+  'life.summary.label': 'How you are',
+  'life.summary.ill': 'Under the weather',
   'life.well.line': 'Fed, rested, and no worse than usual.',
   'life.risk.heading': 'What is catching up with you',
   'life.risk.safe': 'Holding up fine',

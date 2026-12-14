@@ -130,6 +130,40 @@ budgets" and `docs/FEEL.md` §6.
   script, the LOD system and streaming. No frame rate is ever claimed: this machine
   has no GPU.
 
+## Lane 3 — Characters, movement and camera (14 December 2026, night)
+
+Read in full on 14 December: `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, the
+high-gen reorganisation prompt (all 17 points, and the photo
+`boss-standing-on-ward-bed.jpg`), the master directive (§7, §10, §12 camera,
+§14 animation) and the first section of the frontend-transformation prompt
+(camera, movement, interaction).
+
+What Lane 3 commits to, in this order:
+
+1. **Nobody stands or kneels on a bed.** Every bed, the player's and every
+   NPC's, in Flat 3B, the Mend ward and anywhere else, uses one lie-down: walk
+   to the bedside, sit on the edge, swing round, lie flat on the back with the
+   head on the pillow, and get up the same way in reverse. A character placed
+   on a bed starts lying, never standing. An end-to-end test measures the body
+   flat and fails on the old code.
+2. **Close characters never break into dots.** Only something that actually
+   stands between the camera and the player fades, and it fades as a smooth
+   short alpha; a character merely near the camera stays solid.
+3. **One scale table,** `packages/content/src/world/scale.ts`, agreed with
+   Lane 10: doors 2.2 m, ceilings, counters, seats, steps, storeys of 3.0, 3.5
+   and 4.5 m, and the raccoon heights. The approved models are never squashed;
+   characters read smaller through true world scale and the camera.
+4. **The new framing:** the default follow camera holds the player at about a
+   fifth of the screen height on a phone in landscape, low and behind, looking
+   down the street with the buildings above. The old 28% floor is retired.
+5. **Then movement with six speeds, the camera modes (first person, third
+   person with collision and fade, overhead, orbit, comfort settings),
+   physical interactions (approach, align, animate, then change state, with
+   the slippers first), and animation coverage for every lane.** Meshy is
+   spent only by Lane 3, with every spend logged before it is made.
+
+Every hand-back carries frame sequences at 844x390 beside the named reference.
+
 ## Lane 11 — Commerce and brands (14 December 2026, late night)
 
 Read in full on 14 December: CLAUDE.md, BUILD-FLOW.md with the late-night additions, LANES.md, QUALITY-BAR.md, NAMING.md, DISTRICT-KITS.md, DECISIONS.md (to R-34 and the eighteen-lane rulings), IDEAS.md, `research/commercial-district.md` and `research/nightlife.md`, both founder prompts of the 14th (high-gen brands, and the next-gen research links), and the reference boards, including `ref-pedestrian-retail-street-dusk.jpg`.

@@ -45,6 +45,7 @@ import { buildObstacles, simMinute, stayStage, type MoverState } from '@roomate/
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
@@ -175,7 +176,9 @@ export function FlatGame({
   const cleanliness = useGameStore((s) => s.household.cleanliness);
   const mess = useMemo(() => messObjects({ cleanliness }), [cleanliness]);
   const scenery = useMemo(() => [...placed, ...mess], [placed, mess]);
-  const outfit = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
+  const wardrobe = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
+  /* Mid-change into slippers, what is on his feet follows the bend (`footwearSwap.ts`). */
+  const outfit = useFootwearSwap(wardrobe);
   /*
    * What he is holding. `FEEL.md` §3: a thing picked up is in the paw from
    * the moment it is taken until it is eaten, put down or stowed, and the

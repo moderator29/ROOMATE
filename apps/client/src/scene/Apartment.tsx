@@ -22,6 +22,7 @@ import {
   MEND_STAFF,
   PALETTE,
   PROPS,
+  SCALE,
   WALL_TRIM,
   type InteriorDef,
   type InteriorObjectDef,
@@ -42,8 +43,8 @@ import { useCameraLevel } from './cameraView.ts';
 
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
-/** The top of a doorway in a full-height wall: a raccoon-sized door, 2.1 m. */
-const DOOR_HEAD = 2.1;
+/** The top of a doorway in a full-height wall: the scale table's door. */
+const DOOR_HEAD = SCALE.door.height;
 /** Where the green wainscot stops, from docs/VISUAL_TARGET.md. */
 const RAIL_HEIGHT = 1.6;
 const RAIL_THICKNESS = 0.05;

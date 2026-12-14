@@ -1217,15 +1217,19 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       rotating 3D preview, compare and specs. **Not started.**
 - [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
 - [ ] **Deep queue (founder ruling b493cc6), Lane 5, in order:**
-  - [ ] HUD under 10% at 780x360 after the StoryCardSlot merge. **In progress.**
+  - [ ] HUD under 10% at 780x360 with a point of margin: the coin chip drops the
+        word "Yours" at 360 px tall or less, kept in its label (DECISIONS 14 Dec
+        night). **In progress.**
   - [x] The shared kit documented: `DESIGN-SYSTEM.md` §3 "The kit: what to reach
         for", HUD slots and bindings in §7. **Implemented.**
   - [ ] Every HUD row (inventory §3) to New once Lane 25's families land on
         integration. **Blocked** on Lane 25.
-  - [ ] The interaction list off the middle of the screen (Lane 6 flagged it over
-        the raccoon): dock it at an edge like the pair choices. **Not started.**
-  - [ ] "Play upright instead": decide whether it lasts one session only, record it
-        in DECISIONS. **Not started.**
+  - [x] The interaction list off the middle of the screen (Lane 6 flagged it over
+        the raccoon): the pair choices dock at the right edge at every size
+        (`hud/PairChips.tsx`); evidence `docs/screens/hud/v2-*.jpg`. **Tested.**
+  - [x] "Play upright instead" lasts the session (ruled 14 Dec night): kept in
+        session storage, so a reload keeps it and the next visit asks again
+        (`state/profile.ts` `sessionOrientation`, tested). **Implemented.**
   - [ ] Weather in the interface (with Lane 2's weather state): a quiet mark by the
         clock, wet-screen touches, nothing over the middle. **Not started.**
   - [ ] The night interface: every HUD row and kit part shot at night beside day.

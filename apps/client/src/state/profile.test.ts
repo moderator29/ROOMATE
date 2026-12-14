@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PURSE, clampBuild } from '@roomate/content';
-import { parseProfile, useProfile } from './profile.ts';
+import { parseProfile, sessionOrientation, useProfile } from './profile.ts';
 
 describe('the purse and the shop', () => {
   beforeEach(() => {
@@ -92,5 +92,13 @@ describe('reading an older or damaged save', () => {
   it('falls back completely when the save is not an object at all', () => {
     expect(parseProfile('not a profile').name).toBe('');
     expect(parseProfile(null).coinsMinor).toBe(PURSE.start);
+  });
+});
+
+describe('playing upright', () => {
+  it('lasts the session it was chosen in, and no longer', () => {
+    expect(sessionOrientation('portrait', true)).toBe('portrait');
+    expect(sessionOrientation('portrait', false)).toBe('landscape');
+    expect(sessionOrientation('landscape', false)).toBe('landscape');
   });
 });

@@ -381,6 +381,47 @@ export function parseProfile(stored: unknown): PersistedProfile {
   return result.success ? result.data : DEFAULTS;
 }
 
+/** Set for this tab only when the player chose to play upright. */
+const UPRIGHT_KEY = 'roomate.upright.session';
+
+/**
+ * "Play upright" lasts one session (DECISIONS, 14 December night): it is a
+ * way out for a player who cannot turn the phone right now, not a setting
+ * to keep. A reload in the same tab keeps it; the next visit asks to be
+ * turned again.
+ */
+export function sessionOrientation(
+  stored: Settings['orientation'],
+  uprightThisSession: boolean,
+): Settings['orientation'] {
+  return stored === 'portrait' && !uprightThisSession ? 'landscape' : stored;
+}
+
+function uprightThisSession(): boolean {
+  try {
+    return window.sessionStorage.getItem(UPRIGHT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberUpright(upright: boolean): void {
+  try {
+    if (upright) window.sessionStorage.setItem(UPRIGHT_KEY, '1');
+    else window.sessionStorage.removeItem(UPRIGHT_KEY);
+  } catch {
+    // Without session storage the choice simply ends with the page.
+  }
+}
+
+function readForSession(): PersistedProfile {
+  const profile = read();
+  const orientation = sessionOrientation(profile.settings.orientation, uprightThisSession());
+  return orientation === profile.settings.orientation
+    ? profile
+    : { ...profile, settings: { ...profile.settings, orientation } };
+}
+
 function read(): PersistedProfile {
   let raw: string | null = null;
   try {
@@ -492,7 +533,7 @@ export interface ProfileStore extends PersistedProfile {
 }
 
 export const useProfile = create<ProfileStore>((set, get) => ({
-  ...read(),
+  ...readForSession(),
 
   setIdentity: (identity) => {
     set({ ...identity, created: true });
@@ -508,6 +549,7 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   },
 
   setSetting: (key, value) => {
+    if (key === 'orientation') rememberUpright(value === 'portrait');
     set({ settings: { ...get().settings, [key]: value } });
     write(snapshot(get()));
   },

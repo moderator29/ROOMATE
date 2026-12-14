@@ -343,6 +343,23 @@
   color: var(--hud-quiet);
 }
 
+/*
+ * 360 px tall or less: the crown coin says whose it is, and the word
+ * stays in the figure's label ("Your coins: 250 coins") for a screen reader.
+ * The HUD's 10% ruling needs the room (DECISIONS, 14 December, coin label
+ * on short screens).
+ */
+@media (max-height: 360px) {
+  .purseName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* The one coin: the crown coin in the gold disc. */
 .coinMark {
   flex: none;

@@ -584,7 +584,7 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
     },
     dealership: {
       soldAt: 'the-short-lease',
-      look: 'A dusty demo bike at the Short Lease, a trail map on the wall.',
+      look: 'A dusty demo bike at the Short Lease, a trail map behind.',
       finish: 'timber',
     },
   },
@@ -655,7 +655,7 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
         'A single-sided swingarm showing the whole wheel.',
         'A tail cut short and high.',
       ],
-      lights: 'Two narrow slits in the nose, a thin red line under the tail.',
+      lights: 'Two narrow slits in the nose, a thin red tail line.',
     },
     dealership: {
       soldAt: 'own',

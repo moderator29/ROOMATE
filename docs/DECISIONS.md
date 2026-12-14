@@ -2278,3 +2278,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-13. Every brand front has a frame finish.**
   - What: `signage.finish`, one of nine materials, on all 50 brands. Shopfront modules read it for the portal, soffit and fascia.
   - Why: the 14 December architecture references (`ref-mall-atrium-skylight`, `ref-retail-street-towers-dusk`). Each unit there is known at a glance by its frame. Tested for variety.
+- **L11-14. The vehicle market has twelve makers of our own.**
+  - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
+  - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.

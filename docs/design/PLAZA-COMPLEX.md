@@ -175,3 +175,11 @@ A soft atrium murmur, escalators, a ping at the lifts, the food court's trays an
 - A full food-court order: queue, pay, wait, tray, seat, eat, clear. The wallet falls by exactly the board price, and the receipt matches.
 - No counter without staff in open hours. No unit without its fittings. No flat ground.
 - The CPU cost is measured with the plaza full, because there is no GPU here to measure frame rate. The mall interior loads as its own place, so the street pays only for the podium's outside.
+
+## 11. The unit fronts, after `ref-mall-gallery-boutiques.jpg` (14 December, late night)
+
+What I am matching, in two lines: each boutique is a tall portal between fluted pilasters, with a dark fascia band carrying light, spaced letters, and full-height glass behind which the shop is lit warm and dressed to the glass line (mannequins on plinths, lit shelves). The concourse between is Lane 20's (marble, planted balconies, lounge islands); the fronts are Lane 11's.
+
+- Each unit front is framed in its brand's `signage.finish` and carries the fascia from `signSvg`, so the gallery is a row of different materials and marks, never one front repeated.
+- The window is a display, not a wall: two to four mannequins or product plinths at the glass, lit from above, in every fashion, shoe and beauty unit; counters and menu boards facing out in every food unit.
+- Units on the upper levels get the same front as the ground floor, seen across the void and over the glass balustrade.

@@ -925,7 +925,7 @@ _Tarmac optional._
 - **Badge:** A knobbly tyre ring around a compass point.
 - **Palette:** primary `#8a5a2b`, secondary `#f1e4cf`, accent `#2f6f4f`, ink `#2a1b0e`, paper `#fbf6ee`.
 - **Design language:** Tall, lean and rugged, with luggage that belongs. A beak mudguard under a tall screen. Crash bars and hard panniers in matching olive. Spoked wheels with knobbly tyres. **Lights:** Stacked twin lamps behind a grille, a square tail lamp.
-- **Dealership:** sold at The Short Lease. A dusty demo bike at the Short Lease, a trail map on the wall. Front: timber.
+- **Dealership:** sold at The Short Lease. A dusty demo bike at the Short Lease, a trail map behind. Front: timber.
 
 ### Longstroke
 
@@ -944,5 +944,5 @@ _Faster than the sentence about it._
 - **Tier:** extreme (x6 on a kind's list price). **Wheels:** two. **Segments:** superbike, sports-bike. **Game kinds today:** motorcycle.
 - **Badge:** A blade-thin slash cut through a red disc.
 - **Palette:** primary `#c1121f`, secondary `#f5f5f5`, accent `#111111`, ink `#0a0a0a`, paper `#ffffff`.
-- **Design language:** Knife-edged fairings and winglets, built around the rider’s tuck. Winglets on the fairing flanks. A single-sided swingarm showing the whole wheel. A tail cut short and high. **Lights:** Two narrow slits in the nose, a thin red line under the tail.
+- **Design language:** Knife-edged fairings and winglets, built around the rider’s tuck. Winglets on the fairing flanks. A single-sided swingarm showing the whole wheel. A tail cut short and high. **Lights:** Two narrow slits in the nose, a thin red tail line.
 - **Dealership:** sold at its own showroom. White track-lab room, one bike on a stand, telemetry screens. Front: glass.

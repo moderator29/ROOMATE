@@ -313,6 +313,13 @@ export const historyEntrySchema = z.strictObject({
   why: text,
 });
 
+/** A remark on a candidate that is not a decision: a likely verdict, a thing to check. */
+export const noteSchema = z.strictObject({
+  by: text,
+  on: isoDate,
+  text,
+});
+
 /** What a lane writes about a candidate. Everything here is a fact or a note. */
 const candidateShape = {
   id: assetIdSchema,
@@ -338,6 +345,8 @@ export const assetEntrySchema = z.strictObject({
   status: z.enum(ASSET_STATUSES),
   decision: decisionSchema,
   history: z.array(historyEntrySchema),
+  /** Remarks that do not move the status. The newest is last. */
+  notes: z.array(noteSchema),
   /** Where the intake wrote the game-ready files. Empty until it has run. */
   productionFiles: z.array(repoPath),
   addedBy: text,
@@ -374,6 +383,7 @@ export type AssetTechnical = z.infer<typeof technicalSchema>;
 export type TextureFact = z.infer<typeof textureFactSchema>;
 export type AssetDecision = z.infer<typeof decisionSchema>;
 export type AssetHistoryEntry = z.infer<typeof historyEntrySchema>;
+export type AssetNote = z.infer<typeof noteSchema>;
 export type AssetEntry = z.infer<typeof assetEntrySchema>;
 export type AssetRegister = z.infer<typeof registerSchema>;
 export type InboxEntry = z.infer<typeof inboxEntrySchema>;

@@ -1,1 +1,462 @@
-{ "version": 1, "assets": [] }
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "ph-modern-coffee-table-01",
+      "name": "Modern Coffee Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_coffee_table_01",
+        "creator": "Amin",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4504,
+        "vertices": 3995,
+        "materials": 1,
+        "textures": "One PBR set (colour, normal, roughness/metal), offered at 1K, 2K and 4K; the candidate is the 1K glTF",
+        "textureFiles": [
+          {
+            "name": "modern_coffee_table_01_nor_gl",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 359134
+          },
+          {
+            "name": "modern_coffee_table_01_diff",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 410569
+          },
+          {
+            "name": "modern_coffee_table_01_rough",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 403959
+          }
+        ],
+        "scale": "Real-world metres, standing on y = 0",
+        "sizeMetres": [0.6, 0.39, 1.202],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1331297
+      },
+      "intendedUse": "Coffee table in a modern living room",
+      "replaces": null,
+      "qualityNotes": "Clean modern shape that fits the high-gen interiors better than the classic pieces. Texture set is heavy for its size (1.1 MB at 1K): the intake should take it to 512 px.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
+      "status": "shortlisted",
+      "decision": {
+        "by": "lane-34",
+        "on": "2026-12-14",
+        "why": "Modern shape fits the high-gen interiors; CC0; clean topology at 4,504 triangles. Presented for the coordinator's decision.",
+        "licenceVerifiedBy": "lane-34",
+        "approvedBy": null,
+        "approvedOn": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Modern shape fits the high-gen interiors; CC0; clean topology at 4,504 triangles. Presented for the coordinator's decision."
+        }
+      ],
+      "addedBy": "lane-34",
+      "addedOn": "2026-12-14"
+    },
+    {
+      "id": "ph-painted-wooden-bench",
+      "name": "Painted Wooden Bench",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_bench",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 630,
+        "vertices": 677,
+        "materials": 1,
+        "textures": "One PBR set (colour, normal, roughness/metal), offered at 1K, 2K and 4K; the candidate is the 1K glTF",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_bench_nor_gl",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 830104
+          },
+          {
+            "name": "painted_wooden_bench_diff",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 545216
+          },
+          {
+            "name": "painted_wooden_bench_rough",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 586040
+          }
+        ],
+        "scale": "Real-world metres, standing on y = 0",
+        "sizeMetres": [1.165, 0.889, 0.497],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1989639
+      },
+      "intendedUse": "Seating in a courtyard, a porch or a small park",
+      "replaces": null,
+      "qualityNotes": "Only 630 triangles. Painted, worn wood: rustic, so it suits the countryside and older streets more than the modern estates. Textures are 1.9 MB at 1K and should be 512 px in the game.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-bench/ph-painted-wooden-bench.glb",
+      "status": "discovered",
+      "decision": {
+        "by": "lane-34",
+        "on": "2026-12-14",
+        "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14.",
+        "licenceVerifiedBy": "lane-34",
+        "approvedBy": null,
+        "approvedOn": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        }
+      ],
+      "addedBy": "lane-34",
+      "addedOn": "2026-12-14"
+    },
+    {
+      "id": "ph-potted-plant-04",
+      "name": "Potted Plant 04",
+      "category": "Furniture and household objects",
+      "subcategory": "Plants",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/potted_plant_04",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8929,
+        "vertices": 5882,
+        "materials": 1,
+        "textures": "One PBR set (colour, normal, roughness/metal), offered at 1K, 2K and 4K; the candidate is the 1K glTF",
+        "textureFiles": [
+          {
+            "name": "potted_plant_04_nor_gl",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 817786
+          },
+          {
+            "name": "potted_plant_04_diff",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 577545
+          },
+          {
+            "name": "potted_plant_04_rough",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 478413
+          }
+        ],
+        "scale": "Real-world metres, standing on y = 0",
+        "sizeMetres": [0.168, 0.268, 0.185],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2122625
+      },
+      "intendedUse": "A small succulent for shelves, desks and window sills",
+      "replaces": null,
+      "qualityNotes": "Scanned succulent in a white pot, 27 cm tall. Reads well close up; at room distance it is a few pixels, so use it where the camera gets near. 8,929 triangles is a lot for its size: needs an LOD.",
+      "previews": [
+        "assets/gallery/candidates/ph-potted-plant-04/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/front.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/side.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
+      "status": "discovered",
+      "decision": {
+        "by": "lane-34",
+        "on": "2026-12-14",
+        "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14.",
+        "licenceVerifiedBy": "lane-34",
+        "approvedBy": null,
+        "approvedOn": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        }
+      ],
+      "addedBy": "lane-34",
+      "addedOn": "2026-12-14"
+    },
+    {
+      "id": "ph-sofa-01",
+      "name": "Sofa 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/Sofa_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4101,
+        "vertices": 2708,
+        "materials": 1,
+        "textures": "One PBR set (colour, normal, roughness/metal), offered at 1K, 2K and 4K; the candidate is the 1K glTF",
+        "textureFiles": [
+          {
+            "name": "Sofa_01_nor_gl",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 154517
+          },
+          {
+            "name": "Sofa_01_diff",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 134925
+          },
+          {
+            "name": "Sofa_01_metallic-Sofa_01_roughness",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 114593
+          }
+        ],
+        "scale": "Real-world metres, standing on y = 0",
+        "sizeMetres": [1.571, 0.797, 0.658],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 517935
+      },
+      "intendedUse": "A two-seat sofa for a mid-tier living room",
+      "replaces": null,
+      "qualityNotes": "Compare with ph-sofa-02: same author, same era of style, lighter fabric. Pick one per home so two flats do not share a sofa.",
+      "previews": [
+        "assets/gallery/candidates/ph-sofa-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-sofa-01/preview/front.webp",
+        "assets/gallery/candidates/ph-sofa-01/preview/side.webp",
+        "assets/gallery/candidates/ph-sofa-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-sofa-01/ph-sofa-01.glb",
+      "status": "under-review",
+      "decision": {
+        "by": "lane-34",
+        "on": "2026-12-14",
+        "why": "Being compared with ph-sofa-02 for the same slot.",
+        "licenceVerifiedBy": "lane-34",
+        "approvedBy": null,
+        "approvedOn": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        },
+        {
+          "status": "under-review",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Being compared with ph-sofa-02 for the same slot."
+        }
+      ],
+      "addedBy": "lane-34",
+      "addedOn": "2026-12-14"
+    },
+    {
+      "id": "ph-sofa-02",
+      "name": "Sofa 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/sofa_02",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2728,
+        "vertices": 1828,
+        "materials": 1,
+        "textures": "One PBR set (colour, normal, roughness/metal), offered at 1K, 2K and 4K; the candidate is the 1K glTF",
+        "textureFiles": [
+          {
+            "name": "sofa_02_nor_gl",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 139858
+          },
+          {
+            "name": "sofa_02_diff",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86514
+          },
+          {
+            "name": "sofa_02_metallic-sofa_02_roughness",
+            "mimeType": "image/jpeg",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 121752
+          }
+        ],
+        "scale": "Real-world metres, standing on y = 0",
+        "sizeMetres": [1.807, 0.71, 0.818],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 427171
+      },
+      "intendedUse": "A two-seat sofa for a mid-tier living room",
+      "replaces": null,
+      "qualityNotes": "Tufted leather two-seater on carved wooden legs. Low triangle count for the detail; dark leather needs a lit room to read. Classic style: suits an older or traditional flat, not the modern duplex.",
+      "previews": [
+        "assets/gallery/candidates/ph-sofa-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/front.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/side.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-sofa-02/ph-sofa-02.glb",
+      "status": "discovered",
+      "decision": {
+        "by": "lane-34",
+        "on": "2026-12-14",
+        "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14.",
+        "licenceVerifiedBy": "lane-34",
+        "approvedBy": null,
+        "approvedOn": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "lane-34",
+          "on": "2026-12-14",
+          "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        }
+      ],
+      "addedBy": "lane-34",
+      "addedOn": "2026-12-14"
+    }
+  ]
+}

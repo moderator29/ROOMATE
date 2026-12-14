@@ -20,10 +20,12 @@ import type { ClipSlot } from '../clips/slots.js';
 export type PointUse = 'seat' | 'lie' | 'lean' | 'cook' | 'wash' | 'watch' | 'swim-entry';
 
 /**
- * Pieces the new places need that the interior kinds do not name yet. They
- * live here until the owners of the kits add them to their own kind lists.
+ * Pieces the new homes, roofs and pools need that `ObjectKind` does not name.
+ * Lane 7's `ObjectKind` is the one list of kinds, so these are not kinds:
+ * they are the points proposed for each piece, ready for the day its kind is
+ * added there. See `PROPOSED_POINTS` below.
  */
-export type OutdoorPieceKind =
+export type ProposedPiece =
   | 'lounger'
   | 'daybed'
   | 'hammock'
@@ -36,8 +38,6 @@ export type OutdoorPieceKind =
   | 'pool-ladder'
   | 'pool-edge'
   | 'hot-tub';
-
-export type PieceKind = ObjectKind | OutdoorPieceKind;
 
 export interface KindPointDef {
   readonly use: PointUse;
@@ -113,7 +113,7 @@ const standAt = (use: PointUse, clip: ClipSlot, u = 0): KindPointDef => ({
   clip,
 });
 
-export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointDef[]>>> = {
+export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPointDef[]>>> = {
   /* Seats. Heights are the surfaces the props draw, measured, not guessed. */
   chair: [seat(SEAT_Y)],
   'park-chair': [seat(SEAT_Y)],
@@ -138,22 +138,11 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
   'park-bench': [seatRow(BENCH_Y, 0.62, 0.08)],
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],
-  'dining-bench': [seatRow(SEAT_Y, 0.6, 0.05)],
   'picnic-table': [
     seat(BENCH_Y, { v: 1, dv: -0.15, facing: 180, row: { pitch: 0.62, inset: 0.1 } }),
     seat(BENCH_Y, { v: -1, dv: 0.15, facing: 0, row: { pitch: 0.62, inset: 0.1 } }),
   ],
   'swing-set': [seat(0.5, { row: { pitch: 1.1, inset: 0.3 } })],
-  'fire-pit-seat': [seatRow(SEAT_Y, 0.7, 0.05)],
-  /* A terrace's seat-steps: a row of seats on the tread, feet on the one below. */
-  'seat-step': [
-    seat(0, { surfaceOfHeight: 1, row: { pitch: 0.75, inset: 0.2 }, clip: 'sit-step' }),
-  ],
-  'hot-tub': [
-    seat(0.35, { v: -1, dv: 0.3, facing: 0, row: { pitch: 0.8, inset: 0.3 } }),
-    seat(0.35, { v: 1, dv: -0.3, facing: 180, row: { pitch: 0.8, inset: 0.3 } }),
-  ],
-
   /* Beds and loungers. */
   bed: [lieAlong(MATTRESS_Y, 0.38)],
   'hospital-bed': [lieAlong(MATTRESS_Y, 0.3)],
@@ -162,24 +151,9 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
     { use: 'lie', u: -1, du: 0.3, v: 0, surfaceOfHeight: 1, facing: 90, clip: 'lie' },
     seat(0, { u: -0.42, v: 1, dv: -0.25, surfaceOfHeight: 1 }),
   ],
-  lounger: [lieAlong(0.36, 0.35, 'lie-lounger')],
-  daybed: [lieAlong(0.45, 0.4, 'lie-lounger'), seat(0.45, { v: 1, dv: -0.25 })],
-  hammock: [lieAlong(0.6, 0.45, 'lie-lounger')],
-
   /* Leaning. A rail is leant on from its inner side, looking out over it. */
   rail: [{ use: 'lean', u: 0, v: 1, dv: 0.3, facing: 180, clip: 'lean-rail' }],
   'park-railing': [{ use: 'lean', u: 0, v: 1, dv: 0.3, facing: 180, clip: 'lean-rail' }],
-  'balcony-rail': [
-    {
-      use: 'lean',
-      u: 0,
-      v: 1,
-      dv: 0.3,
-      facing: 180,
-      row: { pitch: 0.9, inset: 0.15 },
-      clip: 'lean-rail',
-    },
-  ],
   'bar-counter': [
     {
       use: 'lean',
@@ -194,6 +168,49 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
 
   /* Cooking and washing. */
   cooker: [standAt('cook', 'cook')],
+  sink: [standAt('wash', 'wash')],
+  basin: [standAt('wash', 'wash')],
+  shower: [standAt('wash', 'wash')],
+  washer: [standAt('wash', 'wash')],
+
+  /* Watching: from in front, a little further back than arm's reach. */
+  tv: [{ use: 'watch', u: 0, v: 1, dv: 1.6, facing: 180, clip: 'watch' }],
+  'projector-screen': [{ use: 'watch', u: 0, v: 1, dv: 2.4, facing: 180, clip: 'watch' }],
+  fireplace: [{ use: 'watch', u: 0, v: 1, dv: 1.2, facing: 180, clip: 'watch' }],
+};
+
+/**
+ * The points proposed for pieces that are not kinds yet. Not read by the
+ * game: `pointsOfKind` only knows `ObjectKind`. When Lane 7 adds a kind, its
+ * line moves from here into `KIND_POINTS`.
+ */
+export const PROPOSED_POINTS: Readonly<Record<ProposedPiece, readonly KindPointDef[]>> = {
+  'dining-bench': [seatRow(SEAT_Y, 0.6, 0.05)],
+  'fire-pit-seat': [seatRow(SEAT_Y, 0.7, 0.05)],
+  /* A terrace's seat-steps: a row of seats on the tread, feet on the one below. */
+  'seat-step': [
+    seat(0, { surfaceOfHeight: 1, row: { pitch: 0.75, inset: 0.2 }, clip: 'sit-step' }),
+  ],
+  'hot-tub': [
+    seat(0.35, { v: -1, dv: 0.3, facing: 0, row: { pitch: 0.8, inset: 0.3 } }),
+    seat(0.35, { v: 1, dv: -0.3, facing: 180, row: { pitch: 0.8, inset: 0.3 } }),
+  ],
+
+  lounger: [lieAlong(0.36, 0.35, 'lie-lounger')],
+  daybed: [lieAlong(0.45, 0.4, 'lie-lounger'), seat(0.45, { v: 1, dv: -0.25 })],
+  hammock: [lieAlong(0.6, 0.45, 'lie-lounger')],
+
+  'balcony-rail': [
+    {
+      use: 'lean',
+      u: 0,
+      v: 1,
+      dv: 0.3,
+      facing: 180,
+      row: { pitch: 0.9, inset: 0.15 },
+      clip: 'lean-rail',
+    },
+  ],
   'kitchen-island': [
     standAt('cook', 'cook'),
     /* Stools tuck under the far side, facing the cook. */
@@ -208,16 +225,6 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
       clip: 'sit-stool',
     },
   ],
-  sink: [standAt('wash', 'wash')],
-  basin: [standAt('wash', 'wash')],
-  shower: [standAt('wash', 'wash')],
-  washer: [standAt('wash', 'wash')],
-
-  /* Watching: from in front, a little further back than arm's reach. */
-  tv: [{ use: 'watch', u: 0, v: 1, dv: 1.6, facing: 180, clip: 'watch' }],
-  'projector-screen': [{ use: 'watch', u: 0, v: 1, dv: 2.4, facing: 180, clip: 'watch' }],
-  fireplace: [{ use: 'watch', u: 0, v: 1, dv: 1.2, facing: 180, clip: 'watch' }],
-
   /* Ways into the water. The raccoon walks to the point and the swim begins. */
   'pool-steps': [{ use: 'swim-entry', u: 0, v: 1, dv: 0.3, facing: 180, clip: 'swim' }],
   'pool-ladder': [{ use: 'swim-entry', u: 0, v: 1, dv: 0.3, facing: 180, clip: 'swim' }],
@@ -239,7 +246,7 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
  * the table above on purpose: the test reads this list and fails when a
  * seat has no seat point, which is the mistake the table alone cannot see.
  */
-export const KINDS_WITH_A_SEAT: readonly PieceKind[] = [
+export const KINDS_WITH_A_SEAT: readonly ObjectKind[] = [
   'chair',
   'stool',
   'sofa',
@@ -260,14 +267,8 @@ export const KINDS_WITH_A_SEAT: readonly PieceKind[] = [
   'wheelchair',
   'exam-stool',
   'exam-bed',
-  'seat-step',
-  'dining-bench',
-  'fire-pit-seat',
-  'kitchen-island',
-  'daybed',
-  'hot-tub',
 ];
 
-export function pointsOfKind(kind: PieceKind): readonly KindPointDef[] {
+export function pointsOfKind(kind: ObjectKind): readonly KindPointDef[] {
   return KIND_POINTS[kind] ?? [];
 }

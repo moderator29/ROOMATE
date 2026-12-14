@@ -18,11 +18,11 @@ named there. Screens in `docs/screens/lane32-recs/`. Eight items are always queu
       skipped until Lane 27's desk exists. What `flatSave.ts` still lacks is listed for
       Lane 6 in `docs/design/recs/W-09.md`.
 - [x] **W-07 Interaction points per furniture kind** — **Tested** (Lane 32):
-      `content/src/points/kindPoints.ts`, `sim/src/interact/points.ts`, the fallback in
-      `sim/src/interact/rest.ts`. Evidence: `content/src/points/kindPoints.test.ts`
+      `content/src/points/kindPoints.ts`, `sim/src/interact/points.ts`, standalone: no owner file calls it
+      (the `rest.ts` seam is offered to Lane 3 in `docs/design/recs/W-07.md`). Evidence: `content/src/points/kindPoints.test.ts`
       ("EVERY KIND WITH A SEAT HAS A SEAT POINT"), `sim/src/interact/points.test.ts`
       ("LANDS ON EVERY AUTHORED SEAT AND BED IN THE GAME", "a walk to a random seat").
-      **Needs improvement**: a browser shot of a kind-only seat in use is owed.
+      **Blocked** for play: waits on Lane 3's sleep work, then the seam and the shots.
 
 Queue, in order (each closes with its proof named):
 

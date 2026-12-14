@@ -15,7 +15,7 @@ import {
   pointsOfKind,
   type ClipSlot,
   type KindPointDef,
-  type PieceKind,
+  type ObjectKind,
   type PointUse,
   type RestAnchor,
   type RestPose,
@@ -27,7 +27,8 @@ const DEG = Math.PI / 180;
 /** The least a piece has to say about itself to have its points placed. */
 export interface PlacedPiece {
   readonly id: string;
-  readonly kind: PieceKind;
+  /** One of Lane 7's kinds, or the name of a piece whose points are handed in. */
+  readonly kind: ObjectKind | (string & {});
   readonly x: number;
   readonly z: number;
   readonly width: number;
@@ -47,7 +48,7 @@ export interface PlacedPoint {
   /** `sofa:seat:0`. Stable for a piece that does not move. */
   readonly id: string;
   readonly pieceId: string;
-  readonly kind: PieceKind;
+  readonly kind: string;
   readonly use: PointUse;
   readonly clip: ClipSlot;
   /** Where the body ends up, in the room's metres. */
@@ -83,12 +84,27 @@ function isHeld(use: PointUse): boolean {
   return use === 'seat' || use === 'lie';
 }
 
+function isObjectKind(kind: string): kind is ObjectKind {
+  return pointsOfKind(kind as ObjectKind).length > 0;
+}
+
 /** Every point a placed piece offers. Empty for a kind that declares none. */
 export function pointsOf(piece: PlacedPiece): readonly PlacedPoint[] {
+  return isObjectKind(piece.kind) ? pointsFrom(piece, pointsOfKind(piece.kind)) : [];
+}
+
+/**
+ * The same placing for points handed in, not looked up: a piece that is not
+ * one of the kinds yet (a lounger, a seat-step) with its proposed points.
+ */
+export function pointsFrom(
+  piece: PlacedPiece,
+  defs: readonly KindPointDef[],
+): readonly PlacedPoint[] {
   const base = piece.elevation ?? 0;
   const counts = new Map<PointUse, number>();
   const out: PlacedPoint[] = [];
-  for (const def of pointsOfKind(piece.kind)) {
+  for (const def of defs) {
     const lz = (def.v * piece.depth) / 2 + (def.dv ?? 0);
     const surface =
       def.surfaceOfHeight !== undefined ? piece.height * def.surfaceOfHeight : (def.surfaceY ?? 0);

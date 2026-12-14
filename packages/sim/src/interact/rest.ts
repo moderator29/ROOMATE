@@ -21,8 +21,6 @@ import {
   type RestPose,
 } from '@roomate/content';
 
-import { kindRestAnchors } from './points.js';
-
 const DEG = Math.PI / 180;
 
 /** Whether this clip is something you do on a thing rather than beside it. */
@@ -47,12 +45,8 @@ export function restPoseFor(anim: AnimHint): RestPose | undefined {
 export function restAnchorsFor(object: ObjectDef, pose: RestPose): readonly RestAnchor[] {
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
-  /*
-   * Nobody wrote anchors on this piece, so its kind says where they are
-   * (W-07): the toilet, an armchair, a bar stool, a bench.
-   */
-  if (object.kind !== 'chair' && object.kind !== 'stool') return kindRestAnchors(object, pose);
   if (pose !== 'sit') return [];
+  if (object.kind !== 'chair' && object.kind !== 'stool') return [];
   /*
    * A chair's seat is a slab at a fixed height and its height is the top of
    * its back; a stool's height is its seat. One share of the object's own

@@ -7,7 +7,7 @@
  *
  * Rather than fade whole props — which would mean one draw call per prop,
  * because the flat shares one material per colour — a tube from the camera
- * to the player is dithered away in the shader. It costs nothing, it clears
+ * to the player is cut away cleanly in the shader. It costs nothing, it clears
  * walls as readily as furniture, and it reads as a deliberate cutaway.
  */
 

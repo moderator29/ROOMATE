@@ -8,7 +8,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Moon } from 'lucide-react';
+import { Moon } from './icons.ts';
 import { nightCopy } from '@roomate/content';
 import { seedFromString } from '@roomate/sim';
 import { Badge, Button, EmptyState, Panel, vars } from '../../../ui/index.ts';

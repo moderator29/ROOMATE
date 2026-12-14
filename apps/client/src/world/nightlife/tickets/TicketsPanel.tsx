@@ -4,10 +4,11 @@
  * coming up, on now, or been and gone. The door reads the same list.
  */
 
-import { Ticket } from 'lucide-react';
+import { Ticket } from './icons.ts';
 import { NIGHT_WEEK, formatCoins, nightActById, nightCopy, nightVenueById } from '@roomate/content';
 import { nightEventById, nightWeekdayOf } from '@roomate/sim';
-import { Badge, EmptyState, Panel, vars } from '../../../ui/index.ts';
+import { Badge, EmptyState, vars } from '../../../ui/index.ts';
+import { LifeSection } from '../../../screens/lifekit/LifeSection.tsx';
 import { useGameStore } from '../../../game/store.ts';
 import { usePlayNet } from '../../../net/play/playStore.ts';
 import { MarkSvg } from './MarkSvg.tsx';
@@ -27,7 +28,11 @@ export function TicketsPanel(): React.JSX.Element {
     .sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.ticket.day - b.ticket.day);
 
   return (
-    <Panel title={nightCopy('papers.title')} testId="papers-tickets">
+    <LifeSection
+      title={nightCopy('papers.title')}
+      count={rows.filter((row) => row.state !== 'gone').length}
+      testId="papers-tickets"
+    >
       {rows.length === 0 ? (
         <EmptyState
           icon={<Ticket size={40} strokeWidth={2} />}
@@ -75,6 +80,6 @@ export function TicketsPanel(): React.JSX.Element {
           })}
         </ul>
       )}
-    </Panel>
+    </LifeSection>
   );
 }

@@ -61,6 +61,7 @@ export const THEME_BY_PURPOSE: Readonly<Record<PlacePurposeId, ContextThemeId>> 
   care: 'hospital',
   night: 'night',
   green: 'forest',
+  travel: 'airport',
   area: 'brand',
 };
 

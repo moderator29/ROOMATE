@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, Check, ListChecks, Zap } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, ListChecks, Zap } from './lifekit/icons.ts';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,
@@ -14,7 +14,7 @@ import {
   type HouseEventDef,
   type QuestDef,
 } from '@roomate/content';
-import { Badge, Button, Chip, EmptyState, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Screen, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -22,6 +22,8 @@ import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
 import styles from './EventsScreen.module.css';
 
 /** The lease is one week, so the calendar is one week long. */
@@ -83,7 +85,6 @@ export function EventsScreen(): React.JSX.Element {
 
   return (
     <Screen
-      fill
       wide
       testId="events-screen"
       header={
@@ -110,171 +111,175 @@ export function EventsScreen(): React.JSX.Element {
     >
       <TonightPanel />
 
-      <Panel title={t('events.week.heading')}>
-        <ol className={styles.week}>
-          {WEEK.map((day) => {
-            const rentDay = day === ECONOMY.rentEveryDays;
-            const done = history.some((entry) => entry.day === day);
-            return (
-              <li
-                key={day}
-                className={cx(
-                  styles.dayCell,
-                  day === today && styles.todayCell,
-                  rentDay && styles.rentCell,
-                )}
-                data-testid={`events-day-${String(day)}`}
-              >
-                <span className={styles.dayNumber}>{day}</span>
-                <span className={styles.dayMark} aria-hidden="true">
-                  {rentDay ? (
-                    <img src="/brand/coin.svg" alt="" width={16} height={16} />
-                  ) : done ? (
-                    <Check size={16} strokeWidth={3} />
-                  ) : null}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <div className={styles.rentNote}>
-          <span className={styles.rentTitle}>{t('events.rent.title')}</span>
-          <span className={styles.note}>{t('events.rent.line')}</span>
-          <span className={styles.rentAmount}>
-            <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-            {formatCoinsFull(ECONOMY.rentAmount)}
-          </span>
-        </div>
-      </Panel>
-
-      <Panel title={t('events.quests.heading')}>
-        <ul className={styles.quests}>
-          {QUESTS.map((quest, index) => {
-            const done = questDone(quest, history, stats.rentPaid, stats.choresDone);
-            return (
-              <li
-                key={quest.id}
-                className={styles.quest}
-                style={vars({ '--i': String(index) })}
-                data-testid={`events-quest-${quest.id}`}
-              >
-                <span className={styles.questIcon} aria-hidden="true">
-                  {done ? (
-                    <Check size={18} strokeWidth={3} />
-                  ) : (
-                    <ListChecks size={18} strokeWidth={2.4} />
-                  )}
-                </span>
-                <span className={styles.questName}>{quest.title}</span>
-                <Badge tone={done ? 'jade' : 'quiet'} label={quest.title}>
-                  {done ? t('events.quest.done') : t('events.quest.open')}
-                </Badge>
-                <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
-                <span className={styles.note}>
-                  {t('events.quest.due.n', { day: quest.dueDay })} ·{' '}
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={16}
-                    height={16}
-                  />
-                  {formatCoinsFull(quest.reward)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </Panel>
-
-      <Panel title={t('events.house.heading')}>
-        <p className={styles.note}>{t('events.house.note')}</p>
-        <ul className={styles.quests}>
-          {[...HOUSE_EVENTS]
-            .sort(
-              (a, b) =>
-                Number(live && canLandNow(b, phase)) - Number(live && canLandNow(a, phase)) ||
-                b.weight - a.weight,
-            )
-            .map((event, index) => {
-              const now = live && canLandNow(event, phase);
+      <LifeLayout
+        summary={
+          <LifeSection title={t('events.week.heading')}>
+            <ol className={styles.week}>
+              {WEEK.map((day) => {
+                const rentDay = day === ECONOMY.rentEveryDays;
+                const done = history.some((entry) => entry.day === day);
+                return (
+                  <li
+                    key={day}
+                    className={cx(
+                      styles.dayCell,
+                      day === today && styles.todayCell,
+                      rentDay && styles.rentCell,
+                    )}
+                    data-testid={`events-day-${String(day)}`}
+                  >
+                    <span className={styles.dayNumber}>{day}</span>
+                    <span className={styles.dayMark} aria-hidden="true">
+                      {rentDay ? (
+                        <img src="/brand/coin.svg" alt="" width={16} height={16} />
+                      ) : done ? (
+                        <Check size={16} strokeWidth={3} />
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className={styles.rentNote}>
+              <span className={styles.rentTitle}>{t('events.rent.title')}</span>
+              <span className={styles.note}>{t('events.rent.line')}</span>
+              <span className={styles.rentAmount}>
+                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                {formatCoinsFull(ECONOMY.rentAmount)}
+              </span>
+            </div>
+          </LifeSection>
+        }
+      >
+        <LifeSection title={t('events.quests.heading')}>
+          <ul className={styles.quests}>
+            {QUESTS.map((quest, index) => {
+              const done = questDone(quest, history, stats.rentPaid, stats.choresDone);
               return (
                 <li
-                  key={event.id}
+                  key={quest.id}
                   className={styles.quest}
                   style={vars({ '--i': String(index) })}
-                  data-testid={`events-house-${event.id}`}
+                  data-testid={`events-quest-${quest.id}`}
                 >
                   <span className={styles.questIcon} aria-hidden="true">
-                    <Zap size={18} strokeWidth={2.4} />
+                    {done ? (
+                      <Check size={18} strokeWidth={3} />
+                    ) : (
+                      <ListChecks size={18} strokeWidth={2.4} />
+                    )}
                   </span>
-                  <span className={styles.questName}>{event.title}</span>
-                  <Badge tone={now ? 'gold' : 'quiet'} label={event.title}>
-                    {now ? t('events.house.now') : whenText(event)}
+                  <span className={styles.questName}>{quest.title}</span>
+                  <Badge tone={done ? 'jade' : 'quiet'} label={quest.title}>
+                    {done ? t('events.quest.done') : t('events.quest.open')}
                   </Badge>
-                  <span className={styles.questLine}>{event.line}</span>
+                  <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                   <span className={styles.note}>
-                    {t('events.house.choices.n', { count: formatNumber(event.choices.length) })}
+                    {t('events.quest.due.n', { day: quest.dueDay })} ·{' '}
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {formatCoinsFull(quest.reward)}
                   </span>
                 </li>
               );
             })}
-        </ul>
-      </Panel>
-
-      <Panel title={t('events.log.heading')} fill>
-        {history.length === 0 ? (
-          <div className={styles.centre}>
-            <EmptyState
-              icon={<CalendarDays size={40} strokeWidth={2} />}
-              title={t('events.empty.title')}
-              line={t('events.log.empty')}
-              action={
-                <Button
-                  onClick={() => {
-                    go('play');
-                  }}
-                  testId="events-play"
-                >
-                  {t('events.start.action')}
-                </Button>
-              }
-              testId="events-empty"
-            />
-          </div>
-        ) : (
-          <ul className={styles.log}>
-            {history.map((day, index) => (
-              <li
-                key={day.day}
-                className={styles.logRow}
-                style={vars({ '--i': String(index) })}
-                data-testid={`events-log-${String(day.day)}`}
-              >
-                <span className={styles.logGrade}>{day.grade}</span>
-                <span className={styles.logDay}>{t('events.day.n', { day: day.day })}</span>
-                <span className={styles.note}>
-                  {t('ranks.of.n', {
-                    value: formatNumber(day.choresDone),
-                    target: formatNumber(DAY_CHORE_TARGET),
-                  })}
-                  {' · '}
-                  {formatPercent(day.cleanliness)} ·{' '}
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={16}
-                    height={16}
-                  />
-                  {formatCoinsFull(day.balanceEnd)}
-                </span>
-                <span className={styles.logLine}>{day.line}</span>
-              </li>
-            ))}
           </ul>
-        )}
-      </Panel>
+        </LifeSection>
+
+        <LifeSection title={t('events.house.heading')}>
+          <p className={styles.note}>{t('events.house.note')}</p>
+          <ul className={styles.quests}>
+            {[...HOUSE_EVENTS]
+              .sort(
+                (a, b) =>
+                  Number(live && canLandNow(b, phase)) - Number(live && canLandNow(a, phase)) ||
+                  b.weight - a.weight,
+              )
+              .map((event, index) => {
+                const now = live && canLandNow(event, phase);
+                return (
+                  <li
+                    key={event.id}
+                    className={styles.quest}
+                    style={vars({ '--i': String(index) })}
+                    data-testid={`events-house-${event.id}`}
+                  >
+                    <span className={styles.questIcon} aria-hidden="true">
+                      <Zap size={18} strokeWidth={2.4} />
+                    </span>
+                    <span className={styles.questName}>{event.title}</span>
+                    <Badge tone={now ? 'gold' : 'quiet'} label={event.title}>
+                      {now ? t('events.house.now') : whenText(event)}
+                    </Badge>
+                    <span className={styles.questLine}>{event.line}</span>
+                    <span className={styles.note}>
+                      {t('events.house.choices.n', { count: formatNumber(event.choices.length) })}
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        </LifeSection>
+
+        <LifeSection title={t('events.log.heading')}>
+          {history.length === 0 ? (
+            <div className={styles.centre}>
+              <EmptyState
+                icon={<CalendarDays size={40} strokeWidth={2} />}
+                title={t('events.empty.title')}
+                line={t('events.log.empty')}
+                action={
+                  <Button
+                    onClick={() => {
+                      go('play');
+                    }}
+                    testId="events-play"
+                  >
+                    {t('events.start.action')}
+                  </Button>
+                }
+                testId="events-empty"
+              />
+            </div>
+          ) : (
+            <ul className={styles.log}>
+              {history.map((day, index) => (
+                <li
+                  key={day.day}
+                  className={styles.logRow}
+                  style={vars({ '--i': String(index) })}
+                  data-testid={`events-log-${String(day.day)}`}
+                >
+                  <span className={styles.logGrade}>{day.grade}</span>
+                  <span className={styles.logDay}>{t('events.day.n', { day: day.day })}</span>
+                  <span className={styles.note}>
+                    {t('ranks.of.n', {
+                      value: formatNumber(day.choresDone),
+                      target: formatNumber(DAY_CHORE_TARGET),
+                    })}
+                    {' · '}
+                    {formatPercent(day.cleanliness)} ·{' '}
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {formatCoinsFull(day.balanceEnd)}
+                  </span>
+                  <span className={styles.logLine}>{day.line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </LifeSection>
+      </LifeLayout>
     </Screen>
   );
 }

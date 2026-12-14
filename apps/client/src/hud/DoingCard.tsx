@@ -19,7 +19,7 @@
  * them. It keeps the two things that say what is happening — the kicker and
  * the action's own name — and drops the third line, which named the object
  * the panel it came from is already naming two inches away. In
- * `docs/screens/presence/before-05-sitting-844x390.png` all three were
+ * `docs/screens/presence/before-05-sitting-844x390.jpg` all three were
  * there, "Doing now" wrapped to two lines in the width a one-row card
  * leaves, and the card's bottom edge went off the screen. The card is wider
  * here and one rung deep, so neither can happen again.

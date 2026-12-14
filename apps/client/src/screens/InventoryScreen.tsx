@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Backpack, BadgeCheck, Coins, Home, Package, Shirt, Utensils } from 'lucide-react';
 import {
   buyable,
   formatCoinsFull,
@@ -17,14 +16,18 @@ import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
 import {
   Badge,
   Button,
+  Chip,
   EmptyState,
   Modal,
-  Panel,
   Screen,
   Sheet,
   TabBar,
   vars,
 } from '../ui/index.ts';
+import { Figure } from './lifekit/Figure.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
+import { Backpack, BadgeCheck, Coins, Home, Shirt, Utensils } from './lifekit/icons.ts';
 import { feedback } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
@@ -58,26 +61,12 @@ function fills(deltas: Partial<Record<NeedKey, number>>): string {
   );
 }
 
-/** What each shelf is called, and the icon on its heading. */
-const SHELF: Readonly<
-  Record<ItemPlace, { readonly label: string; readonly icon: React.JSX.Element }>
-> = {
-  carried: {
-    label: t('inventory.shelf.carried'),
-    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  worn: {
-    label: t('inventory.shelf.worn'),
-    icon: <Shirt size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  flat: {
-    label: t('inventory.shelf.flat'),
-    icon: <Home size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  stored: {
-    label: t('inventory.shelf.stored'),
-    icon: <Package size={16} strokeWidth={2.6} aria-hidden />,
-  },
+/** What each shelf is called. */
+const SHELF: Readonly<Record<ItemPlace, { readonly label: string }>> = {
+  carried: { label: t('inventory.shelf.carried') },
+  worn: { label: t('inventory.shelf.worn') },
+  flat: { label: t('inventory.shelf.flat') },
+  stored: { label: t('inventory.shelf.stored') },
 };
 
 export function InventoryScreen(): React.JSX.Element {
@@ -94,6 +83,7 @@ export function InventoryScreen(): React.JSX.Element {
   const at = useJarClock();
   const [openId, setOpenId] = useState<number | null>(null);
   const [selling, setSelling] = useState<OwnedItem | null>(null);
+  const [shelf, setShelf] = useState<ItemPlace | 'all'>('all');
 
   const open = openId === null ? undefined : lines.find((line) => line.id === openId);
   const shown = open === undefined ? undefined : buyable(open.itemId);
@@ -134,112 +124,146 @@ export function InventoryScreen(): React.JSX.Element {
         />
       }
     >
-      {lines.length === 0 ? null : (
-        <Panel>
-          <div className={styles.summary}>
-            <div>
-              <span className={styles.summaryLabel}>{t('inventory.count')}</span>
-              <div className={styles.summaryValue} data-testid="inventory-count">
-                {total}
-              </div>
-            </div>
-            <div>
-              <span className={styles.summaryLabel}>{t('inventory.worth')}</span>
-              <div className={styles.summaryValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-                {formatCoinsFull(worth)}
-              </div>
-            </div>
-            <Button
-              size="s"
-              variant="secondary"
-              icon={<Shirt size={16} strokeWidth={2.6} />}
-              onClick={() => {
-                go('wardrobe');
-              }}
-              testId="inventory-wardrobe"
-            >
-              {t('inventory.wardrobe')}
-            </Button>
-          </div>
-        </Panel>
-      )}
-
-      <Panel title={t('inventory.heading')} fill>
-        {lines.length === 0 ? (
-          <div className={styles.centre}>
-            <EmptyState
-              icon={<Backpack size={40} strokeWidth={2} />}
-              title={t('inventory.empty.title')}
-              line={t('inventory.empty.line')}
-              action={
-                <Button
-                  variant="secondary"
+      {lines.length === 0 ? (
+        <div className={styles.centre}>
+          <EmptyState
+            icon={<Backpack size={40} strokeWidth={2} />}
+            title={t('inventory.empty.title')}
+            line={t('inventory.empty.line')}
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  go('shop');
+                }}
+                testId="inventory-to-shop"
+              >
+                {t('inventory.empty.action')}
+              </Button>
+            }
+            testId="inventory-empty"
+          />
+        </div>
+      ) : (
+        <LifeLayout
+          summary={
+            <>
+              <Figure
+                label={t('inventory.count')}
+                value={
+                  <span className={styles.figure} data-testid="inventory-count">
+                    {formatNumber(total)}
+                  </span>
+                }
+                notes={[
+                  <>
+                    {t('inventory.worth')}
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
+                    {formatCoinsFull(worth)}
+                  </>,
+                ]}
+              />
+              <div className={styles.shelves} role="group" aria-label={t('inventory.shelf.label')}>
+                <Chip
+                  selected={shelf === 'all'}
                   onClick={() => {
-                    go('shop');
+                    setShelf('all');
                   }}
-                  testId="inventory-to-shop"
+                  testId="inventory-shelf-all"
                 >
-                  {t('inventory.empty.action')}
-                </Button>
-              }
-              testId="inventory-empty"
-            />
-          </div>
-        ) : (
-          shelves.map(([place, held]) => (
-            <section key={place} className={styles.shelf} data-testid={`inventory-shelf-${place}`}>
-              <h3 className={styles.shelfName}>{SHELF[place].label}</h3>
-              <ul className={styles.grid}>
-                {held.map((line, index) => {
-                  const item = buyable(line.itemId);
-                  if (item === undefined) return null;
-                  const standing = placements.some((spot) => spot.lineId === line.id);
-                  return (
-                    <li
-                      key={line.id}
-                      className={styles.tile}
-                      style={vars({ '--i': String(index) })}
-                      data-testid={`inventory-item-${line.itemId}-${String(line.id)}`}
-                    >
-                      <button
-                        type="button"
-                        className={styles.tileOpen}
-                        onClick={() => {
-                          setOpenId(line.id);
-                        }}
-                        aria-label={t('inventory.open.n', { name: item.name })}
-                        data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
+                  {t('inventory.shelf.all')}
+                </Chip>
+                {shelves.map(([place, held]) => (
+                  <Chip
+                    key={place}
+                    selected={shelf === place}
+                    onClick={() => {
+                      setShelf(place);
+                    }}
+                    testId={`inventory-filter-${place}`}
+                  >
+                    {`${SHELF[place].label} ${formatNumber(held.length)}`}
+                  </Chip>
+                ))}
+              </div>
+              <Button
+                size="s"
+                variant="secondary"
+                block
+                icon={<Shirt size={18} />}
+                onClick={() => {
+                  go('wardrobe');
+                }}
+                testId="inventory-wardrobe"
+              >
+                {t('inventory.wardrobe')}
+              </Button>
+            </>
+          }
+        >
+          {shelves
+            .filter(([place]) => shelf === 'all' || shelf === place)
+            .map(([place, held]) => (
+              <LifeSection
+                key={place}
+                title={SHELF[place].label}
+                count={held.length}
+                testId={`inventory-shelf-${place}`}
+              >
+                <ul className={styles.grid}>
+                  {held.map((line, index) => {
+                    const item = buyable(line.itemId);
+                    if (item === undefined) return null;
+                    const standing = placements.some((spot) => spot.lineId === line.id);
+                    return (
+                      <li
+                        key={line.id}
+                        className={styles.tile}
+                        style={vars({ '--i': String(index) })}
+                        data-testid={`inventory-item-${line.itemId}-${String(line.id)}`}
                       >
-                        <span className={styles.art} aria-hidden="true">
-                          <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />
-                        </span>
-                        <span className={styles.name}>{item.name}</span>
-                        <span className={styles.line}>{item.line}</span>
-                      </button>
-                      <div className={styles.foot}>
-                        <TileTag item={item} place={line.place} standing={standing} />
-                      </div>
-                      {line.count > 1 ? (
-                        <span className={styles.badge}>
-                          <Badge
-                            tone="jade"
-                            label={t('inventory.carried.n', {
-                              count: formatNumber(line.count),
-                            })}
-                          >
-                            {line.count}
-                          </Badge>
-                        </span>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))
-        )}
-      </Panel>
+                        <button
+                          type="button"
+                          className={styles.tileOpen}
+                          onClick={() => {
+                            setOpenId(line.id);
+                          }}
+                          aria-label={t('inventory.open.n', { name: item.name })}
+                          data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
+                        >
+                          <span className={styles.art} aria-hidden="true">
+                            <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />
+                          </span>
+                          <span className={styles.name}>{item.name}</span>
+                          <span className={styles.line}>{item.line}</span>
+                        </button>
+                        <div className={styles.foot}>
+                          <TileTag item={item} place={line.place} standing={standing} />
+                          {line.count > 1 ? (
+                            <Badge
+                              tone="quiet"
+                              label={t('inventory.carried.n', {
+                                count: formatNumber(line.count),
+                              })}
+                            >
+                              {t('inventory.stack', { count: formatNumber(line.count) })}
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </LifeSection>
+            ))}
+        </LifeLayout>
+      )}
 
       <Sheet
         open={shown !== undefined}
@@ -365,7 +389,7 @@ export function InventoryScreen(): React.JSX.Element {
             <Button
               block
               variant="secondary"
-              icon={<Coins size={18} strokeWidth={2.6} />}
+              icon={<Coins size={18} />}
               onClick={() => {
                 setSelling(open);
                 close();
@@ -443,7 +467,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (place === 'worn') {
     return (
       <span className={styles.ownedTag}>
-        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        <Shirt size={18} aria-hidden />
         {t('inventory.wearing')}
       </span>
     );
@@ -451,7 +475,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (place === 'flat') {
     return (
       <span className={styles.ownedTag}>
-        <Home size={16} strokeWidth={2.6} aria-hidden />
+        <Home size={18} aria-hidden />
         {standing ? t('inventory.standing') : t('inventory.nowhere')}
       </span>
     );
@@ -459,7 +483,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (item.wearSlot !== undefined) {
     return (
       <span className={styles.ownedTag}>
-        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        <Shirt size={18} aria-hidden />
         {t('inventory.sheet.wear')}
       </span>
     );
@@ -473,14 +497,14 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
      */
     return (
       <span className={styles.ownedTag}>
-        <Utensils size={16} strokeWidth={2.6} aria-hidden />
+        <Utensils size={18} aria-hidden />
         {t('inventory.use')}
       </span>
     );
   }
   return (
     <span className={styles.ownedTag}>
-      <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />
+      <BadgeCheck size={18} aria-hidden />
       {t('inventory.keep')}
     </span>
   );

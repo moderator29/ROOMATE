@@ -11,6 +11,7 @@
  */
 
 import type { Footwear } from './footwear.js';
+import { CHARACTER_SIZE } from './size.js';
 
 export type CharacterId =
   // The flat, modelled and playable today.
@@ -51,11 +52,17 @@ export type CharacterId =
 export interface CharacterBuild {
   readonly height: number;
   readonly girth: number;
+  /**
+   * A young person: `height` is then read against `CHARACTER_SIZE.young`
+   * rather than the adult range, and the rig gives the body a child's
+   * proportions (`CHARACTER_SIZE.youngBones`). Absent means an adult.
+   */
+  readonly young?: boolean | undefined;
 }
 
 /** What a player may set a build to, and the step a slider moves in. */
 export const BUILD_RANGE = {
-  height: { min: 0.86, max: 1.18, step: 0.01 },
+  height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max, step: 0.01 },
   girth: { min: 0.88, max: 1.16, step: 0.01 },
 } as const;
 
@@ -66,10 +73,12 @@ export const DEFAULT_BUILD: CharacterBuild = { height: 1, girth: 1 };
 export function clampBuild(build: CharacterBuild): CharacterBuild {
   const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
-  return {
-    height: clamp(build.height, BUILD_RANGE.height.min, BUILD_RANGE.height.max),
-    girth: clamp(build.girth, BUILD_RANGE.girth.min, BUILD_RANGE.girth.max),
-  };
+  const girth = clamp(build.girth, BUILD_RANGE.girth.min, BUILD_RANGE.girth.max);
+  if (build.young === true) {
+    const { min, max } = CHARACTER_SIZE.young;
+    return { height: clamp(build.height, min, max), girth, young: true };
+  }
+  return { height: clamp(build.height, BUILD_RANGE.height.min, BUILD_RANGE.height.max), girth };
 }
 
 export interface CharacterDef {
@@ -117,7 +126,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     accentColour: '#d9a227',
     playable: true,
     // The Boss carries himself bigger than everyone else in the flat.
-    build: { height: 1.06, girth: 1.08 },
+    build: { height: 1.05, girth: 1.08 },
     ownEyewear: true,
     ownFootwear: 'none',
   },
@@ -200,7 +209,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     accentColour: '#db5c41',
     playable: true,
     // The broadest shoulders in the building, and he knows it.
-    build: { height: 1.06, girth: 1.16 },
+    build: { height: 1.04, girth: 1.16 },
     ownEyewear: true,
     ownFootwear: 'shoes',
   },
@@ -350,7 +359,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     accentColour: '#2d273b',
     playable: true,
     // Tall and squared off, the only raccoon who irons.
-    build: { height: 1.08, girth: 1.0 },
+    build: { height: 1.04, girth: 1.0 },
     ownEyewear: true,
     ownFootwear: 'shoes',
   },

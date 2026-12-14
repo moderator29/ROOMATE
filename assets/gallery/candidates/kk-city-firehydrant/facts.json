@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-firehydrant",
+  "file": "assets/gallery/candidates/kk-city-firehydrant/kk-city-firehydrant.glb",
+  "bytes": 17452,
+  "triangles": 180,
+  "vertices": 218,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.135, 0.225, 0.131],
+  "min": [-0.068, 0, -0.065],
+  "max": [0.068, 0.225, 0.066]
+}

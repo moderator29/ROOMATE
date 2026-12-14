@@ -72,7 +72,7 @@ mechanics**, and copy none of the look.
 
 ## The honest gap
 
-Set `docs/screens/lane2/street-390x844.png` beside any of these. Ours has
+Set `docs/screens/lane2/street-390x844.jpg` beside any of these. Ours has
 a kerb, a pavement, one vehicle and nobody on it. Theirs have crossings,
 lamps, signage, planting, shopfronts at eye level, light, and people in
 the middle of doing something.

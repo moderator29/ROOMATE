@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { Martini, ShieldCheck, Users } from 'lucide-react';
+import { Martini, ShieldCheck, Users } from './icons.ts';
 import { formatCoins, nightCopy, nightVenueById } from '@roomate/content';
 import type { NightGuest, SimClock } from '@roomate/sim';
 import { Button, Sheet, cx } from '../../../ui/index.ts';

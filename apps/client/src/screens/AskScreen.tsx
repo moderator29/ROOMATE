@@ -8,14 +8,14 @@
  */
 
 import { useMemo, useState } from 'react';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { HandCoins, Inbox, Send } from 'lucide-react';
 import { formatCoins, t } from '@roomate/content';
 import { isUsername, requestsAwaiting, requestsToPay } from '@roomate/sim';
-import { Badge, Button, EmptyState, Field, Panel, Screen } from '../ui/index.ts';
+import { Badge, Button, EmptyState, Field, Panel } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
-import { SubHeader } from './SubHeader.tsx';
 import { RequestRow } from './parts/RequestRow.tsx';
 import { amountFromText } from './SendScreen.tsx';
 import styles from './AskScreen.module.css';
@@ -82,18 +82,13 @@ export function AskScreen(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
-      split
+    <ScreenSheet
+      title={t('ask.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="ask-screen"
-      header={
-        <SubHeader
-          title={t('ask.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <Panel title={t('ask.form.heading')} testId="ask-form">
         <div className={styles.form}>
@@ -206,7 +201,7 @@ export function AskScreen(): React.JSX.Element {
           </ul>
         )}
       </Panel>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

@@ -10,7 +10,6 @@
  */
 
 import { useMemo } from 'react';
-import { FileText, FileWarning, Lock } from 'lucide-react';
 import {
   DOCUMENTS,
   PAPER_WARNING_DAYS,
@@ -22,7 +21,11 @@ import {
 } from '@roomate/content';
 import { daysLeft, documentValid, expiringSoon, lapsed } from '@roomate/sim';
 import type { DocumentDef, HeldDocument, Permission } from '@roomate/content';
-import { Badge, EmptyState, Panel, Screen, cx } from '../ui/index.ts';
+import { Badge, EmptyState, Screen, cx } from '../ui/index.ts';
+import { Figure } from './lifekit/Figure.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
+import { FileText, FileWarning, Lock } from './lifekit/icons.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -71,11 +74,7 @@ function HeldRow({
       data-testid={`paper-${def.id}`}
     >
       <span className={styles.mark} aria-hidden="true">
-        {valid ? (
-          <FileText size={20} strokeWidth={2.6} />
-        ) : (
-          <FileWarning size={20} strokeWidth={2.6} />
-        )}
+        {valid ? <FileText size={18} /> : <FileWarning size={18} />}
       </span>
       <span className={styles.name}>{def.name}</span>
       <span className={styles.state}>
@@ -109,7 +108,7 @@ function MissingRow({ def }: { readonly def: DocumentDef }): React.JSX.Element {
   return (
     <li className={cx(styles.row, styles.missing)} data-testid={`paper-missing-${def.id}`}>
       <span className={styles.mark} aria-hidden="true">
-        <Lock size={20} strokeWidth={2.6} />
+        <Lock size={18} />
       </span>
       <span className={styles.name}>{def.name}</span>
       <span className={styles.state}>
@@ -164,47 +163,62 @@ export function PapersScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel
-        title={t('papers.held.heading')}
-        action={
-          gone.length > 0 ? (
-            <Badge tone="coral" label={t('papers.lapsed')}>
-              {gone.length}
-            </Badge>
-          ) : soon.length > 0 ? (
-            <Badge tone="gold" label={t('papers.soon')}>
-              {soon.length}
-            </Badge>
-          ) : undefined
-        }
-        testId="papers-held"
-      >
-        {held.length === 0 ? (
-          <EmptyState
-            icon={<FileText size={40} strokeWidth={2} />}
-            title={t('papers.none.title')}
-            line={t('papers.none.line')}
+      <LifeLayout
+        summary={
+          <Figure
+            label={t('papers.summary.label')}
+            value={<span className={styles.count}>{formatNumber(held.length)}</span>}
+            notes={[
+              gone.length > 0 ? (
+                <span className={styles.trouble}>
+                  {t('papers.summary.lapsed', { count: formatNumber(gone.length) })}
+                </span>
+              ) : soon.length > 0 ? (
+                t('papers.summary.soon', { count: formatNumber(soon.length) })
+              ) : (
+                t('papers.summary.ok')
+              ),
+              ...(missing.length > 0
+                ? [t('papers.summary.missing', { count: formatNumber(missing.length) })]
+                : []),
+            ]}
+            testId="papers-summary"
           />
-        ) : (
-          <ul className={styles.rows}>
-            {held.map((paper) => (
-              <HeldRow key={paper.id} held={paper} today={today} />
-            ))}
-          </ul>
+        }
+      >
+        <LifeSection
+          title={t('papers.held.heading')}
+          count={gone.length > 0 ? gone.length : soon.length}
+          urgent={gone.length > 0}
+          testId="papers-held"
+        >
+          {held.length === 0 ? (
+            <EmptyState
+              icon={<FileText size={40} strokeWidth={2} />}
+              title={t('papers.none.title')}
+              line={t('papers.none.line')}
+            />
+          ) : (
+            <ul className={styles.rows}>
+              {held.map((paper) => (
+                <HeldRow key={paper.id} held={paper} today={today} />
+              ))}
+            </ul>
+          )}
+        </LifeSection>
+
+        <TicketsPanel />
+
+        {missing.length === 0 ? null : (
+          <LifeSection title={t('papers.missing.heading')} testId="papers-missing">
+            <ul className={styles.rows}>
+              {missing.map((def) => (
+                <MissingRow key={def.id} def={def} />
+              ))}
+            </ul>
+          </LifeSection>
         )}
-      </Panel>
-
-      <TicketsPanel />
-
-      {missing.length === 0 ? null : (
-        <Panel title={t('papers.missing.heading')} testId="papers-missing">
-          <ul className={styles.rows}>
-            {missing.map((def) => (
-              <MissingRow key={def.id} def={def} />
-            ))}
-          </ul>
-        </Panel>
-      )}
+      </LifeLayout>
     </Screen>
   );
 }

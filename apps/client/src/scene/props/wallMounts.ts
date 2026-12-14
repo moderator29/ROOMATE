@@ -36,6 +36,9 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'bunting',
   'sign',
   'window',
+  'glazing',
+  'air-con',
+  'curtains',
   'door',
   'mirror',
   'postbox',
@@ -49,6 +52,10 @@ const CARRIED_BY_SURFACE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'bottle',
   'laptop',
   'plant',
+  'cable',
+  'charger',
+  'towel',
+  'throw',
 ]);
 
 /**

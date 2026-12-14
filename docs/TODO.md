@@ -46,10 +46,20 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 
 **Lane 1 — Places I: The Mend and the airport.**
 
-- [ ] The Mend complete: a doctor, patients waiting and lying in beds, the
-      walk-in flow (door, desk, wait, called, seen, treated, pay, out), ward
-      sounds, every small prop (sharps bin, glove box, chart clipboards,
-      curtain rails, hand gel, posters with no real logo).
+- [x] The Mend complete — **Tested** (Lane 1, 14 Dec): doctor and two nurses on
+      rounds, nine patients on benches, beds, the exam bed and the wheelchair,
+      ticket machine, queue lanes, now-serving board, ward signs, clinical wall
+      finish, sharps bin, glove box, clipboards, hand gel, posters, ward tone,
+      monitor beeps, call chime. Visit flow door, desk, quote, list, called,
+      bed, treated, exact bill paid through the wallet, door: evidence
+      `tests/e2e/mend-visit.spec.ts`, `docs/screens/mend/01..05-844x390.png`,
+      `docs/screens/street/the-mend-*.png` at four sizes.
+- [ ] **Blocked on Lane 3:** lying in a bed renders as kneeling upright for
+      the player and the bed patients alike (the founder's "sleep makes him
+      kneel" bug). The rest anchor and `lie` clip are wired; the rig shows
+      a hips-to-head tilt of 7 degrees with the clip playing (debug read-out).
+- [ ] The Mend at the quality bar: real materials, light and depth once
+      Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
 - [ ] The airport, new: outside drop-off, doors, check-in desks, bag drop,
       security arch and trays, departures board, shops, gate, rows of seats
       with travellers sitting, boarding. Characters walk in, queue, sit, board.

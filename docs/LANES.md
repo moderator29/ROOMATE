@@ -1,4 +1,6 @@
-# The eight lanes (14 December 2026)
+# The lanes (14 December 2026; twelve lanes since the night reorganisation)
+
+**Read `docs/BUILD-FLOW.md` first. It is the master plan since 14 December night and wins where this file disagrees.** Then read this file and your own lane below, the newest section first.
 
 Every agent reads this file, then its own lane below. The founder's chat is the
 authority (`CLAUDE.md` §0). His own words for every area are in
@@ -138,3 +140,77 @@ Every lane reads `docs/QUALITY-BAR.md` in full and `docs/refs/chat-prompts/2026-
   2. Write `docs/RESEARCH.md` from the prompt's research library (§13 and §14): what was studied, why it works, which lane it helps, and its licence and performance notes.
   3. Keep a new ranked queue in `docs/IDEAS.md` to the new standard, each item with impact, system, dependencies, effort and player benefit.
   4. Each round, review the merged game's screenshots and propose fixes.
+
+# High-gen reorganisation, 14 December night
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. The plan: `docs/BUILD-FLOW.md` (team table, phases, gates, rulings). Three lanes are added.
+
+## What moved
+
+- **Vehicles**, the whole lifecycle, parking and garages in use: from Lane 1 to **Lane 12**. Lane 1 keeps airport, trains, stations, hotels, ferry, and builds the people-in-a-place system first.
+- **Every building's outside**: from Lane 2 to **Lane 10**. That covers homes by character, the house system, blocks, towers, the construction site structure and the courthouse building. Lane 2 keeps the render pipeline, the city layout, roads, pavements, street furniture, landscaping, parks, forest and weather, and places Lane 10's buildings.
+- **Restaurants, shops, mall, supermarket, cinema, club and gym, and the shops at The Late Shelf, Second Thread, Nail and Bucket, Market Hall, The Long Room and The Short Lease**: from Lane 2 to **Lane 11**.
+- **Fans, AC and the comfort logic**: from Lane 2 to **Lane 7**, inside the interior kit.
+- **Lane 7** keeps interiors, people at work, costumes, the construction-site workers and the courtroom inside.
+
+## Lane 10 — Architecture (new)
+
+1. **Kit version 1**, in `packages/content/src/building/kit.ts`, with the client parts in `apps/client/src/world/building/`. The kit data has:
+   - footprint, storeys and storey height;
+   - a facade module per bay (wall, window, door, balcony, shopfront slot);
+   - materials and roof type, with rooftop items;
+   - a garage slot;
+   - collision shells and doors that line up with interiors.
+
+   The first buildings, all at real height:
+   - the image-2 duplex in three variants;
+   - a 6-storey residential block with a shopfront ground floor;
+   - a glass office tower of 30 storeys;
+   - a multi-level car park with ramps and marked bays.
+2. **Every existing building replaced** with the kit, district by district, with Lane 2 placing them.
+3. **Homes by character** on the new kit: the Boss's large duplex with pool and double garage; small rooms; studios; family homes; a gated estate.
+4. **Towers and the skyline**, with cheap far stand-ins so every street has a skyline. **Rooftops**: plant, tanks, solar, terraces, lift overruns, antennas.
+5. **The construction site structure**: hoarding, scaffold, crane, cement mixer, a half-built frame, a site cabin.
+6. **The courthouse building**, and all the civic buildings: police station, fire station and school.
+
+## Lane 11 — Commerce and brands (new)
+
+1. **The brand bible.** At least 30 original brands across the categories in `docs/BUILD-FLOW.md`, written in `docs/world/BRANDS.md` and `packages/content/src/brands/`. Each brand has:
+   - a name, its category and a tagline;
+   - a mark we draw (vector, no real logo);
+   - a palette and a signage style;
+   - a menu or stock list with honest prices in minor units;
+   - staff roles, a uniform and opening hours.
+2. **The plaza complex** in Tower Quay:
+   - a mall podium with a food court and a cinema on the top floor;
+   - a multi-level car park below (with Lane 10 and Lane 12);
+   - a plaza above, with planters, benches, bollards, a water feature and the signage of the reference plaza.
+3. **Every venue built and working**: restaurants, shops, cafes, bars and clubs. Each has its shopfront, interior, counter, kitchen or stockroom, a till that charges through the real wallet, staff on routines, and customers that queue and sit (Lane 1's system). Night identity: warm shop light, signs that glow.
+4. **The existing six shops** above moved onto the new standard.
+
+## Lane 12 — Vehicles, traffic and parking (new)
+
+1. **The vehicle set.**
+   - Cars of several body types, taxis, buses, vans, motorbikes and bicycles.
+   - Models: CC0 first. A Meshy model is requested through Lane 3 only where it pays.
+   - Never a badge or a real car's likeness.
+   - Lights, glass and wheels that turn.
+2. **Traffic** on Lane 2's roads:
+   - lanes, junctions and traffic lights;
+   - cars that stop for crossings and for players;
+   - parked cars along kerbs and in bays;
+   - buses at stops.
+   - It costs little far away.
+3. **The full lifecycle**:
+   - walk up, open the door, sit, drive, park, exit;
+   - mount and dismount a bike or motorbike, with the rider pedalling;
+   - a taxi you request, wait for and ride;
+   - ownership, the garage and the car park through the real wallet;
+   - a fuel station;
+   - a dealership with a rotating preview (screens by Lane 5).
+
+## Additions to every lane
+
+- Read `docs/BUILD-FLOW.md`, then check your whole area across the repository for old-look leftovers and list them in `docs/TODO.md`.
+- Build at the new scale (`content/world/scale.ts`, from Lane 3) and under the new render pipeline (Lane 2). Use design system v2 for every screen (Lane 5).
+- Record your acknowledgement of the reorganisation in `docs/ACKNOWLEDGEMENTS.md` in your next hand-back.

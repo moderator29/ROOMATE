@@ -306,6 +306,25 @@ export type ObjectKind =
   | 'weighing-scales'
   | 'pedal-bin'
   /**
+   * The small things a ward is never without, from the founder's 14 December
+   * list: the sharps bin, the glove box, the clipboard at the foot of the
+   * bed, a poster with a picture and no logo, and hand gel on a stand.
+   */
+  | 'sharps-bin'
+  | 'glove-box'
+  | 'clipboard'
+  | 'health-poster'
+  | 'gel-stand'
+  /**
+   * How a waiting room keeps order and says where things are: the ticket
+   * kiosk, a belted queue lane, the now-serving board and a wayfinding post
+   * with a picture and an arrow.
+   */
+  | 'ticket-machine'
+  | 'queue-belt'
+  | 'queue-display'
+  | 'wayfinding-sign'
+  /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it
    * spoils. Which state an object is is carried in its id, because fifteen
@@ -365,9 +384,33 @@ export type InteriorObjectDef = Omit<ObjectDef, 'room'> & { readonly room: strin
  * builder, the portal prompt — takes this, which is why a third-floor
  * landing costs data rather than a second renderer.
  */
+/**
+ * How an interior's walls are finished. The flat's green panelled wainscot
+ * is the default; a building with a trade of its own says what its walls
+ * look like instead, so a hospital is not wearing the flat's panelling.
+ */
+export interface WallFinish {
+  /** The lower band, floor to the dado. */
+  readonly lower: string;
+  /** Above the dado to the cornice. */
+  readonly upper: string;
+  /** Skirting, dado rail and cornice. */
+  readonly trim: string;
+  /** Height of the top of the lower band, in metres. */
+  readonly dado: number;
+  /** Whether the lower band has vertical panel grooves. */
+  readonly grooves: boolean;
+  /** A bumper rail standing proud of the wall, at this height. */
+  readonly bumper?: { readonly at: number; readonly colour: string };
+  /** A thin coloured stripe along the wall: wayfinding, at this height. */
+  readonly stripe?: { readonly at: number; readonly height: number; readonly colour: string };
+}
+
 export interface InteriorDef {
   readonly id: string;
   readonly name: string;
+  /** Left out, the flat's own green panelled wainscot. */
+  readonly finish?: WallFinish;
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;

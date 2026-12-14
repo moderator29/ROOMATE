@@ -53,6 +53,7 @@ interface Vantage {
 const VANTAGES: readonly Vantage[] = [
   { file: 'the-mend-front', at: 'the-mend-front' },
   { file: 'the-mend-desk', at: 'the-mend' },
+  { file: 'the-mend-ward', at: 'the-mend-ward' },
 ];
 
 interface Seen {

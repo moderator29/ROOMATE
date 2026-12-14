@@ -8,7 +8,7 @@
  * patches, and nothing in `apps/client/src/hud` changes.
  */
 
-import type { MoveInput, MoverState } from '@roomate/sim';
+import type { MendStay, MoveInput, MoverState } from '@roomate/sim';
 import type { CharacterId, InteractionVerb, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
@@ -72,6 +72,14 @@ export interface GameApi {
    * whether it does anything and reports back through the store.
    */
   readonly useItem: (itemId: string, held: number) => void;
+  /**
+   * A stretch of time in a bed at the Mend, between two sim minutes. The
+   * flat works out what the bed put back from the stay's own treatment
+   * window, so nothing on this side ever names a need or an amount.
+   */
+  readonly mendTreat: (stay: MendStay, fromMinute: number, toMinute: number) => void;
+  /** Take what the doctor handed over, by id: the shelf says what it does. */
+  readonly mendDose: (medicineId: string) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
   /** Answer the open event with one of its numbered choices. */

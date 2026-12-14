@@ -30,6 +30,8 @@ export const SOUND_ZONE_IDS = [
   'mall-atrium',
   'tower-lobby',
   'hotel-lobby',
+  'station-concourse',
+  'station-platform',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -431,6 +433,7 @@ const BUILDING_ZONES = {
     insulation: 0.1,
     beds: [
       { sound: 'toneAtrium', gain: 1, hours: [8, 22] },
+      { sound: 'toneWalla', gain: 0.5, hours: [9, 21] },
       { sound: 'toneAtrium', gain: 0.35, hours: [22, 8] },
       { sound: 'toneVenueMusic', gain: 0.35, hours: [9, 21] },
     ],
@@ -477,6 +480,82 @@ export const BUILDING_SOUND = {
   >
 >;
 
+/** A station's hall: feet on stone, rolling cases, a far laugh (TRAIN.md §9). */
+const CONCOURSE_LIFE: readonly ZoneScatter[] = [
+  {
+    sound: 'stepTileWalk',
+    hours: [5, 1],
+    gap: [5, 12],
+    gain: [0.12, 0.3],
+    rate: [0.85, 1.15],
+    drive: 'people',
+  },
+  { sound: 'cart', hours: [5, 1], gap: [18, 50], gain: [0.12, 0.28], rate: [0.9, 1.1] },
+  { sound: 'neighbourLaugh', hours: [7, 23], gap: [30, 80], gain: [0.1, 0.22], rate: [0.9, 1.1] },
+  { sound: 'keys', hours: [5, 1], gap: [40, 110], gain: [0.1, 0.2], rate: [0.92, 1.08] },
+  // Shut for the night: a cleaner's trolley, the building ticking.
+  { sound: 'cart', hours: [1, 5], gap: [60, 150], gain: [0.08, 0.16], rate: [0.9, 1.05] },
+  { sound: 'creak', hours: [1, 5], gap: [40, 120], gain: [0.1, 0.2], rate: [0.9, 1.1] },
+];
+
+/** A platform: open at the ends, wind under the canopy, people waiting. */
+const PLATFORM_LIFE: readonly ZoneScatter[] = [
+  {
+    sound: 'stepTileWalk',
+    hours: [5, 1],
+    gap: [8, 20],
+    gain: [0.1, 0.24],
+    rate: [0.85, 1.15],
+    drive: 'people',
+  },
+  {
+    sound: 'windGust',
+    hours: [0, 24],
+    gap: [20, 60],
+    gain: [0.12, 0.3],
+    rate: [0.9, 1.1],
+    drive: 'wind',
+  },
+  { sound: 'bottle', hours: [20, 2], gap: [60, 160], gain: [0.08, 0.18], rate: [0.9, 1.1] },
+];
+
+/**
+ * The Tailway's stations (Lane 14, TRAIN.md §9). Lane 14 names them with
+ * `useSoundZone` in the hall and on the platform. The trains themselves,
+ * the board's flaps, the gates and the PA are events and emitters Lane 14
+ * places; the stations' districts are not built yet, so they hear the side
+ * street until a lane names their own.
+ */
+const STATION_ZONES = {
+  'station-concourse': {
+    id: 'station-concourse',
+    kind: 'interior',
+    outside: 'market-row-side',
+    insulation: 0.15,
+    beds: [
+      { sound: 'toneAtrium', gain: 0.9, hours: [5, 1] },
+      { sound: 'toneAtrium', gain: 0.3, hours: [1, 5] },
+      { sound: 'toneWalla', gain: 0.7, hours: [6, 23], drive: 'stalls' },
+    ],
+    scatters: CONCOURSE_LIFE,
+    chime: 'noticeChime',
+  },
+  'station-platform': {
+    id: 'station-platform',
+    kind: 'interior',
+    outside: 'market-row-side',
+    // Open at both ends: the city comes in.
+    insulation: 0.7,
+    beds: [
+      { sound: 'toneWind', gain: 0.5 },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
+      { sound: 'toneWalla', gain: 0.35, hours: [6, 23], drive: 'stalls' },
+    ],
+    scatters: PLATFORM_LIFE,
+    chime: 'noticeChime',
+  },
+} as const satisfies Readonly<Record<'station-concourse' | 'station-platform', SoundZone>>;
+
 /** The nightlife quarter and its clubs (Lane 13). Lanes name these zones with `useSoundZone`. */
 const NIGHTLIFE_ZONES = {
   lampside: {
@@ -486,7 +565,8 @@ const NIGHTLIFE_ZONES = {
       { sound: 'toneStreet', gain: 0.6, hours: [6, 20], drive: 'crowd' },
       { sound: 'toneNightCity', gain: 0.9, hours: [19, 7] },
       // The voices of the queues and the pavements: a room's murmur, outdoors.
-      { sound: 'toneVenue', gain: 0.75, hours: [20, 4], drive: 'stalls' },
+      { sound: 'toneWalla', gain: 1, hours: [19, 4], drive: 'stalls' },
+      { sound: 'toneWind', gain: 0.9, drive: 'wind' },
       { sound: 'lampHum', gain: 0.5, hours: [20, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
     ],
@@ -509,6 +589,7 @@ const NIGHTLIFE_ZONES = {
     beds: [
       { sound: 'toneVenue', gain: 0.5 },
       { sound: 'toneBalcony', gain: 0.6 },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
     ],
     scatters: CLUB_LIFE,
   },
@@ -525,7 +606,10 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       // The day: traffic and the stalls. It hands over to the night's own
       // bed between 21:00 and 22:00, and takes the street back at dawn.
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
-      { sound: 'toneMarket', gain: 1, drive: 'stalls' },
+      { sound: 'toneMarket', gain: 0.6, drive: 'stalls' },
+      // People talking, no words in it: as loud as the people near the ear.
+      { sound: 'toneWalla', gain: 0.9, hours: [6, 23], drive: 'stalls' },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
       { sound: 'toneNightCity', gain: 1, hours: [21, 6] },
       { sound: 'lampHum', gain: 0.6, hours: [22, 5] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
@@ -545,6 +629,8 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     beds: [
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 0.35, drive: 'stalls' },
+      { sound: 'toneWalla', gain: 0.4, hours: [6, 23], drive: 'stalls' },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
       // The side streets' night is quieter than the Row's: the still air of
       // a square, with the city further off under it.
       { sound: 'toneNight', gain: 0.8, hours: [21, 6] },
@@ -615,6 +701,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
   },
   ...NIGHTLIFE_ZONES,
   ...BUILDING_ZONES,
+  ...STATION_ZONES,
 };
 
 /** Where a running story's beat puts the ear (STORY-SOUND.md). */

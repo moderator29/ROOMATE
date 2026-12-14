@@ -26,6 +26,7 @@ import { Badge, EmptyState, Panel, Screen, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import { TicketsPanel } from '../world/nightlife/tickets/TicketsPanel.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './PapersScreen.module.css';
 
@@ -192,6 +193,8 @@ export function PapersScreen(): React.JSX.Element {
           </ul>
         )}
       </Panel>
+
+      <TicketsPanel />
 
       {missing.length === 0 ? null : (
         <Panel title={t('papers.missing.heading')} testId="papers-missing">

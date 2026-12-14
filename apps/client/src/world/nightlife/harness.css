@@ -1,0 +1,6 @@
+/* The nightlife harness's own action: walking up to the door. Bottom right, in the thumb arc. */
+.harness__action {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}

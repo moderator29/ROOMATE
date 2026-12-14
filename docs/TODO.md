@@ -6748,3 +6748,16 @@ record — nothing underneath was rebuilt.
 - [ ] **Nothing counts the places found.** The record holds every place a
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
+
+## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
+
+- [x] Audit of the most damaging placeholders (`docs/research/2026-12-14-asset-sourcing.md`)
+- [x] Candidate tools: fetch, pack, material ball, five-view previews (`tools/assets/`)
+- [x] Batch 1: surfaces, HDRIs, street (38 candidates, 20 shortlisted)
+- [x] Batch 2: furniture and interiors (45, 12 shortlisted)
+- [x] Batch 3: streets, nature, commercial (43, 3 shortlisted)
+- [x] Batch 4: needs the founder's Sketchfab account (23, listed only)
+- [x] Batch 5: the mall, for Lane 20 (22, 6 shortlisted)
+- [ ] Waiting on a person: Quaternius nature and food packs, Kenney kits (no account needed, but not fetchable from here)
+- [ ] Next: ambientCG zips for the six recorded materials; bathrooms, modern sofas and beds; a modern street lamp and bins; human NPC clothing
+- [ ] Switch to Lane 34's `pnpm assets:preview` when it lands and delete `render-previews.ts`

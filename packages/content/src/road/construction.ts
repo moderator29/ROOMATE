@@ -96,14 +96,14 @@ export const MARKINGS = {
   /** An arrow on an approach lane, nose to tail. */
   arrow: { length: 5.0, width: 1.2, back: 6 },
   /** Box hatching: the stripes' width and their spacing. */
-  hatch: { width: 0.15, pitch: 2.0, border: 0.2 },
+  hatch: { width: 0.12, pitch: 3.0, border: 0.2 },
   /** Double yellow lines along a kerb, and their gap. */
   noWaiting: { width: 0.1, gap: 0.1, fromKerb: 0.25 },
   /** A loading bay's yellow border. */
   loading: { width: 0.15 },
   /** Paint colours, in sRGB. Real road paint, not palette paint. */
   white: '#e8e6dc',
-  yellow: '#d8ae3a',
+  yellow: '#c9a645',
   /** 0 fresh to 1 nearly gone. Multiplied by the class's own wear. */
   wearScale: 0.45,
 } as const;
@@ -139,6 +139,14 @@ export const STREETLIGHT = {
     bothSides: true,
   },
   commercial: {
+    height: 8,
+    reach: 1.2,
+    colour: '#ffcf96',
+    intensity: 120,
+    range: 16,
+    bothSides: true,
+  },
+  market: {
     height: 8,
     reach: 1.2,
     colour: '#ffcf96',
@@ -187,7 +195,7 @@ export const FURNITURE_LINE = {
   /** Metres from the kerb face to the line the furniture stands on (on the verge where there is one). */
   zoneOffset: 0.55,
   /** One slot every so many metres, the same on both kerbs so they line up. Lamps take every other slot. */
-  rhythm: { main: 15, commercial: 12, residential: 14, side: 11, gated: 10 },
+  rhythm: { main: 15, commercial: 12, market: 12, residential: 14, side: 11, gated: 10 },
   /** Nothing stands this close (metres, along the kerb) to these. */
   keepClear: {
     crossing: 2.0,
@@ -198,4 +206,45 @@ export const FURNITURE_LINE = {
   },
   /** The footway left clear behind the furniture line, in metres. */
   clearWalk: 1.5,
+} as const;
+
+/**
+ * Traffic and pedestrian signals: the hardware, in metres. A pole stands on
+ * the furniture line at each end of every signalled crossing; the one on the
+ * driver's near-side kerb carries the primary head for the approach, the
+ * other a secondary head; both carry a walking-figure head facing across the
+ * crossing. A multi-lane approach gets a mast arm over its lanes.
+ */
+export const SIGNAL_HARDWARE = {
+  poleHeight: 3.3,
+  poleRadius: 0.07,
+  /** Middle of the traffic head above the footway. */
+  headY: 2.65,
+  head: { width: 0.3, height: 0.86, depth: 0.24 },
+  /** The dark back plate with a pale border that frames a head. */
+  backplate: { width: 0.58, height: 1.12 },
+  lens: { radius: 0.095, step: 0.27 },
+  /** The walking-figure head, lower on the same pole. */
+  walkY: 1.95,
+  walkHead: { width: 0.28, height: 0.5, depth: 0.18 },
+  mast: { height: 6.2, overLanes: 0.75 },
+  /** Lens colours when lit, and how much of a dark lens still shows. */
+  colours: { red: '#ff2a1a', amber: '#ffa200', green: '#18f08c', walk: '#e9fff4', wait: '#ff3a24' },
+  dim: 0.08,
+  /** A lit lens on the road, as a small light: red on wet asphalt is the look. */
+  glow: { intensity: 2.2, range: 7 },
+  /** The walking figure flashes at this rate, in flashes a second. */
+  flashHz: 1.6,
+} as const;
+
+/**
+ * A generated district's lamps and lit shopfronts as lights on the road kit's
+ * surface (ROADS.md §12), until its lamps are the kit's own: the pool's
+ * radius, the light's height and colour, and its strength at full night.
+ */
+export const DISTRICT_ROAD_LIGHT = {
+  radius: 6,
+  height: 5.5,
+  colour: '#ffd3a0',
+  intensity: 70,
 } as const;

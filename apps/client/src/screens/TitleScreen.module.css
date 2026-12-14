@@ -66,7 +66,7 @@
   width: min(260px, 100%);
   margin-left: calc(var(--s-2) * -1);
   filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--c-scrim-deep) 70%, transparent));
-  animation: rise var(--dur-slower) var(--ease) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) backwards;
 }
 
 .mark svg {
@@ -82,7 +82,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--c-cream) 72%, transparent);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 2) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 2) backwards;
 }
 
 .actions {
@@ -91,7 +91,7 @@
   gap: var(--s-2);
   width: min(280px, 100%);
   margin-top: var(--s-2);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 4) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 4) backwards;
 }
 
 /* The raccoon stands in the open half of the room, floor to ceiling. */
@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  animation: arrive var(--dur-slower) var(--ease) calc(var(--stagger) * 3) backwards;
+  animation: arrive var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 3) backwards;
 }
 
 .heroArt {
@@ -142,7 +142,7 @@
   bottom: calc(var(--s-4) + var(--safe-bottom));
   display: flex;
   gap: var(--s-2);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 6) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 6) backwards;
 }
 
 /* A tablet or a desktop: the same composition, given room, not stretched. */
@@ -236,4 +236,15 @@
     transform: scale(0.98);
     opacity: 0;
   }
+}
+
+/* Grain over the stage light, so the picture reads as lit, not flattened. */
+.scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: var(--grain-strength);
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }

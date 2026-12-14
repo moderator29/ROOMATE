@@ -35,7 +35,7 @@
   gap: var(--s-3);
   width: min(360px, 100%);
   padding: var(--s-5);
-  animation: enter var(--dur-slow) var(--ease) both;
+  animation: enter var(--motion-enter) var(--ease-enter) both;
 }
 
 .mark svg {

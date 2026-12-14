@@ -50,6 +50,16 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 17. [ ] A streak chip on the morning recap (IDENTITY.md §7: off-white, gold only at a milestone). Proof: recap shot with a streak and at a milestone.
 18. [ ] Check `docs/design/BACKEND-FRONTEND-PARITY.md` after each merge for rows naming Lane 35 or §1, §2, §5, and queue each. Reshoot every row Cloud C touches once it lands.
 
+**Review notes, 14 December night (coordinator)**
+
+- [x] Home: the rail only from 1180 px (ScreenSheet's rule); below that Friends, Stats and Shop join the hotbar and Ranks is the Leaderboard row.
+- [x] Home: the coin pill and its shop key are neutral; only the coin mark and the level number are `--c-earned` (kit change to `ui/CoinChip.module.css`, flagged to Lane 5).
+- [x] Home: the level bar carries "0 / 120 XP"; the side rows start at the hero's top and share its height.
+- [x] Home: a player with a raccoon is offered "Change your look" (the wardrobe), a new one the creator.
+- [x] Settings: Screen and Camera share one category ("View"), so each pane carries a full category.
+- [x] `hardening.spec.ts` whole flow: updated to the one-panel creator (`next-step` and `personality-messy` went with the stepped creator long before this lane).
+- [ ] **For Lane 6:** `hardening.spec.ts` "doing it wrong on purpose" fails only on `ERR_CONNECTION_REFUSED` console errors when the game server is not running (deep links to Friends, Ranks and the like reach for it). Either start the server in that spec's setup or ignore network refusals there; the screens themselves render.
+
 **Old-look leftovers in this area (tick as they pass)**
 
 - [x] Purple skyline strip behind the welcome card.
@@ -135,9 +145,18 @@ Screens: `docs/screens/roads/`.
        `<RoadKit>` (the adapter), one road system, not two.
 2. [ ] The road network across the 3600 by 2400 m city and its twelve districts
        (`content/city/riverside-layout.ts`), streamed by district.
-3. [ ] Traffic lights on poles and mast arms, heads driven by `signalAt`, push
-       buttons and pedestrian heads at crossings; signal lights in the road's
-       light uniforms (red reflections in the wet).
+3. [x] Traffic lights on poles and mast arms, heads driven by `signalAt`,
+       walking-figure heads at both ends of every signalled crossing, lit
+       lenses as lights on the road (red in the wet). Tested
+       (`signalPoles.test.ts`), shot (`junction-signals-*`). Push buttons on
+       mid-block crossings: still to do (with `crossingSignalAt`).
+       3b. [x] The kit in the running game on Market Row through the §12 adapter
+       (parity ruling): carriageways, kerbs, footways, crossings, paint,
+       drains and working signals. Tested (`districtNetwork.test.ts`), walked
+       to and shot (`docs/screens/roads/marketrow-game-*`). Needs Lane 2's
+       agreement, routed by the coordinator.
+       3c. [ ] Needs improvement: Market Row by night and in the rain in the game
+       (the street spec has no hour or weather switch; ask Lane 2 or add one).
 4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
        Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
        railings; furniture placed by rule.
@@ -1388,6 +1407,33 @@ everyday play, social, travel, environment, story.
   - Needs improvement (Lane 8): `docs/design/STORY-MODE.md` and the journey StoryChip (`apps/client/src/story/StoryChip.tsx`) predate the neutral base; restyle with the cinematic shots.
   - Not started (Lane 8): chapters 2 to 6 and side stories, set in Lane 10, 11 and 12's new places as they land; missions at The Mend, the construction site and the courthouse as Lanes 1 and 7 land them; replay of a finished chapter.
 
+### Lane 17 — City life (14 December late night)
+
+Owner: Lane 17. Plan: `docs/design/CITY-LIFE.md`. Branch `lane17-city-life`.
+
+- [x] **The design, `docs/design/CITY-LIFE.md`** — **Implemented** (Lane 17, 14 Dec): street mix by district and hour, schedules and destinations, groups, workers, vendors, security, transport waiters, reactions, birds and animals, detail by distance, budgets, data shapes, who builds what, acceptance, the Lane 1 seam proposal.
+- [x] **Crowd spacing and cost on Market Row** — **Tested** (Lane 17, 14 Dec): grid neighbour search (`ai/crowd/grid.ts`), bucketed blocks (`ground.ts`), two kept gaps (1.5 m standing, 0.8 m passing), posts with a cap per place and kerb lines (`ai/crowd/posts.ts`). Evidence: `packages/world/src/district/crowdSpacing.test.ts` (fails on the old code at every hour), `posts.test.ts`, `spacing.test.ts`. Market Row 08/13/18: standing knots 111/26/31 → 0/6/1; clumps 127/82/75 → 17/61/55; closest pair under its gap by 0.98 m → 0; 16–26 → 2.2–4.5 ms a tick (loaded 4-CPU machine, old and new measured back to back).
+- [x] **Neat streets, not crowded** (founder, 14 Dec) — **Tested** (Lane 17): population 600 → 210, caps cut; a street view averages 0.9/1.4/1.7 people at 08/13/18, at most 11/13/14 at the busiest spot; knots 0. Evidence: `crowdSpacing.test.ts`, `docs/screens/city-life/before-busiest-844x390.jpg` against `after-busiest-844x390.jpg`, `after-{day,night,busiest}-{844x390,780x360,1180x820,1440x900}.jpg`.
+- [x] **motion.test timeouts in the full suite** — **Tested** (Lane 17): file-wide 60 s limit with the reason (commit 32d5fdb9); the step itself is about 6x faster.
+- [ ] **Spacing, the rest** — Not started (Lane 17): kerb waiters stop at the back of their line instead of stepping back from the kerb; groups take one post; the 13:00 market frontage to zero knots.
+- [ ] **Schedules and destinations** (cafe, transport, photo, browse stops; visible in and out of shops; carried bags) — Not started (Lane 17).
+- [ ] **Groups and families** — Not started (Lane 17).
+- [ ] **Street workers** (courier, maintenance, sweeper, vendor, security) — Not started (Lane 17).
+- [ ] **Transport waiters** with Lane 14's stops — Not started (Lane 17).
+- [ ] **Reactions** (rain, sirens, the player, cars) — Not started (Lane 17).
+- [ ] **Birds and animals** (pigeons, gulls, dogs on leads, cats) — Not started (Lane 17, Lane 3's models).
+- [ ] **Crowds by distance** (R-37: vertex-animated middle, impostor far) — Not started (Lane 17 with Lane 23).
+- [ ] **People ride lifts and escalators and wait at crossing lights** (founder ruling "Every building works") — Not started (Lane 17, on Lane 10's lift kit and `liftCar.ts`).
+- [ ] **Screenshots day and night** beside the retail street and the two density frames — Not started (Lane 17; comes with item 3).
+- [ ] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — Blocked: needs the coordinator to route it to Lane 1.
+
+Old-look leftovers in the crowd (each **Needs improvement**):
+
+- The crowd draws anonymous copies of the named cast raccoons. Owner: Lane 17, with Lane 22's costumes.
+- It uses flat Lambert materials (`CROWD_LOOKS`, keepers' `fur`/`outfit` colours). Owner: Lane 17, on Lane 2's render pipeline.
+- It sizes itself with `BUILD_SCALE` until `content/world/scale.ts` (Lane 3) lands. Owner: Lane 17.
+- `CROWD.population`'s note still quotes 0.78 ms from an idle machine; re-measure on an idle machine with Lane 23's harness. Owner: Lane 17.
+
 ### Lane 16 — Sound and atmosphere (14 December late night)
 
 Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branches `lane16-sound`, `lane16-sound-engine`.
@@ -1761,7 +1807,7 @@ Survey done; no code changed yet. Statuses use the founder's words.
 - [ ] Q3. Live markers: open or shut by hours from the brand bible (`content/brands/`), tonight's events from Lane 13's programme, closures — **Not started**.
 - [ ] Q4. Friends on the map from real presence (never faked), with privacy — **Not started**.
 - [ ] Q5. The route line on the map and in the world (a ground line to the door) — **Not started** (map line done; world line with Lane 21's road kit).
-- [ ] Q6. The journey flow with real options from `planJourneys`: walk, taxi (one fare source, Lane 12's), rail, bus; confirm, then pay through the sim wallet's `debit` — **Not started**.
+- [x] Q6. The journey flow with real options — **Tested** (Lane 15, 14 Dec). `map/ways.ts`: walk on the street route the panel shows, taxi on the one Flag fare (`HAIL_FARE`, DECISIONS), rail, bus and ferry exactly as `planJourneys` returns; the practical choice marked; refusals in words; confirm, then `travelStore.departOn` pays through the Jar's `debit`. Evidence: `apps/client/src/map/ways.test.ts`, `tests/e2e/map.spec.ts` (panel and confirm agree; purse moves by exactly the fare shown, plus the first-visit reward). Still to come: buying a Tailway ticket and riding it (Q7).
 - [ ] Q7. Fast travel by rail or taxi through the travel transition, and the arrival card — **Not started**.
 - [ ] Q8. Search, saved places and collections polished; W-13 stages (open, built, planned, locked) from Lane 32 through the registry's `stage` — **Not started** (`stage` field ready).
 - [ ] Q9. The Go sheet (`hud/go/goPlaces.ts`) reads the registry, not the graph — **Not started** (with Lane 35/36).

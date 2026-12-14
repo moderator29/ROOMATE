@@ -610,3 +610,19 @@ describe('wind and walla', () => {
     expect(many).toBeGreaterThan(few);
   });
 });
+
+describe('stations', () => {
+  it('gives the hall and the platform their own beds and life, with a PA chime', () => {
+    for (const id of ['station-concourse', 'station-platform'] as const) {
+      const zone = SOUND_ZONES[id];
+      expect(zone.chime).toBeDefined();
+      for (const hour of [3, 8, 13, 22]) {
+        expect([...bedTargets(zone, at(hour)).values()].some((gain) => gain > 0)).toBe(true);
+      }
+    }
+    const hall = bedTargets(SOUND_ZONES['station-concourse'], at(13));
+    const platform = bedTargets(SOUND_ZONES['station-platform'], at(13));
+    expect(hall.get('toneAtrium') ?? 0).toBeGreaterThan(0);
+    expect(platform.get('toneWind') ?? 0).toBeGreaterThan(0);
+  });
+});

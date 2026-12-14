@@ -18,7 +18,7 @@ import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import {
   AUDIO_MIX,
   BARE,
-  BUILD_RANGE,
+  clampBuild,
   DEFAULT_BUILD,
   CHARACTERS,
   DEFAULT_CHARACTER_ID,
@@ -225,19 +225,18 @@ export type WelcomeProgress = z.infer<typeof welcomeSchema>;
 
 const WELCOME_FRESH: WelcomeProgress = { done: [], skipped: false };
 
+/*
+ * Clamped rather than thrown away: the range narrowed on 14 December
+ * (`CHARACTER_SIZE`), and a player who had picked Tall under the old range
+ * keeps the tallest build there is now rather than being reset to Average.
+ */
 const buildSchema = z
   .object({
-    height: z
-      .number()
-      .min(BUILD_RANGE.height.min)
-      .max(BUILD_RANGE.height.max)
-      .catch(DEFAULT_BUILD.height),
-    girth: z
-      .number()
-      .min(BUILD_RANGE.girth.min)
-      .max(BUILD_RANGE.girth.max)
-      .catch(DEFAULT_BUILD.girth),
+    height: z.number().finite().catch(DEFAULT_BUILD.height),
+    girth: z.number().finite().catch(DEFAULT_BUILD.girth),
+    young: z.boolean().optional().catch(undefined),
   })
+  .transform((build): CharacterBuild => clampBuild(build))
   .catch(DEFAULT_BUILD);
 
 /**

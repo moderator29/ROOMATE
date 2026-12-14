@@ -15,6 +15,7 @@
 
 import { INTERIOR_KIT } from '../interior/kit.js';
 import type { ApartmentDef } from './types.js';
+import { SCALE } from '../world/scale.js';
 
 /** Heights things hang at, measured off references 04, 05 and the board. */
 const MOUNT = {
@@ -680,7 +681,7 @@ export const FLAT_3B: ApartmentDef = {
       z: 2.7,
       width: 0.1,
       depth: 1,
-      height: 2.1,
+      height: SCALE.door.height,
       rotation: 0,
       solid: true,
       /*

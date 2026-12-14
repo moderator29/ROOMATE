@@ -13,19 +13,15 @@
  */
 
 import {
+  CAMERA,
   CAMERA_LADDER,
-  CAMERA_READABILITY,
+  CAMERA_STREET,
   ladderIndexOf,
   type CameraLevel,
   type CameraStop,
   type NearWalls,
 } from '@roomate/content';
-import {
-  characterFraction,
-  distanceForAspect,
-  pitchForAspect,
-  readableDistance,
-} from './cameraFraming.ts';
+import { distanceForAspect, pitchForAspect, readableDistance } from './cameraFraming.ts';
 
 /** The framing at one point on the ladder. */
 export interface Framing {
@@ -99,11 +95,17 @@ const CEILING_STEPS = 24;
  * neighbourhood gets most of it instead of being sent back down to the
  * building.
  */
-export function readableCeiling(aspect: number, viewportHeightPx: number): number {
+export function readableCeiling(
+  aspect: number,
+  viewportHeightPx: number,
+  outdoors = false,
+): number {
   const top = CAMERA_LADDER.length - 1;
   const readable = (position: number): boolean => {
-    const framing = framingAt(position, aspect);
-    return framing.distance <= readableDistance(viewportHeightPx, framing.pitch);
+    const framing = outdoors
+      ? streetFramingAt(position, aspect)
+      : { ...framingAt(position, aspect), fov: CAMERA.fov };
+    return framing.distance <= readableDistance(viewportHeightPx, framing.pitch, framing.fov);
   };
   if (readable(top)) return top;
   let low = FLOOR;
@@ -117,34 +119,76 @@ export function readableCeiling(aspect: number, viewportHeightPx: number): numbe
 }
 
 /**
- * The highest *whole stop* a scene may come to rest on and still have the
- * raccoon be the subject of the frame.
+ * Where a scene comes to rest on the ladder: the stop it names.
  *
- * The ladder is the player's: they may pinch out to a whole street, and
- * `readableCeiling` above is the only thing that stops them. This is the
- * other end of the same idea and applies to nobody but the game itself —
- * the framing a scene hands the player on arrival, which they did not ask
- * for and cannot be blamed for.
- *
- * The flat asks to rest at the room stop and gets it. The street asked for
- * the building stop, 17 m, and the raccoon was 9.1% of the screen there:
- * worse than the flat the founder complained about. This brings that
- * arrival down to the last rung where he is still at least
- * `CAMERA_READABILITY.minRestingFraction` of the height of the screen,
- * without touching the scene, the rung above it, or the pinch.
- *
- * Never below the room stop: on a phone held upright nothing on the ladder
- * clears the fraction, and the answer to a portrait phone is the card
- * asking for it to be turned (CLAUDE.md §3), not a camera inside a wall.
+ * Until 14 December this pulled every arrival in until the raccoon filled
+ * 28% of the screen (`minRestingFraction`). BUILD-FLOW ruling 3 retired that
+ * floor: the game now rests with him at about a fifth of the screen, and out
+ * of doors that framing is the street camera's (`streetFramingAt`), not a
+ * rung of this ladder. Indoors the flat names the room stop and rests there.
  */
-export function restingRung(level: CameraLevel, aspect: number): number {
-  const wanted = ladderIndexOf(level);
-  for (let index = wanted; index > FLOOR; index -= 1) {
-    const framing = framingAt(index, aspect);
-    if (characterFraction(framing.distance, framing.pitch) >= CAMERA_READABILITY.minRestingFraction)
-      return index;
+export function restingIndex(level: CameraLevel): number {
+  return ladderIndexOf(level);
+}
+
+/** The ladder position the street camera rests at: the room stop's slot. */
+export const STREET_REST = ladderIndexOf('room');
+
+/** A framing out of doors, which also chooses its own lens. */
+export interface StreetFraming extends Framing {
+  /** Vertical field of view, in degrees. */
+  readonly fov: number;
+  /** How far above the usual aim point the camera looks, in metres. */
+  readonly aimLift: number;
+}
+
+/** How much closer the street camera comes at the character stop. */
+const STREET_CLOSE = 0.65;
+
+/**
+ * The camera out of doors, anywhere on the ladder.
+ *
+ * At and below `STREET_REST` it is the low street camera of `CAMERA_STREET`
+ * (closer at the character stop). Between there and the building stop it
+ * eases — distance in log space, pitch, lens and aim together — onto the
+ * ladder's own framing, so a pinch out lifts from a street-level view to
+ * the roofs without a cut. Above the building stop it is the ladder.
+ */
+export function streetFramingAt(position: number, aspect: number): StreetFraming {
+  const held = Math.min(Math.max(position, 0), CAMERA_LADDER.length - 1);
+  const building = ladderIndexOf('building');
+  const street = {
+    distance: CAMERA_STREET.distance,
+    pitch: CAMERA_STREET.pitch,
+    fov: CAMERA_STREET.fov,
+    aimLift: CAMERA_STREET.aimLift,
+  };
+  const level = levelAt(held);
+  const nearWalls = stopAt(Math.round(held)).nearWalls;
+  if (held === STREET_REST) return { ...street, level, nearWalls };
+  if (held < STREET_REST) {
+    const t = STREET_REST <= 0 ? 1 : held / STREET_REST;
+    const close = Math.log(street.distance * STREET_CLOSE);
+    const distance = Math.exp(close + (Math.log(street.distance) - close) * t);
+    return { ...street, distance, level, nearWalls };
   }
-  return Math.min(wanted, FLOOR);
+  if (held >= building) {
+    return { ...framingAt(held, aspect), fov: CAMERA.fov, aimLift: 0 };
+  }
+  const t = (held - STREET_REST) / (building - STREET_REST);
+  const smooth = t * t * (3 - 2 * t);
+  const top = framingAt(building, aspect);
+  const distance = Math.exp(
+    Math.log(street.distance) + (Math.log(top.distance) - Math.log(street.distance)) * smooth,
+  );
+  return {
+    distance,
+    pitch: street.pitch + (top.pitch - street.pitch) * smooth,
+    fov: street.fov + (CAMERA.fov - street.fov) * smooth,
+    aimLift: street.aimLift * (1 - smooth),
+    level,
+    nearWalls,
+  };
 }
 
 /** The stop a position counts as, for anything that works in whole levels. */

@@ -13,7 +13,7 @@ import {
   interiorAt,
 } from '@roomate/content';
 import type { DistrictLayout, Landing } from '@roomate/world';
-import { overnightFrontStand } from './overnightFront.ts';
+import { overnightAcrossStand, overnightFrontStand } from './overnightFront.ts';
 
 const NORTH = Math.PI;
 
@@ -27,6 +27,10 @@ export function overnightStand(
   layout: DistrictLayout,
   id: string,
 ): { readonly place: string; readonly landing: Landing } | null {
+  if (id === 'the-overnight-across') {
+    const stand = overnightAcrossStand(layout);
+    return stand === null ? null : { place: layout.def.id, landing: stand };
+  }
   if (id === 'the-overnight-front') {
     const stand = overnightFrontStand(layout);
     return stand === null ? null : { place: layout.def.id, landing: stand };

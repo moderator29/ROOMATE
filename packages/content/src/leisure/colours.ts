@@ -100,6 +100,8 @@ export const OVERNIGHT_FRONT = {
   /** Where a raccoon arriving at the front is put down. */
   standAlong: -2.2,
   standOut: 4.6,
+  /** Across the road, for the whole tower in one frame. */
+  acrossOut: 14,
   /** The paved forecourt the generator leaves clear of street furniture. */
   clear: { width: 12, depth: 5 },
 } as const;

@@ -208,7 +208,6 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'planter-bed': leisure.planterBed,
   lawn: leisure.lawn,
   pergola: leisure.pergola,
-  'glass-rail': leisure.glassRail,
   locker: leisure.locker,
   'card-encoder': leisure.cardEncoder,
   'card-reader': leisure.cardReader,

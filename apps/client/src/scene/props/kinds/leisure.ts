@@ -29,7 +29,14 @@ import {
 } from '@roomate/content';
 import { ball, box, cone, cylinder, decal, lightPool, round, type Part } from '../shapes.tsx';
 
-/** The water and its edge. Coping all round, the water set just below it. */
+/**
+ * The water and its edge: a raised basin a hand above the deck, so the
+ * floor slab under the roof stays whole. Stone coping round a tiled basin;
+ * the basin floor pale at the shallow (west) end and deep teal at the deep
+ * end, under a translucent surface, so the water has depth and a swimmer's
+ * body reads through it. Ripples, a lane line and lights under the surface
+ * that glow at night.
+ */
 export function pool(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const lip = 0.3;
@@ -37,32 +44,41 @@ export function pool(o: InteriorObjectDef): Part[] {
   const waterY = top - 0.06;
   const innerW = w - lip * 2;
   const innerD = d - lip * 2;
+  const shallow = innerW * 0.3;
   const parts: Part[] = [
-    /* The coping: four slabs of pale stone, a hand above the deck. */
+    /* The coping: four slabs of pale stone. */
     ...[-1, 1].map((side) =>
       box(PROPS.tilePale, [0, top / 2, (side * (d - lip)) / 2], [w, top, lip]),
     ),
     ...[-1, 1].map((side) =>
       box(PROPS.tilePale, [(side * (w - lip)) / 2, top / 2, 0], [lip, top, innerD]),
     ),
-    /* The tiled band under the water line, then the water itself. */
-    box(C.poolTile, [0, waterY / 2, 0], [innerW, waterY, innerD]),
-    box(C.water, [0, waterY, 0], [innerW - 0.04, 0.02, innerD - 0.04]),
-    /* The shallow end's step, lighter under the water, and the lane line. */
-    box(C.waterLight, [-innerW / 2 + 0.45, waterY + 0.011, 0], [0.8, 0.004, innerD - 0.1], {
-      surface: 'soft',
-      opacity: 0.55,
+    /* The basin: tiled walls, a pale shallow floor, the deep floor darker. */
+    box(C.poolTile, [0, 0.012, 0], [innerW, 0.02, innerD]),
+    box(C.waterLight, [-innerW / 2 + shallow / 2, 0.024, 0], [shallow, 0.004, innerD], {
+      surface: 'floor',
     }),
-    box(C.poolTile, [0.4, waterY + 0.012, 0], [innerW - 2.2, 0.003, 0.12], {
+    box(C.water, [-innerW / 2 + shallow + 0.4, 0.024, 0], [0.8, 0.004, innerD], {
+      surface: 'floor',
+    }),
+    box(C.poolTile, [0.6, 0.026, 0], [innerW - 2.4, 0.003, 0.12], { surface: 'floor' }),
+    ...[-1, 1].map((side) =>
+      box(C.poolTile, [0, waterY / 2, side * (innerD / 2 - 0.01)], [innerW, waterY, 0.02]),
+    ),
+    ...[-1, 1].map((side) =>
+      box(C.poolTile, [side * (innerW / 2 - 0.01), waterY / 2, 0], [0.02, waterY, innerD]),
+    ),
+    /* The surface: translucent, so the basin and the swimmers show through. */
+    box(C.water, [0, waterY, 0], [innerW - 0.02, 0.012, innerD - 0.02], {
       surface: 'soft',
-      opacity: 0.6,
+      opacity: 0.62,
     }),
     /* Underwater lights along the long sides: painted glow, brighter at night. */
     ...[-1, 1].flatMap((side) =>
       [-0.3, 0, 0.3].map((k) =>
         box(
           PROPS.glowCool,
-          [k * innerW, waterY - 0.02, side * (innerD / 2 - 0.02)],
+          [k * innerW, waterY * 0.5, side * (innerD / 2 - 0.03)],
           [0.24, 0.05, 0.02],
           {
             surface: 'glow',
@@ -71,14 +87,14 @@ export function pool(o: InteriorObjectDef): Part[] {
       ),
     ),
   ];
-  /* Ripples: soft light streaks laid on the water, staggered so they never line up. */
-  for (let i = 0; i < 9; i += 1) {
+  /* Ripples: soft light streaks on the surface, staggered so they never line up. */
+  for (let i = 0; i < 11; i += 1) {
     const x = ((i * 0.37) % 1) * (innerW - 1) - (innerW - 1) / 2;
     const z = ((i * 0.61) % 1) * (innerD - 0.8) - (innerD - 0.8) / 2;
     parts.push(
-      box(C.waterLight, [x, waterY + 0.013, z], [0.9 + (i % 3) * 0.3, 0.003, 0.08], {
+      box(C.waterLight, [x, waterY + 0.008, z], [0.7 + (i % 3) * 0.35, 0.003, 0.06], {
         surface: 'soft',
-        opacity: 0.5,
+        opacity: 0.55,
       }),
     );
   }
@@ -264,41 +280,17 @@ export function deckSteps(o: InteriorObjectDef): Part[] {
 }
 
 /**
- * A planted bed in a bronze-capped stone kerb: soil, a row of clipped
- * shrubs, tall grasses and a few flowers. A placeholder for Lane 28's
- * planting library, laid out so its plants can be swapped in by position.
+ * A planted bed's bronze-capped stone kerb and its soil.
  */
 export function planterBed(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const parts: Part[] = [
+  /* The kerb and the soil only: what grows in it is Lane 28's planting
+     (`world/leisure/overnightPlanting.ts`), placed on this soil. */
+  return [
     box(C.stone, [0, h / 2, 0], [w, h, d]),
     box(C.bronze, [0, h + 0.01, 0], [w + 0.02, 0.02, d + 0.02]),
     box(PALETTE.shadow, [0, h + 0.015, 0], [w - 0.12, 0.02, d - 0.12]),
   ];
-  const long = Math.max(w, d);
-  const alongX = w >= d;
-  const count = Math.max(2, Math.round(long / 0.55));
-  for (let i = 0; i < count; i += 1) {
-    const t = -long / 2 + 0.3 + (i * (long - 0.6)) / Math.max(1, count - 1);
-    const across = ((i * 0.37) % 1) * 0.3 - 0.15;
-    const x = alongX ? t : across * Math.min(1, w);
-    const z = alongX ? across * Math.min(1, d) : t;
-    const kind = i % 3;
-    if (kind === 0) {
-      parts.push(ball(PROPS.leafDeep, [x, h + 0.22, z], 0.26, { surface: 'leaf' }));
-    } else if (kind === 1) {
-      parts.push(
-        cone(PROPS.leaf, [x, h + 0.35, z], [0.14, 0.7], { surface: 'leaf' }),
-        cone(C.cushion, [x + 0.08, h + 0.28, z + 0.05], [0.1, 0.55], { surface: 'leaf' }),
-      );
-    } else {
-      parts.push(
-        ball(PROPS.leaf, [x, h + 0.18, z], 0.2, { surface: 'leaf' }),
-        ball(i % 2 === 0 ? PALETTE.accent : PROPS.cushion, [x, h + 0.36, z], 0.05),
-      );
-    }
-  }
-  return parts;
 }
 
 /** A square of lawn on the roof: green turf with a darker mown stripe. */
@@ -329,26 +321,6 @@ export function pergola(o: InteriorObjectDef): Part[] {
   const slats = Math.floor(w / 0.45);
   for (let i = 0; i <= slats; i += 1) {
     parts.push(box(C.deck, [-w / 2 + (i * w) / slats, h + 0.04, 0], [0.06, 0.08, d]));
-  }
-  return parts;
-}
-
-/** A glass balustrade on a parapet: bronze posts, a glass pane, a brass cap. */
-export function glassRail(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const alongX = w >= d;
-  const long = alongX ? w : d;
-  const parts: Part[] = [
-    box(PROPS.glass, [0, h / 2, 0], alongX ? [w, h, 0.02] : [0.02, h, d], {
-      surface: 'soft',
-      opacity: 0.35,
-    }),
-    box(C.brass, [0, h, 0], alongX ? [w, 0.04, 0.06] : [0.06, 0.04, d]),
-  ];
-  const posts = Math.max(1, Math.floor(long / 1.4));
-  for (let i = 0; i <= posts; i += 1) {
-    const t = -long / 2 + (i * long) / posts;
-    parts.push(box(C.bronze, alongX ? [t, h / 2, 0] : [0, h / 2, t], [0.04, h, 0.04]));
   }
   return parts;
 }

@@ -119,6 +119,28 @@ test('the Overnight by day and by night', async ({ page }, info) => {
   for (const frame of seen) expect(frame['errors'], String(frame['file'])).toEqual([]);
 });
 
+test('the whole tower from across the road, by day and by night', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
+  test.setTimeout(600_000);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  const size = `${viewport.width}x${viewport.height}`;
+  for (const [hour, tag] of [
+    [13, 'day'],
+    [21, 'night'],
+  ] as const) {
+    await open(page, 'the-overnight-across', hour);
+    /* The camera ladder's widest stop: pulled back until the roof is in. */
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    for (let i = 0; i < 12; i += 1) {
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(4000);
+    await page.screenshot({ path: `${OUT}/tower-${tag}-${size}.jpg` });
+  }
+});
+
 test('checking in moves the purse by exactly the quote, once', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'The flow is proved once, on the main target.');
   test.setTimeout(600_000);
@@ -167,7 +189,14 @@ test('the lift, from the lobby to the ninth floor and up to the roof pool', asyn
   await expect(page.getByTestId('lift-refused')).toContainText('nine');
 
   await page.getByTestId('lift-floor-9').dispatchEvent('click');
+  /* The car on the shared lift machine: doors, ride, the indicator counting. */
+  await expect(page.getByTestId('overnight-lift-ride')).toBeVisible();
+  await expect
+    .poll(async () => page.getByTestId('overnight-lift-floor').innerText(), { timeout: 60_000 })
+    .not.toBe('G');
+  await page.screenshot({ path: `${OUT}/lift-riding-${size}.jpg` });
   await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/f9$/u);
+  await expect(page.getByTestId('overnight-lift-ride')).toHaveCount(0);
   await page.waitForTimeout(6000);
   await page.screenshot({ path: `${OUT}/lift-arrive-9-${size}.jpg` });
 

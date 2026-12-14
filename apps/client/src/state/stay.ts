@@ -2,11 +2,13 @@
  * The player's hotel stays and the roof bar's tab: what the desk sold, the
  * key card it cut, and whether the raccoon is asleep in the bed.
  *
- * Every rule is in `packages/sim/src/stay`; this keeps the stays, saves
- * them so a reload keeps the key card, and moves coins through the wallet.
- * A check-in or an order is announced only after the sim said the money
- * moved, and the server answers the same intents (`apps/server/src/rooms/
- * hotelDesk.ts`) from its own wallet when the flat is online.
+ * Every rule is in `packages/sim/src/stay`: the sim prices the stay, picks
+ * the room and says yes or no. The money then moves through the one purse,
+ * `useJar.spend` (`docs/DECISIONS.md`: every spend goes through the Jar),
+ * which writes the Trail line with it. The key card is granted, and the
+ * order poured, only after that spend succeeded. The server answers the
+ * same intents (`apps/server/src/rooms/hotelDesk.ts`) from its own wallet
+ * when the flat is online.
  */
 
 import { create } from 'zustand';
@@ -16,13 +18,13 @@ import {
   checkIn,
   keyOpens,
   liveStayAt,
-  openWallet,
   pourAtHotelBar,
   type BarOrderResult,
   type CheckInResult,
   type HotelStay,
   type WalletClock,
 } from '@roomate/sim';
+import { useJar } from './jar.ts';
 import { useProfile } from './profile.ts';
 
 const STORAGE_KEY = 'roomate.stays.v1';
@@ -73,10 +75,24 @@ function write(saved: Saved): void {
   }
 }
 
-/** A wallet opened on the purse the whole app reads, so the sim can debit it. */
-function purse(): ReturnType<typeof openWallet> {
-  const profile = useProfile.getState();
-  return openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+/**
+ * The Jar's own wallet, so the sim judges the purse the player really has.
+ * Anything that moved the purse outside the Jar is written into its Trail
+ * first (`sync`), so the wallet and the purse agree before a spend.
+ */
+function purse(at: WalletClock): ReturnType<typeof useJar.getState>['wallet'] {
+  useJar.getState().sync(useProfile.getState().coinsMinor, at);
+  return useJar.getState().wallet;
+}
+
+/** The answer when the sim said yes and the Jar then refused the spend. */
+function refusedBySpend(reason: string): {
+  ok: false;
+  code: 'short';
+  reason: string;
+  shortMinor: number;
+} {
+  return { ok: false, code: 'short', reason, shortMinor: 0 };
 }
 
 export interface StayStore {
@@ -109,7 +125,7 @@ export const useStay = create<StayStore>((set, get) => {
 
     checkIn: (roomType, nights, at, requestId) => {
       const done = checkIn({
-        wallet: purse(),
+        wallet: purse(at),
         stays: get().stays,
         /* Offline, the only guest whose stays this device knows is the player. */
         hotelStays: get().stays,
@@ -120,15 +136,18 @@ export const useStay = create<StayStore>((set, get) => {
         requestId,
       });
       if (!done.ok || done.repeat) return done;
-      /* Only now, with the sim's answer in hand, does the purse move. */
-      useProfile.getState().addCoins(-done.stay.paidMinor);
+      /* The money moves through the Jar; the card is cut only if it did. */
+      const spent = useJar
+        .getState()
+        .spend(done.stay.paidMinor, `${THE_OVERNIGHT.name}, room ${done.stay.roomNumber}`, at);
+      if (!spent.ok) return refusedBySpend(spent.reason);
       keep({ stays: done.stays, served: get().served });
       return done;
     },
 
     order: (itemId, at, requestId) => {
       const done = pourAtHotelBar({
-        wallet: purse(),
+        wallet: purse(at),
         hotelId: THE_OVERNIGHT.id,
         itemId,
         at,
@@ -136,7 +155,8 @@ export const useStay = create<StayStore>((set, get) => {
         served: get().served,
       });
       if (!done.ok || done.repeat) return done;
-      useProfile.getState().addCoins(-done.paidMinor);
+      const spent = useJar.getState().spend(done.paidMinor, done.item.name, at);
+      if (!spent.ok) return refusedBySpend(spent.reason);
       keep({ stays: get().stays, served: [...get().served, requestId].slice(-64) });
       return done;
     },

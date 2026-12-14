@@ -208,10 +208,11 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
     spot: { kind: 'seat', objectId: 'overnight-armchair-b', seat: 0 },
   },
   {
-    id: 'g-lobby-ottoman',
+    /* Waiting for a lift, on the phone: standing, never on the ottoman. */
+    id: 'g-lobby-lift-wait',
     area: 'lobby',
     model: 'musician',
-    spot: { kind: 'seat', objectId: 'overnight-lift-ottoman', seat: 0 },
+    spot: { kind: 'stand', x: 14.9, z: 2.5, facing: 180 },
   },
   {
     id: 'g-lobby-sofa-1',

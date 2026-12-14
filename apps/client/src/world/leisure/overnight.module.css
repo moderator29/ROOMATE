@@ -225,3 +225,50 @@
   font-weight: 700;
   opacity: 0.8;
 }
+
+/* ---- Inside the lift car: the indicator over the doors ---- */
+
+.car {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  min-width: 132px;
+  padding: var(--s-2) var(--s-3);
+  transform: translateX(-50%);
+  animation: chipIn var(--dur-base) var(--ease) backwards;
+  pointer-events: none;
+}
+
+.carPlate {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  color: var(--c-gold);
+}
+
+.carArrow {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+}
+
+.carFloor {
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.carNote {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  opacity: 0.84;
+}

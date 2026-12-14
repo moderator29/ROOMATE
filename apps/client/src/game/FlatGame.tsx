@@ -29,6 +29,7 @@ import {
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
+  PORTAL_TIMING,
   OVERNIGHT_COPY,
   OVERNIGHT_IDS,
   OVERNIGHT_KEYED_DOORS,
@@ -45,7 +46,7 @@ import {
   type VenueDef,
   venueById,
 } from '@roomate/content';
-import { buildObstacles, restFrame, simMinute, stayStage, type MoverState } from '@roomate/sim';
+import { buildObstacles, restFrameFor, simMinute, stayStage, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -82,9 +83,12 @@ import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
 import { OvernightPeople } from '../world/leisure/OvernightPeople.tsx';
+import { OvernightPlanting } from '../world/leisure/OvernightPlanting.tsx';
 import { OvernightVisit } from '../world/leisure/OvernightVisit.tsx';
 import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
+import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
+import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -113,10 +117,13 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 
-/** The hotel bed's pillow, where the player lies in room 904. */
-const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed)
-  ?.restAt?.[0];
-const HOTEL_BED_REST = HOTEL_BED === undefined ? null : restFrame(HOTEL_BED);
+/**
+ * Where the player lies in room 904: the bed as a rest object, through the
+ * shared rest rules (`packages/sim/src/interact/rest.ts`), the same way a
+ * bed at home or in the Mend gives its pillow.
+ */
+const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed);
+const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED, 'lie', 0) ?? null);
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -250,6 +257,8 @@ export function FlatGame({
         }
         /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
         if (inOvernight && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
+        /* In the Overnight's moving lift car: nobody walks out of a shaft. */
+        if (useLiftRide.getState().ride !== null) return { ...own, x: 0, z: 0 };
         if (!inFlat) return own;
         const auto = game.autoWalk();
         if (auto === null) return own;
@@ -326,7 +335,8 @@ export function FlatGame({
     [game],
   );
 
-  const portals = usePortals({ place, at: motion, enabled: crossing === null });
+  const liftRiding = useLiftRide((s) => s.ride !== null);
+  const portals = usePortals({ place, at: motion, enabled: crossing === null && !liftRiding });
 
   /*
    * The lift is taken out of the row of pills and given its own panel.
@@ -480,6 +490,12 @@ export function FlatGame({
        * their own front door. `landingFor` now asks the counterpart portal
        * which building it names and uses that building's own doorstep.
        */
+      /*
+       * The Overnight's lift runs on the shared lift machine: the car moves
+       * and counts its floors first, and the crossing is taken only when
+       * its doors open on the chosen floor (`OvernightLiftRide`).
+       */
+      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
     [take, refuse, clock, inMend, pushToast],
@@ -574,6 +590,7 @@ export function FlatGame({
               <>
                 {/* The Overnight's staff and the guests the hour puts there. */}
                 <OvernightPeople place={place} />
+                <OvernightPlanting place={place} />
                 <RoomTone motion={motion} />
               </>
             ) : (
@@ -629,9 +646,21 @@ export function FlatGame({
           place={place}
           portals={liftPortals}
           below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
-          busy={crossing !== null}
+          busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
+        {inOvernight ? (
+          <OvernightLiftRide
+            onArrive={(portal) => {
+              /* The ride was the wait; stepping out is a door's beat. */
+              take(
+                { ...portal, seconds: PORTAL_TIMING.door },
+                performance.now(),
+                landingFor(portal),
+              );
+            }}
+          />
+        ) : null}
         {atCounter === null && !driving ? (
           <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
         ) : null}

@@ -162,8 +162,7 @@
   background: none;
   color: var(--m-text);
   font: inherit;
-  cursor: pointer;
-  pointer-events: auto;
+  pointer-events: none;
   transform: translate(calc(var(--mx) - 22px), calc(var(--mz) - 22px));
   -webkit-tap-highlight-color: transparent;
 }
@@ -1110,8 +1109,8 @@
 
 .markerMore {
   position: absolute;
-  right: -10px;
-  top: -8px;
+  left: 28px;
+  top: 2px;
   min-width: 20px;
   padding: 0 4px;
   border-radius: 999px;
@@ -1138,4 +1137,170 @@
   padding: 1px 6px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--m-ground) 72%, transparent);
+}
+
+/* The mode of a journey under way, riding on the player's dot. */
+.playerMode {
+  position: absolute;
+  left: 8px;
+  top: -34px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--m-route);
+  color: var(--m-on-accent);
+  box-shadow:
+    0 0 0 2px var(--m-ground),
+    0 4px 10px rgb(0 0 0 / 45%);
+}
+
+.playerMode svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Kit members in map shapes (see controls.tsx) ---------- */
+
+/* A pin: the icon key drawn as a 28 px disc in the place's accent. */
+.pinKey,
+.labelKey {
+  pointer-events: auto;
+}
+
+.pinKey {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--m-touch);
+  height: var(--m-touch);
+}
+
+.pinKey > button {
+  width: var(--m-chip);
+  height: var(--m-chip);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--m-on-accent);
+  box-shadow:
+    0 0 0 2px var(--m-ground),
+    0 4px 10px rgb(0 0 0 / 45%);
+}
+
+.pinKey > button::before {
+  display: none;
+}
+
+.pinKey > button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pinKeyOn > button {
+  width: 34px;
+  height: 34px;
+  box-shadow:
+    0 0 0 3px var(--m-ground),
+    0 0 0 5px var(--accent),
+    0 6px 14px rgb(0 0 0 / 55%);
+}
+
+/* A row: the quiet worded control, laid out left to right. */
+.rowKey {
+  display: block;
+}
+
+.rowKey > button {
+  width: 100%;
+  height: auto;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: var(--m-radius);
+  justify-content: flex-start;
+  color: var(--m-text);
+  font-family: var(--font-text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.rowKey > button > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.rowKeyDim .rowName {
+  color: var(--m-text-soft);
+}
+
+/* A district's name: the quiet worded control, as text on the map. */
+.labelKey > button {
+  height: auto;
+  min-height: var(--m-touch);
+  padding: 0 4px;
+  background: transparent;
+  color: var(--m-text);
+}
+
+.labelKey > button::before {
+  display: none;
+}
+
+/* A way to choose: the chip, as a full-width row with a clear chosen state. */
+.choiceKey {
+  display: block;
+}
+
+.choiceKey > button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--m-radius);
+  background: var(--m-surface-raise);
+  color: var(--m-text);
+  font-family: var(--font-text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.choiceKey > button[aria-pressed='true'] {
+  background: var(--m-surface-raise);
+  color: var(--m-text);
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--m-text);
+}
+
+/* The level switch: chips, the chosen one quiet rather than gold. */
+.levels button[aria-pressed='true'] {
+  background: var(--m-surface-hover);
+  color: var(--m-text);
+  border-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.levels button {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* The search field's clear key, flat inside the field. */
+.searchClear > button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.searchClear > button::before {
+  display: none;
 }

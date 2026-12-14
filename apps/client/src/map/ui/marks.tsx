@@ -12,6 +12,8 @@
 
 import {
   Bike,
+  CarTaxiFront,
+  Footprints,
   Building2,
   Bus,
   Carrot,
@@ -30,7 +32,7 @@ import {
   Store,
   TrainFront,
   Trees,
-} from 'lucide-react';
+} from './icons.ts';
 import type { PlaceCategory } from '@roomate/content';
 
 const SIZE = 18;
@@ -49,6 +51,8 @@ const GLYPHS: Readonly<Record<string, React.JSX.Element>> = {
   night: <Martini size={SIZE} strokeWidth={STROKE} />,
   green: <Trees size={SIZE} strokeWidth={STROKE} />,
   plane: <Plane size={SIZE} strokeWidth={STROKE} />,
+  walk: <Footprints size={SIZE} strokeWidth={STROKE} />,
+  taxi: <CarTaxiFront size={SIZE} strokeWidth={STROKE} />,
   loop: <Bus size={SIZE} strokeWidth={STROKE} />,
   metro: <TrainFront size={SIZE} strokeWidth={STROKE} />,
   intercity: <TrainFront size={SIZE} strokeWidth={STROKE} />,

@@ -1,20 +1,18 @@
 /**
- * Where the Go sheet can take you: read off the place graph, never typed.
+ * Where the Go sheet can take you: read off the destination registry, with
+ * the same ways and prices the map offers (`map/ways.ts`), never typed and
+ * never priced twice.
  *
  * A destination is an open place the travel layer can actually put a raccoon
- * down in — home, the street, the square and every open building on it —
- * with the cheapest way there priced against the purse. Rooms, floors and
- * blocks are not destinations: you walk between those, you do not travel.
+ * down in: home, the street, the square and every open building on it. Each
+ * row carries the practical way there, which is what one tap takes.
  */
 
-import { SQUARE_PLACE } from '@roomate/content';
-import { ancestryOf, type PlaceKind } from '@roomate/world';
-import { asPlaceId } from '../../map/mapSource.ts';
-import { cheapestWay, reachable, type TravelChoice } from '../../map/travelWorld.ts';
-import { WORLD } from '../../world/place/arrive.ts';
-
-/** The kinds of place a player travels to, rather than walks into. */
-const TRAVEL_KINDS: ReadonlySet<PlaceKind> = new Set(['district', 'building']);
+import { HOME_UNIT, SEED_DISTRICT, SQUARE_PLACE } from '@roomate/content';
+import type { CityPoint } from '@roomate/sim';
+import { REGISTRY } from '../../map/registry.ts';
+import { reachable } from '../../map/travelWorld.ts';
+import { waysTo, type Way } from '../../map/ways.ts';
 
 export type GoKind = 'home' | 'street' | 'square' | 'building';
 
@@ -23,37 +21,52 @@ export interface GoPlace {
   readonly name: string;
   readonly line: string;
   readonly kind: GoKind;
-  /** The way the player would most likely take, with its price. */
-  readonly way: TravelChoice;
+  /** The practical way there, with its real price and minutes. */
+  readonly way: Way;
 }
 
 const ORDER: Readonly<Record<GoKind, number>> = { home: 0, street: 1, square: 2, building: 3 };
 
-function kindOf(id: string, kind: PlaceKind, venue: string | undefined): GoKind | null {
-  if (venue === 'home') return 'home';
+function kindOf(id: string, purpose: string, kind: string): GoKind | null {
+  if (purpose === 'home') return 'home';
   if (id === SQUARE_PLACE) return 'square';
-  if (!TRAVEL_KINDS.has(kind)) return null;
-  return kind === 'district' ? 'street' : 'building';
+  if (id === SEED_DISTRICT) return 'street';
+  if (kind === 'building') return 'building';
+  return null;
+}
+
+export interface GoFrom {
+  /** The place the player is in. */
+  readonly place: string;
+  /** Where they stand, in city metres. */
+  readonly point: CityPoint;
+  /** Absolute sim minute, and the minute of the day. */
+  readonly minute: number;
+  readonly minuteOfDay: number;
+  readonly balanceMinor: number;
 }
 
 /**
- * Every place one tap can take you from `from`, home first, then the street,
+ * Every place one tap can take you from here, home first, then the street,
  * the square and the buildings by name. The place you are in, and the home
  * you are already inside, are left out.
  */
-export function goPlaces(from: string, balanceMinor: number): readonly GoPlace[] {
-  const at = asPlaceId(from);
-  const inside = new Set<string>(at === null ? [] : ancestryOf(at));
+export function goPlaces(from: GoFrom): readonly GoPlace[] {
   const out: GoPlace[] = [];
-  for (const node of WORLD.nodes.values()) {
-    const kind = kindOf(node.id, node.kind, node.venue?.kind);
-    if (kind === null || node.id === from) continue;
+  for (const record of REGISTRY.records) {
+    if (record.source !== 'place' || record.stage !== 'open') continue;
+    const kind = kindOf(record.id, record.purpose, record.kind);
+    if (kind === null || record.id === from.place) continue;
     // Already in it: the street from a shop on it is a way out, home is not.
-    if (inside.has(node.id) && kind !== 'street') continue;
-    if (!reachable(node.id)) continue;
-    const way = cheapestWay(from, node.id, balanceMinor);
-    if (way === null) continue;
-    out.push({ id: node.id, name: node.name, line: node.line, kind, way });
+    if (kind !== 'street' && from.place.startsWith(`${record.id}/`)) continue;
+    if (kind === 'home' && from.place.startsWith(HOME_UNIT)) continue;
+    if (!reachable(record.id)) continue;
+    const ways = waysTo(record, from.point, from.minute, from.minuteOfDay, from.balanceMinor);
+    const way =
+      ways.find((candidate) => candidate.recommended) ??
+      ways.find((candidate) => candidate.available);
+    if (way === undefined) continue;
+    out.push({ id: record.id, name: record.name, line: record.line, kind, way });
   }
   return out.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.name.localeCompare(b.name));
 }

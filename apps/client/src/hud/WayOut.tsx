@@ -49,9 +49,13 @@ import { noteAdds } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import type { PortalInReach } from '../world/place/usePortals.ts';
 import { useTravel } from '../map/travelStore.ts';
+import { useGameStore } from '../game/store.ts';
 import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
+import { mapMinute } from '../map/format.ts';
+import { playerPoint } from '../map/registry.ts';
+import { useJarClock } from '../state/jar.ts';
 import styles from './wayOut.module.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
@@ -107,13 +111,13 @@ function underOf(portal: PortalDef): string | null {
   return name === null || !noteAdds(portal.label, name) ? null : name;
 }
 
-/** "Walk, 4 min, free": what getting there costs, before the tap. */
+/** "Walk, 4 min, free": what getting there costs, before the tap. The map's numbers. */
 function wayLine(place: GoPlace): string {
-  const { mode, minutes, coins } = place.way.option;
-  const at = { mode: mode.label, minutes: String(Math.max(1, Math.round(minutes))) };
-  return coins === 0
+  const { label, minutes, fareMinor } = place.way;
+  const at = { mode: label, minutes: String(Math.max(1, Math.round(minutes))) };
+  return fareMinor === 0
     ? t('map.way.free', at)
-    : t('map.way.fare', { ...at, coins: formatCoins(coins) });
+    : t('map.way.fare', { ...at, coins: formatCoins(fareMinor) });
 }
 
 /**
@@ -158,6 +162,9 @@ export function WayOut({
   const journey = useTravel((s) => s.journey);
   const refusal = useTravel((s) => s.refusal);
   const coinsMinor = useProfile((s) => s.coinsMinor);
+  const landing = usePlace((s) => s.landing);
+  const clock = useGameStore((s) => s.clock);
+  const at = useJarClock();
   const [open, setOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
   /** The destination of a journey this sheet started, while it runs. */
@@ -170,7 +177,17 @@ export function WayOut({
   const shown = portals.slice(0, MOST);
   const here = nameOf(place);
   const near = shown.some(({ portal }) => portal.to !== null);
-  const towns = useMemo(() => (open ? goPlaces(place, coinsMinor) : []), [open, place, coinsMinor]);
+  const towns = useMemo(() => {
+    if (!open) return [];
+    const minuteOfDay = mapMinute(clock);
+    return goPlaces({
+      place,
+      point: playerPoint(place, landing),
+      minute: clock.day * 1440 + minuteOfDay,
+      minuteOfDay,
+      balanceMinor: coinsMinor,
+    });
+  }, [open, place, landing, clock, coinsMinor]);
   const travelling = journey?.phase === 'travelling';
   const run = useStoryRun();
   const busy = crossing !== null || travelling;
@@ -184,8 +201,18 @@ export function WayOut({
     const store = useTravel.getState();
     // A journey taken on the map and never looked at again is over.
     if (store.journey?.phase === 'arrived') store.acknowledge();
-    store.choose(to.id);
-    store.depart(to.way.option.mode.id);
+    store.departOn(
+      {
+        to: to.id,
+        modeId: to.way.kind,
+        coins: to.way.fareMinor,
+        minutes: to.way.minutes,
+        distanceM: to.way.metres,
+      },
+      t('nav.paid.note', { way: to.way.label, place: to.name }),
+      at,
+      to.way.route,
+    );
     if (useTravel.getState().journey === null) {
       // Refused: the line says why, under the rows, and the sheet stays.
       store.clearDestination();

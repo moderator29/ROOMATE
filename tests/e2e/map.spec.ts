@@ -11,6 +11,7 @@
  * Every step is also photographed into `docs/screens/map/`.
  */
 
+import sharp from 'sharp';
 import { test, expect, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/map';
@@ -58,9 +59,20 @@ function watchConsole(page: Page): string[] {
   return errors;
 }
 
-/** A photograph for review: JPEG at quality 80, replacing the last one. */
-const shoot = (page: Page, name: string): Promise<Buffer> =>
-  page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 80 });
+/** Widest a review photograph is kept, in pixels (the team's shot rule). */
+const SHOT_MAX_WIDTH = 1280;
+
+/** A photograph for review: JPEG at quality 80, at most 1280 wide, replacing the last one. */
+async function shoot(page: Page, name: string): Promise<void> {
+  const path = `${OUT}/${name}.jpg`;
+  const width = page.viewportSize()?.width ?? 0;
+  if (width <= SHOT_MAX_WIDTH) {
+    await page.screenshot({ path, type: 'jpeg', quality: 80 });
+    return;
+  }
+  const shot = await page.screenshot({ type: 'png' });
+  await sharp(shot).resize({ width: SHOT_MAX_WIDTH }).jpeg({ quality: 80 }).toFile(path);
+}
 
 /** Let a camera flight or a sheet's slide finish before a photograph. */
 const settle = (page: Page): Promise<void> => page.waitForTimeout(600);
@@ -179,17 +191,19 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   expect(await purseOf(page)).toBe(54_000);
 
   /* The confirm step and the panel agree: one walk, measured once. */
-  const walkMinutes = Number(await page.getByTestId('travel-walk').getAttribute('data-minutes'));
+  const walkMinutes = Number(await page.getByTestId('fare-walk').getAttribute('data-minutes'));
   expect(walkMinutes).toBeGreaterThan(0);
   await expect(page.getByTestId('travel-walk')).toContainText(panelWalk);
   const taxi = page.getByTestId('travel-taxi');
-  const fare = Number(await taxi.getAttribute('data-fare-minor'));
+  const fare = Number(await page.getByTestId('fare-taxi').getAttribute('data-fare-minor'));
   expect(fare).toBeGreaterThan(0);
   await taxi.click();
-  await expect(taxi).toHaveAttribute('aria-checked', 'true');
+  await expect(taxi).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('go-confirm').click();
   const card = page.getByTestId('journey-card');
   await expect(card).toBeVisible();
+  /* The journey happens on the map: the player rides the route, wearing its mode. */
+  await expect(page.getByTestId('map-traveller')).toBeAttached();
   await expect(card).toContainText('Market hall');
   await shoot(page, `go-travelling-${size}`);
 
@@ -230,7 +244,7 @@ test('a fare the purse cannot take is refused, walking stays free', async ({ pag
   await page.getByTestId('panel-go').click();
   await expect(page.getByTestId('travel-taxi')).toBeDisabled();
   await expect(page.getByTestId('travel-walk')).toBeEnabled();
-  await expect(page.getByTestId('travel-walk')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('travel-walk')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('go-back').click();
   await expect(page.getByTestId('place-panel')).toBeVisible();
   expect(await purseOf(page)).toBe(500);

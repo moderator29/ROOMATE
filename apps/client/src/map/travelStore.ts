@@ -23,13 +23,19 @@ import {
   type JourneyPlan,
   type TravelRefusal,
 } from '@roomate/sim';
-import { advanceMinutes, clockPhase, createClock, type WalletClock } from '@roomate/sim';
+import {
+  advanceMinutes,
+  clockPhase,
+  createClock,
+  type CityPoint,
+  type WalletClock,
+} from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
-import { choicesFor, nodeOf, reachable, targetFor, type TravelChoice } from './travelWorld.ts';
+import { nodeOf, reachable, targetFor } from './travelWorld.ts';
 
 /** What the player is told when a journey will not start. */
 const REFUSAL_COPY: Readonly<Record<TravelRefusal, string>> = {
@@ -75,14 +81,20 @@ export interface TravelStore {
   readonly choose: (placeId: string) => void;
   /** Drop it before departure. Free, and nothing has been charged. */
   readonly clearDestination: () => void;
-  readonly depart: (modeId: string) => void;
   /**
    * Set off on a way the map worked out (`./ways.ts`): the plan carries the
    * minutes and the fare the player confirmed, and the fare is paid through
    * the sim wallet (the Jar's `debit`) before anything moves. A refused
    * debit leaves the player where they are, with the reason.
    */
-  readonly departOn: (plan: JourneyPlan, note: string, at: WalletClock) => void;
+  readonly departOn: (
+    plan: JourneyPlan,
+    note: string,
+    at: WalletClock,
+    route: readonly CityPoint[],
+  ) => void;
+  /** The line the journey under way follows, in city metres, for the map to draw. */
+  readonly route: readonly CityPoint[] | null;
   /** Real seconds of playback. The journey spends sim minutes for them. */
   readonly tick: (realSeconds: number) => void;
   /**
@@ -123,6 +135,7 @@ function clockNow(): { day: number; minuteOfDay: number } {
 
 export const useTravel = create<TravelStore>((set, get) => ({
   destination: null,
+  route: null,
   journey: null,
   playbackSeconds: 0,
   arrival: null,
@@ -144,49 +157,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
     set({ destination: null, journey: null, refusal: null });
   },
 
-  depart: (modeId) => {
-    const to = get().destination;
-    if (to === null || get().journey !== null) return;
-    const from = usePlace.getState().place;
-    const balanceMinor = useProfile.getState().coinsMinor;
-    const choice = choicesFor(from, to, balanceMinor).find(
-      (candidate) => candidate.option.mode.id === modeId,
-    );
-    if (choice === undefined) {
-      set({ refusal: REFUSAL_COPY['not-offered'] });
-      return;
-    }
-    const plan: JourneyPlan = {
-      to,
-      modeId,
-      coins: choice.option.coins,
-      minutes: choice.option.minutes,
-      distanceM: choice.option.distanceM,
-    };
-    const started = startJourney({
-      from,
-      plan,
-      reachable: reachable(to),
-      offered: choice.offered,
-      balanceMinor,
-    });
-    if (!started.ok) {
-      set({ refusal: REFUSAL_COPY[started.reason] });
-      return;
-    }
-    // The fare is paid getting in, not getting out: there is no cancelling a
-    // journey in flight, so there is nothing to refund.
-    if (plan.coins > 0) useProfile.getState().addCoins(-plan.coins);
-    set({
-      journey: started.journey,
-      playbackSeconds: playbackFor(plan.minutes),
-      refusal: null,
-      arrival: null,
-    });
-    if (started.journey.phase === 'arrived') land(started.journey);
-  },
-
-  departOn: (plan, note, at) => {
+  departOn: (plan, note, at, route) => {
     if (get().journey !== null) return;
     const from = usePlace.getState().place;
     const balanceMinor = useProfile.getState().coinsMinor;
@@ -212,6 +183,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
     }
     set({
       destination: plan.to,
+      route,
       journey: started.journey,
       playbackSeconds: playbackFor(plan.minutes),
       refusal: null,
@@ -238,7 +210,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
   },
 
   acknowledge: () => {
-    set({ arrival: null, destination: null, journey: null });
+    set({ arrival: null, destination: null, journey: null, route: null });
   },
 
   clearRefusal: () => {
@@ -285,15 +257,6 @@ function land(journey: Journey): void {
       discovery,
     },
   });
-}
-
-/** The chooser's rows for the place it is open on, priced against the purse. */
-export function useChoices(): readonly TravelChoice[] {
-  const destination = useTravel((s) => s.destination);
-  const balanceMinor = useProfile((s) => s.coinsMinor);
-  const from = usePlace((s) => s.place);
-  if (destination === null) return [];
-  return choicesFor(from, destination, balanceMinor);
 }
 
 /** Minutes still to go and how far along, for the journey being watched. */

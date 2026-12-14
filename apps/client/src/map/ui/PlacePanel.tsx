@@ -20,7 +20,7 @@ import {
   Bus,
   CarTaxiFront,
   Navigation,
-} from 'lucide-react';
+} from './icons.ts';
 import { PLACE_CATEGORY_LABEL, formatCoinsFull, t } from '@roomate/content';
 import {
   wasRewarded,
@@ -35,7 +35,7 @@ import { cx, vars } from '../../ui/index.ts';
 import { frameAt } from '../camera.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
-import { MapButton, MapIconButton } from './controls.tsx';
+import { MapButton, MapIconButton, MapRow } from './controls.tsx';
 import { MapDrawing } from './MapDrawing.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
@@ -216,22 +216,21 @@ export function PlacePanel({
             <ul className={styles.nearList}>
               {near.map((entry) => (
                 <li key={entry.record.id}>
-                  <button
-                    type="button"
-                    className={styles.nearRow}
-                    style={vars({ '--accent': accentOf(entry.record.filter) })}
-                    onClick={() => {
-                      onPick(entry.record.id);
-                    }}
-                  >
-                    <span className={styles.nearMark} aria-hidden="true">
-                      <MarkGlyph mark={entry.record.mark} />
-                    </span>
-                    <span className={styles.nearName}>{entry.record.name}</span>
-                    <span className={styles.nearGap}>
-                      {distanceLabel(entry.metres, entry.basis)}
-                    </span>
-                  </button>
+                  <span style={vars({ '--accent': accentOf(entry.record.filter) })}>
+                    <MapRow
+                      onClick={() => {
+                        onPick(entry.record.id);
+                      }}
+                    >
+                      <span className={styles.nearMark} aria-hidden="true">
+                        <MarkGlyph mark={entry.record.mark} />
+                      </span>
+                      <span className={styles.nearName}>{entry.record.name}</span>
+                      <span className={styles.nearGap}>
+                        {distanceLabel(entry.metres, entry.basis)}
+                      </span>
+                    </MapRow>
+                  </span>
                 </li>
               ))}
             </ul>

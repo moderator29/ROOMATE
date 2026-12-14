@@ -17,6 +17,7 @@ import { cx, vars } from '../../ui/index.ts';
 import { toScreen, type MapCamera, type MapLevelId, type MapViewport } from '../camera.ts';
 import { stageWord } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
+import { MapLabelButton, MapPin } from './controls.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
@@ -59,6 +60,8 @@ export interface MapMarkersProps {
   readonly level: MapLevelId;
   readonly selectedId: string | null;
   readonly player: CityPoint;
+  /** The mode of a journey under way, drawn on the moving player; null when still. */
+  readonly travelMode: string | null;
   readonly onPick: (id: string) => void;
   /** A grouped mark was tapped: zoom in about this screen point. */
   readonly onGather: (at: CityPoint) => void;
@@ -70,6 +73,7 @@ function MapMarkersInner({
   level,
   selectedId,
   player,
+  travelMode,
   onPick,
   onGather,
 }: MapMarkersProps): React.JSX.Element {
@@ -139,9 +143,8 @@ function MapMarkersInner({
         const depth = REGISTRY.places.get(record.place)?.size.depth ?? 0;
         const above = area && depth * camera.scale < 64;
         return (
-          <button
+          <div
             key={record.id}
-            type="button"
             className={cx(
               styles.marker,
               area && styles.markerArea,
@@ -154,30 +157,50 @@ function MapMarkersInner({
               '--mz': `${at.z}px`,
               '--accent': accentOf(record.filter),
             })}
-            onClick={() => {
-              if (more > 0) onGather(at);
-              else onPick(record.id);
-            }}
-            aria-label={
-              more > 0 ? t('nav.group', { name: record.name, count: String(more) }) : record.name
-            }
-            data-testid={`mark-${record.id}`}
           >
-            {area ? null : (
-              <span className={styles.markerDisc} aria-hidden="true">
-                <MarkGlyph mark={record.mark} />
-                {more > 0 ? <span className={styles.markerMore}>+{more}</span> : null}
-              </span>
-            )}
-            {showLabel || area ? (
-              <span className={styles.markerLabel}>
-                {record.name}
-                {area && record.stage !== 'open' ? (
-                  <span className={styles.markerNote}>{stageWord(record.stage)}</span>
+            {area ? (
+              <MapLabelButton
+                onClick={() => {
+                  onPick(record.id);
+                }}
+                testId={`mark-${record.id}`}
+              >
+                <span className={styles.markerLabel}>
+                  {record.name}
+                  {record.stage !== 'open' ? (
+                    <span className={styles.markerNote}>{stageWord(record.stage)}</span>
+                  ) : null}
+                </span>
+              </MapLabelButton>
+            ) : (
+              <>
+                <MapPin
+                  icon={<MarkGlyph mark={record.mark} />}
+                  label={
+                    more > 0
+                      ? t('nav.group', { name: record.name, count: String(more) })
+                      : record.name
+                  }
+                  chosen={record.id === selectedId}
+                  onClick={() => {
+                    if (more > 0) onGather(at);
+                    else onPick(record.id);
+                  }}
+                  testId={`mark-${record.id}`}
+                />
+                {more > 0 ? (
+                  <span className={styles.markerMore} aria-hidden="true">
+                    +{more}
+                  </span>
                 ) : null}
-              </span>
-            ) : null}
-          </button>
+                {showLabel ? (
+                  <span className={styles.markerLabel} aria-hidden="true">
+                    {record.name}
+                  </span>
+                ) : null}
+              </>
+            )}
+          </div>
         );
       })}
       <span
@@ -189,6 +212,11 @@ function MapMarkersInner({
       >
         <span className={styles.playerPulse} aria-hidden="true" />
         <span className={styles.playerDot} aria-hidden="true" />
+        {travelMode === null ? null : (
+          <span className={styles.playerMode} aria-hidden="true" data-testid="map-traveller">
+            <MarkGlyph mark={travelMode} />
+          </span>
+        )}
       </span>
     </div>
   );

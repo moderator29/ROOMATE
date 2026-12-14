@@ -13,7 +13,42 @@ import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { useTravel } from './travelStore.ts';
-import { choicesFor } from './travelWorld.ts';
+import { playerPoint, recordOf } from './registry.ts';
+import { waysTo, type Way, type WayKind } from './ways.ts';
+
+const AT = { day: 2, minuteOfDay: 9 * 60 };
+
+/** The way the map would offer from where the player is, of this kind. */
+function wayTo(to: string, kind: WayKind): Way {
+  const record = recordOf(to);
+  if (record === null) throw new Error(`no record ${to}`);
+  const place = usePlace.getState();
+  const from = playerPoint(place.place, place.landing);
+  const way = waysTo(
+    record,
+    from,
+    AT.day * 1440 + AT.minuteOfDay,
+    AT.minuteOfDay,
+    useProfile.getState().coinsMinor,
+    0,
+  ).find((candidate) => candidate.kind === kind);
+  if (way === undefined) throw new Error(`no ${kind} to ${to}`);
+  return way;
+}
+
+/** Confirm a way, the way the Go panel does. */
+function setOff(to: string, kind: WayKind): Way {
+  const way = wayTo(to, kind);
+  useTravel
+    .getState()
+    .departOn(
+      { to, modeId: way.kind, coins: way.fareMinor, minutes: way.minutes, distanceM: way.metres },
+      'test',
+      AT,
+      way.route,
+    );
+  return way;
+}
 
 /** Start every test at home, with a purse and a fresh journey state. */
 function atHome(balanceMinor: number): void {
@@ -36,24 +71,12 @@ describe('what a journey costs', () => {
     atHome(coins(500));
   });
 
-  it('prices walking at nothing and a cab at a real fare', () => {
-    const choices = choicesFor(HOME_UNIT, MARKET_BUILDING, coins(500));
-    const walk = choices.find((choice) => choice.option.mode.id === 'walk');
-    const cab = choices.find((choice) => choice.option.mode.id === 'cab');
-    if (cab === undefined) throw new Error('no cab');
-    expect(walk?.option.coins).toBe(0);
-    expect(cab.option.coins).toBeGreaterThan(0);
-    expect(cab.offered).toBe(true);
-    // Riding is quicker than walking; waiting for it is not. Across one
-    // district that makes the cab a bad deal, and both numbers are shown.
-    const riding = cab.option.minutes - cab.option.mode.waitMinutes;
-    expect(riding).toBeLessThan(walk?.option.minutes ?? 0);
-  });
-
-  it('does not offer a cab across the landing', () => {
-    const choices = choicesFor(HOME_UNIT, TOP_FLOOR, coins(500));
-    const cab = choices.find((choice) => choice.option.mode.id === 'cab');
-    expect(cab?.offered).toBe(false);
+  it('prices walking at nothing and a taxi at the Flag fare', () => {
+    const walk = wayTo(MARKET_BUILDING, 'walk');
+    const taxi = wayTo(MARKET_BUILDING, 'taxi');
+    expect(walk.fareMinor).toBe(0);
+    expect(taxi.fareMinor).toBeGreaterThan(0);
+    expect(taxi.available).toBe(true);
   });
 });
 
@@ -63,14 +86,9 @@ describe('setting off', () => {
   });
 
   it('takes the fare, spends the minutes and arrives at the destination', () => {
-    const cab = choicesFor(HOME_UNIT, MARKET_BUILDING, coins(500)).find(
-      (choice) => choice.option.mode.id === 'cab',
-    );
-    if (cab === undefined) throw new Error('no cab');
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('cab');
+    const cab = setOff(MARKET_BUILDING, 'taxi');
 
-    expect(useProfile.getState().coinsMinor).toBe(coins(500) - cab.option.coins);
+    expect(useProfile.getState().coinsMinor).toBe(coins(500) - cab.fareMinor);
     expect(useTravel.getState().journey?.phase).toBe('travelling');
 
     // A whole journey's worth of playback, and then some.
@@ -79,17 +97,28 @@ describe('setting off', () => {
     const arrival = useTravel.getState().arrival;
     expect(arrival?.name).toBe('Market hall');
     expect(arrival?.inside).toBe(false);
-    expect(arrival?.coins).toBe(cab.option.coins);
+    expect(arrival?.coins).toBe(cab.fareMinor);
     // The market hall has no interior yet, so the street outside it answers.
     expect(usePlace.getState().place).toBe(SEED_DISTRICT);
     const clock = useGameStore.getState().clock;
-    expect(clock.minuteOfDay).toBeCloseTo(9 * 60 + cab.option.minutes, 6);
+    expect(clock.minuteOfDay).toBeCloseTo(9 * 60 + cab.minutes, 6);
   });
 
   it('refuses a fare the purse cannot take, and charges nothing', () => {
+    const taxi = wayTo(MARKET_BUILDING, 'taxi');
     atHome(coins(1));
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('cab');
+    useTravel.getState().departOn(
+      {
+        to: MARKET_BUILDING,
+        modeId: 'taxi',
+        coins: taxi.fareMinor,
+        minutes: taxi.minutes,
+        distanceM: taxi.metres,
+      },
+      'test',
+      AT,
+      taxi.route,
+    );
     expect(useTravel.getState().refusal).toBe('Not enough coins for that fare.');
     expect(useTravel.getState().journey).toBeNull();
     expect(useProfile.getState().coinsMinor).toBe(coins(1));
@@ -98,8 +127,7 @@ describe('setting off', () => {
 
   it('walks home for nothing, and lands inside the flat', () => {
     usePlace.setState({ place: SEED_DISTRICT });
-    useTravel.getState().choose(HOME_UNIT);
-    useTravel.getState().depart('walk');
+    setOff(HOME_UNIT, 'walk');
     useTravel.getState().tick(60);
     expect(useTravel.getState().arrival?.inside).toBe(true);
     expect(usePlace.getState().place).toBe(HOME_UNIT);
@@ -114,8 +142,7 @@ describe('setting off', () => {
   });
 
   it('cannot be cancelled once it has left', () => {
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('walk');
+    setOff(MARKET_BUILDING, 'walk');
     const spent = useTravel.getState().journey;
     useTravel.getState().clearDestination();
     expect(useTravel.getState().journey).toBe(spent);
@@ -128,8 +155,7 @@ describe('setting off', () => {
   });
 
   it('will not start a second journey while one is running', () => {
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('walk');
+    setOff(MARKET_BUILDING, 'walk');
     const running = useTravel.getState().journey;
     useTravel.getState().choose(TOP_FLOOR);
     expect(useTravel.getState().journey).toBe(running);
@@ -148,8 +174,7 @@ describe('finding somewhere new', () => {
   });
 
   it('pays the first arrival, and puts the proof on the arrival card', () => {
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('walk');
+    setOff(MARKET_BUILDING, 'walk');
     useTravel.getState().tick(60);
     const grant = useTravel.getState().arrival?.discovery;
     expect(grant).not.toBeNull();
@@ -159,15 +184,13 @@ describe('finding somewhere new', () => {
   });
 
   it('PAYS NOTHING THE SECOND TIME, AND SAYS NOTHING EITHER', () => {
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('walk');
+    setOff(MARKET_BUILDING, 'walk');
     useTravel.getState().tick(60);
     useTravel.getState().acknowledge();
     const after = useProfile.getState().coinsMinor;
 
     usePlace.setState({ place: HOME_UNIT });
-    useTravel.getState().choose(MARKET_BUILDING);
-    useTravel.getState().depart('walk');
+    setOff(MARKET_BUILDING, 'walk');
     useTravel.getState().tick(60);
     expect(useTravel.getState().arrival?.discovery).toBeNull();
     expect(useProfile.getState().coinsMinor).toBe(after);

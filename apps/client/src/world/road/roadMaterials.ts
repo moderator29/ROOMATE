@@ -1,0 +1,334 @@
+/**
+ * The road kit's materials, and the one hook Lane 2's material sets come in by.
+ *
+ * Seven materials draw every road in the city: asphalt, paving, kerb stone,
+ * tactile paving, the gutter, the verge, and paint. Each is a
+ * `MeshStandardMaterial` (real PBR: albedo, roughness and normal maps, the
+ * environment in its reflections) with one shader patch on top that every
+ * road surface shares:
+ *
+ * - **variation in world space**: large slow changes of tone, so two lanes
+ *   never match and a tile never repeats where a player can see it;
+ * - **asphalt only**: patches of newer, darker surface with sealed seams,
+ *   wheel tracks polished smoother, oil down the middle of a lane;
+ * - **paint**: worn through to the asphalt by the class's wear, in world
+ *   space, so no two dashes wear alike;
+ * - **wet**: one shared `wetness` (`docs/design/WEATHER.md` §6) darkens the
+ *   porous surfaces, drops their roughness, and fills puddles where the
+ *   noise and the camber put water; a puddle is a mirror of the sky;
+ * - **light on the ground**: up to `ROAD_LIGHTS.maxLights` lamps and signal
+ *   heads light the road through three's own physical lighting function, so
+ *   a streetlamp throws a pool and the wet road under it shows the lamp's
+ *   reflection stretched toward the camera, without a light per lamp in the
+ *   scene. All the road's materials share these uniforms: one update a frame.
+ *
+ * **The hook.** `setRoadMaterialSet` takes Lane 2's CC0 sets (KTX2, streamed)
+ * when they land. Until then the kit uses its generated maps
+ * (`roadTextures.ts`). Nothing else in the kit knows which it is drawing with.
+ */
+
+import {
+  Color,
+  MeshStandardMaterial,
+  type Texture,
+  Vector3,
+  Vector4,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
+import { ASPHALT, GUTTER, KERB_STONE, PAVING, ROAD_LIGHTS, WET } from '@roomate/content';
+import {
+  asphaltPixels,
+  kerbStonePixels,
+  pavingPixels,
+  surfaceMaps,
+  tactilePixels,
+  toTexture,
+  vergePixels,
+  worldNoisePixels,
+  type SurfaceMaps,
+} from './roadTextures.ts';
+
+export type RoadSurfaceId = 'asphalt' | 'paving' | 'kerb' | 'tactile' | 'verge';
+
+/** What Lane 2 hands over: maps for each surface, in metres per tile. */
+export type RoadMaterialSet = Readonly<Record<RoadSurfaceId, SurfaceMaps>>;
+
+let override: RoadMaterialSet | null = null;
+let generated: RoadMaterialSet | null = null;
+
+/**
+ * Replace the generated maps with a real material set. Call before the
+ * first road is drawn, or call `disposeRoadMaterials` and redraw.
+ */
+export function setRoadMaterialSet(set: RoadMaterialSet): void {
+  override = set;
+  cache = null;
+}
+
+function generatedSet(): RoadMaterialSet {
+  generated ??= {
+    asphalt: surfaceMaps(asphaltPixels(), ASPHALT.tile, ASPHALT.normalStrength),
+    paving: surfaceMaps(pavingPixels(), PAVING.tile, PAVING.normalStrength),
+    kerb: surfaceMaps(kerbStonePixels(), KERB_STONE.tile, 0.6),
+    tactile: surfaceMaps(tactilePixels(), 0.4, 1.2),
+    verge: surfaceMaps(vergePixels(), 1.5, 0.8),
+  };
+  return generated;
+}
+
+/** Shared by every road material: one write a frame moves them all. */
+export const roadUniforms = {
+  uWetness: { value: 0 },
+  uRoadNoise: { value: null as Texture | null },
+  uRoadLightCount: { value: 0 },
+  uRoadLightPos: { value: Array.from({ length: ROAD_LIGHTS.maxLights }, () => new Vector3()) },
+  /** rgb is colour times intensity; w is the cone's cosine, or -2 for all round. */
+  uRoadLightColor: { value: Array.from({ length: ROAD_LIGHTS.maxLights }, () => new Vector4()) },
+  uRoadLightRange: { value: Array.from({ length: ROAD_LIGHTS.maxLights }, () => 1) },
+};
+
+function noiseTexture(): Texture {
+  if (roadUniforms.uRoadNoise.value) return roadUniforms.uRoadNoise.value;
+  const size = 256;
+  const texture = toTexture(worldNoisePixels(size), size, false, 1);
+  texture.repeat.set(1, 1);
+  roadUniforms.uRoadNoise.value = texture;
+  return texture;
+}
+
+interface PatchOptions {
+  readonly kind: 'asphalt' | 'paint' | 'stone';
+  /** How much water darkens it: 1 porous, 0 sealed. */
+  readonly porosity: number;
+  /** Whether water stands on it. */
+  readonly puddles: boolean;
+  /** Large-scale tone variation, as a fraction. */
+  readonly macro: number;
+}
+
+const COMMON_PARS = /* glsl */ `
+uniform float uWetness;
+uniform sampler2D uRoadNoise;
+varying vec3 vRoadWorld;
+varying vec2 vRoad;
+float roadHash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+`;
+
+const LIGHT_PARS = /* glsl */ `
+uniform int uRoadLightCount;
+uniform vec3 uRoadLightPos[ROAD_LIGHTS];
+uniform vec4 uRoadLightColor[ROAD_LIGHTS];
+uniform float uRoadLightRange[ROAD_LIGHTS];
+`;
+
+function patch(material: MeshStandardMaterial, options: PatchOptions): void {
+  noiseTexture();
+  const { kind } = options;
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+    Object.assign(shader.uniforms, roadUniforms, {
+      uPorosity: { value: options.porosity },
+      uMacro: { value: options.macro },
+    });
+    shader.defines = {
+      ...(shader.defines ?? {}),
+      ROAD_LIGHTS: ROAD_LIGHTS.maxLights,
+      ...(kind === 'asphalt' ? { ROAD_ASPHALT: 1 } : {}),
+      ...(kind === 'paint' ? { ROAD_PAINT: 1 } : {}),
+      ...(options.puddles ? { ROAD_PUDDLES: 1 } : {}),
+    };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute vec2 aRoad;
+varying vec3 vRoadWorld;
+varying vec2 vRoad;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+vRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#ifdef USE_INSTANCING
+vRoadWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+#endif
+vRoad = aRoad;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+${COMMON_PARS}
+${LIGHT_PARS}
+uniform float uPorosity;
+uniform float uMacro;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec4 roadN = texture2D(uRoadNoise, vRoadWorld.xz / ${ASPHALT.macroScale.toFixed(1)});
+vec4 roadFine = texture2D(uRoadNoise, vRoadWorld.xz / 4.0);
+diffuseColor.rgb *= 1.0 + (roadN.r - 0.5) * 2.0 * uMacro + (roadFine.g - 0.5) * uMacro;
+float roadTrack = 0.0;
+#ifdef ROAD_ASPHALT
+{
+  /* Patches: a few cells of the road have been dug up and relaid. */
+  float cell = 4.5;
+  vec2 pc = floor(vRoadWorld.xz / cell);
+  if (roadHash(pc) < ${(ASPHALT.patchDensity * 0.2).toFixed(3)} * vRoad.y) {
+    vec2 f = fract(vRoadWorld.xz / cell);
+    vec2 lo = vec2(roadHash(pc + 1.3), roadHash(pc + 2.7)) * 0.35 + 0.05;
+    vec2 hi = lo + vec2(0.3) + vec2(roadHash(pc + 4.1), roadHash(pc + 5.9)) * 0.3;
+    vec2 inside = step(lo, f) * step(f, hi);
+    float patchIn = inside.x * inside.y;
+    vec2 toEdge = min(f - lo, hi - f) * cell;
+    float seam = patchIn * (1.0 - smoothstep(0.02, 0.06, min(toEdge.x, toEdge.y)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.72, patchIn);
+    diffuseColor.rgb *= 1.0 - seam * 0.45;
+  }
+  /* Wheel tracks either side of a lane's middle, oil down the middle. */
+  if (vRoad.x < 50.0) {
+    float lane = abs(vRoad.x);
+    roadTrack = 1.0 - smoothstep(0.12, 0.45, abs(lane - 0.85));
+    float stain = 1.0 - smoothstep(0.0, 0.5, lane);
+    diffuseColor.rgb *= 1.0 - stain * ${ASPHALT.laneStain.toFixed(3)} * (0.5 + roadFine.g);
+    diffuseColor.rgb *= 1.0 + roadTrack * 0.05;
+  }
+}
+#endif
+#ifdef ROAD_PAINT
+{
+  /* Paint worn through: fine world noise against the piece's own wear. */
+  float erode = roadFine.a * 0.55 + roadFine.b * 0.45;
+  if (erode < vRoad.x) discard;
+  diffuseColor.rgb *= 0.86 + 0.14 * roadN.b;
+}
+#endif
+float roadWet = uWetness;
+float roadPuddle = 0.0;
+#ifdef ROAD_PUDDLES
+{
+  float rise = smoothstep(${WET.puddleFrom.toFixed(2)}, 1.0, roadWet);
+  float field = clamp((roadN.g * 0.6 + roadFine.r * 0.4 - 0.3) / 0.4, 0.0, 1.0);
+  float level = rise * ${WET.puddleCover.toFixed(3)};
+  roadPuddle = smoothstep(1.0 - level - 0.03, 1.0 - level + 0.03, field) * step(0.001, level);
+}
+#endif
+diffuseColor.rgb *= mix(1.0, ${WET.darken.toFixed(3)}, roadWet * uPorosity);
+diffuseColor.rgb *= 1.0 - roadPuddle * 0.25;`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+#ifdef ROAD_ASPHALT
+roughnessFactor -= roadTrack * ${ASPHALT.trackPolish.toFixed(3)};
+#endif
+roughnessFactor = mix(roughnessFactor, min(roughnessFactor, ${WET.roughness.toFixed(3)}), roadWet);
+roughnessFactor = mix(roughnessFactor, ${WET.puddleRoughness.toFixed(3)}, roadPuddle);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+normal = normalize(mix(normal, nonPerturbedNormal, max(roadPuddle, roadWet * 0.8)));`,
+      )
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+/* A wet surface mirrors the sky, a puddle most of all. */
+radiance *= 1.0 + roadWet * ${(WET.envBoost - 1).toFixed(2)} + roadPuddle * ${WET.puddleSky.toFixed(2)};
+{
+  vec3 roadDown = normalize((viewMatrix * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
+  for (int i = 0; i < ROAD_LIGHTS; i++) {
+    if (i >= uRoadLightCount) break;
+    vec3 lv = uRoadLightPos[i] - geometryPosition;
+    float d = max(length(lv), 0.05);
+    vec4 lc = uRoadLightColor[i];
+    vec3 dir = lv / d;
+    float range = uRoadLightRange[i];
+    /* The pool on the ground ends at the lamp's range; its reflection in
+       the wet carries much further, as a streak towards the viewer. */
+    float pool = pow(saturate(1.0 - pow(d / range, 4.0)), 2.0);
+    float glint = pow(saturate(1.0 - pow(d / (range * ${WET.reflectionReach.toFixed(1)}), 4.0)), 2.0);
+    float cone = lc.a > -1.0 ? smoothstep(lc.a, min(1.0, lc.a + 0.4), dot(-dir, roadDown)) : 1.0;
+    vec3 irradiance = saturate(dot(geometryNormal, dir)) * lc.rgb * cone / max(d * d, 1.0);
+    reflectedLight.directDiffuse += irradiance * pool * BRDF_Lambert(material.diffuseContribution);
+    reflectedLight.directSpecular += irradiance * glint * BRDF_GGX(dir, geometryViewDir, geometryNormal, material) * material.multiScatteringCompensation;
+  }
+}`,
+      );
+  material.customProgramCacheKey = () => `road-${kind}-${options.puddles ? 'p' : 'n'}`;
+}
+
+/** Every material the kit draws with. */
+export interface RoadMaterials {
+  readonly asphalt: MeshStandardMaterial;
+  readonly paving: MeshStandardMaterial;
+  readonly kerb: MeshStandardMaterial;
+  readonly tactile: MeshStandardMaterial;
+  readonly gutter: MeshStandardMaterial;
+  readonly verge: MeshStandardMaterial;
+  readonly paint: MeshStandardMaterial;
+}
+
+let cache: RoadMaterials | null = null;
+
+function surface(maps: SurfaceMaps, roughness: number, colour = '#ffffff'): MeshStandardMaterial {
+  return new MeshStandardMaterial({
+    color: new Color(colour),
+    map: maps.map,
+    roughnessMap: maps.roughnessMap,
+    normalMap: maps.normalMap,
+    roughness,
+    metalness: 0,
+  });
+}
+
+/** The kit's materials, built once and shared by every road in the scene. */
+export function roadMaterials(): RoadMaterials {
+  if (cache) return cache;
+  const set = override ?? generatedSet();
+  const asphalt = surface(set.asphalt, 1);
+  patch(asphalt, { kind: 'asphalt', porosity: 1, puddles: true, macro: ASPHALT.macroStrength });
+  const paving = surface(set.paving, 1);
+  patch(paving, { kind: 'stone', porosity: 0.9, puddles: true, macro: 0.1 });
+  const kerb = surface(set.kerb, 1);
+  patch(kerb, { kind: 'stone', porosity: 0.6, puddles: false, macro: 0.06 });
+  const tactile = surface(set.tactile, 1);
+  patch(tactile, { kind: 'stone', porosity: 0.8, puddles: false, macro: 0.05 });
+  const gutter = surface(set.kerb, GUTTER.roughness, GUTTER.base);
+  patch(gutter, { kind: 'stone', porosity: 0.9, puddles: true, macro: 0.12 });
+  const verge = surface(set.verge, 1);
+  patch(verge, { kind: 'stone', porosity: 0.3, puddles: false, macro: 0.2 });
+  const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
+  patch(paint, { kind: 'paint', porosity: 0.35, puddles: true, macro: 0.05 });
+  paint.polygonOffset = true;
+  paint.polygonOffsetFactor = -2;
+  paint.polygonOffsetUnits = -2;
+  cache = { asphalt, paving, kerb, tactile, gutter, verge, paint };
+  return cache;
+}
+
+/** Set the street's one wetness, 0 dry to 1 soaked (`docs/design/WEATHER.md` §6). */
+export function setRoadWetness(wetness: number): void {
+  roadUniforms.uWetness.value = Math.max(0, Math.min(1, wetness));
+}
+
+/** GPU bytes held by the road's textures, mipmaps included. */
+export function roadTextureBytes(): number {
+  const set = override ?? generatedSet();
+  let bytes = 0;
+  const seen = new Set<Texture>();
+  const noise = noiseTexture();
+  for (const maps of [...Object.values(set), { map: noise, roughnessMap: noise, normalMap: noise }]) {
+    for (const t of [maps.map, maps.roughnessMap, maps.normalMap]) {
+      if (seen.has(t)) continue;
+      seen.add(t);
+      const image = t.image as { width?: number; height?: number } | null;
+      bytes += (image?.width ?? 0) * (image?.height ?? 0) * 4 * (4 / 3);
+    }
+  }
+  return bytes;
+}

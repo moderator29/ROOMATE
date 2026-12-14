@@ -4,6 +4,7 @@
  * file in git, and a status moves through `pnpm assets:status`.
  */
 
+import { useEffect, useState } from 'react';
 import {
   CATEGORY_TREE,
   PIPELINE,
@@ -155,4 +156,42 @@ export function missingFileReason(asset: AssetEntry): string | null {
   if (asset.source.paid) return "File not fetched: paid, needs the founder's word";
   if (asset.source.needsAccount) return 'File not fetched: needs an account';
   return 'File not fetched yet';
+}
+
+export type CacheState = 'checking' | 'present' | 'absent';
+
+/**
+ * Whether a candidate's file is in the local cache.
+ *
+ * Candidate models are not in git: `pnpm assets:fetch <id>` puts them back.
+ * A fresh checkout therefore has the pictures and the facts but no model,
+ * and the page has to say so and show the pictures, not a broken viewer.
+ */
+export function useCachedFile(candidateFile: string | null): CacheState {
+  const [state, setState] = useState<CacheState>(candidateFile === null ? 'absent' : 'checking');
+  useEffect(() => {
+    if (candidateFile === null) {
+      setState('absent');
+      return;
+    }
+    let cancelled = false;
+    setState('checking');
+    fetch(galleryUrl(candidateFile), { method: 'HEAD', cache: 'no-store' }).then(
+      (response) => {
+        if (!cancelled) setState(response.ok ? 'present' : 'absent');
+      },
+      () => {
+        if (!cancelled) setState('absent');
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [candidateFile]);
+  return state;
+}
+
+/** The command that refills the cache for one candidate. */
+export function fetchCommand(asset: AssetEntry): string {
+  return `pnpm assets:fetch ${asset.id}`;
 }

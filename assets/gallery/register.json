@@ -43,15 +43,15 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
-        "assignedLane": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
+        "assignedLane": "lane-21",
         "integrationStatus": "not-started"
       },
       "history": [
@@ -60,6 +60,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0)."
         }
       ],
       "productionFiles": [],
@@ -108,14 +114,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -125,6 +131,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -173,14 +185,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -190,6 +202,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -236,17 +254,17 @@
       "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
       "previews": ["assets/gallery/candidates/acg-pavingstones138/preview/source-render.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
-        "assignedLane": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
+        "assignedLane": "lane-21",
         "integrationStatus": "not-started"
       },
       "history": [
@@ -255,6 +273,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0)."
         }
       ],
       "productionFiles": [],
@@ -303,14 +327,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -320,6 +344,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -368,14 +398,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -385,6 +415,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -4079,11 +4115,11 @@
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
-      "status": "shortlisted",
+      "status": "rejected",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "REJECTED for weight, the same: unless a leaf-card version under 8k is made.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
@@ -4098,6 +4134,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "REJECTED for weight, the same: unless a leaf-card version under 8k is made."
         }
       ],
       "productionFiles": [],
@@ -4360,14 +4402,14 @@
       "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -4377,6 +4419,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget)."
         }
       ],
       "productionFiles": [],
@@ -4574,14 +4622,14 @@
       "candidateFile": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -4591,6 +4639,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -4760,14 +4814,14 @@
       "candidateFile": "assets/gallery/candidates/ph-coffee-table-round-01/ph-coffee-table-round-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -4777,6 +4831,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -5060,14 +5120,14 @@
       "candidateFile": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2 (reduce to <6k).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5077,6 +5137,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2 (reduce to <6k)."
         }
       ],
       "productionFiles": [],
@@ -5309,14 +5375,14 @@
       "candidateFile": "assets/gallery/candidates/ph-exterior-aircon-unit/ph-exterior-aircon-unit.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5326,6 +5392,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally."
         }
       ],
       "productionFiles": [],
@@ -5402,14 +5474,14 @@
       "candidateFile": "assets/gallery/candidates/ph-fern-02/ph-fern-02.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5419,6 +5491,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget)."
         }
       ],
       "productionFiles": [],
@@ -5574,14 +5652,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset.",
+        "why": "APPROVED conditionally: batch 1 HDRI.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5591,6 +5669,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 HDRI."
         }
       ],
       "productionFiles": [],
@@ -5639,14 +5723,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset.",
+        "why": "APPROVED conditionally: batch 1 HDRI.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5656,6 +5740,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 HDRI."
         }
       ],
       "productionFiles": [],
@@ -5704,14 +5794,14 @@
       "candidateFile": null,
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset.",
+        "why": "APPROVED conditionally: batch 1 HDRI.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5721,6 +5811,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 HDRI."
         }
       ],
       "productionFiles": [],
@@ -5931,16 +6027,16 @@
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-02/ph-mat-asphalt-02.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -5950,6 +6046,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6004,14 +6106,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-pit-lane/ph-mat-asphalt-pit-lane.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6021,6 +6123,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6073,16 +6181,16 @@
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-brick-wall-006/ph-mat-brick-wall-006.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6092,6 +6200,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6146,15 +6260,15 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-clean-asphalt/ph-mat-clean-asphalt.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
-        "assignedLane": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
+        "assignedLane": "lane-21",
         "integrationStatus": "not-started"
       },
       "history": [
@@ -6163,6 +6277,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material. Also approved for Cloud A Lane 21 roads (CC0)."
         }
       ],
       "productionFiles": [],
@@ -6217,14 +6337,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/ph-mat-concrete-floor-worn-001.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6234,6 +6354,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6288,14 +6414,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-concrete-pavement/ph-mat-concrete-pavement.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6305,6 +6431,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6359,14 +6491,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/ph-mat-hexagonal-concrete-paving.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6376,6 +6508,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6430,14 +6568,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-laminate-floor-02/ph-mat-laminate-floor-02.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6447,6 +6585,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6499,16 +6643,16 @@
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-large-square-pattern-01/ph-mat-large-square-pattern-01.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6518,6 +6662,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6570,16 +6720,16 @@
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-leafy-grass/ph-mat-leafy-grass.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6589,6 +6739,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6643,14 +6799,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6660,6 +6816,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6714,14 +6876,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-painted-plaster-wall/ph-mat-painted-plaster-wall.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6731,6 +6893,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6785,14 +6953,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-pavement-03/ph-mat-pavement-03.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6802,6 +6970,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6856,14 +7030,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mat-synthetic-wood/ph-mat-synthetic-wood.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6873,6 +7047,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6925,16 +7105,16 @@
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-white-rough-plaster/ph-mat-white-rough-plaster.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -6944,6 +7124,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -6996,16 +7182,16 @@
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-wood-floor-deck/ph-mat-wood-floor-deck.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Material candidate; previews rendered by tools/assets/render-previews.ts.",
+        "why": "APPROVED conditionally: batch 1 material.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7015,6 +7201,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 1 material."
         }
       ],
       "productionFiles": [],
@@ -7298,14 +7490,14 @@
       "candidateFile": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7315,6 +7507,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -7412,14 +7610,14 @@
       "candidateFile": "assets/gallery/candidates/ph-modern-arm-chair-01/ph-modern-arm-chair-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7429,6 +7627,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -7505,14 +7709,14 @@
       "candidateFile": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7522,6 +7726,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -7597,14 +7807,14 @@
       "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-34",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Modern shape fits the high-gen interiors; CC0; clean topology at 4,504 triangles. Presented for the coordinator's decision.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7620,6 +7830,12 @@
           "by": "lane-34",
           "on": "2026-12-14",
           "why": "Modern shape fits the high-gen interiors; CC0; clean topology at 4,504 triangles. Presented for the coordinator's decision."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -7700,14 +7916,14 @@
       "candidateFile": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7717,6 +7933,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -7856,14 +8078,14 @@
       "candidateFile": "assets/gallery/candidates/ph-modular-street-seating/ph-modular-street-seating.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally (LOD to budget).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -7873,6 +8095,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally (LOD to budget)."
         }
       ],
       "productionFiles": [],
@@ -8219,14 +8447,14 @@
       "candidateFile": "assets/gallery/candidates/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 3.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -8236,6 +8464,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 3."
         }
       ],
       "productionFiles": [],
@@ -8333,14 +8567,14 @@
       "candidateFile": "assets/gallery/candidates/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -8350,6 +8584,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 5 (LOD and leaf cards to budget)."
         }
       ],
       "productionFiles": [],
@@ -9002,11 +9242,11 @@
         "assets/gallery/candidates/ph-potted-plant-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-01/ph-potted-plant-01.glb",
-      "status": "shortlisted",
+      "status": "rejected",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "REJECTED for weight (176k), unless a leaf-card version under 8k is made.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
@@ -9021,6 +9261,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "REJECTED for weight (176k), unless a leaf-card version under 8k is made."
         }
       ],
       "productionFiles": [],
@@ -9116,11 +9362,11 @@
         "assets/gallery/candidates/ph-potted-plant-02/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-02/ph-potted-plant-02.glb",
-      "status": "shortlisted",
+      "status": "rejected",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "REJECTED for weight (70k), unless a leaf-card version under 8k is made.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
@@ -9135,6 +9381,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "REJECTED for weight (70k), unless a leaf-card version under 8k is made."
         }
       ],
       "productionFiles": [],
@@ -9208,16 +9460,16 @@
         "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-34",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -9227,6 +9479,12 @@
           "by": "lane-34",
           "on": "2026-12-14",
           "why": "Seed entry so the gallery is not empty while it is built. Licence read on the asset page and on polyhaven.com/license on 2026-12-14."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -9682,14 +9940,14 @@
       "candidateFile": "assets/gallery/candidates/ph-side-table-01/ph-side-table-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -9699,6 +9957,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -10079,14 +10343,14 @@
       "candidateFile": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 3.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -10096,6 +10360,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 3."
         }
       ],
       "productionFiles": [],
@@ -10172,14 +10442,14 @@
       "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 2.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -10189,6 +10459,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 2."
         }
       ],
       "productionFiles": [],
@@ -10263,17 +10539,17 @@
         "assets/gallery/candidates/ph-street-lamp-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted.",
+        "why": "Approved for Cloud A Lane 21 roads (CC0), decimated to budget. Conditional, under the style rule of 14 December.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
-        "assignedLane": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
+        "assignedLane": "lane-21",
         "integrationStatus": "not-started"
       },
       "history": [
@@ -10282,6 +10558,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "Approved for Cloud A Lane 21 roads (CC0), decimated to budget. Conditional, under the style rule of 14 December."
         }
       ],
       "productionFiles": [],
@@ -10356,17 +10638,17 @@
         "assets/gallery/candidates/ph-street-lamp-02/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
-      "status": "discovered",
+      "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted.",
+        "why": "Approved for Cloud A Lane 21 roads (CC0), decimated to budget. Conditional, under the style rule of 14 December.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
-        "assignedLane": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
+        "assignedLane": "lane-21",
         "integrationStatus": "not-started"
       },
       "history": [
@@ -10375,6 +10657,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "Approved for Cloud A Lane 21 roads (CC0), decimated to budget. Conditional, under the style rule of 14 December."
         }
       ],
       "productionFiles": [],
@@ -10737,14 +11025,14 @@
       "candidateFile": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 5 (pictogram-only face, no text).",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -10754,6 +11042,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 5 (pictogram-only face, no text)."
         }
       ],
       "productionFiles": [],
@@ -10851,14 +11145,14 @@
       "candidateFile": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
       "status": "shortlisted",
       "decision": {
-        "by": "lane-33",
+        "by": "main-coordinator",
         "on": "2026-12-14",
-        "why": "Shortlisted by Lane 33 after looking at five rendered views.",
+        "why": "APPROVED conditionally: batch 3.",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
-        "verdict": null,
-        "conditions": null,
+        "verdict": "conditional-approve",
+        "conditions": "ROOMATE material pass (simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened) and Lane 23's budgets; not in game until its material-pass shot beside a raccoon passes the main coordinator",
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -10868,6 +11162,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Shortlisted by Lane 33 after looking at five rendered views."
+        },
+        {
+          "status": "shortlisted",
+          "by": "main-coordinator",
+          "on": "2026-12-14",
+          "why": "APPROVED conditionally: batch 3."
         }
       ],
       "productionFiles": [],
@@ -14031,14 +14331,14 @@
       },
       "intendedUse": "Far-tier service vehicles: ambulance, bus, fire engine, police cars, limousine, lorry",
       "replaces": null,
-      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack.",
+      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack. The downloaded archive is kept out of git (main coordinator, 14 December: models and archives are a local cache); fetch it again from the source page.",
       "previews": [
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.jpg"
       ],
-      "candidateFile": "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/free_low_poly_vehicles_pack_by_rgsdev.zip",
+      "candidateFile": null,
       "status": "discovered",
       "decision": {
         "by": "lane-30",

@@ -486,6 +486,34 @@ export function checkEntry(entry: AssetEntry): string[] {
   return problems;
 }
 
+/** Where a candidate's own files live: `assets/gallery/candidates/<id>/`. */
+export function candidateFolder(id: string): string {
+  return `assets/gallery/candidates/${id}`;
+}
+
+/**
+ * A candidate file is a local cache entry and is not in git, so it is not
+ * required to exist. What must be in the repository for it is the record:
+ * the licence note and the measured facts, in the candidate's own folder.
+ */
+export function candidateFileProblems(
+  entry: Pick<AssetEntry, 'id' | 'candidateFile'>,
+  fileExists: (repoRelativePath: string) => boolean,
+): string[] {
+  if (entry.candidateFile === null) return [];
+  const folder = candidateFolder(entry.id);
+  const problems: string[] = [];
+  if (!entry.candidateFile.startsWith(`${folder}/`)) {
+    problems.push(`the candidate file must be under ${folder}/`);
+  }
+  for (const record of ['LICENCE.md', 'facts.json']) {
+    if (!fileExists(`${folder}/${record}`)) {
+      problems.push(`${folder}/${record} is not in the repository`);
+    }
+  }
+  return problems;
+}
+
 /**
  * The whole-register check the guard runs: shape, then the rules that span
  * entries. `fileExists` is passed in so this module stays free of `node:fs`.
@@ -511,13 +539,14 @@ export function checkRegister(
       sources.set(key, entry.id);
     }
     problems.push(...checkEntry(entry));
-    for (const path of [...entry.previews, ...(entry.candidateFile ? [entry.candidateFile] : [])]) {
+    for (const path of entry.previews) {
       if (!path.startsWith('assets/gallery/')) {
         problems.push(`${entry.id}: ${path} is outside assets/gallery/`);
       } else if (!fileExists(path)) {
         problems.push(`${entry.id}: ${path} is not in the repository`);
       }
     }
+    problems.push(...candidateFileProblems(entry, fileExists).map((p) => `${entry.id}: ${p}`));
   }
   for (const [id, count] of ids) {
     if (count > 1) problems.push(`${id}: the id is used ${String(count)} times`);

@@ -1,0 +1,133 @@
+/**
+ * The cast on the promenade: the player's own raccoon in front, two
+ * housemates behind, all of them the approved models, idling in the
+ * evening light with their backs to the sea.
+ *
+ * Each one is measured and seated the way the studio does it (the files do
+ * not honour the model contract), and stays hidden until seated so nobody
+ * pops in at three times life size.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useAnimations, useGLTF } from '@react-three/drei';
+import type { Group } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { CHARACTERS, STAGE_FACING, getCharacter, type CharacterId } from '@roomate/content';
+import {
+  CHARACTER_HEIGHT_M,
+  applyNormalisation,
+  measureNormalisation,
+  type Normalisation,
+} from '../../scene/normaliseCharacter.ts';
+import { tuneCharacterMaterials } from '../../scene/studio/characterMaterial.ts';
+
+const SEAT_AFTER = 3;
+const SEAT_OVER = 18;
+
+interface MemberProps {
+  readonly characterId: CharacterId;
+  readonly url: string;
+  readonly position: readonly [number, number, number];
+  /** Radians round from facing the camera. */
+  readonly turn: number;
+  /** Seconds the idle clip is offset by, so three do not breathe in step. */
+  readonly offset: number;
+}
+
+function Member({ characterId, url, position, turn, offset }: MemberProps): React.JSX.Element {
+  const wrapper = useRef<Group>(null);
+  const gltf = useGLTF(url);
+  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const { actions } = useAnimations(gltf.animations, wrapper);
+  const renderer = useThree((state) => state.gl);
+  const frames = useRef(0);
+  const tallest = useRef<Normalisation | null>(null);
+  const seated = useRef(false);
+
+  useEffect(() => {
+    tuneCharacterMaterials(scene, renderer, characterId);
+    scene.traverse((child) => {
+      child.castShadow = true;
+    });
+  }, [scene, renderer, characterId]);
+
+  useEffect(() => {
+    const idle = actions['idle'];
+    if (!idle) return;
+    idle.reset().play();
+    idle.time = offset;
+    return () => {
+      idle.stop();
+    };
+  }, [actions, offset]);
+
+  useFrame(() => {
+    const group = wrapper.current;
+    if (!group || seated.current) return;
+    frames.current += 1;
+    group.visible = false;
+    if (frames.current < SEAT_AFTER) return;
+    const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
+    if (n.posed && (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight))
+      tallest.current = n;
+    if (frames.current >= SEAT_OVER) {
+      applyNormalisation(group, tallest.current ?? n);
+      seated.current = true;
+      group.visible = true;
+    }
+  });
+
+  const facing = STAGE_FACING[characterId] ?? 0;
+  return (
+    <group position={[position[0], position[1], position[2]]} rotation-y={turn + facing}>
+      <group ref={wrapper} visible={false}>
+        <primitive object={scene} />
+      </group>
+    </group>
+  );
+}
+
+/** The player's raccoon, and the first two other modelled ones. */
+export function castFor(player: CharacterId): readonly CharacterId[] {
+  const others = CHARACTERS.filter(
+    (c) => c.playable && c.model !== null && c.id !== player,
+  ).map((c) => c.id);
+  return [player, ...others.slice(0, 2)];
+}
+
+const SPOTS: readonly {
+  readonly position: readonly [number, number, number];
+  readonly turn: number;
+}[] = [
+  { position: [4.15, 0.12, 5.0], turn: -0.46 },
+  { position: [5.15, 0.12, 3.75], turn: -0.62 },
+  { position: [4.4, 0.12, 2.55], turn: -0.25 },
+];
+
+export interface CastProps {
+  readonly player: CharacterId;
+}
+
+export function Cast({ player }: CastProps): React.JSX.Element {
+  const ids = castFor(player);
+  return (
+    <group>
+      {ids.map((id, index) => {
+        const url = getCharacter(id).model;
+        const spot = SPOTS[index];
+        if (url === null || spot === undefined) return null;
+        return (
+          <Member
+            key={id}
+            characterId={id}
+            url={url}
+            position={spot.position}
+            turn={spot.turn}
+            offset={index * 0.7}
+          />
+        );
+      })}
+    </group>
+  );
+}

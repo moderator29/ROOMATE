@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DAY_CHORE_TARGET, ECONOMY, PURSE, coins } from '@roomate/content';
 import {
   adviceFor,
+  dayTurned,
   endsLeaseWeek,
   gradeFor,
   lowestNeed,
@@ -236,5 +237,24 @@ describe('the line that comes with a grade', () => {
 
   it('is steady for the same day, so a recap never rewrites itself', () => {
     expect(gradeFor(93, 5).line).toBe(gradeFor(93, 5).line);
+  });
+});
+
+describe('dayTurned', () => {
+  it('counts midnight passing', () => {
+    expect(dayTurned({ day: 2, minuteOfDay: 1439 }, { day: 3, minuteOfDay: 0.4 })).toBe(true);
+  });
+
+  it('counts a night slept through to the morning', () => {
+    expect(dayTurned({ day: 2, minuteOfDay: 23 * 60 }, { day: 3, minuteOfDay: 7 * 60 })).toBe(true);
+  });
+
+  it('never counts a save restored over the unset clock', () => {
+    expect(dayTurned({ day: 1, minuteOfDay: 0 }, { day: 3, minuteOfDay: 14 * 60 })).toBe(false);
+    expect(dayTurned({ day: 1, minuteOfDay: 0 }, { day: 2, minuteOfDay: 14 * 60 })).toBe(false);
+  });
+
+  it('never counts the same day', () => {
+    expect(dayTurned({ day: 2, minuteOfDay: 600 }, { day: 2, minuteOfDay: 601 })).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 /**
- * The HUD at night, beside the same HUD by day, at the four playing sizes.
+ * The HUD at night, beside the same HUD by day and on a wet afternoon, at the
+ * four playing sizes.
  *
  * The flat's day is seeded from its save (`roomate.flat.v1`), so one shot
  * is at two in the afternoon and one at half past ten at night, with the
@@ -9,6 +10,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -20,9 +22,9 @@ const PROFILE = JSON.stringify({
   coached: true,
 });
 
-function flatAt(minuteOfDay: number): string {
+function flatAt(day: number, minuteOfDay: number): string {
   return JSON.stringify({
-    clock: { day: 3, minuteOfDay },
+    clock: { day, minuteOfDay },
     household: {
       balance: 30_000,
       cleanliness: 70,
@@ -34,9 +36,14 @@ function flatAt(minuteOfDay: number): string {
   });
 }
 
+/*
+ * Day 3 of the Row's seed is bright and day 6 rains (`weatherOnDay`), so the
+ * clock's sky icon is photographed both ways as well as by night.
+ */
 const HOURS = [
-  { name: 'day', minuteOfDay: 14 * 60 },
-  { name: 'night', minuteOfDay: 22 * 60 + 30 },
+  { name: 'day', day: 3, minuteOfDay: 14 * 60, weather: 'bright' },
+  { name: 'night', day: 3, minuteOfDay: 22 * 60 + 30, weather: 'bright' },
+  { name: 'rain', day: 6, minuteOfDay: 14 * 60, weather: 'rain' },
 ] as const;
 
 for (const hour of HOURS) {
@@ -48,15 +55,15 @@ for (const hour of HOURS) {
     const size = `${String(view.width)}x${String(view.height)}`;
     await page.addInitScript(
       `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
-       window.localStorage.setItem('roomate.flat.v1', ${JSON.stringify(flatAt(hour.minuteOfDay))});`,
+       window.localStorage.setItem('roomate.flat.v1', ${JSON.stringify(flatAt(hour.day, hour.minuteOfDay))});`,
     );
     await page.goto('/#play');
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('clock-sky').first()).toHaveAttribute(
+      'data-weather',
+      hour.weather,
+    );
     await page.waitForTimeout(4000);
-    await page.screenshot({
-      path: `docs/screens/hud/night/${hour.name}-${size}.jpg`,
-      quality: 80,
-      timeout: 60_000,
-    });
+    await jpegShot(page, `docs/screens/hud/night/${hour.name}-${size}.jpg`);
   });
 }

@@ -14,7 +14,7 @@
 
 import type { LiftStopDef } from '../building/lift.js';
 import { poolFromRect, type PoolDef, type PoolRect } from './pool.js';
-import type { ClimateBand, PlanterSlot } from './slots.js';
+import type { RecsClimateBand, PlanterSlot } from './slots.js';
 
 export interface RoofRect {
   /** Centre, metres. */
@@ -60,7 +60,7 @@ export interface RoofDeckDef {
   /** The lift core: its centre and the way its doors face, radians about Y. */
   readonly lift: { readonly x: number; readonly z: number; readonly facing: number };
   readonly planters: readonly PlanterSlot[];
-  readonly band: ClimateBand;
+  readonly band: RecsClimateBand;
 }
 
 /** Sizes shared by every roof park. */
@@ -83,7 +83,7 @@ export const ROOF_KIT = {
 } as const;
 
 export interface RoofOptions {
-  readonly band?: ClimateBand;
+  readonly band?: RecsClimateBand;
   readonly pool?: boolean;
   readonly bar?: boolean;
   readonly stepRows?: number;

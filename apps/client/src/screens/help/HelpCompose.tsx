@@ -8,7 +8,7 @@
  */
 
 import { useMemo } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { CheckCircle2, Send } from '../../ui/icons/index.ts';
 import { SUPPORT_LIMITS, TICKET_KINDS, t, type CopyId } from '@roomate/content';
 import { Button, Chip, Field, Panel, Toggle } from '../../ui/index.ts';
 import { draftReady, type TicketContext } from '../../lib/support.ts';

@@ -4,7 +4,7 @@
  * number of players. Each figure is a real count.
  */
 
-import { Inbox } from 'lucide-react';
+import { Inbox } from '../../ui/icons/index.ts';
 import { TICKET_KINDS, TICKET_STATUSES, t } from '@roomate/content';
 import { EmptyState, Panel } from '../../ui/index.ts';
 import { fetchOverview } from '../../lib/staff.ts';

@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot } from '../../ui/icons/index.ts';
 import { COPILOT_TUNING, SUPPORT_LIMITS, t } from '@roomate/content';
 import { Button, EmptyState, Field, Meter, Modal, Panel, Toggle } from '../../ui/index.ts';
 import type { Refusal } from '../../lib/messages.ts';

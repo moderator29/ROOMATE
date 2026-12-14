@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check } from '../../ui/icons/index.ts';
 import { PHONE_CHAT, t } from '@roomate/content';
 import { contactKind, type ContactKey, type GroupRefusal } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';

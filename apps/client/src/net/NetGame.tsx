@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Hand, Megaphone } from 'lucide-react';
+import { Hand, Megaphone } from '../ui/icons/index.ts';
 import { FLAT_3B, t } from '@roomate/content';
 import type { CharacterId } from '@roomate/shared';
 import { buildObstacles, type MoverState } from '@roomate/sim';

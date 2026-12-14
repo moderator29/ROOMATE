@@ -30,7 +30,7 @@
   gap: var(--s-1);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream);
+  color: var(--id-text);
   line-height: 1;
 }
 

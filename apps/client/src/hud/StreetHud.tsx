@@ -20,12 +20,14 @@ import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
 import { useSlotBelow } from './useSlotBelow.ts';
 import { cx } from '../ui/cx.ts';
+import { useInterfaceHour } from '../ui/useInterfaceHour.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
 import { StoryPill } from '../story/missions/index.ts';
 
 export function StreetHud(): React.JSX.Element {
   const phase = useGameStore((s) => s.phase);
+  useInterfaceHour(phase);
   const left = useRef<HTMLDivElement>(null);
   const hidden = useHudHidden((s) => s.hidden);
   useSlotBelow(left, hidden);

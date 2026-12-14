@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, Square, X } from 'lucide-react';
+import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, Square, X } from '../ui/icons/index.ts';
 import {
   COPILOT_ENGINE_TUNING,
   COPILOT_ENGINE_VOICE,

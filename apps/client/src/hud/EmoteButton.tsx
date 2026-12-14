@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { CircleAlert, Heart, MessageCircle, Moon, Smile } from 'lucide-react';
+import { CircleAlert, Heart, MessageCircle, Moon, Smile } from '../ui/icons/index.ts';
 import type { EmoteMark } from '@roomate/shared';
 import { EMOTE_COPY, t } from '@roomate/content';
 import { feedback, vars } from '../ui/index.ts';

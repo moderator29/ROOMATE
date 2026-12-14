@@ -11,7 +11,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Ticket } from 'lucide-react';
+import { Ticket } from '../../ui/icons/index.ts';
 import {
   EVENT_SERIES,
   NIGHT_TICKETS,

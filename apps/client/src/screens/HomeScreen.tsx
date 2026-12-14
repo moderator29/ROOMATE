@@ -1,4 +1,4 @@
-import { ChevronRight, Play, Settings, Shirt, Trophy } from '../shell/icons.ts';
+import { ChevronRight, Play, Settings, Shirt, Trophy } from '../ui/icons/index.ts';
 import { formatNumber, t } from '@roomate/content';
 import {
   HotKey,

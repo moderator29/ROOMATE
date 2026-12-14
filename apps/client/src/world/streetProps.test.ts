@@ -24,7 +24,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS, PERSON_SCALE, TOWNSPERSON_HEIGHT_M } from '@roomate/content';
+import {
+  CROWD_KINDS,
+  PERSON_SCALE,
+  SPECIES,
+  TOWNSPERSON_HEIGHT_M,
+  plantingPalette,
+} from '@roomate/content';
 import { dressingParts, type DressingKind, type DressingRecord } from '@roomate/world';
 import { FIGURE } from './life/body.ts';
 
@@ -74,7 +80,7 @@ function record(kind: DressingKind): DressingRecord {
 
 /** The highest and lowest point of a prop as the kit actually builds it. */
 function extent(kind: DressingKind): { top: number; parts: number } {
-  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a');
+  const parts = dressingParts(record(kind), 'near', '#9a9a9a');
   let top = 0;
   for (const part of parts) top = Math.max(top, part.y + part.sy / 2);
   return { top, parts: parts.length };
@@ -82,7 +88,7 @@ function extent(kind: DressingKind): { top: number; parts: number } {
 
 /** The top of one named part of a prop, which is how a seat is measured. */
 function topOfPart(kind: DressingKind, part: string, widest: boolean): number {
-  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a').filter(
+  const parts = dressingParts(record(kind), 'near', '#9a9a9a').filter(
     (instance) => instance.part === part,
   );
   const chosen = widest
@@ -124,10 +130,17 @@ describe('the street furniture, against the people using it', () => {
   });
 
   it('keeps the planter and its shrub below head height', () => {
-    const planter = extent('planter').top;
-    expect(planter / TOWNSPERSON).toBeLessThan(0.7);
-    /* Low enough to see over, high enough to be a planter and not a kerb. */
-    expect(planter / TOWNSPERSON).toBeGreaterThan(0.4);
+    /* The kit draws the tub; the planting library grows what is in it. */
+    const tub = extent('planter').top;
+    expect(tub / TOWNSPERSON).toBeLessThan(0.45);
+    expect(tub / TOWNSPERSON).toBeGreaterThan(0.2);
+    for (const entry of plantingPalette('temperate', 'plaza')) {
+      const species = SPECIES[entry.species];
+      if (species.form !== 'shrub') continue;
+      /* Low enough to see over, high enough to be a planter and not a kerb. */
+      expect((tub + species.height[0]) / TOWNSPERSON, entry.species).toBeGreaterThan(0.4);
+      expect((tub + species.height[1]) / TOWNSPERSON, entry.species).toBeLessThan(1);
+    }
   });
 
   it('serves the street stall over a counter, not over a wall', () => {
@@ -142,7 +155,7 @@ describe('the street furniture, against the people using it', () => {
   });
 
   it('hangs the stall awning clear of the tallest head on the street', () => {
-    const awning = dressingParts(record('stall'), 'near', '#6b4a33', '#9a9a9a').find(
+    const awning = dressingParts(record('stall'), 'near', '#9a9a9a').find(
       (part) => part.part === 'awning',
     );
     expect(awning).toBeDefined();
@@ -152,11 +165,16 @@ describe('the street furniture, against the people using it', () => {
   it('keeps the lamp and the tree above the street rather than in it', () => {
     /* A lamp is about 5 m against a 1.70 m adult, a street tree about 6. */
     const lamp = extent('lamp').top / TOWNSPERSON;
-    const tree = extent('tree').top / TOWNSPERSON;
     expect(lamp).toBeGreaterThan(2.4);
     expect(lamp).toBeLessThan(3.6);
-    expect(tree).toBeGreaterThan(2.4);
-    expect(tree).toBeLessThan(4);
+    /* The street tree is the planting library's now (Lane 28), grown to the
+       real heights of the high-gen ruling: two and a half storeys or so,
+       always clear of the tallest head and never a tower. */
+    for (const entry of plantingPalette('temperate', 'street')) {
+      const [low, high] = SPECIES[entry.species].height;
+      expect(low / TOWNSPERSON, entry.species).toBeGreaterThan(2.4);
+      expect(high / TOWNSPERSON, entry.species).toBeLessThan(8);
+    }
   });
 
   it('leaves nothing on the pavement taller than the people on it, but trees and lamps', () => {

@@ -6,13 +6,14 @@
  * frames, curtains, metal), then by the interior's own swap, which wins.
  *
  * `interiorSwap` is the one place an interior's swap is looked up. Lane 26's
- * `materialSwap(interiorId)` (`packages/content/src/homes/styles.ts`) drops
+ * `materialSwap(interiorId)` (`packages/content/src/homes/showcaseStyles.ts`) drops
  * in here as the body of `ownSwap`, and every home is recoloured with no
  * other change.
  */
 
 import {
   INTERIOR_STYLES,
+  materialSwap,
   styleSwap,
   type InteriorStyleId,
   type MaterialSwap,
@@ -20,12 +21,9 @@ import {
 
 const NO_SWAP: MaterialSwap = {};
 
-/** Interiors with a look of their own, by id. Empty until the homes land. */
-const OWN_SWAPS: Readonly<Record<string, MaterialSwap>> = {};
-
-/** The interior's own swap, beyond its style. */
+/** The interior's own swap, beyond its style: a home's materials (Lane 26). */
 function ownSwap(interiorId: string): MaterialSwap {
-  return OWN_SWAPS[interiorId] ?? NO_SWAP;
+  return materialSwap(interiorId) ?? NO_SWAP;
 }
 
 /** Everything an interior recolours, its own swap over its style's. */

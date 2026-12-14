@@ -19,8 +19,10 @@ import {
   HOME_UNIT,
   HOSPITAL,
   OCCLUSION,
+  SEED_CITY,
   SEED_DISTRICT,
   SOUND_ENGINE,
+  SOUND_ZONE_IDS,
   SOUND_ZONES,
   STORY_SCENE_ZONE,
   STREET_QUIET,
@@ -42,6 +44,7 @@ import {
   type ZoneScatter,
 } from '@roomate/content';
 import { inWindow } from '../ambientLife.ts';
+import { dayShare, nightShare } from '../placeTone.ts';
 
 export interface Vec3 {
   readonly x: number;
@@ -96,7 +99,25 @@ export function zoneOf(place: string): SoundZoneId {
   if (place === HOME_BUILDING || place.startsWith(`${HOME_BUILDING}/`)) return 'number-14';
   if (venueAt(place) !== undefined) return 'venue';
   if (place === SEED_DISTRICT) return 'market-row';
+  const beyond = districtZoneOf(place);
+  if (beyond !== null) return beyond;
   return 'market-row-side';
+}
+
+/**
+ * A district beyond the Row (Lane 29): `riverside/lampside` and anything
+ * inside it out of doors sounds like Lampside. A place of the city that is
+ * not one of the sounded districts answers null.
+ */
+export function districtZoneOf(place: string): SoundZoneId | null {
+  const prefix = `${SEED_CITY}/`;
+  if (!place.startsWith(prefix)) return null;
+  const slug = place.slice(prefix.length).split('/')[0] ?? '';
+  if (slug === 'market-row') return null;
+  return (SOUND_ZONE_IDS as readonly string[]).includes(slug) &&
+    SOUND_ZONES[slug as SoundZoneId].kind === 'district'
+    ? (slug as SoundZoneId)
+    : null;
 }
 
 /**
@@ -253,6 +274,13 @@ export function driveLevel(drive: BedDrive, context: MixContext): number {
   }
 }
 
+/** A day or night bed's share of the hour (Lane 29's hand-over); 1 for any other bed. */
+function phaseLevel(phase: 'day' | 'night' | undefined, hour: number): number {
+  if (phase === 'night') return nightShare(hour);
+  if (phase === 'day') return dayShare(hour);
+  return 1;
+}
+
 function weatherAllows(wants: 'wet' | 'dry' | undefined, wet: boolean): boolean {
   if (wants === undefined) return true;
   return wants === 'wet' ? wet : !wet;
@@ -273,10 +301,10 @@ export function bedGain(bed: ZoneBed, context: MixContext): number {
   const people =
     bed.peopleBand === undefined
       ? 1
-      : bandLevel(peopleNow(context), bed.peopleBand, CROWD_HEARING.bandFade);
-  return clamp01(
-    bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window * band * people,
-  );
+      : bandLevel(peopleNow(context) * (bed.share ?? 1), bed.peopleBand, CROWD_HEARING.bandFade);
+  const drive = driveLevel(bed.drive ?? 'constant', context);
+  const phase = phaseLevel(bed.phase, context.hour);
+  return clamp01(bed.gain * drive * phase * input * window * band * people);
 }
 
 /** The people near the ear as a share of a busy street; the hour's crowd when nobody counts. */

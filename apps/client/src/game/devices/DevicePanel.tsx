@@ -10,7 +10,7 @@
  * Silent, like every control: the AC beeps from the wall, not from here.
  */
 
-import { Fan, Minus, Plus, Power, Snowflake } from 'lucide-react';
+import { Fan, Minus, Plus, Power, Snowflake } from '../../ui/icons/index.ts';
 import { COMFORT_WORD, DEVICES, HOME_COMFORT } from '@roomate/content';
 import type { DeviceState } from '@roomate/sim';
 import { feedback } from '../../ui/feedback.ts';

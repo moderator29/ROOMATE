@@ -71,30 +71,9 @@
 }
 
 .close {
+  composes: iconKey from './family.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  border-radius: 50%;
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  border: var(--outline-w) solid var(--c-night-edge);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .close:hover {
-    border-color: var(--c-gold);
-    background: var(--c-night);
-  }
-}
-
-.close:active {
-  transform: scale(0.92);
-  background: var(--c-night-deep);
 }
 
 /*

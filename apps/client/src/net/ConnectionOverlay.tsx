@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { RotateCw } from '../shell/icons.ts';
+import { RotateCw } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { useNetStore } from './store.ts';
 import { requestRetry } from './NetProvider.tsx';

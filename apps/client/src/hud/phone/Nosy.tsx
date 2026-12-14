@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Ear, MapPin, SendHorizontal, Trash2 } from 'lucide-react';
+import { Ear, MapPin, SendHorizontal, Trash2 } from '../../ui/icons/index.ts';
 import {
   COPILOT_CONTROLS,
   COPILOT_TUNING,

@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { ChevronDown, Inbox } from 'lucide-react';
+import { ChevronDown, Inbox } from '../../ui/icons/index.ts';
 import { t, type TicketStatus } from '@roomate/content';
 import { Badge, EmptyState, FailureState, Panel, Skeleton, cx } from '../../ui/index.ts';
 import type { BadgeTone } from '../../ui/index.ts';

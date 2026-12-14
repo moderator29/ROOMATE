@@ -169,6 +169,165 @@ Queue, in the Cloud D coordinator's order (twelve, 14 December late night):
 - [ ] **12. Proposed, not built: an in-game "collection" view.** `docs/IDEAS.md`. Waits for
       the main coordinator's answer.
 
+## Systems — sim, server, sound, crowds, Nosy, performance, bugs (14 December 2026, night)
+
+Owner: Systems (one of the three agents). Branch: `systems`. Queue: `docs/handover/2026-12-14-carry-over.md`.
+
+1. [x] Nosy eval green: the grader resolves `brand` citations; the airport and pick-things-up gaps closed.
+2. [~] Cloud C's head (17ce87ab) merged onto integration da19aa5c. Done in the merge:
+   - every client icon through `ui/icons` (the shell, map and nightlife doors now open onto it; 25 glyphs added);
+   - Lane 16's sound rules kept (wind and walla bands); Lane 29's phase and share in one formula; Lane 29's walla
+     drives, `WALLA_TIERS`, own footstep table and `toneWind` dropped; `STEPS` filled with Lane 29's pads, plus
+     `tarmac`; `ac-hum` is the sourced recording under the synthesised id;
+   - Lane 26's showcase styles moved to `homes/showcaseStyles.ts` (`ShowcaseStyle`), apart from Lane 2's `STYLE_FINISH`;
+   - Tower Quay and Larkhill come from the riverside layout only; a place that says it is open stands open inside a
+     listed district (the three showcase homes), so the Go sheet offers them;
+   - one `pool`, `lounger`, `parasol` builder (Lane 27's); Lane 2's copies removed;
+   - hotel desk and bar intents beside the counter, door and bar intents, all zod-checked, no price on the wire.
+   - [!] `tools/guards/identity.test.ts` "buttons outside the family": 61 against a cap of 36. The extra 25 come
+     from integration screens that never ran under the guard (Lane 4 phone, Lane 6 help and admin, Lane 1 booking
+     desk, Lane 18 jump, Lane 7 device panel). Needs Screens' sweep or the coordinator's ruling on the cap.
+   - [!] `scene/duvet.test.ts` red as on integration (World).
+3. [ ] Merge `lane29-sound` under Lane 16's rulings.
+4. [ ] `cloud-a/lane14-rail`: the ticket machine (P2).
+5. [ ] L13 day-1 "Sold out" fix and its test.
+6. [ ] Lane 1 on Lane 17's placement seam.
+7. [ ] Lane 11 order and counter panels on the player's own purse.
+8. [ ] Lane 6 WIP gate; hardening.spec.
+9. [ ] Lane 32 W-10 lived-in homes (`livedIn.test.ts`) once World's Cloud D merge lands.
+
+## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
+
+Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/src/landscape/`,
+`packages/world/src/landscape/`, `apps/client/src/world/landscape/`. Harness: `/landscape.html`.
+
+- [x] `docs/design/LANDSCAPE.md`: library by form, bands and settings, the placement API,
+      LODs, wind, the Lane 2 seam, the five showcase homes — **Implemented** (Lane 28).
+- [x] Species library (18 species, 9 forms), palettes by band and setting, wind by weather,
+      placement numbers in content — **Tested** (Lane 28): `packages/world/src/landscape/landscape.test.ts`
+      (hardiness per band, no palm in the snowy north, LOD ladders).
+- [x] Placement rules: `plantAlong`, `hedgeAlong`, `vergeAlong`, `scatterIn`, `poolPlanting`,
+      `plantersAt`, `plantSlot`, `lawn`, `fitCrown`, `clearOf`, `districtPlanting`, `keepoutsOf`
+      — **Tested** (Lane 28): no plant in a road, on a door, on a drive or inside a building;
+      crowns never through a wall; hedges break for drives and doors; deterministic; Market Row
+      planted clear of every keepout.
+- [x] Procedural shapes with near and mid tiers: broadleaf, conifer, palm (spline stem, frond
+      cards), hedge module, green wall, shrub, grass, flowers, tropical; foliage atlas painted at
+      start-up; wind in the vertex shader; baked far impostors; contact shadows; containers;
+      lawns — **Tested** (Lane 28): `apps/client/src/world/landscape/planting.test.ts`
+      (triangle budget per tier, nothing floats or is buried, sway zero at the root, matrices).
+- [x] Market Row's street trees, courtyard trees and planters grown by the library in the
+      running game (`StreetScene`); the kit's blob crowns retired — **Implemented** (Lane 28),
+      shots in `docs/screens/lane28/market-row-*`.
+- [x] `/landscape.html`: a residential street in the image-2 language planted only through the
+      API, three bands, day, night and rain — **Implemented** (Lane 28), shots in
+      `docs/screens/lane28/residential-*`, `warm-coast-*`, `snowy-north-*`.
+      **Queue (coordinator, "Deep queues", 14 December), in order:**
+
+1. [x] The library (street tree, hedge, palm, pine, grasses, shrubs) with LOD and wind —
+       **Tested** (Lane 28), shot in `docs/screens/lane28/`.
+2. [ ] Larkhill and the showcase homes' planting (bungalows, duplex estate, compound,
+       high-rise, penthouse) through `plantSlot` and the rules — **Not started** (Lane 28, waits on
+       Lane 10's and Lane 26's footprints; the harness street proves the calls today).
+3. [~] Every district's planting: Market Row (done, with Fairlight Square's trees now from the
+   library), Old Lanes, Hillcrest, Tower Quay,
+   Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
+4. [ ] Parks with benches, paths and lawns (Fairlight Square first, then The Green) —
+       **Not started** (Lane 28).
+5. [~] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
+   lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
+   (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31). **In progress**: the
+   seam with Lane 10's kit (`keepoutsOfBuilding`, `plantBuilding`, lobbies and lift landings
+   kept clear) is **Tested** in `buildingSeam.test.ts`, and Lane 10's real Tern House,
+   bungalow shells and duplexes are planted through it in `/landscape.html?scene=kit`
+   (`docs/screens/lane28/kit/`). The kit still draws its own stand-in hedges and blob trees
+   in the game; Lane 10 should stop emitting them once `plantBuilding` is wired where the
+   kit is placed — **Needs improvement**, owner Lane 10 with Lane 28.
+6. [ ] Pool planting for Lanes 26 and 27 — **Implemented** as `poolPlanting`; placed in
+       their homes and resorts when they land (Lane 28).
+7. [ ] Seasonal variants: autumn colour, winter snow on conifers and bare crowns, the warm
+       coast's dry season — **Not started** (Lane 28).
+8. [ ] Night variants: uplights on feature trees, lit planters — **Not started** (Lane 28).
+
+- [ ] EZ-Tree offline pass for hero broadleaf trees (near tier), through Lane 23's intake —
+      **Not started** (Lane 28). Needs a dated DECISIONS line and a devDependency.
+- [ ] Forest kit (ferns, fallen branches, rocks, roots, clearings, paths) for the founder's
+      forest brief — **Not started** (Lane 28, with Lane 18).
+- [ ] Seasons: autumn colour, bare winter crowns, snow on conifers — **Not started** (Lane 28,
+      with Lane 2's weather export).
+- [x] Trunks, hedges and planters block the player through the existing obstacle path
+      (`plantObstacles`, Market Row) — **Tested** (Lane 28). The crowd's ground
+      (`crowdGroundFor`) does not read them yet — **Needs improvement**, owner Lane 17.
+- [x] Gate notes: blossom as accents, softer and varied leaf clusters, mown lawns with
+      edging, canopy in the game's own camera (street trees slide off doors), round shrubs,
+      container-sized plants — **Implemented** (Lane 28).
+- [x] Long deck planters full (three rows, edge rows trailing over the rim), roof pool beds one
+      planter per side, hedge modules mirrored to break the card grid — **Tested** (Lane 28).
+- [ ] Wind from Lane 2's `windMps` and bearing when the weather sim exports them — **Blocked**
+      on Lane 2 (`windFromSpeed` and the `wind`/`windBearing` props are ready).
+- [x] Fairlight Square's `park-tree` points grown by the library, blobs no longer drawn, trunks
+      collide — **Tested** (Lane 28). The `potted-tree` prop indoors is still a blob —
+      **Needs improvement**, owner Lane 28 with Lane 7.
+- [ ] **Needs improvement** — the interior surround's street trees (`content/building/surround.ts`
+      `tree`, `apps/client/src/scene/surround.ts`) are box-and-blob. Owner: Lane 28 with Lane 7.
+- [ ] **Needs improvement** — `OutdoorLight` attaches its `<color attach="background">` and fog
+      to its own group, where three.js does not read them; the scene's own background and fog
+      are never set by it. Owner: Lane 2 (the harness sets them on the scene meanwhile).
+- [ ] **Needs improvement** — the airport terminal content (`content/flight/terminal.ts`) names
+      planters with no planting behind them. Owner: Lane 1 calls `plantSlot('planter')`.
+
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Owner: Lane 25. Spec: `docs/design/IDENTITY.md`. Folders: `ui/icons/`, `ui/family.module.css`,
+`ui/motion.ts`, `ui/useInterfaceHour.ts`, `styles/identity.css`, `app/GameReveal`, `app/FlowMark`,
+`app/SceneLoading`, the crossing in `app/Router`.
+
+- [x] `docs/design/IDENTITY.md`: principles, icon family, control family, motion language, flows,
+      night, streak display, story skip, guards — **Implemented** (Lane 25).
+- [x] Icon family: every icon in the client through `ui/icons/` (snap to the size scale, one optical
+      stroke, `data-icon="family"`); 120 files moved off `lucide-react`; `ChipIcon` on the same stroke —
+      **Tested** (Lane 25): `tools/guards/identity.test.ts` "one icon family"; e2e "every icon on the
+      game screen belongs to the family".
+- [x] Control family `ui/family.module.css` (primary gold, secondary, ghost, danger, calm, icon key,
+      chip, skip; all states; 44 px touch); `Button`, `IconButton`, `Chip` compose it, APIs unchanged —
+      **Tested** (Lane 25): guard "one control family, every state drawn"; shots `docs/screens/lane25/`.
+- [x] Motion tokens and `motionMs`; the phone and the page crossing on them — **Tested** (Lane 25):
+      e2e `identity-flow.spec.ts` "game to phone eases in and out on the motion tokens".
+- [x] Flow: first page to game (flow veil, then the game-reveal veil lifting off the world) —
+      **Tested** (Lane 25): e2e "first page to game hands over under the veil", four sizes.
+- [x] Flow: game to any screen and back (phone app to shop, map, work) under the veil, never a cut —
+      **Implemented** (Lane 25), seen in `docs/screens/lane25/` flow frames.
+- [x] Story skip as a family member, composed by both story skips — **Tested** (Lane 25): guard
+      "story mode is skippable with the family skip".
+- [x] Night interface tokens via `html[data-hour]` from the HUDs — **Implemented** (Lane 25); night
+      shots wait on a night scene to shoot against (Lane 2).
+- [x] Reconciled with Lane 5's design system v2: family composes v2's `glass`, `row`, `reach`,
+      `reachChip`; primary is v2's off-white key; gold is `--c-earned`; choices in IDENTITY.md §0 —
+      **Tested** (Lane 25): guards, typecheck, lint, tests; `docs/screens/lane25/v2-game-844x390.jpg`,
+      `v2-phone-844x390.png`.
+- [x] Raw buttons composed onto the family in their own sheets (layout untouched): 8 left outside —
+      **Tested** (Lane 25): guard "buttons outside the family only go down" (baseline 8).
+
+Queue (deep-queue rule, ordered):
+
+1. [ ] Every [25] audit item closed with a guard each: icon sizes and strokes, home-drawn icon sets and
+       inline SVG, nine button families into one, durations off the scale, `--stagger`, one shared
+       enter/exit keyframe set, one flow veil (Curtain and PlaceTransition), reduced motion one way —
+       **In progress** (`--motion-quick` fixed).
+2. [ ] Every control onto the family: the last 8 (StatusChip, PlayNetBar, PlayerListPanel, ActionTag,
+       Avatar, the speech bubble) and the shared parts' inner wells — **In progress**.
+3. [ ] Night interface shot against Lane 2's night scene — **Blocked** on a night scene.
+4. [ ] Streak chip to IDENTITY.md §7, with Lane 4 — **Not started**.
+5. [ ] Empty, error and offline state art on the family — **Not started**.
+6. [ ] Transitions between every screen: map place panel, shop purchase card, story stage through the
+       veil with letterbox — **Not started**.
+7. [ ] Story screens on the family with skip (card, stage, decision shots) — **In progress**: skip and
+       options composed; shots in `tests/e2e/identity-flow.spec.ts`.
+8. [ ] Vehicle showroom (360°, views, interior, paint, compare, specs, price class) and premium purchase
+       card, models from Lane 30 — **Not started**.
+
+---
+
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 
 Inventory §1, §2 and §5 on Lane 5's v2 kit; Lane 25's families go on when they land.
@@ -671,6 +830,46 @@ Every item ends in something a player or a lane uses, not only a backend.
       `docs/research/library/`.
 - [ ] District streaming behind the travel transition — **Not started** (Lane 23).
       Folds in Lane 9's **R-40** (prefetch on "Go here").
+
+## Lane 27 — Resorts, hotels and leisure (14 December 2026, late night, cloud C)
+
+The queue, in order (coordinator, "Deep queues"). Staff and guests through `PlacePeople`; every backend feature has a finished player surface.
+
+1. [x] **The Overnight: forecourt, lobby, reception, check-in through the wallet.** Tested (`stay.test.ts`, `hotelDesk.test.ts`, `overnight-shots.spec.ts`); shots `docs/screens/lane27/`. Security gates at the lift lobby still to add (Every building works). **Needs improvement.**
+2. [x] **Lift and corridor.** The shared panel and `liftCar.ts` serve the Overnight's 13-stop plate; ridden lobby → 9 → roof in the e2e. The moving car waits on Lane 10's shared part (**Blocked**). The stairwell is a shut fire door today (**Needs improvement**).
+3. [x] **Room 904, with sleep.** Key-card door; sleep restores energy. The shared lie pose stands upright on beds (also in the Mend): **Blocked** on Lane 3's lie-down.
+4. [x] **Roof pool as a park, with the bar.** Implemented; the bar pours the bible's two lines until Lane 11 adds drinks. A plant room on the roof to add. **Needs improvement.**
+5. [ ] **Checkout and the itemised bill** (minibar, room service, late checkout at the bible's 25). **Not started.**
+6. [ ] **Stillwater Lodge, the lake resort** (`docs/design/LEISURE.md` §9). **Not started.**
+7. [ ] **The Commons, clubhouse with pool and park** (§10), on Lane 31's W-12 and W-06. **Not started.**
+8. [ ] **Bookings on the phone and the map**: Stays tab in Away (Lane 4), the key card in Papers, the hotel pin and Go here (Lane 15). **Not started.**
+9. [ ] Swap pool, loungers, parasols and roof park for Lane 31 W-06/W-11 and Lane 33's approved assets. **Blocked.**
+10. [ ] Real floors behind the tower's glass, window lights by the hour (Lane 10 shell, Lane 2 lights). **Blocked.**
+11. [ ] Staff in the bible's plum blazers and brass badges (Lane 22). **Needs improvement.**
+12. [ ] Roof planting is placeholder geometry until Lane 28's library lands. **Needs improvement.**
+
+## Lane 26 — Homes by price tier (Cloud C, owner: Lane 26; 14 December 2026, late night)
+
+| Item                                                                                                                                                             | Status                                 | Evidence                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/design/HOMES.md` Part A: the six tiers (rooms, size, furniture, materials, lighting, view, price) and the five-home showcase, ruled Part B kept            | Implemented                            | `docs/design/HOMES.md` §A1–A5                                                                                                                                               |
+| `HOME_TIERS` and `SHOWCASE` in content, money in minor units                                                                                                     | Tested                                 | `packages/content/src/homes/tiers.ts`, `homes.test.ts`                                                                                                                      |
+| Showcase 1 of 5: high-rise apartment, Studio 12A, Tern House (Tower Quay)                                                                                        | Tested                                 | `homes/tern-house-12a.ts`; `docs/screens/lane26/tern-house-12a-*` (12 shots, day, wide, night) beside `ref-interior-studio-balcony.jpg`                                     |
+| Studio 12A reachable in the game from the Go sheet, entered at its door                                                                                          | Tested                                 | `apps/client/src/world/home/goToHome.test.ts`                                                                                                                               |
+| Colliders, every room reachable, no void at four sizes                                                                                                           | Tested                                 | `packages/sim/src/world/homes.test.ts`, `tests/e2e/lane26-homes.spec.ts`                                                                                                    |
+| Studio 12A in its own materials (pale oak, cream boucle, linen)                                                                                                  | Tested                                 | Lane 7's seam plugged (`ownSwap` → `materialSwap`); `docs/screens/lane26/`                                                                                                  |
+| Sleep in every showcase bed                                                                                                                                      | Tested                                 | `tests/e2e/lane26-sleep.spec.ts`, five beds, `sleep-*.jpg`                                                                                                                  |
+| Tern House lobby, lift ride to twelve, corridor, 12A's door                                                                                                      | Tested                                 | `homes/tern-house-tower.ts`; `tests/e2e/lane26-lift.spec.ts`; `lift-*.jpg`. Outside: Lane 10's `TERN_HOUSE` design is not yet drawn round the interiors (surround stand-in) |
+| Queue 1: Modern bungalow neighbourhood (Larkhill, Glasshouse), interior inside Lane 10's shell                                                                   | Tested (look blocked on Lane 7's swap) | `homes/glasshouse.ts`; `docs/screens/lane26/glasshouse-*`; reach, collider and Go tests                                                                                     |
+| Queue 2: Family duplex estate (Larkhill duplex), two floors and a stair                                                                                          | Tested (look blocked on Lane 7's swap) | `homes/larkhill-duplex.ts`; `docs/screens/lane26/duplex-*`; reach, collider, stair portal and Go tests; gardens in `homes/frontage.ts`                                      |
+| Queue 3: Luxury compound (Hillcrest, The Crest), pool terrace with Lane 31's W-06                                                                                | Not started                            |                                                                                                                                                                             |
+| Queue 4: High-rise development: Tern House lobby, gates, lift bank with floor display, rideable lift, stairwell, corridor                                        | Tested (in part)                       | Plant room, roof and more floors behind the glass still to come; the surround is a stand-in until the kit draws `TERN_HOUSE` round an interior                              |
+| Queue 5: Tower Nine penthouse: stone floor, curtain wall, gallery, terrace plunge pool                                                                           | Not started                            |                                                                                                                                                                             |
+| Queue 6: The rest of the price tiers built as homes: shared flat (Number 9), family house, studio variants                                                       | Not started                            | `HOME_TIERS` is in content                                                                                                                                                  |
+| Queue 7: Viewing and buying a home: zod-validated `home.rent`/`home.buy` intent, server debits the wallet, announced only after success, with the player surface | Not started                            | Needs Lane 4/5 screen parts                                                                                                                                                 |
+| Queue 8: Moving in: furniture delivery in Nestwell and The Long Room boxes, roommates take the spare bedrooms                                                    | Not started                            | Brands from Lane 11's bible only                                                                                                                                            |
+| Queue 9: Sleep, sit and cook in every home (with Lane 3 / Lane 32 W-07), lie-down tested on each bed                                                             | Blocked on Lane 3 / Lane 32            |                                                                                                                                                                             |
+| Old look in my area: every home interior uses the kit's toy palette (red sofa, blue duvet, brown wood); sage curtains on every window                            | Needs improvement                      | Owner Lane 7 (kit), Lane 26 (styles)                                                                                                                                        |
 
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 
@@ -2641,6 +2840,17 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
     `sim/activity/station.ts`. Evidence: `station.test.ts` (6) and the content test
     that every beat is at least half exercise. Activities attach to Lane 27's places
     by `placeRef` and anchors (`venueAnchors`), per the coordinator's ruling.
+- [ ] 3. Build, in the ranked order of ACTIVITIES.md §2 (Not started): the sports
+      centre gym and pool; the courts and pitch on The Green; jog and picnic; the
+      jump; bowling and the arcade; the cinema; the beach; rooftop events.
+      Placement goes to Lane 2 and buildings to Lane 10, through hand-backs.
+  - [ ] 3a. Multiplayer roster (Not started): `joinActivity` and `leaveActivity`
+        intents in `packages/shared/src/protocol.ts`, zod-checked on `PlaceRoom`,
+        the server debiting from content prices and broadcasting seats taken.
+        Deferred from item 2 so the server path lands with the first built venue.
+  - [ ] 3b. The activity side sheet and progress chip on Lane 5's design system v2
+        (Not started; v2 is not merged yet).
+
 - [x] 3. Sports centre gym and pool on Lane 27's anchors (Implemented, Lane 18; the scene, not yet the player screens, which are item 4). Built
       against the stand-in layout `content/activity/standIn.ts` (marked stand-in; Lane
       27's place replaces it as a data change): `world/activity/` shell, merged kit,
@@ -6973,7 +7183,7 @@ answer here.
        draw calls**. Weakest row on the scorecard, one line, biggest
        visible change available. Pillar 3.1.
 4. [ ] **Street furniture past the near tier.** `packages/world/src/
- district/kit.ts` returns `[]` for bench, bin and planter unless the
+district/kit.ts` returns `[]` for bench, bin and planter unless the
        tier is `near`, so the mid-distance pavement — most of a landscape
        frame — is bare by construction. Pillar 3.1.
 5. [ ] **The empty height band.** Six of 111 objects in Flat 3B sit above
@@ -8494,6 +8704,91 @@ Owner: Lane 30. Directive: `docs/refs/chat-prompts/2026-12-14-vehicle-collection
 15. [ ] **Not started** — Riding and seated poses on the anchors (hip, grips, feet), door entry and exit. Lane 3 owns the poses; Lane 30 supplies the anchors. Proof: frames of each pose on each of the three.
 16. [ ] **Not started** — Maker badges at the badge anchors from Lane 11's mark pipeline. Proof: close crops.
 17. [ ] **Not started** — `ASSETS.csv` and `CREDITS.md` entries for every mesh taken in (none yet: nothing third-party is in the game).
+
+## Lane 29 — Sound library and placement (14 December 2026, late night, cloud C)
+
+Owner: Lane 29. Catalogue: `docs/design/SOUND-CATALOGUE.md`; data
+`packages/content/src/sound/`; build `tools/audio/import-library.ts`.
+Lane 16 keeps the engine and the mix; until it lands, hooks are thin and go
+through `apps/client/src/audio/bus.ts`.
+
+- [x] **The catalogue** — **Implemented** (Lane 29): every category (district
+      beds day and night, venues, weather, vehicles, footsteps by surface,
+      doors, appliances, phone, story, rewards, crowds by density), live and
+      planned, with level, frequency and licence. Tests: `audio/catalogue.test.ts`.
+- [x] **First sourced set, 37 files** — **Tested**: barefoot pads on six
+      surfaces, door hardware, lift doors and bell, fan and AC, wind light and
+      strong, thunder in and out, the square's garden, fountain and night, the
+      Row's night. Licence read on each page; `ASSETS.csv` and `CREDITS.md`.
+- [x] **Wired in the running game** — **Implemented**: footsteps by surface
+      (barefoot default, lawns are grass), crossing cues on every portal (no
+      more fridge on doors), wind and Market Row's night bed (now zone beds),
+      Fairlight Square (`SquareTone`), appliances by distance (now zone emitters,
+      the Mend's vending machine), thunder and street AC in the timetable.
+- [x] **Rule tests** — **Tested**: no control sound, reward sounds only on a
+      guarded success path (`audio/rules.test.ts`); six synthesised files that
+      had no `ASSETS.csv` row now have one (SOUND.md leftover 13).
+- [x] **Night beds for every other district** — **Tested** (Lane 29): Larkhill,
+      the Old Lanes, Hillcrest, Tower Quay, Lampside, The Green, each its own
+      CC0 recording (a test fails on a shared one), keyed by district id in
+      a zone each in Lane 16's engine (`SOUND_ZONES`), heard in whichever district
+      the player stands. Heard today on Market Row; the others the day Lane 2
+      opens them.
+- [x] **Walla crowd beds by density** — **Tested**: sparse, busy, packed,
+      outdoors and in (six recordings, low-passed so no word is clear), on the
+      crowd share; Lane 17's real count goes in through the engine's `crowd`. Live on Market
+      Row, The Long Night, the grocer, the corner shop and the market hall.
+      A human listen for stray words is still owed.
+- [x] **Settings volume preview** — **Implemented**: silent while dragging,
+      one knock on release (`Slider.onRelease`); the Test sound button removed.
+      Coordinator ruling in `docs/DECISIONS.md`; guarded in `rules.test.ts`.
+      Queue, in the coordinator's order (deep queue rule, `docs/LANES.md`):
+
+1. [x] Night bed for every district — Tested (above).
+2. [x] Crowd walla by density — Tested (above).
+3. [x] **Brand-category beds sourced** — Implemented: restaurant kitchen,
+       griddle, wok, fryer basket, espresso, café, supermarket, pharmacy and
+       bakery (CC0), placed as `venue` zone beds opened per brand category
+       (`useVenueSound`); the grocer plays its supermarket floor.
+4. [x] **Shoe footsteps from the feet model** — Implemented: `useFeet` reads
+       `feetOf` live in the flat and on the street; five foot kinds.
+5. [x] **Vehicle engine sets** — Implemented: car, motorbike, bus (idle,
+       drive, pull-away, pass-by), `ENGINE_OF_KIND` for every vehicle kind;
+       playing on the car the player drives (`EngineTone`).
+6. [x] **Story cue per district** — Implemented: seven cues written in
+       `make-cues.ts` on CC0 instrument samples, played over the city during a
+       journey (`useStoryCue`). A human listen is owed.
+7. [ ] **Every catalogue sound placed**: no "Planned" row left — Not started.
+8. [ ] **Intake with Lane 16** (Opus and loudness per class) and first-pack
+       sizing with Lane 23 — Not started.
+9. [ ] **A day bed of its own for each district beyond the Row** (they borrow
+       the Row's street and the square's garden today) — Not started.
+10. [ ] **Lampside's club bass through the walls**, layered over its night,
+        once Lane 13's club sound is in the set — Blocked on Lane 13.
+11. [ ] **Traffic engines**: pass-bys and idles on Lane 12's moving cars and
+        buses through `ENGINE_SETS` — Not started (with Lane 12 / Lane 30).
+12. [ ] **A human listen**: walla for stray words, the seven story cues, the
+        engine mix — Not started (needs a person with speakers).
+
+- [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
+      loops are in the pack).
+- [ ] **Fan and AC switch sounds** need a device state (Lane 7) — Blocked.
+- Needs improvement (found in the survey):
+  - [ ] `PlaceTransition` crossings now sound right, but the stairwell has no
+        bed of its own (it plays the flat's pipes). Owner Lane 16.
+  - [ ] Whether the Settings volume preview may make a sound at all is a
+        founder question (it is a control). Now a knock, never a coin.
+  - [ ] All beds are still MP3 only; Opus and loudness normalisation wait for
+        Lane 16's intake (D-S5). Lane 29 files are peak-normalised meanwhile.
+
+## Buttons outside the family after the 3ebac1ed merge (Cloud C coordinator, 14 December night)
+
+`tools/guards/identity.test.ts` now caps hand-styled buttons at 25 (was 8). The 17 new ones came with integration and are owned by the lanes that wrote them; each composes a family member in its own sheet, style only, and the cap falls with each.
+
+- [ ] [25 / Cloud A] `map/ui/CityMap` searchClear, levelButton; `map/ui/GoPanel` option; `map/ui/MapMarkers` marker; `map/ui/PlaceList` row; `map/ui/PlacePanel` nearRow
+- [ ] [25 / Cloud E] `screens/HomeScreen` hero, row; `screens/SettingsScreen` tab; `screens/SubHeader` back; `screens/den/DenRows` row ×3, option; `screens/pause/PauseCards` cardGo; `screens/pause/WayMap` wayRow; `shell/ScreenSheet` scrim
+- [ ] [25 / Cloud B Lane 24] Nosy, added with a6cfa434 (cap now 36): `copilot/Nosy` ×8, `copilot/NosyCards`, `copilot/NosyConfirm`, `copilot/NosyPrivacy`
+- [ ] [25] the original 8: `hud/StatusChip` ×2, `net/play/PlayNetBar` ×2, `hud/chat/NetSpeechLayer`, `ui/ActionTag`, `ui/Avatar`, `ui/PlayerListPanel`
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 

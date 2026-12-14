@@ -1,0 +1,114 @@
+/*
+ * The ROOMATE identity layer: icon family, control states, motion language,
+ * the interface at night.
+ *
+ * `docs/design/IDENTITY.md` is the spec. This sheet sits on Lane 5's design
+ * system v2 (`tokens.css`, `themes.css`, `ui/surface.module.css`) and is one
+ * system with it: every surface, size and colour below is v2's token under a
+ * family name, and only what v2 does not have (control states, the motion
+ * language, the night step) is new here.
+ */
+
+:root {
+  /* ---------- v2's neutral base, under the family's names ---------- */
+  --id-ink-0: var(--c-night-deep);
+  --id-ink-2: var(--c-night-lift);
+  --id-ink-3: var(--c-night-rise);
+  --id-text: var(--c-cream);
+  --id-text-soft: var(--c-cream-soft);
+  --id-text-faint: #8d9097;
+  --id-line: color-mix(in srgb, var(--c-cream) 14%, transparent);
+  --id-line-strong: color-mix(in srgb, var(--c-cream) 28%, transparent);
+  --id-hover: color-mix(in srgb, var(--c-cream) 8%, transparent);
+  --id-press: color-mix(in srgb, var(--c-cream) 4%, transparent);
+  --id-glass: color-mix(in srgb, var(--c-scrim) 66%, transparent);
+  --id-shadow: var(--shadow-ambient);
+  --id-glass-hover: color-mix(in srgb, var(--c-night-rise) 86%, transparent);
+  --id-shadow-press: 0 2px 6px -3px rgb(0 0 0 / 55%);
+  --id-focus: 0 0 0 2px var(--c-night-deep), 0 0 0 4px var(--c-cream);
+
+  /* ---------- Control family (IDENTITY.md §3) ---------- */
+  /* Faces are v2's --key (40, 36 on a short screen) and --chip (28); the
+     thumb always gets --touch-min through v2's reach. */
+  --ctl-h-s: 36px;
+  --ctl-h: var(--key);
+  --ctl-h-l: var(--touch-min);
+  --ctl-h-hero: var(--touch-min);
+  --ctl-pad: 14px;
+  --chip-pad: 10px;
+  --press-scale: 0.96;
+  --disabled-opacity: 0.38;
+
+  /* ---------- Motion language (IDENTITY.md §4) ---------- */
+  /*
+   *   press    a control answering the thumb
+   *   state    hover, selection, a value swapping
+   *   enter    a panel, sheet, card or toast arriving
+   *   exit     the same leaving: always shorter than its entrance
+   *   flow     one place handing over to another, under the veil
+   *   reveal   the game world appearing behind the veil for the first time
+   */
+  --motion-press: 90ms;
+  --motion-state: 140ms;
+  --motion-enter: 260ms;
+  --motion-exit: 180ms;
+  --motion-flow: 520ms;
+  --motion-reveal: 760ms;
+  /* Arrivals decelerate into place; departures accelerate away. */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+@media (max-height: 560px) {
+  :root {
+    --ctl-pad: 12px;
+  }
+}
+
+/*
+ * The interface at night (IDENTITY.md §6). The world and the controls over
+ * it read as one look: v2's charcoal goes a step deeper and cooler and the
+ * glass lets more of the lit scene through, so lamps and windows carry the
+ * frame. Dusk is the halfway step. Written by `ui/useInterfaceHour.ts`.
+ */
+html[data-hour='evening'] {
+  --c-night-deep: #0b0c10;
+  --c-night: #121419;
+  --c-scrim: #0c0e12;
+}
+
+html[data-hour='night'] {
+  --c-night-deep: #07090d;
+  --c-night: #0e1118;
+  --c-night-lift: #161a23;
+  --c-night-rise: #222735;
+  --c-scrim: #090b11;
+  --c-cream: #edf0f5;
+  --c-cream-soft: #a7adbb;
+  --id-text-faint: #7f8696;
+}
+
+/* Less motion asked for: every timing in the language collapses. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-state: 0ms;
+    --motion-enter: 0ms;
+    --motion-exit: 0ms;
+    --motion-flow: 0ms;
+    --motion-reveal: 0ms;
+    --press-scale: 1;
+  }
+}
+
+html[data-motion='reduced'] {
+  --motion-press: 0ms;
+  --motion-state: 0ms;
+  --motion-enter: 0ms;
+  --motion-exit: 0ms;
+  --motion-flow: 0ms;
+  --motion-reveal: 0ms;
+  --press-scale: 1;
+}

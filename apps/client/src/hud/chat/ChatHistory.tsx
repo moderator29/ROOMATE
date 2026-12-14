@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Ellipsis } from 'lucide-react';
+import { Ellipsis } from '../../ui/icons/index.ts';
 import { tc } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';

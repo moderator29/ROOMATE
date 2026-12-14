@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, Send } from '../../ui/icons/index.ts';
 import {
   SUPPORT_LIMITS,
   TICKET_STATUSES,

@@ -11,7 +11,7 @@
  */
 
 import { useEffect } from 'react';
-import { Check, Clock, Hammer, Stamp, Star, TrendingUp } from 'lucide-react';
+import { Check, Clock, Hammer, Stamp, Star, TrendingUp } from '../../ui/icons/index.ts';
 import { formatNumber, formatPercent, tw } from '@roomate/content';
 import { playMoment } from '../../audio/index.ts';
 import { Button, Panel } from '../../ui/index.ts';

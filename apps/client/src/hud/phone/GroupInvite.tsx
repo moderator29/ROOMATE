@@ -8,7 +8,7 @@
  */
 
 import { useState } from 'react';
-import { LogOut, UserPlus } from 'lucide-react';
+import { LogOut, UserPlus } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { contactKind, findThread, type ContactKey } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';

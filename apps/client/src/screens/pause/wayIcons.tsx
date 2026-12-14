@@ -27,7 +27,7 @@ import {
   Users,
   Medal,
   ScrollText,
-} from '../../shell/icons.ts';
+} from '../../ui/icons/index.ts';
 import type { WayIcon } from '@roomate/content';
 
 const SIZE = 22;

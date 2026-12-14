@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Moon, Sun, Sunrise, Sunset } from 'lucide-react';
+import { Moon, Sun, Sunrise, Sunset } from '../ui/icons/index.ts';
 import { formatNumber, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { cx } from '../ui/cx.ts';

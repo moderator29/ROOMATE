@@ -59,7 +59,8 @@ export function goPlaces(from: GoFrom): readonly GoPlace[] {
     if (kind === null || record.id === from.place) continue;
     // Already in it: the street from a shop on it is a way out, home is not.
     if (kind !== 'street' && from.place.startsWith(`${record.id}/`)) continue;
-    if (kind === 'home' && from.place.startsWith(HOME_UNIT)) continue;
+    // The home you are in is not offered; another home (a showcase) still is.
+    if (kind === 'home' && from.place.startsWith(record.id)) continue;
     if (!reachable(record.id)) continue;
     const ways = waysTo(record, from.point, from.minute, from.minuteOfDay, from.balanceMinor);
     const way =
@@ -68,5 +69,9 @@ export function goPlaces(from: GoFrom): readonly GoPlace[] {
     if (way === undefined) continue;
     out.push({ id: record.id, name: record.name, line: record.line, kind, way });
   }
-  return out.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.name.localeCompare(b.name));
+  /* Your own home leads the homes; the showcase homes follow it by name. */
+  const own = (place: GoPlace): number => (place.id === HOME_UNIT ? 0 : 1);
+  return out.sort(
+    (a, b) => ORDER[a.kind] - ORDER[b.kind] || own(a) - own(b) || a.name.localeCompare(b.name),
+  );
 }

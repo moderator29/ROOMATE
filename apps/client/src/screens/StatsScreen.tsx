@@ -1,6 +1,6 @@
 import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
-import { Brush, CalendarCheck, Coins, HandCoins } from '../shell/icons.ts';
+import { Brush, CalendarCheck, Coins, HandCoins } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
 import { Panel, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';

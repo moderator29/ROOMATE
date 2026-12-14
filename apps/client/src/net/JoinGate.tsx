@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Play } from '../shell/icons.ts';
+import { Play } from '../ui/icons/index.ts';
 import { PLAYABLE_CHARACTERS, t } from '@roomate/content';
 import { normaliseRoomCode, type CharacterId } from '@roomate/shared';
 import { unlockAudio } from '../audio/bus.ts';

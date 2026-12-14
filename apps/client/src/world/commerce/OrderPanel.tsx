@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Minus, Plus, ReceiptText, Utensils } from 'lucide-react';
+import { Clock, Minus, Plus, ReceiptText, Utensils } from '../../ui/icons/index.ts';
 import {
   COUNTER_ORDER,
   brandById,

@@ -26,7 +26,7 @@
  */
 
 import { HOME_PROPS, KIT_COLOURS, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
-import { ball, box, cylinder, decal, disc, lightPool, round, type Part } from '../shapes.tsx';
+import { ball, box, cylinder, disc, lightPool, round, type Part } from '../shapes.tsx';
 
 export const DEVICE_NODE = {
   blades: 'blades',
@@ -333,73 +333,6 @@ export function shoeRack(o: InteriorObjectDef): Part[] {
     const y = i % 2 === 0 ? h * 0.2 : h * 0.72;
     parts.push(round(colours[i] ?? PROPS.linen, [x, y + 0.04, 0], [0.11, 0.07, d * 0.8]));
   }
-  return parts;
-}
-
-/**
- * A pool: a stone coping round water, sunk to the floor. The water is two
- * flat sheets, the deeper one darker, so it reads as depth from above.
- */
-export function pool(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d } = o;
-  const lip = 0.22;
-  return [
-    box(HOME_PROPS.poolEdge, [0, 0.03, -d / 2 + lip / 2], [w, 0.06, lip]),
-    box(HOME_PROPS.poolEdge, [0, 0.03, d / 2 - lip / 2], [w, 0.06, lip]),
-    box(HOME_PROPS.poolEdge, [-w / 2 + lip / 2, 0.03, 0], [lip, 0.06, d - lip * 2]),
-    box(HOME_PROPS.poolEdge, [w / 2 - lip / 2, 0.03, 0], [lip, 0.06, d - lip * 2]),
-    decal(HOME_PROPS.poolDeep, [0, 0.012, 0], [w - lip * 2, d - lip * 2], { surface: 'floor' }),
-    decal(HOME_PROPS.poolWater, [-w * 0.08, 0.016, -d * 0.06], [w * 0.62, d * 0.5], {
-      surface: 'soft',
-      opacity: 0.55,
-    }),
-    // The ladder at the near end.
-    box(PROPS.steel, [w / 2 - lip - 0.2, 0.3, d / 2 - lip - 0.02], [0.02, 0.5, 0.02]),
-    box(PROPS.steel, [w / 2 - lip - 0.5, 0.3, d / 2 - lip - 0.02], [0.02, 0.5, 0.02]),
-  ];
-}
-
-/** A lounger: a slatted frame with a raised back and a cushion. Head at -Z. */
-export function lounger(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d } = o;
-  const seat = 0.32;
-  return [
-    box(HOME_PROPS.loungerFrame, [0, seat - 0.04, d * 0.12], [w, 0.05, d * 0.74]),
-    round(HOME_PROPS.lounger, [0, seat, d * 0.12], [w * 0.92, 0.06, d * 0.7]),
-    round(HOME_PROPS.lounger, [0, seat + 0.2, -d * 0.36], [w * 0.92, 0.06, d * 0.3], {
-      turn: [-0.8, 0, 0],
-    }),
-    ...[
-      [-w / 2 + 0.05, -d / 2 + 0.1],
-      [w / 2 - 0.05, -d / 2 + 0.1],
-      [-w / 2 + 0.05, d / 2 - 0.05],
-      [w / 2 - 0.05, d / 2 - 0.05],
-    ].map(([x, z]) =>
-      box(HOME_PROPS.loungerFrame, [x ?? 0, (seat - 0.06) / 2, z ?? 0], [0.04, seat - 0.06, 0.04]),
-    ),
-  ];
-}
-
-/** A parasol: a weighted base, a pole and an eight-sided canopy. */
-export function parasol(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  const r = w / 2;
-  const parts: Part[] = [
-    cylinder(PROPS.charcoal, [0, 0.04, 0], [0.18, 0.2, 0.08]),
-    cylinder(PROPS.woodPale, [0, h / 2, 0], [0.022, 0.022, h]),
-  ];
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * Math.PI * 2;
-    parts.push(
-      box(
-        i % 2 === 0 ? HOME_PROPS.parasol : HOME_PROPS.parasolStripe,
-        [Math.cos(a) * r * 0.48, h - 0.16, Math.sin(a) * r * 0.48],
-        [r * 0.98, 0.02, r * 0.42],
-        { turn: [0, -a, 0.3], surface: 'leaf' },
-      ),
-    );
-  }
-  parts.push(ball(PROPS.woodPale, [0, h + 0.02, 0], 0.04));
   return parts;
 }
 

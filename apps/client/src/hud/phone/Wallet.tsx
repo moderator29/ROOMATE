@@ -11,7 +11,7 @@
  * here computes a price, and nothing here decides a balance.
  */
 
-import { ArrowUpRight, Coins } from 'lucide-react';
+import { ArrowUpRight, Coins } from '../../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { useGameStore } from '../../game/store.ts';
 import styles from './phone.module.css';

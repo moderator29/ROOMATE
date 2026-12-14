@@ -4,7 +4,8 @@
  *
  * Two looping emitters ride the car's own position: the idle, full at a
  * standstill, and the drive loop, rising and pitching up with speed. Setting
- * off from a stop plays the pull-away where the car is. The numbers are
+ * off from a stop plays the pull-away where the car is. Getting in is the
+ * door and then the starter; getting out is the engine dying and the door. The numbers are
  * `ENGINE_SETS` and `ENGINE_OF_KIND` in content; the speed is the one the
  * drive already publishes (`perfStats.driveSpeedMps`), read ten times a
  * second, so the car does no extra per-frame work.
@@ -14,7 +15,7 @@ import { useEffect } from 'react';
 import { ENGINE_OF_KIND, ENGINE_SETS, vehicleKind, type VehicleKindId } from '@roomate/content';
 import { topSpeedOf } from '@roomate/sim';
 import { perfStats } from '../perf/stats.ts';
-import { playAt, registerEmitter } from './engine/engine.ts';
+import { playAt, playCentred, registerEmitter } from './engine/engine.ts';
 
 const EVERY_MS = 100;
 
@@ -52,6 +53,8 @@ export function EngineTone({ kindId, drivenRef }: EngineToneProps): null {
     };
     const idle = registerEmitter({ sound: set.idle, at, cls: 'large', loop: true });
     const drive = registerEmitter({ sound: set.drive, at, cls: 'large', loop: true, gain: 0 });
+    if (set.door !== undefined) playCentred(set.door);
+    if (set.start !== undefined) playCentred(set.start, 0.6);
     let standing = true;
     const tick = (): void => {
       const speed = Math.abs(perfStats.driveSpeedMps);
@@ -73,6 +76,8 @@ export function EngineTone({ kindId, drivenRef }: EngineToneProps): null {
       window.clearInterval(timer);
       idle.dispose();
       drive.dispose();
+      if (set.stop !== undefined) playCentred(set.stop);
+      if (set.door !== undefined) playCentred(set.door, 0.5);
     };
   }, [kindId, drivenRef]);
 

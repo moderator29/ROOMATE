@@ -7,8 +7,9 @@
  */
 
 import { useMemo } from 'react';
-import { getCharacter, type CharacterId, type StepFootwear } from '@roomate/content';
-import { feetOf } from '@roomate/sim';
+import { getCharacter, MARKET_ROW, type CharacterId, type StepFootwear } from '@roomate/content';
+import { feetOf, weatherOnDay } from '@roomate/sim';
+import { useGameStore } from '../game/store.ts';
 import { outfitFrom, useThings } from '../state/things.ts';
 
 export function useFeet(characterId: CharacterId | undefined): StepFootwear {
@@ -18,4 +19,10 @@ export function useFeet(characterId: CharacterId | undefined): StepFootwear {
     const own = characterId === undefined ? 'none' : getCharacter(characterId).ownFootwear;
     return feetOf(own, outfitFrom({ items, placements, nextId: 1 }).feet);
   }, [characterId, items, placements]);
+}
+
+/** Whether the ground out of doors is wet today: the day's weather is rain. */
+export function useWetGround(): boolean {
+  const day = useGameStore((s) => s.clock.day);
+  return weatherOnDay(MARKET_ROW.seed, day).id === 'rain';
 }

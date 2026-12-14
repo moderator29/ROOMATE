@@ -79,6 +79,16 @@ export const FOOTSTEP_SOUND: Readonly<Record<StepFootwear, SurfaceSteps>> = {
 };
 
 /**
+ * Out of doors in the rain, a bare foot on paving or tarmac slaps water:
+ * the wet-tile recording, on the surfaces it replaces. Shod feet keep their
+ * own steps (the rain bed carries the wet under them).
+ */
+export const WET_PAD: Readonly<Partial<Record<FloorSurface, AudioLevelName>>> = {
+  stone: 'padTile',
+  tarmac: 'padTile',
+};
+
+/**
  * A barefoot run is the same pad landing harder: a little louder and a
  * little higher, rather than a second recording.
  */
@@ -348,6 +358,10 @@ export interface EngineSet {
   readonly rate: readonly [number, number];
   /** Metres a second above which a stopped vehicle counts as pulling away. */
   readonly setOff: number;
+  /** Getting in and out: the door, the starter, the engine dying. A bike has none. */
+  readonly door?: AudioLevelName;
+  readonly start?: AudioLevelName;
+  readonly stop?: AudioLevelName;
 }
 
 export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
@@ -358,6 +372,9 @@ export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
     passBy: 'carPass',
     rate: [0.8, 1.35],
     setOff: 1.2,
+    door: 'carDoorOpen',
+    start: 'carStart',
+    stop: 'carStop',
   },
   motorbike: {
     idle: 'bikeIdle',
@@ -375,6 +392,9 @@ export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
     passBy: 'busPass',
     rate: [0.9, 1.5],
     setOff: 0.8,
+    door: 'carDoorOpen',
+    start: 'carStart',
+    stop: 'carStop',
   },
 };
 

@@ -35,7 +35,8 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   Since 14 December (Lane 29, `tools/audio/import-library.ts`) also the
   glass and front-door hardware, the lift doors, the fan and the air
   conditioner, the garden, night and fountain beds of Fairlight Square, and
-  the car's idle and driving engine loops.
+  the car's idle and driving engine loops, its doors and its starter, and
+  the waves and the lapping water of the waterfront.
 
   > "Oculus Audio Pack 01" by Oculus VR, LLC
   > (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
@@ -64,6 +65,8 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   Engines: amthomas101 (175836), lmbubec (119455), brucehep (724078),
   TheNashvilleJason (420464), JPBILLINGSLEYJR (484486), bikesnbassboi
   (540398), lauramellis (263111), Ryding (110130).
+  The rest of the city: Snapper4298 (166703), clif_creates (251977),
+  xkeril (628404), brunoboselli (871591).
 
 Nothing is ripped from another game, film or brand, and nothing carries a
 logo. No sound in the set is a voice saying words in any language: the game

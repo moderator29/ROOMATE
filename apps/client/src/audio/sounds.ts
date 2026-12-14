@@ -255,6 +255,16 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   storyCueTowerQuay: { file: 'story-cue-tower-quay', channel: 'music', loop: true },
   storyCueLampside: { file: 'story-cue-lampside', channel: 'music', loop: true },
   storyCueTheGreen: { file: 'story-cue-the-green', channel: 'music', loop: true },
+  // The rest of the city, and getting into a car.
+  toneWaves: { file: 'tone-waves', channel: 'ambience', loop: true },
+  toneLapping: { file: 'tone-lapping', channel: 'ambience', loop: true },
+  gulls: { file: 'gulls', channel: 'ambience' },
+  toneRunway: { file: 'tone-runway', channel: 'ambience', loop: true },
+  toneRingRoad: { file: 'tone-ring-road', channel: 'ambience', loop: true },
+  toneDrips: { file: 'tone-drips', channel: 'ambience', loop: true },
+  carDoorOpen: { file: 'car-door-open', channel: 'sfx' },
+  carStart: { file: 'car-start', channel: 'sfx' },
+  carStop: { file: 'car-stop', channel: 'sfx' },
   // Crowd walla by density.
   wallaOutSparse: { file: 'walla-out-sparse', channel: 'ambience', loop: true },
   wallaOutBusy: { file: 'walla-out-busy', channel: 'ambience', loop: true },

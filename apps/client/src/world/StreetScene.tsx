@@ -58,7 +58,7 @@ import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
-import { useFeet } from '../audio/useFeet.ts';
+import { useFeet, useWetGround } from '../audio/useFeet.ts';
 import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
@@ -327,6 +327,7 @@ export function StreetScene({
    */
   const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
   const feet = useFeet(characterId);
+  const wet = useWetGround();
   /*
    * The market's stalls and the pavement counters, drawn in the district's
    * own instanced meshes.
@@ -417,7 +418,7 @@ export function StreetScene({
         body, and the stick answered with nothing until now. Paving and
         tarmac are two samples the flat already carries.
       */}
-        <Footsteps motion={motionRef} surface={underfoot} feet={feet} />
+        <Footsteps motion={motionRef} surface={underfoot} feet={feet} wet={wet} />
         {/* Fairlight Square's garden, night and fountain, by distance. */}
         <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}

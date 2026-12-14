@@ -16,6 +16,7 @@ import {
   AUDIO_MIX,
   BAREFOOT_RUN,
   FOOTSTEP_SOUND,
+  WET_PAD,
   MOVEMENT,
   type StepFootwear,
 } from '@roomate/content';
@@ -48,12 +49,15 @@ export interface FootstepsProps {
    * the default is the pad, not the shoe.
    */
   readonly feet?: StepFootwear;
+  /** Rain on the ground: bare feet slap water on paving and tarmac. */
+  readonly wet?: boolean;
 }
 
 export function Footsteps({
   motion,
   surface: surfaceOf = surfaceAt,
   feet = 'none',
+  wet = false,
 }: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
@@ -71,7 +75,10 @@ export function Footsteps({
 
     phase.current -= 1;
     left.current = !left.current;
-    const step = FOOTSTEP_SOUND[feet][surfaceOf(motion.current.x, motion.current.z)];
+    const surface = surfaceOf(motion.current.x, motion.current.z);
+    const dry = FOOTSTEP_SOUND[feet][surface];
+    const splash = wet && feet === 'none' ? WET_PAD[surface] : undefined;
+    const step = splash === undefined ? dry : { ...dry, walk: splash, run: splash };
     // A run on a pad is the same pad landing harder, not another recording.
     const land = running && feet !== 'shoes' ? BAREFOOT_RUN : { gain: 1, rate: 1 };
     const foot = left.current ? OFF_FOOT : { gain: 1, rate: 1 };

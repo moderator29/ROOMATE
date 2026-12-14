@@ -32,6 +32,9 @@ export const SOUND_ZONE_IDS = [
   'tower-quay',
   'lampside',
   'the-green',
+  'waterfront',
+  'airport-edge',
+  'ring-road',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -391,6 +394,7 @@ function applianceEmitters(
  */
 const OPEN_AIR: readonly ZoneBed[] = [
   { sound: 'toneRain', gain: 1, drive: 'rain' },
+  { sound: 'toneDrips', gain: 0.6, weather: 'wet' },
   { sound: 'windLight', gain: 0.7, drive: 'wind' },
   { sound: 'windStrong', gain: 0.8, drive: 'wind', weather: 'wet' },
   { sound: 'wallaOutSparse', gain: 0.8, drive: 'walla-sparse' },
@@ -577,6 +581,39 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     'toneGreenNight',
     STREET_LIFE,
   ),
+  /* The waterfront: waves, the lapping at the pier, gulls by day. Its night is the water itself. */
+  waterfront: {
+    id: 'waterfront',
+    kind: 'district',
+    beds: [
+      { sound: 'toneWaves', gain: 1 },
+      { sound: 'toneLapping', gain: 0.8 },
+      { sound: 'toneStreet', gain: 0.3, drive: 'crowd', phase: 'day' },
+      ...OPEN_AIR,
+    ],
+    scatters: [
+      { sound: 'gulls', hours: [6, 20], gap: [20, 60], gain: [0.2, 0.5], rate: [0.9, 1.1] },
+      ...STREET_LIFE,
+    ],
+  },
+  /* The airport district: the apron's jets, quieter at night but never off. */
+  'airport-edge': {
+    id: 'airport-edge',
+    kind: 'district',
+    beds: [
+      { sound: 'toneRunway', gain: 1, drive: 'crowd' },
+      { sound: 'toneStreet', gain: 0.4, drive: 'crowd', phase: 'day' },
+      ...OPEN_AIR,
+    ],
+    scatters: STREET_LIFE,
+  },
+  /* The Ring Road: traffic is the bed, and the night thins it. */
+  'ring-road': {
+    id: 'ring-road',
+    kind: 'district',
+    beds: [{ sound: 'toneRingRoad', gain: 1, drive: 'crowd' }, ...OPEN_AIR],
+    scatters: STREET_LIFE,
+  },
 };
 
 /** Where a running story's beat puts the ear (STORY-SOUND.md). */

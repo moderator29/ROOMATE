@@ -237,6 +237,16 @@ export const AUDIO_LEVELS = {
   storyCueTowerQuay: 0.42,
   storyCueLampside: 0.42,
   storyCueTheGreen: 0.42,
+  // The rest of the city, and getting into a car (Lane 29).
+  toneWaves: 0.4,
+  toneLapping: 0.55,
+  gulls: 0.3,
+  toneRunway: 0.3,
+  toneRingRoad: 0.32,
+  toneDrips: 0.36,
+  carDoorOpen: 0.35,
+  carStart: 0.26,
+  carStop: 0.18,
   // Crowd walla by density (`WALLA_TIERS`): under the place, never over it.
   wallaOutSparse: 0.22,
   wallaOutBusy: 0.26,

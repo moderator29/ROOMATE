@@ -463,7 +463,7 @@ export const ROOM_FRAME = {
   /** How far it may slide from the near edge, as a share of the floor in front of the aim. */
   nearHold: 0.85,
   /** The closest a room shot comes in, as a share of the stop's distance. */
-  fitMin: 0.62,
+  fitMin: 0.45,
   /** Room to spare round a room fitted to the frame, metres each side. */
   fitSpare: 0.4,
   /** How long the camera takes to come in to a small room or back out. */

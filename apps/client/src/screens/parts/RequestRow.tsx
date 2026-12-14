@@ -43,52 +43,56 @@ export function RequestRow({
 
   return (
     <li className={styles.row} data-testid={`request-${String(request.id)}`}>
-      <div className={styles.head}>
-        <span className={styles.who}>{who}</span>
-        <Coins amountMinor={request.amountMinor} />
-      </div>
-      <p className={styles.note}>{note}</p>
-      {refusal === null ? null : (
-        <p className={styles.refusal} role="alert">
-          {refusal}
-        </p>
-      )}
-      <div className={styles.actions}>
-        {side === 'owed' ? (
-          <>
-            <Button
-              size="s"
-              onClick={onPay}
-              loading={busy}
-              loadingLabel={t('ask.paying')}
-              feedback="confirm"
-              testId={`pay-${String(request.id)}`}
-            >
-              {t('ask.pay')}
-            </Button>
+      <div className={styles.grid}>
+        <div className={styles.head}>
+          <span className={styles.who}>{who}</span>
+          <span className={styles.amount}>
+            <Coins amountMinor={request.amountMinor} />
+          </span>
+          <p className={styles.note}>{note}</p>
+          {refusal === null ? null : (
+            <p className={styles.refusal} role="alert">
+              {refusal}
+            </p>
+          )}
+        </div>
+        <div className={styles.actions}>
+          {side === 'owed' ? (
+            <>
+              <Button
+                size="s"
+                onClick={onPay}
+                loading={busy}
+                loadingLabel={t('ask.paying')}
+                feedback="confirm"
+                testId={`pay-${String(request.id)}`}
+              >
+                {t('ask.pay')}
+              </Button>
+              <Button
+                size="s"
+                variant="ghost"
+                onClick={onDecline}
+                disabled={busy}
+                feedback="cancel"
+                testId={`decline-${String(request.id)}`}
+              >
+                {t('ask.decline')}
+              </Button>
+            </>
+          ) : (
             <Button
               size="s"
               variant="ghost"
-              onClick={onDecline}
+              onClick={onCancel}
               disabled={busy}
               feedback="cancel"
-              testId={`decline-${String(request.id)}`}
+              testId={`cancel-${String(request.id)}`}
             >
-              {t('ask.decline')}
+              {t('ask.cancel')}
             </Button>
-          </>
-        ) : (
-          <Button
-            size="s"
-            variant="ghost"
-            onClick={onCancel}
-            disabled={busy}
-            feedback="cancel"
-            testId={`cancel-${String(request.id)}`}
-          >
-            {t('ask.cancel')}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
     </li>
   );

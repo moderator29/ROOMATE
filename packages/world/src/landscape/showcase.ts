@@ -25,7 +25,12 @@
  *   planting round the plunge pool at roof level, clear of the lift.
  */
 
-import type { ClimateBand, PlantingSetting, ShowcaseId } from '@roomate/content';
+import {
+  speciesOf,
+  type ClimateBand,
+  type PlantingSetting,
+  type ShowcaseId,
+} from '@roomate/content';
 import type { Bounds } from '../district/types.js';
 import { NO_KEEPOUTS } from './types.js';
 import type { Keepouts, LawnRecord, PlantRecord, PlantingContext, Point } from './types.js';
@@ -319,15 +324,26 @@ export function showcasePlanting(site: ShowcaseSite): ShowcasePlanting {
             width: Math.max(...xs) - Math.min(...xs) + 1.1,
             depth: Math.max(...zs) - Math.min(...zs) + 1.1,
           };
-          group.forEach((p, k) => {
-            const { container: _drawnByTheBed, ...record } = fitContainer({
-              ...p,
+          /* The bed itself is a full planter (rows and trailing edges); the
+             corner palms stand in it on its soil. */
+          const bed = plantSlot(
+            'planter',
+            {
+              id: `${group[0]?.id ?? 'pool'}-bed`,
+              x: box.x,
+              z: box.z,
               y,
-              container: 'planter' as const,
-              soil: 0.55,
-            });
-            plants.push(k === 0 ? { ...record, planterBox: box } : record);
-          });
+              width: box.width,
+              depth: box.depth,
+            },
+            band,
+          ).plants.filter(
+            (p) => speciesOf(p.species).form !== 'palm' || p.planterBox !== undefined,
+          );
+          plants.push(...bed);
+          for (const palm of group.filter((p) => speciesOf(p.species).form === 'palm')) {
+            plants.push({ ...palm, y, soil: 0.62 });
+          }
         }
       }
     }

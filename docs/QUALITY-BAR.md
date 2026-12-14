@@ -45,3 +45,8 @@ An honest note: the reference is a desktop console engine. A phone browser canno
 ## How each lane proves it
 
 Before calling anything done: a screenshot at 844x390 from the low third-person camera, placed side by side with a reference frame in the hand-back. If it does not look like the same class of game, it is not done.
+
+## Added 17:15: the third recording and the wardrobe
+
+- `1ce1749c-*.jpg` adds the same city at street level and from a driver's seat, and a night city with wet neon streets and cars. His words: "the city views looking at building everything areas houses etc… that's the quality bar in looks, not looking like mainly sims game anymore but… it's all still there". Every life-sim system stays. The look leaves the toy-box room view behind for a real city seen at eye level.
+- `docs/refs/founder-bugs/2026-12-14/inside-wardrobe.png`: the character stands inside the wardrobe, dithered through it. It is a collision bug (Lane 6, Lane 7), not a camera fade. The dialogue list also sits over the scene and the characters (Lane 5).

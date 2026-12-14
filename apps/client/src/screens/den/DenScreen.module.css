@@ -12,7 +12,7 @@
   gap: var(--s-4);
 }
 
-@media (min-width: 768px) {
+@container sheet (min-width: 600px) {
   .columns {
     grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     align-items: start;

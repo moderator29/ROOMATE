@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import {
   Camera,
   Gamepad2,
@@ -16,7 +17,6 @@ import {
   Button,
   Modal,
   Panel,
-  Screen,
   SegmentedControl,
   Toggle,
   Slider,
@@ -36,7 +36,6 @@ import {
 } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
-import { SubHeader } from './SubHeader.tsx';
 import styles from './SettingsScreen.module.css';
 
 const QUALITY_LABEL: Record<GraphicsQuality, string> = {
@@ -149,17 +148,13 @@ export function SettingsScreen(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('settings.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="settings-screen"
-      header={
-        <SubHeader
-          title={t('settings.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <div className={styles.layout}>
         {/*
@@ -565,6 +560,6 @@ export function SettingsScreen(): React.JSX.Element {
       >
         {t('settings.reset.confirm.body')}
       </Modal>
-    </Screen>
+    </ScreenSheet>
   );
 }

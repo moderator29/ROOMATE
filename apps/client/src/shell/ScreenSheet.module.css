@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   width: min(62%, 560px);
-  min-width: min(100%, 440px);
+  min-width: min(100%, 420px);
   background:
     linear-gradient(
       180deg,
@@ -73,8 +73,9 @@
   animation: enter var(--dur-slow) var(--ease) both;
 }
 
+/* On a phone a wide sheet is still at most 62%: the world keeps its third. */
 .wide {
-  width: min(78%, 900px);
+  width: min(62%, 560px);
 }
 
 .body {

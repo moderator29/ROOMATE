@@ -15,14 +15,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Archive,
-  ChefHat,
-  ListChecks,
-  Refrigerator,
-  ShoppingBasket,
-  TriangleAlert,
-} from 'lucide-react';
-import {
   formatCoins,
   larderText,
   NEED_DISPLAY,
@@ -44,7 +36,17 @@ import {
   usedSlots,
 } from '@roomate/sim';
 import { playMoment, type WorldMoment } from '../../audio/index.ts';
-import { Button, EmptyState, Meter, Panel, Screen } from '../../ui/index.ts';
+import { Button, EmptyState, Meter, Screen } from '../../ui/index.ts';
+import { LifeLayout } from '../lifekit/LifeLayout.tsx';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
+import {
+  Archive,
+  ChefHat,
+  ListChecks,
+  Refrigerator,
+  ShoppingBasket,
+  TriangleAlert,
+} from '../lifekit/icons.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useJarClock } from '../../state/jar.ts';
 import { useRouter } from '../../state/router.ts';
@@ -165,233 +167,246 @@ export function LarderScreen(): React.JSX.Element {
       }
       testId="larder-screen"
     >
-      <nav className={styles.tabs} aria-label={larderText('larder.title')}>
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className={styles.tab}
-            aria-current={tab === entry.id}
-            onClick={() => {
-              setTab(entry.id);
-            }}
-            data-testid={`larder-tab-${entry.id}`}
-          >
-            <span aria-hidden="true">{entry.icon}</span>
-            {entry.label}
-          </button>
-        ))}
-      </nav>
+      <LifeLayout
+        summary={
+          <>
+            <nav className={styles.tabs} aria-label={larderText('larder.title')}>
+              {TABS.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className={styles.tab}
+                  aria-current={tab === entry.id}
+                  onClick={() => {
+                    setTab(entry.id);
+                  }}
+                  data-testid={`larder-tab-${entry.id}`}
+                >
+                  <span aria-hidden="true">{entry.icon}</span>
+                  {entry.label}
+                </button>
+              ))}
+            </nav>
 
-      <div className={styles.hunger}>
-        <Meter
-          label={NEED_DISPLAY.hunger.label}
-          value={needs.hunger / 100}
-          tone="gold"
-          showValue
-          testId="larder-hunger"
-        />
-        <p className={styles.note} data-testid="larder-days">
-          {daysLine}
-        </p>
-      </div>
-
-      {spoiled.length === 0 ? null : (
-        <Panel tone="gold" testId="larder-spoiled">
-          <div className={styles.alert}>
-            <span className={styles.alertIcon} aria-hidden="true">
-              <TriangleAlert size={22} strokeWidth={2.6} />
-            </span>
-            <div>
-              <h3 className={styles.recipeName}>{larderText('larder.spoiled.heading')}</h3>
-              <p className={styles.recipeLine}>
-                {spoiled.length === 1
-                  ? larderText('larder.spoiled.one', {
-                      name: kitchenName(spoiled[0]?.itemId ?? ''),
-                      amount: formatCoins(spoiled[0]?.paidMinor ?? 0),
-                    })
-                  : larderText('larder.spoiled.line', {
-                      count: spoiled.reduce((sum, line) => sum + line.count, 0),
-                      amount: formatCoins(spoiled.reduce((sum, line) => sum + line.paidMinor, 0)),
-                    })}
+            <div className={styles.hunger}>
+              <Meter
+                label={NEED_DISPLAY.hunger.label}
+                value={needs.hunger / 100}
+                tone="gold"
+                showValue
+                testId="larder-hunger"
+              />
+              <p className={styles.note} data-testid="larder-days">
+                {daysLine}
               </p>
             </div>
-            <Button
-              size="s"
-              variant="danger"
-              onClick={() => {
-                const gone = binSpoiled(day);
-                playMoment('food-binned');
-                toast(
-                  larderText('larder.spoiled.cleared', { amount: formatCoins(gone.lostMinor) }),
-                  'warning',
-                );
-              }}
-              feedback="cancel"
-              testId="larder-bin-spoiled"
-            >
-              {larderText('larder.spoiled.clear')}
-            </Button>
-          </div>
-        </Panel>
-      )}
 
-      {tab === 'stock' ? (
-        <div className={styles.stack}>
-          {bag.length === 0 ? null : (
-            <Panel
-              title={larderText('larder.stock.bag.heading')}
-              action={
-                <Button
-                  size="s"
-                  onClick={() => {
-                    say(putAwayAll(day), 'food-chilled');
-                  }}
-                  feedback="confirm"
-                  testId="larder-putaway-all"
-                >
-                  {larderText('larder.stock.putaway.all')}
-                </Button>
-              }
-              testId="larder-bag"
-            >
-              <p className={styles.note}>{larderText('larder.stock.bag.line')}</p>
-              <ul className={styles.rows}>
-                {bag.map((line) => (
-                  <li key={line.id} className={styles.row}>
-                    <span className={styles.rowIcon} aria-hidden="true">
-                      <ShoppingBasket size={20} strokeWidth={2.4} />
-                    </span>
-                    <span className={styles.rowBody}>
-                      <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
-                      <span className={styles.rowMeta}>
-                        {larderText('larder.stock.portions', { count: line.count })}
-                      </span>
-                    </span>
-                    <span className={styles.rowActions}>
-                      {LARDER_PLACES.map((place) => (
-                        <Button
-                          key={place.id}
-                          size="s"
-                          variant={place.id === 'chiller' ? 'secondary' : 'ghost'}
-                          onClick={() => {
-                            say(
-                              putAwayLine(line.id, place.id, day),
-                              place.id === 'chiller' ? 'food-chilled' : 'food-shelved',
-                            );
-                          }}
-                          feedback="confirm"
-                          testId={`larder-putaway-${place.id}-${String(line.id)}`}
-                        >
-                          {place.name}
-                        </Button>
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
-
-          {LARDER_PLACES.map((place) => {
-            const lines = contentsOf(larder, place.id);
-            const ordered = stock.filter((line) => lines.some((entry) => entry.id === line.id));
-            return (
-              <Panel
-                key={place.id}
-                title={place.name}
-                action={
-                  <span className={styles.slots} data-testid={`larder-slots-${place.id}`}>
-                    {larderText('larder.stock.slots', {
-                      used: usedSlots(larder, place.id),
-                      total: place.slots,
-                    })}
+            {spoiled.length === 0 ? null : (
+              <div className={styles.alertBox} data-testid="larder-spoiled">
+                <div className={styles.alert}>
+                  <span className={styles.alertIcon} aria-hidden="true">
+                    <TriangleAlert size={18} />
                   </span>
-                }
-                testId={`larder-place-${place.id}`}
-              >
-                <p className={styles.note}>{place.line}</p>
-                {ordered.length === 0 ? (
-                  <p className={styles.note}>{larderText('larder.stock.empty.line')}</p>
-                ) : (
-                  <ul className={styles.rows}>
-                    {ordered.map((line) => {
-                      const life = lineLife(larder, line, day);
-                      if (life === undefined) return null;
-                      const other: LarderPlaceId = place.id === 'shelf' ? 'chiller' : 'shelf';
-                      return (
-                        <FoodRow
-                          key={line.id}
-                          line={line}
-                          life={life}
-                          place={place.id}
-                          onEat={() => {
-                            say(eatLine(line.id, day), 'food-eaten');
-                          }}
-                          onMove={() => {
-                            say(
-                              freeSlots(larder, other) >= line.count
-                                ? moveLine(line.id, other)
-                                : { ok: false, reason: larderText('larder.full') },
-                              'food-moved',
-                            );
-                          }}
-                          onBin={() => {
-                            say(binLine(line.id, day), 'food-binned');
-                          }}
-                        />
+                  <div>
+                    <h3 className={styles.recipeName}>{larderText('larder.spoiled.heading')}</h3>
+                    <p className={styles.recipeLine}>
+                      {spoiled.length === 1
+                        ? larderText('larder.spoiled.one', {
+                            name: kitchenName(spoiled[0]?.itemId ?? ''),
+                            amount: formatCoins(spoiled[0]?.paidMinor ?? 0),
+                          })
+                        : larderText('larder.spoiled.line', {
+                            count: spoiled.reduce((sum, line) => sum + line.count, 0),
+                            amount: formatCoins(
+                              spoiled.reduce((sum, line) => sum + line.paidMinor, 0),
+                            ),
+                          })}
+                    </p>
+                  </div>
+                  <Button
+                    size="s"
+                    variant="danger"
+                    onClick={() => {
+                      const gone = binSpoiled(day);
+                      playMoment('food-binned');
+                      toast(
+                        larderText('larder.spoiled.cleared', {
+                          amount: formatCoins(gone.lostMinor),
+                        }),
+                        'warning',
                       );
-                    })}
-                  </ul>
-                )}
-              </Panel>
-            );
-          })}
+                    }}
+                    feedback="cancel"
+                    testId="larder-bin-spoiled"
+                  >
+                    {larderText('larder.spoiled.clear')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
+        }
+      >
+        {tab === 'stock' ? (
+          <div className={styles.stack}>
+            {bag.length === 0 ? null : (
+              <LifeSection
+                title={larderText('larder.stock.bag.heading')}
+                action={
+                  <Button
+                    size="s"
+                    onClick={() => {
+                      say(putAwayAll(day), 'food-chilled');
+                    }}
+                    feedback="confirm"
+                    testId="larder-putaway-all"
+                  >
+                    {larderText('larder.stock.putaway.all')}
+                  </Button>
+                }
+                testId="larder-bag"
+              >
+                <p className={styles.note}>{larderText('larder.stock.bag.line')}</p>
+                <ul className={styles.rows}>
+                  {bag.map((line) => (
+                    <li key={line.id} className={styles.row}>
+                      <span className={styles.rowIcon} aria-hidden="true">
+                        <ShoppingBasket size={18} />
+                      </span>
+                      <span className={styles.rowBody}>
+                        <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
+                        <span className={styles.rowMeta}>
+                          {larderText('larder.stock.portions', { count: line.count })}
+                        </span>
+                      </span>
+                      <span className={styles.rowActions}>
+                        {LARDER_PLACES.map((place) => (
+                          <Button
+                            key={place.id}
+                            size="s"
+                            variant={place.id === 'chiller' ? 'secondary' : 'ghost'}
+                            onClick={() => {
+                              say(
+                                putAwayLine(line.id, place.id, day),
+                                place.id === 'chiller' ? 'food-chilled' : 'food-shelved',
+                              );
+                            }}
+                            feedback="confirm"
+                            testId={`larder-putaway-${place.id}-${String(line.id)}`}
+                          >
+                            {place.name}
+                          </Button>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </LifeSection>
+            )}
 
-          {stock.length === 0 && bag.length === 0 ? (
-            <EmptyState
-              icon={<Refrigerator size={40} strokeWidth={2.2} />}
-              title={larderText('larder.stock.empty.title')}
-              line={larderText('larder.stock.empty.line')}
-              action={
-                <Button
-                  onClick={() => {
-                    setTab('list');
-                  }}
+            {LARDER_PLACES.map((place) => {
+              const lines = contentsOf(larder, place.id);
+              const ordered = stock.filter((line) => lines.some((entry) => entry.id === line.id));
+              return (
+                <LifeSection
+                  key={place.id}
+                  title={place.name}
+                  action={
+                    <span className={styles.slots} data-testid={`larder-slots-${place.id}`}>
+                      {larderText('larder.stock.slots', {
+                        used: usedSlots(larder, place.id),
+                        total: place.slots,
+                      })}
+                    </span>
+                  }
+                  testId={`larder-place-${place.id}`}
                 >
-                  {larderText('larder.tab.list')}
-                </Button>
+                  <p className={styles.note}>{place.line}</p>
+                  {ordered.length === 0 ? (
+                    /* With the whole larder empty, the empty state below says it once. */
+                    stock.length === 0 && bag.length === 0 ? null : (
+                      <p className={styles.note}>{larderText('larder.stock.empty.line')}</p>
+                    )
+                  ) : (
+                    <ul className={styles.rows}>
+                      {ordered.map((line) => {
+                        const life = lineLife(larder, line, day);
+                        if (life === undefined) return null;
+                        const other: LarderPlaceId = place.id === 'shelf' ? 'chiller' : 'shelf';
+                        return (
+                          <FoodRow
+                            key={line.id}
+                            line={line}
+                            life={life}
+                            place={place.id}
+                            onEat={() => {
+                              say(eatLine(line.id, day), 'food-eaten');
+                            }}
+                            onMove={() => {
+                              say(
+                                freeSlots(larder, other) >= line.count
+                                  ? moveLine(line.id, other)
+                                  : { ok: false, reason: larderText('larder.full') },
+                                'food-moved',
+                              );
+                            }}
+                            onBin={() => {
+                              say(binLine(line.id, day), 'food-binned');
+                            }}
+                          />
+                        );
+                      })}
+                    </ul>
+                  )}
+                </LifeSection>
+              );
+            })}
+
+            {stock.length === 0 && bag.length === 0 ? (
+              <EmptyState
+                icon={<Refrigerator size={40} strokeWidth={2.2} />}
+                title={larderText('larder.stock.empty.title')}
+                line={larderText('larder.stock.empty.line')}
+                action={
+                  <Button
+                    onClick={() => {
+                      setTab('list');
+                    }}
+                  >
+                    {larderText('larder.tab.list')}
+                  </Button>
+                }
+                testId="larder-empty"
+              />
+            ) : null}
+          </div>
+        ) : null}
+
+        {tab === 'cook' ? (
+          <CookList
+            larder={larder}
+            day={day}
+            at={appliance}
+            onCook={(def) => {
+              setCooking(def);
+            }}
+          />
+        ) : null}
+
+        {tab === 'list' ? (
+          <BuyList
+            list={list}
+            onBuy={(itemId) => {
+              const bought = buy(itemId, at);
+              if (!bought.ok) {
+                toast(bought.reason, 'warning');
+                return;
               }
-              testId="larder-empty"
-            />
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === 'cook' ? (
-        <CookList
-          larder={larder}
-          day={day}
-          at={appliance}
-          onCook={(def) => {
-            setCooking(def);
-          }}
-        />
-      ) : null}
-
-      {tab === 'list' ? (
-        <BuyList
-          list={list}
-          onBuy={(itemId) => {
-            const bought = buy(itemId, at);
-            if (!bought.ok) {
-              toast(bought.reason, 'warning');
-              return;
-            }
-            toast(larderText('larder.list.bought', { name: kitchenName(itemId) }), 'success');
-          }}
-        />
-      ) : null}
+              toast(larderText('larder.list.bought', { name: kitchenName(itemId) }), 'success');
+            }}
+          />
+        ) : null}
+      </LifeLayout>
 
       <CookSheet
         recipe={cooking}

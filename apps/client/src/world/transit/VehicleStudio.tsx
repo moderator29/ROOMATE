@@ -15,15 +15,8 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import {
-  LIGHTING,
-  PALETTE,
-  VEHICLE_SHAPE,
-  vehicleKind,
-  type VehicleKindId,
-} from '@roomate/content';
-import { FleetParts, useFleetHandle } from './FleetParts.tsx';
-import { writeFleet } from './fleet.ts';
+import { LIGHTING, VEHICLE_SHAPE, vehicleKind, type VehicleKindId } from '@roomate/content';
+import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 
 export type StudioAngle = 'front' | 'side' | 'rear' | 'quarter' | 'wheel';
 
@@ -61,8 +54,7 @@ function Showpiece({
   const spin = useRef(0);
   useFrame((_, delta) => {
     if (turning) spin.current = (spin.current + delta * 2) % (Math.PI * 2);
-    writeFleet(
-      handle.current,
+    handle.current?.write(
       [
         {
           x: 0,
@@ -73,13 +65,14 @@ function Showpiece({
           spin: spin.current,
           /* Over on the lock, so the steer is a fact in the picture. */
           steer: VEHICLE_SHAPE.steerMax * 0.8,
+          lamps: { head: 0.3, tail: 0.25, indicator: 'none', reverse: false },
         },
       ],
       0,
       1,
     );
   });
-  return <FleetParts capacity={1} handle={handle} />;
+  return <VehicleFleetMesh capacity={1} handle={handle} prepare={[kindId]} />;
 }
 
 export interface VehicleStudioProps {
@@ -129,7 +122,7 @@ export function VehicleStudio({
       <directionalLight position={[-6, 4, -5]} intensity={0.55} />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[40, 40]} />
-        <meshLambertMaterial color={PALETTE.floorPale} />
+        <meshStandardMaterial color="#8b8c8e" roughness={0.55} metalness={0} />
       </mesh>
       <Showpiece kindId={kindId} colour={colour} turning={turning} />
     </Canvas>

@@ -313,8 +313,11 @@ export const MARKET_ROW = {
    * that turned out not to exist: parked cars join the moving fleet's five
    * instanced meshes (`apps/client/src/world/transit/parked.ts`), and since
    * they never move they are now written once when the district loads
-   * rather than every frame. Twelve is one every 15 m, which is a street
-   * people live on, for no draw call and no per-frame work at all.
+   * rather than every frame. Twelve was one every 15 m.
+   *
+   * Eight since 14 December, the founder's "organized neat street": about
+   * one every 22 m, each on an even pitch in its own bay with clear kerb
+   * either side, a street people live on rather than a wall of bonnets.
    */
-  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 12, planters: 5 },
+  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 8, planters: 5 },
 } as const;

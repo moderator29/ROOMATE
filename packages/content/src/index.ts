@@ -69,6 +69,7 @@ export * from './building/index.js';
 export * from './mall/index.js';
 export * from './interior/index.js';
 export * from './transit/index.js';
+export * from './vehicle/index.js';
 export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';
 export * from './vehicle/models/index.js';

@@ -19,8 +19,9 @@
 
 import { OWNED_KERB, VEHICLE_KINDS, type VehicleKind } from '@roomate/content';
 import { kerbSpots, type DistrictLayout, type DressingRecord } from '@roomate/world';
-import type { OwnedVehicle } from '@roomate/sim';
-import type { DrawnVehicle } from './fleet.ts';
+import type { OwnedVehicle, TrafficLane } from '@roomate/sim';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
+import { lanesOfDistrict } from './lanes.ts';
 
 /**
  * What is found parked on an ordinary street.
@@ -45,8 +46,31 @@ function hashOf(text: string): number {
   return hash >>> 0;
 }
 
+/**
+ * The heading of the traffic lane nearest a kerb point, which is the lane on
+ * that side of the road. The record's own heading, if there are no lanes.
+ */
+function withTraffic(record: DressingRecord, lanes: readonly TrafficLane[]): number {
+  let best: TrafficLane | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const lane of lanes) {
+    if (lane.length <= 0) continue;
+    const dirX = (lane.toX - lane.fromX) / lane.length;
+    const dirZ = (lane.toZ - lane.fromZ) / lane.length;
+    const along = (record.x - lane.fromX) * dirX + (record.z - lane.fromZ) * dirZ;
+    if (along < -4 || along > lane.length + 4) continue;
+    const across = Math.abs((record.x - lane.fromX) * -dirZ + (record.z - lane.fromZ) * dirX);
+    if (across < bestDistance) {
+      bestDistance = across;
+      best = lane;
+    }
+  }
+  if (best === null) return record.rotationY;
+  return Math.atan2(best.toX - best.fromX, best.toZ - best.fromZ);
+}
+
 /** One parked record, as a vehicle. Null when the mix is somehow empty. */
-function parkedVehicle(record: DressingRecord): DrawnVehicle | null {
+function parkedVehicle(record: DressingRecord, lanes: readonly TrafficLane[]): DrawnVehicle | null {
   const hash = hashOf(record.id);
   const kind = PARKED_MIX[hash % PARKED_MIX.length];
   if (kind === undefined) return null;
@@ -56,12 +80,11 @@ function parkedVehicle(record: DressingRecord): DrawnVehicle | null {
     x: record.x,
     z: record.z,
     /*
-     * The generator turns a parked car to face along the pavement it stands
-     * on. Half of them face the other way, which is what a row of parked
-     * cars actually looks like and what stops every bonnet pointing the
-     * same way down the Row.
+     * A parked car faces the way the traffic beside it runs, as cars parked
+     * on a street keeping right do: a neat row, every bonnet one way on one
+     * side of the road (the founder's "organized neat street").
      */
-    facing: record.rotationY + ((hash >>> 16) % 2 === 0 ? 0 : Math.PI),
+    facing: withTraffic(record, lanes),
     kindId: kind.id,
     colour,
     /*
@@ -78,9 +101,10 @@ function parkedVehicle(record: DressingRecord): DrawnVehicle | null {
 /** Every parked vehicle in a district, ready to be written into the fleet. */
 export function parkedVehiclesOf(layout: DistrictLayout): readonly DrawnVehicle[] {
   const out: DrawnVehicle[] = [];
+  const lanes = lanesOfDistrict(layout);
   for (const record of layout.dressing) {
     if (record.kind !== 'car') continue;
-    const vehicle = parkedVehicle(record);
+    const vehicle = parkedVehicle(record, lanes);
     if (vehicle !== null) out.push(vehicle);
   }
   return out;

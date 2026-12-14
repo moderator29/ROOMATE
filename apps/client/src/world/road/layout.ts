@@ -22,6 +22,7 @@
 import {
   CROSSING,
   DRAINAGE,
+  DRIVE_SIDE,
   GATE,
   KERB,
   MARKINGS,
@@ -650,7 +651,10 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     });
 
     /* Paint. */
-    const firstAgainst = cls.bands.findIndex((band) => band.flow === -1);
+    /* Where the two directions meet, whichever side traffic keeps to. */
+    const firstAgainst = cls.bands.findIndex(
+      (band, b) => b > 0 && band.flow !== 0 && cls.bands[b - 1]?.flow === -band.flow,
+    );
     const approachA = fromNode?.control === 'signals' || fromNode?.control === 'give-way';
     const approachB = toNode?.control === 'signals' || toNode?.control === 'give-way';
     const stopA = approachA
@@ -664,7 +668,7 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
         : 0.6
       : 0;
 
-    if (firstAgainst > 0 && cls.bands[firstAgainst - 1]?.flow === 1) {
+    if (firstAgainst > 0) {
       const offset = offsets[firstAgainst] ?? 0;
       const solidA = approachA ? stopA + MARKINGS.approachSolid : 0;
       const solidB = approachB ? len - stopB - MARKINGS.approachSolid : len;
@@ -776,9 +780,13 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
           const inboundRunning = cls.bands
             .map((x, idx) => (x.kind === 'running' && x.flow === inbound ? idx : -1))
             .filter((idx) => idx >= 0);
-          /* The lane nearest the driver's left kerb: the lowest band going along, the highest coming back. */
-          const kerbLane = atEnd ? Math.min(...inboundRunning) : Math.max(...inboundRunning);
-          const turn: -1 | 0 | 1 = inboundRunning.length > 1 && b === kerbLane ? -1 : 0;
+          /* The lane nearest the kerb traffic keeps to, which turns towards
+             it: keeping left, the lowest band going along and the highest
+             coming back; keeping right, the other way round. */
+          const lowest = (DRIVE_SIDE === 'left') === atEnd;
+          const kerbLane = lowest ? Math.min(...inboundRunning) : Math.max(...inboundRunning);
+          const kerbTurn: -1 | 1 = DRIVE_SIDE === 'left' ? -1 : 1;
+          const turn: -1 | 0 | 1 = inboundRunning.length > 1 && b === kerbLane ? kerbTurn : 0;
           push('white', arrow(tip, towards, turn), cls);
         }
       });

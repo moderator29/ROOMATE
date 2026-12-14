@@ -46,11 +46,12 @@ import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
+import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
 import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
-import type { DrawnVehicle } from './transit/fleet.ts';
+import type { DrawnVehicle } from './vehicle/drawn.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
@@ -146,6 +147,11 @@ export function StreetScene({
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
   const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
+  /* The junctions the road kit signals, so the cars obey the same poles. */
+  const signals = useMemo(
+    () => districtRoadNetwork(MARKET_ROW_LAYOUT).nodes.filter((node) => node.control === 'signals'),
+    [],
+  );
   /*
    * The street's parked cars, and the player's own at the kerb outside their
    * door. One fleet: a car you own is the same object as a car the generator
@@ -379,6 +385,7 @@ export function StreetScene({
           lanes={lanes}
           seed={MARKET_ROW_LAYOUT.def.seed}
           hours={sky.hour}
+          signals={signals}
           parked={parked}
           walkersRef={walkers}
           viewerRef={viewer}

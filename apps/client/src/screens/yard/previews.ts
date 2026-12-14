@@ -20,18 +20,19 @@ import type { VehicleKindId } from '@roomate/content';
 
 /** Kind id to the body colour it is photographed in. */
 export const SHOWROOM_PAINT: Readonly<Partial<Record<VehicleKindId, string>>> = {
-  bicycle: '#6f9f8c',
-  scooter: '#e4dccb',
-  motorcycle: '#4e6470',
-  compact: '#d9cdbc',
-  hatchback: '#bfc9b4',
-  sedan: '#9aa7b5',
-  family: '#c4a98f',
-  suv: '#6f7a68',
-  pickup: '#c4452f',
-  van: '#e4dccb',
-  delivery: '#9a7f62',
-  'large-suv': '#2a2724',
+  bicycle: '#2f6b5a',
+  scooter: '#e8e4dc',
+  motorcycle: '#2b2e33',
+  compact: '#3c6e8f',
+  hatchback: '#b3342b',
+  sedan: '#8d939a',
+  family: '#4a5a4c',
+  suv: '#2c3035',
+  pickup: '#9e2a22',
+  van: '#eceae5',
+  delivery: '#e8e6e1',
+  'large-suv': '#15171a',
+  coupe: '#9c1c1f',
 };
 
 /** Where the client serves the still from. */

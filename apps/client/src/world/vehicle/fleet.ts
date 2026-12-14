@@ -1,0 +1,376 @@
+/**
+ * Every vehicle on a street, in five draws.
+ *
+ * Bodies, glass, lenses and wheels are each one `BatchedMesh` holding every
+ * kind's geometry, and the shadows under them are one instanced quad. A
+ * vehicle is a slot: an instance in each batch, pointed at its kind's near
+ * or far shell by distance, painted by the batch colour, its lamps lit by
+ * the same. A street of forty moving cars and a hundred parked ones is five
+ * draw calls whatever the mix of kinds, and a slot that changes from a van
+ * to a scooter changes two numbers.
+ *
+ * Geometry is built the first time a kind is seen, one kind a frame, so a
+ * street does not stall while its whole catalogue is lofted at once. A kind
+ * still waiting is not drawn for those few frames.
+ */
+
+import {
+  BatchedMesh,
+  BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  PlaneGeometry,
+  Quaternion,
+  Vector3,
+  Vector4,
+  type Material,
+  type Texture,
+} from 'three';
+import { VEHICLE_LOOK, vehicleKind, type VehicleKindId } from '@roomate/content';
+import type { BuiltVehicle, WheelMount } from './geometry/carBody.ts';
+import { vehicleGeometry } from './geometry/catalog.ts';
+import { carWheel, spokedWheel } from './geometry/wheel.ts';
+import type { DrawnVehicle, VehicleLamps } from './drawn.ts';
+import {
+  bodyMaterial,
+  glassMaterial,
+  lampMaterial,
+  shadowMaterial,
+  wheelMaterial,
+} from './materials.ts';
+
+/** Most wheels any kind has. */
+const WHEELS_PER_SLOT = 4;
+
+type Lod = 'near' | 'far';
+
+/** A geometry with nothing in it, so an instance can exist before its kind does. */
+function emptyGeometry(extra: 'paint' | 'lamp' | null, colour: boolean): BufferGeometry {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+  geometry.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  if (colour)
+    geometry.setAttribute('color', new Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+  if (extra !== null) geometry.setAttribute(extra, new Float32BufferAttribute([0, 0, 0], 1));
+  geometry.setIndex([0, 1, 2]);
+  return geometry;
+}
+
+/** One batch, and the room it has left, grown when a kind will not fit. */
+class Batch {
+  readonly mesh: BatchedMesh;
+  private vertices = 0;
+  private indices = 0;
+  private reservedVertices: number;
+  private reservedIndices: number;
+  readonly empty: number;
+
+  constructor(instances: number, material: Material, placeholder: BufferGeometry, opaque: boolean) {
+    this.reservedVertices = 60_000;
+    this.reservedIndices = 180_000;
+    this.mesh = new BatchedMesh(instances, this.reservedVertices, this.reservedIndices, material);
+    this.mesh.sortObjects = !opaque;
+    this.mesh.frustumCulled = false;
+    this.empty = this.add(placeholder);
+  }
+
+  add(geometry: BufferGeometry): number {
+    const vertices = geometry.getAttribute('position').count;
+    const indices = geometry.index?.count ?? 0;
+    if (
+      this.vertices + vertices > this.reservedVertices ||
+      this.indices + indices > this.reservedIndices
+    ) {
+      this.reservedVertices = Math.max(this.reservedVertices * 2, this.vertices + vertices);
+      this.reservedIndices = Math.max(this.reservedIndices * 2, this.indices + indices);
+      this.mesh.setGeometrySize(this.reservedVertices, this.reservedIndices);
+    }
+    this.vertices += vertices;
+    this.indices += indices;
+    return this.mesh.addGeometry(geometry);
+  }
+}
+
+interface KindIds {
+  readonly body: Readonly<Record<Lod, number>>;
+  readonly glass: Readonly<Record<Lod, number>> | null;
+  readonly lamps: Readonly<Record<Lod, number>> | null;
+  readonly wheels: readonly WheelMount[];
+  readonly spoked: boolean;
+  readonly rim: Color;
+  readonly length: number;
+  readonly width: number;
+}
+
+const position = new Vector3();
+const turn = new Quaternion();
+const unitScale = new Vector3(1, 1, 1);
+const vehicleMatrix = new Matrix4();
+const wheelLocal = new Matrix4();
+const wheelPart = new Matrix4();
+const wheelMatrix = new Matrix4();
+const shadowMatrix = new Matrix4();
+const paint = new Color();
+const lampState = new Vector4();
+const shadowScale = new Vector3();
+const Y_AXIS = new Vector3(0, 1, 0);
+const X_AXIS = new Vector3(1, 0, 0);
+
+export interface FleetViewer {
+  readonly x: number;
+  readonly z: number;
+}
+
+export class VehicleFleet {
+  readonly object = new Group();
+  private readonly body: Batch;
+  private readonly glass: Batch;
+  private readonly lamps: Batch;
+  private readonly wheels: Batch;
+  private readonly shadows: InstancedMesh;
+  private readonly kinds = new Map<VehicleKindId, KindIds>();
+  private readonly waiting = new Set<VehicleKindId>();
+  private readonly wheelIds: Readonly<Record<'near' | 'far' | 'spoked', number>>;
+  private readonly slots: {
+    readonly body: number;
+    readonly glass: number;
+    readonly lamps: number;
+    readonly wheels: readonly number[];
+  }[] = [];
+  private readonly materials: readonly Material[];
+
+  constructor(readonly capacity: number) {
+    const body = bodyMaterial();
+    const glass = glassMaterial();
+    const lamps = lampMaterial();
+    const wheel = wheelMaterial();
+    const shadow = shadowMaterial();
+    this.materials = [body, glass, lamps, wheel, shadow];
+    this.body = new Batch(capacity, body, emptyGeometry('paint', true), true);
+    this.glass = new Batch(capacity, glass, emptyGeometry(null, false), false);
+    this.lamps = new Batch(capacity, lamps, emptyGeometry('lamp', true), true);
+    this.wheels = new Batch(capacity * WHEELS_PER_SLOT, wheel, emptyGeometry('paint', true), true);
+    this.wheelIds = {
+      near: this.wheels.add(carWheel('near')),
+      far: this.wheels.add(carWheel('far')),
+      spoked: this.wheels.add(spokedWheel()),
+    };
+    const pad = new PlaneGeometry(1, 1);
+    pad.rotateX(-Math.PI / 2);
+    this.shadows = new InstancedMesh(pad, shadow, capacity);
+    this.shadows.frustumCulled = false;
+    this.shadows.renderOrder = -1;
+    this.glass.mesh.renderOrder = 1;
+
+    for (let slot = 0; slot < capacity; slot += 1) {
+      const wheels: number[] = [];
+      for (let k = 0; k < WHEELS_PER_SLOT; k += 1)
+        wheels.push(this.wheels.mesh.addInstance(this.wheels.empty));
+      this.slots.push({
+        body: this.body.mesh.addInstance(this.body.empty),
+        glass: this.glass.mesh.addInstance(this.glass.empty),
+        lamps: this.lamps.mesh.addInstance(this.lamps.empty),
+        wheels,
+      });
+      this.hide(slot);
+    }
+    this.object.add(
+      this.shadows,
+      this.body.mesh,
+      this.wheels.mesh,
+      this.lamps.mesh,
+      this.glass.mesh,
+    );
+  }
+
+  /** Reflections for the paint and glass, when the scene has none of its own. */
+  setEnvironment(texture: Texture | null): void {
+    for (const material of this.materials) {
+      if ('envMap' in material) {
+        material.envMap = texture;
+        material.needsUpdate = true;
+      }
+    }
+  }
+
+  /** Build one waiting kind. Call once a frame. Returns whether anything was built. */
+  tick(): boolean {
+    const next = this.waiting.values().next();
+    if (next.done === true) return false;
+    this.waiting.delete(next.value);
+    this.register(next.value);
+    return true;
+  }
+
+  /** Build every kind now. For a showroom or a test, never for a street. */
+  prepare(ids: readonly VehicleKindId[]): void {
+    for (const id of ids) if (!this.kinds.has(id)) this.register(id);
+    for (const id of ids) this.waiting.delete(id);
+  }
+
+  private register(id: VehicleKindId): void {
+    const near = vehicleGeometry(id, 'near');
+    const far = vehicleGeometry(id, 'far');
+    const pair = (
+      batch: Batch,
+      pick: (b: BuiltVehicle) => BufferGeometry | null,
+    ): Record<Lod, number> | null => {
+      const n = pick(near);
+      const f = pick(far);
+      if (n === null || f === null) return null;
+      return { near: batch.add(n), far: batch.add(f) };
+    };
+    const bodies = pair(this.body, (b) => b.body);
+    if (bodies === null) return;
+    const kind = vehicleKind(id);
+    this.kinds.set(id, {
+      body: bodies,
+      glass: pair(this.glass, (b) => b.glass),
+      lamps: pair(this.lamps, (b) => b.lamps),
+      wheels: near.wheels,
+      spoked: near.rim === 'spoked',
+      rim: new Color(VEHICLE_LOOK.rims[near.rim]),
+      length: kind.length,
+      width: kind.width,
+    });
+  }
+
+  private hide(slot: number): void {
+    const ids = this.slots[slot];
+    if (ids === undefined) return;
+    this.body.mesh.setVisibleAt(ids.body, false);
+    this.glass.mesh.setVisibleAt(ids.glass, false);
+    this.lamps.mesh.setVisibleAt(ids.lamps, false);
+    for (const wheel of ids.wheels) this.wheels.mesh.setVisibleAt(wheel, false);
+    shadowMatrix.makeScale(0, 0, 0);
+    this.shadows.setMatrixAt(slot, shadowMatrix);
+    this.shadows.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * Write vehicles into slots `first` to `last`. `vehicles[0]` lands in
+   * `first`; a slot in the range with no vehicle is hidden.
+   */
+  write(
+    vehicles: readonly DrawnVehicle[],
+    first: number,
+    last: number,
+    viewer?: FleetViewer,
+    seconds = 0,
+  ): void {
+    const blinkOn = seconds % VEHICLE_LOOK.blinkSeconds < VEHICLE_LOOK.blinkSeconds / 2;
+    for (let slot = first; slot < Math.min(last, this.capacity); slot += 1) {
+      const vehicle = vehicles[slot - first];
+      const ids = this.slots[slot];
+      if (ids === undefined) continue;
+      if (vehicle === undefined) {
+        this.hide(slot);
+        continue;
+      }
+      const kind = this.kinds.get(vehicle.kindId);
+      if (kind === undefined) {
+        this.waiting.add(vehicle.kindId);
+        this.hide(slot);
+        continue;
+      }
+      const away =
+        viewer === undefined ? 0 : Math.hypot(vehicle.x - viewer.x, vehicle.z - viewer.z);
+      if (away > VEHICLE_LOOK.farM) {
+        this.hide(slot);
+        continue;
+      }
+      const lod: Lod = away < VEHICLE_LOOK.detailM ? 'near' : 'far';
+      position.set(vehicle.x, 0, vehicle.z);
+      turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
+      vehicleMatrix.compose(position, turn, unitScale);
+
+      this.place(this.body, ids.body, kind.body[lod], vehicleMatrix);
+      this.body.mesh.setColorAt(ids.body, paint.set(vehicle.colour));
+      if (kind.glass === null) this.glass.mesh.setVisibleAt(ids.glass, false);
+      else this.place(this.glass, ids.glass, kind.glass[lod], vehicleMatrix);
+      if (kind.lamps === null) this.lamps.mesh.setVisibleAt(ids.lamps, false);
+      else {
+        this.place(this.lamps, ids.lamps, kind.lamps[lod], vehicleMatrix);
+        this.lamps.mesh.setColorAt(ids.lamps, encodeLamps(vehicle.lamps, blinkOn));
+      }
+      this.writeWheels(ids.wheels, kind, vehicle, lod);
+
+      const look = VEHICLE_LOOK.shadow;
+      shadowMatrix.compose(
+        position.set(vehicle.x, 0.012, vehicle.z),
+        turn,
+        shadowScale.set(kind.width * look.widthShare, 1, kind.length * look.lengthShare),
+      );
+      this.shadows.setMatrixAt(slot, shadowMatrix);
+      this.shadows.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  private place(batch: Batch, instance: number, geometry: number, matrix: Matrix4): void {
+    if (batch.mesh.getGeometryIdAt(instance) !== geometry)
+      batch.mesh.setGeometryIdAt(instance, geometry);
+    batch.mesh.setMatrixAt(instance, matrix);
+    batch.mesh.setVisibleAt(instance, true);
+  }
+
+  private writeWheels(
+    ids: readonly number[],
+    kind: KindIds,
+    vehicle: DrawnVehicle,
+    lod: Lod,
+  ): void {
+    const geometry = kind.spoked ? this.wheelIds.spoked : this.wheelIds[lod];
+    const spin = vehicle.spin ?? 0;
+    const steer = vehicle.steer ?? 0;
+    ids.forEach((id, k) => {
+      const mount = kind.wheels[k];
+      if (mount === undefined) {
+        this.wheels.mesh.setVisibleAt(id, false);
+        return;
+      }
+      /* Vehicle, then the hub's place, then steer, spin, the mirror for the
+         right-hand side (its face looks out to -X), then the size. */
+      wheelLocal.makeTranslation(mount.x, mount.y, mount.z);
+      if (mount.steers && steer !== 0)
+        wheelLocal.multiply(wheelPart.makeRotationAxis(Y_AXIS, steer));
+      wheelLocal.multiply(wheelPart.makeRotationAxis(X_AXIS, spin));
+      if (mount.x < 0) wheelLocal.multiply(wheelPart.makeRotationAxis(Y_AXIS, Math.PI));
+      wheelLocal.multiply(wheelPart.makeScale(mount.width, mount.radius, mount.radius));
+      wheelMatrix.multiplyMatrices(vehicleMatrix, wheelLocal);
+      this.place(this.wheels, id, geometry, wheelMatrix);
+      this.wheels.mesh.setColorAt(id, kind.rim);
+    });
+  }
+
+  /** One of the four batches, for a test to read back what was written. */
+  batch(part: 'body' | 'glass' | 'lamps' | 'wheels'): BatchedMesh {
+    return this[part].mesh;
+  }
+
+  /** How many kinds are built, for a test or a read-out. */
+  get builtKinds(): number {
+    return this.kinds.size;
+  }
+
+  dispose(): void {
+    this.body.mesh.dispose();
+    this.glass.mesh.dispose();
+    this.lamps.mesh.dispose();
+    this.wheels.mesh.dispose();
+    this.shadows.dispose();
+    for (const material of this.materials) material.dispose();
+  }
+}
+
+/** Lamp state into a colour: red head, green tail, blue the indicator bits. */
+export function encodeLamps(lamps: VehicleLamps | undefined, blinkOn: boolean): Vector4 {
+  if (lamps === undefined) return lampState.set(0, 0, 0, 1);
+  let bits = 0;
+  if (blinkOn && (lamps.indicator === 'left' || lamps.indicator === 'hazard')) bits += 1;
+  if (blinkOn && (lamps.indicator === 'right' || lamps.indicator === 'hazard')) bits += 2;
+  if (lamps.reverse) bits += 4;
+  return lampState.set(lamps.head, lamps.tail, bits / 8, 1);
+}

@@ -64,6 +64,7 @@ export const VEHICLE_SOUND: Readonly<Record<VehicleKindId, EngineSound>> = {
   compact: CAR,
   hatchback: CAR,
   sedan: CAR,
+  coupe: { ...CAR, idleRate: 0.85, topRate: 2.1, topMps: 22 },
   family: CAR,
   flagcar: CAR,
   suv: BIG_CAR,
@@ -72,6 +73,7 @@ export const VEHICLE_SOUND: Readonly<Record<VehicleKindId, EngineSound>> = {
   van: DIESEL,
   delivery: DIESEL,
   coach: { ...DIESEL, idleRate: 0.7, topRate: 1.4 },
+  'city-bus': { ...DIESEL, idleRate: 0.7, topRate: 1.4 },
 };
 
 /** How many vehicles get an engine voice, and from how far. */

@@ -20,12 +20,21 @@
 import {
   TRAFFIC,
   TRAFFIC_MIX,
+  TRAFFIC_SIGNALS,
   trafficDensityAt,
   vehicleKind,
   type VehicleKind,
   type VehicleKindId,
 } from '@roomate/content';
 import { createRng, nextInt, nextRandom, seedFromString, type RngState } from '../core/rng.js';
+import {
+  signalAspect,
+  stopLineSlackM,
+  trafficJunctions,
+  type JunctionApproach,
+  type SignalNode,
+  type TrafficJunction,
+} from './signals.js';
 
 /** One direction of one street, as a ring a vehicle runs round. */
 export interface TrafficLane {
@@ -98,6 +107,17 @@ export interface TrafficStep {
   /** Sim hour, 0 to 24. Decides how many vehicles are out. */
   readonly hour: number;
   readonly walkers?: readonly Walker[];
+  /**
+   * Sim seconds on the street's clock, which runs the traffic lights
+   * (`signals.ts`). Left out, the junctions have no lights and the lesser
+   * street gives way, as before.
+   */
+  readonly clockSeconds?: number;
+  /**
+   * The road network's signalled junctions. Left out, every crossing of
+   * two streets has lights; given, only these do, under their own ids.
+   */
+  readonly signals?: readonly SignalNode[];
 }
 
 export function createTraffic(seed: string | number): TrafficState {
@@ -111,8 +131,16 @@ export function targetVehicleCount(hour: number): number {
 }
 
 /** Lanes long enough to carry traffic. A yard is not a road. */
+const drivableCache = new WeakMap<readonly TrafficLane[], readonly TrafficLane[]>();
+
 export function drivableLanes(lanes: readonly TrafficLane[]): readonly TrafficLane[] {
-  return lanes.filter((lane) => lane.length >= TRAFFIC.minStreetLengthM);
+  /* The same list back for the same lanes, so what is worked out from it
+     (crossings, junctions) is worked out once. */
+  const cached = drivableCache.get(lanes);
+  if (cached !== undefined) return cached;
+  const drivable = lanes.filter((lane) => lane.length >= TRAFFIC.minStreetLengthM);
+  drivableCache.set(lanes, drivable);
+  return drivable;
 }
 
 function kph(value: number): number {
@@ -305,13 +333,20 @@ function yieldsTo(lane: TrafficLane, other: TrafficLane): boolean {
 /**
  * Every crossing on every lane, worked out from the lanes themselves.
  *
- * Two straight lines either cross once or not at all, so this is a handful
- * of arithmetic for a district and it is done per step rather than cached:
- * a lane list of this size costs less to measure than to keep in step.
+ * Two straight lines either cross once or not at all. Kept per lane list:
+ * a district's lanes do not change while it is on screen, and the step
+ * asks sixty times a second.
  */
+const crossingCache = new WeakMap<
+  readonly TrafficLane[],
+  ReadonlyMap<string, readonly LaneCrossing[]>
+>();
+
 function laneCrossings(
   lanes: readonly TrafficLane[],
 ): ReadonlyMap<string, readonly LaneCrossing[]> {
+  const cached = crossingCache.get(lanes);
+  if (cached !== undefined) return cached;
   const found = new Map<string, LaneCrossing[]>();
   for (const lane of lanes) {
     const ax = lane.toX - lane.fromX;
@@ -338,7 +373,103 @@ function laneCrossings(
       found.set(lane.id, list);
     }
   }
+  crossingCache.set(lanes, found);
   return found;
+}
+
+/** The vehicle ahead in the same lane: how far, and how fast it is going. */
+interface Leader {
+  readonly gapM: number;
+  readonly speedMps: number;
+}
+
+/** The lights a step runs: the junctions by lane, and the clock. */
+interface SignalState {
+  readonly clockSeconds: number;
+  readonly byLane: ReadonlyMap<
+    string,
+    readonly { readonly junction: TrafficJunction; readonly approach: JunctionApproach }[]
+  >;
+}
+
+const approachCache = new WeakMap<readonly TrafficJunction[], SignalState['byLane']>();
+
+function signalState(
+  lanes: readonly TrafficLane[],
+  clockSeconds: number | undefined,
+  signals: readonly SignalNode[] | undefined,
+): SignalState | null {
+  if (clockSeconds === undefined) return null;
+  const junctions = trafficJunctions(lanes, signals);
+  let byLane = approachCache.get(junctions);
+  if (byLane === undefined) {
+    const built = new Map<string, { junction: TrafficJunction; approach: JunctionApproach }[]>();
+    for (const junction of junctions) {
+      for (const approach of junction.approaches) {
+        const list = built.get(approach.laneId) ?? [];
+        list.push({ junction, approach });
+        built.set(approach.laneId, list);
+      }
+    }
+    byLane = built;
+    approachCache.set(junctions, byLane);
+  }
+  return { clockSeconds, byLane };
+}
+
+/**
+ * The gap to a stop line this vehicle must stop at, or Infinity.
+ *
+ * Red stops it at the line. Amber stops it only if it can stop in the room
+ * it has; a vehicle too close to stop goes through, which is what amber is
+ * for. A vehicle whose nose is already over the line is in the box and
+ * clears it whatever the light does.
+ */
+function signalGap(
+  lane: TrafficLane,
+  vehicle: TrafficVehicle,
+  kind: VehicleKind,
+  approach: JunctionApproach,
+  junction: TrafficJunction,
+  clockSeconds: number,
+  leader: Leader,
+): number {
+  const nose = (vehicle.alongM + kind.length / 2) % lane.length;
+  const box = ringGap(approach.stopAlongM, approach.clearAlongM, lane.length);
+  const past = ringGap(approach.stopAlongM, nose, lane.length);
+  if (past < box) {
+    /* A slow nose just over the line on a light that is not green is still
+       short of the other street's lanes: it stays there. Only a vehicle
+       moving at speed, or properly in the box, carries on and clears it. */
+    const holding =
+      past < stopLineSlackM() &&
+      vehicle.speedMps < TRAFFIC_SIGNALS.amberGoMps &&
+      signalAspect(junction, approach.axis, clockSeconds) !== 'green';
+    return holding ? 0 : Number.POSITIVE_INFINITY;
+  }
+  const toLine = ringGap(nose, approach.stopAlongM, lane.length);
+  if (toLine > TRAFFIC.junctionLookAheadM) return Number.POSITIVE_INFINITY;
+  /* Never into the box without room on the far side: a queue that reaches
+     back to the junction holds this vehicle at the line, green or not, so
+     it is never left standing across the other street's way. */
+  const roomNeeded = toLine + box + kind.length + TRAFFIC.stopGapM;
+  if (leader.gapM < roomNeeded && leader.speedMps < TRAFFIC_SIGNALS.queueMps) {
+    return toLine + TRAFFIC.stopGapM;
+  }
+  const aspect = signalAspect(junction, approach.axis, clockSeconds);
+  if (aspect === 'green') return Number.POSITIVE_INFINITY;
+  if (aspect === 'amber') {
+    /* Through on amber only at speed and too close to stop. Something
+       creeping up to the line stays behind it: crawling across a box that
+       is about to belong to the other street is how junctions jam. */
+    const stopping = (vehicle.speedMps * vehicle.speedMps) / (2 * TRAFFIC.brakeMps2);
+    if (vehicle.speedMps >= TRAFFIC_SIGNALS.amberGoMps && toLine < stopping) {
+      return Number.POSITIVE_INFINITY;
+    }
+  }
+  /* The gap rule stops a vehicle `stopGapM` short of what is ahead: put the
+     line that far on, so the nose stops on it. */
+  return toLine + TRAFFIC.stopGapM;
 }
 
 /**
@@ -371,6 +502,8 @@ function junctionGap(
     readonly lane: TrafficLane;
   }[],
   crossings: ReadonlyMap<string, readonly LaneCrossing[]>,
+  lights: SignalState | null,
+  leader: Leader,
 ): number {
   if (lane.length <= 0) return Number.POSITIVE_INFINITY;
   const dirX = (lane.toX - lane.fromX) / lane.length;
@@ -387,8 +520,24 @@ function junctionGap(
   );
   if (committed) return Number.POSITIVE_INFINITY;
 
+  const approaches = lights?.byLane.get(lane.id) ?? [];
+  for (const { junction, approach } of approaches) {
+    if (lights === null) break;
+    const toLine = signalGap(lane, vehicle, kind, approach, junction, lights.clockSeconds, leader);
+    nearest = Math.min(nearest, toLine);
+  }
+
   for (const crossing of mine) {
     if (!crossing.giveWay) continue;
+    /* A crossing inside a junction with lights is the lights' business. */
+    if (
+      approaches.some(
+        ({ approach }) =>
+          crossing.alongM >= approach.stopAlongM && crossing.alongM <= approach.clearAlongM,
+      )
+    ) {
+      continue;
+    }
     const toLine = ringGap(vehicle.alongM, crossing.alongM, lane.length) - kind.length / 2;
     if (toLine < 0 || toLine > TRAFFIC.junctionLookAheadM) continue;
     const busy = others.some((other) => {
@@ -463,6 +612,7 @@ export function stepTraffic(
 
   const before = population.vehicles;
   const crossings = laneCrossings(drivable);
+  const lights = signalState(drivable, step.clockSeconds, step.signals);
   /* Where everyone is, once, so the junction check is not a nested search. */
   const poses = before.flatMap((vehicle) => {
     const lane = laneOf(drivable, vehicle.laneId);
@@ -475,16 +625,23 @@ export function stepTraffic(
     const maxMps = kph(Math.min(kind.topSpeedKph, TRAFFIC.streetSpeedKph));
 
     let leaderGap = Number.POSITIVE_INFINITY;
+    let leaderSpeed = Number.POSITIVE_INFINITY;
     for (const other of before) {
       if (other.id === vehicle.id || other.laneId !== vehicle.laneId) continue;
       const otherKind = vehicleKind(other.kindId);
       const gap =
         ringGap(vehicle.alongM, other.alongM, lane.length) - (kind.length + otherKind.length) / 2;
-      if (gap < leaderGap) leaderGap = gap;
+      if (gap < leaderGap) {
+        leaderGap = gap;
+        leaderSpeed = other.speedMps;
+      }
     }
 
     const toWalker = walkerGap(lane, vehicle, kind, walkers);
-    const toJunction = junctionGap(lane, vehicle, kind, poses, crossings);
+    const toJunction = junctionGap(lane, vehicle, kind, poses, crossings, lights, {
+      gapM: leaderGap,
+      speedMps: leaderSpeed,
+    });
     const gap = Math.min(leaderGap, toWalker, toJunction);
     const blockedByWalker = toWalker <= TRAFFIC.stopGapM;
     const hold = blockedByWalker

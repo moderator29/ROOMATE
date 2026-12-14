@@ -7,8 +7,6 @@
  * (`CLAUDE.md` section 8).
  */
 
-import { coins } from '../money.js';
-
 export const TRAVEL_MODES = [
   {
     id: 'walk',
@@ -25,9 +23,12 @@ export const TRAVEL_MODES = [
     id: 'cab',
     label: 'Cab',
     kind: 'cab' as const,
-    /** Flag fall, then distance. Short hops are deliberately poor value. */
-    fareBase: coins(18),
-    farePerKm: coins(26),
+    /*
+     * Unused for a cab: a cab is a taxi, and its fare is the one taxi fare,
+     * `HAIL_FARE` priced by `taxiFareMinor` in `packages/sim`.
+     */
+    fareBase: 0,
+    farePerKm: 0,
     speedKph: 26,
     /** It does not appear the moment you raise a paw. */
     waitMinutes: 4,

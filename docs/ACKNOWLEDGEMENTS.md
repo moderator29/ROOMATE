@@ -40,6 +40,36 @@ read for context.
 - **First task now:** finish the phone on the neutral, smaller base (inbox, DMs and
   groups), then the character studio.
 
+## Lane 12 — Vehicles, traffic and parking (14 December 2026, late night)
+
+Read in full on 14 December: `CLAUDE.md`, `docs/BUILD-FLOW.md`, Lane 12 in
+`docs/LANES.md` (with the eighteen- and twenty-four-lane updates),
+`docs/QUALITY-BAR.md`, `docs/design/VEHICLES.md`, `docs/VEHICLE-CONTRACT.md`,
+the founder's high-gen reorganisation and frontend transformation prompts
+(§5 the vehicle lifecycle, §9 vehicle presentation), the skyscrapers master
+directive §6, and the references `ref-plaza-car.jpg`,
+`ref-downtown-crossing.jpg`, `ref-residential-street.jpg`,
+`ref-rainy-downtown-taxi-sportscar.jpg` and
+`ref-airport-tower-terminal-rail-carpark.jpg`.
+
+What Lane 12 commits to:
+
+- **Cars on real roads, at the reference's level.** Glossy clearcoat paint,
+  real glass, round wheels that turn and steer, lamps that light: head, tail,
+  brake, indicators and the taxi sign, glowing at night. Every design is
+  ours; no badge, no real car's likeness.
+- **Traffic that obeys the street.** Lanes, junctions, traffic lights,
+  stopping at the line for a red or a raccoon, parked cars in bays and at the
+  kerb, buses on Lane 14's routes. Deterministic in `packages/sim`, tuned in
+  `packages/content`, cheap at a distance, its cost measured and never a
+  frame rate claimed.
+- **The whole lifecycle.** Walk up, open, sit, drive, park, close, get out;
+  bikes mounted and pedalled; a taxi requested, waited for and paid; owning,
+  parking, fuelling and buying, with money only through the real wallet and
+  announced only after it moved.
+- **One data shape for every vehicle.** Lane 19 builds the makers and the
+  heroes to it: `docs/design/VEHICLE-DATA-SHAPE.md`.
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

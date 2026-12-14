@@ -1,0 +1,78 @@
+/**
+ * The fleet, mounted: five draws for every vehicle on a street.
+ *
+ * Callers keep a handle and write poses into it every frame (the traffic)
+ * or once (the kerb). This mounts the batches, gives the paint and glass a
+ * sky to reflect when the scene has no environment of its own yet, and
+ * builds one waiting kind a frame.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
+import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
+import { VehicleFleet } from './fleet.ts';
+
+/** A street's sky for the paint to reflect: sky over a band of buildings over road. */
+const STREET_SKY = {
+  key: 'fleet-street',
+  width: 64,
+  height: 32,
+  top: '#c4d6e6',
+  horizon: '#7f8a95',
+  bottom: '#34363a',
+  lobe: { colour: '#fff1d6', direction: [0.4, 0.8, 0.3] as const, tightness: 24, gain: 2.2 },
+} as const;
+
+function isKindId(value: string): value is VehicleKindId {
+  return VEHICLE_KINDS.some((kind) => kind.id === value);
+}
+
+export type FleetHandle = { current: VehicleFleet | null };
+
+export function useFleetHandle(): FleetHandle {
+  return useRef<VehicleFleet | null>(null);
+}
+
+export interface VehicleFleetProps {
+  /** How many vehicles it must have room for. */
+  readonly capacity: number;
+  readonly handle: FleetHandle;
+  /** Kinds to build before the first frame: a showroom, never a street. */
+  readonly prepare?: readonly VehicleKindId[];
+}
+
+export function VehicleFleetMesh({
+  capacity,
+  handle,
+  prepare,
+}: VehicleFleetProps): React.JSX.Element {
+  const fleet = useMemo(() => new VehicleFleet(capacity), [capacity]);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+
+  useEffect(() => {
+    handle.current = fleet;
+    return (): void => {
+      handle.current = null;
+      fleet.dispose();
+    };
+  }, [fleet, handle]);
+
+  /* By value, so a caller passing a fresh array each render builds nothing twice. */
+  const wanted = prepare?.join(',') ?? '';
+  useEffect(() => {
+    if (wanted !== '') fleet.prepare(wanted.split(',').filter(isKindId));
+  }, [fleet, wanted]);
+
+  useEffect(() => {
+    /* The scene's own environment, once the render pipeline has one, wins. */
+    fleet.setEnvironment(scene.environment ?? createGradientEnvironment(gl, STREET_SKY));
+  }, [fleet, gl, scene]);
+
+  useFrame(() => {
+    fleet.tick();
+  });
+
+  return <primitive object={fleet.object} />;
+}

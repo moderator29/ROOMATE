@@ -14,8 +14,8 @@ import { useFrame } from '@react-three/fiber';
 import { Color, MeshBasicMaterial, BoxGeometry, type InstancedMesh } from 'three';
 import type { CrowdPerson } from '@roomate/sim';
 import { Crowd } from '../life/Crowd.tsx';
-import { FleetParts, meshesOf, useFleetHandle } from '../transit/FleetParts.tsx';
-import { setFleetCounts, writeFleet, type DrawnVehicle } from '../transit/fleet.ts';
+import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
+import type { DrawnVehicle, VehicleLamps } from '../vehicle/drawn.ts';
 import { writePlacement } from './Instances.tsx';
 import { KERB_TOP, parkedBays, taxiBays, unitHash } from './layout.ts';
 import { quarterLooks, quarterStanders, quarterWalkers, walkerAt } from './streetCast.ts';
@@ -86,14 +86,16 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
   const lights = useRef<InstancedMesh>(null);
   const lightGeometry = useMemo(() => new BoxGeometry(0.22, 0.12, 0.05), []);
   const lightMaterial = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), []);
-  const head = useMemo(() => new Color('#fff4e0').multiplyScalar(night ? 2.2 : 0.9), [night]);
-  const tail = useMemo(() => new Color('#ff2a1a').multiplyScalar(night ? 2.5 : 0.6), [night]);
   const roof = useMemo(() => new Color('#ffd27a').multiplyScalar(night ? 2.4 : 0.8), [night]);
   const taxiCount = taxiBays().length;
-  const lightCount = MOVING.length * 4 + taxiCount;
+  const lightCount = taxiCount;
+  /* The fleet lights its own lamps: dipped heads and tails by night, off by day. */
+  const lamps = useMemo<VehicleLamps>(
+    () => ({ head: night ? 1 : 0, tail: night ? 1 : 0, indicator: 'none', reverse: false }),
+    [night],
+  );
 
   useFrame(({ clock }) => {
-    const meshes = meshesOf(fleet);
     const t = clock.getElapsedTime();
     const moving: DrawnVehicle[] = MOVING.map((car) => {
       const travelled = (car.offset + t * car.speed) % ROAD_SPAN;
@@ -105,39 +107,14 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
         kindId: car.kindId,
         colour: car.colour,
         spin: (t * car.speed) / 0.31,
+        lamps,
       };
     });
-    const all = [...parked, ...moving];
-    writeFleet(meshes, all, 0, capacity);
-    setFleetCounts(meshes, all.length, all.length);
+    fleet.current?.write([...parked, ...moving], 0, capacity, undefined, t);
 
     const mesh = lights.current;
     if (mesh === null) return;
     let slot = 0;
-    for (const car of moving) {
-      const dx = Math.sin(car.facing);
-      const dz = Math.cos(car.facing);
-      for (const side of [-0.6, 0.6]) {
-        const sx = -dz * side;
-        const sz = dx * side;
-        writePlacement(mesh, slot, {
-          x: car.x + dx * 2.27 + sx,
-          y: 0.62,
-          z: car.z + dz * 2.27 + sz,
-          ry: car.facing,
-        });
-        mesh.setColorAt(slot, head);
-        slot += 1;
-        writePlacement(mesh, slot, {
-          x: car.x - dx * 2.27 + sx,
-          y: 0.7,
-          z: car.z - dz * 2.27 + sz,
-          ry: car.facing,
-        });
-        mesh.setColorAt(slot, tail);
-        slot += 1;
-      }
-    }
     for (const taxi of taxiBays()) {
       writePlacement(mesh, slot, {
         x: taxi.x,
@@ -166,7 +143,7 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
           rolesRef={rolesRef}
         />
       </group>
-      <FleetParts capacity={capacity} handle={fleet} />
+      <VehicleFleetMesh capacity={capacity} handle={fleet} />
       <instancedMesh
         ref={lights}
         args={[lightGeometry, lightMaterial, lightCount]}

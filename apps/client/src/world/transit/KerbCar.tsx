@@ -13,8 +13,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { PALETTE, vehicleKind, type VehicleKindId } from '@roomate/content';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
-import { FleetParts, useFleetHandle } from './FleetParts.tsx';
-import { writeFleet } from './fleet.ts';
+import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 
 export interface KerbCarProps {
   readonly kindId: VehicleKindId;
@@ -62,8 +61,10 @@ function Road({ travelling }: { readonly travelling: boolean }): React.JSX.Eleme
 function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Element {
   const fleetMeshes = useFleetHandle();
   const spin = useRef(0);
+  const clock = useRef(0);
 
   useFrame((_, delta) => {
+    clock.current += delta;
     const t = Math.min(1, Math.max(0, progressRef.current));
     /* Eases to a stop: a vehicle that arrives at full speed has not arrived. */
     const eased = 1 - (1 - t) * (1 - t);
@@ -71,8 +72,7 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
     /* The wheels turn with the ground it covers, and stop when it stops. */
     const speed = (1 - eased) * 2 * APPROACH_M * delta;
     spin.current = (spin.current + speed / kind.wheelRadius) % (Math.PI * 2);
-    writeFleet(
-      fleetMeshes.current,
+    fleetMeshes.current?.write(
       /* It pulls in as it slows: out in the lane at first, at the kerb by
          the time it stops, which is what arriving looks like. */
       [
@@ -85,14 +85,22 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
           spin: spin.current,
           /* Wheels turned into the kerb as it pulls in, straight once parked. */
           steer: -(1 - eased) * 0.3,
+          lamps: {
+            head: 0.25,
+            tail: t < 1 ? 1 : 0.2,
+            indicator: t < 1 ? 'right' : 'hazard',
+            reverse: false,
+          },
         },
       ],
       0,
       1,
+      undefined,
+      clock.current,
     );
   });
 
-  return <FleetParts capacity={1} handle={fleetMeshes} />;
+  return <VehicleFleetMesh capacity={1} handle={fleetMeshes} prepare={[kindId]} />;
 }
 
 export function KerbCar({

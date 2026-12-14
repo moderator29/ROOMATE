@@ -41,7 +41,7 @@ import { playerFacing } from '../../scene/cameraView.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
-import type { DrawnVehicle } from './fleet.ts';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;

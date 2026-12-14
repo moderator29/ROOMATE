@@ -13,7 +13,7 @@ import { openWallet, type Wallet } from '../economy/wallet.js';
 import {
   affordsQuote,
   fareBandAt,
-  flagFareMinor,
+  taxiFareMinor,
   flagRuns,
   flagWaitSeconds,
   minutesFor,
@@ -57,8 +57,8 @@ describe('the fare band', () => {
 
 describe('a Flag fare', () => {
   it('is whole Coins, never below the minimum, and grows with distance', () => {
-    const near = flagFareMinor(60, NOON);
-    const far = flagFareMinor(900, NOON);
+    const near = taxiFareMinor(60, NOON);
+    const far = taxiFareMinor(900, NOON);
     expect(near % 100).toBe(0);
     expect(far % 100).toBe(0);
     expect(near).toBeGreaterThanOrEqual(HAIL_FARE.minimumFare);
@@ -66,8 +66,8 @@ describe('a Flag fare', () => {
   });
 
   it('costs more in the rush than at noon, for the same trip', () => {
-    expect(flagFareMinor(600, 8 * 60)).toBeGreaterThan(flagFareMinor(600, NOON));
-    expect(flagFareMinor(600, 2 * 60)).toBeGreaterThan(flagFareMinor(600, 8 * 60));
+    expect(taxiFareMinor(600, 8 * 60)).toBeGreaterThan(taxiFareMinor(600, NOON));
+    expect(taxiFareMinor(600, 2 * 60)).toBeGreaterThan(taxiFareMinor(600, 8 * 60));
   });
 
   it('is refused for a trip short enough to walk, and at the wrong hour', () => {

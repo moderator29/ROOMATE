@@ -535,11 +535,15 @@ function dressBlocks(
          * sideways off the kerb and into the road.
          */
         const alongX = point.axis === 'x';
+        /* Parked cars stand on an even pitch, one to a bay, never nudged:
+           a neat row is the founder's 14 December ruling ("organized neat
+           street"). The roll is still taken, so nothing after it moves. */
+        const nudge = entry.kind === 'car' ? 0 : jitter.value;
         out.push({
           id: `${block.id}-${entry.kind}-${i}`,
           kind: entry.kind,
-          x: point.x + (alongX ? jitter.value : 0),
-          z: point.z + (alongX ? 0 : jitter.value),
+          x: point.x + (alongX ? nudge : 0),
+          z: point.z + (alongX ? 0 : nudge),
           /*
            * A bench, a bin or a lamp faces the street, which is the way out
            * of the block. A car is the one piece that does not: it stands

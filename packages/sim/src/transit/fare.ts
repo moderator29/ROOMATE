@@ -90,17 +90,23 @@ function settle(rawMinor: number): number {
 }
 
 /**
- * The fare for a hailed car, before anything is agreed.
+ * The one taxi fare in the game.
  *
- * Flag fall, then distance by the hundred metres, then the hour's factor,
- * then rounded to a whole Coin. Every step is integer arithmetic on minor
- * units, and the result is the number both the screen and the wallet use.
+ * The Kerb's Flag (`quoteFlag`) and the map's cab (`travelCost` in
+ * `packages/world/src/travel.ts`) both charge this, so a ride costs the same
+ * however it was called. Flag fall, then distance by the hundred metres,
+ * then the hour's factor, then rounded to a whole Coin. Every step is
+ * integer arithmetic on minor units, and the result is the number both the
+ * screen and the wallet use.
+ *
+ * `minute` is the sim minute of the day. A price quoted with no clock to
+ * hand (planning a trip on the map) is the plain, quiet-hours fare.
  */
-export function flagFareMinor(distanceM: number, minute: number): number {
-  const band = fareBandAt(minute);
+export function taxiFareMinor(distanceM: number, minute?: number): number {
+  const factorBp = minute === undefined ? FARE_BAND_PLAIN : fareBandAt(minute).factorBp;
   const hundreds = Math.max(0, distanceM) / 100;
   const raw = HAIL_FARE.flagFall + Math.round(HAIL_FARE.perHundredMetres * hundreds);
-  return settle(Math.round((raw * band.factorBp) / FARE_BAND_PLAIN));
+  return settle(Math.round((raw * factorBp) / FARE_BAND_PLAIN));
 }
 
 /** Sim minutes for a distance at a speed, at least one. */
@@ -131,7 +137,7 @@ export function quoteFlag(destinationId: string, distanceM: number, minute: numb
       service: 'flag',
       destinationId,
       distanceM: Math.round(distanceM),
-      fareMinor: flagFareMinor(distanceM, minute),
+      fareMinor: taxiFareMinor(distanceM, minute),
       bandId: band.id,
       bandLabel: band.label,
       factorBp: band.factorBp,

@@ -1826,6 +1826,90 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 - [x] Audio keeps playing in a hidden tab — **Implemented**: the engine
       suspends the context when hidden and resumes on return. Needs an e2e.
 
+### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
+
+Surveyed on 14 December. What was old-look or missing when Lane 12 started:
+
+- [x] The fleet was boxes: a hull, a cabin box and a glass box per car, matte
+      flat paint, toy proportions. **Replaced:** every kind is now a smooth
+      lofted design from `VEHICLE_BODIES` (`packages/content/src/vehicle/`):
+      bonnet, windscreen and roof as one surface, arches cut from the flank,
+      real glass, lamps that wrap the corners, mirrors, seams, an interior.
+- [x] Paint had no gloss. **Now:** clearcoat paint, roughness and metal by
+      part, reflections from the scene or a street-sky gradient.
+- [x] No working lights. **Now:** head, tail, brake, indicator (blinking),
+      reverse and the taxi sign, lit per vehicle from one shader; on at dusk.
+- [x] Eight draws per street became five (`BatchedMesh`), with a near and a
+      far shell by distance.
+- [x] A coupe for the dealership and a city bus for Lane 14's routes.
+- [x] **The vehicle data shape**, v1, for Lane 19: dimensions, wheel, seat,
+      door and light anchors, with a checker. `docs/design/VEHICLE-DATA-SHAPE.md`.
+- [x] Triangle budget (`VEHICLES.md` §4.4: near 6,000, bus 10,000, far 800),
+      held by `catalog.test.ts`.
+- [x] Traffic keeps right (lanes and bus doors on the kerb side).
+- [x] One taxi fare: `taxiFareMinor` in `packages/sim/src/transit/fare.ts`,
+      used by the Kerb's Flag and the map cab.
+- [x] `busesInTraffic` (`packages/sim/src/transit/buses.ts`) reads Lane 14's
+      `tailwayVehiclesOn`; client wiring waits on the city-to-district transform.
+
+- [x] Neat streets (founder, 14 December): 24 moving at peak, 8 parked per
+      100 m on an even pitch, every parked car facing with its traffic.
+- [x] Keep right, with Lane 21's road kit mirrored (`DRIVE_SIDE = 'right'`).
+- [x] Traffic stops at red through `signalAt` at the road network's own
+      signalled nodes (same ids and the same clock as `TrafficSignals`'
+      poles); other crossings give way. Lanes sit on the kit's running band
+      (`laneOffsetOf`, from `ROAD_CLASSES`).
+- [x] Lane 13's Lampside street ported to the new fleet (the old
+      `transit/fleet.ts` is gone); engine sounds (`TrafficEar`) kept.
+
+**Deep queue (founder ruling b493cc6: always 8+ items).** In order:
+
+1. [ ] **Milestone:** one car, one superbike, one scooter, purchase through the
+       real wallet → drive/ride → park, in the running game.
+2. [ ] Traffic on lights and crossings: traffic reads Lane 21's `signalAt`
+       with `signalSeconds` of the sim clock (done); signal heads on the
+       street from Lane 21's kit with the same junction ids; cars stop at the
+       line for a raccoon on a crossing and hold for the all-walk stage.
+3. [ ] Buses on Lane 14's routes and stops, drawn in the street fleet.
+4. [ ] Parking: street bays, mall car park P1 (with Lane 10), home garages
+       (refs ref-walled-villa-compound); parked cars pull out now and then.
+5. [ ] Taxis: hail, wait, ride, pay through the wallet with `taxiFareMinor`.
+6. [ ] Driving HUD on the new look: speed, map hint, exit button (edges only,
+       44 px targets).
+7. [ ] Enter and exit animations, door open/close, bike mount/dismount and
+       pedalling, with Lane 3's poses on the shape's seat and entry anchors.
+8. [ ] **Next:** adopt Lane 19's traffic field — now on integration at
+       `world/vehicle/design/traffic.ts` — for the moving traffic: mutable
+       `TrafficCar`s handed their places each frame, `field.near` drawn whole
+       with `buildVehicle`, designs from `TRAFFIC_DESIGNS` by vehicle id.
+       Retire the orange-box family car (Lane 9's ask) with Lane 30.
+       Tyre cost (Lane 23's perf pass, `a4aaa20d`: 120 triangles x 464 copies
+       in one never-culled instanced mesh): that is the old `transit/fleet.ts`,
+       which this branch deletes; the new fleet has a far wheel and hides
+       vehicles past `VEHICLE_LOOK.farM`. Still to do: measure on Lane 23's
+       harness after the merge, and batch per 60 m district tile if needed.
+       [ ] Lane 30's approved models in traffic and parking as they land (the GLB
+       loader for Lane 19/30 vehicles to the data shape), dressed with Lane
+       19's `dressVehicle()` by maker id; until then, traffic paints and lamp
+       signatures drawn from `MAKER_LOOKS` so the street shows the makers.
+       Adopt Lane 19's traffic field (`world/vehicle/design/traffic.ts`: hand
+       in car positions each frame, draw `field.near` whole; density and the
+       driving side stay Lane 12's) the moment it is on integration — it was
+       not in `06052800` or any remote branch when this was written.
+9. [ ] Night headlights: lamp glow, light pools on the road, wet-road
+       reflections with Lane 2's environment.
+10. [ ] Brake and indicator state from the sim (now inferred on the client).
+11. [ ] Lamps as their own surface patches (headlamp edges are stepped now);
+        a less toy-like motorcycle and a superbike body.
+12. [ ] Ownership, garage, fuel station, dealership preview (screens by Lanes 5
+        and 25).
+13. [ ] Engine, horn and door sounds (world sounds, Lane 16).
+14. [ ] Online vehicle purchase (PARITY §7, `docs/design/BACKEND-FRONTEND-PARITY.md`):
+        the Forecourt buys through the server's `buyVehicle`, waits for its
+        answer with a loading state, and shows each refusal reason in plain
+        words; the money event only after the server says yes (today it buys
+        offline only). Part of the milestone in item 1.
+
 ### Needs him (everything else is decided)
 
 - [ ] A model provider key for the AI copilot, through the secure form.

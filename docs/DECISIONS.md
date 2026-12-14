@@ -2405,6 +2405,22 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
 - **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
 
+## 14 December 2026, late night: Lane 12's vehicle set
+
+- **The base fleet is designed and built in house, as data.**
+  - What: every kind is a design sheet in `packages/content/src/vehicle/bodies.ts` (side profile, plan, window line, pillars, lamps, trim), lofted on the device into one smooth body with real glass, lamp lenses, an interior and arches cut from the flank. No downloaded models in the base set.
+  - Why: the CC0 sources the brief names could not be used. kenney.nl and poly.pizza refuse this machine (HTTP 403). Quaternius's Cars Pack is CC0, but its models are flat-shaded toys with lettering, one shaped like a real muscle car, and FBX or Blend only, with no converter here. Below the bar either way. Lofting costs the first load no bytes, gives every kind its own silhouette, and makes a design change a data change.
+- **The fleet is five draws whatever the mix.**
+  - What: body, glass, lamps and wheels are each one `BatchedMesh` (three.js 0.187), plus one instanced shadow quad. Each vehicle has a near and a far shell by distance, and lamp state goes in the per-instance colour.
+  - Why: a street of forty moving and a hundred parked vehicles has to cost the same few draws on a phone. No new dependency.
+- **A coupe and a city bus join the catalogue.**
+  - What: the coupe is on sale. The city bus is a service vehicle that drives Lane 14's routes.
+  - Why: the founder's luxury tier and his buses on routes.
+- **The vehicle data shape, version 1.**
+  - What: `packages/content/src/vehicle/shape.ts` and `docs/design/VEHICLE-DATA-SHAPE.md`. Dimensions, plus wheel, seat, entry (door) and light anchors, in one vehicle space (+Z nose, +X left, origin on the road under the middle), with `checkVehicleShape`.
+  - Why: Lane 19 builds the makers and heroes to Lane 12's shape, and asked for it early. The driver sits on the left; the passenger doors of a bus are on the right, the kerb side.
+- **Hero cars.** A Meshy hero body is requested through the coordinator for Lane 3, not spent by Lane 12.
+
 ## 14 December 2026, night: Lane 10, the residential showcase exteriors
 
 - **Five homes, five silhouettes.** Bungalows are one storey and long (a slab under a deep frame, an L under thin overhangs, a pavilion under a deep roof). The family duplexes are the image-2 street. The luxury compound is the Boss's duplex behind white walls and a gate. The apartment tower is a stone podium, a balconied concrete shaft and a glass penthouse under a deep frame. Unit tests check the heights differ.
@@ -2665,6 +2681,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
 - **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
 - No new dependency.
+
+## 14 December 2026, night: Lane 12 — keep right, one taxi fare, one signal clock, neat streets
+
+- **Traffic keeps to the right** (`DRIVE_SIDE = 'right'` in `content/road/classes.ts`). Why: the vehicles are built with the driver on the left (Lane 12's `vehicle/shape.ts`, Lane 19's designs `driverSide: 'left'`) and bus doors at the right-hand kerb; most of the world drives on the right; and the game has no country. The Row's lanes (`world/transit/lanes.ts`) keep right, and the road kit's cross-sections are mirrored by `sided()`; `world/road/layout.ts` finds the centre line and the kerb-side turn arrow from `DRIVE_SIDE` instead of assuming the left. Supersedes the line above that says the kit paints for the left.
+- **One taxi fare**: `taxiFareMinor(distanceM, minute?)` in `packages/sim/src/transit/fare.ts`. The Kerb's Flag and the map's cab (`packages/world/src/travel.ts`) both call it; `TRAVEL_MODES` cab's own fare numbers are zero.
+- **One signal clock**: traffic asks Lane 21's `signalAt` what the heads show (`sim/transit/signals.ts` only finds the junctions and names them `junction:x:z`), with `signalSeconds(day, minute)` of the sim clock, so a car stops on the red a pole shows. A slow nose just over its line on a light that is not green holds there, short of the other street's lanes.
+- **Neat streets** (founder, 14 December): moving traffic peaks at 24 vehicles on the Row, not 40; parked cars 8 per 100 m of kerb, on an even pitch with no nudge, each facing the way the traffic beside it runs.
 
 ## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
 

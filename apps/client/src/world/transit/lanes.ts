@@ -9,15 +9,46 @@
  * District metres, the same ones the layout uses.
  */
 
-import { TRAFFIC } from '@roomate/content';
+import { DRIVE_SIDE, ROAD_CLASSES, ROAD_SECTION_OF_DISTRICT, TRAFFIC } from '@roomate/content';
 import { trafficLane, type TrafficLane } from '@roomate/sim';
 import type { DistrictLayout } from '@roomate/world';
 
-/** A quarter turn clockwise: the near side of a street, looking along it. */
+/**
+ * The right-hand side of a street, looking along it: traffic keeps right.
+ *
+ * Most of the world drives on the right, and the vehicles are built for it:
+ * the driver sits on the left, by the centre line, and a bus opens its
+ * doors on the right, at the kerb (`docs/design/VEHICLE-DATA-SHAPE.md`).
+ * Left in vehicle space is +X, so the right is the lane's direction turned
+ * a quarter towards -X.
+ */
 function nearSide(dx: number, dz: number): { readonly x: number; readonly z: number } {
   const length = Math.hypot(dx, dz);
   if (length === 0) return { x: 0, z: 0 };
-  return { x: dz / length, z: -dx / length };
+  return { x: -dz / length, z: dx / length };
+}
+
+/**
+ * How far from the centre line the traffic runs, from the road kit's own
+ * cross-section (Lane 21's `ROAD_CLASSES`): the middle of the running band
+ * on the kept side nearest the kerb, so a car sits in the lane that is
+ * painted for it. Null when the district's section has no running band.
+ */
+export function laneOffsetOf(layout: DistrictLayout): number | null {
+  const section = ROAD_CLASSES[ROAD_SECTION_OF_DISTRICT[layout.def.kind]];
+  const total = section.bands.reduce((sum, band) => sum + band.width, 0);
+  let edge = -total / 2;
+  let best: number | null = null;
+  for (const band of section.bands) {
+    const middle = edge + band.width / 2;
+    edge += band.width;
+    if (band.kind !== 'running' || band.flow !== 1) continue;
+    /* Bands run from the left kerb; along-traffic sits right of centre when
+       keeping right, left when keeping left. Keep the kerb-side one. */
+    const kept = DRIVE_SIDE === 'right' ? middle : -middle;
+    if (kept > 0 && (best === null || kept > best)) best = kept;
+  }
+  return best;
 }
 
 /**
@@ -30,6 +61,7 @@ function nearSide(dx: number, dz: number): { readonly x: number; readonly z: num
  */
 export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] {
   const lanes: TrafficLane[] = [];
+  const painted = laneOffsetOf(layout);
   for (const street of layout.streets) {
     const dx = street.to.x - street.from.x;
     const dz = street.to.z - street.from.z;
@@ -41,7 +73,7 @@ export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] 
      * street's full width would have put a van's wheels on the pavement.
      */
     const drivableHalf = Math.max(1.6, street.width / 2 - layout.def.grid.pavement);
-    const offset = Math.min(TRAFFIC.laneOffsetM, drivableHalf / 2);
+    const offset = painted ?? Math.min(TRAFFIC.laneOffsetM, drivableHalf / 2);
     lanes.push(
       trafficLane(
         `${street.id}-out`,

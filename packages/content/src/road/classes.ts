@@ -8,18 +8,24 @@
  * segment ending in a turning head), sized to those numbers rather than to
  * the old district's single 18 m street.
  *
- * **Which side the traffic keeps to.** The traffic that already runs on the
- * Row keeps to the left (`apps/client/src/world/transit/lanes.ts`, the "out"
- * lane on the near side), so the kit paints for the left: looking along a
- * segment, the left-hand bands carry traffic along it. `DRIVE_SIDE` is the
- * one switch; the kit mirrors the bands if it ever changes, and Lane 12 owns
- * that decision.
+ * **Which side the traffic keeps to: the right** (Lane 12, 14 December;
+ * `docs/DECISIONS.md`). The traffic on the Row keeps right
+ * (`apps/client/src/world/transit/lanes.ts`), the vehicles are built with
+ * the driver on the left (`vehicle/shape.ts`, Lane 19's designs) and bus
+ * doors on the right, at the kerb. The classes below are written keeping
+ * left, band 0 at the left kerb; `sided` mirrors them for `DRIVE_SIDE`, so
+ * looking along a segment, the bands on the kept side carry traffic along it.
  */
 
-import type { RoadClass, RoadClassId } from './types.js';
+import type { CrossBand, RoadClass, RoadClassId } from './types.js';
 
 /** The side of the road traffic keeps to. Lane 12's to change, with the traffic. */
-export const DRIVE_SIDE: 'left' | 'right' = 'left';
+export const DRIVE_SIDE: 'left' | 'right' = 'right';
+
+/** A cross-section written keeping left, turned to the side traffic keeps to. */
+function sided(bands: readonly CrossBand[]): readonly CrossBand[] {
+  return DRIVE_SIDE === 'left' ? bands : [...bands].reverse();
+}
 
 const ALONG = 1 as const;
 const AGAINST = -1 as const;
@@ -32,7 +38,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
    */
   main: {
     id: 'main',
-    bands: [
+    bands: sided([
       { kind: 'cycle', width: 1.6, flow: ALONG },
       { kind: 'running', width: 3.5, flow: ALONG },
       { kind: 'running', width: 3.5, flow: ALONG },
@@ -40,7 +46,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
       { kind: 'running', width: 3.5, flow: AGAINST },
       { kind: 'running', width: 3.5, flow: AGAINST },
       { kind: 'cycle', width: 1.6, flow: AGAINST },
-    ],
+    ]),
     pavement: 4.0,
     verge: 0,
     cornerRadius: 8,
@@ -52,12 +58,12 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
   /** Market Row's kind: one lane each way, parking both sides, a dashed centre. */
   commercial: {
     id: 'commercial',
-    bands: [
+    bands: sided([
       { kind: 'parking', width: 2.4, flow: NONE },
       { kind: 'running', width: 3.4, flow: ALONG },
       { kind: 'running', width: 3.4, flow: AGAINST },
       { kind: 'parking', width: 2.4, flow: NONE },
-    ],
+    ]),
     pavement: 3.6,
     verge: 0,
     cornerRadius: 5,
@@ -93,12 +99,12 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
    */
   residential: {
     id: 'residential',
-    bands: [
+    bands: sided([
       { kind: 'parking', width: 2.1, flow: NONE },
       { kind: 'running', width: 3.0, flow: ALONG },
       { kind: 'running', width: 3.0, flow: AGAINST },
       { kind: 'parking', width: 2.1, flow: NONE },
-    ],
+    ]),
     pavement: 2.0,
     verge: 1.2,
     cornerRadius: 6,
@@ -110,10 +116,10 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
   /** The Old Lanes: one-way, parking on one side, narrow footways. */
   side: {
     id: 'side',
-    bands: [
+    bands: sided([
       { kind: 'running', width: 3.6, flow: ALONG },
       { kind: 'parking', width: 2.1, flow: NONE },
-    ],
+    ]),
     pavement: 1.8,
     verge: 0,
     cornerRadius: 4,
@@ -125,10 +131,10 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
   /** Hillcrest's loop: no parking, wide verges, almost new. */
   gated: {
     id: 'gated',
-    bands: [
+    bands: sided([
       { kind: 'running', width: 3.0, flow: ALONG },
       { kind: 'running', width: 3.0, flow: AGAINST },
-    ],
+    ]),
     pavement: 1.6,
     verge: 2.0,
     cornerRadius: 7,

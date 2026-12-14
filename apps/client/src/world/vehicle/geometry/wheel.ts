@@ -1,0 +1,165 @@
+/**
+ * The wheel: the part that decides whether a shape in the road is a car.
+ *
+ * One unit wheel (radius 1, width 1, axle along X, outer face at +X) scaled
+ * per vehicle, so every wheel in the street is one batched draw. The tyre is
+ * turned on a lathe with a shoulder and a bulging sidewall; the rim is
+ * dished, with five twin spokes, a hub and a brake disc behind it, so a
+ * turning wheel reads as turning. The rim is painted with the instance
+ * colour (alloy, graphite or steel); the tyre stays black whatever it is.
+ *
+ * A bicycle's wheel is its own thing: a thin tyre, a narrow rim and
+ * sixteen wire spokes.
+ */
+
+import { LatheGeometry, Matrix4, Vector2, type BufferGeometry } from 'three';
+import { TriangleSink } from './buffer.ts';
+import { axleDisc, box } from './parts.ts';
+
+const TYRE = '#141516';
+const RIM = '#ffffff';
+const BARREL = '#26272a';
+const BRAKE = '#55585c';
+const CALIPER = '#3a3c40';
+
+/** Turn a lathe made round Y into one whose axle is X. */
+const TO_X_AXLE = new Matrix4().makeRotationZ(-Math.PI / 2);
+
+function lathe(profile: readonly (readonly [number, number])[], segments: number): BufferGeometry {
+  const geometry = new LatheGeometry(
+    profile.map(([r, y]) => new Vector2(r, y)),
+    segments,
+  );
+  geometry.applyMatrix4(TO_X_AXLE);
+  return geometry;
+}
+
+/** A rim spoke or a bicycle's wire, standing in the wheel's plane. */
+function spoke(
+  angle: number,
+  inner: number,
+  outer: number,
+  x: number,
+  width: number,
+  depth: number,
+): BufferGeometry {
+  const length = outer - inner;
+  const mid = (inner + outer) / 2;
+  const geometry = box([x, 0, 0], [depth, length, width]);
+  geometry.applyMatrix4(new Matrix4().makeTranslation(0, mid, 0));
+  geometry.applyMatrix4(new Matrix4().makeRotationX(angle));
+  return geometry;
+}
+
+export function carWheel(detail: 'near' | 'far'): BufferGeometry {
+  const sink = new TriangleSink(true, 'paint');
+  const segments = detail === 'near' ? 36 : 14;
+  sink.geometry(
+    lathe(
+      [
+        [0.64, -0.4],
+        [0.7, -0.5],
+        [0.88, -0.52],
+        [0.96, -0.46],
+        [1, -0.36],
+        [1, 0.36],
+        [0.96, 0.46],
+        [0.88, 0.52],
+        [0.7, 0.5],
+        [0.64, 0.4],
+      ],
+      segments,
+    ),
+    TYRE,
+    0,
+  );
+  if (detail === 'far') {
+    sink.geometry(axleDisc(0.36, 0.64, 0.02, segments), RIM, 1);
+    sink.geometry(axleDisc(-0.36, 0.64, 0.02, segments), BARREL, 0);
+    return sink.build();
+  }
+  /* The rim's lip, its barrel (dark, seen between the spokes) and the dish. */
+  sink.geometry(
+    lathe(
+      [
+        [0.66, 0.42],
+        [0.69, 0.4],
+        [0.66, 0.34],
+      ],
+      segments,
+    ),
+    RIM,
+    1,
+  );
+  sink.geometry(
+    lathe(
+      [
+        [0.64, 0.34],
+        [0.63, -0.38],
+      ],
+      segments,
+    ).applyMatrix4(new Matrix4().makeScale(-1, 1, 1)),
+    BARREL,
+    0,
+  );
+  sink.geometry(axleDisc(-0.3, 0.62, 0.02, segments), BARREL, 0);
+  /* Brake disc and caliper, behind the spokes. */
+  sink.geometry(axleDisc(-0.02, 0.5, 0.05, 24), BRAKE, 0);
+  sink.geometry(box([0.02, 0.38, 0.22], [0.12, 0.14, 0.26], 0, 0, 0.5), CALIPER, 0);
+  /* Five twin spokes, dished out towards the face. */
+  for (let i = 0; i < 5; i += 1) {
+    const base = (i / 5) * Math.PI * 2;
+    for (const offset of [-0.1, 0.1]) {
+      sink.geometry(spoke(base + offset, 0.16, 0.64, 0.3, 0.07, 0.07), RIM, 1);
+    }
+  }
+  sink.geometry(axleDisc(0.33, 0.2, 0.06, 18), RIM, 1);
+  sink.geometry(axleDisc(0.37, 0.08, 0.03, 12), BARREL, 0);
+  return sink.build();
+}
+
+/**
+ * A bicycle wheel, at unit size. Its width is scaled to the tyre, so the
+ * spokes are drawn proportionally thicker across to come out wire-thin.
+ */
+export function spokedWheel(): BufferGeometry {
+  const sink = new TriangleSink(true, 'paint');
+  sink.geometry(
+    lathe(
+      [
+        [0.88, -0.3],
+        [0.92, -0.5],
+        [0.98, -0.46],
+        [1, 0],
+        [0.98, 0.46],
+        [0.92, 0.5],
+        [0.88, 0.3],
+      ],
+      32,
+    ),
+    TYRE,
+    0,
+  );
+  sink.geometry(
+    lathe(
+      [
+        [0.82, -0.3],
+        [0.89, -0.32],
+        [0.89, 0.32],
+        [0.82, 0.3],
+      ],
+      32,
+    ),
+    RIM,
+    1,
+  );
+  for (let i = 0; i < 16; i += 1) {
+    sink.geometry(
+      spoke((i / 16) * Math.PI * 2, 0.08, 0.84, i % 2 === 0 ? 0.12 : -0.12, 0.012, 0.12),
+      RIM,
+      1,
+    );
+  }
+  sink.geometry(axleDisc(0, 0.08, 1.2, 10), BRAKE, 0);
+  return sink.build();
+}

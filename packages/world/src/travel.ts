@@ -7,6 +7,7 @@
  * `packages/content`; this file only does the arithmetic.
  */
 
+import { taxiFareMinor } from '@roomate/sim';
 import { distanceBetween, type WorldGraph } from './graph.js';
 import type { PlaceId } from './address.js';
 
@@ -45,7 +46,12 @@ export function travelCost(
   distanceM: number,
 ): { coins: number; minutes: number } {
   const km = distanceM / 1000;
-  const coins = Math.round((mode.fareBase + mode.farePerKm * km) / 100) * 100;
+  /* A cab is a taxi: one fare for it in the whole game, the same one the
+     Kerb's Flag charges (`taxiFareMinor` in `packages/sim`). */
+  const coins =
+    mode.kind === 'cab'
+      ? taxiFareMinor(distanceM)
+      : Math.round((mode.fareBase + mode.farePerKm * km) / 100) * 100;
   const minutes = mode.waitMinutes + (mode.speedKph > 0 ? (km / mode.speedKph) * 60 : 0);
   return { coins: Math.max(0, coins), minutes: Math.round(minutes * 10) / 10 };
 }

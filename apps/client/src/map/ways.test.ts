@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIRPORT, GROCER, HOME_UNIT, MARKET_BUILDING, coins } from '@roomate/content';
-import { discover, flagFareMinor, planJourneys } from '@roomate/sim';
+import { discover, taxiFareMinor, planJourneys } from '@roomate/sim';
 import { REGISTRY, STREETS, WALK_KPH, playerPoint, recordOf } from './registry.ts';
 import { waysTo } from './ways.ts';
 
@@ -32,7 +32,7 @@ describe('the ways to a place', () => {
     const walk = ways.find((way) => way.kind === 'walk');
     const taxi = ways.find((way) => way.kind === 'taxi');
     expect(taxi?.available).toBe(true);
-    expect(taxi?.fareMinor).toBe(flagFareMinor(walk?.metres ?? 0, AFTERNOON));
+    expect(taxi?.fareMinor).toBe(taxiFareMinor(walk?.metres ?? 0, AFTERNOON));
     expect(taxi?.minutes ?? 0).toBeGreaterThan(0);
   });
 

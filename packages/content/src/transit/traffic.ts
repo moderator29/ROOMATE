@@ -36,8 +36,12 @@ export const TRAFFIC = {
    * is an empty city, and emptiness was the note. Forty is one every 85 m —
    * still seven times `slowGapM`, so nothing queues that would not have
    * queued before — and four times the morning stream on screen.
+   *
+   * Twenty-four since 14 December, the founder's "don't make it crowded…
+   * make it organized neat street": one every 140 m at the busiest hour,
+   * light traffic that keeps the road alive without filling it.
    */
-  maxVehicles: 40,
+  maxVehicles: 24,
   /** Lanes are this far either side of a street's centre line. */
   laneOffsetM: 2.6,
   /** Nose to tail, at rest. A vehicle never comes closer than this. */
@@ -88,3 +92,25 @@ export function trafficDensityAt(hour: number): number {
   const wrapped = ((Math.floor(hour) % 24) + 24) % 24;
   return TRAFFIC_BY_HOUR[wrapped] ?? 0;
 }
+
+/**
+ * Traffic lights: every crossroads of the street grid runs them.
+ *
+ * Where the junctions and stop lines are, and how traffic behaves at them.
+ * The timing (green, amber, all-red, the walk) is Lane 21's `SIGNAL_TIMING`
+ * in `road/signals.ts`, so the heads on the poles and the cars agree.
+ * Seconds of sim time; metres.
+ */
+export const TRAFFIC_SIGNALS = {
+  /** How far apart two crossings may be and still be one junction. */
+  junctionMergeM: 14,
+  /** How far before the first lane it crosses a vehicle stops on red. */
+  stopLineBackM: 3.2,
+  /** Slower than this on amber, a vehicle stops at the line, however close. */
+  amberGoMps: 3,
+  /**
+   * A vehicle ahead slower than this, too close to leave room past the
+   * junction, is a queue: wait at the line rather than block the box.
+   */
+  queueMps: 2.5,
+} as const;

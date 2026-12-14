@@ -37,6 +37,7 @@ import { MarketStalls } from '../MarketStalls.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
 import { CityLife, type CityLifeSample } from '../life/CityLife.tsx';
 import { Measure, type RenderCost } from './Measure.tsx';
+import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { lanesOfDistrict } from '../transit/lanes.ts';
 import { parkedVehiclesOf } from '../transit/parked.ts';
 import { Traffic } from '../transit/Traffic.tsx';
@@ -62,6 +63,10 @@ function query(name: string): string | null {
 export function DistrictPreview(): React.JSX.Element {
   const layout = useMemo(() => generateDistrict(MARKET_ROW), []);
   const lanes = useMemo(() => lanesOfDistrict(layout), [layout]);
+  const signals = useMemo(
+    () => districtRoadNetwork(layout).nodes.filter((node) => node.control === 'signals'),
+    [layout],
+  );
   const parked = useMemo(() => parkedVehiclesOf(layout), [layout]);
   const graph = useMemo(() => worldGraphFrom(SEED_PLACES), []);
   const framing = (query('view') as Framing | null) ?? 'street';
@@ -255,7 +260,13 @@ export function DistrictPreview(): React.JSX.Element {
         />
         <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
         <SquareView layout={layout} viewerRef={viewerRef} />
-        <Traffic lanes={lanes} seed={layout.def.seed} hours={hour} parked={parked} />
+        <Traffic
+          lanes={lanes}
+          seed={layout.def.seed}
+          hours={hour}
+          signals={signals}
+          parked={parked}
+        />
         {showLife ? (
           <CityLife
             layout={layout}

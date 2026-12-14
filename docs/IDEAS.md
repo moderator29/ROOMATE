@@ -2220,6 +2220,14 @@ wording below.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
 
+### 14 December — Lane 12, vehicles and traffic
+
+1. **Wet-road reflections of the lamps.** A stretched, soft quad under each lit headlamp and tail lamp, drawn in one instanced batch from the shape's light anchors, so a rainy night street glows the way `ref-rainy-downtown-taxi-sportscar.jpg` does without screen-space reflections. Small to medium; needs Lane 2's wetness value.
+2. **Green-wave offsets.** Time each junction's cycle from its distance along the main street, so a car leaving a green meets the next one green at the street's speed. Small: one number per junction, and a test that a car on the main street stops less.
+3. **Indicators from the route, not the steer.** Let the sim pick each vehicle's next lane a few seconds before a junction, so it signals before it turns and drifts to the right lane. Medium; it is also what lets cars turn at junctions instead of running rings.
+4. **A parked car that pulls out.** Now and then a kerbside car indicates, waits for a gap and joins the traffic, and a moving one takes its place: the street stops looking like a car park. Medium; the parked list and the lanes already meet in `Traffic.tsx`.
+5. **Paint by the light.** A per-kind paint "flake" value (metallic, pearl, solid) in the design sheet, read by the clearcoat shader, so a premium coupe and a city hatch do not shine the same. Small; one more channel in the batch colour.
+
 ### 14 December — Lane 16, the sound engine
 
 - **A sound debug layer in the debug overlay.** Draw each emitter as a dot in

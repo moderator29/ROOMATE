@@ -78,7 +78,7 @@
 .section {
   display: grid;
   gap: var(--s-4);
-  animation: arrive var(--dur-base) var(--ease);
+  animation: arrive var(--motion-enter) var(--ease-enter);
 }
 
 @keyframes arrive {

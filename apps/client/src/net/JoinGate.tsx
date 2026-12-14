@@ -16,6 +16,8 @@ import { unlockAudio } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
 import { Button, Chip, Field, NightCity, Wordmark } from '../ui/index.ts';
 import styles from './JoinGate.module.css';
+import '../shell/motion.css';
+import '../shell/material.css';
 
 export interface JoinDetails {
   readonly name: string;

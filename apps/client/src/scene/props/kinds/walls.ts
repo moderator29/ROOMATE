@@ -241,9 +241,22 @@ export function window(o: InteriorObjectDef): Part[] {
   // frame the whole window read as one blank rectangle at phone size.
   const bar = 0.028;
   const floor = -(o.elevation ?? 0);
+  /*
+   * A frame round an opening, not a slab over one. The wall is cut right
+   * through behind a window (`windowHoles` in `Apartment.tsx`), so the
+   * frame is four members and the glass between them lets the street in:
+   * `docs/QUALITY-BAR.md`, windows with frames and glass and a real view.
+   */
+  const rim = 0.08;
+  const frameDepth = d * 0.5;
   return [
-    box(PALETTE.trimWhite, [0, h / 2, 0], [w + 0.16, h + 0.16, d * 0.5]),
-    box(PROPS.glass, [0, h / 2, d * 0.1], [w, h, 0.02]),
+    ...[-1, 1].map((side) =>
+      box(PALETTE.trimWhite, [(side * (w + rim)) / 2, h / 2, 0], [rim, h + rim * 2, frameDepth]),
+    ),
+    ...[-1, 1].map((side) =>
+      box(PALETTE.trimWhite, [0, h / 2 + (side * (h + rim)) / 2, 0], [w, rim, frameDepth]),
+    ),
+    box(PROPS.glass, [0, h / 2, d * 0.1], [w, h, 0.02], { surface: 'soft', opacity: 0.32 }),
     box(PALETTE.trimWhite, [0, h / 2, d * 0.3], [bar, h, 0.028]),
     ...[h * 0.3, h * 0.7].map((y) => box(PALETTE.trimWhite, [0, y, d * 0.3], [w, bar, 0.028])),
     // Sill, pelmet and a curtain either side, as in references 04 and 25.

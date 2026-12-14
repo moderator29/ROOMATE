@@ -22,6 +22,7 @@ import {
   DEFAULT_HOUR,
   FLAT_3B,
   LIGHTING,
+  SURROUND,
   type CameraZoom,
   type InteriorDef,
   type InteriorObjectDef,
@@ -34,6 +35,7 @@ import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
+import { Surround } from './Surround.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
@@ -92,6 +94,16 @@ function devPoint(): readonly [number, number, number] | null {
   const [x, z] = parts;
   if (parts.length !== 2 || x === undefined || z === undefined) return null;
   return Number.isFinite(x) && Number.isFinite(z) ? [x, 0, z] : null;
+}
+
+/**
+ * Dev only: `?void` paints whatever nothing is drawn over in magenta and
+ * takes the sky away, so `tests/e2e/no-void.spec.ts` can count the pixels
+ * where a room would be floating in nothing.
+ */
+function devVoidProbe(): boolean {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).has('void');
 }
 
 function devZoom(): CameraZoom | null {
@@ -188,9 +200,11 @@ export function HouseScene({
         position: [aim[0] + start.x, aim[1] + start.y, aim[2] + start.z],
       }}
     >
-      {/* Every interior this scene draws is inside Number 14 or a shop: above
-          the wall tops is building, not sky. SUGGESTIONS #25. */}
-      <SunRig hours={hour} centre={centre} indoors />
+      {/* Every interior stands in its building, on its street, with the city
+          round it (`Surround`), so above the wall tops is the sky over the
+          Row and the haze hides where the ground ends. The founder, 14
+          December: a room alone in grey is "another planet". */}
+      <SunRig hours={hour} centre={centre} haze={SURROUND.haze} voidProbe={devVoidProbe()} />
       <CameraRig
         target={aim}
         targetRef={focusRef}
@@ -208,6 +222,7 @@ export function HouseScene({
       */}
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
       <Suspense fallback={null}>
+        <Surround interior={interior} />
         <Apartment apartment={interior} rooms={rooms} extras={extras} />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}

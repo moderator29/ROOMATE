@@ -11,7 +11,14 @@
 
 import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PLAYABLE_CHARACTERS, garmentFor, wearableFor, type Outfit } from '@roomate/content';
+import {
+  PLAYABLE_CHARACTERS,
+  WORK_COSTUMES,
+  garmentFor,
+  wearableFor,
+  type CostumeId,
+  type Outfit,
+} from '@roomate/content';
 import { Box3, SkinnedMesh, type Object3D } from 'three';
 import { CharacterRig, useStaticMotion } from '../scene/CharacterRig.tsx';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
@@ -130,7 +137,11 @@ export function WearGrid({
   /* Degrees: `useStaticMotion` takes them that way round. */
   const facing = from === 'back' ? 180 : 0;
   const slot = wearableFor(itemId)?.slot ?? garmentFor(itemId)?.slot;
-  const worn: Outfit = slot === undefined ? {} : { [slot]: itemId };
+  /* `?weargrid=costume:site-crew` dresses the row in a whole work costume. */
+  const costume = itemId.startsWith('costume:')
+    ? WORK_COSTUMES[itemId.slice('costume:'.length) as CostumeId]
+    : undefined;
+  const worn: Outfit = costume ?? (slot === undefined ? {} : { [slot]: itemId });
   const cast = PLAYABLE_CHARACTERS;
   /*
    * Two staggered rows once the cast outgrows one: eighteen raccoons in a

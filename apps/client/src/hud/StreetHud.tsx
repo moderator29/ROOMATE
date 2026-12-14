@@ -19,6 +19,7 @@ import { useSlotBelow } from './useSlotBelow.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
+import { StoryPill } from '../story/missions/index.ts';
 
 export function StreetHud(): React.JSX.Element {
   const phase = useGameStore((s) => s.phase);
@@ -30,6 +31,9 @@ export function StreetHud(): React.JSX.Element {
       <div className={styles.topLeft} ref={left}>
         <div className={cx(styles.card, styles.status)} data-testid="hud-strip">
           <NeedsPanel />
+        </div>
+        <div className={styles.cards} data-testid="hud-cards">
+          <StoryPill />
         </div>
       </div>
 

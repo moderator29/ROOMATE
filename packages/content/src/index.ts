@@ -1,3 +1,5 @@
+export * from './size.js';
+export * from './world/scale.js';
 export * from './characters.js';
 export * from './footwear.js';
 export * from './personalities.js';

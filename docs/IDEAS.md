@@ -2006,6 +2006,24 @@ wording below.
   strip per workplace showing who is on, so lanes can see cover holes at a
   glance. Small; reads `auditRota`.
 
+### 14 December — Lane 3, sleep, speckle, scale and the street camera
+
+- **A camera debug overlay.** With `?debug=1`, draw the player's measured
+  share of the screen height, the lens, pitch and distance in a corner, so
+  every hand-back screenshot carries its own framing numbers. Small.
+- **Get into bed from either side.** `lieStage` already sits him on the side
+  he came from; a double bed could pick the free side when a roommate is in
+  it, and two sleepers would lie side by side. Small to medium.
+- **Story shots from the camera director.** Lane 8 can script establishing
+  shots (a slow pull from the doorstep to the street camera) with
+  `directShot` and an eased `releaseShot`; a few named presets in
+  `content` (doorstep, over-shoulder, two-shot) would keep every scene's
+  framing consistent. Small.
+- **Read the scale table in the guards.** A unit test that walks every
+  interior and building kit part and fails when a door, counter or seat is
+  more than 5 cm off `SCALE`, so the world cannot drift back to two rulers.
+  Small.
+
 ### 14 December — Lane 8, story missions
 
 1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.

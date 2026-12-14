@@ -545,10 +545,12 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       bed, treated, exact bill paid through the wallet, door: evidence
       `tests/e2e/mend-visit.spec.ts`, `docs/screens/mend/01..05-844x390.png`,
       `docs/screens/street/the-mend-*.png` at four sizes.
-- [ ] **Blocked on Lane 3:** lying in a bed renders as kneeling upright for
-      the player and the bed patients alike (the founder's "sleep makes him
-      kneel" bug). The rest anchor and `lie` clip are wired; the rig shows
-      a hips-to-head tilt of 7 degrees with the clip playing (debug read-out).
+- [x] Lying in a bed — **Tested** (Lane 3, 14 Dec): the rig now walks to the
+      bedside, sits on the edge, tips flat on its back with the head on the
+      pillow, and rises the same way; NPCs placed on a bed start lying. Patient
+      poses are Lane 1's again. Evidence `tests/e2e/lie-down.spec.ts` (tilt over
+      65 degrees lying, hips 0.51 to 0.91 m; fails at 6.2 degrees on the old
+      code), `docs/screens/sleep/`, `docs/screens/mend/03-in-bed-844x390.png`.
 - [ ] The Mend at the quality bar: real materials, light and depth once
       Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
 - [~] **People in a place (R-22/R-23), foundation for Lanes 7 and 11** — In
@@ -626,9 +628,42 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
 
 **Lane 3 — Characters and movement.**
 
-- [ ] Everyone a little smaller; adult sizes varied; young versions with
-      child proportions.
-- [ ] Crowd spacing: no clumps, personal space, a cap per spot.
+- [x] Sleep and lie on every bed, player and NPC — **Tested** (Lane 3, 14 Dec):
+      `scene/restFit.ts` (`lieStage`), `CharacterRig.tsx`; unit tests in
+      `scene/restFit.test.ts`, e2e `tests/e2e/lie-down.spec.ts`, frames in
+      `docs/screens/sleep/`. Sitting hips land on the cushion at any height.
+      Breathing while asleep, a duvet with a turned-back sheet, and anyone
+      placed on a bed (the Boss on Mend bed 2) starts lying under it. The sim's
+      rest functions take any interior's furniture (`RestObject`).
+- [ ] Sit, sleep and cook in ANY interior: `localGame.ts` and `FlatGame` still
+      read `FLAT_3B` only; read the current interior's objects instead (Tern
+      House 12A carries `restAt`/`interactAt`) — **Not started** (Lane 3, next).
+- [x] The speckle — **Tested** (Lane 3, 14 Dec): no `alphaHash`, no Bayer
+      dither in the cutaway; a smooth short alpha with depth kept, only for a
+      character on the camera-to-player line; the player and anyone in bed
+      never fade. `tests/e2e/near-fade.spec.ts`, `docs/screens/near-fade/`.
+- [x] Scale table `content/world/scale.ts` with Lane 10, doors 2.2 m, the new
+      framing at about a fifth of the screen, the 28% floor retired (R-26) —
+      **Tested** (unit). Street camera (FOV 47, pitch 12, 8 m) implemented;
+      its e2e walk-out is flaky, not yet proven by screenshot.
+- [ ] PARITY §7: `sim/ai/schedule.ts`, `staging.ts`, `navigate.ts` — wire them
+      to a "where is X" line or record them unused — **Not started**.
+- [ ] Tuesday the cat (`docs/design/PET.md`, DECISIONS 1ffa3b30): a real small
+      cat at the raccoons' quality, model and clips via Meshy (logged before
+      spend), behaviour on the existing sim — **Not started**.
+- [ ] Six speeds: slow walk, walk, brisk, jog, run, sprint — **Not started**.
+- [ ] Camera modes: first person, third person with collision and fade,
+      overhead, orbit, comfort settings, through a store Lane 5 reads —
+      **Not started**.
+- [ ] Physical slippers: bend, shoes off, slippers on, stand, model updates —
+      **Implemented** (`game/footwearSwap.ts`, `useFootwearSwap.ts`, unit
+      tests), not yet seen in the running game (the e2e crashed on memory).
+- [x] Everyone a little smaller; adult sizes varied; young versions with
+      child proportions — **Tested** (Lane 3, 14 Dec): `content/size.ts`,
+      `scene/youngBody.ts`, `docs/screens/size/`.
+- [ ] Crowd spacing: no clumps, personal space, a cap per spot — moved to
+      Lane 17; Lane 3 left `sim/ai/crowd/stationCap.ts` as a start (worst 8 m
+      cell at Market Row 13:00 went from 16 to 15 people).
 - [ ] Human movement: hips, spine, arms by speed, level head, lean into
       turns, start and stop, no foot slide. Meshy clips where they pay (log
       each spend first).

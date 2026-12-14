@@ -2155,6 +2155,26 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Rooftop items are not ground colliders.** The volume under them already is.
 - **Until Lane 3 publishes `scale.ts`:** door 2.2 m, ceiling 2.8 m, wall 0.3 m (matching `surround.ts`), held in `OPENING` in `kit.ts`.
 
+## 2026-12-14 — Lying down is staged by the rig, not taken from the clip (Lane 3)
+
+Meshy's `lie` clip (Sleep_Normally) is a kneeling sleep: played on its own, the body measures about 7 degrees from upright, which is the founder's "standing on the bed" and "sleep makes him kneel". No Meshy library action lies flat on the back, so the rig does it. `apps/client/src/scene/restFit.ts` `lieStage` walks the character to the bedside, sits him on the edge with the `sit` clip, then tips the whole body back about the feet to flat (the `tipper` group, a rotation about X) with the `idle` clip, head on the pillow; getting up runs the same stages in reverse. The timings and shares are tuning in `REST` (`packages/content/src/interactions.ts`). A character whose first frame is already on a bed starts lying, so a ward patient is never seen standing up there. Sitting drops the hips onto the cushion by a share of the character's height (`REST.sitHipShare`, measured from the Boss's rig), so a 0.9 m young raccoon and a 1.05 m adult both sit on the seat and not above or inside it.
+
+## 2026-12-14 — Characters fade only when they block the player, and fade with alpha (Lane 3)
+
+The near fade used `alphaHash`, which dithers into dots at phone resolution: the founder's "speckle". It also faded every character near the camera, whether or not it hid anything. `apps/client/src/scene/nearFade.ts` now fades a character only when it stands on the camera-to-player line (within `NEAR_FADE.occludeRadius`), to `NEAR_FADE.occludedOpacity` with a 180 ms ease, as plain transparency; a character the camera is inside is hidden outright. Everyone else stays solid.
+
+## 2026-12-14 — One scale table, doors at 2.2 m (Lane 3, to agree with Lane 10)
+
+`packages/content/src/world/scale.ts` is the one place a door, a ceiling, a counter, a seat, a step, a storey and a raccoon's height are read from. The world is built at true scale for a real adult (storeys 3.0, 3.5 and 4.5 m as BUILD-FLOW ruling 2 sets them; clear ceilings 2.6, 2.9 and 3.8; doors 2.2 by 0.9, entrance doors 2.4; counter 0.92, table 0.75, seat 0.45, bar 1.05, bed 0.55; stairs 0.17 by 0.28; kerb 0.14) and the raccoons stand in it at their own heights (1.408 m for build 1, 1.27 to 1.48 for adults, 1.01 young). That is how the characters read smaller without a single approved model being squashed. Flat 3B's front door and the door head in its walls now read `SCALE.door.height`. Lane 10's `content/building/kit.ts` and Lane 7's interior kit are asked to read the same table; any number they need that is not in it is added here, not written locally.
+
+## 2026-12-14 — The street camera: low, behind, a fifth of the screen; the 28% floor is retired (Lane 3)
+
+BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREET` (`palette.ts`): vertical field of view 47 degrees, pitch 12, distance 8 m, the aim lifted 0.7 m to his shoulders, and a bearing that swings lazily (900 ms) to sit behind him while he walks away from or across the camera, and holds while he walks towards it, so the stick's "down" cannot send him and the camera round in circles. The raccoon is 19.8% of the screen height at every playing size (the share depends only on distance, pitch and lens). A pinch out lifts from that view onto the ladder's building stop with distance, pitch, lens and aim eased together, so there is no cut. `CAMERA_READABILITY.minRestingFraction` (0.28), `restingRung` and the 28–34% band in `cameraLadder.test.ts` are gone: the founder's 9 December "still too small" is superseded by his 14 December "characters look smaller", and the later word wins. Indoors keeps the house camera for now, because the flat's walls are cut for one bearing; the interior row of the camera table is part of the camera-modes item. The Settings views' `followsFacing` flag no longer decides anything out of doors; the camera-modes item replaces those views.
+
+## 2026-12-14 — Other lanes direct the camera through a store (Lane 3)
+
+`apps/client/src/scene/cameraDirector.ts`: `directShot({ yaw, distance?, pitch?, fov?, at?, cut })` and `releaseShot()`, read by `CameraRig` every frame. A shot replaces only the values it names; its distance still goes through the rig's clamps, so no shot can put the lens inside a wall. Lane 8's story scenes (low frame behind the player, cut to a doorstep) use it without editing `scene/`. Auto-walk and arrival placement are movement, not camera, and come with the movement item.
+
 ## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
 
 - **D-S1. No single tune under all of play.**

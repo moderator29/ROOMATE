@@ -197,6 +197,34 @@ everyday play, social, travel, environment, story.
 
 ---
 
+## Lane 15 — Map and navigation (owner: Lane 15; survey 14 Dec 2026, late night)
+
+Survey done; no code changed yet. Statuses use the founder's words.
+
+**What exists (merged, build on it):**
+
+- The place tree is already one source: `packages/content/src/city/places.ts` `SEED_PLACES` → `@roomate/world` `worldGraphFrom` → `WORLD` (`apps/client/src/world/place/arrive.ts`). Positions are parent-relative; `worldPosition` sums them. Arrival points are in each place's own metres (Lane 6's unmerged `lane6-bugs-c` fixes eight block arrivals written in district metres).
+- Map screen: `apps/client/src/screens/MapScreen.tsx` (766 lines, scrolling list plus SVG plan, four levels from the graph via `apps/client/src/map/mapSource.ts`), `screens/map/*` (MapPlan, PlaceMark, TravelSheet, JourneyCard).
+- Travel: `apps/client/src/map/travelWorld.ts` (`choicesFor`, `cheapestWay`, `targetFor`), `map/travelStore.ts` (choose → depart → tick → land; fare via `profile.addCoins`, not through a sim `debit`), `packages/sim/src/travel/` (startJourney, arrival, story), `packages/world/src/travel.ts` (straight-line distance between place centres), modes in `packages/content/src/city/travel.ts` (walk, cab only).
+- Other systems to plug into the journey flow: the Kerb (`screens/transit`, `sim/transit/ride.ts`, Loop bus `content/transit/routes.ts`), owned vehicles (`state/garage.ts`, `sim/transit/owning.ts`). Venue hours and price multipliers live in `content/city/venues.ts`; the Mend's hours and prices in `content/city/hospital.ts`.
+- Pattern for a real charge: `debit(openWallet(name, coinsMinor), amount, 'spend', note, at)` then `profile.addCoins(-amount)` (see `state/mend.ts`, `useKerb.ts`).
+
+**Duplicate or dead location lists found (item 1 removes them):**
+
+- `packages/content/src/destinations.ts` `DESTINATIONS`: Gate 1 list, no consumers. To be replaced by the registry.
+- `packages/content/src/world.ts` `worldMapSource`: unused, duplicates `graphMapSource` in `map/mapSource.ts`. `WORLD_AREAS` is the flat's rooms (roommate pins) and stays.
+- `packages/content/src/transit/routes.ts` `KERB_DESTINATIONS`: re-declares Lampside and The Green with x 0, z 0 and their own lines; `KERB_LINES` re-describes the shops.
+- `packages/content/src/city/purpose.ts` `PURPOSE_BY_PLACE`: a per-place table that belongs in the registry entries.
+
+**Missing in the world data (other lanes, not invented by Lane 15):** Larkhill, the Old Lanes, Hillcrest and Tower Quay are ruled (DECISIONS 14 Dec 20:00) but have no place in `SEED_PLACES`; the airport is only on `lane1-travel`; no station or rail network yet (Lane 14). Design system v2 is only on the unmerged Lane 5 branch `worktree-agent-a85d1b850bcda012b` (token names kept, values neutral), so map CSS should use the existing token names. No Apple Maps screenshots are saved in `docs/refs/`; the prompts mention them but the images never reached the repo.
+
+**Queue:**
+
+- [ ] 1. Destination registry in `content/destinations.ts` (Not started). Plan: entries keyed to `SEED_PLACES` ids, carrying only map facts (kind, category of the eight filters, description, activities, hours source → `VENUES`/Mend, price source → venue stock, availability source, art, prominence); stations derived from `TRANSIT_ROUTES` stops; join and maths in `packages/sim/src/navigation` (pure); tests: every non-structural place has an entry, every entry's place exists, every Market Row door from `generateDistrict` matches its entry's entrance; contract in `docs/design/MAP.md`.
+- [ ] 2. Map screen at four levels, side-sheet panel, search, filters, saved places, nearby-first (Not started).
+- [ ] 3. Journey flow with confirm, real options (walk, cab, Loop, own vehicle; flight once Lane 1 lands), payment through a sim `debit` (Not started).
+- [ ] 4. Friends on the map under privacy settings; closures shown (Not started).
+
 ## NOW — where the whole project stands (before the reset, 14 Dec 2026)
 
 Read `docs/HANDOFF.md` with this. **Two lanes at most** — the founder cut it

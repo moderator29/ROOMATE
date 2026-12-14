@@ -45,8 +45,7 @@ export function roll(key: string): number {
   return (hash >>> 0) / 4_294_967_296;
 }
 
-const between = (key: string, low: number, high: number): number =>
-  low + (high - low) * roll(key);
+const between = (key: string, low: number, high: number): number => low + (high - low) * roll(key);
 
 /**
  * One species from a band's palette for a setting, by weight. `forms`
@@ -90,7 +89,8 @@ export function grow(
     y: at.y ?? 0,
     rotationY: roll(`${id}:turn`) * Math.PI * 2,
     height: (def.height[0] + (def.height[1] - def.height[0]) * size) * vary,
-    spread: def.spread[0] + (def.spread[1] - def.spread[0]) * (size * 0.6 + roll(`${id}:wide`) * 0.4),
+    spread:
+      def.spread[0] + (def.spread[1] - def.spread[0]) * (size * 0.6 + roll(`${id}:wide`) * 0.4),
     lean: tree ? roll(`${id}:lean`) * PLANTING_RULES.lean : 0,
     leanToward: roll(`${id}:bearing`) * Math.PI * 2,
     tint: roll(`${id}:tint`) * 2 - 1,
@@ -148,9 +148,7 @@ function run(from: Point, to: Point): { ux: number; uz: number; length: number }
   const dx = to.x - from.x;
   const dz = to.z - from.z;
   const length = Math.hypot(dx, dz);
-  return length === 0
-    ? { ux: 1, uz: 0, length: 0 }
-    : { ux: dx / length, uz: dz / length, length };
+  return length === 0 ? { ux: 1, uz: 0, length: 0 } : { ux: dx / length, uz: dz / length, length };
 }
 
 /**
@@ -175,7 +173,8 @@ export function plantAlong(
   const start = (line.length - (count - 1) * spacing) / 2;
   for (let i = 0; i < count; i += 1) {
     const id = `${context.id}-${i}`;
-    const along = start + i * spacing + between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter;
+    const along =
+      start + i * spacing + between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter;
     const species =
       options.species ??
       chooseSpecies(context.band, context.setting, id, ['broadleaf', 'conifer', 'palm']);
@@ -372,7 +371,11 @@ export function poolPlanting(
       1.1,
     )) {
       if (palms.some((palm) => Math.hypot(palm.x - record.x, palm.z - record.z) < 1.1)) continue;
-      const species = chooseSpecies(context.band, 'pool', record.id, ['tropical', 'grass', 'shrub']);
+      const species = chooseSpecies(context.band, 'pool', record.id, [
+        'tropical',
+        'grass',
+        'shrub',
+      ]);
       records.push(species === null ? record : grow(record.id, species, record));
     }
   }
@@ -449,8 +452,14 @@ export function plantSlot(
         plants: compact([
           keep(
             (() => {
-              const species = chooseSpecies(band, 'street', slot.id, ['broadleaf', 'conifer', 'palm']);
-              return species === null ? null : grow(slot.id, species, { x: slot.x, z: slot.z, y }, { container: 'pit' });
+              const species = chooseSpecies(band, 'street', slot.id, [
+                'broadleaf',
+                'conifer',
+                'palm',
+              ]);
+              return species === null
+                ? null
+                : grow(slot.id, species, { x: slot.x, z: slot.z, y }, { container: 'pit' });
             })(),
             keepouts,
           ),
@@ -458,7 +467,10 @@ export function plantSlot(
         lawns: [],
       };
     case 'pot':
-      return { plants: plantersAt(context, [{ x: slot.x, z: slot.z, y }], { container: 'pot' }), lawns: [] };
+      return {
+        plants: plantersAt(context, [{ x: slot.x, z: slot.z, y }], { container: 'pot' }),
+        lawns: [],
+      };
     case 'planter': {
       const big = slot.width * slot.depth >= 2.4;
       const soil = 0.62;
@@ -512,23 +524,40 @@ export function plantSlot(
         maxZ: area.maxZ - border,
       };
       const lawns =
-        inner.maxX > inner.minX && inner.maxZ > inner.minZ ? [lawn(`${slot.id}-lawn`, inner, y)] : [];
+        inner.maxX > inner.minX && inner.maxZ > inner.minZ
+          ? [lawn(`${slot.id}-lawn`, inner, y)]
+          : [];
       const corners = [
         { x: area.minX + border / 2, z: area.minZ + border / 2, y },
         { x: area.maxX - border / 2, z: area.minZ + border / 2, y },
         { x: area.maxX - border / 2, z: area.maxZ - border / 2, y },
         { x: area.minX + border / 2, z: area.maxZ - border / 2, y },
       ];
-      const plants: PlantRecord[] = [...plantersAt({ ...context, id: `${slot.id}-tree` }, corners, { soil: 0.8 })];
+      const plants: PlantRecord[] = [
+        ...plantersAt({ ...context, id: `${slot.id}-tree` }, corners, { soil: 0.8 }),
+      ];
       const edges: readonly [Point, Point][] = [
-        [{ x: area.minX + border, z: area.minZ + border / 2 }, { x: area.maxX - border, z: area.minZ + border / 2 }],
-        [{ x: area.minX + border, z: area.maxZ - border / 2 }, { x: area.maxX - border, z: area.maxZ - border / 2 }],
+        [
+          { x: area.minX + border, z: area.minZ + border / 2 },
+          { x: area.maxX - border, z: area.minZ + border / 2 },
+        ],
+        [
+          { x: area.minX + border, z: area.maxZ - border / 2 },
+          { x: area.maxX - border, z: area.maxZ - border / 2 },
+        ],
       ];
       edges.forEach(([from, to], i) => {
         plants.push(
-          ...vergeAlong({ ...context, id: `${slot.id}-edge${i}`, keepouts: { roads: [], footprints: [], doors: [], openings: [] } }, from, to, border * 0.8).map(
-            (record) => ({ ...record, y, soil: 0.45, container: 'planter' as const }),
-          ),
+          ...vergeAlong(
+            {
+              ...context,
+              id: `${slot.id}-edge${i}`,
+              keepouts: { roads: [], footprints: [], doors: [], openings: [] },
+            },
+            from,
+            to,
+            border * 0.8,
+          ).map((record) => ({ ...record, y, soil: 0.45, container: 'planter' as const })),
         );
       });
       return { plants, lawns };

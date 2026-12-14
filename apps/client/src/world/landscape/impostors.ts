@@ -30,14 +30,17 @@ import {
 import { speciesOf, type SpeciesId } from '@roomate/content';
 import { foliageAtlas } from './foliageAtlas.ts';
 import { builtSpecies } from './plantShapes.ts';
-import { plantMaterial } from './windMaterial.ts';
+import { addWind, plantMaterial } from './windMaterial.ts';
 
 export const IMPOSTOR = { columns: 4, rows: 2, cell: 256 } as const;
 
 export interface ImpostorAtlas {
   readonly target: WebGLRenderTarget;
   /** Where each species sits in the atlas, and the size of its square frame in metres. */
-  readonly cells: ReadonlyMap<SpeciesId, { readonly cell: readonly [number, number, number, number]; readonly frame: number }>;
+  readonly cells: ReadonlyMap<
+    SpeciesId,
+    { readonly cell: readonly [number, number, number, number]; readonly frame: number }
+  >;
   readonly material: MeshLambertMaterial;
 }
 
@@ -56,12 +59,16 @@ export function impostorAtlas(gl: WebGLRenderer, species: readonly SpeciesId[]):
   const known = atlases.get(gl)?.get(key);
   if (known !== undefined) return known;
 
-  const target = new WebGLRenderTarget(IMPOSTOR.columns * IMPOSTOR.cell, IMPOSTOR.rows * IMPOSTOR.cell, {
-    samples: 4,
-    generateMipmaps: true,
-    minFilter: LinearMipmapLinearFilter,
-    magFilter: LinearFilter,
-  });
+  const target = new WebGLRenderTarget(
+    IMPOSTOR.columns * IMPOSTOR.cell,
+    IMPOSTOR.rows * IMPOSTOR.cell,
+    {
+      samples: 4,
+      generateMipmaps: true,
+      minFilter: LinearMipmapLinearFilter,
+      magFilter: LinearFilter,
+    },
+  );
   const scene = new Scene();
   const flat = new MeshBasicMaterial({
     map: foliageAtlas(),
@@ -126,12 +133,14 @@ export function impostorAtlas(gl: WebGLRenderer, species: readonly SpeciesId[]):
   flat.dispose();
 
   const material = plantMaterial(target.texture, { vertexColors: false });
-  const sway = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    sway(shader, renderer);
+  material.onBeforeCompile = (shader) => {
+    addWind(shader);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aCell;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv = aCell.xy + uv * aCell.zw;\n#endif');
+      .replace(
+        '#include <uv_vertex>',
+        '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv = aCell.xy + uv * aCell.zw;\n#endif',
+      );
   };
   material.customProgramCacheKey = () => 'roomate-plant-impostor';
 
@@ -180,4 +189,3 @@ export function impostorCards(capacity: number): InstancedBufferGeometry {
   geometry.setAttribute('aCell', new InstancedBufferAttribute(new Float32Array(capacity * 4), 4));
   return geometry;
 }
-

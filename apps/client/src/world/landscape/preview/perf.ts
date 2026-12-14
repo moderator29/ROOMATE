@@ -12,5 +12,8 @@ declare global {
 }
 
 export function registerPerf(gl: WebGLRenderer): void {
-  window.__landscapePerf = () => ({ drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles });
+  window.__landscapePerf = () => ({
+    drawCalls: gl.info.render.calls,
+    triangles: gl.info.render.triangles,
+  });
 }

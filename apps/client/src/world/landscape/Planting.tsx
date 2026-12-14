@@ -26,7 +26,7 @@ import {
   BoxGeometry,
   Color,
   DataTexture,
-  InstancedBufferAttribute,
+  type InstancedBufferAttribute,
   InstancedMesh,
   LinearFilter,
   Matrix4,
@@ -146,7 +146,14 @@ export function Planting({
       mesh.setMatrixAt(instance, plantMatrix(record, builtSpecies(record.species), matrix));
       mesh.setColorAt(instance, plantTint(record, colour));
       mesh.setVisibleAt(instance, false);
-      slots.push({ record, species: record.species, instance, near: pair.near, mid: pair.mid, tier: 'hidden' });
+      slots.push({
+        record,
+        species: record.species,
+        instance,
+        near: pair.near,
+        mid: pair.mid,
+        tier: 'hidden',
+      });
     }
     /* The batch sorts nothing: alpha-tested leaves write depth like any
        opaque surface, and sorting a few hundred plants is time for nothing. */
@@ -163,7 +170,11 @@ export function Planting({
     const mesh = new InstancedMesh(geometry, atlas.material, Math.max(1, trees.length));
     mesh.count = 0;
     mesh.frustumCulled = false;
-    return { mesh, atlas, cellAttribute: geometry.getAttribute('aCell') as InstancedBufferAttribute };
+    return {
+      mesh,
+      atlas,
+      cellAttribute: geometry.getAttribute('aCell') as InstancedBufferAttribute,
+    };
   }, [gl, plants, species]);
 
   /* Shadows and containers never change tier: written once. */

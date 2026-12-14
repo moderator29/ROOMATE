@@ -24,14 +24,7 @@ import {
 
 /** What each cell of the atlas holds. Branch-like cells grow bottom to top. */
 export type FoliageCell =
-  | 'broadleaf'
-  | 'needles'
-  | 'frond'
-  | 'fan'
-  | 'grass'
-  | 'blossom'
-  | 'paddle'
-  | 'bark';
+  'broadleaf' | 'needles' | 'frond' | 'fan' | 'grass' | 'blossom' | 'paddle' | 'bark';
 
 const ORDER: readonly FoliageCell[] = [
   'broadleaf',
@@ -200,9 +193,17 @@ function paintBroadleaf(p: Painter): void {
       const y = ty + Math.sin(spread) * reach;
       const length = 12 + hash('bl-l', k) * 8;
       const lift = 0.66 + 0.34 * (y / C);
-      p.leaf(x, y, length, length * 0.55, spread - Math.PI / 2 + (hash('bl-w', k) - 0.5) * 0.9, lift * (0.78 + 0.22 * hash('bl-s', k)), {
-        rib: true,
-      });
+      p.leaf(
+        x,
+        y,
+        length,
+        length * 0.55,
+        spread - Math.PI / 2 + (hash('bl-w', k) - 0.5) * 0.9,
+        lift * (0.78 + 0.22 * hash('bl-s', k)),
+        {
+          rib: true,
+        },
+      );
     }
   }
 }
@@ -219,7 +220,14 @@ function paintNeedles(p: Painter): void {
       const at = { x: x + ux * length * t, y: y + uy * length * t };
       const needle = (24 - 14 * t) * (0.8 + 0.4 * hash(`nd${salt}`, i));
       for (const side of [-1, 1]) {
-        p.leaf(at.x, at.y, needle, 2.2, angle + side * (0.85 + 0.3 * hash(`na${salt}`, i)), 0.62 + 0.38 * hash(`ns${salt}`, i * 2 + side));
+        p.leaf(
+          at.x,
+          at.y,
+          needle,
+          2.2,
+          angle + side * (0.85 + 0.3 * hash(`na${salt}`, i)),
+          0.62 + 0.38 * hash(`ns${salt}`, i * 2 + side),
+        );
       }
     }
   };
@@ -240,9 +248,17 @@ function paintFrond(p: Painter): void {
     const y = 10 + length * t;
     const leaflet = (88 - 70 * t) * (0.85 + 0.3 * hash('fr-l', i));
     for (const side of [-1, 1]) {
-      p.leaf(C / 2, y, leaflet, 5.5, side * (0.95 - 0.35 * t) + (hash('fr-a', i * 2 + side) - 0.5) * 0.2, 0.66 + 0.34 * hash('fr-s', i * 2 + side), {
-        fullness: 0.6,
-      });
+      p.leaf(
+        C / 2,
+        y,
+        leaflet,
+        5.5,
+        side * (0.95 - 0.35 * t) + (hash('fr-a', i * 2 + side) - 0.5) * 0.2,
+        0.66 + 0.34 * hash('fr-s', i * 2 + side),
+        {
+          fullness: 0.6,
+        },
+      );
     }
   }
 }
@@ -288,9 +304,17 @@ function paintBlossom(p: Painter): void {
     const size = 5 + hash('bs-z', i) * 4;
     const turn = hash('bs-t', i) * Math.PI;
     for (let k = 0; k < 5; k += 1) {
-      p.leaf(x, y, size * 1.6, size * 1.2, turn + (k * Math.PI * 2) / 5, 0.86 + 0.14 * hash('bs-s', i), {
-        fullness: 0.5,
-      });
+      p.leaf(
+        x,
+        y,
+        size * 1.6,
+        size * 1.2,
+        turn + (k * Math.PI * 2) / 5,
+        0.86 + 0.14 * hash('bs-s', i),
+        {
+          fullness: 0.5,
+        },
+      );
     }
     p.disc(x, y, size * 0.35, 0.62, 1);
   }
@@ -311,7 +335,9 @@ function paintPaddle(p: Painter): void {
 function paintBark(p: Painter): void {
   for (let y = 0; y < C; y += 1) {
     for (let x = 0; x < C; x += 1) {
-      const streak = hash('bk-x', Math.floor(x / 3)) * 0.5 + hash('bk-y', Math.floor(x / 7) * 97 + Math.floor(y / 19)) * 0.5;
+      const streak =
+        hash('bk-x', Math.floor(x / 3)) * 0.5 +
+        hash('bk-y', Math.floor(x / 7) * 97 + Math.floor(y / 19)) * 0.5;
       const grain = hash('bk-g', x * 263 + y);
       p.plot(x, y, 0.55 + streak * 0.3 + grain * 0.12, 1, 0.4);
     }

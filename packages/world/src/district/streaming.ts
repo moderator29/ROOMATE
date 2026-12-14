@@ -102,7 +102,7 @@ export function cellInstances(
   }
   for (const item of layout.dressing) {
     if (!item.id.startsWith(`${cellId}-`)) continue;
-    out.push(...dressingParts(item, tier, palette.trim, palette.pavement));
+    out.push(...dressingParts(item, tier, palette.pavement));
   }
   return out;
 }

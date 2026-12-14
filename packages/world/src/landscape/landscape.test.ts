@@ -25,6 +25,7 @@ import {
   chooseSpecies,
   hedgeAlong,
   plantAlong,
+  plantSlot,
   plantersAt,
   poolPlanting,
   roll,
@@ -135,7 +136,9 @@ describe('the planting library', () => {
       const pick = chooseSpecies('snowy-north', 'street', `n${i}`);
       expect(pick === null ? 'none' : SPECIES[pick].form).not.toBe('palm');
     }
-    const coast = Array.from({ length: 50 }, (_, i) => chooseSpecies('warm-coast', 'street', `c${i}`));
+    const coast = Array.from({ length: 50 }, (_, i) =>
+      chooseSpecies('warm-coast', 'street', `c${i}`),
+    );
     expect(coast.some((pick) => pick !== null && SPECIES[pick].form === 'palm')).toBe(true);
   });
 
@@ -160,9 +163,14 @@ describe('the placement rules keep off roads, doors and buildings', () => {
   });
 
   it('a street tree drawn straight across the road is refused', () => {
-    const trees = plantAlong(context('across', 'street'), { x: 0, z: -3 }, { x: 0, z: 3 }, {
-      spacing: 1,
-    });
+    const trees = plantAlong(
+      context('across', 'street'),
+      { x: 0, z: -3 },
+      { x: 0, z: 3 },
+      {
+        spacing: 1,
+      },
+    );
     expect(trees).toEqual([]);
   });
 
@@ -187,10 +195,14 @@ describe('the placement rules keep off roads, doors and buildings', () => {
     const verge = vergeAlong(context('verge', 'verge'), { x: -50, z: 6.6 }, { x: 50, z: 6.6 }, 1.4);
     expect(verge.length).toBeGreaterThan(40);
     expectClear(verge, STREET);
-    const bed = scatterIn(context('garden', 'front-garden'), { minX: -30, maxX: 30, minZ: 8, maxZ: 25 }, {
-      density: 0.02,
-      minGap: 3,
-    });
+    const bed = scatterIn(
+      context('garden', 'front-garden'),
+      { minX: -30, maxX: 30, minZ: 8, maxZ: 25 },
+      {
+        density: 0.02,
+        minGap: 3,
+      },
+    );
     expectClear(bed, STREET);
     for (const a of bed) {
       for (const b of bed) {
@@ -210,7 +222,11 @@ describe('the placement rules keep off roads, doors and buildings', () => {
   });
 
   it('pool planting stays out of the water and off the coping', () => {
-    const planting = poolPlanting(context('pool', 'pool', 'warm-coast'), POOL, ['minX', 'maxX', 'maxZ']);
+    const planting = poolPlanting(context('pool', 'pool', 'warm-coast'), POOL, [
+      'minX',
+      'maxX',
+      'maxZ',
+    ]);
     expect(planting.length).toBeGreaterThan(5);
     expect(planting.some((p) => SPECIES[p.species].form === 'palm')).toBe(true);
     for (const plant of planting) {
@@ -233,9 +249,14 @@ describe('the placement rules keep off roads, doors and buildings', () => {
   });
 
   it('clearOf refuses a trunk on a door step', () => {
-    const tree = plantAlong(context('door', 'street'), { x: -20, z: 11 }, { x: -10, z: 11 }, {
-      spacing: 0.5,
-    });
+    const tree = plantAlong(
+      context('door', 'street'),
+      { x: -20, z: 11 },
+      { x: -10, z: 11 },
+      {
+        spacing: 0.5,
+      },
+    );
     for (const t of tree) expect(Math.hypot(t.x - DOOR_A.x, t.z - DOOR_A.z)).toBeGreaterThan(2);
   });
 
@@ -251,7 +272,7 @@ describe('Market Row, planted', () => {
   const keepouts = keepoutsOf(layout);
   const planting = districtPlanting(layout, 'temperate');
 
-  it('keeps the layout\'s street trees and grows them as library species', () => {
+  it("keeps the layout's street trees and grows them as library species", () => {
     /* The kerb's trees, not the courtyard's: most courtyards are the backs
        of buildings, and a tree that cannot fit there is not planted. */
     const rolled = layout.dressing.filter((d) => d.kind === 'tree' && !d.id.includes('yard'));
@@ -308,5 +329,73 @@ describe('the keepouts of a district', () => {
       tint: 0,
     };
     expect(clearOf(record, keepouts)).toBe(false);
+  });
+});
+
+describe('plantSlot, the one call for a slot', () => {
+  it('fills a tree pit with one tree in a pit, clear of the keepouts', () => {
+    const { plants } = plantSlot(
+      'tree-pit',
+      { id: 'pit', x: -30, z: 5, width: 1.3, depth: 1.3 },
+      'temperate',
+      STREET,
+    );
+    expect(plants).toHaveLength(1);
+    expect(plants[0]?.container).toBe('pit');
+    expectClear(plants, STREET);
+  });
+
+  it('refuses a tree pit in the middle of the road', () => {
+    expect(
+      plantSlot('tree-pit', { id: 'bad', x: 0, z: 0, width: 1.3, depth: 1.3 }, 'temperate', STREET)
+        .plants,
+    ).toEqual([]);
+  });
+
+  it('plants a big planter with a feature and an underplanting, on its soil', () => {
+    const { plants } = plantSlot(
+      'planter',
+      { id: 'big', x: 40, z: 40, width: 3, depth: 1.2, y: 9 },
+      'warm-coast',
+    );
+    expect(plants.length).toBeGreaterThan(2);
+    for (const p of plants) {
+      expect(p.y).toBe(9);
+      expect(p.soil).toBeGreaterThan(0);
+    }
+  });
+
+  it('lays a roof park: a lawn at roof level, trees in deep planters, a planted edge', () => {
+    const { plants, lawns } = plantSlot(
+      'roof-park',
+      { id: 'roof', x: 0, z: 60, width: 14, depth: 10, y: 21 },
+      'temperate',
+    );
+    expect(lawns).toHaveLength(1);
+    expect(lawns[0]?.y).toBe(21);
+    expect(
+      plants.filter((p) => hasCrown(p) || SPECIES[p.species].form === 'tropical').length,
+    ).toBeGreaterThan(0);
+    expect(plants.every((p) => p.y === 21 && p.container === 'planter')).toBe(true);
+  });
+
+  it('runs a green wall along the slot', () => {
+    const { plants } = plantSlot(
+      'green-wall',
+      { id: 'wall', x: 0, z: 50, width: 6, depth: 0.3, y: 0 },
+      'temperate',
+    );
+    expect(plants.every((p) => p.species === 'ivy-wall')).toBe(true);
+    expect(plants.reduce((sum, p) => sum + (p.length ?? 0), 0)).toBeCloseTo(6, 5);
+  });
+
+  it('beds never put a tree where only low planting belongs', () => {
+    const { plants } = plantSlot(
+      'bed',
+      { id: 'bed', x: 0, z: 70, width: 4, depth: 2 },
+      'temperate',
+    );
+    expect(plants.length).toBeGreaterThan(4);
+    expect(plants.some((p) => hasCrown(p))).toBe(false);
   });
 });

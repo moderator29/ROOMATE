@@ -34,7 +34,15 @@ const CAMERAS = {
 
 type Box = Bounds & { readonly y0: number; readonly y1: number };
 
-function Slab({ box, colour, emissive }: { readonly box: Box; readonly colour: string; readonly emissive?: string }): React.JSX.Element {
+function Slab({
+  box,
+  colour,
+  emissive,
+}: {
+  readonly box: Box;
+  readonly colour: string;
+  readonly emissive?: string;
+}): React.JSX.Element {
   return (
     <mesh position={[(box.minX + box.maxX) / 2, (box.y0 + box.y1) / 2, (box.minZ + box.maxZ) / 2]}>
       <boxGeometry args={[box.maxX - box.minX, box.y1 - box.y0, box.maxZ - box.minZ]} />
@@ -50,7 +58,13 @@ const lift = (b: Bounds, y0: number, y1: number): Box => ({ ...b, y0, y1 });
  * a cream upper storey cantilevered towards the street, black-framed glass,
  * a thin dark parapet, a garage with a terrace and a glass rail over it.
  */
-function House({ house, night }: { readonly house: StreetHouse; readonly night: boolean }): React.JSX.Element {
+function House({
+  house,
+  night,
+}: {
+  readonly house: StreetHouse;
+  readonly night: boolean;
+}): React.JSX.Element {
   const f = house.footprint;
   const side = house.north ? 1 : -1;
   const front = house.north ? f.minZ : f.maxZ;
@@ -79,12 +93,32 @@ function House({ house, night }: { readonly house: StreetHouse; readonly night: 
       <Slab box={lift({ ...f, maxX: house.terrace.minX }, 0, storey)} colour="#4a4b4d" />
       <Slab box={lift(house.terrace, 0, storey)} colour="#55575a" />
       <Slab box={lift(upper, storey, top)} colour="#ddd3c0" />
-      <Slab box={lift({ ...upper, minX: upper.minX - 0.1, maxX: upper.maxX + 0.1, minZ: upper.minZ - 0.1, maxZ: upper.maxZ + 0.1 }, top, top + 0.22)} colour="#2a2b2d" />
+      <Slab
+        box={lift(
+          {
+            ...upper,
+            minX: upper.minX - 0.1,
+            maxX: upper.maxX + 0.1,
+            minZ: upper.minZ - 0.1,
+            maxZ: upper.maxZ + 0.1,
+          },
+          top,
+          top + 0.22,
+        )}
+        colour="#2a2b2d"
+      />
       {/* Garage door and front door. */}
-      <Slab box={pane(house.terrace.minX + 0.5, house.terrace.maxX - 0.5, 0, 2.4, 0.03)} colour="#2f3134" />
+      <Slab
+        box={pane(house.terrace.minX + 0.5, house.terrace.maxX - 0.5, 0, 2.4, 0.03)}
+        colour="#2f3134"
+      />
       <Slab box={pane(house.door.x - 0.55, house.door.x + 0.55, 0, 2.3, 0.03)} colour="#1f2022" />
       {/* Ground floor glazing beside the door. */}
-      <Slab box={pane(f.minX + 0.9, house.door.x - 1.2, 0.5, 2.6, 0.03)} colour={glass} emissive={glow} />
+      <Slab
+        box={pane(f.minX + 0.9, house.door.x - 1.2, 0.5, 2.6, 0.03)}
+        colour={glass}
+        emissive={glow}
+      />
       {/* The upper storey's big corner window. */}
       <Slab
         box={{
@@ -115,7 +149,10 @@ function House({ house, night }: { readonly house: StreetHouse; readonly night: 
         <boxGeometry args={[house.terrace.maxX - house.terrace.minX, 1.1, 0.04]} />
         <meshLambertMaterial color="#a9c3c8" transparent opacity={0.35} />
       </mesh>
-      <Slab box={pane(house.terrace.minX, house.terrace.maxX, storey - 0.05, storey + 0.12, 0)} colour="#2a2b2d" />
+      <Slab
+        box={pane(house.terrace.minX, house.terrace.maxX, storey - 0.05, storey + 0.12, 0)}
+        colour="#2a2b2d"
+      />
     </group>
   );
 }
@@ -135,7 +172,10 @@ export function LandscapePreview(): React.JSX.Element {
   const weather: WeatherId =
     weatherAsked === 'overcast' || weatherAsked === 'rain' ? weatherAsked : 'bright';
   const camAsked = query('cam');
-  const cam = CAMERAS[camAsked === 'garden' || camAsked === 'pool' || camAsked === 'high' ? camAsked : 'street'];
+  const cam =
+    CAMERAS[
+      camAsked === 'garden' || camAsked === 'pool' || camAsked === 'high' ? camAsked : 'street'
+    ];
   const street = useMemo(() => residentialStreet(band), [band]);
   const night = hour >= 19 || hour < 6;
   const lamps = useMemo(() => {
@@ -150,8 +190,17 @@ export function LandscapePreview(): React.JSX.Element {
     <div className="preview" data-testid="landscape-preview" data-plants={street.plants.length}>
       <Canvas
         dpr={[1, 2]}
-        gl={{ antialias: true, toneMapping: NeutralToneMapping, toneMappingExposure: LIGHTING.exposure }}
-        camera={{ fov: 50, near: 0.2, far: 700, position: [cam.position[0], cam.position[1], cam.position[2]] }}
+        gl={{
+          antialias: true,
+          toneMapping: NeutralToneMapping,
+          toneMappingExposure: LIGHTING.exposure,
+        }}
+        camera={{
+          fov: 50,
+          near: 0.2,
+          far: 700,
+          position: [cam.position[0], cam.position[1], cam.position[2]],
+        }}
         onCreated={({ camera }) => camera.lookAt(cam.aim[0], cam.aim[1], cam.aim[2])}
       >
         <PerfProbe />
@@ -189,10 +238,23 @@ export function LandscapePreview(): React.JSX.Element {
         ))}
         {/* The pool: coping and water. */}
         <Slab
-          box={lift({ minX: street.pool.minX - 0.4, maxX: street.pool.maxX + 0.4, minZ: street.pool.minZ - 0.4, maxZ: street.pool.maxZ + 0.4 }, 0, 0.06)}
+          box={lift(
+            {
+              minX: street.pool.minX - 0.4,
+              maxX: street.pool.maxX + 0.4,
+              minZ: street.pool.minZ - 0.4,
+              maxZ: street.pool.maxZ + 0.4,
+            },
+            0,
+            0.06,
+          )}
           colour="#d9d4c6"
         />
-        <Slab box={lift(street.pool, 0, 0.08)} colour="#3f9fb4" {...(night ? { emissive: '#0d3a48' } : {})} />
+        <Slab
+          box={lift(street.pool, 0, 0.08)}
+          colour="#3f9fb4"
+          {...(night ? { emissive: '#0d3a48' } : {})}
+        />
         {lamps.map((lamp) => (
           <group key={`${lamp.x}:${lamp.z}`} position={[lamp.x, 0, lamp.z]}>
             <mesh position={[0, 2.6, 0]}>
@@ -203,7 +265,15 @@ export function LandscapePreview(): React.JSX.Element {
               <boxGeometry args={[0.5, 0.12, 0.22]} />
               <meshLambertMaterial color="#2e3134" emissive={night ? '#ffd28a' : '#000000'} />
             </mesh>
-            {night ? <pointLight position={[0, 4.9, 0]} color="#ffd59a" intensity={30} distance={18} decay={1.6} /> : null}
+            {night ? (
+              <pointLight
+                position={[0, 4.9, 0]}
+                color="#ffd59a"
+                intensity={30}
+                distance={18}
+                decay={1.6}
+              />
+            ) : null}
           </group>
         ))}
         <Lawns lawns={street.lawns} />

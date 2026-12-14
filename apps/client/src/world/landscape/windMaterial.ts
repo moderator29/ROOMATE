@@ -14,7 +14,12 @@
  * them once (from the weather, `Planting.tsx`) moves every plant in view.
  */
 
-import { DoubleSide, MeshLambertMaterial, type Texture } from 'three';
+import {
+  DoubleSide,
+  MeshLambertMaterial,
+  type Texture,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
 
 export const PLANT_WIND = {
   uTime: { value: 0 },
@@ -60,22 +65,28 @@ mvPosition = modelViewMatrix * mvPosition;
 gl_Position = projectionMatrix * mvPosition;
 `;
 
+/** Give a material's vertex shader the sway. */
+export function addWind(shader: WebGLProgramParametersWithUniforms): void {
+  shader.uniforms['uTime'] = PLANT_WIND.uTime;
+  shader.uniforms['uWind'] = PLANT_WIND.uWind;
+  shader.uniforms['uDir'] = PLANT_WIND.uDir;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${DECLARE}`)
+    .replace('#include <project_vertex>', PROJECT);
+}
+
 /** A Lambert material that sways in `PLANT_WIND`. */
-export function plantMaterial(map: Texture, options: { readonly vertexColors?: boolean } = {}): MeshLambertMaterial {
+export function plantMaterial(
+  map: Texture,
+  options: { readonly vertexColors?: boolean } = {},
+): MeshLambertMaterial {
   const material = new MeshLambertMaterial({
     map,
     vertexColors: options.vertexColors ?? true,
     alphaTest: 0.42,
     side: DoubleSide,
   });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms['uTime'] = PLANT_WIND.uTime;
-    shader.uniforms['uWind'] = PLANT_WIND.uWind;
-    shader.uniforms['uDir'] = PLANT_WIND.uDir;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${DECLARE}`)
-      .replace('#include <project_vertex>', PROJECT);
-  };
+  material.onBeforeCompile = addWind;
   material.customProgramCacheKey = () => 'roomate-plant-wind';
   return material;
 }

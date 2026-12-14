@@ -101,7 +101,11 @@ export function lawnGeometry(lawns: readonly LawnRecord[]): BufferGeometry {
   return geometry;
 }
 
-export function Lawns({ lawns }: { readonly lawns: readonly LawnRecord[] }): React.JSX.Element | null {
+export function Lawns({
+  lawns,
+}: {
+  readonly lawns: readonly LawnRecord[];
+}): React.JSX.Element | null {
   const geometry = useMemo(() => lawnGeometry(lawns), [lawns]);
   const material = useMemo(
     () => new MeshLambertMaterial({ color: LAWN_COLOUR, map: lawnTexture() }),

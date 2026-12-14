@@ -776,15 +776,9 @@ function lampParts(item: DressingRecord, near: boolean, metal: string): readonly
  * matrices and not one extra draw call: measured at 21 calls before and 21
  * after, with 224 more boxes in them.
  */
-function builtDressing(
-  item: DressingRecord,
-  tier: LodTier,
-  trunk: string,
-  metal: string,
-): readonly KitInstance[] {
+function builtDressing(item: DressingRecord, tier: LodTier, metal: string): readonly KitInstance[] {
   if (tier === 'far') return [];
   const near = tier === 'near';
-  const s = item.scale;
   switch (item.kind) {
     case 'tree':
       /*
@@ -921,10 +915,9 @@ function builtDressing(
 export function dressingParts(
   item: DressingRecord,
   tier: LodTier,
-  trunk: string,
   metal: string,
 ): readonly KitInstance[] {
-  return onRuler(item, builtDressing(item, tier, trunk, metal));
+  return onRuler(item, builtDressing(item, tier, metal));
 }
 
 /** One painted ladder across one carriageway, a stride back from a junction. */

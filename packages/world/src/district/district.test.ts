@@ -158,11 +158,11 @@ describe('street furniture past the near tier', () => {
       if (item === undefined) throw new Error(`no ${kind} in the district`);
       /* Mid is 45 to 110 metres, which is most of a landscape frame. It
          used to be empty pavement by construction. */
-      expect(dressingParts(item, 'mid', '#111', '#222').length).toBeGreaterThan(0);
-      expect(dressingParts(item, 'near', '#111', '#222').length).toBeGreaterThanOrEqual(
-        dressingParts(item, 'mid', '#111', '#222').length,
+      expect(dressingParts(item, 'mid', '#222').length).toBeGreaterThan(0);
+      expect(dressingParts(item, 'near', '#222').length).toBeGreaterThanOrEqual(
+        dressingParts(item, 'mid', '#222').length,
       );
-      expect(dressingParts(item, 'far', '#111', '#222')).toEqual([]);
+      expect(dressingParts(item, 'far', '#222')).toEqual([]);
     }
   });
 
@@ -170,8 +170,8 @@ describe('street furniture past the near tier', () => {
     const near = new Set<string>();
     const mid = new Set<string>();
     for (const item of layout.dressing) {
-      for (const part of dressingParts(item, 'near', '#111', '#222')) near.add(part.part);
-      for (const part of dressingParts(item, 'mid', '#111', '#222')) mid.add(part.part);
+      for (const part of dressingParts(item, 'near', '#222')) near.add(part.part);
+      for (const part of dressingParts(item, 'mid', '#222')) mid.add(part.part);
     }
     for (const part of mid) expect(near.has(part)).toBe(true);
   });
@@ -179,7 +179,7 @@ describe('street furniture past the near tier', () => {
   it("puts a bench's back behind its seat, not through it", () => {
     const bench = layout.dressing.find((piece) => piece.kind === 'bench');
     if (bench === undefined) throw new Error('no bench');
-    const parts = dressingParts(bench, 'near', '#111', '#222');
+    const parts = dressingParts(bench, 'near', '#222');
     const seat = parts[0];
     const back = parts[1];
     if (seat === undefined || back === undefined) throw new Error('a bench is a seat and a back');
@@ -191,48 +191,12 @@ describe('street furniture past the near tier', () => {
   });
 });
 
-describe('no two street trees alike', () => {
-  const trees = layout.dressing.filter((piece) => piece.kind === 'tree');
-
-  const crowns = (): readonly KitInstance[] =>
-    trees.map((tree) => {
-      const crown = dressingParts(tree, 'near', '#6b4a33', '#9a9a9a').find(
-        (part) => part.part === 'crown',
-      );
-      if (crown === undefined) throw new Error('a tree is a trunk and a crown');
-      return crown;
-    });
-
-  it('grows every crown its own way', () => {
-    const grown = crowns();
-    expect(grown.length).toBeGreaterThan(20);
-    /* Width against depth, the bearing, the lean and the leaf: a run of
-       trees used to be one blob stamped out, which is the repetition
-       `docs/GRAPHICS.md` §9 names. */
-    expect(new Set(grown.map((crown) => (crown.sx / crown.sz).toFixed(4))).size).toBeGreaterThan(
-      grown.length / 2,
-    );
-    expect(new Set(grown.map((crown) => crown.rotationY.toFixed(4))).size).toBeGreaterThan(
-      grown.length / 2,
-    );
-    expect(new Set(grown.map((crown) => crown.colour)).size).toBeGreaterThan(3);
-    expect(grown.some((crown) => crown.tiltX !== 0)).toBe(true);
-  });
-
-  it('grows the same street on every device', () => {
-    /* A hash of each tree's own id, never an RNG: the second reading is
-       the first one. */
-    expect(crowns()).toEqual(crowns());
-  });
-
-  it('keeps a tree a tree', () => {
-    for (const crown of crowns()) {
-      /* Still upright, still roughly round, still in the palette's greens:
-         this is variation within the art direction, not a new shape. */
-      expect(Math.abs(crown.tiltX)).toBeLessThan(0.2);
-      expect(crown.sx / crown.sz).toBeGreaterThan(0.6);
-      expect(crown.sx / crown.sz).toBeLessThan(1.7);
-      expect(crown.y).toBeGreaterThan(crown.sy / 2);
+describe('street trees', () => {
+  it('are left to the planting library, which grows each its own way', () => {
+    /* `landscape/landscape.test.ts` holds the variety, the determinism and
+       the keepouts; the kit draws no tree of its own any more. */
+    for (const tree of layout.dressing.filter((piece) => piece.kind === 'tree')) {
+      expect(dressingParts(tree, 'near', '#222')).toEqual([]);
     }
   });
 });

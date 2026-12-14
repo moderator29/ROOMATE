@@ -5,7 +5,13 @@
  * material can sway a palm and shiver a hedge (`windMaterial.ts`).
  */
 
-import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, Vector3 } from 'three';
+import {
+  BufferGeometry,
+  type Color,
+  Float32BufferAttribute,
+  Uint16BufferAttribute,
+  Vector3,
+} from 'three';
 import type { WindResponse } from '@roomate/content';
 import { cellUv, type FoliageCell } from './foliageAtlas.ts';
 
@@ -182,11 +188,51 @@ export class PlantBuilder {
   box(min: Vec3, max: Vec3, colour: Color, cell: FoliageCell = 'bark'): void {
     const uv = cellUv(cell);
     const faces: readonly { n: Vec3; corners: readonly Vec3[] }[] = [
-      { n: [0, 1, 0], corners: [[min[0], max[1], max[2]], [max[0], max[1], max[2]], [max[0], max[1], min[2]], [min[0], max[1], min[2]]] },
-      { n: [0, 0, 1], corners: [[min[0], min[1], max[2]], [max[0], min[1], max[2]], [max[0], max[1], max[2]], [min[0], max[1], max[2]]] },
-      { n: [0, 0, -1], corners: [[max[0], min[1], min[2]], [min[0], min[1], min[2]], [min[0], max[1], min[2]], [max[0], max[1], min[2]]] },
-      { n: [1, 0, 0], corners: [[max[0], min[1], max[2]], [max[0], min[1], min[2]], [max[0], max[1], min[2]], [max[0], max[1], max[2]]] },
-      { n: [-1, 0, 0], corners: [[min[0], min[1], min[2]], [min[0], min[1], max[2]], [min[0], max[1], max[2]], [min[0], max[1], min[2]]] },
+      {
+        n: [0, 1, 0],
+        corners: [
+          [min[0], max[1], max[2]],
+          [max[0], max[1], max[2]],
+          [max[0], max[1], min[2]],
+          [min[0], max[1], min[2]],
+        ],
+      },
+      {
+        n: [0, 0, 1],
+        corners: [
+          [min[0], min[1], max[2]],
+          [max[0], min[1], max[2]],
+          [max[0], max[1], max[2]],
+          [min[0], max[1], max[2]],
+        ],
+      },
+      {
+        n: [0, 0, -1],
+        corners: [
+          [max[0], min[1], min[2]],
+          [min[0], min[1], min[2]],
+          [min[0], max[1], min[2]],
+          [max[0], max[1], min[2]],
+        ],
+      },
+      {
+        n: [1, 0, 0],
+        corners: [
+          [max[0], min[1], max[2]],
+          [max[0], min[1], min[2]],
+          [max[0], max[1], min[2]],
+          [max[0], max[1], max[2]],
+        ],
+      },
+      {
+        n: [-1, 0, 0],
+        corners: [
+          [min[0], min[1], min[2]],
+          [min[0], min[1], max[2]],
+          [min[0], max[1], max[2]],
+          [min[0], max[1], min[2]],
+        ],
+      },
     ];
     for (const face of faces) {
       const ids = face.corners.map((c, i) =>

@@ -98,7 +98,11 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     b.tube(
       [
         start,
-        [start[0] + Math.cos(a) * out * 0.45, start[1] + rise * 0.45, start[2] + Math.sin(a) * out * 0.45],
+        [
+          start[0] + Math.cos(a) * out * 0.45,
+          start[1] + rise * 0.45,
+          start[2] + Math.sin(a) * out * 0.45,
+        ],
         [start[0] + Math.cos(a) * out, start[1] + rise, start[2] + Math.sin(a) * out],
       ],
       [radius * 0.55, radius * 0.35, radius * 0.12],
@@ -124,7 +128,11 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       centre[2] + dir[2] * (spread / 2) * depth,
     ];
     if (at[1] < stem * 0.92) continue;
-    const facing: Vec3 = norm([dir[0] + (next() - 0.5) * 0.8, dir[1] * 0.5 + 0.2, dir[2] + (next() - 0.5) * 0.8]);
+    const facing: Vec3 = norm([
+      dir[0] + (next() - 0.5) * 0.8,
+      dir[1] * 0.5 + 0.2,
+      dir[2] + (next() - 0.5) * 0.8,
+    ]);
     const frame = across(facing, next() * Math.PI * 2);
     const s = size * (0.75 + next() * 0.5) * (0.7 + depth * 0.3);
     const normal = norm([dir[0], dir[1] + 0.45, dir[2]]);
@@ -139,7 +147,11 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     );
     if (species.flower !== undefined && i % 3 === 0) {
       b.card(
-        [at[0] + dir[0] * 0.15 - upVec[0] * 0.35, at[1] - upVec[1] * 0.35, at[2] + dir[2] * 0.15 - upVec[2] * 0.35],
+        [
+          at[0] + dir[0] * 0.15 - upVec[0] * 0.35,
+          at[1] - upVec[1] * 0.35,
+          at[2] + dir[2] * 0.15 - upVec[2] * 0.35,
+        ],
         scale(upVec, 0.55),
         scale(frame.right, s * 0.55),
         'blossom',
@@ -208,18 +220,42 @@ function conifer(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     const t0 = l / layers;
     const y0 = stem + (height - stem) * t0 * 0.92;
     const tall = ((height - stem) / layers) * 1.7;
-    const profile = capped ? Math.sin(Math.PI * Math.min(1, 0.3 + (t0 + 0.5 / layers) * 0.8)) : 1 - (t0 + 0.4 / layers) * 0.9;
+    const profile = capped
+      ? Math.sin(Math.PI * Math.min(1, 0.3 + (t0 + 0.5 / layers) * 0.8))
+      : 1 - (t0 + 0.4 / layers) * 0.9;
     const width = spread * Math.max(0.2, profile) * 0.95;
     for (let k = 0; k < 3; k += 1) {
       const a = (k / 3) * Math.PI + l * 0.6;
       const side: Vec3 = [Math.cos(a), 0, Math.sin(a)];
-      b.card([0, y0, 0], [0, tall, 0], scale(side, width), 'needles', leafColour(species, l + k), norm([side[2], 0.9, -side[0]]), 0.4);
+      b.card(
+        [0, y0, 0],
+        [0, tall, 0],
+        scale(side, width),
+        'needles',
+        leafColour(species, l + k),
+        norm([side[2], 0.9, -side[0]]),
+        0.4,
+      );
     }
   }
   /* A leader at the top, so the tree ends in a point, not a cut. */
   if (!capped) {
-    b.card([0, height * 0.86, 0], [0, height * 0.16, 0], [spread * 0.18, 0, 0], 'needles', leafColour(species, 0), [0, 1, 0]);
-    b.card([0, height * 0.86, 0], [0, height * 0.16, 0], [0, 0, spread * 0.18], 'needles', leafColour(species, 1), [0, 1, 0]);
+    b.card(
+      [0, height * 0.86, 0],
+      [0, height * 0.16, 0],
+      [spread * 0.18, 0, 0],
+      'needles',
+      leafColour(species, 0),
+      [0, 1, 0],
+    );
+    b.card(
+      [0, height * 0.86, 0],
+      [0, height * 0.16, 0],
+      [0, 0, spread * 0.18],
+      'needles',
+      leafColour(species, 1),
+      [0, 1, 0],
+    );
   }
   return b.build();
 }
@@ -234,7 +270,11 @@ function palm(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const bark = new Color(species.bark);
   const fan = species.id === 'windmill-palm';
   const top = height * species.clearStem;
-  const curve = (t: number): Vec3 => [Math.sin(t * 1.4) * height * 0.06, t * top, Math.sin(t * 2.1) * height * 0.015];
+  const curve = (t: number): Vec3 => [
+    Math.sin(t * 1.4) * height * 0.06,
+    t * top,
+    Math.sin(t * 2.1) * height * 0.015,
+  ];
 
   /* The stem: rings of old leaf bases, a bump every segment. */
   const segments = near ? 14 : 6;
@@ -262,10 +302,21 @@ function palm(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     if (fan) {
       /* A fan on a stiff stalk: the stalk, then the round leaf on its end. */
       const stalk = length * 0.45;
-      const end: Vec3 = [crown[0] + out[0] * stalk, crown[1] + lift * stalk * 0.6, crown[2] + out[2] * stalk];
+      const end: Vec3 = [
+        crown[0] + out[0] * stalk,
+        crown[1] + lift * stalk * 0.6,
+        crown[2] + out[2] * stalk,
+      ];
       b.tube([crown, end], [0.025, 0.015], 3, colour, 'bark');
       const dir = norm([out[0], lift * 0.7 + 0.15, out[2]]);
-      b.card(end, scale(dir, length * 0.75), scale(side, length * 0.85), 'fan', colour, norm([out[0], 0.8, out[2]]));
+      b.card(
+        end,
+        scale(dir, length * 0.75),
+        scale(side, length * 0.85),
+        'fan',
+        colour,
+        norm([out[0], 0.8, out[2]]),
+      );
     } else {
       const steps = near ? 5 : 3;
       const points: Vec3[] = [];
@@ -273,7 +324,11 @@ function palm(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       for (let s = 0; s <= steps; s += 1) {
         const t = s / steps;
         const rise = lift * t * 0.7 - t * t * (0.55 + age * 0.4);
-        points.push([crown[0] + out[0] * length * t, crown[1] + rise * length, crown[2] + out[2] * length * t]);
+        points.push([
+          crown[0] + out[0] * length * t,
+          crown[1] + rise * length,
+          crown[2] + out[2] * length * t,
+        ]);
         widths.push(length * (0.18 + 0.32 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1))));
       }
       b.ribbon(points, side, widths, 'frond', colour, norm([out[0] * 0.5, 1, out[2] * 0.5]));
@@ -287,7 +342,15 @@ function palm(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       const out: Vec3 = [Math.cos(a), 0, Math.sin(a)];
       const length = spread * 0.3;
       b.ribbon(
-        [crown, [crown[0] + out[0] * length * 0.25, crown[1] - length * 0.5, crown[2] + out[2] * length * 0.25], [crown[0] + out[0] * length * 0.3, crown[1] - length, crown[2] + out[2] * length * 0.3]],
+        [
+          crown,
+          [
+            crown[0] + out[0] * length * 0.25,
+            crown[1] - length * 0.5,
+            crown[2] + out[2] * length * 0.25,
+          ],
+          [crown[0] + out[0] * length * 0.3, crown[1] - length, crown[2] + out[2] * length * 0.3],
+        ],
         [-Math.sin(a), 0, Math.cos(a)],
         [length * 0.2, length * 0.35, length * 0.25],
         fan ? 'fan' : 'frond',
@@ -313,9 +376,24 @@ function hedge(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const core = new Color(species.leaf[0] ?? '#4d7536').multiplyScalar(0.78);
   b.box([-0.5, 0, -0.42], [0.5, 0.95, 0.42], core);
   const faces: readonly { n: Vec3; place: () => Vec3; right: Vec3; up: Vec3 }[] = [
-    { n: [0, 1, 0], place: () => [next() - 0.5, 0.97, (next() - 0.5) * 0.85], right: [0.5, 0, 0], up: [0, 0, 0.5] },
-    { n: [0, 0, 1], place: () => [next() - 0.5, 0.05 + next() * 0.85, 0.44], right: [0.5, 0, 0], up: [0, 0.5, 0] },
-    { n: [0, 0, -1], place: () => [next() - 0.5, 0.05 + next() * 0.85, -0.44], right: [-0.5, 0, 0], up: [0, 0.5, 0] },
+    {
+      n: [0, 1, 0],
+      place: () => [next() - 0.5, 0.97, (next() - 0.5) * 0.85],
+      right: [0.5, 0, 0],
+      up: [0, 0, 0.5],
+    },
+    {
+      n: [0, 0, 1],
+      place: () => [next() - 0.5, 0.3 + next() * 0.62, 0.44],
+      right: [0.5, 0, 0],
+      up: [0, 0.5, 0],
+    },
+    {
+      n: [0, 0, -1],
+      place: () => [next() - 0.5, 0.3 + next() * 0.62, -0.44],
+      right: [-0.5, 0, 0],
+      up: [0, 0.5, 0],
+    },
   ];
   const perFace = near ? 11 : 4;
   for (const face of wall ? faces.slice(1, 2) : faces) {
@@ -360,13 +438,31 @@ function shrub(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     const a = next() * Math.PI * 2;
     const up = 0.15 + next() * 0.85;
     const dir: Vec3 = norm([Math.cos(a) * (1 - up * 0.5), up, Math.sin(a) * (1 - up * 0.5)]);
-    const at: Vec3 = [dir[0] * spread * 0.36, height * 0.45 + dir[1] * height * 0.42, dir[2] * spread * 0.36];
+    const at: Vec3 = [
+      dir[0] * spread * 0.36,
+      height * 0.45 + dir[1] * height * 0.42,
+      dir[2] * spread * 0.36,
+    ];
     const frame = across(dir, next() * Math.PI * 2);
     const s = spread * (near ? 0.5 : 0.7) * (0.8 + next() * 0.3);
     const upVec = scale(norm(cross(frame.right, dir)), s);
-    b.card([at[0] - upVec[0] / 2, at[1] - upVec[1] / 2, at[2] - upVec[2] / 2], upVec, scale(frame.right, s), 'broadleaf', leafColour(species, i), norm([dir[0], dir[1] + 0.4, dir[2]]));
+    b.card(
+      [at[0] - upVec[0] / 2, at[1] - upVec[1] / 2, at[2] - upVec[2] / 2],
+      upVec,
+      scale(frame.right, s),
+      'broadleaf',
+      leafColour(species, i),
+      norm([dir[0], dir[1] + 0.4, dir[2]]),
+    );
     if (species.flower !== undefined && up > 0.45 && i % 2 === 0) {
-      b.card([at[0], at[1] - s * 0.2, at[2]], scale(upVec, 0.6), scale(frame.right, s * 0.6), 'blossom', new Color(species.flower), [dir[0], dir[1] + 0.6, dir[2]]);
+      b.card(
+        [at[0], at[1] - s * 0.2, at[2]],
+        scale(upVec, 0.6),
+        scale(frame.right, s * 0.6),
+        'blossom',
+        new Color(species.flower),
+        [dir[0], dir[1] + 0.6, dir[2]],
+      );
     }
   }
   return b.build();
@@ -383,14 +479,28 @@ function tuft(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     const a = (i / blades) * Math.PI + next() * 0.4;
     const side: Vec3 = [Math.cos(a), 0, Math.sin(a)];
     const lean = (next() - 0.5) * 0.3;
-    b.card([0, 0, 0], [-side[2] * lean, height, side[0] * lean], scale(side, spread), 'grass', leafColour(species, i), [0, 1, 0]);
+    b.card(
+      [0, 0, 0],
+      [-side[2] * lean, height, side[0] * lean],
+      scale(side, spread),
+      'grass',
+      leafColour(species, i),
+      [0, 1, 0],
+    );
   }
   if (species.flower !== undefined) {
     const heads = tier === 'near' ? 4 : 2;
     for (let i = 0; i < heads; i += 1) {
       const a = (i / heads) * Math.PI + next();
       const side: Vec3 = [Math.cos(a), 0, Math.sin(a)];
-      b.card([0, height * 0.45, 0], [0, height * 0.6, 0], scale(side, spread * 0.95), 'blossom', new Color(species.flower), [0, 1, 0]);
+      b.card(
+        [0, height * 0.45, 0],
+        [0, height * 0.6, 0],
+        scale(side, spread * 0.95),
+        'blossom',
+        new Color(species.flower),
+        [0, 1, 0],
+      );
     }
   }
   return b.build();
@@ -409,7 +519,14 @@ function tropical(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
     const out: Vec3 = norm([Math.cos(a) * tilt, 1, Math.sin(a) * tilt]);
     const side: Vec3 = [-Math.sin(a), 0, Math.cos(a)];
     const length = height * (0.75 + next() * 0.3);
-    b.card([0, 0, 0], scale(out, length), scale(side, spread * 0.55), 'paddle', leafColour(species, i), norm([out[0] * 2, 1, out[2] * 2]));
+    b.card(
+      [0, 0, 0],
+      scale(out, length),
+      scale(side, spread * 0.55),
+      'paddle',
+      leafColour(species, i),
+      norm([out[0] * 2, 1, out[2] * 2]),
+    );
   }
   return b.build();
 }

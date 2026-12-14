@@ -32,7 +32,12 @@ export const PLANTING_PALETTES: Readonly<Record<ClimateBand, Palette>> = {
       w('flowering-cherry', 2),
       w('snow-spruce', 1),
     ],
-    estate: [w('field-maple', 3), w('young-birch', 3), w('scots-pine', 2), w('flowering-cherry', 2)],
+    estate: [
+      w('field-maple', 3),
+      w('young-birch', 3),
+      w('scots-pine', 2),
+      w('flowering-cherry', 2),
+    ],
     park: [w('street-plane', 3), w('field-maple', 3), w('scots-pine', 3), w('flowering-cherry', 1)],
     forest: [w('scots-pine', 5), w('snow-spruce', 3), w('young-birch', 2), w('field-maple', 2)],
     pool: [w('paddle-plant', 3), w('windmill-palm', 2), w('fountain-grass', 2), w('round-box', 1)],

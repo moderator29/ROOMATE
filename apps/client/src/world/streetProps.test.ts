@@ -75,7 +75,7 @@ function record(kind: DressingKind): DressingRecord {
 
 /** The highest and lowest point of a prop as the kit actually builds it. */
 function extent(kind: DressingKind): { top: number; parts: number } {
-  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a');
+  const parts = dressingParts(record(kind), 'near', '#9a9a9a');
   let top = 0;
   for (const part of parts) top = Math.max(top, part.y + part.sy / 2);
   return { top, parts: parts.length };
@@ -83,7 +83,7 @@ function extent(kind: DressingKind): { top: number; parts: number } {
 
 /** The top of one named part of a prop, which is how a seat is measured. */
 function topOfPart(kind: DressingKind, part: string, widest: boolean): number {
-  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a').filter(
+  const parts = dressingParts(record(kind), 'near', '#9a9a9a').filter(
     (instance) => instance.part === part,
   );
   const chosen = widest
@@ -150,7 +150,7 @@ describe('the street furniture, against the people using it', () => {
   });
 
   it('hangs the stall awning clear of the tallest head on the street', () => {
-    const awning = dressingParts(record('stall'), 'near', '#6b4a33', '#9a9a9a').find(
+    const awning = dressingParts(record('stall'), 'near', '#9a9a9a').find(
       (part) => part.part === 'awning',
     );
     expect(awning).toBeDefined();

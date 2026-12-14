@@ -26,7 +26,7 @@
 
 import type { DeviceTier } from './budgets.js';
 
-export type VehicleClass = 'car' | 'large' | 'motorcycle' | 'scooter' | 'bicycle';
+export type VehicleBudgetClass = 'car' | 'large' | 'motorcycle' | 'scooter' | 'bicycle';
 
 export type VehicleLevel = 'hero' | 'lod0' | 'lod1' | 'lod2';
 
@@ -54,7 +54,7 @@ const level = (triangles: number, materials: number, textureSize: number): Vehic
 });
 
 /** Mid tier. Low and high scale these through `VEHICLE_TIER`. */
-export const VEHICLE_BUDGETS: Readonly<Record<VehicleClass, VehicleClassBudget>> = {
+export const VEHICLE_BUDGETS: Readonly<Record<VehicleBudgetClass, VehicleClassBudget>> = {
   car: {
     label: 'Car',
     examples: 'hatchback, saloon, coupe, SUV, convertible, supercar, taxi',

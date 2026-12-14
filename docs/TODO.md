@@ -6685,3 +6685,67 @@ record — nothing underneath was rebuilt.
 - [ ] **Nothing counts the places found.** The record holds every place a
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
+
+## Lane 31 — Recommendations builder A (Cloud D)
+
+Branch `cloud-d/lane31-recs-a`. Modules live in `packages/content/src/recs/`,
+`packages/sim/src/recs/` and `apps/client/src/world/recs/`; adoption notes in
+`docs/design/recs/`. Order set by the main coordinator on 14 December (Lane 26
+builds against the first four). At least eight items stay queued: close one, add
+the next from the W-list in `docs/IDEAS.md`.
+
+Done:
+
+- [x] **W-01 review harness, first pass.** `tests/e2e/helpers/review.ts` and
+      `tests/e2e/review-harness.spec.ts` shoot a place at five distances by day and
+      dusk, write `sheet.html`, `sheet.jpg` and `cost.json`, and fail on the clear
+      colour. Proof: `docs/screens/lane31-recs/review/the-mend/sheet.jpg` and
+      `.../corner-shop-street/sheet.jpg`.
+- [x] **W-03, W-06, W-11, W-12 interfaces.** Typed data shape, pure rules, a
+      working example and a note each, for Lane 26. Proof: 79 tests in
+      `packages/sim/src/recs/`.
+
+Queue, in order:
+
+- [ ] **1. W-03 in full.** The threshold drawn (frames, sliding panes stacked
+      open, deck, glass rail, troughs filled) in a furnished living room with the
+      built street as its view. Proof: W-01 sheet for `lab/home` at the four sizes
+      with close crops beside `arch/ref-interior-living-garden-windows`; the walk
+      test.
+- [ ] **2. W-06 in full.** Coping, sloped tiled basin, steps, ladder, infinity
+      edge, underwater lights, water surface with caustics and a ripple, loungers
+      and towels. Proof: shots at 2 m and 60 m beside `arch/ref-lake-resort-pool`;
+      `pool.test.ts`.
+- [ ] **3. W-11 in full.** The roof park on a podium with the tower beside it:
+      three levels, pool, planters, fire pits, bar, lift core, people on the
+      steps. Proof: W-01 sheet for `lab/roof` beside
+      `arch/ref-rooftop-pool-amphitheatre`; the lift-ride test.
+- [ ] **4. W-12 in full.** Gatehouse, guard on his routine, barrier that lifts,
+      visitor bays, visitor log; clubhouse with pool, gym and court and a booking
+      panel paid through the wallet. Proof: an end-to-end test of a visitor let in
+      and a court booked and paid; shots beside `next/ref-gated-villa-estate-aerial`.
+- [ ] **5. W-01 remainder.** Camera fixes found on first use (door direction,
+      blocked street frames), close crops in the sheet, a self-test that the
+      harness fails on a bare stage, the two real places re-shot.
+- [ ] **6. W-02 in full.** Five showcase streets built from recipes at the
+      standard. Proof: W-01 aerial of each; `lotRules.test.ts`.
+- [ ] **7. W-05 in full.** Blue-hour rig with a sky that reads blue above a warm
+      horizon, light slots on every lot, real lights only on the high tier.
+      Proof: dusk frames beside `arch/ref-modern-villa-evening`; light count per
+      tier in the cost JSON.
+- [ ] **8. W-18 in full.** Seven sections built with kerbs, drains, paint,
+      crossings and furniture. Proof: the W-01 street frame in each district, side
+      by side.
+- [ ] **9. Adoption in normal play, with the owners.** Each module is seen today
+      at `/recs.html` only. A player reaches none of them until the owning lanes
+      wire them (lines named in each note). Needs agreement through the
+      coordinators: Lane 26 (threshold, private pool), Lane 10 (lot recipes, roof,
+      gate), Lane 2 (blue-hour rig, sections in the layout), Lane 21 (sections),
+      Lane 4 (clubhouse booking in the phone).
+- [ ] **10. W-07 seat points from the roof and pool kits** (next on the W-list
+      after Lane 32's items): `roofSeats` and `poolAnchors` handed to Lane 1's
+      people-in-a-place as interaction points. Proof: a vitest that every seat-step
+      row and lounger yields a point.
+- [ ] **11. W-19 big interiors lit once** (not picked this round; queued behind
+      the eight): a baked-light probe for the clubhouse hall, measured in the cost
+      JSON.

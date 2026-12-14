@@ -153,7 +153,14 @@ function lightCardTexture(): Texture {
   canvas.height = size;
   const context = canvas.getContext('2d');
   if (context !== null) {
-    const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    const gradient = context.createRadialGradient(
+      size / 2,
+      size / 2,
+      0,
+      size / 2,
+      size / 2,
+      size / 2,
+    );
     gradient.addColorStop(0, 'rgb(255 255 255)');
     gradient.addColorStop(0.35, 'rgb(150 150 150)');
     gradient.addColorStop(1, 'rgb(0 0 0)');

@@ -12,13 +12,7 @@ import { CORNER_SHOP, HOSPITAL } from '../city/places.js';
 
 /** The board's seven categories. */
 export type ReviewCategory =
-  | 'residential'
-  | 'interiors'
-  | 'city'
-  | 'roads'
-  | 'vehicles'
-  | 'landscape'
-  | 'interface';
+  'residential' | 'interiors' | 'city' | 'roads' | 'vehicles' | 'landscape' | 'interface';
 
 export type ReviewShotId = 'aerial' | 'street' | 'follow' | 'entrance' | 'interior';
 
@@ -50,13 +44,13 @@ export interface ReviewLight {
 }
 
 /**
- * Late morning, and the middle of the blue hour: `BLUE_HOUR` in `dusk.ts`
- * runs 18:50 to 19:40, and its middle is when warm windows read against a
- * sky that still has colour.
+ * Late morning, and the middle of the blue hour: `BLUE_HOUR` in `slots.ts`
+ * runs twenty sim minutes from 19:00, and its middle is when warm windows
+ * read against a sky that still has colour.
  */
 export const REVIEW_LIGHTS: readonly ReviewLight[] = [
   { id: 'day', label: 'Day', hours: 11 },
-  { id: 'dusk', label: 'Dusk', hours: 19.25 },
+  { id: 'dusk', label: 'Dusk', hours: 19 + 9 / 60 },
 ];
 
 /** Every frame is shot at the main playing size. */

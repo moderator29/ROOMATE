@@ -11,7 +11,13 @@ import { footwayWidth, layoutSection, rhythm, sectionWidth, spread, stripAt } fr
 describe('the street sections', () => {
   it('names four to six sections and the ones the recommendation lists', () => {
     const ids = STREET_SECTIONS.map((one) => one.id);
-    for (const wanted of ['boulevard', 'high-street', 'estate-road', 'pedestrian-street', 'country-lane']) {
+    for (const wanted of [
+      'boulevard',
+      'high-street',
+      'estate-road',
+      'pedestrian-street',
+      'country-lane',
+    ]) {
       expect(ids).toContain(wanted);
     }
     expect(new Set(ids).size).toBe(ids.length);
@@ -25,7 +31,9 @@ describe('the street sections', () => {
   });
 
   it('uses every section somewhere', () => {
-    const used = new Set(Object.values(DISTRICT_SECTIONS).flatMap((pick) => [pick.main, pick.side]));
+    const used = new Set(
+      Object.values(DISTRICT_SECTIONS).flatMap((pick) => [pick.main, pick.side]),
+    );
     for (const section of STREET_SECTIONS) expect(used.has(section.id), section.id).toBe(true);
   });
 
@@ -42,7 +50,9 @@ describe('the street sections', () => {
   });
 
   it('gives no two sections the same strips', () => {
-    const shapes = STREET_SECTIONS.map((one) => one.strips.map((s) => `${s.kind}:${s.width}`).join('|'));
+    const shapes = STREET_SECTIONS.map((one) =>
+      one.strips.map((s) => `${s.kind}:${s.width}`).join('|'),
+    );
     expect(new Set(shapes).size).toBe(shapes.length);
   });
 
@@ -51,7 +61,9 @@ describe('the street sections', () => {
       for (const one of section.strips) {
         expect(RECS_SURFACES[one.surface], `${section.id} ${one.surface}`).toBeDefined();
         if (one.kind === 'pavement') {
-          expect(one.width, `${section.id} footway`).toBeGreaterThanOrEqual(SECTION_KERB.minFootway);
+          expect(one.width, `${section.id} footway`).toBeGreaterThanOrEqual(
+            SECTION_KERB.minFootway,
+          );
         }
       }
       expect(footwayWidth(section), section.id).toBeGreaterThan(0);
@@ -62,7 +74,8 @@ describe('the street sections', () => {
     const boulevard = streetSection('boulevard');
     const lane = streetSection('country-lane');
     const pedestrian = streetSection('pedestrian-street');
-    if (boulevard === undefined || lane === undefined || pedestrian === undefined) throw new Error('missing');
+    if (boulevard === undefined || lane === undefined || pedestrian === undefined)
+      throw new Error('missing');
     /* Verge to carriageway, carriageway to median, and back: four kerb lines. */
     expect(layoutSection(boulevard).kerbs).toHaveLength(4);
     expect(layoutSection(lane).kerbs).toHaveLength(0);

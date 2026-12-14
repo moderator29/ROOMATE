@@ -123,7 +123,11 @@ async function aimStage(page: Page, search: string): Promise<StageCostRead> {
     (window as unknown as StageWindow).__recsReady = false;
     (window as unknown as StageWindow).__recsGo?.(next);
   }, search);
-  await page.waitForFunction(() => (window as unknown as StageWindow).__recsReady === true, undefined, { timeout: 90_000 });
+  await page.waitForFunction(
+    () => (window as unknown as StageWindow).__recsReady === true,
+    undefined,
+    { timeout: 90_000 },
+  );
   await page.waitForTimeout(STAGE_SETTLE_MS);
   const cost = await page.evaluate(() => (window as unknown as StageWindow).__recsCost ?? null);
   if (cost === null) throw new Error('The review stage reported no cost.');
@@ -252,10 +256,18 @@ export async function reviewPlace(
   const frames: FrameRecord[] = [];
 
   await page.setViewportSize(REVIEW_MAIN_SIZE);
-  await page.goto(`/recs.html${stageSearch(target, 'street', REVIEW_LIGHTS[0]?.hours ?? 11, false)}`);
+  await page.goto(
+    `/recs.html${stageSearch(target, 'street', REVIEW_LIGHTS[0]?.hours ?? 11, false)}`,
+  );
   await page.locator('[data-testid="recs-stage"] canvas').waitFor({ timeout: 60_000 });
-  await page.waitForFunction(() => (window as unknown as StageWindow).__recsReady === true, undefined, { timeout: 120_000 });
-  const hasInterior = await page.evaluate(() => (window as unknown as StageWindow).__recsInterior === true);
+  await page.waitForFunction(
+    () => (window as unknown as StageWindow).__recsReady === true,
+    undefined,
+    { timeout: 120_000 },
+  );
+  const hasInterior = await page.evaluate(
+    () => (window as unknown as StageWindow).__recsInterior === true,
+  );
 
   for (const light of REVIEW_LIGHTS) {
     for (const shot of REVIEW_SHOTS) {

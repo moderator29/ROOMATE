@@ -41,7 +41,11 @@ describe('designed variation: no two neighbours alike', () => {
     const street = SHOWCASE_STREETS[0];
     if (street === undefined) throw new Error('no street');
     expect(neighbourPairs(street)).toHaveLength(
-      street.north.length - 1 + street.south.length - 1 + Math.min(street.north.length, street.south.length),
+      street.north.length -
+        1 +
+        street.south.length -
+        1 +
+        Math.min(street.north.length, street.south.length),
     );
   });
 
@@ -49,7 +53,8 @@ describe('designed variation: no two neighbours alike', () => {
     const street = SHOWCASE_STREETS[0];
     const first = street?.north[0];
     const second = street?.north[1];
-    if (street === undefined || first === undefined || second === undefined) throw new Error('no lots');
+    if (street === undefined || first === undefined || second === undefined)
+      throw new Error('no lots');
     const clone: LotRecipe = { ...first, id: 'clone' };
     expect(sharedAxes(first, clone)).toHaveLength(LOT_AXES.length);
     const cloned: ShowcaseStreet = { ...street, north: [first, clone], south: [] };

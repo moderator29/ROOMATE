@@ -12,11 +12,11 @@ interface PartsViewProps {
 }
 
 export function PartsView({ parts, night }: PartsViewProps): React.JSX.Element {
-  const batches = useMemo(() => mergeParts(parts), [parts]);
-  const materials = useMemo(
-    () => batches.map((batch) => makeMaterial(batch.surface)),
-    [batches],
+  const batches = useMemo(
+    () => mergeParts(parts).map((batch) => ({ ...batch, made: makeMaterial(batch.surface) })),
+    [parts],
   );
+  const materials = useMemo(() => batches.map((batch) => batch.made), [batches]);
 
   useEffect(() => {
     for (const one of materials) one.setNight(night);
@@ -32,11 +32,11 @@ export function PartsView({ parts, night }: PartsViewProps): React.JSX.Element {
 
   return (
     <group>
-      {batches.map((batch, index) => (
+      {batches.map((batch) => (
         <mesh
           key={batch.key}
           geometry={batch.geometry}
-          material={materials[index]?.material}
+          material={batch.made.material}
           /* Glass and light cards after the solid world, so they sit on it. */
           renderOrder={batch.key.startsWith('glass') ? 2 : batch.key === 'card' ? 3 : 0}
         />

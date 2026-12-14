@@ -66,7 +66,8 @@ export function ruleBreaks(recipe: LotRecipe, rules: DistrictLotRules): string[]
   const breaks: string[] = RULED.filter(
     (axis) => !(rules[axis] as readonly string[]).includes(recipe[axis]),
   );
-  if (recipe.storeys < rules.storeys[0] || recipe.storeys > rules.storeys[1]) breaks.push('storeys');
+  if (recipe.storeys < rules.storeys[0] || recipe.storeys > rules.storeys[1])
+    breaks.push('storeys');
   return breaks;
 }
 

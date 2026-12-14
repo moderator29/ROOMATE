@@ -73,7 +73,14 @@ const CORNERS: readonly (readonly [number, number])[] = [
   [-1, 1],
 ];
 
-function pushVertex(bucket: Bucket, nx: number, ny: number, nz: number, u: number, v: number): void {
+function pushVertex(
+  bucket: Bucket,
+  nx: number,
+  ny: number,
+  nz: number,
+  u: number,
+  v: number,
+): void {
   bucket.positions.push(point.x, point.y, point.z);
   bucket.normals.push(nx, ny, nz);
   bucket.uvs.push(u, v);
@@ -87,8 +94,10 @@ function addBox(bucket: Bucket, part: Part, tile: number): void {
     const nx = point.x;
     const ny = point.y;
     const nz = point.z;
-    const uLength = Math.abs(face.u[0]) * size[0] + Math.abs(face.u[1]) * size[1] + Math.abs(face.u[2]) * size[2];
-    const vLength = Math.abs(face.v[0]) * size[0] + Math.abs(face.v[1]) * size[1] + Math.abs(face.v[2]) * size[2];
+    const uLength =
+      Math.abs(face.u[0]) * size[0] + Math.abs(face.u[1]) * size[1] + Math.abs(face.u[2]) * size[2];
+    const vLength =
+      Math.abs(face.v[0]) * size[0] + Math.abs(face.v[1]) * size[1] + Math.abs(face.v[2]) * size[2];
     /* Start each face's pattern from the part's own place, so neighbours do not line up. */
     const u0 = (part.x + part.z) / tile;
     const v0 = part.y / tile;
@@ -99,7 +108,14 @@ function addBox(bucket: Bucket, part: Part, tile: number): void {
         (face.n[2] + face.u[2] * a + face.v[2] * b) * 0.5,
       );
       point.applyMatrix4(matrix);
-      pushVertex(bucket, nx, ny, nz, u0 + ((a + 1) / 2) * (uLength / tile), v0 + ((b + 1) / 2) * (vLength / tile));
+      pushVertex(
+        bucket,
+        nx,
+        ny,
+        nz,
+        u0 + ((a + 1) / 2) * (uLength / tile),
+        v0 + ((b + 1) / 2) * (vLength / tile),
+      );
     }
   }
 }
@@ -123,7 +139,8 @@ function addUnit(
     let z = positions.getZ(i);
     if (lumpy) {
       /* A leaf mass is never a ball: push each vertex in or out a little, steadily. */
-      const bump = 0.82 + 0.36 * steady(Math.round(x * 50) + part.x, Math.round((y + z) * 50) + part.z);
+      const bump =
+        0.82 + 0.36 * steady(Math.round(x * 50) + part.x, Math.round((y + z) * 50) + part.z);
       x *= bump;
       y *= bump;
       z *= bump;
@@ -138,7 +155,8 @@ function addUnit(
     point.set(x, y, z).applyMatrix4(matrix);
     /* A light card keeps the cap's own round UVs: its texture is the falloff. */
     if (mode === 'card') pushVertex(bucket, tx, ty, tz, uvs.getX(i), uvs.getY(i));
-    else pushVertex(bucket, tx, ty, tz, (uvs.getX(i) * around) / tile, (uvs.getY(i) * part.h) / tile);
+    else
+      pushVertex(bucket, tx, ty, tz, (uvs.getX(i) * around) / tile, (uvs.getY(i) * part.h) / tile);
   }
 }
 
@@ -155,14 +173,17 @@ export function mergeParts(parts: readonly Part[]): MergedBatch[] {
     }
     euler.set(part.tiltX ?? 0, part.rotY ?? 0, part.tiltZ ?? 0, 'YXZ');
     quaternion.setFromEuler(euler);
-    matrix.compose(point.set(part.x, part.y, part.z), quaternion, scale.set(part.w, part.h, part.d));
+    matrix.compose(
+      point.set(part.x, part.y, part.z),
+      quaternion,
+      scale.set(part.w, part.h, part.d),
+    );
     normalMatrix.makeRotationFromQuaternion(quaternion);
     colour.set(part.tint ?? def.colour);
     if (part.shape === 'box') addBox(bucket, part, def.tile);
     else if (part.shape === 'drum') {
       addUnit(bucket, part, unitDrum, def.tile, def.kind === 'card' ? 'card' : 'smooth');
-    }
-    else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
+    } else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
     else addUnit(bucket, part, unitMass, def.tile, 'lumpy');
   }
 
@@ -174,7 +195,12 @@ export function mergeParts(parts: readonly Part[]): MergedBatch[] {
     geometry.setAttribute('uv', new BufferAttribute(new Float32Array(bucket.uvs), 2));
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(bucket.colours), 3));
     geometry.computeBoundingSphere();
-    batches.push({ key, surface: bucket.surface, geometry, triangles: bucket.positions.length / 9 });
+    batches.push({
+      key,
+      surface: bucket.surface,
+      geometry,
+      triangles: bucket.positions.length / 9,
+    });
   }
   return batches;
 }

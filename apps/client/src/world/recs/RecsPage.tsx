@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { DistrictSubject } from './DistrictSubject.tsx';
+import { StreetSubject } from './StreetSubject.tsx';
 import { readStageQuery, type StageQuery } from './stageTypes.ts';
 
 export function RecsPage(): React.JSX.Element {
@@ -26,5 +27,6 @@ export function RecsPage(): React.JSX.Element {
     };
   }, []);
 
+  if (query.scene === 'street') return <StreetSubject query={query} />;
   return <DistrictSubject query={query} />;
 }

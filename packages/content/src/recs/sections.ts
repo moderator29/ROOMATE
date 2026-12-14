@@ -18,14 +18,7 @@
 import type { SurfaceId } from './surfaces.js';
 
 export type StripKind =
-  | 'pavement'
-  | 'cycle'
-  | 'verge'
-  | 'parking'
-  | 'carriageway'
-  | 'median'
-  | 'paved-band'
-  | 'swale';
+  'pavement' | 'cycle' | 'verge' | 'parking' | 'carriageway' | 'median' | 'paved-band' | 'swale';
 
 export interface SectionStrip {
   readonly kind: StripKind;
@@ -92,7 +85,12 @@ export const SECTION_KERB = {
   minFootway: 1.8,
 } as const;
 
-const strip = (kind: StripKind, width: number, surface: SurfaceId, raised: boolean): SectionStrip => ({
+const strip = (
+  kind: StripKind,
+  width: number,
+  surface: SurfaceId,
+  raised: boolean,
+): SectionStrip => ({
   kind,
   width,
   surface,

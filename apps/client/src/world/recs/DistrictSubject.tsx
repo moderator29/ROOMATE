@@ -7,13 +7,7 @@
  */
 
 import { useMemo, useRef } from 'react';
-import {
-  LAMPS,
-  MARKET_ROW,
-  MARKET_ROW_MARKET,
-  SEED_PLACES,
-  getWeather,
-} from '@roomate/content';
+import { LAMPS, MARKET_ROW, MARKET_ROW_MARKET, SEED_PLACES, getWeather } from '@roomate/content';
 import { lampGlow } from '@roomate/sim';
 import {
   arrivalPosition,

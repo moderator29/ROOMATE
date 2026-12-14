@@ -96,7 +96,9 @@ export function ReviewStage({
           </>
         ) : null}
         {children}
-        <StageProbe stamp={`${query.shot}|${query.hours}|${query.voidProbe}|${query.raw.toString()}`} />
+        <StageProbe
+          stamp={`${query.shot}|${query.hours}|${query.voidProbe}|${query.raw.toString()}`}
+        />
       </Canvas>
     </div>
   );

@@ -265,8 +265,8 @@ export function VenueSignage({ venue, frame, lit, board }: VenueSignageProps): R
       return (
         <SignPlane
           sign={textures.name}
-          width={Math.min(w * 0.72, 6.4)}
-          position={atFront(frame, 0, 4.05, 0.06)}
+          width={Math.min(w * 0.72, 5.6)}
+          position={atFront(frame, 0, 3.98, 0.06)}
           rotationY={frame.rotationY}
           lit={lit}
           glow={1.8}

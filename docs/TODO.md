@@ -32,7 +32,7 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
       cheaper or culled per block), with the lanes that own each batch once named.
 - [ ] **Needs improvement** — the Mend's interiors are over the interior triangle
       budget (303,000 and 354,000 against 220,000) and texture budget is close
-      (104 MB of 110): each raccoon is about 10,500 triangles and a 2K texture, and the
+      (104 MB of 110): each raccoon is about 10,500 triangles and a 1024 px texture (about 5.6 MB on the GPU uncompressed), and the
       ward has many. Owner: Lane 23 (distance LOD for people, R-37), with Lane 22
       (people at work) and Lane 17 (crowds).
 - [ ] **Needs improvement** — the street's main-thread time on the measuring machine
@@ -51,9 +51,21 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
       "Vehicles" for Lane 19 to source against. Evidence: `tools/perf/report.test.ts`
       ("the vehicle budgets"). The showroom scene joins `tools/perf/scenes.ts` when
       Lane 25 builds it.
-- [ ] The asset intake script (R-28): simplify, LODs, KTX2 and meshopt, `ASSETS.csv`,
-      licence check — **Not started** (Lane 23), with Lane 16's sound intake for the
-      licence log conventions.
+- [x] **The asset intake script (R-28)** — **Tested** (Lane 23): `pnpm asset:intake`
+      and `pnpm asset:check`, `tools/perf/intake/`; budgets by kind in
+      `packages/content/src/perf/assetBudgets.ts`; interface for Lane 34 in
+      `docs/design/ASSET-INTAKE.md`; client loading in `apps/client/src/perf/gltfLoaders.ts`
+      with the Basis transcoder at `/basis/`. Evidence: `tools/perf/intake/intake.test.ts`,
+      `perf/basisTranscoder.test.ts`, the Boss run through it (10,463 / 4,930 / 1,453
+      triangles) and loaded by three with compressed textures:
+      `docs/screens/perf/intake-ktx2-lods-844x390.png`.
+- [ ] **Needs improvement** — the intake's levels each carry their own animation clips;
+      a shared clip file would cut a character set from about 1.5 MB to under 1 MB.
+      Owner: Lane 23.
+- [ ] **Needs improvement** — no model in the game has been through the intake yet. The
+      raccoons pass `asset:check --kind character` (10,463 triangles, one 1024 px texture),
+      but ship WebP, not KTX2, and have no LOD1 or LOD2. Owner: Lane 23, with Lane 3 for
+      the raccoon files.
 - [ ] The LOD and stand-in system for far buildings, trees and crowds; device tiers
       with a measured switch — **Not started** (Lane 23). Folds in Lane 9's **R-37**
       (crowds by distance, shared with Lane 17), `docs/IDEAS.md` and

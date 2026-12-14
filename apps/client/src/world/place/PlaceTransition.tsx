@@ -14,13 +14,15 @@
 
 import { useEffect } from 'react';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
-import { planCrossing, playCrossing } from '../../audio/crossingCues.ts';
-import { motionMs } from '../../ui/motion.ts';
+import { playCrossing } from '../../audio/crossing.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
 
 /** Below this, a crossing is a wipe with nothing written on it. */
 const WORDS_ABOVE_SECONDS = 0.8;
+
+/** The fade either side of the hold, in milliseconds. Matches `--dur-base`. */
+const FADE_MS = 220;
 
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
@@ -28,24 +30,14 @@ export function PlaceTransition(): React.JSX.Element | null {
 
   useEffect(() => {
     if (crossing === null) return;
-    /*
-     * The world's own sounds for the crossing: a door, the stairs, the lift.
-     * Not cancelled when the crossing settles: the last cue (the lift doors
-     * opening) lands just after the reveal, and is short.
-     */
-    playCrossing(
-      planCrossing(
-        crossing.portalId,
-        crossing.kind,
-        crossing.seconds + motionMs('--motion-enter') / 1000,
-      ),
-    );
+    // The world's own sounds for the crossing: a door, the stairs, the lift.
+    playCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000);
 
     const timer = window.setTimeout(
       () => {
         settle();
       },
-      crossing.seconds * 1000 + motionMs('--motion-enter') + motionMs('--motion-exit'),
+      crossing.seconds * 1000 + FADE_MS * 2,
     );
     return () => {
       window.clearTimeout(timer);

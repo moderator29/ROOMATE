@@ -37,7 +37,7 @@
   padding: var(--s-4);
   overflow-y: auto;
   outline: none;
-  animation: global(id-rise-in) var(--dur-base) var(--ease-back);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 .cardOut {

@@ -1,14 +1,10 @@
 /*
- * Pause: where a lost player finds out what the game wants from them.
- *
- * Matched to the ROOMATE concept boards (docs/refs/01, 02): the "Your
- * Journey" card — a dark violet panel with a gold-ruled heading, figures in
- * the display face and a bar under them — and the title screen's chunky
- * stack of gold-edged menu plates. Dense, warm and moulded, never a list of
+ * Pause (FRONTEND-INVENTORY 5.1): where a lost player finds out what the
+ * game wants from them. On the neutral base (design system v2): charcoal
+ * cards with hairline edges, figures in the display face, small-caps
+ * kickers in off-white. Gold is kept for money and things earned only; a
+ * hover lightens the edge, a press sinks a step. Dense, never a list of
  * links on a flat page.
- *
- * Phone portrait is the target. Everything here is one column at 390px and
- * only gains columns when there is room for them.
  */
 
 .stack {
@@ -45,12 +41,12 @@
 
 @media (hover: hover) {
   .card:hover:not(:disabled) {
-    border-color: var(--c-gold);
+    border-color: var(--c-night-edge);
   }
 }
 
 .card:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: scale(0.98);
   box-shadow: var(--shadow-press);
 }
 
@@ -61,7 +57,7 @@
 
 /* The one card that leads: the rent, which is the clock the game runs on. */
 .leadCard {
-  border-color: var(--c-gold-deep);
+  border-color: var(--c-night-edge);
 }
 
 .cardHead {

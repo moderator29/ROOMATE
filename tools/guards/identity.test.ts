@@ -167,6 +167,10 @@ describe('no button outside the family', () => {
   const NOT_CONTROLS = new Set([
     'ui/Avatar.tsx avatar',
     'hud/chat/NetSpeechLayer.tsx bubbleButton',
+    /* A pin on the city map: the place itself, drawn by the map. */
+    'map/ui/MapMarkers.tsx marker',
+    /* The dimmed world behind a sheet: tapping it closes the sheet. */
+    'shell/ScreenSheet.tsx scrim',
   ]);
   function outside(): string[] {
     const found: string[] = [];
@@ -268,7 +272,8 @@ describe('[25] inline SVG', () => {
     'overlay/RotateCard.tsx',
     'screens/CreateCharacterScreen.tsx',
     'screens/TitleScreen.tsx',
-    'screens/map/MapPlan.tsx',
+    'map/ui/MapDrawing.tsx',
+    'world/nightlife/tickets/MarkSvg.tsx',
     'ui/FlatRaccoon.tsx',
     'ui/NightCity.tsx',
     'ui/Wordmark.tsx',

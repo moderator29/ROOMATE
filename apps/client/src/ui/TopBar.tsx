@@ -33,7 +33,7 @@ export function TopBar({
   return (
     <header className={styles.bar} data-testid="top-bar">
       <div className={styles.identity}>
-        <Avatar characterId={characterId} size={52} onClick={onAvatar} label={`${name}, profile`} />
+        <Avatar characterId={characterId} size={40} onClick={onAvatar} label={`${name}, profile`} />
         <div className={styles.text}>
           <span className={styles.name}>{name}</span>
           <span className={styles.levelRow}>

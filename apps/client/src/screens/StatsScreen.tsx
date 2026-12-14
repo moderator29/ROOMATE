@@ -1,12 +1,12 @@
 import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/content';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Brush, CalendarCheck, HandCoins } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
-import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
+import { Panel, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, type PlayerStats } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
 import styles from './StatsScreen.module.css';
 import { CoinMark } from '../ui/CoinMark.tsx';
 
@@ -84,18 +84,14 @@ export function StatsScreen(): React.JSX.Element {
   const best = history.reduce<number>((top, day) => Math.max(top, day.score), 0);
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('stats.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="stats-screen"
-      header={
-        <SubHeader
-          title={t('stats.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+      rail={
         <TabBar
           items={SHELL_TABS}
           activeId="stats"
@@ -132,6 +128,6 @@ export function StatsScreen(): React.JSX.Element {
       <Panel title={t('stats.note.heading')}>
         <p className={styles.note}>{t('stats.note.body')}</p>
       </Panel>
-    </Screen>
+    </ScreenSheet>
   );
 }

@@ -16,6 +16,7 @@ import type { AmbientScene, AudioLevelName } from '../audio.js';
 import { FLAT_3B } from '../apartment/flat-3b.js';
 import { MEND_SOUND, THE_MEND } from '../city/hospital.js';
 import type { EmitterClass, SoundPortalKind } from './mix.js';
+import { APPLIANCE_SOUND, BRAND_CATEGORY_BED } from '../sound/placement.js';
 
 export const SOUND_ZONE_IDS = [
   'market-row',
@@ -24,6 +25,13 @@ export const SOUND_ZONE_IDS = [
   'flat-3b',
   'venue',
   'the-mend',
+  // Lane 29: the districts beyond the Row, each with its own night.
+  'larkhill',
+  'old-lanes',
+  'hillcrest',
+  'tower-quay',
+  'lampside',
+  'the-green',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -40,8 +48,19 @@ export type SoundZoneKind = 'district' | 'interior';
  *   than the traffic and are gone at night.
  * - `rain`: the rain's intensity, a fifth lower at night.
  * - `wind`: the wind between calm and gale.
+ * - `walla-sparse`, `walla-busy`, `walla-packed`: a crowd tier on the crowd
+ *   share (`WALLA_TIERS`, Lane 29), so a place moves from a few voices to a
+ *   murmur to a crowd as it fills.
  */
-export type BedDrive = 'constant' | 'crowd' | 'stalls' | 'rain' | 'wind';
+export type BedDrive =
+  | 'constant'
+  | 'crowd'
+  | 'stalls'
+  | 'rain'
+  | 'wind'
+  | 'walla-sparse'
+  | 'walla-busy'
+  | 'walla-packed';
 
 export interface ZoneBed {
   readonly sound: AudioLevelName;
@@ -59,6 +78,14 @@ export interface ZoneBed {
   readonly input?: string;
   /** The input's value until a scene sets it. */
   readonly inputDefault?: number;
+  /**
+   * A day or a night bed (Lane 29, `NIGHT_BED`): a night bed rises across
+   * dusk and a day bed hands over to it, keeping a floor of itself, so a
+   * district's night is its own recording, never its day turned down.
+   */
+  readonly phase?: 'day' | 'night';
+  /** For a walla drive: scales the crowd share (a full venue holds more than the street). */
+  readonly share?: number;
 }
 
 export interface ZoneScatter {
@@ -124,8 +151,29 @@ export interface SoundZone {
 
 /* ------------------------------------------------------------ the life */
 
+/** Thunder in the rain, through the walls (Lane 29): far apart, so it is weather. */
+const THUNDER_INDOOR: ZoneScatter = {
+  sound: 'thunderIndoor',
+  hours: [0, 24],
+  gap: [80, 240],
+  gain: [0.25, 0.5],
+  rate: [0.85, 1.05],
+  weather: 'wet',
+};
+
+/** Thunder out of doors in the rain. */
+const THUNDER: ZoneScatter = {
+  sound: 'thunder',
+  hours: [0, 24],
+  gap: [70, 220],
+  gain: [0.25, 0.5],
+  rate: [0.85, 1.05],
+  weather: 'wet',
+};
+
 /** The flat: somebody else's building, heard through it. */
 const FLAT_LIFE: readonly ZoneScatter[] = [
+  THUNDER_INDOOR,
   { sound: 'clockTick', hours: [0, 24], gap: [18, 40], gain: [0.2, 0.4], rate: [0.94, 1.06] },
   { sound: 'creak', hours: [0, 24], gap: [25, 70], gain: [0.15, 0.35], rate: [0.9, 1.1] },
   { sound: 'pipeKnock', hours: [0, 24], gap: [40, 120], gain: [0.15, 0.3], rate: [0.9, 1.1] },
@@ -147,6 +195,7 @@ const FLAT_LIFE: readonly ZoneScatter[] = [
 
 /** The stairwell: the same building, with less of anybody's own room in it. */
 const STAIRWELL_LIFE: readonly ZoneScatter[] = [
+  THUNDER_INDOOR,
   { sound: 'creak', hours: [0, 24], gap: [20, 60], gain: [0.15, 0.35], rate: [0.9, 1.1] },
   { sound: 'pipeKnock', hours: [0, 24], gap: [35, 100], gain: [0.15, 0.3], rate: [0.9, 1.1] },
   { sound: 'neighbourTalk', hours: [8, 23], gap: [40, 120], gain: [0.1, 0.25], rate: [0.9, 1.05] },
@@ -155,6 +204,7 @@ const STAIRWELL_LIFE: readonly ZoneScatter[] = [
 
 /** Out of doors off the Row: traffic, birds, dogs, somebody's feet. */
 const STREET_LIFE: readonly ZoneScatter[] = [
+  THUNDER,
   { sound: 'carPass', hours: [0, 24], gap: [9, 26], gain: [0.2, 0.5], rate: [0.9, 1.1] },
   { sound: 'carDoor', hours: [7, 22], gap: [30, 90], gain: [0.15, 0.35], rate: [0.92, 1.08] },
   { sound: 'tramPass', hours: [5, 24], gap: [50, 160], gain: [0.15, 0.4], rate: [0.95, 1.05] },
@@ -190,6 +240,7 @@ const STREET_LIFE: readonly ZoneScatter[] = [
  * at two in the morning still has something over its bed.
  */
 const MARKET_LIFE: readonly ZoneScatter[] = [
+  THUNDER,
   { sound: 'crate', hours: [6, 20], gap: [10, 28], gain: [0.15, 0.35], rate: [0.88, 1.12] },
   { sound: 'cart', hours: [6, 20], gap: [18, 50], gain: [0.15, 0.3], rate: [0.92, 1.08] },
   { sound: 'clatter', hours: [6, 21], gap: [9, 24], gain: [0.12, 0.3], rate: [0.88, 1.14] },
@@ -304,6 +355,83 @@ const MEND_EMITTERS: readonly ZoneEmitter[] = [
   })),
 ];
 
+/**
+ * The machines in a room (Lane 29's `APPLIANCE_SOUND`): any object of a
+ * listed kind hums at its own position, so a fan or a vending machine is
+ * heard in any interior that holds one, with no wiring per place.
+ */
+function applianceEmitters(
+  objects: readonly {
+    readonly id: string;
+    readonly kind: string;
+    readonly x: number;
+    readonly z: number;
+  }[],
+): readonly ZoneEmitter[] {
+  return objects.flatMap((object) => {
+    const voice = APPLIANCE_SOUND[object.kind];
+    if (voice === undefined) return [];
+    return [
+      {
+        id: `appliance-${object.id}`,
+        sound: voice.sound,
+        at: { x: object.x, y: 0.8, z: object.z },
+        cls: voice.cls,
+        loop: true,
+        ...(voice.gain === undefined ? {} : { gain: voice.gain }),
+      },
+    ];
+  });
+}
+
+/**
+ * What every district out of doors shares (Lane 29): wind by the weather,
+ * a downpour, and walla that stays mostly sparse (the founder's neat
+ * streets). Each district adds its own day bed and its own night.
+ */
+const OPEN_AIR: readonly ZoneBed[] = [
+  { sound: 'toneRain', gain: 1, drive: 'rain' },
+  { sound: 'windLight', gain: 0.7, drive: 'wind' },
+  { sound: 'windStrong', gain: 0.8, drive: 'wind', weather: 'wet' },
+  { sound: 'wallaOutSparse', gain: 0.8, drive: 'walla-sparse' },
+  { sound: 'wallaOutBusy', gain: 0.7, drive: 'walla-busy' },
+  { sound: 'wallaOutPacked', gain: 0.6, drive: 'walla-packed' },
+];
+
+/** Market Row's own beds after dark, and the AC units on its warm afternoons. */
+const ROW_AIR: readonly ZoneBed[] = [
+  { sound: 'toneRowNight', gain: 1, phase: 'night' },
+  { sound: 'acHum', gain: 0.35, hours: [11, 20], weather: 'dry' },
+];
+
+/** A district beyond the Row: its day bed, its own night, the open air. */
+function district(
+  id: SoundZoneId,
+  day: readonly ZoneBed[],
+  night: AudioLevelName,
+  scatters: readonly ZoneScatter[],
+): SoundZone {
+  return {
+    id,
+    kind: 'district',
+    beds: [...day, { sound: night, gain: 1, phase: 'night' }, ...OPEN_AIR],
+    scatters,
+  };
+}
+
+/**
+ * Each brand category's own loops inside its venue (`BRAND_CATEGORY_BED`),
+ * gated by an input the venue scene sets to 1 for its category, so a café
+ * sounds like a café and a supermarket like a supermarket, on one zone.
+ */
+const BRAND_BEDS: readonly ZoneBed[] = [
+  ...new Map(
+    Object.values(BRAND_CATEGORY_BED)
+      .flatMap((category) => category.own)
+      .map((own) => [own.sound, own] as const),
+  ).values(),
+].map((own) => ({ sound: own.sound, gain: 1, input: `venue.${own.sound}` }));
+
 /* ------------------------------------------------------------- the zones */
 
 export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
@@ -312,11 +440,12 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     id: 'market-row',
     kind: 'district',
     beds: [
-      { sound: 'toneStreet', gain: 1, drive: 'crowd' },
+      { sound: 'toneStreet', gain: 1, drive: 'crowd', phase: 'day' },
       { sound: 'toneMarket', gain: 1, drive: 'stalls' },
-      { sound: 'toneRain', gain: 1, drive: 'rain' },
       { sound: 'toneBirdsong', gain: 0.35, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.45, hours: [21, 5], weather: 'dry' },
+      ...ROW_AIR,
+      ...OPEN_AIR,
     ],
     scatters: MARKET_LIFE,
   },
@@ -329,11 +458,12 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     id: 'market-row-side',
     kind: 'district',
     beds: [
-      { sound: 'toneStreet', gain: 1, drive: 'crowd' },
+      { sound: 'toneStreet', gain: 1, drive: 'crowd', phase: 'day' },
       { sound: 'toneMarket', gain: 0.35, drive: 'stalls' },
-      { sound: 'toneRain', gain: 1, drive: 'rain' },
       { sound: 'toneBirdsong', gain: 0.5, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.6, hours: [20, 5], weather: 'dry' },
+      ...ROW_AIR,
+      ...OPEN_AIR,
     ],
     scatters: STREET_LIFE,
   },
@@ -368,7 +498,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       { sound: 'toneCrickets', gain: 0.35, hours: [21, 5], weather: 'dry' },
     ],
     scatters: FLAT_LIFE,
-    emitters: FLAT_EMITTERS,
+    emitters: [...FLAT_EMITTERS, ...applianceEmitters(FLAT_3B.objects)],
     portals: FLAT_PORTALS,
     reverbInput: 'reverb.bathroom',
   },
@@ -381,6 +511,11 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     beds: [
       { sound: 'toneVenue', gain: 1 },
       { sound: 'toneVenueMusic', gain: 0.7 },
+      // A room holds the street's crowd more closely: walla scaled up a little.
+      { sound: 'wallaInSparse', gain: 0.8, drive: 'walla-sparse', share: 1.2 },
+      { sound: 'wallaInBusy', gain: 0.8, drive: 'walla-busy', share: 1.2 },
+      { sound: 'wallaInPacked', gain: 0.7, drive: 'walla-packed', share: 1.2 },
+      ...BRAND_BEDS,
     ],
     scatters: VENUE_LIFE,
   },
@@ -392,9 +527,56 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     insulation: 0.1,
     beds: [{ sound: 'toneWard', gain: 1 }],
     scatters: MEND_LIFE,
-    emitters: MEND_EMITTERS,
+    emitters: [...MEND_EMITTERS, ...applianceEmitters(THE_MEND.objects)],
     chime: 'callChime',
   },
+  /*
+   * The districts beyond the Row (Lane 29). Each night is a different
+   * recording; the day beds borrow the Row's street and the square's garden
+   * until each district's own day is sourced (`SOUND-CATALOGUE.md` §2).
+   */
+  larkhill: district(
+    'larkhill',
+    [
+      { sound: 'toneGarden', gain: 0.8, phase: 'day' },
+      { sound: 'toneBirdsong', gain: 0.5, hours: [5, 10], weather: 'dry' },
+    ],
+    'toneLarkhillNight',
+    STREET_LIFE,
+  ),
+  'old-lanes': district(
+    'old-lanes',
+    [{ sound: 'toneStreet', gain: 0.6, drive: 'crowd', phase: 'day' }],
+    'toneOldLanesNight',
+    STREET_LIFE,
+  ),
+  hillcrest: district(
+    'hillcrest',
+    [{ sound: 'toneGarden', gain: 0.7, phase: 'day' }],
+    'toneHillcrestNight',
+    STREET_LIFE,
+  ),
+  'tower-quay': district(
+    'tower-quay',
+    [{ sound: 'toneStreet', gain: 1, drive: 'crowd', phase: 'day' }],
+    'toneTowerQuayNight',
+    STREET_LIFE,
+  ),
+  lampside: district(
+    'lampside',
+    [{ sound: 'toneStreet', gain: 0.8, drive: 'crowd', phase: 'day' }],
+    'toneLampsideNight',
+    STREET_LIFE,
+  ),
+  'the-green': district(
+    'the-green',
+    [
+      { sound: 'toneGarden', gain: 1, phase: 'day' },
+      { sound: 'toneBirdsong', gain: 0.6, hours: [5, 10], weather: 'dry' },
+    ],
+    'toneGreenNight',
+    STREET_LIFE,
+  ),
 };
 
 /** Where a running story's beat puts the ear (STORY-SOUND.md). */

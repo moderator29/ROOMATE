@@ -190,6 +190,10 @@ export interface VehicleDesign {
   readonly lamps: LampLayout;
   readonly seats: readonly SeatRow[];
   readonly doors: DoorLayout;
+  /** A pickup's open load bed, along the car: drawn dark and open from above. */
+  readonly bed?: { readonly fromZ: number; readonly toZ: number };
+  /** A lit sign on the roof: the taxi's. */
+  readonly roofSign?: boolean;
 }
 
 /**

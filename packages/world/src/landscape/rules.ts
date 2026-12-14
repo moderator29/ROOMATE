@@ -47,6 +47,15 @@ export function roll(key: string): number {
 
 const between = (key: string, low: number, high: number): number => low + (high - low) * roll(key);
 
+/** How often a flowering accent tree may stand in a street run. */
+const ACCENT_EVERY = 6;
+
+/** A tree grown for its blossom. */
+export function isFlowering(id: SpeciesId): boolean {
+  const def = speciesOf(id);
+  return def.flower !== undefined && (def.form === 'broadleaf' || def.form === 'conifer');
+}
+
 /**
  * Where planting may wander. The founder, 14 December: "make it organized
  * neat street". Streets, verges, medians, plazas and front gardens keep an
@@ -65,9 +74,12 @@ export function chooseSpecies(
   setting: PlantingSetting,
   key: string,
   forms?: readonly PlantForm[],
+  green = false,
 ): SpeciesId | null {
   const palette = plantingPalette(band, setting).filter(
-    (entry) => forms === undefined || forms.includes(speciesOf(entry.species).form),
+    (entry) =>
+      (forms === undefined || forms.includes(speciesOf(entry.species).form)) &&
+      !(green && isFlowering(entry.species)),
   );
   const total = palette.reduce((sum, entry) => sum + entry.weight, 0);
   if (total <= 0) return null;
@@ -188,9 +200,25 @@ export function plantAlong(
       (isNatural(context.setting)
         ? between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter
         : 0);
-    const species =
+    const picked =
       options.species ??
       chooseSpecies(context.band, context.setting, id, ['broadleaf', 'conifer', 'palm']);
+    /* Blossom is an accent: on a street, a flowering tree only every sixth
+       pit; anywhere else in the run it gives way to a green one. */
+    const species =
+      picked !== null &&
+      options.species === undefined &&
+      !isNatural(context.setting) &&
+      isFlowering(picked) &&
+      i % ACCENT_EVERY !== ACCENT_EVERY / 2
+        ? chooseSpecies(
+            context.band,
+            context.setting,
+            `${id}:green`,
+            ['broadleaf', 'conifer', 'palm'],
+            true,
+          )
+        : picked;
     if (species === null) continue;
     out.push(
       keep(
@@ -399,6 +427,25 @@ export function poolPlanting(
   return records.filter((record) => clearOf(record, keepouts));
 }
 
+/** No street keepouts: the inside of a planter already stands clear. */
+const NO_GROUND: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+
+/** The widest a low plant may grow in a planter or a pot, in metres. */
+const CONTAINER_REACH = { planter: 1.25, pot: 0.85, pit: Infinity } as const;
+
+/**
+ * A plant in a container is kept in proportion to it: a paddle plant in a
+ * terrace box is a young one, not a full-grown clump spilling over the edge.
+ * Trees keep their own size; their container is a deep planter.
+ */
+export function fitContainer(record: PlantRecord): PlantRecord {
+  if (record.container === undefined || hasCrown(record)) return record;
+  const reach = CONTAINER_REACH[record.container];
+  if (record.spread <= reach) return record;
+  const shrink = reach / record.spread;
+  return { ...record, spread: reach, height: record.height * shrink };
+}
+
 /** Raised planters, as a roof terrace, a balcony or a plaza has them. */
 export function plantersAt(
   context: PlantingContext,
@@ -412,7 +459,7 @@ export function plantersAt(
       const id = `${context.id}-${i}`;
       const species = chooseSpecies(context.band, context.setting, id);
       if (species === null) return null;
-      return keep(grow(id, species, point, { container, soil }), context.keepouts);
+      return keep(fitContainer(grow(id, species, point, { container, soil })), context.keepouts);
     }),
   );
 }
@@ -489,22 +536,35 @@ export function plantSlot(
         lawns: [],
       };
     case 'planter': {
-      const big = slot.width * slot.depth >= 2.4;
+      const big = slot.width * slot.depth >= 2;
       const soil = 0.62;
-      const plants = big
-        ? [
-            ...plantersAt({ ...context, id: `${slot.id}-a` }, [{ x: slot.x, z: slot.z, y }], {
-              soil,
-            }),
-            ...scatterIn({ ...context, id: `${slot.id}-u` }, area, {
-              density: 1.1,
-              minGap: 0.55,
-              forms: ['grass', 'flowers', 'shrub'],
-              y,
-            }).map((record) => ({ ...record, soil })),
-          ]
-        : plantersAt(context, [{ x: slot.x, z: slot.z, y }], { soil });
-      return { plants, lawns: [] };
+      if (!big) {
+        return { plants: plantersAt(context, [{ x: slot.x, z: slot.z, y }], { soil }), lawns: [] };
+      }
+      /* One long planter: a feature plant in the middle, a tidy border of
+         low planting either side of it along the planter's length. */
+      const box = { x: slot.x, z: slot.z, width: halfX * 2, depth: halfZ * 2 };
+      const alongX = halfX >= halfZ;
+      const reach = (alongX ? halfX : halfZ) - 0.35;
+      const from = alongX ? { x: slot.x - reach, z: slot.z } : { x: slot.x, z: slot.z - reach };
+      const to = alongX ? { x: slot.x + reach, z: slot.z } : { x: slot.x, z: slot.z + reach };
+      const feature = plantersAt(
+        { ...context, id: `${slot.id}-a` },
+        [{ x: slot.x, z: slot.z, y }],
+        {
+          soil,
+        },
+      ).map(({ container: _drawnByTheBox, ...record }) => ({ ...record, planterBox: box }));
+      const border = vergeAlong(
+        { ...context, id: `${slot.id}-u`, keepouts: NO_GROUND },
+        from,
+        to,
+        Math.min(halfX, halfZ) * 1.4,
+      )
+        .filter((record) => Math.hypot(record.x - slot.x, record.z - slot.z) > 0.5)
+        .map((record) => fitContainer({ ...record, y, soil, container: 'planter' as const }))
+        .map(({ container: _drawnByTheBox, ...record }) => record);
+      return { plants: [...feature, ...border], lawns: [] };
     }
     case 'bed':
       return {
@@ -574,7 +634,23 @@ export function plantSlot(
             from,
             to,
             border * 0.8,
-          ).map((record) => ({ ...record, y, soil: 0.45, container: 'planter' as const })),
+          )
+            .map((record) =>
+              fitContainer({ ...record, y, soil: 0.45, container: 'planter' as const }),
+            )
+            .map(({ container: _drawnByTheBox, ...record }, k) =>
+              k === 0
+                ? {
+                    ...record,
+                    planterBox: {
+                      x: (from.x + to.x) / 2,
+                      z: (from.z + to.z) / 2,
+                      width: Math.abs(to.x - from.x) + border * 0.6,
+                      depth: Math.max(Math.abs(to.z - from.z), border * 0.9),
+                    },
+                  }
+                : record,
+            ),
         );
       });
       return { plants, lawns };

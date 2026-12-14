@@ -1,0 +1,149 @@
+/*
+ * The one page frame: a side sheet on the right edge over the dimmed world.
+ *
+ * Widths, phone landscape first. At 844 and 780 the sheet takes at most 62%
+ * (critique A-1), so a third of the screen is always the world. A tablet
+ * and a desktop widen it in steps, never to the full width.
+ */
+.frame {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c-scrim-deep) 0%, transparent) 0%,
+    color-mix(in srgb, var(--c-scrim-deep) 30%, transparent) 40%,
+    color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 100%
+  );
+  cursor: pointer;
+  animation: global(id-fade-in) var(--dur-slow) var(--ease);
+}
+
+.rail {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--s-4) + var(--safe-top));
+  left: calc(var(--s-4) + var(--safe-left));
+  bottom: calc(var(--s-4) + var(--safe-bottom));
+  display: none;
+  width: var(--shell-rail-w);
+}
+
+@media (min-width: 1180px) {
+  .rail {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/*
+ * The sheet: a charcoal pane with a hairline on its leading edge and a
+ * long soft shadow onto the world, so it reads as standing over it.
+ */
+.sheet {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(62%, 560px);
+  min-width: min(100%, 420px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-cream) 3%, transparent), transparent 30%),
+    color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--c-cream) 12%, transparent);
+  box-shadow: -24px 0 48px -16px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
+  backdrop-filter: blur(10px);
+  animation: enter var(--dur-slow) var(--ease) both;
+}
+
+/* On a phone a wide sheet is still at most 62%: the world keeps its third. */
+.wide {
+  width: min(62%, 560px);
+}
+
+.body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* The fold is never a cut line: the foot of the list fades out. */
+  mask-image: linear-gradient(180deg, var(--c-ink) calc(100% - 24px), transparent);
+}
+
+/* Screens lay themselves out against the sheet, not the window. */
+.inner {
+  container: sheet / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-4) calc(var(--s-4) + var(--safe-right)) var(--s-6) var(--s-4);
+}
+
+.footer {
+  flex: none;
+  padding: var(--s-3) calc(var(--s-4) + var(--safe-right)) calc(var(--s-3) + var(--safe-bottom))
+    var(--s-4);
+  border-top: 1px solid var(--c-night-line);
+}
+
+/* A tablet: a little wider, the world still a third of the frame. */
+@media (min-width: 1000px) {
+  .sheet {
+    width: min(58%, 640px);
+  }
+
+  .wide {
+    width: min(70%, 860px);
+  }
+}
+
+/* A desktop: wider again, never full. */
+@media (min-width: 1400px) {
+  .sheet {
+    width: 720px;
+  }
+
+  .wide {
+    width: min(64%, 960px);
+  }
+}
+
+/* The phone held sideways: the body's air tightens. */
+@media (max-height: 560px) {
+  .inner {
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+}
+
+/* Upright on purpose: the sheet is the whole width. */
+@media (max-aspect-ratio: 1 / 1) {
+  .sheet,
+  .wide {
+    width: 100%;
+    min-width: 0;
+    border-left: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(18%) scale(0.98);
+  }
+}

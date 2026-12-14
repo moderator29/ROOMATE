@@ -375,11 +375,11 @@ firmest about — licence per item, never per platform.
 5. **Shell screens are built taller than a landscape phone.** Found by the
    tour, 9 December, at 844x390 — the main target. On `#work` the primary
    action, START THE SHIFT, is sliced in half by the bottom of the screen
-   (`docs/screens/tour/15-work-844x390.png`). On `#map` both columns are cut
+   (`docs/screens/tour/15-work-844x390.jpg`). On `#map` both columns are cut
    mid-card and a floating count pill sits on top of the text
-   (`docs/screens/tour/09-map-844x390.png`). On `#home` the quick-link row
+   (`docs/screens/tour/09-map-844x390.jpg`). On `#home` the quick-link row
    runs off the right edge with a fourth chip half drawn
-   (`docs/screens/tour/02-home-844x390.png`). CLAUDE.md section 3 is explicit:
+   (`docs/screens/tour/02-home-844x390.jpg`). CLAUDE.md section 3 is explicit:
    "A phone in landscape is 390 pixels tall. If something does not fit in
    that, redesign it; do not shrink it." A primary button a thumb cannot
    reach without scrolling is the sharp end of it. This is a redesign across
@@ -392,7 +392,7 @@ firmest about — licence per item, never per platform.
    not new props. Likeliest source is the forty prop kinds added for the
    square and the venue.
 7. **A bubble at the top right slides behind the pause button.** Seen at
-   780x360 in `docs/screens/expression/pair-answer-780x360.png`: the shout
+   780x360 in `docs/screens/expression/pair-answer-780x360.jpg`: the shout
    bubble's last word is covered by the pause control. `overlay/anchorFit.ts`
    clamps a world anchor to the screen edge only; it knows nothing of the
    controls on the edges. The chips learned this the hard way and now keep a

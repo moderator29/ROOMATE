@@ -12,7 +12,6 @@
  */
 
 import { useMemo } from 'react';
-import type { MeshStandardMaterial } from 'three';
 import { RIVERSIDE_CENTRAL } from '@roomate/content';
 import { Many, Slab, type Piece } from './parts.tsx';
 import { hash2 } from './railTextures.ts';
@@ -114,6 +113,13 @@ function towers(): Block[] {
   return out;
 }
 
+/** The blocks of one facade look, as box pieces standing on the ground. */
+function piecesOf(list: readonly Block[], look: number): Piece[] {
+  return list
+    .filter((b) => b.look === look)
+    .map((b): Piece => ({ at: [b.x, b.h / 2, b.z], size: [b.w, b.h, b.d] }));
+}
+
 function furniture(): {
   bollards: Piece[];
   planters: Piece[];
@@ -164,8 +170,9 @@ function furniture(): {
     out.bollards.push({ at: [x, 0.45, ROAD_FRONT - 0.8], size: [0.2, 0.9, 0.2] });
   }
   /* Planters with young trees, benches facing them, in two rows. */
-  for (const x of [-38, -26, 26, 38, -8, 8]) {
-    const z = Math.abs(x) < 10 ? 18 : 13;
+  /* One aligned row, on the 12 m rhythm, clear of the three doorways and the crossing. */
+  for (const x of [-36, -24, -12, 12, 24, 36]) {
+    const z = 14;
     out.planters.push({ at: [x, 0.3, z], size: [3.2, 0.6, 3.2] });
     out.soil.push({ at: [x, 0.58, z], size: [2.9, 0.06, 2.9] });
     out.trunks.push({ at: [x, 2.0, z], size: [0.22, 3.2, 0.22] });
@@ -230,40 +237,6 @@ function furniture(): {
   return out;
 }
 
-interface BuildingProps {
-  readonly block: Block;
-  readonly material: MeshStandardMaterial | undefined;
-  /** Metres of one window bay across and one storey up. */
-  readonly bay: readonly [number, number];
-  /** Bays across and storeys up in one repeat of the facade texture. */
-  readonly grid: readonly [number, number];
-}
-
-/** One stand-in block, its facade texture repeated so every window is a real size. */
-function Building({ block, material, bay, grid }: BuildingProps): React.JSX.Element | null {
-  const own = useMemo(() => {
-    if (material === undefined) return null;
-    const copy = material.clone();
-    const across = block.w / (bay[0] * grid[0]);
-    const up = block.h / (bay[1] * grid[1]);
-    for (const key of ['map', 'emissiveMap'] as const) {
-      const source = material[key];
-      if (source === null) continue;
-      const map = source.clone();
-      map.repeat.set(across, up);
-      map.needsUpdate = true;
-      copy[key] = map;
-    }
-    return copy;
-  }, [material, block.w, block.h, bay, grid]);
-  if (own === null) return null;
-  return (
-    <mesh position={[block.x, block.h / 2, block.z]} material={own} castShadow receiveShadow>
-      <boxGeometry args={[block.w, block.h, block.d]} />
-    </mesh>
-  );
-}
-
 interface SurroundingsProps {
   readonly materials: StationMaterials;
   readonly night: boolean;
@@ -288,13 +261,7 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
   return (
     <group>
       {/* The forecourt in stone slabs, and the ground on every other side. */}
-      <Slab
-        at={[0, 0, ROAD_FRONT / 2]}
-        width={F.width}
-        depth={ROAD_FRONT}
-        material={m.paving}
-        tile={4.8}
-      />
+      <Slab at={[0, 0, ROAD_FRONT / 2]} width={F.width} depth={ROAD_FRONT} material={m.paving} />
       {[-1, 1].map((side) => (
         <Slab
           key={side}
@@ -302,7 +269,6 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
           width={104}
           depth={ROAD_FRONT - CUT_FRONT + 0.6}
           material={m.paving}
-          tile={4.8}
         />
       ))}
       <Slab
@@ -310,15 +276,13 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
         width={300}
         depth={60 + CUT_BACK - 0.6}
         material={m.paving}
-        tile={4.8}
       />
-      <Slab at={[0, 0, ROAD_BACK + 30]} width={300} depth={60} material={m.paving} tile={4.8} />
+      <Slab at={[0, 0, ROAD_BACK + 30]} width={300} depth={60} material={m.paving} />
       <Slab
         at={[0, -0.14, (ROAD_FRONT + ROAD_BACK) / 2]}
         width={300}
         depth={F.road}
         material={m.asphalt}
-        tile={6}
       />
       {/* The ground out to the horizon, under the skyline. */}
       <mesh
@@ -388,13 +352,13 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
           </mesh>
         ))}
       </group>
-      {all.map((b, i) => (
-        <Building key={i} block={b} material={m.facades[b.look]} bay={[4.5, 3.5]} grid={[4, 6]} />
+      {m.facades.map((material, look) => (
+        <Many key={look} pieces={piecesOf(all, look)} material={material} />
       ))}
       <Many pieces={roofs} material={m.fascia} />
       <Many pieces={plant} material={m.stainless} />
-      {far.map((b, i) => (
-        <Building key={i} block={b} material={m.towers[b.look]} bay={[4, 3.8]} grid={[6, 12]} />
+      {m.towers.map((material, look) => (
+        <Many key={look} pieces={piecesOf(far, look)} material={material} castShadow={false} />
       ))}
     </group>
   );

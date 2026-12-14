@@ -1,5 +1,6 @@
 .row {
   composes: row from './family.module.css';
+  composes: row from './family.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;

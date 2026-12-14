@@ -15,8 +15,24 @@
   flex-direction: column;
   gap: var(--s-2);
   width: 100%;
+  min-height: var(--touch-min);
   padding: var(--s-3);
   text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .goal:hover {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.goal:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-press);
 }
 
 .goalNote {
@@ -52,8 +68,24 @@
   align-items: center;
   gap: 0 var(--s-3);
   width: 100%;
+  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
   text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .papers:hover {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.papers:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-press);
 }
 
 .papersIcon {

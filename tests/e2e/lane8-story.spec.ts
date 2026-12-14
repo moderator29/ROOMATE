@@ -125,7 +125,7 @@ function watchErrors(page: Page): string[] {
 
 test('chapter one opens: the note, a roommate, and the fridge', async ({ page }, info) => {
   const errors = watchErrors(page);
-  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
   await enter(page);
   /*
    * In the flat the house's quest has the card slot (one card at a time), so
@@ -174,7 +174,7 @@ test('chapter one opens: the note, a roommate, and the fridge', async ({ page },
 
 test("Mirek's tab: a decision with a real price", async ({ page }, info) => {
   const errors = watchErrors(page);
-  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
   await enter(page, storySave(['c1-key-and-note', 'c1-fridge']));
 
   /* Picked up at the shop's own door, which already counts as arriving. */
@@ -199,7 +199,7 @@ test('chapter one closes: the square, a closed tab, and home before the knock', 
   page,
 }, info) => {
   const errors = watchErrors(page);
-  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
   await enter(page, storySave(['c1-key-and-note', 'c1-fridge', 'c1-tab'], { 'mirek-tab': 'pay' }));
 
   /* 4. Finding People: start it out of doors, then close the tab mid-mission. */
@@ -235,7 +235,7 @@ test('chapter one closes: the square, a closed tab, and home before the knock', 
 
 test('the story scenes at this size', async ({ page }, info) => {
   const errors = watchErrors(page);
-  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
   await enter(page);
   await travel(page, 'market-hall');
   const offer = page.getByTestId('story-offer');

@@ -6,10 +6,11 @@
   padding-top: calc(var(--s-3) + var(--safe-top));
   padding-left: calc(var(--s-4) + var(--safe-left));
   padding-right: calc(var(--s-4) + var(--safe-right));
-  border-bottom: var(--outline-w) solid var(--c-night-edge);
+  border-bottom: 1px solid var(--c-night-line);
   background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
 }
 
+/* The back key: drawn at --key, answering a 44 px thumb through `reach`. */
 .back {
   composes: iconKey from '../ui/family.module.css';
   display: grid;

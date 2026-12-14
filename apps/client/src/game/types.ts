@@ -15,7 +15,7 @@ import type {
   MoveInput,
   MoverState,
 } from '@roomate/sim';
-import type { CharacterId, InteractionVerb, PairApproachId } from '@roomate/content';
+import type { CharacterId, InteractionVerb, NeedKey, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
@@ -94,6 +94,12 @@ export interface GameApi {
   readonly activityTick: (session: ActivitySession, fromMinute: number, toMinute: number) => void;
   /** What finishing earned, as the sim settled it: the bonus, and a jump's whole effect. */
   readonly activityReward: (reward: ActivityReward) => void;
+  /**
+   * Needs moved by something away from the flat: a night in a hotel bed, a
+   * drink at a hotel bar. The deltas come from content, through the sim
+   * rule that decided them; this only applies them.
+   */
+  readonly awayNeeds: (deltas: Partial<Record<NeedKey, number>>) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
   /** Answer the open event with one of its numbered choices. */

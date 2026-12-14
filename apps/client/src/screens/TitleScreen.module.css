@@ -1,27 +1,31 @@
 /*
- * Scrolls rather than clips: at 200% text the content is taller than the
- * screen, and a player who needs large type must still be able to reach the
- * buttons. The page itself never scrolls; this one box does.
+ * The title (FRONTEND-INVENTORY 1.4), on the neutral base.
+ *
+ * Landscape first: the left 40% is a column of type and keys over the
+ * deepest part of the stage light, the raccoon stands in the open right
+ * half of the room, and the two secondary ways out sit on the bottom edge.
+ * Nothing is gold: the one light key is Play.
+ *
+ * The page never scrolls; this one box does, so a player at 200% text can
+ * still reach Play.
  */
 .title {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100%;
-  max-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  height: 100%;
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: calc(var(--s-5) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
-    calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+  padding: calc(var(--s-6) + var(--safe-top)) calc(var(--s-6) + var(--safe-right))
+    calc(var(--s-7) + var(--safe-bottom)) calc(var(--s-7) + var(--safe-left));
 }
 
 /*
- * Three stops, not a flat wash: ink under the wordmark, a warm clearing
- * where the raccoon stands, ink again under the buttons. It is the lighting
- * of a title card rather than a dimmed photograph.
+ * The stage light. A deep left shoulder for the column, a lift where the
+ * raccoon stands, and the floor falling away under the footer.
  */
 .scrim {
   position: absolute;
@@ -29,339 +33,193 @@
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 78% 34% at 50% 52%,
-      color-mix(in srgb, var(--c-gold) 16%, transparent),
-      transparent 72%
+      ellipse 36% 52% at 70% 56%,
+      color-mix(in srgb, var(--c-cream) 9%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--c-scrim-deep) 92%, transparent) 0%,
+      color-mix(in srgb, var(--c-scrim-deep) 74%, transparent) 34%,
+      color-mix(in srgb, var(--c-scrim-deep) 20%, transparent) 62%,
+      color-mix(in srgb, var(--c-scrim-deep) 40%, transparent) 100%
     ),
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--c-scrim) 88%, transparent) 0%,
-      color-mix(in srgb, var(--c-scrim) 46%, transparent) 26%,
-      color-mix(in srgb, var(--c-night-deep) 30%, transparent) 50%,
-      color-mix(in srgb, var(--c-scrim) 78%, transparent) 78%,
-      color-mix(in srgb, var(--c-scrim) 96%, transparent) 100%
+      transparent 60%,
+      color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 100%
     );
 }
 
-/* The corners fall away, so the eye lands in the middle of the screen. */
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 86% 64% at 50% 48%,
-    transparent 44%,
-    color-mix(in srgb, var(--c-scrim) 72%, transparent) 100%
-  );
-}
-
-/*
- * A wrapper with no layout of its own upright: the children are the title's
- * own column, exactly as they were before it existed. The short-screen
- * block at the foot of this file is the only place it becomes a box.
- */
+/* Everything you read or press, down the left. */
 .column {
-  display: contents;
-}
-
-/* No box of its own upright: the pulse sits where it always did. */
-.pulse {
-  display: contents;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  width: min(320px, 42vw);
 }
 
 .mark {
-  position: relative;
-  z-index: 1;
-  width: min(340px, 86vw);
-  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--c-scrim) 70%, transparent));
-  animation: drop var(--motion-reveal) var(--ease-enter) backwards;
+  width: min(260px, 100%);
+  margin-left: calc(var(--s-2) * -1);
+  filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--c-scrim-deep) 70%, transparent));
+  animation: global(id-rise-in) var(--dur-slower) var(--ease) backwards;
 }
 
+.mark svg {
+  width: 100%;
+  height: auto;
+}
+
+/* One line, small caps, wide set. The words carry it; no colour needed. */
+.tagline {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-cream) 72%, transparent);
+  animation: global(id-rise-in) var(--dur-slower) var(--ease) calc(var(--stagger) * 2) backwards;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: min(280px, 100%);
+  margin-top: var(--s-2);
+  animation: global(id-rise-in) var(--dur-slower) var(--ease) calc(var(--stagger) * 4) backwards;
+}
+
+/* The raccoon stands in the open half of the room, floor to ceiling. */
 .hero {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 auto;
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: var(--s-6);
-  animation: global(id-rise-in) var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 3)
-    backwards;
+  pointer-events: none;
+  animation: global(id-pop-in) var(--dur-slower) var(--ease) calc(var(--stagger) * 3) backwards;
 }
 
-.heroGlow {
-  position: absolute;
-  width: min(340px, 88vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--c-gold) 38%, transparent),
-    color-mix(in srgb, var(--c-violet) 16%, transparent) 50%,
-    transparent 70%
-  );
-}
-
-/*
- * No frame. The raccoon stands in the flat rather than inside a widget: a
- * pool of light behind him, a contact shadow at his feet, nothing drawn
- * around him. The boxed version read as a web component on a photograph.
- */
 .heroArt {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-self: stretch;
-  width: min(360px, 92vw);
-  filter: drop-shadow(0 18px 26px color-mix(in srgb, var(--c-scrim) 62%, transparent));
+  width: min(420px, 90%);
+  height: min(86%, 560px);
+  filter: drop-shadow(0 18px 26px color-mix(in srgb, var(--c-scrim-deep) 62%, transparent));
 }
 
 .heroFloor {
   position: absolute;
   left: 50%;
-  bottom: 1%;
-  width: 62%;
-  height: 34px;
+  bottom: 2%;
+  width: 56%;
+  height: 30px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    color-mix(in srgb, var(--c-scrim) 78%, transparent) 10%,
-    color-mix(in srgb, var(--c-scrim) 34%, transparent) 46%,
+    color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 10%,
+    color-mix(in srgb, var(--c-scrim-deep) 30%, transparent) 46%,
     transparent 72%
   );
-  pointer-events: none;
 }
 
-.tagline {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  margin-bottom: var(--s-3);
-  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 3) backwards;
-}
-
-.words {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--c-cream);
-  text-shadow:
-    0 2px 0 color-mix(in srgb, var(--c-scrim) 85%, transparent),
-    0 6px 18px color-mix(in srgb, var(--c-scrim) 80%, transparent);
-  text-align: center;
-}
-
-.gold {
-  color: var(--c-gold);
-}
-
-.swash {
-  display: block;
-  width: 180px;
-  height: 10px;
-  color: var(--c-gold);
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c-scrim) 70%, transparent));
-}
-
-.actions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  width: min(340px, 86vw);
-  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 5) backwards;
-}
-
+/* The secondary ways out, on the bottom-left edge inside the thumb's arc. */
 .footer {
-  position: relative;
+  position: absolute;
   z-index: 1;
+  left: calc(var(--s-6) + var(--safe-left));
+  bottom: calc(var(--s-4) + var(--safe-bottom));
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-5);
-  margin-top: var(--s-4);
-  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 8) backwards;
+  gap: var(--s-2);
+  animation: global(id-rise-in) var(--dur-slower) var(--ease) calc(var(--stagger) * 6) backwards;
 }
 
-.iconButton {
-  composes: control ghost from '../ui/family.module.css';
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  min-width: 96px;
-  min-height: var(--touch-min);
-  padding: var(--s-2);
-}
-
-.iconButton .glyph {
-  color: var(--c-gold);
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c-scrim) 70%, transparent));
-}
-
-.iconLabel {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-}
-
-.divider {
-  width: 2px;
-  height: 36px;
-  background: color-mix(in srgb, var(--c-cream-soft) 35%, transparent);
-}
-
-/* On a tablet or desktop the composition breathes rather than stretches. */
-@media (min-width: 768px) {
-  .mark {
-    width: 460px;
+/* A tablet or a desktop: the same composition, given room, not stretched. */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .title {
+    padding-left: calc(8vw + var(--safe-left));
   }
 
-  .words {
-    font-size: var(--t-title);
+  .column {
+    width: min(380px, 34vw);
+    gap: var(--s-5);
+  }
+
+  .mark {
+    width: 340px;
   }
 
   .actions {
-    width: 420px;
+    width: 320px;
   }
 
-  .heroArt {
-    width: min(440px, 60vw);
-  }
-
-  .heroGlow {
-    width: min(420px, 58vw);
+  .footer {
+    left: calc(8vw + var(--safe-left));
+    bottom: calc(var(--s-6) + var(--safe-bottom));
   }
 }
 
-/* A desktop window has the room for him to stand at full size. */
-@media (min-width: 1100px) and (min-height: 700px) {
-  .heroArt {
-    width: min(540px, 44vw);
+/* The phone held sideways: 390 pixels of height. */
+@media (max-height: 560px) {
+  .title {
+    padding-top: calc(var(--s-4) + var(--safe-top));
+    padding-bottom: calc(var(--s-7) + var(--s-4) + var(--safe-bottom));
   }
 
-  .heroGlow {
-    width: min(520px, 42vw);
+  .column {
+    gap: var(--s-3);
+  }
+
+  .mark {
+    width: min(190px, 100%);
+  }
+
+  .actions {
+    margin-top: 0;
+  }
+
+  .footer {
+    left: calc(var(--s-6) + var(--safe-left) - var(--s-2));
+    bottom: calc(var(--s-2) + var(--safe-bottom));
   }
 }
 
 /*
- * The phone held sideways, which is how ROOMATE is played.
- *
- * 390 pixels of height cannot carry the wordmark, a raccoon, a tagline, the
- * flat's pulse and four controls stacked one under the other — at that
- * height the Play button was off the bottom of the screen. So the title
- * becomes two columns: everything you read and press on the left, the
- * raccoon standing full height on the right. Upright, `.column` is
- * `display: contents` and none of this applies.
- *
- * Placement rather than named areas: every child goes in the left column by
- * default, so the flat's pulse — which lives in its own stylesheet and
- * cannot be named from here — lands in the right place without a wrapper.
- *
- * SHORT_QUERY in ui/useMediaQuery.ts.
+ * Played upright on purpose (Settings, "How you hold it"): one column, the
+ * raccoon above the keys. Not a layout anyone is sent to by default.
  */
-@media (max-height: 560px) {
+@media (max-aspect-ratio: 1 / 1) {
   .title {
-    justify-content: center;
-    padding-block: var(--s-3);
+    justify-items: center;
+    align-content: end;
+    padding-left: calc(var(--s-4) + var(--safe-left));
+    padding-right: calc(var(--s-4) + var(--safe-right));
   }
 
   .column {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    align-content: center;
-    justify-items: center;
-    column-gap: var(--s-4);
-    width: 100%;
-    max-width: 880px;
-    height: 100%;
+    align-items: center;
+    width: min(340px, 100%);
+    text-align: center;
   }
 
-  /* Everything you read or press stacks down the left. */
-  .column > * {
-    grid-column: 1;
-    width: min(320px, 100%);
-  }
-
-  /*
-   * The wordmark is an SVG that keeps its ratio, so its width is its height:
-   * at the 300px the portrait layout uses it is 260 tall and on its own two
-   * thirds of this screen. 170 leaves the raccoon and the buttons their room.
-   */
-  .mark {
-    width: min(170px, 100%);
-  }
-
-  /* The raccoon takes the right half, floor to ceiling. */
   .hero {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: stretch;
-    width: 100%;
-    min-height: 0;
-  }
-
-  .heroArt {
-    width: min(300px, 100%);
-    align-self: center;
-    max-height: 100%;
-  }
-
-  .heroGlow {
-    width: min(260px, 88%);
-  }
-
-  /*
-   * The flat's pulse goes under the raccoon, not under the buttons.
-   *
-   * It needs a box of its own to be placed: upright it is
-   * `display: contents`, and an element with no box takes no grid
-   * placement, so its child fell into the left column as a fifth row and
-   * pushed the wordmark and the footer off a 390px screen.
-   */
-  .pulse {
-    display: flex;
-    justify-content: center;
-    grid-column: 2;
-    grid-row: 4;
-    width: 100%;
-  }
-
-  .tagline {
-    margin-bottom: 0;
-  }
-
-  .actions {
-    gap: var(--s-2);
+    left: 0;
+    bottom: 40%;
   }
 
   .footer {
-    margin-top: var(--s-1);
-    gap: var(--s-4);
-  }
-}
-
-@keyframes drop {
-  from {
-    transform: translateY(-22px);
-    opacity: 0;
-  }
-
-  72% {
-    transform: translateY(4px);
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
+    left: 50%;
+    transform: translateX(-50%);
   }
 }

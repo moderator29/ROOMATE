@@ -1,5 +1,5 @@
 import { DEFAULT_CHARACTER_ID, t, type CharacterId } from '@roomate/content';
-import { Settings, Trophy } from '../ui/icons/index.ts';
+import { Play, Settings, Trophy } from '../ui/icons/index.ts';
 import { Button, NightCity, Wordmark } from '../ui/index.ts';
 import { FlatPulse } from './FlatPulse.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -14,7 +14,12 @@ export interface TitleScreenProps {
   readonly onLeaderboard: () => void;
 }
 
-/** The app board's middle phone, built out. */
+/**
+ * The title (FRONTEND-INVENTORY 1.4). The first screen with a choice on it:
+ * the player's own raccoon standing in the flat on the right, and on the
+ * left the wordmark, one line, the one light key (Play) and the way to make
+ * a raccoon. Settings and the board wait on the bottom edge.
+ */
 export function TitleScreen({
   characterId = DEFAULT_CHARACTER_ID,
   onPlay,
@@ -26,80 +31,65 @@ export function TitleScreen({
     <div className={styles.title} data-testid="title-screen">
       <NightCity />
       {/*
-       * The backdrop is a photograph of the flat, so the type above it needs
-       * a stage light rather than a flat overlay: dark at the top for the
-       * wordmark, lifted and warm around the raccoon, dark again under the
-       * buttons. Drawn here and not in NightCity, which other screens share.
+       * The backdrop is a still of the real flat. The light is a stage light
+       * rather than a flat dim: deep on the left where the type and the keys
+       * stand, open on the right where the raccoon stands in the room.
        */}
       <span className={styles.scrim} aria-hidden="true" />
-      <span className={styles.vignette} aria-hidden="true" />
 
-      {/*
-       * The hero and everything written about it. Upright the wrapper is
-       * `display: contents` and this is the one column it always was; held
-       * sideways it becomes the left half of the screen, with the raccoon
-       * standing in the right half instead of under 390 pixels of type.
-       */}
+      <div className={styles.hero}>
+        <span className={styles.heroArt}>
+          <RaccoonPreview characterId={characterId} grow height={300} testId="title-raccoon" />
+          <span className={styles.heroFloor} aria-hidden="true" />
+        </span>
+      </div>
+
       <div className={styles.column}>
         <div className={styles.mark}>
-          <Wordmark width={340} />
+          <Wordmark width={260} />
         </div>
 
-        <div className={styles.hero}>
-          <span className={styles.heroGlow} aria-hidden="true" />
-          <span className={styles.heroArt}>
-            <RaccoonPreview characterId={characterId} grow height={260} testId="title-raccoon" />
-            <span className={styles.heroFloor} aria-hidden="true" />
-          </span>
-        </div>
-
-        <div className={styles.tagline}>
-          <p className={styles.words}>
-            {t('title.tagline.survive')}{' '}
-            <span className={styles.gold}>{t('title.tagline.decide')}</span>{' '}
-            {t('title.tagline.repeat')}
-          </p>
-          <svg className={styles.swash} viewBox="0 0 180 10" aria-hidden="true">
-            <path
-              d="M3 7c40-6 134-6 174-2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
-        {/* Wrapped so the sideways layout can place it: the pulse is its own
-            stylesheet and a grid cannot name a class it does not own. */}
-        <div className={styles.pulse}>
-          <FlatPulse />
-        </div>
+        <p className={styles.tagline}>
+          {t('title.tagline.survive')} {t('title.tagline.decide')} {t('title.tagline.repeat')}
+        </p>
 
         <div className={styles.actions}>
-          <Button size="l" block onClick={onPlay} testId="play-button">
+          <Button
+            size="l"
+            block
+            onClick={onPlay}
+            icon={<Play size={18} aria-hidden="true" />}
+            testId="play-button"
+          >
             {t('title.action.play')}
           </Button>
-          <Button variant="ghost" block onClick={onCreate} testId="create-button">
+          <Button variant="secondary" block onClick={onCreate} testId="create-button">
             {t('title.action.create')}
           </Button>
         </div>
 
-        <div className={styles.footer}>
-          <button type="button" className={styles.iconButton} onClick={onSettings}>
-            <span className={styles.glyph}>
-              <Settings size={28} />
-            </span>
-            <span className={styles.iconLabel}>{t('title.action.settings')}</span>
-          </button>
-          <span className={styles.divider} aria-hidden="true" />
-          <button type="button" className={styles.iconButton} onClick={onLeaderboard}>
-            <span className={styles.glyph}>
-              <Trophy size={28} />
-            </span>
-            <span className={styles.iconLabel}>{t('title.action.leaderboard')}</span>
-          </button>
-        </div>
+        <FlatPulse />
+      </div>
+
+      {/* The two ways out that are not playing, on the bottom edge where a
+          thumb finds them and nothing sits over the raccoon. */}
+      <div className={styles.footer}>
+        <Button
+          variant="ghost"
+          size="s"
+          onClick={onSettings}
+          icon={<Settings size={18} aria-hidden="true" />}
+        >
+          {t('title.action.settings')}
+        </Button>
+        <Button
+          variant="ghost"
+          size="s"
+          onClick={onLeaderboard}
+          icon={<Trophy size={18} aria-hidden="true" />}
+        >
+          {t('title.action.leaderboard')}
+        </Button>
       </div>
     </div>
   );

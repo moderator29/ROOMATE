@@ -1,9 +1,9 @@
 /*
  * One row of the Den, in five kinds.
  *
- * The shape is the app board's menu row: a thumb-sized bar on a lifted
- * night surface, ink outline, label over a quieter hint, and whatever the
- * row is for on the right. Every kind shares this file so they cannot drift
+ * A list row from the container family (design system v2): a flat charcoal
+ * line, a hairline edge, label over a quieter hint, and whatever the row is
+ * for on the right. Every kind shares this file so they cannot drift
  * apart, and nothing here invents a colour, a radius or a duration: they all
  * come from tokens.css.
  */
@@ -16,7 +16,7 @@
 }
 
 .row {
-  composes: card from '../../ui/family.module.css';
+  composes: row from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -117,4 +117,12 @@
 .tick {
   margin-left: auto;
   color: var(--c-gold);
+}
+
+/* A phone held sideways: rows give back a few pixels each, never under 44. */
+@media (max-height: 560px) {
+  .row {
+    min-height: 48px;
+    padding-block: var(--s-1);
+  }
 }

@@ -12,7 +12,6 @@ import {
   PlaceScreen,
   WardrobeScreen,
   LeaderboardScreen,
-  MapScreen,
   ProfileScreen,
   JarScreen,
   SendScreen,
@@ -28,6 +27,7 @@ import {
 } from '../screens/index.ts';
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { KerbScreen } from '../screens/transit/index.ts';
+import { CityMap } from '../map/ui/CityMap.tsx';
 import { WorkScreen } from '../screens/work/index.ts';
 import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
@@ -37,9 +37,9 @@ import { GameReveal } from './GameReveal.tsx';
 import { motionMs } from '../ui/motion.ts';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
-import { useOutdoorTone } from '../audio/useOutdoorTone.ts';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useSoundscape } from '../audio/useSoundscape.ts';
+import { useStoryCue } from '../audio/useStoryCue.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -115,7 +115,7 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'place':
       return <PlaceScreen />;
     case 'map':
-      return <MapScreen />;
+      return <CityMap />;
     case 'events':
       return <EventsScreen />;
     case 'profile':
@@ -221,11 +221,8 @@ export function Router(): React.JSX.Element {
    * cross-fade and a scene remount never restarts the city.
    */
   useSoundscape();
-  /*
-   * And the open air over it: the wind by weather, the Row's own night bed
-   * handing over from its day (Lane 29).
-   */
-  useOutdoorTone();
+  /* Story mode's score: one cue per district, over the city (D-S2). */
+  useStoryCue();
   /*
    * And the music: a bright bed over the menus, a calm one under play. On
    * the shell for the same reason as the street's, and because the bed has

@@ -2,11 +2,10 @@
  * The card a phone held upright gets, and on an iPhone the first screen of
  * the game.
  *
- * Matching `docs/refs/brand/10-roomate-app-board.png`: the night chrome and
- * the gold brand — deep violet ground, gold wordmark, chunky rounded display
- * caps, an ink-outlined cartoon panel rather than a web dialog.
- * Matching `docs/refs/city/24-realistic-flat-interior-hud.jpg` for restraint:
- * one idea on the screen and nothing competing with it.
+ * On the neutral base (DECISIONS, 14 December 19:00): charcoal ground, off-
+ * white type, the wordmark as the only identity colour, and a hairline
+ * handset that tips onto its side with the game's horizon inside it. One
+ * idea on the screen and nothing competing with it.
  *
  * Why it exists at all, from `docs/DECISIONS.md` 2026-12-08: an iPhone
  * cannot be turned by a web page. Safari has the orientation interface and
@@ -53,32 +52,25 @@ export function RotateCard(): React.JSX.Element | null {
        */}
       <div className={styles.art}>
         <svg className={styles.phone} viewBox="0 0 120 200" role="img" aria-label={t('rotate.art')}>
-          <rect
-            x="6"
-            y="6"
-            width="108"
-            height="188"
-            rx="18"
-            fill="var(--c-night-lift)"
-            stroke="var(--c-ink)"
-            strokeWidth="6"
-          />
-          <rect
-            x="18"
-            y="24"
-            width="84"
-            height="152"
-            rx="8"
-            fill="var(--c-night-deep)"
-            stroke="var(--c-night-edge)"
-            strokeWidth="3"
-          />
-          <rect x="46" y="14" width="28" height="5" rx="2.5" fill="var(--c-ink)" />
-          {/* The gold bar is the game inside it, so the turn has a point. */}
-          <rect x="30" y="86" width="60" height="28" rx="9" fill="var(--c-gold)" />
+          {/* The handset: a hairline body, the way a device is drawn in a
+              system dialog, not an ink-outlined cartoon. */}
+          <rect className={styles.body} x="5" y="5" width="110" height="190" rx="20" />
+          <rect className={styles.screen} x="14" y="16" width="92" height="168" rx="12" />
+          {/* The game inside it, drawn level for the phone on its side:
+              a sky, a row of blocks, a street. Upright it reads sideways,
+              which is the point; tipped, the horizon is level. */}
+          <g className={styles.scene} transform="rotate(90 60 100)">
+            <rect x="-22" y="56" width="164" height="62" className={styles.sky} />
+            <path
+              d="M-22 122v-18h16v-12h14v20h12v-30h20v22h14v-16h18v26h12v-20h20v14h16v-6h22v20z"
+              className={styles.city}
+            />
+            <rect x="-22" y="122" width="164" height="22" className={styles.ground} />
+          </g>
+          <rect className={styles.notch} x="48" y="10" width="24" height="3" rx="1.5" />
         </svg>
         <span className={styles.spin} aria-hidden="true">
-          <RotateCw size={28} />
+          <RotateCw size={22} />
         </span>
       </div>
 

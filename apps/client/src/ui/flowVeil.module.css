@@ -5,7 +5,8 @@
  * game reveal, the HUD's first-frame curtain and the place crossing. Each
  * now composes one of these and writes only where it sits.
  *
- *   veil    the surface: night ink with a soft light at the centre
+ *   veil    the surface: the identity night (purple is allowed in the
+ *           loading identity only, DECISIONS 14 December 19:00)
  *   cross   up, hold, down over one --motion-flow (a screen swapping under it)
  *   lift    already up, fades off over --motion-reveal (the world arriving)
  *   hold    up on enter, holds for --hold, down on exit (a timed crossing)
@@ -14,7 +15,13 @@
 .veil {
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, var(--c-night-lift) 0%, var(--c-night-deep) 70%);
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 50% 48%,
+      color-mix(in srgb, var(--c-identity-night) 70%, transparent),
+      transparent 75%
+    ),
+    var(--c-identity-night-deep);
 }
 
 .cross {

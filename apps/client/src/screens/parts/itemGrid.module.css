@@ -331,13 +331,25 @@
   gap: 2px var(--s-3);
   padding: 0;
   text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-m);
+}
+
+.tileOpen:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .tileOpen:hover .name {
+    color: var(--c-cream);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+}
+
+.tileOpen:active {
+  transform: translateY(1px);
 }
 
 .sheet {

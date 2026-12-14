@@ -15,10 +15,11 @@
  */
 
 import { useState } from 'react';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { Flame, ShieldCheck } from '../../ui/icons/index.ts';
 import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
 import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
-import { Button, Meter, Panel, Screen, Sheet, cx } from '../../ui/index.ts';
+import { Button, Meter, Panel, Sheet, cx } from '../../ui/index.ts';
 import { ProgressRing } from '../../hud/ProgressRing.tsx';
 import { useGameStore } from '../../game/store.ts';
 import { useJar } from '../../state/jar.ts';
@@ -27,7 +28,6 @@ import { useRouter } from '../../state/router.ts';
 import { wipeSave } from '../../state/wipe.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { RaccoonPreview } from '../RaccoonPreview.tsx';
-import { SubHeader } from '../SubHeader.tsx';
 import { ChoiceRow, DoRow, OpenRow, ReadRow, SwitchRow } from './DenRows.tsx';
 import { BlurbSheet } from './BlurbSheet.tsx';
 import { HandleSheet } from './HandleSheet.tsx';
@@ -170,17 +170,13 @@ export function DenScreen(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('den.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="den-screen"
-      header={
-        <SubHeader
-          title={t('den.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <div className={styles.columns}>
         <div className={styles.side}>
@@ -367,6 +363,6 @@ export function DenScreen(): React.JSX.Element {
           <p className={styles.note}>{t('settings.about.assets')}</p>
         </div>
       </Sheet>
-    </Screen>
+    </ScreenSheet>
   );
 }

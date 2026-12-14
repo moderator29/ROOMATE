@@ -55,6 +55,19 @@
   width: 100%;
   padding: var(--s-2) var(--s-3);
   text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .line:hover {
+    background: var(--c-night-lift);
+  }
+}
+
+.line:active {
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-press);
 }
 
 .lineMark {

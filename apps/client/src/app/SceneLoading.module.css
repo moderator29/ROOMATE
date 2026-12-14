@@ -1,4 +1,8 @@
-/* The loading card is the flow veil, standing still (IDENTITY.md §5). */
+/*
+ * The loading card is the flow veil, standing still (IDENTITY.md §5): the
+ * identity night, which is allowed here and on the boot card only
+ * (DECISIONS, 14 December 19:00).
+ */
 .loading {
   composes: veil from '../ui/flowVeil.module.css';
   display: grid;

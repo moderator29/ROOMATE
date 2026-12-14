@@ -18,7 +18,7 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, MoveVertical } from '../../ui/icons/index.ts';
-import { LIFT_COPY, type PortalDef } from '@roomate/content';
+import { LIFT_COPY, type LiftStopDef, type PortalDef } from '@roomate/content';
 import { Sheet, cx, tap } from '../../ui/index.ts';
 import { liftRows, type LiftRow } from './liftCar.ts';
 import styles from './lift.module.css';
@@ -35,6 +35,8 @@ export interface LiftPanelProps {
   readonly below?: number;
   /** Off while a crossing runs: a raccoon in a moving car cannot call it. */
   readonly busy?: boolean;
+  /** The building's plate, top floor first. Number 14's when omitted; any kit tower's via `shaftPlate`. */
+  readonly stops?: readonly LiftStopDef[];
   readonly onTake: (portal: PortalDef) => void;
 }
 
@@ -90,6 +92,7 @@ export function LiftPanel({
   portals,
   below = 0,
   busy = false,
+  stops,
   onTake,
 }: LiftPanelProps): React.JSX.Element | null {
   const [open, setOpen] = useState(false);
@@ -107,7 +110,7 @@ export function LiftPanel({
 
   if (!near) return null;
 
-  const rows = liftRows(place, portals);
+  const rows = liftRows(place, portals, stops);
   /* The floor under the raccoon's feet; 0 if the lift does not serve it. */
   const here = rows.find((row) => row.state === 'here')?.stop.level ?? 0;
 

@@ -43,7 +43,7 @@
 
 .place,
 .way {
-  composes: card from '../../ui/family.module.css';
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   width: 100%;

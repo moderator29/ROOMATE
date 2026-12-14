@@ -9,6 +9,7 @@
  * Every name is invented and global. Hours are sim hours.
  */
 
+import { LARKHILL, TOWER_QUAY } from '../homes/places.js';
 import { VENUES, type VenueDef } from '../city/venues.js';
 import { MARKET_ROW_MARKET } from '../city/market.js';
 import { MEND } from '../city/hospital.js';
@@ -58,9 +59,9 @@ function nightHours(venueId: string): WorkHours {
  * out. The addresses follow the same path rule as `city/places.ts`, so a
  * workplace moves in by its district being built, not by its id changing.
  */
-export const TOWER_QUAY = `${SEED_CITY}/tower-quay`;
 export const OLD_LANES = `${SEED_CITY}/old-lanes`;
-export const LARKHILL = `${SEED_CITY}/larkhill`;
+/* Tower Quay and Larkhill are declared once, with the homes that stand in them. */
+export { LARKHILL, TOWER_QUAY };
 
 /** Ringtail Academy's lot at the end of the Row (`docs/design/SCHOOL.md`). */
 export const SCHOOL_PLACE = `${SEED_DISTRICT}/block-j/ringtail-academy`;

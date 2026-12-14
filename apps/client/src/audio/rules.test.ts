@@ -63,6 +63,8 @@ const REVIEWED: Readonly<Record<string, RegExp>> = {
   // The balance shown is always the server's number (`lib/wallet.ts`).
   'hud/CoinPill.tsx': /balance > before/,
   'world/hospital/MendVisit.tsx': /paidMinor > 0/,
+  // The Overnight's desk and bar: only a sale the sim made, never a repeat.
+  'world/leisure/OvernightVisit.tsx': /!done\.repeat/,
   'story/missions/runner.ts': /!spent\.ok/,
   'game/FlatGame.tsx': /!done\.ok/,
   'screens/life/LifeScreen.tsx': /done\.ok/,

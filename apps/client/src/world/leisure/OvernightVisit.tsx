@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BedDouble, ConciergeBell, GlassWater, KeyRound } from 'lucide-react';
+import { BedDouble, Bell, Coffee, Key } from '../../ui/icons/index.ts';
 import {
   OVERNIGHT_COPY,
   OVERNIGHT_IDS,
@@ -31,12 +31,11 @@ import {
   type RoomTypeDef,
 } from '@roomate/content';
 import { barOpen, liveStayAt, quoteRoom, type SimClock } from '@roomate/sim';
-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
+import { Button, CoinChip, Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useStay } from '../../state/stay.ts';
 import { playSound } from '../../audio/bus.ts';
 import type { GameApi } from '../../game/types.ts';
-import promptStyles from '../venue/prompt.module.css';
 import styles from './overnight.module.css';
 
 const REACH = 1.6;
@@ -139,7 +138,7 @@ export function OvernightVisit({
       {live !== null ? (
         <div className={styles.chip} data-testid="overnight-key" role="status">
           <span className={styles.chipIcon} aria-hidden>
-            <KeyRound size={18} strokeWidth={2.4} />
+            <Key size={18} />
           </span>
           <span className={styles.chipText}>
             <span className={styles.kicker}>{OVERNIGHT_COPY.keyKicker}</span>
@@ -153,7 +152,7 @@ export function OvernightVisit({
       {spot === 'desk' && open === null ? (
         <Prompt
           testId="overnight-desk-prompt"
-          icon={<ConciergeBell size={20} strokeWidth={2.4} aria-hidden />}
+          icon={<Bell size={18} aria-hidden />}
           label={OVERNIGHT_COPY.deskPrompt}
           note={RECEPTIONIST?.name ?? ''}
           onPress={() => {
@@ -166,7 +165,7 @@ export function OvernightVisit({
       {spot === 'bar' && open === null ? (
         <Prompt
           testId="overnight-bar-prompt"
-          icon={<GlassWater size={20} strokeWidth={2.4} aria-hidden />}
+          icon={<Coffee size={18} aria-hidden />}
           label={OVERNIGHT_COPY.barPrompt}
           note={BARTENDER?.name ?? ''}
           onPress={() => {
@@ -179,7 +178,7 @@ export function OvernightVisit({
       {spot === 'bed' ? (
         <Prompt
           testId="overnight-bed-prompt"
-          icon={<BedDouble size={20} strokeWidth={2.4} aria-hidden />}
+          icon={<BedDouble size={18} aria-hidden />}
           label={asleep ? OVERNIGHT_COPY.getUp : OVERNIGHT_COPY.sleep}
           note="Room 904"
           onPress={() => {
@@ -249,6 +248,7 @@ export function OvernightVisit({
   );
 }
 
+/** The pill in the thumb zone: the family's primary button, in the prompt's slot. */
 function Prompt({
   testId,
   icon,
@@ -263,21 +263,14 @@ function Prompt({
   readonly onPress: () => void;
 }): React.JSX.Element {
   return (
-    <button
-      type="button"
-      className={promptStyles.prompt}
-      data-testid={testId}
-      onClick={() => {
-        tap();
-        onPress();
-      }}
-    >
-      <span className={promptStyles.icon}>{icon}</span>
-      <span className={promptStyles.text}>
-        <span>{label}</span>
-        {note === '' ? null : <span className={promptStyles.note}>{note}</span>}
-      </span>
-    </button>
+    <div className={styles.promptSlot}>
+      <Button variant="primary" size="m" icon={icon} onClick={onPress} testId={testId}>
+        <span className={styles.promptText}>
+          <span>{label}</span>
+          {note === '' ? null : <span className={styles.promptNote}>{note}</span>}
+        </span>
+      </Button>
+    </div>
   );
 }
 
@@ -315,19 +308,17 @@ function DeskBody({
         <div className={styles.nights} role="group" aria-label={OVERNIGHT_COPY.nights}>
           <span className={styles.nightsLabel}>{OVERNIGHT_COPY.nights}</span>
           {Array.from({ length: STAY.maxNights }, (_, i) => i + 1).map((n) => (
-            <button
+            <Button
               key={n}
-              type="button"
-              className={styles.night}
-              aria-pressed={n === nights}
-              data-testid={`overnight-nights-${String(n)}`}
+              variant={n === nights ? 'primary' : 'secondary'}
+              size="s"
               onClick={() => {
-                tap();
                 setNights(n);
               }}
+              testId={`overnight-nights-${String(n)}`}
             >
-              {n}
-            </button>
+              {String(n)}
+            </Button>
           ))}
         </div>
       )}

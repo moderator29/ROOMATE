@@ -64,6 +64,9 @@ This doc judges the pictures. It does not judge the code.
 
 ---
 
+**Rulings since (coordinator, after merge `a150837c`):** A-1 is ruled: side sheets over
+the live world. A-4 is ruled: the crown coin in the gold disc is the only coin.
+
 ## 2. Send-backs that cover every Lane 36 screen
 
 Fix these once in the shared page frame. Every screen then improves together.

@@ -17,19 +17,19 @@ const COPY: Record<ErrorKind, Copy> = {
   roomNotFound: {
     title: t('error.roomNotFound.title'),
     line: t('error.roomNotFound.line'),
-    icon: <DoorClosed size={38} strokeWidth={2.2} />,
+    icon: <DoorClosed size={28} strokeWidth={2} className="art" />,
     retry: t('error.action.retry'),
   },
   roomFull: {
     title: t('error.roomFull.title'),
     line: t('error.roomFull.line'),
-    icon: <Users size={38} strokeWidth={2.2} />,
+    icon: <Users size={28} strokeWidth={2} className="art" />,
     retry: t('error.action.retry'),
   },
   offline: {
     title: t('error.offline.title'),
     line: t('error.offline.line'),
-    icon: <PlugZap size={38} strokeWidth={2.2} />,
+    icon: <PlugZap size={28} strokeWidth={2} className="art" />,
     retry: t('error.action.reconnect'),
   },
 };
@@ -43,7 +43,12 @@ export interface ErrorScreenProps {
   readonly retrying?: boolean;
 }
 
-/** One friendly failure screen for every way joining can go wrong. */
+/**
+ * One friendly failure screen for every way joining can go wrong
+ * (FRONTEND-INVENTORY 1.9): the flat behind a deep scrim, one float with
+ * the trouble's glyph in coral (colour is meaning), two short lines, the
+ * retry as the one light key and the way back beside it.
+ */
 export function ErrorScreen({
   kind,
   onRetry,
@@ -55,6 +60,7 @@ export function ErrorScreen({
   return (
     <div className={styles.error} data-testid="error-screen">
       <NightCity />
+      <span className={styles.scrim} aria-hidden="true" />
       <div className={styles.card} role="alert">
         <span className={styles.badge} aria-hidden="true">
           {copy.icon}

@@ -75,7 +75,7 @@ export const SHELL_COPY = {
   'home.slogan': 'Slow is smooth. Smooth is fast.',
   'home.banner.line': 'Flat 3B is still standing.',
   'home.banner.sub': 'Four raccoons, one kitchen, rent every week.',
-  'home.player.unnamed': 'New roomate',
+  'home.player.unnamed': 'New roommate',
 
   // Tabs
   'tab.home': 'Home',
@@ -132,6 +132,8 @@ export const SHELL_COPY = {
   'settings.sound.heading': 'Sound',
   'settings.sound.effects': 'Effects',
   'settings.sound.music': 'Music',
+  'settings.sound.ambience': 'Ambience',
+  'settings.sound.voice': 'Voices',
   'settings.sound.mute': 'Mute everything',
   'settings.sound.mute.hint': 'Silence the flat without losing your levels.',
   'settings.picture.heading': 'Picture',
@@ -303,7 +305,7 @@ export const SHELL_COPY = {
   'welcome.world.action': 'Move in',
 
   'welcome.household.title': 'Meet the household',
-  'welcome.household.line': 'Your roomates. Learn their habits before they learn yours.',
+  'welcome.household.line': 'Your roommates. Learn their habits before they learn yours.',
   'welcome.household.action': 'Enter the flat',
 
   'welcome.move.title': 'Learn to move',
@@ -313,7 +315,7 @@ export const SHELL_COPY = {
   'welcome.interact.line': 'Stand close to something, then tap the action button.',
 
   'welcome.needs.title': 'Watch your needs',
-  'welcome.needs.line': 'Top right. Let them empty and your raccoon gives up.',
+  'welcome.needs.line': 'Top left. Let them empty and your raccoon gives up.',
 
   'welcome.quest.title': 'Your first job',
   'welcome.quest.line': 'This card tracks it. Finish it before the day turns.',
@@ -719,6 +721,14 @@ export const SHELL_COPY = {
   'join.name.placeholder': 'Raccoon',
   'join.code.label': 'Flat code (leave empty to open a new one)',
   'join.code.placeholder': 'BCDF',
+  'join.line.new': 'Open a flat and invite a friend.',
+  'join.line.code': 'Joining flat {code}',
+  'join.cast.label': 'Your raccoon',
+  'join.action.play': 'Play',
+  'net.status.connecting': 'Finding the flat',
+  'net.status.reconnecting': 'Reconnecting',
+  'net.action.retry': 'Try again',
+  'net.action.fresh': 'Start a new flat',
 
   /*
    * What each emote mark is, in words. The screen reader used to be handed

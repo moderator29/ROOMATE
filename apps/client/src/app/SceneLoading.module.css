@@ -1,11 +1,21 @@
+/*
+ * The loading identity between the shell and the world. The identity night
+ * is allowed here and on the boot card only (DECISIONS, 14 December 19:00).
+ */
 .loading {
   display: grid;
   place-items: center;
-  gap: var(--s-4);
   height: 100%;
   width: 100%;
-  background: var(--c-night-deep);
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 50% 48%,
+      color-mix(in srgb, var(--c-identity-night) 70%, transparent),
+      transparent 75%
+    ),
+    var(--c-identity-night-deep);
   color: var(--c-cream-soft);
+  animation: fade var(--dur-slow) var(--ease);
 }
 
 .stack {
@@ -13,11 +23,63 @@
   flex-direction: column;
   align-items: center;
   gap: var(--s-4);
+  width: min(220px, 60vw);
+}
+
+.mark svg {
+  width: min(180px, 50vw);
+  height: auto;
+}
+
+/* An indeterminate hairline: a short light running along a faint rule. */
+.track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--c-cream) 12%, transparent);
+  overflow: hidden;
+}
+
+.run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 36%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 50%, transparent);
+  animation: run var(--dur-shimmer) var(--ease-io) infinite;
 }
 
 .line {
   font-family: var(--font-display);
   font-size: var(--t-small);
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion stops the run; the rule holds a still light in the middle. */
+@media (prefers-reduced-motion: reduce) {
+  .run {
+    left: 32%;
+    animation: none;
+  }
 }

@@ -13,7 +13,7 @@
 
 import { useEffect, useMemo } from 'react';
 
-import { PALETTE, type InteriorObjectDef } from '@roomate/content';
+import { PALETTE, swapColour, type InteriorObjectDef, type MaterialSwap } from '@roomate/content';
 import {
   composeMatrix,
   decal,
@@ -125,18 +125,30 @@ export interface SceneryProps {
   readonly objects: readonly InteriorObjectDef[];
   /** Parts already in world space: the floor slab and the walls. */
   readonly structure: readonly PlacedPart[];
+  /** The interior's recolouring (`swap.ts`). Every part goes through it. */
+  readonly swap?: MaterialSwap;
 }
 
-export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element {
+const NO_SWAP: MaterialSwap = {};
+
+/** A part in the interior's own colours. */
+function swapped(part: Part, swap: MaterialSwap): Part {
+  const colour = swapColour(swap, part.colour);
+  return colour === part.colour ? part : { ...part, colour };
+}
+
+export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): React.JSX.Element {
   const { merged, moving } = useMemo(() => {
-    const placed: PlacedPart[] = [...structure];
+    const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
 
     for (const object of objects) {
       const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = contactShadow(object);
-      const parts = shadow ? [...build(object), shadow] : build(object);
+      const parts = (shadow ? [...build(object), shadow] : build(object)).map((part) =>
+        swapped(part, swap),
+      );
 
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
@@ -166,7 +178,7 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
     }
 
     return { merged: paintParts(placed), moving: [...byObject.values()] };
-  }, [objects, structure]);
+  }, [objects, structure, swap]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
 

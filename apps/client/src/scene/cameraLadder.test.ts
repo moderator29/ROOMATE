@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CAMERA_LADDER,
   CAMERA_READABILITY,
-  ZOOM_LEVEL,
   ladderIndexOf,
   type CameraLevel,
 } from '@roomate/content';
@@ -12,7 +11,15 @@ import {
   distanceForAspect,
   pitchForAspect,
 } from './cameraFraming.ts';
-import { framingAt, isInterior, levelAt, readableCeiling, restingRung } from './cameraLadder.ts';
+import {
+  STREET_REST,
+  framingAt,
+  isInterior,
+  levelAt,
+  readableCeiling,
+  restingIndex,
+  streetFramingAt,
+} from './cameraLadder.ts';
 
 /**
  * The sizes this game is played at, in the order CLAUDE.md §3 sets them:
@@ -125,55 +132,65 @@ describe('the zoom ladder', () => {
   });
 
   /*
-   * The street. It arrives naming the building stop — the whole-place
-   * framing, 17 m — and the raccoon was 9.1% of the screen on it. A rung
-   * meant for reading a place is not a rung to play on, so `restingRung`
-   * brings an arrival down to the last one he is still the subject of.
-   * The player may still pinch back out to it; that is the next test.
+   * BUILD-FLOW ruling 3, 14 December: the player at about a fifth of the
+   * screen on a phone held sideways, with the street and buildings above.
+   * The 28% resting floor this file used to hold is retired; out of doors
+   * the game rests on the street camera instead.
    */
-  it('refuses to rest a scene on a rung the raccoon is lost in, at every playing size', () => {
+  it('rests the street camera with the raccoon at about a fifth of the screen, at every size', () => {
     for (const { name, width, height } of PLAYING) {
-      const aspect = width / height;
-      const asked = framingAt(ladderIndexOf(ZOOM_LEVEL.wide), aspect);
-      expect(characterFraction(asked.distance, asked.pitch), `${name} asked`).toBeLessThan(0.28);
-
-      const framing = framingAt(restingRung(ZOOM_LEVEL.wide, aspect), aspect);
-      const fraction = characterFraction(framing.distance, framing.pitch);
-      expect(fraction, name).toBeGreaterThan(0.28);
-      expect(fraction, name).toBeLessThan(0.34);
+      const framing = streetFramingAt(STREET_REST, width / height);
+      const fraction = characterFraction(framing.distance, framing.pitch, framing.fov);
+      expect(fraction, name).toBeGreaterThan(0.17);
+      expect(fraction, name).toBeLessThan(0.23);
+      expect(
+        characterPixels(height, framing.distance, framing.pitch, framing.fov) / height,
+      ).toBeCloseTo(fraction, 10);
     }
   });
 
-  it('leaves the flat where it already was, and never rests past what it was asked for', () => {
+  it('keeps the street camera low, wide and close, inside the studied ranges (R-26)', () => {
+    const framing = streetFramingAt(STREET_REST, SIDEWAYS);
+    expect(framing.fov).toBeGreaterThanOrEqual(45);
+    expect(framing.fov).toBeLessThanOrEqual(50);
+    expect(framing.pitch).toBeGreaterThanOrEqual(10);
+    expect(framing.pitch).toBeLessThanOrEqual(15);
+    expect(framing.distance).toBeGreaterThanOrEqual(8);
+    expect(framing.distance).toBeLessThanOrEqual(10);
+  });
+
+  it('lifts from the street to the roofs with no jump, and is the ladder from the building up', () => {
+    let previous = streetFramingAt(0, SIDEWAYS);
+    for (let position = 0.05; position <= CAMERA_LADDER.length - 1; position += 0.05) {
+      const here = streetFramingAt(position, SIDEWAYS);
+      expect(here.distance, position.toFixed(2)).toBeGreaterThan(previous.distance);
+      expect(here.distance / previous.distance, position.toFixed(2)).toBeLessThan(1.25);
+      expect(Math.abs(here.fov - previous.fov), position.toFixed(2)).toBeLessThan(2);
+      expect(Math.abs(here.pitch - previous.pitch), position.toFixed(2)).toBeLessThan(2);
+      previous = here;
+    }
+    const building = ladderIndexOf('building');
+    expect(streetFramingAt(building, SIDEWAYS).distance).toBeCloseTo(
+      framingAt(building, SIDEWAYS).distance,
+      6,
+    );
+  });
+
+  it('rests a scene on the stop it names, and the street on the street camera', () => {
     const levels: CameraLevel[] = ['character', 'room', 'building', 'neighbourhood', 'city'];
+    for (const level of levels) expect(restingIndex(level)).toBe(ladderIndexOf(level));
+    expect(STREET_REST).toBe(ladderIndexOf('room'));
+  });
+
+  it('still lets the player pinch out to the whole place, indoors and out', () => {
     for (const { name, width, height } of PLAYING) {
-      const aspect = width / height;
-      expect(restingRung('room', aspect), name).toBe(ladderIndexOf('room'));
-      expect(restingRung('character', aspect), name).toBe(ladderIndexOf('character'));
-      for (const level of levels) {
-        expect(restingRung(level, aspect), `${name} ${level}`).toBeLessThanOrEqual(
-          ladderIndexOf(level),
-        );
+      for (const outdoors of [false, true]) {
+        expect(
+          readableCeiling(width / height, height, outdoors),
+          `${name} ${outdoors ? 'street' : 'flat'}`,
+        ).toBeGreaterThanOrEqual(ladderIndexOf('building'));
       }
     }
-  });
-
-  it('still lets the player pinch out to the whole place the scene named', () => {
-    // The rule is about where the game comes to rest, not about how far the
-    // ladder goes: the building stop is still there, and on a phone held
-    // sideways the readable ceiling is still above it.
-    for (const { name, width, height } of PLAYING) {
-      expect(readableCeiling(width / height, height), name).toBeGreaterThanOrEqual(
-        ladderIndexOf('building'),
-      );
-    }
-  });
-
-  it('keeps the rotate-prompt window on the resting rung rather than inside a wall', () => {
-    // Upright is the one shape nobody plays at, and nothing on the ladder
-    // clears the fraction there. The answer is the rotate card, not a
-    // camera jammed against the character stop.
-    expect(restingRung('building', UPRIGHT)).toBe(ladderIndexOf('room'));
   });
 
   it('looks further down the higher it climbs, and keeps the room angle inside', () => {

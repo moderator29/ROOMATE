@@ -116,6 +116,15 @@ select pg_temp.check(
   (select count(*) >= 1 from public.staff_audit_log where action = 'copilot.usage.read'),
   'reading usage is in the audit log');
 select pg_temp.refused($$update public.copilot_config set model_enabled = true$$, '42501', 'an administrator cannot write the row directly');
+select pg_temp.check(public.staff_can('copilot.read'), 'an administrator may read the live counters');
+
+-- The live counters' role check, as the route asks it: the caller's own session.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000c0a0d');
+select pg_temp.check(not public.staff_can('copilot.read'), 'a moderator may not read the live counters');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000c0a01');
+select pg_temp.check(not public.staff_can('copilot.read'), 'a player may not read the live counters');
+select pg_temp.as_anon();
+select pg_temp.refused($$select public.staff_can('copilot.read')$$, '42501', 'no session cannot even ask');
 
 select pg_temp.as_owner();
 rollback;

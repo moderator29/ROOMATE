@@ -65,6 +65,10 @@ export const COPILOT_ENGINE_VOICE = {
   badQuestion: 'I lost that one. Try asking again.',
   tooLong: 'That is a long one. Shorter, please.',
   unavailable: 'Nosy stepped out. Ask again in a moment.',
+  /* The admin panel's live counters. */
+  staffOnly: 'Staff only. Sign in with a staff account.',
+  notAllowed: 'Your role cannot read the copilot counters.',
+  adminNotSetUp: 'The admin database is not set up for the copilot yet.',
 } as const;
 
 export type CopilotEngineVoiceId = keyof typeof COPILOT_ENGINE_VOICE;

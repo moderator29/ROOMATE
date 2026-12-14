@@ -21,7 +21,7 @@ import {
   Ship,
   TrainFront,
   TramFront,
-} from 'lucide-react';
+} from './icons.ts';
 import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { formatClock, type CityPoint, type DestinationRecord } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
@@ -31,7 +31,7 @@ import { cx, vars } from '../../ui/index.ts';
 import { mapMinute, minutesLabel } from '../format.ts';
 import { journeyView, useTravel, type Arrival } from '../travelStore.ts';
 import { waysTo, type WayKind } from '../ways.ts';
-import { MapButton, MapIconButton } from './controls.tsx';
+import { MapButton, MapChoice, MapIconButton } from './controls.tsx';
 import { accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
@@ -214,23 +214,18 @@ export function GoPanel({
             {t('travel.none')}
           </p>
         ) : (
-          <ul className={styles.options} role="radiogroup" aria-label={t('nav.how')}>
+          <ul className={styles.options} aria-label={t('nav.how')}>
             {ways.map((way) => {
               const on = chosen?.id === way.id;
               return (
                 <li key={way.id}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
+                  <MapChoice
+                    on={on}
                     disabled={!way.available}
-                    className={cx(styles.option, on && styles.optionOn)}
                     onClick={() => {
                       setPicked(way.id);
                     }}
-                    data-testid={`travel-${way.id}`}
-                    data-fare-minor={String(way.fareMinor)}
-                    data-minutes={way.minutes.toFixed(3)}
+                    testId={`travel-${way.id}`}
                   >
                     <span className={styles.optionIcon} aria-hidden="true">
                       {MODE_ICON[way.kind]}
@@ -254,11 +249,13 @@ export function GoPanel({
                       <span
                         className={cx(styles.optionFare, !way.available && styles.optionShort)}
                         data-testid={`fare-${way.id}`}
+                        data-fare-minor={String(way.fareMinor)}
+                        data-minutes={way.minutes.toFixed(3)}
                       >
                         {way.fareMinor === 0 ? t('travel.free') : formatCoins(way.fareMinor)}
                       </span>
                     ) : null}
-                  </button>
+                  </MapChoice>
                 </li>
               );
             })}
@@ -286,6 +283,7 @@ export function GoPanel({
               },
               t('nav.paid.note', { way: chosen.label, place: record.name }),
               at,
+              chosen.route,
             );
           }}
           testId="go-confirm"

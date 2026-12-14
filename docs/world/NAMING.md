@@ -108,10 +108,10 @@ invented, reads international, and is named for what it does.
 The makers are Lane 11's (`packages/content/src/brands/makers.ts`, listed below). Lane
 19's own model names:
 
-| Our name     | What it is                                   |
-| ------------ | -------------------------------------------- |
-| **Nocturne** | Halcyra's luxury saloon                      |
-| **Ledger**   | Halcyra's executive four-door coupe          |
+| Our name     | What it is                          |
+| ------------ | ----------------------------------- |
+| **Nocturne** | Halcyra's luxury saloon             |
+| **Ledger**   | Halcyra's executive four-door coupe |
 
 Retired on 14 December, late night, before any player saw them: Solenne, Torvane,
 Ironbark, Oriel, Ostler and Kavra (Lane 19's first maker names, folded into Lane 11's

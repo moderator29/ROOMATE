@@ -2,15 +2,15 @@
  * The maker identity kit, as data (Lane 19).
  *
  * What turns any model that meets `docs/design/VEHICLE-CONTRACT.md` into a
- * Solenne, a Torvane or an Ostler: how its paint is lacquered by the
+ * Halcyra, a Pebble or an Everyway: how its paint is lacquered by the
  * maker's tier, how its badge is finished, what its plates and cabin are
- * made of. The maker's own choices (mark, light signature, grille, wheel,
- * paints, cabin colours) are on `VehicleMaker` in `makers.ts`; these are
- * the shared tables those choices are read through. The client applies
+ * made of. A maker's name and badge are the brand bible's
+ * (`../brands/makers.ts`); its own choices are its `MakerLook`
+ * (`makerLooks.ts`); these are the shared tables they are read through. The client applies
  * them with `dressVehicle` (`apps/client/src/world/vehicle/design/identity/`).
  */
 
-import type { MakerTier, PaintFinish } from './makers.js';
+import type { LookTier, PaintFinish } from './makerLooks.js';
 
 /** How each paint finish answers the light: the base coat. */
 export const PAINT_FINISHES: Readonly<
@@ -28,7 +28,7 @@ export const PAINT_FINISHES: Readonly<
  * paint is one plain coat, never glossier than `roughnessFloor`.
  */
 export const PAINT_COAT: Readonly<
-  Record<MakerTier, { clearcoat: number; clearcoatRoughness: number; roughnessFloor: number }>
+  Record<LookTier, { clearcoat: number; clearcoatRoughness: number; roughnessFloor: number }>
 > = {
   entry: { clearcoat: 0, clearcoatRoughness: 0, roughnessFloor: 0.34 },
   mid: { clearcoat: 0.8, clearcoatRoughness: 0.09, roughnessFloor: 0.24 },

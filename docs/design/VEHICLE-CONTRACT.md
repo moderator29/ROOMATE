@@ -44,7 +44,7 @@ scooter land.
 ```ts
 interface VehicleModelSpec {
   id: string; // '<maker>-<model>', stable forever: saves refer to it
-  maker: MakerId; // packages/content/src/vehicle/makers.ts
+  maker: string; // a maker id in packages/content/src/brands/makers.ts (Lane 11)
   name: string; // the model's own name, ours
   class: 'car' | 'motorbike' | 'scooter' | 'bicycle';
   category: DesignCategory; // hatchback … hypercar; superbike … retro scooter; bicycle
@@ -190,16 +190,17 @@ street is under the old figure. Numbers live in `VEHICLE_LOD`
 
 **Files.**
 
-| What                                           | Where                                                                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Makers (names, marks, paints, design language) | `packages/content/src/vehicle/makers.ts`, written up in `docs/world/VEHICLE-MAKERS.md`                     |
-| One spec per model                             | `packages/content/src/vehicle/models/<id>.ts`                                                              |
-| Anchors, pure                                  | `packages/content/src/vehicle/models/anchors.ts`                                                           |
-| Procedural builders                            | `apps/client/src/world/vehicle/design/`                                                                    |
-| Imported models, shipped                       | `apps/client/public/assets/vehicles/<id>/<id>.<lod>.glb`, textures `<id>.<map>.ktx2`                       |
-| Sources as bought or downloaded, never shipped | `assets-src/vehicles/<id>/` with the licence text saved beside them                                        |
-| Licence log                                    | `ASSETS.csv` (every file), `CREDITS.md` (CC-BY)                                                            |
-| Showroom harness                               | `apps/client/vehicles.html` (`?model=&view=&light=&angle=&detail=&paint=&lamps=`), left out of `build:web` |
+| What                                                                     | Where                                                                                                      |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Makers (names, marks, tiers, dealerships)                                | Lane 11's `packages/content/src/brands/makers.ts`                                                          |
+| Maker looks (lights, grille, wheels, paints, cabin, badge finish, plate) | `packages/content/src/vehicle/makerLooks.ts` (Lane 19), in `docs/world/VEHICLE-MAKERS.md`                  |
+| One spec per model                                                       | `packages/content/src/vehicle/models/<id>.ts`                                                              |
+| Anchors, pure                                                            | `packages/content/src/vehicle/models/anchors.ts`                                                           |
+| Procedural builders                                                      | `apps/client/src/world/vehicle/design/`                                                                    |
+| Imported models, shipped                                                 | `apps/client/public/assets/vehicles/<id>/<id>.<lod>.glb`, textures `<id>.<map>.ktx2`                       |
+| Sources as bought or downloaded, never shipped                           | `assets-src/vehicles/<id>/` with the licence text saved beside them                                        |
+| Licence log                                                              | `ASSETS.csv` (every file), `CREDITS.md` (CC-BY)                                                            |
+| Showroom harness                                                         | `apps/client/vehicles.html` (`?model=&view=&light=&angle=&detail=&paint=&lamps=`), left out of `build:web` |
 
 **Intake** (Lane 23's script, Lane 19 runs it per model): re-pivot to §1, rename nodes
 to §8, split the paint into one recolourable material, simplify to the three budgets,

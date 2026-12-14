@@ -63,7 +63,7 @@ function paint(
 const frac = (t: number): number => Math.abs(t - Math.round(t));
 
 /**
- * Solenne's lattice: rows of small overlapping crescents, like scales, each
+ * The lattice grille: rows of small overlapping crescents, like scales, each
  * row offset by half — the maker's crescent repeated, and no real grille.
  */
 function lattice(): DataTexture {

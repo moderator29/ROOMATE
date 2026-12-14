@@ -61,7 +61,7 @@ export * from './city/people.js';
 export * from './flight/index.js';
 export * from './building/index.js';
 export * from './transit/index.js';
-export * from './vehicle/makers.js';
+export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';
 export * from './vehicle/models/index.js';
 export * from './rail/index.js';

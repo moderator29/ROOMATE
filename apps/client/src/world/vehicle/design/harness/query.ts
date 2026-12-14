@@ -1,6 +1,6 @@
 /**
  * The showroom's settings, read from the address so every shot can be
- * reproduced: `?model=solenne-ledger&view=exterior&light=wet&angle=rear3q`.
+ * reproduced: `?model=halcyra-ledger&view=exterior&light=wet&angle=rear3q`.
  */
 
 import { VEHICLE_DESIGNS } from '@roomate/content';

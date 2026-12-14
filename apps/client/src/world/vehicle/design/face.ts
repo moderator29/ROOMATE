@@ -2,14 +2,14 @@
  * The car's two faces: grille, intake, number plates, the maker's badge and
  * the exhaust tips.
  *
- * The grille is the maker's (`VehicleMaker.grille`), never a real maker's:
+ * The grille is the maker's (`MakerLook.grille`), never a real maker's:
  * a wide low lattice, a bar stack, a slot, a honeycomb, or no grille at all
  * above a wide intake. The badge is the maker's own mark, cut from its
  * polygons as a thin chrome solid.
  */
 
 import { Matrix4, Vector2, Vector3 } from 'three';
-import type { GrilleStyle, VehicleMaker } from '@roomate/content';
+import type { BrandMark, GrilleStyle, MakerLook } from '@roomate/content';
 import type { BodyShape } from './body.ts';
 import { badgeGeometry, badgeSlot } from './identity/badge.ts';
 import { FRONT_FRAME, REAR_FRAME } from './lamps.ts';
@@ -167,7 +167,8 @@ function badge(
   pieces: Pieces,
   surface: Surface,
   frame: Frame,
-  maker: VehicleMaker,
+  maker: MakerLook,
+  mark: BrandMark,
   x: number,
   y: number,
   end: 'front' | 'rear',
@@ -177,15 +178,17 @@ function badge(
   const place = spot(surface, frame, x, y);
   if (place === null) return;
   const size = end === 'front' ? maker.badge.frontM : maker.badge.rearM;
-  const solid = badgeGeometry(maker, size, true);
+  const solid = badgeGeometry(mark, size, true);
   // The drawing faces +Z with +Y up; stand it on the skin the same way, so
   // its right is the viewer's right from in front and from behind alike.
   const out = place.normal.clone();
   const up = new Vector3(0, 1, 0).addScaledVector(out, -out.y).normalize();
   const right = new Vector3().crossVectors(up, out);
   const at = place.at.clone().addScaledVector(out, 0.003);
-  solid.applyMatrix4(new Matrix4().makeBasis(right, up, out).setPosition(at));
-  addPiece(pieces, badgeSlot(end === 'front' ? maker.badge.front : maker.badge.rear), solid);
+  const pose = new Matrix4().makeBasis(right, up, out).setPosition(at);
+  solid.base.applyMatrix4(pose);
+  addPiece(pieces, badgeSlot(end === 'front' ? maker.badge.front : maker.badge.rear), solid.base);
+  if (solid.inlay !== null) addPiece(pieces, 'badgeInlay', solid.inlay.applyMatrix4(pose));
 }
 
 /** Grille, intake, plates, badges and exhaust tips. */
@@ -193,7 +196,8 @@ export function buildFaces(
   pieces: Pieces,
   surface: Surface,
   shape: BodyShape,
-  maker: VehicleMaker,
+  maker: MakerLook,
+  mark: BrandMark,
   detail: Detail,
 ): void {
   const { lamps, dims } = shape.design;
@@ -264,8 +268,8 @@ export function buildFaces(
     maker.grille === 'intake'
       ? g.topY + 0.02
       : (g.topY + g.bottomY) / 2 + (g.topY - g.bottomY) * 0.12;
-  badge(pieces, surface, front, maker, 0, badgeY, 'front', detail);
-  badge(pieces, surface, rear, maker, 0, lamps.plateRearY + 0.13, 'rear', detail);
+  badge(pieces, surface, front, maker, mark, 0, badgeY, 'front', detail);
+  badge(pieces, surface, rear, maker, mark, 0, lamps.plateRearY + 0.13, 'rear', detail);
 
   if (detail !== 'far') {
     // Twin tailpipe finishers set into the rear valance.

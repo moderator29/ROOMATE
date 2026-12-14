@@ -22,7 +22,7 @@ import {
   PAINT_FINISHES,
   PLATE_STYLES,
   UPHOLSTERY,
-  type VehicleMaker,
+  type MakerLook,
 } from '@roomate/content';
 import { plateTexture, vehicleTextures } from './textures.ts';
 
@@ -61,7 +61,8 @@ export type Slot =
   | 'accent'
   | 'screen'
   | 'shadow'
-  | 'badgeLit';
+  | 'badgeLit'
+  | 'badgeInlay';
 
 export type VehicleMaterials = Readonly<Record<Slot, Material>>;
 
@@ -106,10 +107,11 @@ function lamp(colour: string, glow: string, intensity: number): MeshStandardMate
  * transparent draw per car down the street.
  */
 export function vehicleMaterials(
-  maker: VehicleMaker,
+  maker: MakerLook,
   paintChoice: MakerPaint,
   detail: Detail,
   plateText: string,
+  badgeInlay: string,
 ): VehicleMaterials {
   const finish = PAINT_FINISHES[paintChoice.finish];
   const lacquer = PAINT_COAT[maker.tier];
@@ -219,6 +221,7 @@ export function vehicleMaterials(
       metalness: 0.4,
       roughness: 0.2,
     }),
+    badgeInlay: standard({ color: badgeInlay, metalness: 0.1, roughness: 0.25 }),
     shadow: standard({
       color: '#000000',
       transparent: true,

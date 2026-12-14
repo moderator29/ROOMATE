@@ -1,8 +1,8 @@
 /**
  * Dress any model that meets the vehicle contract as one of our makers.
  *
- * Lane 30 sources and imports the collection; Lane 19 owns how a Solenne,
- * a Torvane or an Ostler looks. `dressVehicle` is the seam between them.
+ * Lane 30 sources and imports the collection; Lane 19 owns how a Halcyra,
+ * a Pebble or an Everyway looks (the makers are Lane 11's brand bible). `dressVehicle` is the seam between them.
  * It reads the contract's names (`docs/design/VEHICLE-CONTRACT.md` §8) and
  * changes nothing else:
  *
@@ -31,11 +31,17 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three';
-import { type MakerPaint, PLATE_STYLES, type VehicleMaker } from '@roomate/content';
+import {
+  type MakerLook,
+  makerLook,
+  type MakerPaint,
+  PLATE_STYLES,
+  vehicleMakerById,
+} from '@roomate/content';
 import type { LampTarget } from '../lights.ts';
 import { type Detail, type Slot, vehicleMaterials } from '../materials.ts';
 import { fleetNumber } from '../textures.ts';
-import { badgeGeometry, badgeSlot } from './badge.ts';
+import { badgeGeometry, badgeSlot, inlayColour } from './badge.ts';
 import { lampDrawing, type LampPart } from './signatures.ts';
 
 export interface DressOptions {
@@ -47,7 +53,8 @@ export interface DressOptions {
 }
 
 export interface DressedVehicle extends LampTarget {
-  readonly maker: VehicleMaker;
+  /** The maker's look, keyed by its brand-bible id. */
+  readonly look: MakerLook;
   /** The decal groups added under the anchor empties. */
   readonly added: readonly Object3D[];
 }
@@ -86,6 +93,7 @@ const SLOTS = new Set<string>([
   'accent',
   'screen',
   'badgeLit',
+  'badgeInlay',
 ]);
 
 const isSlot = (name: string): name is Slot => SLOTS.has(name);
@@ -113,7 +121,7 @@ function unscaled(empty: Object3D): Group {
 
 function lampDecals(
   empty: Object3D,
-  maker: VehicleMaker,
+  maker: MakerLook,
   end: 'head' | 'tail',
   side: 'left' | 'right',
   detail: Detail,
@@ -149,9 +157,12 @@ function lampDecals(
 
 export function dressVehicle(
   root: Object3D,
-  maker: VehicleMaker,
+  makerId: string,
   options: DressOptions,
 ): DressedVehicle {
+  const maker = makerLook(makerId);
+  const bible = vehicleMakerById(makerId);
+  if (bible === undefined) throw new Error(`No vehicle maker "${makerId}"`);
   const paint = options.paint ?? maker.paints[0];
   if (paint === undefined) throw new Error(`${maker.id} has no paints`);
   const materials = vehicleMaterials(
@@ -159,6 +170,7 @@ export function dressVehicle(
     paint,
     options.detail,
     options.plate ?? fleetNumber(root.name || maker.id),
+    inlayColour(bible),
   );
 
   root.traverse((o) => {
@@ -189,12 +201,15 @@ export function dressVehicle(
       dress = unscaled(empty);
       const finish = front ? maker.badge.front : maker.badge.rear;
       const size = Math.abs(empty.scale.x) || (front ? maker.badge.frontM : maker.badge.rearM);
-      const mesh = new Mesh(
-        badgeGeometry(maker, size, options.detail === 'near'),
-        materials[badgeSlot(finish)],
-      );
-      mesh.position.z = 0.002;
-      dress.add(mesh);
+      const badge = badgeGeometry(bible.badge, size, options.detail === 'near');
+      const metal = new Mesh(badge.base, materials[badgeSlot(finish)]);
+      metal.position.z = 0.002;
+      dress.add(metal);
+      if (badge.inlay !== null) {
+        const enamel = new Mesh(badge.inlay, materials.badgeInlay);
+        enamel.position.z = 0.002;
+        dress.add(enamel);
+      }
     } else if (empty.name === 'plate-front' || empty.name === 'plate-rear') {
       const style = PLATE_STYLES[maker.plate];
       dress = unscaled(empty);
@@ -208,5 +223,5 @@ export function dressVehicle(
       added.push(dress);
     }
   }
-  return { maker, materials, detail: options.detail, added };
+  return { look: maker, materials, detail: options.detail, added };
 }

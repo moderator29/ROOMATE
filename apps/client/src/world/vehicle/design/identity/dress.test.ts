@@ -2,7 +2,7 @@
 
 import { BoxGeometry, Group, type Material, Mesh, MeshStandardMaterial, Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
-import { makerById, VEHICLE_MAKERS } from '@roomate/content';
+import { MAKER_LOOKS } from '@roomate/content';
 import { setVehicleLamps } from '../lights.ts';
 import { dressVehicle } from './dress.ts';
 import { signatureMask } from './mask.ts';
@@ -50,10 +50,10 @@ function sourced(): { root: Group; body: Mesh; glass: Mesh; odd: Mesh; ind: Mesh
 }
 
 describe('the maker identity kit', () => {
-  for (const maker of VEHICLE_MAKERS) {
-    it(`dresses a sourced model as ${maker.name}`, () => {
+  for (const look of MAKER_LOOKS) {
+    it(`dresses a sourced model as ${look.id}`, () => {
       const { root, body, glass, odd, ind } = sourced();
-      const dressed = dressVehicle(root, maker, { detail: 'near' });
+      const dressed = dressVehicle(root, look.id, { detail: 'near' });
       expect(body.material).toBe(dressed.materials.paint);
       expect(glass.material).toBe(dressed.materials.glass);
       expect((odd.material as Material).name).toBe('exhaust-soot');
@@ -72,7 +72,7 @@ describe('the maker identity kit', () => {
 
   it('lights a dressed model like a built one', () => {
     const { root } = sourced();
-    const dressed = dressVehicle(root, makerById('solenne'), { detail: 'near' });
+    const dressed = dressVehicle(root, 'halcyra', { detail: 'near' });
     const head = dressed.materials.head as MeshStandardMaterial;
     const badge = dressed.materials.badgeLit as MeshStandardMaterial;
     setVehicleLamps(dressed, {
@@ -100,17 +100,17 @@ describe('the maker identity kit', () => {
 
   it('keeps a far model to one shape per lamp and no badge', () => {
     const { root } = sourced();
-    const dressed = dressVehicle(root, makerById('torvane'), { detail: 'far' });
+    const dressed = dressVehicle(root, 'kestrava', { detail: 'far' });
     expect(dressed.added).toHaveLength(6);
   });
 
   it('rasterises a signature for a lens with its own UVs', () => {
-    for (const maker of VEHICLE_MAKERS) {
-      const mask = signatureMask(maker.lights, 'tail', ['tail', 'brake'], 4);
+    for (const look of MAKER_LOOKS) {
+      const mask = signatureMask(look.lights, 'tail', ['tail', 'brake'], 4);
       const data = mask.image.data as Uint8Array;
       let lit = 0;
       for (let i = 0; i < data.length; i += 4) if ((data[i] ?? 0) > 0) lit += 1;
-      expect(lit, maker.id).toBeGreaterThan(20);
+      expect(lit, look.id).toBeGreaterThan(20);
     }
   });
 });

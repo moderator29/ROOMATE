@@ -135,7 +135,7 @@ export function admissionKey(venueId: string, nightDay: number): string {
   return `${venueId}:${nightDay}`;
 }
 
-export interface Admitted {
+export interface NightAdmitted {
   readonly ok: true;
   readonly line: string;
   readonly wallet: Wallet;
@@ -144,16 +144,16 @@ export interface Admitted {
   readonly txn: Txn | undefined;
 }
 
-export interface AdmitShort {
+export interface NightAdmitShort {
   readonly ok: false;
   readonly code: 'short';
   readonly line: string;
   readonly shortMinor: number;
 }
 
-export type AdmitResult = Admitted | EntryRefused | AdmitShort;
+export type NightAdmitResult = NightAdmitted | EntryRefused | NightAdmitShort;
 
-export interface AdmitInput {
+export interface NightAdmitInput {
   readonly venue: NightVenue;
   readonly guest: NightGuest;
   readonly wallet: Wallet;
@@ -169,7 +169,7 @@ export interface AdmitInput {
  * tonight walks back in free (the door stamps the paw); otherwise the
  * full check runs and the door price goes through the wallet first.
  */
-export function admitGuest(input: AdmitInput): AdmitResult {
+export function admitGuest(input: NightAdmitInput): NightAdmitResult {
   const { venue, wallet, admissions, night } = input;
   if (night !== undefined && admissions.includes(admissionKey(venue.id, night.window.day))) {
     return {

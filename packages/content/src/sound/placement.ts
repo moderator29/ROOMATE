@@ -109,6 +109,8 @@ export const CROSSING_CUES: Readonly<Record<PortalKind, readonly CrossingCue[]>>
   stair: [{ sound: 'padTile', at: 'start', every: 0.36, gain: 0.8 }],
   lift: [
     { sound: 'liftDoorClose', at: 'start' },
+    // The car moving in its shaft, under the ride (Lane 16's synthesised hum).
+    { sound: 'liftRide', at: 'start', delay: 0.35, gain: 0.7 },
     { sound: 'liftDing', at: 'end' },
     { sound: 'liftDoorOpen', at: 'end', delay: 0.3 },
   ],

@@ -156,6 +156,7 @@ the directive's "every interaction should have purpose".
     board frame named for that category in `docs/research/QUALITY-BOARD.md`.
   - **The cost:** it saves the cost JSON (draw calls, triangles, texture memory) for
     each frame.
+
 - **System:** test tooling. **Owner:** Lane 6, with Lane 23 for the cost read-out.
 - **Depends on:** the registry (R-04, built).
 - **Effort:** M.
@@ -2073,6 +2074,18 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December, later — Lane 24, the copilot's sheet
+
+- **A shared "keep focus while typing" rule for in-game fields.** Nosy's field lost focus on
+  every keystroke because the dismiss hook re-ran on a new close callback. `useDismissable`
+  could take its callback through a ref so no caller can trip it. Small; Lane 5's file.
+- **WASD stops at text fields, everywhere.** Nosy stops key propagation in its field;
+  `input/useInput.ts` could ignore keys whose target is an input, which also fixes the
+  chat field. Small; Lane 3 or Lane 5.
+- **A fake-slow transport in the dev harness.** One switch in the dev panel that plugs a
+  delayed transport into `setNosyTransport`, so the loading and error states can be shot
+  and reviewed without the engine. Small.
+
 ### 14 December — Lane 23, the budget harness
 
 - **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
@@ -2245,6 +2258,21 @@ wording below.
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
 
+### 14 December — Lane 22, costumes drawn (item 2)
+
+- **Skinned kit.** Bake the tabard, apron and gown as skinned meshes weighted
+  to the spine and hips, so they bend with a lean and a turn instead of riding
+  the chest joint rigidly. Medium; needs Lane 23's intake for the glTF.
+- **Kit in the brand's colours.** Lane 11's uniform colours fed straight into
+  the kit pieces per venue (one material per brand), so a burger counter and
+  a chicken counter read apart at street distance. Small.
+- **A clocking-on beat.** At the door, the worker takes the hat or tabard off a
+  hook and puts it on (two seconds), so the costume never just appears. Small
+  once Lane 3's reach clip exists.
+- **Costume wear.** Dust on the site crew's hi-vis by the afternoon, a spill
+  on the cook's apron by the dinner rush, both gone the next morning: the day
+  shows on the clothes. Small; a decal per piece.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -2327,3 +2355,51 @@ wording below.
 3. **Window light that follows the hour** (Lane 7 or Lane 2, small): the glazed wall's floor pool moves and warms with the sun, so the studio's balcony glass reads as glass.
 4. **Home tours in the Go sheet** (Lane 15, small): homes grouped by tier with the weekly figure, so the ladder is visible before the Homes app exists.
 5. **Lived-in drift** (Lane 32, W-10, medium): mugs and the laptop move between the table, the sofa arm and the balcony through the week, read from the sim clock.
+
+### 14 December — Lane 34, the Asset Gallery
+
+- **Proposal, not built: a player-facing "collection" view.** The gallery's viewer (orbit,
+  zoom, saved angles, a raccoon for scale) is the same thing a player wants when deciding on a
+  sofa or a car: turn it, see it beside a raccoon, read three facts, buy. Reuse `ModelViewer`
+  as the 360° stage for the furniture shop, the dealership showroom (Lane 25's card) and a
+  "things I own" page in the phone. It would read `packages/content` items, never the
+  register. Medium; needs the main coordinator's yes, and Lane 25 and Lane 5 own the surfaces.
+- **A decision session page.** Everything Shortlisted or conditionally approved on one page,
+  grouped by the slot it fills, four angles each, with the approve and reject commands. Turns
+  a review into ten minutes. Small to medium; queued as Lane 34 item 3.
+- **Slots, not just assets.** Group by `replaces` and show the current placeholder beside its
+  candidates, so the gallery answers "what is still a box?" as well as "what did we find?".
+  Medium; queued as item 4.
+- **The founder's shopping list, generated.** Paid and account-only candidates as one
+  document with price and licence, rebuilt from the register, never typed. Small; item 5.
+- **Before and after the intake.** The production file beside the source in compare, with
+  bytes and triangles, so a simplification that hurt the silhouette is seen before a lane
+  builds on it. Small once Lane 23's script lands; item 8.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

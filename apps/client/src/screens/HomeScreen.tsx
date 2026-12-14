@@ -1,5 +1,5 @@
 import { ChevronRight, Play, Settings, Shirt, Trophy } from '../ui/icons/index.ts';
-import { t } from '@roomate/content';
+import { formatNumber, t } from '@roomate/content';
 import {
   HotKey,
   NightCity,
@@ -8,12 +8,14 @@ import {
   TabBar,
   TopBar,
   Wordmark,
+  useMediaQuery,
   vars,
 } from '../ui/index.ts';
+import { RAIL_QUERY } from '../shell/rail.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { levelBar } from '@roomate/sim';
 import { useProfile } from '../state/profile.ts';
-import { QUICK_LINKS } from './navigation.tsx';
+import { QUICK_LINKS, RAIL_DOORS } from './navigation.tsx';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
@@ -31,13 +33,22 @@ interface HomeRow {
  * 19:00). Play is the hero: the flat itself, with the one light key in it.
  * Everything else is the same quiet row, so nothing competes with it.
  */
-const ROWS: readonly HomeRow[] = [
-  {
-    route: 'create',
-    title: t('home.row.create.title'),
-    subtitle: t('home.row.create.subtitle'),
-    icon: <Shirt size={18} aria-hidden="true" />,
-  },
+/** A player with no raccoon yet makes one; a player with one changes it. */
+const CREATE_ROW: HomeRow = {
+  route: 'create',
+  title: t('home.row.create.title'),
+  subtitle: t('home.row.create.subtitle'),
+  icon: <Shirt size={18} aria-hidden="true" />,
+};
+
+const LOOK_ROW: HomeRow = {
+  route: 'wardrobe',
+  title: t('home.row.look.title'),
+  subtitle: t('home.row.look.subtitle'),
+  icon: <Shirt size={18} aria-hidden="true" />,
+};
+
+const OTHER_ROWS: readonly HomeRow[] = [
   {
     route: 'settings',
     title: t('home.row.settings.title'),
@@ -64,6 +75,14 @@ export function HomeScreen(): React.JSX.Element {
   const profile = useProfile();
   const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
   const bar = levelBar(profile.xp);
+  /*
+   * The rail only from 1180 px (ScreenSheet's rule, critique A-5). Below
+   * that its doors join the hotbar, so nothing is lost and a phone's width
+   * goes to the flat instead of a column of tabs.
+   */
+  const railed = useMediaQuery(RAIL_QUERY);
+  const rows = [profile.created ? LOOK_ROW : CREATE_ROW, ...OTHER_ROWS];
+  const doors = railed ? QUICK_LINKS : [...RAIL_DOORS, ...QUICK_LINKS];
 
   return (
     <Screen
@@ -75,6 +94,7 @@ export function HomeScreen(): React.JSX.Element {
           characterId={profile.characterId}
           level={bar.level}
           xpFraction={bar.fraction}
+          xpLabel={t('home.xp', { into: formatNumber(bar.into), span: formatNumber(bar.span) })}
           coinsMinor={profile.coinsMinor}
           onAvatar={() => {
             // The Den is the profile screen: who this raccoon is, and
@@ -87,13 +107,15 @@ export function HomeScreen(): React.JSX.Element {
         />
       }
       nav={
-        <TabBar
-          items={SHELL_TABS}
-          activeId="home"
-          onSelect={(id) => {
-            if (isRoute(id)) go(id);
-          }}
-        />
+        railed ? (
+          <TabBar
+            items={SHELL_TABS}
+            activeId="home"
+            onSelect={(id) => {
+              if (isRoute(id)) go(id);
+            }}
+          />
+        ) : undefined
       }
     >
       <div className={styles.board}>
@@ -141,7 +163,7 @@ export function HomeScreen(): React.JSX.Element {
               }}
             />
           </div>
-          {ROWS.map((row, index) => (
+          {rows.map((row, index) => (
             <button
               key={row.route}
               type="button"
@@ -164,7 +186,7 @@ export function HomeScreen(): React.JSX.Element {
 
         {/* The hotbar: every other door, one square key each, all in sight. */}
         <div className={styles.quick} role="group" aria-label={t('tab.more')}>
-          {QUICK_LINKS.map((link) => (
+          {doors.map((link) => (
             <HotKey
               key={link.route}
               icon={link.icon}

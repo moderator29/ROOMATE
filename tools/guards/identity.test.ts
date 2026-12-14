@@ -48,6 +48,8 @@ describe('one icon family', () => {
   it('imports lucide-react only inside ui/icons', () => {
     const strays = files(CLIENT, isCode)
       .filter((path) => !path.startsWith(ICONS_DIR))
+      // The developer tools under dev/ (the Asset Gallery) never ship to a player.
+      .filter((path) => !rel(path).startsWith('dev/'))
       .filter((path) => /from\s+['"]lucide-react['"]/.test(read(path)))
       .map(rel);
     expect(strays).toEqual([]);

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import {
-  Camera,
   Gamepad2,
   Hand,
   Info,
@@ -75,7 +74,7 @@ const CAMERA_HINT: Record<CameraViewId, string> = {
   closeIn: t('settings.camera.closeIn.hint'),
 };
 
-type SectionId = 'screen' | 'camera' | 'sound' | 'display' | 'feel' | 'controls' | 'about';
+type SectionId = 'view' | 'sound' | 'display' | 'feel' | 'controls' | 'about';
 
 interface Section {
   readonly id: SectionId;
@@ -86,14 +85,9 @@ interface Section {
 /** The seven categories, in the order a player reaches for them. */
 const SECTIONS: readonly Section[] = [
   {
-    id: 'screen',
-    label: t('settings.screen.heading'),
+    id: 'view',
+    label: t('settings.view.heading'),
     icon: <MonitorSmartphone size={18} aria-hidden="true" />,
-  },
-  {
-    id: 'camera',
-    label: t('settings.camera.heading'),
-    icon: <Camera size={18} aria-hidden="true" />,
   },
   {
     id: 'sound',
@@ -131,7 +125,7 @@ export function SettingsScreen(): React.JSX.Element {
   const pushToast = useToasts((s) => s.push);
   const [confirming, setConfirming] = useState(false);
   const [about, setAbout] = useState(false);
-  const [section, setSection] = useState<SectionId>('screen');
+  const [section, setSection] = useState<SectionId>('view');
   const vibration = hapticsSupported();
 
   /**
@@ -181,8 +175,8 @@ export function SettingsScreen(): React.JSX.Element {
           ))}
         </nav>
         <div className={styles.pane}>
-          {section === 'screen' ? (
-            <div className={styles.section} key="screen">
+          {section === 'view' ? (
+            <div className={styles.section} key="view">
               <Panel title={t('settings.screen.heading')}>
                 <div className={styles.group}>
                   <span className={styles.label}>{t('settings.orientation.label')}</span>
@@ -204,10 +198,6 @@ export function SettingsScreen(): React.JSX.Element {
                   <p className={styles.note}>{t('settings.orientation.note')}</p>
                 </div>
               </Panel>
-            </div>
-          ) : null}
-          {section === 'camera' ? (
-            <div className={styles.section} key="camera">
               <Panel title={t('settings.camera.heading')}>
                 <div className={styles.group}>
                   <span className={styles.label}>{t('settings.camera.label')}</span>

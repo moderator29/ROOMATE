@@ -9,7 +9,7 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — Meshy's own library animations are used for idle, walk and run. If they read poorly on the stubby raccoon proportions, they are improved in code (playback rate, blend times, squash and bounce) rather than waiting on Mixamo. Mixamo is logged in docs/IDEAS.md as an upgrade. Settled by Stainless, kickoff answer 5.
 - 2026-12-05 — Reference devices: a 2021 mid-range Android (Samsung Galaxy A52 class) for the 30 fps floor, and a recent iPhone for the 60 fps target. Both approximated in Playwright with mid-tier mobile emulation. Settled by Stainless, kickoff answer 6.
 - 2026-12-05 — TypeScript pinned to 5.9.3, not the newer 7.0.2, because typescript-eslint 8.74.0 supports `>=4.8.4 <6.1.0`. Upgrading TypeScript past 6 would mean dropping typed linting, which CLAUDE.md section 8 depends on.
-- 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual_Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget. **Corrected 2026-12-07: this figure is stale and lanes have budgeted from it.** On 6 December the animation stage went from three clips to ten — `sit`, `lie`, `scrub`, `reach`, `stand-use`, `lean`, `eat` joined the three gaits — because the interaction catalogue names them in its `anim` field and without them every chore in the flat played as a progress ring over a standing idle. Ten actions at 3 credits each is 30, not 9, so a character carrying every clip costs **51 credits**, and `tools/meshy/make-characters.ts` has said so since that day. A character a player only _meets_ carries four clips (`idle`, `walk`, `lean`, `stand-use`) and costs **33**: a shopkeeper behind a counter never runs, never lies down and never scrubs a sink, and paying 18 credits for clips that will never play is waste. The two tiers are `full` and `met` in that file, and `CONTRACT.metClips` in `glb-contract.ts` is what the second one must contain. Spent to date: 90 on the first three at three clips, 90 more re-animating them at ten, 198 on Batch A's six at four. Budget them at 51 or 33, never 30.
+- 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual*Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget. **Corrected 2026-12-07: this figure is stale and lanes have budgeted from it.** On 6 December the animation stage went from three clips to ten — `sit`, `lie`, `scrub`, `reach`, `stand-use`, `lean`, `eat` joined the three gaits — because the interaction catalogue names them in its `anim` field and without them every chore in the flat played as a progress ring over a standing idle. Ten actions at 3 credits each is 30, not 9, so a character carrying every clip costs **51 credits**, and `tools/meshy/make-characters.ts` has said so since that day. A character a player only \_meets* carries four clips (`idle`, `walk`, `lean`, `stand-use`) and costs **33**: a shopkeeper behind a counter never runs, never lies down and never scrubs a sink, and paying 18 credits for clips that will never play is waste. The two tiers are `full` and `met` in that file, and `CONTRACT.metClips` in `glb-contract.ts` is what the second one must contain. Spent to date: 90 on the first three at three clips, 90 more re-animating them at ten, 198 on Batch A's six at four. Budget them at 51 or 33, never 30.
 - 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04. **Corrected 2026-12-06:** this line said the values were "mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`". They are not, and had not been for some time — `palette.ts` carries wall green `#90b082` and floor wood `#b3a498` against the CSS tokens' `#7ba169` and `#c49a6e`. Only `palette.ts` paints the 3D view; a CSS token has never reached the scene. The `palette.ts` values are the ones to read, and they sit within a few points of reference 04's own (`#99b48b`-`#a4bd95` wall, `#b8a499` floor), so the authored room really does match the reference. What did not was the render.
 - 2026-12-05 — A generated rig is seated at load time by `apps/client/src/scene/normaliseCharacter.ts` rather than trusting the file to honour the model contract. It measures a skinning-aware bounding box, so a clip that moves the hips is accounted for, then scales to 1.1 m and puts the feet on the floor. This is a real correction, not a safety net: measured with `tools/meshy/glb-contract.ts`, the shipped files stand 1.443 m (boss), 1.336 m (billpayer) and 1.375 m (freeloader) with the origin at the body centre, not the feet. Meshy's `height_meters: 1.1` request is advisory and the delivered mesh ignores it. Any consumer that loads a raccoon GLB must go through `normaliseCharacter`; `tools/meshy/glb-contract.test.ts` holds the rest of the contract. Corrected 2026-12-05 after an earlier line here claimed the output already measured 1.109 m — it does not, and the claim was not reproducible with the repo's own tooling.
 - 2026-12-05 — Prettier does not touch CLAUDE.md, START-HERE.md, docs/BUILD_SPEC.md, docs/NETWORK.md, docs/SOURCES.md or docs/refs/. Reformatting them produced hundreds of lines of table churn that hid real edits in review.
@@ -2209,6 +2209,17 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
   - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
 
+- **D-S11. The first club music is ours, synthesised, until a composer's stems replace it.**
+  - What: The Deep End (house, 124 BPM, A minor) and Thin Air (downtempo, 96 BPM, D minor), four eight-bar stems each, rendered by `tools/audio/club-stems.ts` from sine and noise. No sample, no real track, artist or genre trademark. A bar-synced set switches stems and the crowd cheers when the drums return.
+  - Why: the directive allows only original or properly licensed music, and no CC0 club stems were checked on their pages yet. Ours is cleared by construction; Lane 29 or a composer can replace the files under the same ids.
+- **D-S12. Night is its own bed, handed over, not the day turned down.**
+  - What: the street bed ends at 22:00 (Lampside 20:00) and the night bed (`tone-night-city`, the lamps' hum, the side streets' still air) starts an hour before, each fading over half a sim hour. A far siren is the night's scattered life.
+  - Why: the founder, 14 December: night-time must have its own beds per district.
+
+- **D-S13. The walla follows the people near the ear, not the hour.**
+  - What: `CrowdEar` counts the crowd within 25 m twice a second; 20 people is a full street. The market murmur is that share squared; other feet, stall calls and laughter are spaced out and quietened on a quiet street and stop when nobody is about. Traffic keeps following the hour.
+  - Why: the founder's "neat streets, not crowded" ruling. A street drawn with five people must not sound like a hundred.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
@@ -2305,6 +2316,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
   - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
   - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
+
+- **The asset intake (R-28) is `pnpm asset:intake`, with `pnpm asset:check` beside it.** Interface: `docs/design/ASSET-INTAKE.md`; budgets by kind: `packages/content/src/perf/assetBudgets.ts`.
+  - What: licence check, clean, simplify per level to the kind's triangle budget, join (named nodes kept), resize, KTX2, meshopt, then `ASSETS.csv` rows and a `CREDITS.md` line for CC-BY. Nothing is written if a level misses its budget. Accepted licences: CC0-1.0, CC-BY-4.0, CC-BY-3.0, ROOMATE-owned.
+  - Why: R-28, and Lane 34's Asset Gallery shares the script, so the contract is written down before anyone imports.
+- **New dev dependency: `ktx2-encoder` 0.5.1 (MIT), pinned.** It wraps the Basis Universal encoder (Apache-2.0) as WebAssembly, so KTX2 is made in Node without a native `toktx` binary, which this machine and a CI runner do not have. Build time only; nothing of it ships. 0.5.1 is from October 2025.
+- **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
+- **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
 
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
@@ -2443,6 +2461,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Floor reflections come from one cube probe captured at load**, not a planar
   reflector, so the mall costs one extra six-sided render once and nothing per frame.
   A planar reflector on the atrium floor stays a high-tier option for Lane 23.
+
+## 14 December 2026, late night: Lane 22, costumes drawn and buildings that work
+
+- **Kit is fitted to the body, not held in front of it.** What: vests, aprons, coats and gowns are curved panels round each raccoon's measured trunk, with a 12% clearance over its own clothes; belts are round; boots stretch evenly within 0.85 to 1.3. Why: flat panels read as signs, and the open stretch made belts into ovals and boots into slabs (`kitStretch.test.ts`).
+- **One new cut, the court gown.** What: closed, A-line, knee length; the judge's has a white collar band. No wig, no crest. Why: the doctor's open coat in black read as a waistcoat, not a gown.
+- **Safety boots stay scoped to Plot Seven.** What: crew, foreman, the Boss's site visits and the site patrol; barefoot everywhere else (coordinator, 14 December). A test fails boots on any rota line away from Plot Seven.
+- **Every building works: towers and the mall are staffed by the hour.** What: Ledger House has reception on weekdays, lobby security round the clock and its floors filling 07:30 to 18:30; the mall has two security and two cleaners on the floor whenever it trades, an information desk, and a loading-bay porter. Why: the founder's ruling, "all malls ... and skyscrapers with stuffs"; held by the week-long rota audit.
 
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
@@ -2605,6 +2630,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
   \
 
+## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
+
+- **The register is a file, and the tools are the only writers.** `assets/gallery/register.json`
+  is validated by `packages/shared/src/assetRegister.ts` (not exported from the package index:
+  the game and the server never load it). Lanes add candidates through `assets/gallery/inbox/`
+  and `pnpm assets:ingest`; statuses move through `pnpm assets:status`. Reason: five lanes feed
+  it, and a rule kept in a tool and a guard cannot be skipped by a hand edit.
+- **Only `main-coordinator` approves, and the build enforces it.** Approved, Assigned,
+  Integrated and Tested and verified need `decision.approvedBy` to be `main-coordinator`;
+  `tools/guards/asset-register.test.ts` fails otherwise. This is a process control, not
+  authentication: anyone can type the name, and the history line records that they did.
+- **A conditional approval is not a status.** The main coordinator's "approve, on conditions"
+  is `decision.verdict: "conditional-approve"` with `decision.conditions`, and the status stays
+  Shortlisted. The intake refuses it by name. Reason: the pipeline's Approved must keep meaning
+  "may enter the game".
+- **The gallery page ships in no build.** `apps/client/assets.html` is not in the Vite input
+  map and its data is served by a plugin with `apply: 'serve'`, the same way the other
+  developer pages are kept out (6 December ruling). Checked on a production build.
+- **No new dependency.** Previews use Playwright, three and sharp; facts use glTF-Transform.
+  KTX2 encoding, the official glTF validator and Draco reading in Node each need one, and are
+  left to Lane 23's intake script or a later dated line.
+- **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
+  and the bookkeeping only (main coordinator's order, 14 December).
+
 ## 14 December 2026, late night: Lane 21, roads
 
 - **The road kit generates its textures at load until approved CC0 sets arrive.**
@@ -2655,7 +2704,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **A player-facing "your things" collection goes ahead.** It shows owned vehicles, wearables and furniture, read from the server's records only (nothing shown as owned before the server settles). It lives in the phone, not as a new top-level screen. Screens: Cloud E Lane 35. Why: the founder asked for a frontend that shows everything the backend holds, and ownership already exists in the sim.
 - **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
 - **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.
-  <<<<<<< HEAD
 
 ## 14 December late night: life screens over the world, one coin (main coordinator, on delegation)
 
@@ -2684,6 +2732,35 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
 - **Screenshots are committed as JPEG or WebP, at most 1280 wide, replacing in place.** Every shot spec writes them that way. Why: tonight's hand-backs brought 93 MB, 85 MB and 15 MB of PNG. I converted them on merge, but the repository's history cannot be shrunk later.
-  \=======
 - **14 Dec · Story cues are written by us and played on CC0 instrument samples (D-S2).** Seven short loops, one per district, each its own instrument, key and tempo (`tools/audio/make-cues.ts`), rendered from Meta Open Sound's CC0 piano and guitars. Why: SOUND.md §10 wants original music; a CC0 music loop off a sample site cannot be checked for resemblance without a listen, and notes we wrote can.
 - **14 Dec · Engines are three families, chosen per vehicle kind.** Car, motorbike and bus (`ENGINE_SETS`, `ENGINE_OF_KIND`); a bicycle has none. The idle and drive loops are ambience-channel emitters, as the sound set's rule keeps loops off the effects channel.
+
+## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
+
+The main coordinator's ruling, word for word:
+
+> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
+
+How it is recorded: every such candidate is a conditional approval in the register
+(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
+carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
+nothing reaches the game before the real approval.
+
+## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
+
+- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
+  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
+  source URL in facts.json) and in the same push delete the ones already added. Target the
+  gallery folder under 15 MB."
+- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
+  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
+  refills them from the source page the register records. Only Poly Haven's public API and
+  public GitHub repositories are fetched; a candidate that is paid or needs an account is
+  refused. The guard fails if a model is committed there or the folder passes 15 MB.
+- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
+  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
+- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
+  are and count toward the 15 MB.
+- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
+  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
+  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.

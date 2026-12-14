@@ -1,0 +1,42 @@
+/*
+ * The motion seam: Lane 25's motion language (docs/design/IDENTITY.md §4)
+ * under its own names, with its own values, until `styles/identity.css`
+ * lands from Cloud C. When it does, that sheet defines the same names with
+ * the same values and this file is deleted; nothing that reads the names
+ * changes. Lane 35's screens animate on these names only.
+ */
+:root {
+  --motion-press: 90ms;
+  --motion-state: 140ms;
+  --motion-enter: 260ms;
+  --motion-exit: 180ms;
+  --motion-flow: 520ms;
+  --motion-reveal: 760ms;
+  --motion-stagger: 30ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-state: 0ms;
+    --motion-enter: 0ms;
+    --motion-exit: 0ms;
+    --motion-flow: 0ms;
+    --motion-reveal: 0ms;
+    --motion-stagger: 0ms;
+  }
+}
+
+html[data-motion='reduced'] {
+  --motion-press: 0ms;
+  --motion-state: 0ms;
+  --motion-enter: 0ms;
+  --motion-exit: 0ms;
+  --motion-flow: 0ms;
+  --motion-reveal: 0ms;
+  --motion-stagger: 0ms;
+}

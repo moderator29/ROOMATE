@@ -92,6 +92,28 @@ export interface QuickLink {
   readonly icon: React.JSX.Element;
 }
 
+/**
+ * The rail's doors as hotbar keys, for Home below 1180 px where the rail is
+ * not drawn. Ranks is not here: Home already has its row.
+ */
+export const RAIL_DOORS: readonly QuickLink[] = [
+  {
+    route: 'friends',
+    label: t('tab.friends'),
+    icon: <Users size={20} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'stats',
+    label: t('tab.stats'),
+    icon: <ChartColumn size={20} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'shop',
+    label: t('tab.shop'),
+    icon: <Store size={20} strokeWidth={2.6} aria-hidden />,
+  },
+];
+
 export const QUICK_LINKS: readonly QuickLink[] = [
   {
     route: 'work',

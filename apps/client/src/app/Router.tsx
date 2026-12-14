@@ -46,6 +46,8 @@ import { useStartRoute } from '../state/welcome.ts';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
 import styles from './Router.module.css';
+import '../shell/motion.css';
+import '../shell/material.css';
 /*
  * Imported for its side effect: the global rules behind the text-size and
  * high-contrast settings. It exports no class names.

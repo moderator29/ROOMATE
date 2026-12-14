@@ -3,6 +3,34 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 15 — Map and navigation (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
+section from the high-gen reorganisation on), `docs/CLOUD-SESSIONS.md`,
+`docs/QUALITY-BAR.md`, the 14 December sections of `docs/DECISIONS.md`, the map
+parts of `2026-12-14-next-gen-research-links-more-agents.md` (§9 A to G, §18) and of
+`2026-12-14-frontend-transformation-camera-world-map.md` (§8, line by line),
+`docs/design/TRAIN.md` §4 and §11, and the Lane 15 survey in `docs/TODO.md`.
+Looked at the city-scale board, the six-category board and the villa estate aerial.
+
+- **Ownership:** `apps/client/src/map/`, the map screens, `packages/content/src/destinations.ts`,
+  `packages/sim/src/navigation/`, `packages/world/src/navigation.ts`, `docs/design/MAP.md`.
+- **Deliverables:** the one destination registry; the four-level map with search,
+  filters, nearby first, saved places and the place panel; the journey flow with
+  real transport options, confirm, a sim wallet debit, the route line and arrival;
+  friends from presence and closures with hours.
+- **Dependencies:** Lane 14 (`planJourneys`, `TAILWAY_STOPS`), Lane 12 (taxi and own
+  vehicle quotes), Lane 1 (flights, airport place), Lane 2 (district layout and new
+  districts' places), Lane 5 (design system v2 components), Lanes 13, 11, 18, 20
+  (register their places through `docs/design/MAP.md`).
+- **Testing duty:** every rule of the registry is a failing test when broken;
+  distances and times are tested against hand-worked routes; the map is driven in
+  the browser and shot at 844x390, 780x360, 1180x820 and 1440x900.
+- **Visual-quality duty:** a premium navigation product, not a game menu: neutral
+  base, place colour as the accent only, side sheets, back on every screen, no
+  dead ends. Apple Maps is inspiration for clarity only, never copied.
+- **First task:** the destination registry (done, item 1); next the four-level map.
+
 ## Lane 16 — Sound and atmosphere (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules
@@ -152,6 +180,64 @@ line. Looked at `ref-six-category-board.jpg` and `ref-modern-duplex-street.jpg` 
 - **First task now:** the six studies and the BUILD-FLOW review are done. Next: the
   critique of each screenshot round as the lanes merge their Phase 1 foundations.
 
+## Lane 8 — Story, the high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the "High-gen reorganisation" section of
+`docs/LANES.md`, and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`
+line by line, with its three images.
+
+- **Ownership:** the mission system (`packages/sim/src/story`), the writing
+  (`packages/content/src/story`), the story save, and the story screens and
+  runner (`apps/client/src/story`).
+- **Deliverables:** chapter one playable end to end (built, tested); then
+  chapters two to six and the side stories, each mission set in a real place
+  as it lands — Lane 11's brands, restaurants and plaza complex, Lane 10's
+  duplexes, towers and car parks, Lane 12's taxis and cars, Lane 1's Mend and
+  stations, Lane 7's construction site and courtroom; then the cinematic
+  travel shots.
+- **Dependencies:** Lane 2's render pipeline and Lane 3's scale and framing
+  for the cinematic shots; Lane 5's design system v2 for the story screens
+  (applied by hand to ruling 4's sizes until it exists); the places above.
+- **Testing duty:** sim rules unit-tested; every mission played through the
+  real controls in `tests/e2e/lane8-story.spec.ts`, including a closed tab
+  mid-mission; typecheck, lint, format and tests green before each hand-back.
+- **Visual-quality duty:** no story screen or shot in the old cosy look.
+  Cinematic shots in the modern city with a low camera down the street, at
+  the new scale, never the clear colour; checked at 844x390 beside
+  `ref-downtown-crossing.jpg` and `ref-modern-duplex-street.jpg` before they
+  are called done.
+- **First task now:** chapter one's e2e green at every size, then the
+  cinematic travel shots on the new pipeline as it lands.
+
+## Lane 8 — Story mode, 14 December 2026
+
+Read, line by line: `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md`
+(story §21), `docs/QUALITY-BAR.md`, `docs/refs/chat-prompts/2026-12-14-frontend-transformation-camera-world-map.md`
+(story §16) and `docs/LANES.md` "Re-split".
+
+What it changes for story mode:
+
+- **The story is the real game, never a menu.** Missions are reported by the
+  world itself: a roommate spoken to in the flat, a purchase at a real
+  counter, a place reached through a door, on foot or by a journey. Rewards
+  go through the real Jar, choices cost real coins, and consequences move
+  the roommates' real trust. Built and tested for chapter one.
+- **New places become missions as they land.** The Mend, the construction
+  site and the courthouse (Lanes 1 and 7) are written into chapters two to
+  six as they are built, not before.
+- **Cutscenes are framed like the reference frames.** The cinematic travel
+  shots use a low camera behind the raccoon looking down a real street, in
+  the city's own light, and never show the clear colour. They use Lane 2's
+  lighting and materials pipeline as it lands, and are not called done
+  until a shot at 844x390 sits beside a reference frame and reads as the
+  same class of game.
+- **Neutral interface.** The story pill, stage and choices follow the 19:00
+  ruling: near-black and cream surfaces, gold only for the reward that was
+  earned. They move onto Lane 5's theme layer when it exists.
+- **Persistent and honest.** Story progress saves after every objective and
+  decision, validated on load, and resumes after a closed tab; nothing is
+  announced that did not happen.
+
 ## Lane 9 — Recommendations and research (14 December 2026, evening)
 
 Read in full: `CLAUDE.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` ("Master
@@ -252,3 +338,15 @@ the last three closely), `docs/QUALITY-BAR.md`, the founder's
   references, and asked "would anyone tell this is a life-sim from this frame?"
   until the answer is no. Real glass, real ground, people in the place.
 - **First task now.** TRAIN.md, then the network data and sim.
+
+### Lane 14 on Cloud A (14 December 2026, late night)
+
+Continued on `cloud-a/lane14-rail` from `claude/cloud-a-city`, after reading the
+common brief, `CLOUD-SESSIONS.md`, `QUALITY-BAR.md`, every 14 December section of
+`DECISIONS.md`, the transport passages of the 14 December prompts, and the benchmark
+images. **What I am matching:** the white-and-blue automated train on a pale concrete
+beam beside a wave-roofed glass terminal (`ref-airport-terminal-monorail-viaduct.jpg`),
+and the long platform with a yellow edge line, a light canopy, lamp columns and a
+barrier wall beside the car park (`ref-airport-tower-terminal-rail-carpark.jpg`), at the
+street-level density and wet light of `ref-board-street-level.jpg`. **First task now:**
+item 2, the network data and the pure sim; then Riverside Central (item 3).

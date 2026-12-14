@@ -2,21 +2,18 @@
  * How a destination stands, said plainly (W-13).
  *
  * The directive's §2: "clearly distinguish built, accessible, planned and
- * locked destinations". The registry already knows three things about a
- * place (`open`, `closed`, `listed`); this names what each one means to a
- * player, adds the fourth (a place that is there and open, but not yet to
- * you), and holds the words the map says for each.
+ * locked destinations". Lane 15's registry gives every record a
+ * `DestinationStage` (`destinations.ts`). This file adds what a player is
+ * told about each stage, and the one thing a stage cannot say by itself:
+ * what opens a locked place.
  *
  * The rule that reads these is `packages/sim/src/navigation/standing.ts`.
  */
 
-/**
- * `open`: go there and go in.
- * `built`: it stands in the world and can be seen and walked past; its door is shut.
- * `planned`: on the map so the world reads whole; nothing is there yet, so no journey.
- * `locked`: built and open, but not to this player yet. It says what opens it.
- */
-export type DestinationStanding = 'open' | 'built' | 'planned' | 'locked';
+import type { DestinationStage } from './destinations.js';
+
+/** The registry's own four stages, under the name the map's key uses. */
+export type DestinationStanding = DestinationStage;
 
 /** The order the legend reads in: what you can use first. */
 export const STANDING_ORDER: readonly DestinationStanding[] = [
@@ -43,13 +40,13 @@ export const STANDING_COPY: Readonly<Record<DestinationStanding, StandingCopy>> 
   },
   locked: {
     label: 'Locked',
-    meaning: 'It is there. Something of yours opens it.',
+    meaning: 'It is there. Not open to you yet.',
     instead: 'Not open to you yet.',
   },
   built: {
     label: 'Built',
-    meaning: 'It stands there. The door is shut.',
-    instead: 'You can walk past. Nobody answers the door.',
+    meaning: 'It is built. Nothing goes there yet.',
+    instead: 'It is built. No way there runs yet.',
   },
   planned: {
     label: 'Planned',
@@ -77,7 +74,7 @@ export interface DestinationLock {
  * Empty on purpose. A lock is a promise that something opens the place, and
  * no place in the seed world is gated on a paper or a day yet: the airport
  * boards on the resident card everybody holds, and the neighbours' doors
- * have no way in at all, which makes them `built`, not `locked`. The first
+ * are shut with no way in, so they carry no "how". The first
  * estate gate, student-only wing or members' floor adds its line here.
  */
 export const DESTINATION_LOCKS: readonly DestinationLock[] = [];

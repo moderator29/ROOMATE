@@ -1,36 +1,26 @@
 /**
  * How each destination stands, for the map (W-13).
  *
- * One registry, built once from the content that ships, and the player's own
- * papers and day read where they already live. The rule is in
+ * Lane 15's one registry (`map/registry.ts`), and the player's own papers
+ * and day read where they already live. The rule is in
  * `packages/sim/src/navigation/standing.ts`; nothing here decides anything.
  */
 
 import { DESTINATION_LOCKS, type DestinationLock } from '@roomate/content';
 import {
-  buildRegistry,
-  defaultRegistryInput,
   standingCounts,
   standingOf,
   type DestinationRecord,
-  type Registry,
   type StandingView,
   type UnlockState,
 } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useJar } from '../state/jar.ts';
-
-let built: Registry | null = null;
-
-/** The destination registry, joined on first use and kept. */
-export function destinationRegistry(): Registry {
-  built ??= buildRegistry(defaultRegistryInput());
-  return built;
-}
+import { REGISTRY } from './registry.ts';
 
 /** The places a player navigates by: not the stops, not the rooms of a home. */
 export function mapDestinations(): readonly DestinationRecord[] {
-  return destinationRegistry().records.filter(
+  return REGISTRY.records.filter(
     (record) => record.source === 'place' && record.kind !== 'room' && record.kind !== 'country',
   );
 }

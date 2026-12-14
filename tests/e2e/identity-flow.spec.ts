@@ -187,8 +187,8 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: `docs/screens/lane25/story-decision-${size(page)}.png` });
 
-  /* Every choice on the stage is a family row, so it has the family's states. */
+  /* Every choice on the stage is a family row: v2's row surface and corner. */
   const option = page.locator('[data-testid^="story-option-"]').first();
   const radius = await option.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-  expect(radius).toBe(await token(page, '--ctl-radius'));
+  expect(radius).toBe(await token(page, '--radius-m'));
 });

@@ -17,12 +17,12 @@ The test he set: **it must not look like a generic chatbot pasted into a corner.
 
 Landscape phone first (`CLAUDE.md` §3). Controls on the edges, nothing across the middle.
 
-| Size | Where Nosy lives |
-| --- | --- |
+| Size                                | Where Nosy lives                                                                                                                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phone landscape 844x390 and 780x360 | A 44 px touch key, 36 px to the eye, in the **top-right status cluster**, to the left of the pause key. It sits in the status strip, so it never takes a thumb slot from the action rail at bottom right. |
-| Tablet 1180x820 | Same key, same place. |
-| Desktop 1440x900 | Same key, plus the keyboard shortcut `/` (the slash key, which nothing else binds). |
-| Phone portrait | The rotate card covers the game; Nosy is not drawn. |
+| Tablet 1180x820                     | Same key, same place.                                                                                                                                                                                     |
+| Desktop 1440x900                    | Same key, plus the keyboard shortcut `/` (the slash key, which nothing else binds).                                                                                                                       |
+| Phone portrait                      | The rotate card covers the game; Nosy is not drawn.                                                                                                                                                       |
 
 It is also an app on the in-game phone (Lane 4), opening the same sheet, so a player who lives in the phone finds it there.
 
@@ -52,12 +52,12 @@ Opening Nosy slides a **side sheet in from the right** (never a bottom sheet, `C
 
 A Nosy answer is a short line plus, where it helps, **cards built from real records**. A card is the founder's "helpful visual card".
 
-| Card | Shows | From |
-| --- | --- | --- |
-| Place | Name, its own one-liner, district, open or not, distance on foot | the destination registry |
-| Job | Name, site, hours, pay, whether you can take it now and why not | `content/work/jobs.ts`, read through `sim/work` |
-| Money | Your balance, next rent day, rent amount, what is short | the real wallet and household |
-| Control | The gesture or key, drawn with the same glyphs as the HUD | `content/copilot/controls.ts` |
+| Card    | Shows                                                            | From                                            |
+| ------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+| Place   | Name, its own one-liner, district, open or not, distance on foot | the destination registry                        |
+| Job     | Name, site, hours, pay, whether you can take it now and why not  | `content/work/jobs.ts`, read through `sim/work` |
+| Money   | Your balance, next rent day, rent amount, what is short          | the real wallet and household                   |
+| Control | The gesture or key, drawn with the same glyphs as the HUD        | `content/copilot/controls.ts`                   |
 
 **Every card carries its source.** Each answer the knowledge layer returns lists citations (`{ source, id }`). A card cannot be drawn without one: a card type has no free-text title, only a record id that the renderer looks up. That is how "never invents a place" is enforced in the interface and not only in a test.
 
@@ -99,16 +99,16 @@ The founder: "It must never spend currency, send a message, purchase an item or 
 
 ## 7. Loading and error states
 
-| State | What the player sees |
-| --- | --- |
-| Local answer (knowledge only) | Instant. No spinner: a loading state that flashes for 30 ms is worse than none. |
-| Waiting for the model | Three short pencil strokes drawn in sequence where the answer will appear, and the line "Asking around…" after 600 ms. The input stays usable; the send key becomes "Stop". |
-| Slow (over 8 s) | The local answer is shown with "Here is the short version." The model's answer is dropped, not appended. |
-| Model unavailable, no key, or offline | Nosy answers from the knowledge layer and says nothing about models. The game works fully without the provider (`DECISIONS.md`, 14 Dec). |
-| Rate limited | "That is a lot of questions. Give me a minute." The chips still work, because they are local. |
-| Question it cannot answer | "I don't know that one yet." plus the three suggestion chips. Never a guess. |
-| Asked about a place that does not exist | "No such place round here." plus the nearest real match, if one shares a word. Never an invented address. |
-| Confirmed action refused by the server | The server's refusal, in its own words from `content`, and the balance unchanged. |
+| State                                   | What the player sees                                                                                                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local answer (knowledge only)           | Instant. No spinner: a loading state that flashes for 30 ms is worse than none.                                                                                             |
+| Waiting for the model                   | Three short pencil strokes drawn in sequence where the answer will appear, and the line "Asking around…" after 600 ms. The input stays usable; the send key becomes "Stop". |
+| Slow (over 8 s)                         | The local answer is shown with "Here is the short version." The model's answer is dropped, not appended.                                                                    |
+| Model unavailable, no key, or offline   | Nosy answers from the knowledge layer and says nothing about models. The game works fully without the provider (`DECISIONS.md`, 14 Dec).                                    |
+| Rate limited                            | "That is a lot of questions. Give me a minute." The chips still work, because they are local.                                                                               |
+| Question it cannot answer               | "I don't know that one yet." plus the three suggestion chips. Never a guess.                                                                                                |
+| Asked about a place that does not exist | "No such place round here." plus the nearest real match, if one shares a word. Never an invented address.                                                                   |
+| Confirmed action refused by the server  | The server's refusal, in its own words from `content`, and the balance unchanged.                                                                                           |
 
 Every error has a retry where one makes sense, and every message is from `content`, never a raw error string.
 
@@ -116,15 +116,15 @@ Every error has a retry where one makes sense, and every message is from `conten
 
 Behind the gear in the header, and in the Den's settings (Lane 5 owns the Den screen; the rows are Lane 24's data).
 
-| Control | Default | What it does |
-| --- | --- | --- |
-| Hints | On | The quiet hint chip outside the sheet. |
-| Use where I am | On | Location and the place you are in feed suggestions and "near me" answers. |
-| Use my money | On | Balance, rent and recent spending feed answers. Off: money questions answer in general terms only. |
-| Use my work | On | Shifts done, papers and level feed job answers. |
-| Smarter answers | Off | Sends the question and the context allowed above to the language model, server-side. Off until the founder supplies a key; then still off by default, and the switch says what leaves the device in one line. |
-| Keep history | On | The conversation is kept on this device for the session's sheet. Off: each opening starts clean. |
-| Clear history | — | Wipes the conversation now, with a confirm. |
+| Control         | Default | What it does                                                                                                                                                                                                  |
+| --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hints           | On      | The quiet hint chip outside the sheet.                                                                                                                                                                        |
+| Use where I am  | On      | Location and the place you are in feed suggestions and "near me" answers.                                                                                                                                     |
+| Use my money    | On      | Balance, rent and recent spending feed answers. Off: money questions answer in general terms only.                                                                                                            |
+| Use my work     | On      | Shifts done, papers and level feed job answers.                                                                                                                                                               |
+| Smarter answers | Off     | Sends the question and the context allowed above to the language model, server-side. Off until the founder supplies a key; then still off by default, and the switch says what leaves the device in one line. |
+| Keep history    | On      | The conversation is kept on this device for the session's sheet. Off: each opening starts clean.                                                                                                              |
+| Clear history   | —       | Wipes the conversation now, with a confirm.                                                                                                                                                                   |
 
 Rules behind them:
 

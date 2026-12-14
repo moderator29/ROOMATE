@@ -17,7 +17,7 @@
   gap: var(--s-1);
   width: 100%;
   min-width: 76px;
-  min-height: 96px;
+  min-height: 80px;
   padding: var(--s-2);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-key);

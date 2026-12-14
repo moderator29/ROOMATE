@@ -5,7 +5,7 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: var(--c-night-deep);
+  background: var(--c-identity-night-deep);
 }
 
 .stack {
@@ -36,7 +36,7 @@
 .fill {
   height: 100%;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--c-gold-deep), var(--c-gold));
+  background: linear-gradient(90deg, var(--c-identity-gold-deep), var(--c-identity-gold));
   transition: width var(--dur-slow) var(--ease);
 }
 
@@ -65,7 +65,7 @@
   font-size: var(--t-small);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--c-gold);
+  color: var(--c-identity-gold);
 }
 
 @keyframes arrive {

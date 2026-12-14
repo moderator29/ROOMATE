@@ -1,0 +1,39 @@
+{
+  "bytes": 1988580,
+  "triangles": 630,
+  "vertices": 677,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["painted_wooden_bench"],
+  "textures": [
+    {
+      "name": "painted_wooden_bench_nor_gl",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 830104
+    },
+    {
+      "name": "painted_wooden_bench_diff",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 545216
+    },
+    {
+      "name": "painted_wooden_bench_rough",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 586040
+    }
+  ],
+  "textureBytes": 1961360,
+  "sizeMetres": [1.165, 0.889, 0.497],
+  "min": [-0.576, 0, -0.254],
+  "max": [0.589, 0.889, 0.243],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-shelf-b-large-decorated",
+  "file": "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/kk-furn-shelf-b-large-decorated.glb",
+  "bytes": 33756,
+  "triangles": 482,
+  "vertices": 715,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2, 0.818, 0.5],
+  "min": [-1, -0.1, 0],
+  "max": [1, 0.718, 0.5]
+}

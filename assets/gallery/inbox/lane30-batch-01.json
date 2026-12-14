@@ -1,0 +1,1824 @@
+{
+  "lane": "lane-30",
+  "assets": [
+    {
+      "id": "veh-sf-generic-passenger-car-pack-20f9af",
+      "name": "Generic passenger car pack",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+        "creator": "Comrade1280",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Generic passenger car pack\" by Comrade1280 (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 69312,
+        "vertices": 41463,
+        "materials": 41,
+        "textures": "57 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Traffic and parked cars: nine generic body types as the far and mid tier",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. Plain, clean, generic shapes with no maker likeness; about 7.7k faces a car. Below the hero bar (flat glass, simple wheels) but right for street distance. The same pack is sold with interiors on Superhive for $89.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best free generic traffic set found. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-muscle-car-concept-aa5dbd",
+      "name": "Muscle Car Concept",
+      "category": "Vehicles",
+      "subcategory": "Sports cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/muscle-car-concept-aa5dbdc7d492478ababfd4d385b8339f",
+        "creator": "ViktorKom",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Muscle Car Concept\" by ViktorKom (https://sketchfab.com/3d-models/muscle-car-concept-aa5dbdc7d492478ababfd4d385b8339f), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 137282,
+        "vertices": 74844,
+        "materials": 2,
+        "textures": "10 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Hero car candidate for the first proof: a sports coupe for Arrowmere",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. The strongest free car found: full interior, opening doors, bonnet and boot, engine bay, detailed multi-spoke wheels, PBR paint. 137k faces, so it needs the intake to cut it to 50k hero and 10k near. Creator calls it a concept; the front has four round lamps and a grille that must be checked against real muscle cars before approval, and any plate text removed.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Recommended as the first car to approve. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-compact-hatchback-abbd4e",
+      "name": "Compact Hatchback",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/compact-hatchback-abbd4e65bbf1475b866d84735088b8ff",
+        "creator": "RCC Design",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Compact Hatchback\" by RCC Design (https://sketchfab.com/3d-models/compact-hatchback-abbd4e65bbf1475b866d84735088b8ff), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 18668,
+        "vertices": 10789,
+        "materials": 7,
+        "textures": "3 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None",
+      "replaces": null,
+      "qualityNotes": "Creator says it is \"made by German manufacturer\" and the shape is a recognisable real hatchback, with a dated plate. Real design.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "rejected",
+      "note": "Rejected: a real car. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-hatchback-concept-car-1bae82",
+      "name": "Hatchback Concept car",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/hatchback-concept-car-1bae82da97c643efae230cd130f40bfb",
+        "creator": "MaG80",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Hatchback Concept car\" by MaG80 (https://sketchfab.com/3d-models/hatchback-concept-car-1bae82da97c643efae230cd130f40bfb), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 13162,
+        "vertices": 7819,
+        "materials": 12,
+        "textures": "1 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "A background city car",
+      "replaces": null,
+      "qualityNotes": "Original late-90s concept shape, 13k faces, opaque black glass, no interior, simple wheels. Below the bar for a hero; acceptable far away.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-urban-10-low-poly-model-2866ef",
+      "name": "Urban '10 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "SUVs",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d",
+        "creator": "Daniel Zhabotinsky",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Urban '10 - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 16577,
+        "vertices": 10484,
+        "materials": 8,
+        "textures": "20 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Everyday SUV for Pebble or Wrenmoor at near and mid tiers",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. Game-ready 16.5k faces, PBR, glass with a cabin behind it, good wheels. Creator gives unconditional permission and credits are optional. It reads as a generic European budget SUV; the grille and lamps should be reworked to the maker before use, and the plate text removed.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Good everyday SUV. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-bokaroo-67-low-poly-model-22015d",
+      "name": "Bokaroo '67 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Off-road vehicles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50",
+        "creator": "Daniel Zhabotinsky",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Bokaroo '67 - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 28316,
+        "vertices": 17388,
+        "materials": 8,
+        "textures": "21 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Off-roader for Ironvale",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. 28k faces, strong boxy silhouette, knobbly tyres, roof and bumpers, matches Ironvale's language (boxy, tall, big tyres). Inspired by 1960s utility wagons without copying one. Plate text to remove.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best off-road candidate. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-conquer-89-pickup-low-poly-model-6c48c9",
+      "name": "Conquer '89 Pickup - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Commercial vehicles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f",
+        "creator": "Daniel Zhabotinsky",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Conquer '89 Pickup - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 21130,
+        "vertices": 12708,
+        "materials": 8,
+        "textures": "20 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Pickup for Everyway",
+      "replaces": null,
+      "qualityNotes": "21k faces, good finish, but the creator says it uses \"a well-known car from the 90s\". Likeness must be checked before it goes further.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-stylized-suv-car-b919f6",
+      "name": "Stylized SUV Car",
+      "category": "Vehicles",
+      "subcategory": "SUVs",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be",
+        "creator": "Nirvana Studio",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Stylized SUV Car\" by Nirvana Studio (https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 17637,
+        "vertices": 10090,
+        "materials": 13,
+        "textures": "0 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "A stylised SUV",
+      "replaces": null,
+      "qualityNotes": "Chunky toy proportions with oversized wheels and a body kit. Stylised, but the founder asked us to avoid oversized wheels; not our language.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-futuristic-suv-b312a1",
+      "name": "Futuristic SUV",
+      "category": "Vehicles",
+      "subcategory": "SUVs",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/futuristic-suv-b312a166e4cd471eac9d41238a4f143b",
+        "creator": "LagzDesign",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Futuristic SUV\" by LagzDesign (https://sketchfab.com/3d-models/futuristic-suv-b312a166e4cd471eac9d41238a4f143b), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 60996,
+        "vertices": 34724,
+        "materials": 9,
+        "textures": "0 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Luxury SUV for Halcyra, or an electric crossover",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. An original design with its own light signature (an angled light line front and rear), glass roof, 61k faces. No interior visible and wheels are plain discs: both need work. Closest thing found to the concept references.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Original design with a light signature. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-free-concept-car-037-public-domain-c-646a3a",
+      "name": "FREE Concept Car 037 - public domain (CC0)",
+      "category": "Vehicles",
+      "subcategory": "Supercars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/free-concept-car-037-public-domain-cc0-646a3a31b0224379b6e767abc34d58dd",
+        "creator": "Unity Fan youtube channel",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Sketchfab Free Standard",
+        "url": "https://sketchfab.com/licenses",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 198296,
+        "vertices": 100572,
+        "materials": 14,
+        "textures": "2 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Hypercar for Kestrava",
+      "replaces": null,
+      "qualityNotes": "Original concept, 198k faces. The Sketchfab licence field says Free Standard, which forbids making the file available stand-alone; the description says public domain (CC0). The two disagree, so it cannot be used until the creator confirms in writing.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence conflict: field says Free Standard, text says CC0. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-superbike-low-poly-downloadable-48581e",
+      "name": "Superbike Low Poly (Downloadable)",
+      "category": "Vehicles",
+      "subcategory": "Superbikes",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/superbike-low-poly-downloadable-48581e4c3ca14d25bca7cdff42db9ef3",
+        "creator": "rhcreations",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Superbike Low Poly (Downloadable)\" by rhcreations (https://sketchfab.com/3d-models/superbike-low-poly-downloadable-48581e4c3ca14d25bca7cdff42db9ef3), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 10473,
+        "vertices": 5379,
+        "materials": 16,
+        "textures": "9 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Mid-tier superbike",
+      "replaces": null,
+      "qualityNotes": "10k faces. The low version of the same creator's superbike: the fairing is right but the wheels are faceted and flat-coloured. Use the v1.1 below instead and let the intake make the low tiers.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-superbike-v1-1-free-download-82b69f",
+      "name": "Superbike v1.1 (Free Download)",
+      "category": "Vehicles",
+      "subcategory": "Superbikes",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/superbike-v11-free-download-82b69feb0d314d2f8d4dfab29046a58f",
+        "creator": "rhcreations",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Superbike v1.1 (Free Download)\" by rhcreations (https://sketchfab.com/3d-models/superbike-v11-free-download-82b69feb0d314d2f8d4dfab29046a58f), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 93572,
+        "vertices": 48102,
+        "materials": 24,
+        "textures": "21 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Hero superbike candidate for the first proof, for Sabrecut",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. A generic full-fairing superbike, not a copy of one maker's: detailed engine, frame, forks, discs, screen. 94k faces, 21 textures up to 2k, so the intake must cut it to 25k hero and 5k near and repaint it (the yellow and green are not ours). Single-sided swingarm and winglets would have to be added to match Sabrecut's cues.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Recommended as the first superbike to approve. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-superbike-concept-for-games-1-6-a76053",
+      "name": "Superbike concept for games 1/6",
+      "category": "Vehicles",
+      "subcategory": "Superbikes",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/superbike-concept-for-games-16-a760536d4841461f9b360ce8551af8fa",
+        "creator": "preslife",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Superbike concept for games 1/6\" by preslife (https://sketchfab.com/3d-models/superbike-concept-for-games-16-a760536d4841461f9b360ce8551af8fa), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 56428,
+        "vertices": 27472,
+        "materials": 19,
+        "textures": "76 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Superbike",
+      "replaces": null,
+      "qualityNotes": "The public viewer would not display this model, so it could not be inspected. 56k faces, 76 textures.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Could not be previewed. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-sports-bike-f1d8d0",
+      "name": "Sports bike",
+      "category": "Vehicles",
+      "subcategory": "Bicycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/sports-bike-f1d8d0ba41be4fa7884e7b02c978668a",
+        "creator": "Ezequiel Oliveira",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Sports bike\" by Ezequiel Oliveira (https://sketchfab.com/3d-models/sports-bike-f1d8d0ba41be4fa7884e7b02c978668a), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 70710,
+        "vertices": 36527,
+        "materials": 10,
+        "textures": "37 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "A mountain bicycle",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. Despite its name this is a pedal bicycle: full-suspension frame, spoked wheels, disc brakes, drivetrain. 71k faces. Creator says it follows no single real model. The camouflage paint must go.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best bicycle found; named \"Sports bike\" by its creator. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-cafe-racer-c02dec",
+      "name": "Cafe Racer",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/cafe-racer-c02dec85ac0541b8ab6dd56098706b50",
+        "creator": "Andrei Milin",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Cafe Racer\" by Andrei Milin (https://sketchfab.com/3d-models/cafe-racer-c02dec85ac0541b8ab6dd56098706b50), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 95326,
+        "vertices": 51620,
+        "materials": 1,
+        "textures": "5 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Cafe racer for Longstroke",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. High quality: spoked wheels, engine with fins, twin shocks, leather seat, round lamp. 95k faces on one material. Realistic weathering would need cleaning to sit beside our paint.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best cafe racer. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387",
+      "name": "Low-Poly Sci-Fi Motorcycle - Cyberpunk Theme",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/low-poly-sci-fi-motorcycle-cyberpunk-theme-50c38758e5134a0b8ffa49780e7fe228",
+        "creator": "Mert Tetik",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Low-Poly Sci-Fi Motorcycle - Cyberpunk Theme\" by Mert Tetik (https://sketchfab.com/3d-models/low-poly-sci-fi-motorcycle-cyberpunk-theme-50c38758e5134a0b8ffa49780e7fe228), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 20634,
+        "vertices": 10413,
+        "materials": 4,
+        "textures": "20 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None at present",
+      "replaces": null,
+      "qualityNotes": "Science-fiction machine with enclosed wheels and lettering on the body. Not our world; text would have to be removed.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-motorcycle-38404e",
+      "name": "Motorcycle",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/motorcycle-38404e2077ca4b209cd2f1db30541b94",
+        "creator": "animanyarty",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Motorcycle\" by animanyarty (https://sketchfab.com/3d-models/motorcycle-38404e2077ca4b209cd2f1db30541b94), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 98524,
+        "vertices": 50549,
+        "materials": 17,
+        "textures": "4 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Cruiser for Longstroke",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. A stylised cruiser with real craft: V-twin, chrome pipes, whitewall tyres, round lamp, mirrors. Its rounded, slightly cartoon proportions sit well beside the raccoons. 99k faces to cut down.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best fit for our stylised identity among the motorcycles. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-mid-poly-dirt-bike-3009c8",
+      "name": "Mid poly dirt bike",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/mid-poly-dirt-bike-3009c80ec6cc47fcaad27cf96f2a0822",
+        "creator": "danilloribeiro",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Mid poly dirt bike\" by danilloribeiro (https://sketchfab.com/3d-models/mid-poly-dirt-bike-3009c80ec6cc47fcaad27cf96f2a0822), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 18788,
+        "vertices": 10577,
+        "materials": 7,
+        "textures": "9 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Off-road motorcycle for Gravelle",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. Game-ready dirt bike at about 3k triangles each with number boards. Good for mid and far tiers; too light for a hero. Race numbers are fine; no maker marks seen.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Useful cheap tier. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6",
+      "name": "Two-Wheeler Vehicles Pack Low-Poly",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/two-wheeler-vehicles-pack-low-poly-4e7fb68bdbfd42719f4ba4353abd6a16",
+        "creator": "SymetrikGames",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Two-Wheeler Vehicles Pack Low-Poly\" by SymetrikGames (https://sketchfab.com/3d-models/two-wheeler-vehicles-pack-low-poly-4e7fb68bdbfd42719f4ba4353abd6a16), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 30152,
+        "vertices": 16120,
+        "materials": 1,
+        "textures": "1 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Far-tier two-wheelers",
+      "replaces": null,
+      "qualityNotes": "A pack of five tiny low-poly two-wheelers on one material. Toy-like; far tier only.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-old-scooter-5e9b50",
+      "name": "Old Scooter",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9",
+        "creator": "Nadia Ribitis",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Old Scooter\" by Nadia Ribitis (https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 1793,
+        "vertices": 2180,
+        "materials": 2,
+        "textures": "7 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None",
+      "replaces": null,
+      "qualityNotes": "The creator names it as a real 1976 scooter by a real maker. Real design.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "rejected",
+      "note": "Rejected: a real scooter. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-retro-scooter-129f71",
+      "name": "Retro Scooter",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/retro-scooter-129f71a9a05a40f69d73b99ea1469614",
+        "creator": "Jdalebozik",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Retro Scooter\" by Jdalebozik (https://sketchfab.com/3d-models/retro-scooter-129f71a9a05a40f69d73b99ea1469614), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 10101,
+        "vertices": 5074,
+        "materials": 6,
+        "textures": "0 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None",
+      "replaces": null,
+      "qualityNotes": "A stand-up kick scooter, not a motor scooter. Wrong kind of vehicle for this slot.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "rejected",
+      "note": "Rejected: wrong vehicle type. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-vintage-pink-retro-scooter-classic-3-faa545",
+      "name": "Vintage Pink Retro Scooter \u2013 Classic 3D Model",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6",
+        "creator": "mata",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Vintage Pink Retro Scooter \u2013 Classic 3D Model\" by mata (https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 16478,
+        "vertices": 8230,
+        "materials": 1,
+        "textures": "4 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Hero scooter candidate for the first proof, for Nippa",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "Looked at four angles. A charming rounded retro scooter: leg shield, flat floor, leather seat, round lamp in the bars, mirrors, vented cowls. 16k faces, so it is close to budget already. It follows the classic Italian scooter type in general without a badge; the main coordinator should judge the likeness. Would be repainted two-tone with white sidewalls for Nippa.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Recommended as the first scooter to approve. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-scooter-8f5246",
+      "name": "Scooter",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/scooter-8f5246e6bf854d4cb50dbe0e24e0addc",
+        "creator": "re1monsen",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Scooter\" by re1monsen (https://sketchfab.com/3d-models/scooter-8f5246e6bf854d4cb50dbe0e24e0addc), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 99650,
+        "vertices": 52548,
+        "materials": 1,
+        "textures": "6 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Stand-up electric scooter for hire racks",
+      "replaces": null,
+      "qualityNotes": "A stand-up electric kick scooter with a number on its deck. A different vehicle from a motor scooter; could serve the \"modern electric scooters\" line as street furniture.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-cyberpunk-scooter-1381b7",
+      "name": "Cyberpunk Scooter",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/cyberpunk-scooter-1381b799cab24733b0871d40c106232c",
+        "creator": "Berk Gedik",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Cyberpunk Scooter\" by Berk Gedik (https://sketchfab.com/3d-models/cyberpunk-scooter-1381b799cab24733b0871d40c106232c), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 65414,
+        "vertices": 32819,
+        "materials": 1,
+        "textures": "6 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Stand-up electric scooter, delivery",
+      "replaces": null,
+      "qualityNotes": "A stand-up electric scooter with a cargo box and a triple lamp. 65k faces. Interesting silhouette; a different vehicle from a motor scooter.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-moped-motorcycle-3dfd25",
+      "name": "Moped, motorcycle.",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/moped-motorcycle-3dfd252d4f4e4275a5544cdeb07226dc",
+        "creator": "lexpartizan",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Moped, motorcycle.\" by lexpartizan (https://sketchfab.com/3d-models/moped-motorcycle-3dfd252d4f4e4275a5544cdeb07226dc), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 12065,
+        "vertices": 6771,
+        "materials": 3,
+        "textures": "4 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Commuter cruiser",
+      "replaces": null,
+      "qualityNotes": "12k triangles, a small cruiser with panniers. Modest quality; the creator compares it to a real maker's style.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-low-poly-bicycles-c256e9",
+      "name": "Low Poly Bicycles",
+      "category": "Vehicles",
+      "subcategory": "Bicycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/low-poly-bicycles-c256e970e2874ad0ac04dcef730863af",
+        "creator": "EdwiixGG",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Low Poly Bicycles\" by EdwiixGG (https://sketchfab.com/3d-models/low-poly-bicycles-c256e970e2874ad0ac04dcef730863af), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 85661,
+        "vertices": 46483,
+        "materials": 21,
+        "textures": "0 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Bicycles for racks",
+      "replaces": null,
+      "qualityNotes": "A set of low-poly bicycles, 86k faces across the set.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Not previewed closely. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-3d-road-bike-43860f",
+      "name": "3D road bike",
+      "category": "Vehicles",
+      "subcategory": "Bicycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/3d-road-bike-43860f8a9f174cb9b9cc15a3f6786fbf",
+        "creator": "jamielynne69",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"3D road bike\" by jamielynne69 (https://sketchfab.com/3d-models/3d-road-bike-43860f8a9f174cb9b9cc15a3f6786fbf), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 82853,
+        "vertices": 41683,
+        "materials": 1,
+        "textures": "1 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None",
+      "replaces": null,
+      "qualityNotes": "The creator names it as a rendition of a real maker's 1989 road bicycle. Real design.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "rejected",
+      "note": "Rejected: a real bicycle. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-ultra-low-poly-bicycles-set-of-3-fca329",
+      "name": "Ultra Low Poly Bicycles | set of 3",
+      "category": "Vehicles",
+      "subcategory": "Bicycles",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/ultra-low-poly-bicycles-set-of-3-fca3293dcac3417ebce7625f5261275c",
+        "creator": "MechanicalOnion",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Ultra Low Poly Bicycles | set of 3\" by MechanicalOnion (https://sketchfab.com/3d-models/ultra-low-poly-bicycles-set-of-3-fca3293dcac3417ebce7625f5261275c), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 3110,
+        "vertices": 1813,
+        "materials": 1,
+        "textures": "1 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Far-tier bicycles",
+      "replaces": null,
+      "qualityNotes": "Three minimalist bicycles, 3k faces in all. Far tier only.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-light-aircraft-a8dd34",
+      "name": "Light Aircraft",
+      "category": "Vehicles",
+      "subcategory": "Boats and other transport",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/light-aircraft-a8dd34a73737448f961d226734a3fc59",
+        "creator": "rhcreations",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Light Aircraft\" by rhcreations (https://sketchfab.com/3d-models/light-aircraft-a8dd34a73737448f961d226734a3fc59), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 14704,
+        "vertices": 8064,
+        "materials": 5,
+        "textures": "6 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "The jump plane for Lane 18's parachuting",
+      "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
+      "qualityNotes": "A generic single-engine light aircraft, 14.7k faces, by the creator of the superbike. Not a copy of a named type. A jump plane needs a wide side door; this would need one cut in.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Best generic light aircraft for the jump plane. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-cessna185-6453c2",
+      "name": "Cessna185",
+      "category": "Vehicles",
+      "subcategory": "Boats and other transport",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/cessna185-6453c2d8d08d4be6b08412794e28b152",
+        "creator": "manilov.ap",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Cessna185\" by manilov.ap (https://sketchfab.com/3d-models/cessna185-6453c2d8d08d4be6b08412794e28b152), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 32441,
+        "vertices": 16419,
+        "materials": 90,
+        "textures": "11 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Jump plane, if likeness is accepted",
+      "replaces": null,
+      "qualityNotes": "A high-wing six-seat utility aircraft, the classic jump-plane layout, 32k faces, 90 materials. It is named as a real type by a real maker, so it is a likeness question for the main coordinator.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Real aircraft type. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-sf-stingray-mx-359a1a",
+      "name": "Stingray MX",
+      "category": "Vehicles",
+      "subcategory": "Boats and other transport",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/stingray-mx-359a1a5511b64de09ac73d451511e05e",
+        "creator": "Evan",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Stingray MX\" by Evan (https://sketchfab.com/3d-models/stingray-mx-359a1a5511b64de09ac73d451511e05e), licensed under CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz"],
+        "triangles": 7172,
+        "vertices": 4262,
+        "materials": 3,
+        "textures": "0 texture files (sizes not measured; file not downloaded)",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "A light aircraft on the apron",
+      "replaces": null,
+      "qualityNotes": "A small original \"aircraft from the future\", 7k faces, made quickly. Low detail.",
+      "previews": [
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-1.jpg",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-2.jpg",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-3.jpg",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-4.jpg",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/preview-source.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-oga-rgsdev-low-poly-vehicles",
+      "name": "Free Low Poly Vehicles Pack",
+      "category": "Vehicles",
+      "subcategory": "Commercial vehicles",
+      "source": {
+        "site": "OpenGameArt",
+        "url": "https://opengameart.org/content/free-low-poly-vehicles-pack",
+        "creator": "Raphael Gon\u00e7alves (rgsdev)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["fbx"],
+        "triangles": 39644,
+        "vertices": null,
+        "materials": 21,
+        "textures": "none; colours by material",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1443472
+      },
+      "intendedUse": "Far-tier service vehicles: ambulance, bus, fire engine, police cars, limousine, lorry",
+      "replaces": null,
+      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack. The downloaded archive is kept out of git (main coordinator, 14 December: models and archives are a local cache); fetch it again from the source page.",
+      "previews": [
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.jpg",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.jpg",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.jpg",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.jpg"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE-NOTE.txt). Downloaded for preview only.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-kenney-car-kit",
+      "name": "Car Kit 3.1",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Kenney",
+        "url": "https://kenney.nl/assets/car-kit",
+        "creator": "Kenney",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not stated",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Far-tier traffic and toy vehicles",
+      "replaces": null,
+      "qualityNotes": "45 assets, version 3.1 of 2 April 2026. Rounded toy cars in the Kenney style: consistent and clean but deliberately simple, with no interiors. Far tier at most. The page's preview image could not be saved (the site refuses direct image requests), so there is no preview on file yet.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "CC0 read on the asset page on 14 December 2026. Not downloaded.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-quaternius-cars",
+      "name": "Cars pack",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/cars.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not stated",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Far-tier traffic",
+      "replaces": null,
+      "qualityNotes": "Eight low-poly cars. Page states \"License CC0\" and \"free to use in both personal and commercial projects\". No glTF, so it needs converting. Not previewed from several angles yet.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "CC0 read on the pack page on 14 December 2026. Not downloaded.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-superhive-generic-passenger-cars",
+      "name": "Generic Passenger Cars Pack",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Superhive",
+        "url": "https://superhivemarket.com/products/generic-passenger-cars-pack",
+        "creator": "3DDisco",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$89 with interiors, $69 without"
+      },
+      "licence": {
+        "name": "Royalty Free (marketplace licence)",
+        "url": "https://superhivemarket.com/products/generic-passenger-cars-pack",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "colour, metallic, roughness, normal and AO at 2K",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "The everyday range in one buy: compact, minivan, off-road, estate, saloon, pickup, coupe, hatchback, SUV",
+      "replaces": null,
+      "qualityNotes": "Nine body types with interiors, 7k to 12k polygons each, five colours each, described by the seller as having minimal to no resemblance to real vehicles. The best-value paid option seen for the middle of the market. The marketplace licence does not allow passing the files on as files; whether serving a compressed glb inside the game counts must be read in the licence text before buying.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "PAID: for the founder. Price and licence name read on the product page on 14 December 2026. Not bought.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-superhive-lowpoly-city-cars",
+      "name": "LowPoly City Cars Pack",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Superhive",
+        "url": "https://superhivemarket.com/products/lowpoly-city-cars-pack",
+        "creator": "AidenBaghi",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$29.90"
+      },
+      "licence": {
+        "name": "Royalty Free (marketplace licence)",
+        "url": "https://superhivemarket.com/products/lowpoly-city-cars-pack",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "4K",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "None recommended",
+      "replaces": null,
+      "qualityNotes": "Five cars under 5k faces. The product tags name real makers and models, so the designs are likely real cars. Not recommended.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "rejected",
+      "note": "PAID: for the founder, with a recommendation against. Not bought.",
+      "licenceVerifiedBy": "lane-30"
+    },
+    {
+      "id": "veh-fab-stylized-road-vehicle-pack",
+      "name": "Stylized Road Vehicle Pack",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Fab",
+        "url": "https://www.fab.com/listings/58d36310-79fd-4428-9c8b-c5da9132c610",
+        "creator": "Tiny Talisman Games",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$29.99"
+      },
+      "licence": {
+        "name": "Royalty Free (marketplace licence)",
+        "url": "https://www.fab.com/eula",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["unreal"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not stated",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Stylised city traffic, if it can be exported",
+      "replaces": null,
+      "qualityNotes": "Listed for Unreal Engine only; no glTF or FBX is offered on the page, and the vehicle count and triangle counts are not stated. Fab's standard licence must be read for use outside Unreal before buying. Not recommended until a format we can load is confirmed.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "PAID: for the founder. Price read on the listing on 14 December 2026. Not bought.",
+      "licenceVerifiedBy": "lane-30"
+    }
+  ]
+}

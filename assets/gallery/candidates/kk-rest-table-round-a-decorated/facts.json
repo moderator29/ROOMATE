@@ -1,0 +1,23 @@
+{
+  "id": "kk-rest-table-round-a-decorated",
+  "file": "assets/gallery/candidates/kk-rest-table-round-a-decorated/kk-rest-table-round-a-decorated.glb",
+  "bytes": 182156,
+  "triangles": 4422,
+  "vertices": 4565,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [3, 1.857, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1.857, 1.5]
+}

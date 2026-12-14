@@ -6,13 +6,9 @@
       "at": "the-overnight-front",
       "hour": 13,
       "place": "mainland/riverside/market-row",
-      "drawCalls": 21,
-      "triangles": 273393,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "drawCalls": 20,
+      "triangles": 262089,
+      "errors": []
     },
     {
       "file": "lobby-day",
@@ -20,12 +16,8 @@
       "hour": 15,
       "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
       "drawCalls": 37,
-      "triangles": 269190,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "triangles": 269254,
+      "errors": []
     },
     {
       "file": "desk-day",
@@ -33,11 +25,8 @@
       "hour": 15,
       "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
       "drawCalls": 33,
-      "triangles": 238159,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "triangles": 238223,
+      "errors": []
     },
     {
       "file": "floor-9-day",
@@ -46,10 +35,7 @@
       "place": "mainland/riverside/market-row/block-j/the-overnight/f9",
       "drawCalls": 16,
       "triangles": 97996,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "errors": []
     },
     {
       "file": "room-904-day",
@@ -58,11 +44,7 @@
       "place": "mainland/riverside/market-row/block-j/the-overnight/f9/room-904",
       "drawCalls": 20,
       "triangles": 59568,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "errors": []
     },
     {
       "file": "roof-day",
@@ -71,35 +53,25 @@
       "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
       "drawCalls": 40,
       "triangles": 394794,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "errors": []
     },
     {
       "file": "roof-bar-day",
       "at": "the-overnight-terrace",
       "hour": 14,
       "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
-      "drawCalls": 27,
-      "triangles": 139828,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "drawCalls": 34,
+      "triangles": 100136,
+      "errors": []
     },
     {
       "file": "front-night",
       "at": "the-overnight-front",
       "hour": 21,
       "place": "mainland/riverside/market-row",
-      "drawCalls": 23,
-      "triangles": 284600,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "drawCalls": 24,
+      "triangles": 295008,
+      "errors": []
     },
     {
       "file": "lobby-night",
@@ -107,23 +79,17 @@
       "hour": 21,
       "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
       "drawCalls": 30,
-      "triangles": 196990,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "triangles": 197054,
+      "errors": []
     },
     {
       "file": "roof-night",
       "at": "the-overnight-roof",
       "hour": 21,
       "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
-      "drawCalls": 35,
-      "triangles": 343349,
-      "errors": [
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
-      ]
+      "drawCalls": 33,
+      "triangles": 322595,
+      "errors": []
     }
   ]
 }

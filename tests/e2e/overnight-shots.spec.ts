@@ -143,3 +143,45 @@ test('checking in moves the purse by exactly the quote, once', async ({ page }, 
   /* Once checked in, the desk sells no second room. */
   await expect(page.getByTestId('overnight-checkin-double')).toHaveCount(0);
 });
+
+test('the lift, from the lobby to the ninth floor and up to the roof pool', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
+  test.setTimeout(900_000);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  const size = `${viewport.width}x${viewport.height}`;
+  const place = async (): Promise<string | null> =>
+    page.getAttribute('[data-testid=play-screen]', 'data-place');
+
+  await open(page, 'the-overnight-lifts', 15);
+  await page.getByTestId('lift-call').click();
+  await expect(page.getByTestId('lift-panel')).toBeVisible();
+  await expect(page.getByTestId('lift-floor-G')).toHaveAttribute('data-state', 'here');
+  await expect(page.getByTestId('lift-floor-9')).toHaveAttribute('data-state', 'open');
+  await page.screenshot({ path: `${OUT}/lift-panel-${size}.png` });
+
+  /* A floor the card does not open answers, and nothing moves. */
+  await page.getByTestId('lift-floor-5').click();
+  await expect(page.getByTestId('lift-refused')).toContainText('nine');
+
+  await page.getByTestId('lift-floor-9').dispatchEvent('click');
+  await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/f9$/u);
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: `${OUT}/lift-arrive-9-${size}.png` });
+
+  await page.getByTestId('lift-call').click();
+  await page.getByTestId('lift-floor-R').dispatchEvent('click');
+  await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/roof$/u);
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: `${OUT}/lift-arrive-roof-${size}.png` });
+});
+
+test('held upright, the game asks to be turned', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'Only the upright phone shows the card.');
+  test.setTimeout(300_000);
+  await page.goto('/?at=the-overnight&hours=15#play');
+  await page.waitForTimeout(8000);
+  await page.screenshot({ path: `${OUT}/rotate-card-390x844.png` });
+});

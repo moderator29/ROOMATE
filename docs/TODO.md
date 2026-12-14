@@ -6,6 +6,45 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 36 — Life screens and places (Cloud E, 14 December 2026, night)
+
+Inventory §6 and §7 (plus 3.22 prompts and 3.23 Mend) onto design system v2, then Lane 25's
+families. Every row's proof: `tests/e2e/lane36-shots.spec.ts` at 844x390, 780x360, 1180x820,
+1440x900 in `docs/screens/lane36/`, looked at beside the reference, day and night.
+Shared layout: `apps/client/src/screens/lifekit/` (summary that stays + lists that scroll);
+icon seam for Lane 25: `screens/lifekit/icons.ts`.
+
+Old-look leftovers found in the area (each ticked as it passes):
+
+- [x] 6.1 The Jar: hero panel ate the phone; owe list below the fold. Now summary + lists.
+- [x] 6.2 Trail: search box first, ledger below the fold. Now summary (filter, totals, search) + statement rows.
+- [x] 6.2 Stash: two stacked panels and a giant empty-state drawing. Now summary + sections.
+- [x] 6.2 Papers: one long column of tall cards. Now summary (on file, lapsed, missing) + compact cards.
+- [x] 6.2 Send: Send key as a full-width footer bar. Now a preview summary at the right edge with the key under the thumb.
+- [x] 6.3 Inventory: summary strip + shelves in one panel, gold shelf names. Now summary with shelf chips + compact tiles.
+- [x] 6.4 Shop: chips row over one big panel, gold prices. Now purse + aisles summary and compact tiles.
+- [x] 6.5 Work: tall cards with full-width keys. Now the time summary, two-column compact rows.
+- [x] 6.6 Larder: three big tab tiles with an off-white slab. Now a segmented strip in the summary.
+- [x] 6.7 Life: an empty-state drawing for being well. Now a summary and tonight's bill.
+- [x] 6.8 Friends, ranks, events: stacked panels, purple bond bar, gold accents. Now on the layout.
+- [x] 7.3 Kerb: one column of panels. Now where-to on the left, how at the right edge.
+- [ ] Night: `html[data-hour]` changes nothing yet on these screens; Lane 25's night tokens are not merged.
+
+Queue, in order (each closed item is replaced by a new one):
+
+1. [ ] **Sheets and modals in §6** — inventory item sheet, sell confirm, shop confirm and receipt, send receipt, job sheet: compact v2 bodies. Proof: shots with each open.
+2. [ ] **6.5 Shift run and pay slip** — on the layout; pay announced after the ledger line exists. Proof: shots mid-shift and on the slip.
+3. [ ] **6.6 Buy and cook lists, cook sheet** — rows instead of panels. Proof: shots with a stocked larder.
+4. [ ] **6.2 Send-coin sheet (net/play)** and **6.1 live wallet panels and live shop** — v2 bodies. Proof: shots with a seeded server account.
+5. [ ] **3.22 Counters** — counter prompt and counter panel as a till-style side sheet on the neutral base, theme accent only; nightlife box-office tickets through the same panel (Lane 13 data). Proof: shots at a counter in the running game.
+6. [ ] **3.22 Lift panel** — call key, floor panel, floor display, doors state, arrival (LANES "Every building works"). Proof: shots riding a lift in a tower and a mall.
+7. [ ] **3.23 Mend visit** — the clinic flow on the neutral base with the hospital accent. Proof: shots of the visit steps.
+8. [ ] **Rail tickets** — fares in `packages/content/src/rail/fares.ts` have no ticket screen: build the machine/office sheet (Lane 14 data), confirm before charge. Proof: shots at a station.
+9. [ ] **Activities booking** — `packages/sim/src/activity` sessions: a booking sheet with price, time, confirm, failure and retry (Lane 18 data). Proof: shots.
+10. [ ] **7.5 Place screen**, **7.4 Forecourt and 360 showroom**, **7.3 jar drop**, **7.2 Journey and travel sheet**, **7.1 Map (look only)**, portal and drive prompts. Proof: shots of each.
+11. [ ] Night pass on every row above (`html[data-hour='night']`). Proof: `LANE36_NIGHT=1` shots.
+12. [ ] Swap onto Lane 25's families when the coordinator merges them (icons seam, family classes). Proof: guard green, shots.
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,

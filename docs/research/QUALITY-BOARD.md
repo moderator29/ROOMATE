@@ -384,8 +384,9 @@ Several images show real makers. They are references for quality only.
 - **A compact HUD** that takes under 10% of a 780x360 screen. It sits on the edges,
   never over the middle.
 - **The neutral base:** black, charcoal and white, with place colour as an accent from
-  the theme layer and gold only for the one action and anything earned (ruled 14
-  December, 19:00).
+  the theme layer (ruled 14 December, 19:00). The one important key is off-white
+  (`--c-gold` now holds `#f2f0eb`); gold (`--c-earned`) is for things earned, only
+  (`docs/design/DESIGN-SYSTEM.md` §3).
 - **One icon family:** Lucide at one stroke weight, with our own glyphs drawn on the
   same grid.
 - **Cards lead with a picture from the game**, not an icon. Each card has three facts,

@@ -92,7 +92,11 @@ interface Bucket {
   readonly parts: BufferGeometry[];
 }
 
-export function StaticBatch({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
+export function StaticBatch({
+  children,
+}: {
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
   const root = useRef<Group>(null);
   const [merged, setMerged] = useState<readonly Mesh[]>([]);
 

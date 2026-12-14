@@ -57,7 +57,13 @@ function spots(interior: boolean): Spot[] {
 
   /* The platforms: one on a bench and two waiting behind the white line, per island. */
   P.islands.forEach((z, i) => {
-    out.push({ x: i === 0 ? -14.5 : 5.6, z: z + 0.05, facing: 0, activity: 'sitting', seatY: SEAT_Y });
+    out.push({
+      x: i === 0 ? -14.5 : 5.6,
+      z: z + 0.05,
+      facing: 0,
+      activity: 'sitting',
+      seatY: SEAT_Y,
+    });
     for (const [x, side] of [
       [14, 1],
       [30, -1],

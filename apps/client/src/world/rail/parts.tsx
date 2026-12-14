@@ -98,7 +98,13 @@ interface SlabProps {
 }
 
 /** A level slab: a scaled unit box, so its texture tiles at real size once batched. */
-export function Slab({ at, width, depth, thickness = 0.2, material }: SlabProps): React.JSX.Element {
+export function Slab({
+  at,
+  width,
+  depth,
+  thickness = 0.2,
+  material,
+}: SlabProps): React.JSX.Element {
   return (
     <mesh
       geometry={UNIT_BOX}

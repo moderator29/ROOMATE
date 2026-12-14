@@ -133,7 +133,12 @@ export function useStationMaterials(night: boolean): StationMaterials {
     });
     const towers = ['#7f8f9c', '#a9b2b8', '#5b6670'].map((tone, i) => {
       /* One repeat is six bays of 4 m by twelve storeys of 3.8 m. */
-      const material = std(tone, 0.35, 0.3, metres(facadeTexture(rgb(tone), 6, 12, 80 + i), 24, 45.6));
+      const material = std(
+        tone,
+        0.35,
+        0.3,
+        metres(facadeTexture(rgb(tone), 6, 12, 80 + i), 24, 45.6),
+      );
       material.envMapIntensity = 1.2;
       if (night) {
         material.emissiveMap = metres(windowGlowTexture(6, 12, 80 + i), 24, 45.6);

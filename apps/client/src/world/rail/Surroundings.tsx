@@ -261,12 +261,7 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
   return (
     <group>
       {/* The forecourt in stone slabs, and the ground on every other side. */}
-      <Slab
-        at={[0, 0, ROAD_FRONT / 2]}
-        width={F.width}
-        depth={ROAD_FRONT}
-        material={m.paving}
-      />
+      <Slab at={[0, 0, ROAD_FRONT / 2]} width={F.width} depth={ROAD_FRONT} material={m.paving} />
       {[-1, 1].map((side) => (
         <Slab
           key={side}

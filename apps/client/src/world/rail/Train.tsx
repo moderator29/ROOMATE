@@ -232,19 +232,15 @@ export function Train({
       );
     const cabs = cabParts(centres, heading);
     const closed = centres.flatMap((cx) =>
-      DOOR_X.map(
-        (dx): Piece => ({
-          at: [cx + dx, FLOOR + T.doorHeight / 2, -platformSide * (T.carWidth / 2 + 0.02)],
-          size: [T.doorWidth, T.doorHeight, 0.03],
-        }),
-      ),
+      DOOR_X.map((dx): Piece => ({
+        at: [cx + dx, FLOOR + T.doorHeight / 2, -platformSide * (T.carWidth / 2 + 0.02)],
+        size: [T.doorWidth, T.doorHeight, 0.03],
+      })),
     );
-    const gangways = centres.slice(0, -1).map(
-      (cx): Piece => ({
-        at: [cx - heading * (T.carLength / 2 + T.gap / 2), FLOOR + 1.1, 0],
-        size: [T.gap + 0.1, 2.2, 1.6],
-      }),
-    );
+    const gangways = centres.slice(0, -1).map((cx): Piece => ({
+      at: [cx - heading * (T.carLength / 2 + T.gap / 2), FLOOR + 1.1, 0],
+      size: [T.gap + 0.1, 2.2, 1.6],
+    }));
     return {
       shell: [...shift(one.shell), ...cabs.shell],
       windows: [...shift(one.windows), ...cabs.glass],
@@ -263,7 +259,9 @@ export function Train({
   const leaves = useMemo(
     () =>
       centres.flatMap((cx) =>
-        DOOR_X.flatMap((dx) => [-1, 1].map((half) => ({ x: cx + dx + (half * T.doorWidth) / 4, half }))),
+        DOOR_X.flatMap((dx) =>
+          [-1, 1].map((half) => ({ x: cx + dx + (half * T.doorWidth) / 4, half })),
+        ),
       ),
     [centres],
   );
@@ -290,7 +288,11 @@ export function Train({
     g.position.x = heading * (STOP_X + show.offsetMetres);
     const opening = show.doors * (T.doorWidth / 2 - 0.05);
     leaves.forEach((leaf, i) => {
-      leafAt.set(leaf.x + leaf.half * opening, FLOOR + T.doorHeight / 2, platformSide * (T.carWidth / 2 + 0.03));
+      leafAt.set(
+        leaf.x + leaf.half * opening,
+        FLOOR + T.doorHeight / 2,
+        platformSide * (T.carWidth / 2 + 0.03),
+      );
       leafMatrix.compose(leafAt, noTurn, leafSize);
       doors.setMatrixAt(i, leafMatrix);
     });
@@ -325,19 +327,30 @@ function cabParts(
   centres: readonly number[],
   heading: 1 | -1,
 ): { shell: Piece[]; glass: Piece[]; lamps: Piece[]; stripe: Piece[] } {
-  const out = { shell: [] as Piece[], glass: [] as Piece[], lamps: [] as Piece[], stripe: [] as Piece[] };
+  const out = {
+    shell: [] as Piece[],
+    glass: [] as Piece[],
+    lamps: [] as Piece[],
+    stripe: [] as Piece[],
+  };
   const ends: [number, number][] = [];
   const first = centres[0];
   const last = centres[centres.length - 1];
   if (first !== undefined) ends.push([first + (heading * T.carLength) / 2, heading]);
   if (last !== undefined) ends.push([last - (heading * T.carLength) / 2, -heading]);
   for (const [x, nose] of ends) {
-    out.shell.push({ at: [x + nose * 0.45, (SKIRT + ROOF) / 2 - 0.1, 0], size: [0.9, ROOF - SKIRT - 0.4, T.carWidth - 0.2] });
+    out.shell.push({
+      at: [x + nose * 0.45, (SKIRT + ROOF) / 2 - 0.1, 0],
+      size: [0.9, ROOF - SKIRT - 0.4, T.carWidth - 0.2],
+    });
     out.glass.push({ at: [x + nose * 0.91, FLOOR + 1.6, 0], size: [0.03, 1.2, T.carWidth - 0.45] });
     for (const z of [-0.95, 0.95]) {
       out.lamps.push({ at: [x + nose * 0.92, FLOOR + 0.45, z], size: [0.04, 0.14, 0.32] });
     }
-    out.stripe.push({ at: [x + nose * 0.92, FLOOR + 0.62, 0], size: [0.04, 0.16, T.carWidth - 0.5] });
+    out.stripe.push({
+      at: [x + nose * 0.92, FLOOR + 0.62, 0],
+      size: [0.04, 0.16, T.carWidth - 0.5],
+    });
   }
   return out;
 }

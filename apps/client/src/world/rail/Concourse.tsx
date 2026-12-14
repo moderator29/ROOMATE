@@ -335,7 +335,12 @@ export function Concourse({
       <Many pieces={gateLine.caps} material={m.darkMetal} castShadow={false} />
       <Many pieces={gateLine.readers} material={m.darkGlass} castShadow={false} />
       {gateArrow !== null && (
-        <Many pieces={gateLine.faces} material={gateArrow} geometry={UNIT_PLANE} castShadow={false} />
+        <Many
+          pieces={gateLine.faces}
+          material={gateArrow}
+          geometry={UNIT_PLANE}
+          castShadow={false}
+        />
       )}
       {/* Stairs and a lift down to the subway under the tracks. */}
       {STAIRWELLS.map((well) => (

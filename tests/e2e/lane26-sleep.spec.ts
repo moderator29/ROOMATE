@@ -8,6 +8,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { asJpeg } from './helpers/jpeg';
 
 const OUT = 'docs/screens/lane26';
 
@@ -74,10 +75,7 @@ for (const { home, place, bed } of BEDS) {
     const quilt = QUILT[`${home}/${bed}`] ?? 0.56;
     expect(lying.hipY, 'hips on the quilt, not through it').toBeGreaterThan(quilt - 0.05);
     expect(lying.hipY, 'hips on the quilt, not floating over it').toBeLessThan(quilt + 0.35);
-    await writeFile(
-      `${OUT}/sleep-${home}-${bed}.jpg`,
-      await page.screenshot({ type: 'jpeg', quality: 82, scale: 'css' }),
-    );
+    await writeFile(`${OUT}/sleep-${home}-${bed}.jpg`, await asJpeg(page, await page.screenshot()));
     expect(errors, errors.join('\n')).toEqual([]);
   });
 }

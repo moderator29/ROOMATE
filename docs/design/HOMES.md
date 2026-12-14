@@ -211,9 +211,32 @@ door, a bed either side, a pot by the door, a lawn behind and one tree.
 `packages/world/src/homeGardens.test.ts` grows them and checks nothing stands
 on the path, the drive or in the house. Lane 10's shells read the same data.
 
+## A4e. On Lane 7's kit, and Tern House walked
+
+- **On the kit (15 December).** Every home has `style: 'modern-home'`, a
+  `partition` between every pair of rooms, `glazing` that cuts real holes, a
+  `ceiling-light` per room (`homes/fittings.ts`), curtains, a throw, a
+  charger, a towel and a cable, and its own floor surfaces (studio oak and
+  porcelain, Glasshouse concrete and terrazzo, Number 4 oak). Its materials
+  come through Lane 7's seam: `ownSwap` in `scene/props/swap.ts` returns
+  `materialSwap(interiorId)`.
+- **Sleep.** `tests/e2e/lane26-sleep.spec.ts` puts a raccoon to bed in all
+  five beds through Lane 3's rest frame and reads the body back: flat, hips
+  on the quilt.
+- **Tern House, walked** (`homes/tern-house-tower.ts`). The lobby: street
+  doors, two trees, a desk with a concierge and a screen, a directory, three
+  security gates, a lift hall with two cars and a bench, a stair core, a post
+  room, a waiting corner by the glass. The twelfth floor: a lift lobby with
+  the stair door and a fire sign, a corridor with 12A, 12B and 12C, a runner,
+  art, a bench. The lift rides the shared panel (`TERN_LIFT_STOPS` in
+  `LIFT_PLATES`): G and 12 open; every other floor says it is residents'
+  only. 12A's front door opens onto the corridor.
+  `tests/e2e/lane26-lift.spec.ts` rides it in the running game: Go to Tern
+  House, through the gates, lift to twelve, in at 12A.
+
 ## A5. What the kit does not do yet (asked of other lanes)
 
-- **Materials per home (Lane 7).** The kit paints every prop from one shared
+- **Materials per home (Lane 7): landed 15 December, plugged in.** Previously: The kit paints every prop from one shared
   palette, so every home has Flat 3B's red sofa and blue duvet. The data is
   ready: `homes/styles.ts` (`HOME_STYLES`, `materialSwap(id)`) maps kit
   colours to the home's own. The kit needs to apply it where it paints an

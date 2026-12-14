@@ -9,6 +9,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { asJpeg } from './helpers/jpeg';
 
 const OUT = 'docs/screens/lane26';
 
@@ -45,27 +46,6 @@ const VIEWS = [
   { tag: 'day-wide', query: '&hours=11&distance=13' },
   { tag: 'night', query: '&hours=21' },
 ] as const;
-
-/** The widest a shot is kept, in pixels: the screens folder is JPEG, 1280 wide at most. */
-const MAX_WIDTH = 1280;
-
-/** A screenshot as a JPEG no wider than `MAX_WIDTH`, scaled in the page itself. */
-async function asJpeg(page: Page, shot: Buffer): Promise<Buffer> {
-  const base64 = await page.evaluate(
-    async ({ png, max }: { png: string; max: number }) => {
-      const blob = await (await fetch(`data:image/png;base64,${png}`)).blob();
-      const bitmap = await createImageBitmap(blob);
-      const scale = Math.min(1, max / bitmap.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.82).split(',')[1] ?? '';
-    },
-    { png: shot.toString('base64'), max: MAX_WIDTH },
-  );
-  return Buffer.from(base64, 'base64');
-}
 
 /** Share of the lower part of the frame that is magenta. */
 async function voidShare(page: Page, shot: Buffer): Promise<number> {

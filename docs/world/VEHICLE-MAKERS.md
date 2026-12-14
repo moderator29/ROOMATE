@@ -152,10 +152,15 @@ for all cars. Lane 12 owns where cars go and the game's density, which stays mod
 (the founder's "neat street"); `sampleStreet` is a test street only, with parked rows
 square in evenly spaced bays.
 
+The showroom's test street (`vehicles.html?view=street`) stands the field on Lane 21's
+commercial road (one lane each way, a parking lane at each kerb), with its streetlights
+lighting the road through the kit's shared light uniforms and the four nearest lamps as
+real lights on the cars.
+
 Measured on the 28-car test street (software rendering, no frame rate claimed): the
-field costs 77 draw calls; the whole frame by day from the low view is 114 calls and
-about 97,000 triangles; the kerb crop with two cars drawn whole is 199 calls and
-117,000 triangles. Per car: up to 4,000 triangles at mid, up to 800 at far.
+field costs about 77 draw calls; the kerb crop with two cars drawn whole is about 205
+calls and 128,000 triangles in frame. Per car: up to 4,000 triangles at mid (3,200 to
+3,920 today), up to 800 at far.
 
 ## Never
 

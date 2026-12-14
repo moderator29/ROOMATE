@@ -25,6 +25,7 @@
     "assets:status": "tsx tools/assets/status.ts",
     "assets:preview": "tsx tools/assets/preview.ts",
     "assets:intake": "tsx tools/assets/intake.ts",
+    "assets:founder-list": "tsx tools/assets/founder-list.ts",
     "brand:icons": "tsx tools/brand/make-icons.ts",
     "portraits": "tsx tools/portraits/render-portraits.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts",

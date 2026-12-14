@@ -8,16 +8,7 @@
  * command that would, so the approval rule stays in one place.
  */
 
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Columns2,
-  Copy,
-  ExternalLink,
-  Rotate3d,
-  X,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Columns2, ExternalLink, Rotate3d, X } from 'lucide-react';
 import { useState } from 'react';
 import {
   MAIN_COORDINATOR,
@@ -26,6 +17,7 @@ import {
   type AssetEntry,
 } from '../../../../../packages/shared/src/assetRegister.ts';
 import { Chip } from '../../ui/Chip.tsx';
+import { Command } from './Command.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { AccessMarks, LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
 import { formatBytes, formatCount, galleryUrl, missingFileReason } from './data.ts';
@@ -52,29 +44,6 @@ function Fact({
     <div className={styles.fact}>
       <dt>{label}</dt>
       <dd>{children}</dd>
-    </div>
-  );
-}
-
-function Command({ text }: { readonly text: string }): React.JSX.Element {
-  const [copied, setCopied] = useState(false);
-  const copy = (): void => {
-    void navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 1600);
-    });
-  };
-  return (
-    <div className={styles.command}>
-      <code>{text}</code>
-      <IconButton
-        icon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        label={copied ? 'Copied' : 'Copy the command'}
-        tone={copied ? 'gold' : 'plain'}
-        onClick={copy}
-      />
     </div>
   );
 }

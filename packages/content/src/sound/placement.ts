@@ -14,7 +14,7 @@ import type { VehicleKindId } from '../transit/vehicles.js';
 // --- Footsteps -------------------------------------------------------------
 
 /** What is underfoot, indoors and out. */
-export type FloorSurface = 'board' | 'tile' | 'rug' | 'stone' | 'tarmac' | 'grass';
+export type StepSurface = 'board' | 'tile' | 'rug' | 'stone' | 'tarmac' | 'grass';
 
 /**
  * What is on the feet, in the five kinds Lane 6's footwear model uses
@@ -34,7 +34,7 @@ export interface StepSound {
   readonly gain?: number;
 }
 
-type SurfaceSteps = Readonly<Record<FloorSurface, StepSound>>;
+type SurfaceSteps = Readonly<Record<StepSurface, StepSound>>;
 
 const BARE: SurfaceSteps = {
   board: { walk: 'padBoard', run: 'padBoard' },
@@ -47,8 +47,8 @@ const BARE: SurfaceSteps = {
 
 /** Every surface the same pad, shaded: socks and slippers soften a bare foot. */
 function shaded(rate: number, gain: number, soft: boolean): SurfaceSteps {
-  const out: Partial<Record<FloorSurface, StepSound>> = {};
-  for (const [surface, step] of Object.entries(BARE) as [FloorSurface, StepSound][]) {
+  const out: Partial<Record<StepSurface, StepSound>> = {};
+  for (const [surface, step] of Object.entries(BARE) as [StepSurface, StepSound][]) {
     const pad = soft && surface !== 'grass' ? 'padRug' : step.walk;
     out[surface] = {
       walk: pad,

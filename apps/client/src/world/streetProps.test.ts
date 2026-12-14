@@ -25,7 +25,6 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  BUILD_SCALE,
   CROWD_KINDS,
   PERSON_SCALE,
   SPECIES,

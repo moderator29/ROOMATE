@@ -16,7 +16,7 @@
 import { useCallback } from 'react';
 import { FLAT_3B, WORLD_TAGS } from '@roomate/content';
 import { tagAnchor } from '@roomate/sim';
-import { Hand } from 'lucide-react';
+import { Hand } from '../ui/icons/index.ts';
 import { ActionTag, cx, useIsWide } from '../ui/index.ts';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
 import { useGameStore } from './store.ts';

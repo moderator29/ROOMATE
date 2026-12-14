@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../ui/icons/index.ts';
 import { NEED_DISPLAY, t, type CopyId } from '@roomate/content';
 import { cx, vars } from '../../ui/index.ts';
 import { adviceFor, useDayRecap, type DayAdvice } from '../../state/dayRecap.ts';

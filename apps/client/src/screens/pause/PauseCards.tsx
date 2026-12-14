@@ -10,7 +10,7 @@
  * knows, folded by the two pure readings beside them.
  */
 
-import { ChevronRight, Coins, Compass, ListChecks, Users, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Coins, Compass, ListChecks, Users, type IconComponent } from '../../ui/icons/index.ts';
 import { ECONOMY, formatCoinsFull, formatNumber, tp } from '@roomate/content';
 import { Avatar, Meter, cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -24,7 +24,7 @@ const MARK = { size: 18, stroke: 2.6 } as const;
 
 interface CardProps {
   readonly title: string;
-  readonly icon: LucideIcon;
+  readonly icon: IconComponent;
   readonly route: Route;
   /** What the button at the foot of the plate says. */
   readonly go: string;

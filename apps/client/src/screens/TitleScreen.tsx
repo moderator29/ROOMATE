@@ -1,5 +1,5 @@
 import { DEFAULT_CHARACTER_ID, t, type CharacterId } from '@roomate/content';
-import { Settings, Trophy } from 'lucide-react';
+import { Settings, Trophy } from '../ui/icons/index.ts';
 import { Button, NightCity, Wordmark } from '../ui/index.ts';
 import { FlatPulse } from './FlatPulse.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';

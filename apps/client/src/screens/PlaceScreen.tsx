@@ -8,7 +8,7 @@ import {
   Hand,
   RotateCw,
   Sofa,
-} from 'lucide-react';
+} from '../ui/icons/index.ts';
 import {
   FLAT_3B,
   PLACEMENT,

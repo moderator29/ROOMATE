@@ -13,7 +13,7 @@
  */
 
 import { useEffect } from 'react';
-import { ArrowDown, ArrowUp, Footprints } from 'lucide-react';
+import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playSound } from '../../audio/index.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';

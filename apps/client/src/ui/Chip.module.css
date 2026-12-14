@@ -1,68 +1,17 @@
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .pressable:hover:not(:disabled) {
-    border-color: var(--c-gold);
-    color: var(--c-cream);
-  }
-}
-
-.pressable:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
-}
-
-.pressable:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.pressable:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /*
- * A chosen pill sits up on a bevel: the state is carried by elevation and
- * outline as well as by colour. Pressing it drops it back down.
+ * Chip: 28 px to the eye, a 44 px touch area when it can be pressed
+ * (IDENTITY.md §3). Selected turns off-white, never gold: gold is for the
+ * one primary action and for things earned, and a filter is neither.
  */
+
+.chip {
+  composes: chip from './family.module.css';
+}
+
+.pressable {
+  composes: chipPressable from './family.module.css';
+}
+
 .selected {
-  background: var(--c-gold);
-  border-color: var(--c-ink);
-  color: var(--c-ink);
-  transform: translateY(-1px);
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--shadow-ambient);
-}
-
-.selected.pressable:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    0 0 0 var(--c-gold-deep),
-    var(--shadow-press);
-}
-
-.selected.pressable:focus-visible {
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--focus-ring);
+  composes: chipSelected from './family.module.css';
 }

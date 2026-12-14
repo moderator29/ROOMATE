@@ -1,0 +1,166 @@
+/**
+ * The ROOMATE identity system, enforced (docs/design/IDENTITY.md §7).
+ *
+ * The founder asked for "the icons, looks, buttons, the flows" to become one
+ * identity system. A system that is only written down drifts back into
+ * eleven icon sizes and five button shapes within a week, so the rules that
+ * can be checked by reading files are checked here:
+ *
+ *  1. One icon family. Nothing imports `lucide-react` except `ui/icons/`,
+ *     and every icon exported there goes through `familyIcon`.
+ *  2. No emoji anywhere in the client or its copy.
+ *  3. One control family, every state drawn. The worded control, the icon
+ *     key and the chip each style rest, hover, pressed, disabled and focus;
+ *     the worded control also styles loading.
+ *  4. One motion language. The family sheet and the flow transitions read
+ *     durations and curves from tokens, never raw values, and every motion
+ *     token collapses to zero for a player who asked for less motion.
+ *  5. Raw buttons only go down. Every hand-styled <button> still in the
+ *     client is listed debt for Lane 5 to move onto the family; the count
+ *     may fall, never rise.
+ */
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const REPO = fileURLToPath(new URL('../..', import.meta.url));
+const CLIENT = join(REPO, 'apps/client/src');
+const CONTENT = join(REPO, 'packages/content/src');
+const ICONS_DIR = join(CLIENT, 'ui/icons');
+
+function files(dir: string, test: (name: string) => boolean, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    if (entry === 'node_modules' || entry === 'dist') continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) files(full, test, out);
+    else if (test(entry)) out.push(full);
+  }
+  return out;
+}
+
+const read = (path: string): string => readFileSync(path, 'utf8');
+const rel = (path: string): string => relative(REPO, path);
+const isCode = (name: string): boolean => /\.(ts|tsx)$/.test(name);
+
+describe('one icon family', () => {
+  it('imports lucide-react only inside ui/icons', () => {
+    const strays = files(CLIENT, isCode)
+      .filter((path) => !path.startsWith(ICONS_DIR))
+      .filter((path) => /from\s+['"]lucide-react['"]/.test(read(path)))
+      .map(rel);
+    expect(strays).toEqual([]);
+  });
+
+  it('brings every exported icon into the family', () => {
+    const index = read(join(ICONS_DIR, 'index.ts'));
+    const exported = [...index.matchAll(/^export const (\w+) = (.+);$/gm)];
+    expect(exported.length).toBeGreaterThan(100);
+    const outside = exported
+      .filter(([, name, value]) => value !== `familyIcon(Lucide.${name ?? ''})`)
+      .map(([, name]) => name);
+    expect(outside).toEqual([]);
+  });
+});
+
+describe('no emoji', () => {
+  /* The emoji blocks and the variation selector that turns a symbol into one. */
+  const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+
+  it('has none in the client or its copy', () => {
+    const found: string[] = [];
+    for (const path of [
+      ...files(CLIENT, (n) => /\.(ts|tsx|css)$/.test(n)),
+      ...files(CONTENT, (n) => /\.(ts|json)$/.test(n)),
+    ]) {
+      read(path)
+        .split('\n')
+        .forEach((line, i) => {
+          if (EMOJI.test(line)) found.push(`${rel(path)}:${String(i + 1)}`);
+        });
+    }
+    expect(found).toEqual([]);
+  });
+});
+
+describe('one control family, every state drawn', () => {
+  const family = read(join(CLIENT, 'ui/family.module.css'));
+  const has = (selector: string): boolean => family.includes(selector);
+
+  it.each(['control', 'iconKey', 'chipPressable'])('%s styles every state', (base) => {
+    const missing = [
+      `.${base} {`,
+      `.${base}:hover:not(:disabled)`,
+      `.${base}:active:not(:disabled)`,
+      `.${base}:disabled`,
+      `.${base}:focus-visible`,
+    ].filter((selector) => !has(selector));
+    expect(missing).toEqual([]);
+  });
+
+  it('keeps a worded control visible while it loads', () => {
+    expect(has('.control.loading:disabled')).toBe(true);
+  });
+
+  it('gives every member a 44 px touch area', () => {
+    for (const base of ['control', 'iconKey', 'chipPressable']) {
+      const block = family.slice(family.indexOf(`.${base}::after`));
+      expect(block.slice(0, 200)).toContain('var(--ctl-hit)');
+    }
+  });
+
+  it.each(['Button', 'IconButton', 'Chip'])('%s is built from the family', (name) => {
+    expect(read(join(CLIENT, `ui/${name}.module.css`))).toContain(
+      "from './family.module.css'",
+    );
+  });
+});
+
+describe('one motion language', () => {
+  const MOTION_SHEETS = [
+    'ui/family.module.css',
+    'app/Router.module.css',
+    'app/GameReveal.module.css',
+    'app/FlowMark.module.css',
+  ];
+
+  it.each(MOTION_SHEETS)('%s writes no raw duration or curve', (sheet) => {
+    const css = read(join(CLIENT, sheet)).replace(/\/\*[\s\S]*?\*\//g, '');
+    const raw = [
+      ...css.matchAll(/\b\d+(?:\.\d+)?m?s\b/g),
+      ...css.matchAll(/cubic-bezier\(/g),
+    ].map((m) => m[0]);
+    expect(raw).toEqual([]);
+  });
+
+  it('collapses every motion token for reduced motion', () => {
+    const css = read(join(CLIENT, 'styles/identity.css'));
+    const root = css.slice(0, css.indexOf('@media'));
+    const tokens = [...root.matchAll(/(--motion-[\w-]+):/g)].map((m) => m[1]);
+    expect(tokens.length).toBeGreaterThanOrEqual(6);
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const attribute = css.slice(css.indexOf("html[data-motion='reduced']"));
+    for (const token of tokens) {
+      expect(reduced).toContain(`${token ?? ''}: 0ms`);
+      expect(attribute).toContain(`${token ?? ''}: 0ms`);
+    }
+  });
+});
+
+describe('raw buttons only go down', () => {
+  /*
+   * Hand-styled <button> elements outside the control family, counted on
+   * 14 December when the family landed. Each is a screen's own markup and a
+   * Lane 5 restyle: compose `control`, `iconKey` or `chip` from
+   * `ui/family.module.css` in that screen's stylesheet, then lower this.
+   */
+  const BASELINE = 102;
+
+  it(`has at most ${String(BASELINE)}`, () => {
+    const count = files(CLIENT, (n) => n.endsWith('.tsx'))
+      .map((path) => (read(path).match(/<button\b/g) ?? []).length)
+      .reduce((a, b) => a + b, 0);
+    expect(count).toBeLessThanOrEqual(BASELINE);
+  });
+});

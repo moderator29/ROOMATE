@@ -1,7 +1,7 @@
 import { t } from '@roomate/content';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
 import { useIsRoomy, useIsShort, useIsWide } from './useMediaQuery.ts';

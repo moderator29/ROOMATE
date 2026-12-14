@@ -16,7 +16,7 @@
  * December); the world is what makes noise.
  */
 
-import { ChevronsRight } from 'lucide-react';
+import { ChevronsRight } from '../ui/icons/index.ts';
 import { j } from '@roomate/content';
 import { cx, vars } from '../ui/index.ts';
 import styles from './story.module.css';

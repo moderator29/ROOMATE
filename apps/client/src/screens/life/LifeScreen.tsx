@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { HandHeart, HeartPulse } from 'lucide-react';
+import { HandHeart, HeartPulse } from '../../ui/icons/index.ts';
 import { NEED_KEYS, spellById, tl, type CharacterId } from '@roomate/content';
 import { clockPhase, createNeeds, illnessRisk } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';

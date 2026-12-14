@@ -1,0 +1,326 @@
+/*
+ * The ROOMATE control family, in one sheet (docs/design/IDENTITY.md §3).
+ *
+ * Every pressable thing in the client is one of these: a worded control
+ * (`control` plus one of primary, secondary, ghost, danger, calm), an icon
+ * key (`iconKey`), or a chip (`chip`). `Button`, `IconButton` and `Chip`
+ * compose them, and a screen whose own markup needs a raw <button> composes
+ * them too, in its own stylesheet, without touching its layout:
+ *
+ *   .close { composes: iconKey from '../../ui/family.module.css'; }
+ *
+ * Each carries all five states: rest, hover (pointer devices only), pressed,
+ * disabled, and loading (worded controls). Controls make no sound.
+ */
+
+.control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  border: 1px solid var(--id-line);
+  border-radius: var(--ctl-radius);
+  background: var(--id-glass);
+  color: var(--id-text);
+  box-shadow: var(--id-shadow);
+  backdrop-filter: var(--id-glass-blur);
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    filter var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The touch area: always 44 px tall, however small the face. */
+.control::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
+}
+
+@media (hover: hover) {
+  .control:hover:not(:disabled) {
+    background: var(--id-glass-hover);
+    border-color: var(--id-line-strong);
+  }
+}
+
+.control:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  box-shadow: var(--id-shadow-press);
+}
+
+.control:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+  box-shadow: none;
+}
+
+/*
+ * A button that is working is not a button that is off. It is disabled while
+ * it waits, so the press cannot land twice, but it keeps its colour: greying
+ * it out tells the player the action is unavailable, which is the opposite
+ * of what is happening.
+ */
+.control.loading:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+/* Variants */
+
+/* The one action that matters on this screen. */
+.primary {
+  background: var(--id-gold-face);
+  border-color: var(--id-gold-lo);
+  color: var(--id-on-gold);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    var(--id-shadow);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--id-gold-face);
+    border-color: var(--id-gold);
+    filter: brightness(1.06);
+  }
+}
+
+.primary:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.primary:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    var(--id-focus);
+}
+
+.secondary {
+  background: var(--id-glass);
+}
+
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--id-text-soft);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .ghost:hover:not(:disabled) {
+    background: var(--id-hover);
+    border-color: transparent;
+    color: var(--id-text);
+  }
+}
+
+.ghost:active:not(:disabled) {
+  background: var(--id-press);
+  box-shadow: none;
+}
+
+/* Throws something away: leaving a flat, deleting a save. */
+.danger {
+  background: var(--id-danger-face);
+  border-color: color-mix(in srgb, var(--id-danger) 60%, transparent);
+  color: var(--id-text);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    background: var(--id-danger-face);
+    border-color: var(--id-danger);
+    filter: brightness(1.08);
+  }
+}
+
+/*
+ * The quiet confirm that is neither the main action nor a danger: a neutral
+ * face with a green edge, so three buttons in a row are not three golds.
+ */
+.calm {
+  border-color: color-mix(in srgb, var(--id-ok) 55%, transparent);
+}
+
+/* ---------- Icon key ---------- */
+
+
+.iconKey {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  flex: none;
+  border-radius: var(--ctl-radius);
+  border: 1px solid var(--id-line);
+  background: var(--id-glass);
+  backdrop-filter: var(--id-glass-blur);
+  color: var(--id-text);
+  box-shadow: var(--id-shadow);
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    border-color var(--motion-state) var(--ease-standard),
+    background-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The touch area, centred on the face: 44 by 44 whatever the face is. */
+.iconKey::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(100%, var(--ctl-hit))) / 2);
+}
+
+@media (hover: hover) {
+  .iconKey:hover:not(:disabled) {
+    border-color: var(--id-line-strong);
+    background: var(--id-glass-hover);
+  }
+}
+
+.iconKey:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  box-shadow: var(--id-shadow-press);
+}
+
+.iconKey:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.iconKey:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* The one primary action, when it is an icon: the same gold as Button. */
+.iconGold {
+  border-color: var(--id-gold-lo);
+  background: var(--id-gold-face);
+  color: var(--id-on-gold);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    var(--id-shadow);
+}
+
+@media (hover: hover) {
+  .iconGold:hover:not(:disabled) {
+    border-color: var(--id-gold);
+    background: var(--id-gold-face);
+    filter: brightness(1.06);
+  }
+}
+
+.iconGold:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    var(--id-focus);
+}
+
+/* A control that throws something away: leaving a flat, deleting a save. */
+.iconDanger {
+  border-color: color-mix(in srgb, var(--id-danger) 55%, transparent);
+  color: var(--id-danger);
+}
+
+@media (hover: hover) {
+  .iconDanger:hover:not(:disabled) {
+    border-color: var(--id-danger);
+  }
+}
+
+/* ---------- Chip ---------- */
+
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--chip-h);
+  padding: 0 var(--chip-pad);
+  border: 1px solid var(--id-line);
+  border-radius: var(--chip-radius);
+  background: var(--id-glass);
+  color: var(--id-text-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scale(1);
+  transition:
+    background-color var(--motion-state) var(--ease-standard),
+    color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    transform var(--motion-press) var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chipPressable {
+  cursor: pointer;
+}
+
+/* A pressable chip gets the full 44 px touch area above and below its face. */
+.chipPressable::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
+}
+
+@media (hover: hover) {
+  .chipPressable:hover:not(:disabled) {
+    border-color: var(--id-line-strong);
+    color: var(--id-text);
+  }
+}
+
+.chipPressable:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.chipPressable:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.chipPressable:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.chipSelected {
+  background: var(--id-text);
+  border-color: var(--id-text);
+  color: var(--id-ink-0);
+}
+
+@media (hover: hover) {
+  .chipSelected.chipPressable:hover:not(:disabled) {
+    color: var(--id-ink-0);
+  }
+}

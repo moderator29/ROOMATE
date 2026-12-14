@@ -9,7 +9,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { PiggyBank, Target } from 'lucide-react';
+import { PiggyBank, Target } from '../ui/icons/index.ts';
 import { formatCoins, formatNumber, t } from '@roomate/content';
 import { goalProgress, unreached } from '@roomate/sim';
 import { Button, EmptyState, Field, Meter, Panel, Screen } from '../ui/index.ts';

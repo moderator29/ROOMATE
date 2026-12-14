@@ -7,8 +7,8 @@ import {
   Sprout,
   Store,
   Ticket,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '../../ui/icons/index.ts';
 import { formatNumber, t, type CopyId } from '@roomate/content';
 import {
   Badge,
@@ -51,7 +51,7 @@ import styles from './shop.module.css';
  */
 
 /** One shelf's mark and name, by the category the server gives it. */
-const SHELF: Readonly<Record<string, { readonly icon: LucideIcon; readonly label: CopyId }>> = {
+const SHELF: Readonly<Record<string, { readonly icon: IconComponent; readonly label: CopyId }>> = {
   wearable: { icon: Shirt, label: 'shop.cat.wearable' },
   furniture: { icon: Armchair, label: 'shop.cat.furniture' },
   food: { icon: Cake, label: 'shop.cat.food' },

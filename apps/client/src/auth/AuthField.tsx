@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import styles from './account.module.css';

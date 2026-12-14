@@ -1,4 +1,4 @@
-import { Crown } from 'lucide-react';
+import { Crown } from './icons/index.ts';
 import { formatNumber, t, type CharacterId } from '@roomate/content';
 import { Avatar } from './Avatar.tsx';
 import { cx } from './cx.ts';

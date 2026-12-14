@@ -9,7 +9,7 @@
  * is told by the silence, not by a nought.
  */
 
-import { Users } from 'lucide-react';
+import { Users } from '../../ui/icons/index.ts';
 import { formatNumber, t } from '@roomate/content';
 import styles from './map.module.css';
 

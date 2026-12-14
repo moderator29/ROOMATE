@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, House, RefreshCw, ThumbsDown, ThumbsUp, Users } from 'lucide-react';
+import { ChevronRight, House, RefreshCw, ThumbsDown, ThumbsUp, Users } from '../ui/icons/index.ts';
 import {
   BOND_MOVERS,
   FLAT_3B,

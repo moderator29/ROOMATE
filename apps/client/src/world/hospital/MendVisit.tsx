@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BedDouble, HeartPulse, Receipt } from 'lucide-react';
+import { BedDouble, HeartPulse, Receipt } from '../../ui/icons/index.ts';
 import {
   MEND,
   MEND_BED_ID,

@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import { Mic } from 'lucide-react';
+import { Mic } from '../ui/icons/index.ts';
 import type { Group } from 'three';
 import { CHARACTER_HEIGHT_M } from '../scene/normaliseCharacter.ts';
 import type { MotionRef } from '../scene/CharacterRig.tsx';

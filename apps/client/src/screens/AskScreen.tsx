@@ -8,7 +8,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { HandCoins, Inbox, Send } from 'lucide-react';
+import { HandCoins, Inbox, Send } from '../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { isUsername, requestsAwaiting, requestsToPay } from '@roomate/sim';
 import { Badge, Button, EmptyState, Field, Panel, Screen } from '../ui/index.ts';

@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { ArrowLeft, Flag, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Flag, Volume2, VolumeX } from '../../ui/icons/index.ts';
 import { REPORT_REASONS, tc } from '@roomate/content';
 import { reportReasonSchema } from '@roomate/shared';
 import { Button } from '../../ui/index.ts';

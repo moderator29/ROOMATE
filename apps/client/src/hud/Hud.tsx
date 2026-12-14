@@ -14,7 +14,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { j, t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from '../ui/icons/index.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';

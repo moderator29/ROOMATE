@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect } from 'react';
-import { Check, Link2, Users } from 'lucide-react';
+import { Check, Link2, Users } from '../ui/icons/index.ts';
 import { useNetStore } from './store.ts';
 import { shareLink } from './config.ts';
 import './net.css';

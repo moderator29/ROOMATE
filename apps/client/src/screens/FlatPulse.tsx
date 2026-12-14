@@ -1,4 +1,4 @@
-import { Clock, Users } from 'lucide-react';
+import { Clock, Users } from '../ui/icons/index.ts';
 import { PHASE_LABEL, t } from '@roomate/content';
 import { useGameStore } from '../game/store.ts';
 import styles from './FlatPulse.module.css';

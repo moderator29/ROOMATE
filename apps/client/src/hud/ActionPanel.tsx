@@ -28,7 +28,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Car, DoorOpen, Footprints, Hand, MoreHorizontal, Store, UserRound, X } from 'lucide-react';
+import { Car, DoorOpen, Footprints, Hand, MoreHorizontal, Store, UserRound, X } from '../ui/icons/index.ts';
 import { ACTION_COPY, PANEL_COPY, t } from '@roomate/content';
 import type { InteractionKind } from '@roomate/shared';
 import { Sheet, tap } from '../ui/index.ts';

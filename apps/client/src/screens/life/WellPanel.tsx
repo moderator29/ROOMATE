@@ -7,7 +7,7 @@
  * down with something can always point at the row that said it was coming.
  */
 
-import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from 'lucide-react';
+import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from '../../ui/icons/index.ts';
 import { tl } from '@roomate/content';
 import { riskBand, type RiskCause } from '@roomate/sim';
 import { Panel } from '../../ui/index.ts';

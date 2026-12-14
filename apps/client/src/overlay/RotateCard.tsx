@@ -21,7 +21,7 @@
  */
 
 import { t } from '@roomate/content';
-import { RotateCw } from 'lucide-react';
+import { RotateCw } from '../ui/icons/index.ts';
 import { Button, useIsUpright, Wordmark } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import styles from './RotateCard.module.css';

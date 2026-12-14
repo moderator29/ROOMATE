@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { RotateCw } from '../ui/icons/index.ts';
 import { useNetStore } from './store.ts';
 import { requestRetry } from './NetProvider.tsx';
 import './net.css';

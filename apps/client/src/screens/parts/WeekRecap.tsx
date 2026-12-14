@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Brush, CalendarCheck, Coins, Medal } from 'lucide-react';
+import { Brush, CalendarCheck, Coins, Medal } from '../../ui/icons/index.ts';
 import { formatCoinsFull, t, type DayGrade } from '@roomate/content';
 import { Button, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
 import type { WeekSummary } from '../../state/dayRecap.ts';

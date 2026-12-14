@@ -13,7 +13,7 @@ import {
   Shuffle,
   Umbrella,
   Undo2,
-} from 'lucide-react';
+} from '../ui/icons/index.ts';
 import {
   BUILD_PRESETS,
   CREATE_ACCESSORIES,

@@ -54,5 +54,11 @@
   "skins": 0,
   "size": [0.82, 1.023, 0.987],
   "min": [-0.407, 0, -0.575],
-  "max": [0.414, 1.023, 0.411]
+  "max": [0.414, 1.023, 0.411],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+    "https://api.polyhaven.com/files/modern_arm_chair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts modern_arm_chair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/modern_arm_chair_01.gltf ph-modern-arm-chair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

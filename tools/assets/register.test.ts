@@ -8,15 +8,10 @@ import {
   type AssetEntry,
   type InboxEntry,
 } from '../../packages/shared/src/assetRegister.ts';
-import {
-  CREDITS_HEADING,
-  appendAssetsCsv,
-  appendCredit,
-  assetsCsvRow,
-  csvField,
-} from './bookkeeping.ts';
+import { recipeFor } from './fetch.ts';
 import { foldBatch } from './fold.ts';
 import { intakeRefusal } from './intake-gate.ts';
+import { intakeArguments, writtenFiles } from './intake.ts';
 import { PipelineError, applyStatus } from './pipeline.ts';
 
 const ON = '2026-12-14';
@@ -389,6 +384,52 @@ describe('helpers', () => {
   });
 });
 
+describe('a candidate file that is not in git', () => {
+  const withFile = { candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' };
+  const recordOnly = (path: string): boolean => !path.endsWith('.glb');
+
+  it('is accepted when its licence note and facts are in the repository', () => {
+    const entry = registered(withFile);
+    expect(checkRegister({ version: 1, assets: [entry] }, recordOnly)).toEqual([]);
+  });
+
+  it('is refused without its licence note or facts', () => {
+    const result = foldBatch(
+      [],
+      { lane: 'lane-33', assets: [candidate(withFile)] },
+      {
+        on: ON,
+        fileExists: (path) => !path.endsWith('.glb') && !path.endsWith('LICENCE.md'),
+      },
+    );
+    expect(result.refused[0]?.reason).toContain('LICENCE.md is not in the repository');
+  });
+
+  it('must sit in the folder named after its id', () => {
+    const elsewhere = { ...registered(), candidateFile: 'assets/gallery/candidates/other/x.glb' };
+    expect(checkRegister({ version: 1, assets: [elsewhere] }, present).join('\n')).toContain(
+      'must be under assets/gallery/candidates/park-bench/',
+    );
+  });
+
+  it('is fetched only from open sources', () => {
+    const open = registered(withFile);
+    expect(recipeFor(open)).toMatchObject({ recipe: null });
+    expect(
+      recipeFor({ ...open, source: { ...open.source, url: 'https://polyhaven.com/a/park_bench' } }),
+    ).toEqual({ recipe: 'polyhaven-model' });
+    expect(
+      recipeFor({
+        ...open,
+        source: { ...open.source, url: 'https://polyhaven.com/a/x', needsAccount: true },
+      }),
+    ).toMatchObject({
+      recipe: null,
+      refused: expect.stringContaining('needs an account') as string,
+    });
+  });
+});
+
 describe('the intake gate', () => {
   const withFile = { candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' };
 
@@ -408,7 +449,7 @@ describe('the intake gate', () => {
       on: ON,
     });
     expect(intakeRefusal(approved, present)).toBeNull();
-    expect(intakeRefusal(approved, () => false)).toContain('no candidate file');
+    expect(intakeRefusal(approved, () => false)).toContain('pnpm assets:fetch park-bench');
   });
 
   it('refuses a forged approval and a licence that forbids modification', () => {
@@ -422,57 +463,63 @@ describe('the intake gate', () => {
   });
 });
 
-describe('the bookkeeping', () => {
-  const approved = (): AssetEntry =>
-    applyStatus(registered(), {
-      status: 'approved',
-      by: MAIN_COORDINATOR,
-      why: 'Four angles, licence read',
-      on: ON,
-    });
-  const output = {
-    file: 'apps/client/public/assets/gallery/park-bench/park-bench.glb',
-    notes: '1,200 triangles, 90 kB',
+describe('the hand-over to the intake', () => {
+  const approved = (overrides: Partial<InboxEntry> = {}): AssetEntry =>
+    applyStatus(
+      registered({
+        candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb',
+        ...overrides,
+      }),
+      { status: 'approved', by: MAIN_COORDINATOR, why: 'Four angles, licence read', on: ON },
+    );
+  const options = {
+    kind: 'prop-small',
+    out: 'apps/client/public/assets/props',
+    hero: false,
+    dryRun: false,
   };
 
-  it('logs a file once in ASSETS.csv, with the approval', () => {
-    const header = 'file,source,licence,author,tool,date,notes\n';
-    const row = assetsCsvRow(approved(), output, 'tools/assets/intake.ts', ON);
-    const once = appendAssetsCsv(header, [row]);
-    expect(once).toContain('approved by main-coordinator on 2026-12-14');
+  it('passes the provenance from the register, so it is never typed twice', () => {
+    expect(intakeArguments(approved(), options)).toEqual([
+      'assets/gallery/candidates/park-bench/park-bench.glb',
+      '--kind',
+      'prop-small',
+      '--name',
+      'park-bench',
+      '--out',
+      'apps/client/public/assets/props',
+      '--licence',
+      'CC0-1.0',
+      '--source-url',
+      'https://example.org/a/park-bench',
+      '--author',
+      'A. Maker',
+      '--title',
+      'Park bench',
+    ]);
+  });
+
+  it('carries the credit line for an attribution licence, and refuses one without it', () => {
+    const credited = approved({
+      licence: { ...candidate().licence, name: 'CC BY 4.0', attribution: 'Bench by A. Maker' },
+    });
+    const args = intakeArguments(credited, options);
+    expect(args).toContain('CC-BY-4.0');
+    expect(args).toContain('Bench by A. Maker');
+    const bare = approved({ licence: { ...candidate().licence, name: 'CC BY 4.0' } });
+    expect(intakeArguments(bare, options)).toContain('no credit line');
+  });
+
+  it('refuses a licence the intake does not accept', () => {
+    const odd = approved({ licence: { ...candidate().licence, name: 'Standard marketplace' } });
+    expect(intakeArguments(odd, options)).toContain('not a licence the intake accepts');
+  });
+
+  it('reads the written files from the intake report', () => {
     expect(
-      once
-        .split('\n')[1]
-        ?.startsWith(`${output.file},https://example.org/a/park-bench,CC0 1.0,A. Maker,`),
-    ).toBe(true);
-    expect(appendAssetsCsv(once, [row])).toBe(once);
-  });
-
-  it('quotes a field with a comma', () => {
-    expect(csvField('a, "b"')).toBe('"a, ""b"""');
-    expect(csvField('plain')).toBe('plain');
-  });
-
-  it('adds a credit under one heading, once', () => {
-    const start = '# Credits\n\n## Sound\n\n- a sound\n';
-    const once = appendCredit(start, approved());
-    expect(once).toContain(CREDITS_HEADING);
-    expect(once).toContain(
-      '**Park bench** by A. Maker (Example Library) — CC0 1.0, no credit required',
-    );
-    expect(appendCredit(once, approved())).toBe(once);
-    const other: AssetEntry = {
-      ...approved(),
-      name: 'Lamp',
-      source: { ...approved().source, url: 'https://example.org/a/lamp' },
-      licence: {
-        ...approved().licence,
-        name: 'CC BY 4.0',
-        attribution: 'Lamp by A. Maker, CC BY 4.0',
-      },
-    };
-    const twice = appendCredit(once, other);
-    expect(twice.match(/## Models and textures/g)).toHaveLength(1);
-    expect(twice).toContain('**credit required**: Lamp by A. Maker, CC BY 4.0');
+      writtenFiles({ levels: [{ file: 'a/b.glb' }, { file: 'a/b.lod1.glb' }], pass: true }),
+    ).toEqual(['a/b.glb', 'a/b.lod1.glb']);
+    expect(writtenFiles({ levels: [] })).toBeNull();
+    expect(writtenFiles('nonsense')).toBeNull();
   });
 });

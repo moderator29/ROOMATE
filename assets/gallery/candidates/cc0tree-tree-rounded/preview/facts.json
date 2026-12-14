@@ -1,0 +1,17 @@
+{
+  "bytes": 20872,
+  "triangles": 272,
+  "vertices": 816,
+  "meshes": 1,
+  "nodes": 2,
+  "materials": ["Material"],
+  "textures": [],
+  "textureBytes": 0,
+  "sizeMetres": [302.456, 450, 302.456],
+  "min": [-151.228, 0, -151.228],
+  "max": [151.228, 450, 151.228],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

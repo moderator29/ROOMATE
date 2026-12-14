@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.3, 0.63, 0.359],
   "min": [-0.15, 0.002, -0.193],
-  "max": [0.15, 0.632, 0.165]
+  "max": [0.15, 0.632, 0.165],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/WetFloorSign_01/WetFloorSign_01_1k.gltf",
+    "https://api.polyhaven.com/files/WetFloorSign_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts WetFloorSign_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/WetFloorSign_01.gltf ph-wetfloorsign-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

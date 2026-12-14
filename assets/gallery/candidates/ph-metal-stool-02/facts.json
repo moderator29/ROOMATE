@@ -1,0 +1,43 @@
+{
+  "id": "ph-metal-stool-02",
+  "file": "assets/gallery/candidates/ph-metal-stool-02/ph-metal-stool-02.glb",
+  "bytes": 552164,
+  "triangles": 6532,
+  "vertices": 4490,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "metal_stool_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 83208
+    },
+    {
+      "name": "metal_stool_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 144312
+    },
+    {
+      "name": "metal_stool_02_metal-metal_stool_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 139772
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.448, 0.458, 0.473],
+  "min": [-0.224, 0, -0.235],
+  "max": [0.224, 0.458, 0.238],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_02/metal_stool_02_1k.gltf",
+    "https://api.polyhaven.com/files/metal_stool_02"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts metal_stool_02 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/metal_stool_02.gltf ph-metal-stool-02",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

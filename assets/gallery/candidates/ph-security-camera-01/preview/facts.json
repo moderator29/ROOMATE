@@ -1,0 +1,39 @@
+{
+  "bytes": 545108,
+  "triangles": 13571,
+  "vertices": 9544,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["security_camera_01", "security_camera_01_glass"],
+  "textures": [
+    {
+      "name": "security_camera_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34770
+    },
+    {
+      "name": "security_camera_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70774
+    },
+    {
+      "name": "security_camera_01_metal-security_camera_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 49930
+    }
+  ],
+  "textureBytes": 155474,
+  "sizeMetres": [0.17, 0.286, 0.553],
+  "min": [-0.085, -0.025, -0.303],
+  "max": [0.085, 0.261, 0.25],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

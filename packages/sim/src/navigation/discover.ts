@@ -115,7 +115,7 @@ export function discover(
       (record) =>
         query.filter === undefined || query.filter === null || record.filter === query.filter,
     )
-    .filter((record) => includeUnavailable || record.status === 'open')
+    .filter((record) => includeUnavailable || record.stage === 'open')
     .filter(
       (record) => query.city === null || record.city === query.city || record.id === query.city,
     )
@@ -131,7 +131,7 @@ export function discover(
     .sort(
       (a, b) =>
         (searching ? b.score - a.score : 0) ||
-        Number(a.record.status !== 'open') - Number(b.record.status !== 'open') ||
+        Number(a.record.stage !== 'open') - Number(b.record.stage !== 'open') ||
         a.metres - b.metres ||
         a.record.name.localeCompare(b.record.name),
     )

@@ -31,6 +31,7 @@ export const FLOOR_FURNITURE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'drip-stand',
   'drying-rack',
   'exam-stool',
+  'floor-lamp',
   'lamp',
   'plant',
   'rope-barrier',

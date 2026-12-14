@@ -15,7 +15,9 @@
 import {
   ChevronDown,
   ChevronRight,
+  ClipboardCheck,
   Columns2,
+  HandCoins,
   ImageOff,
   PackageOpen,
   RefreshCw,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AssetEntry } from '../../../../../packages/shared/src/assetRegister.ts';
+import { awaitsDecision, founderList } from '../../../../../packages/shared/src/assetLists.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
@@ -33,6 +36,8 @@ import { IconButton } from '../../ui/IconButton.tsx';
 import { LoadingState } from '../../ui/LoadingState.tsx';
 import { AccessMarks, LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
 import { Compare } from './Compare.tsx';
+import { Decisions } from './Decisions.tsx';
+import { FounderView } from './FounderView.tsx';
 import {
   NO_FILTERS,
   categoryTree,
@@ -58,21 +63,26 @@ type Load =
 interface Route {
   readonly asset: string | null;
   readonly compare: readonly string[];
-  readonly comparing: boolean;
+  readonly view: View;
 }
+
+/** What the main pane shows. Compare covers the whole page; the others share the rail. */
+type View = 'browse' | 'compare' | 'decisions' | 'founder';
+const VIEWS: readonly View[] = ['browse', 'compare', 'decisions', 'founder'];
 
 /** The address carries what is open, so a view can be linked in a hand-back. */
 function readRoute(): Route {
   const params = new URLSearchParams(window.location.hash.slice(1));
   const compare = (params.get('compare') ?? '').split(',').filter(Boolean).slice(0, MAX_COMPARE);
-  return { asset: params.get('asset'), compare, comparing: params.get('view') === 'compare' };
+  const view = VIEWS.find((each) => each === params.get('view')) ?? 'browse';
+  return { asset: params.get('asset'), compare, view };
 }
 
 function writeRoute(route: Route): void {
   const params = new URLSearchParams();
   if (route.asset !== null) params.set('asset', route.asset);
   if (route.compare.length > 0) params.set('compare', route.compare.join(','));
-  if (route.comparing) params.set('view', 'compare');
+  if (route.view !== 'browse') params.set('view', route.view);
   const hash = params.toString();
   window.history.replaceState(null, '', hash === '' ? window.location.pathname : `#${hash}`);
 }
@@ -192,11 +202,22 @@ export function AssetGallery(): React.JSX.Element {
     (value) => value !== null,
   ).length;
 
+  const browsing = route.view === 'browse' || route.view === 'compare';
+  const waiting = useMemo(() => assets.filter(awaitsDecision).length, [assets]);
+  const forFounder = useMemo(() => {
+    const list = founderList(assets);
+    return list.needsAccount.length + list.paid.length;
+  }, [assets]);
+
   const toggleCompare = (id: string): void => {
     const compare = route.compare.includes(id)
       ? route.compare.filter((other) => other !== id)
       : [...route.compare, id].slice(0, MAX_COMPARE);
-    setRoute({ ...route, compare, comparing: route.comparing && compare.length >= 2 });
+    setRoute({
+      ...route,
+      compare,
+      view: route.view === 'compare' && compare.length < 2 ? 'browse' : route.view,
+    });
   };
 
   const toggleBranch = (name: string): void => {
@@ -241,7 +262,7 @@ export function AssetGallery(): React.JSX.Element {
           disabled={compared.length < 2}
           testId="open-compare"
           onClick={() => {
-            setRoute({ ...route, asset: null, comparing: true });
+            setRoute({ ...route, asset: null, view: 'compare' });
           }}
         >
           {compared.length > 0 ? `Compare (${String(compared.length)})` : 'Compare'}
@@ -333,8 +354,42 @@ export function AssetGallery(): React.JSX.Element {
           <button
             type="button"
             className={styles.branch}
-            aria-pressed={filters.category === null}
+            data-testid="open-decisions"
+            aria-pressed={route.view === 'decisions'}
             onClick={() => {
+              setRoute({ ...route, view: 'decisions' });
+            }}
+          >
+            <span className={styles.branchName}>
+              <ClipboardCheck aria-hidden />
+              Decisions waiting
+            </span>
+            <span className={styles.branchCount} data-alert={waiting > 0}>
+              {waiting}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={styles.branch}
+            data-testid="open-founder"
+            aria-pressed={route.view === 'founder'}
+            onClick={() => {
+              setRoute({ ...route, view: 'founder' });
+            }}
+          >
+            <span className={styles.branchName}>
+              <HandCoins aria-hidden />
+              Needs the founder
+            </span>
+            <span className={styles.branchCount}>{forFounder}</span>
+          </button>
+          <hr className={styles.rule} />
+          <button
+            type="button"
+            className={styles.branch}
+            aria-pressed={browsing && filters.category === null}
+            onClick={() => {
+              setRoute({ ...route, view: 'browse' });
               setFilters({ ...filters, category: null, subcategory: null });
             }}
           >
@@ -364,9 +419,12 @@ export function AssetGallery(): React.JSX.Element {
                   <button
                     type="button"
                     className={styles.branch}
-                    aria-pressed={filters.category === node.name && filters.subcategory === null}
+                    aria-pressed={
+                      browsing && filters.category === node.name && filters.subcategory === null
+                    }
                     data-empty={node.count === 0}
                     onClick={() => {
+                      setRoute({ ...route, view: 'browse' });
                       setFilters({ ...filters, category: node.name, subcategory: null });
                     }}
                   >
@@ -381,10 +439,13 @@ export function AssetGallery(): React.JSX.Element {
                       type="button"
                       className={styles.leaf}
                       aria-pressed={
-                        filters.category === node.name && filters.subcategory === sub.name
+                        browsing &&
+                        filters.category === node.name &&
+                        filters.subcategory === sub.name
                       }
                       data-empty={sub.count === 0}
                       onClick={() => {
+                        setRoute({ ...route, view: 'browse' });
                         setFilters({ ...filters, category: node.name, subcategory: sub.name });
                       }}
                     >
@@ -412,7 +473,23 @@ export function AssetGallery(): React.JSX.Element {
               />
             </div>
           )}
-          {load.state === 'ready' && shown.length === 0 && (
+          {load.state === 'ready' && route.view === 'decisions' && (
+            <Decisions
+              assets={assets}
+              onInspect={(id) => {
+                setRoute({ ...route, asset: id });
+              }}
+            />
+          )}
+          {load.state === 'ready' && route.view === 'founder' && (
+            <FounderView
+              assets={assets}
+              onInspect={(id) => {
+                setRoute({ ...route, asset: id });
+              }}
+            />
+          )}
+          {load.state === 'ready' && browsing && shown.length === 0 && (
             <div className={styles.message}>
               {assets.length === 0 ? (
                 <EmptyState
@@ -440,7 +517,7 @@ export function AssetGallery(): React.JSX.Element {
               )}
             </div>
           )}
-          {shown.length > 0 && (
+          {browsing && shown.length > 0 && (
             <ul className={styles.grid} data-testid="asset-grid">
               {shown.map((asset) => (
                 <Card
@@ -450,7 +527,7 @@ export function AssetGallery(): React.JSX.Element {
                   inCompare={route.compare.includes(asset.id)}
                   compareFull={route.compare.length >= MAX_COMPARE}
                   onInspect={() => {
-                    setRoute({ ...route, asset: asset.id, comparing: false });
+                    setRoute({ ...route, asset: asset.id });
                   }}
                   onToggleCompare={() => {
                     toggleCompare(asset.id);
@@ -462,7 +539,7 @@ export function AssetGallery(): React.JSX.Element {
         </main>
       </div>
 
-      {route.comparing && compared.length >= 2 && inspected === null && (
+      {route.view === 'compare' && compared.length >= 2 && inspected === null && (
         <Compare
           assets={compared}
           onRemove={toggleCompare}
@@ -470,7 +547,7 @@ export function AssetGallery(): React.JSX.Element {
             setRoute({ ...route, asset: id });
           }}
           onClose={() => {
-            setRoute({ ...route, comparing: false });
+            setRoute({ ...route, view: 'browse' });
           }}
         />
       )}

@@ -35,16 +35,30 @@ function shade(value: number): string {
   return `rgb(${byte} ${byte} ${byte})`;
 }
 
-/** Fine speckle everywhere, so no surface is one flat value. */
+/**
+ * Soft grain everywhere, so no surface is one flat value. Drawn small and
+ * scaled up smooth: it reads as weathering, never as pixels.
+ */
 function speckle(context: CanvasRenderingContext2D, size: number, strength: number): void {
-  const cell = 4;
-  for (let y = 0; y < size; y += cell) {
-    for (let x = 0; x < size; x += cell) {
-      const coarse = steady(Math.floor(x / 32), Math.floor(y / 32));
-      const fine = steady(x, y);
-      context.fillStyle = shade(1 - strength * (0.55 * fine + 0.45 * coarse));
-      context.fillRect(x, y, cell, cell);
+  const small = document.createElement('canvas');
+  const cells = 48;
+  small.width = cells;
+  small.height = cells;
+  const pen = small.getContext('2d');
+  if (pen === null) return;
+  for (let y = 0; y < cells; y += 1) {
+    for (let x = 0; x < cells; x += 1) {
+      const coarse = steady(Math.floor(x / 6), Math.floor(y / 6));
+      const fine = steady(x + 31, y + 17);
+      pen.fillStyle = shade(1 - strength * (0.5 * fine + 0.5 * coarse));
+      pen.fillRect(x, y, 1, 1);
     }
+  }
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  /* Drawn nine times round the middle so the smoothing wraps and the tile has no seam. */
+  for (const dx of [-1, 0, 1]) {
+    for (const dy of [-1, 0, 1]) context.drawImage(small, dx * size, dy * size, size, size);
   }
 }
 
@@ -96,27 +110,27 @@ function draw(pattern: SurfacePattern, context: CanvasRenderingContext2D, size: 
       lines(context, size, 4, 4, false);
       break;
     case 'leaf':
-      speckle(context, size, depth * 1.5);
+      speckle(context, size, depth * 0.75);
       return;
     case 'grain':
     case 'plain':
-      speckle(context, size, depth * 0.5);
+      speckle(context, size, depth * 0.4);
       return;
   }
   /* Grain over the units as well as between them. */
+  const grain = document.createElement('canvas');
+  grain.width = size;
+  grain.height = size;
+  const pen = grain.getContext('2d');
+  if (pen === null) return;
+  speckle(pen, size, depth * 0.5);
   context.globalCompositeOperation = 'multiply';
-  context.globalAlpha = 0.5;
-  for (let y = 0; y < size; y += 8) {
-    for (let x = 0; x < size; x += 8) {
-      context.fillStyle = shade(1 - depth * 0.5 * steady(x + 3, y + 5));
-      context.fillRect(x, y, 8, 8);
-    }
-  }
-  context.globalAlpha = 1;
+  context.drawImage(grain, 0, 0);
   context.globalCompositeOperation = 'source-over';
 }
 
-function patternTexture(pattern: SurfacePattern): Texture | null {
+/** The shared pattern texture for a surface pattern. Clone it to set a repeat of your own. */
+export function patternTexture(pattern: SurfacePattern): Texture | null {
   const found = textures.get(pattern);
   if (found !== undefined) return found;
   if (pattern === 'plain') {
@@ -187,8 +201,8 @@ export interface YardMaterial {
 }
 
 /** How bright a lit window or lamp head is at full night, against a tone-mapped sky. */
-const GLOW_NIGHT = 1.9;
-const CARD_NIGHT = 0.55;
+const GLOW_NIGHT = 1.3;
+const CARD_NIGHT = 0.34;
 
 export function makeMaterial(id: SurfaceId): YardMaterial {
   const def: SurfaceDef = RECS_SURFACES[id];

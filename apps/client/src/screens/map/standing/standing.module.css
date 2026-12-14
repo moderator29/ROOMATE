@@ -1,0 +1,228 @@
+/*
+ * How a place stands on the map (W-13). Design system v2: the neutral base,
+ * a 28 px chip, an 18 px icon rule, 44 px to the touch. Shape carries the
+ * meaning; the only colour is the place's own accent on the picked pin.
+ */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--chip);
+  padding: 0 var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-pill);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.open {
+  border-color: var(--c-cream);
+  background: color-mix(in srgb, var(--c-cream) 10%, transparent);
+}
+
+.locked {
+  background: var(--c-night-deep);
+}
+
+.built {
+  border-color: var(--c-night-line);
+  background: var(--c-night);
+  color: var(--c-cream-soft);
+}
+
+.planned {
+  border-style: dashed;
+  background: transparent;
+  color: var(--c-cream-soft);
+}
+
+.count {
+  padding-left: var(--s-1);
+  border-left: var(--outline-w) solid currentcolor;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ pins */
+
+.pin {
+  composes: reach from '../../../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--c-night-edge);
+  border-radius: 50%;
+  color: var(--c-cream);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.pinGlyph {
+  display: grid;
+  place-items: center;
+}
+
+.pin-open {
+  border-color: var(--c-cream);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-ambient);
+}
+
+.pin-locked {
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-ambient);
+}
+
+.pin-built {
+  border-color: var(--c-night-edge);
+  background: var(--c-night-deep);
+  color: var(--c-cream-soft);
+}
+
+.pin-planned {
+  border-style: dashed;
+  background: transparent;
+  color: var(--c-cream-soft);
+}
+
+.pinBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  composes: disc from '../../../ui/surface.module.css';
+  width: 18px;
+  height: 18px;
+}
+
+.pinPicked {
+  border-color: var(--theme-accent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--theme-accent) 35%, transparent),
+    var(--shadow-ambient);
+  transform: scale(1.12);
+}
+
+@media (hover: hover) {
+  .pin:hover {
+    transform: scale(1.08);
+  }
+
+  .pinPicked:hover {
+    transform: scale(1.12);
+  }
+}
+
+.pin:active {
+  transform: scale(0.95);
+}
+
+.pin:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- legend */
+
+.legend {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.legendChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendKey {
+  composes: reachChip from '../../../ui/surface.module.css';
+  display: inline-flex;
+  min-height: var(--chip);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .legendKey:hover:not(:disabled) {
+    box-shadow: 0 0 0 2px var(--c-night-edge);
+  }
+}
+
+.legendKey:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.legendKey:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.legendKey:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.legendKeyOn {
+  box-shadow: 0 0 0 2px var(--theme-accent);
+}
+
+.legendMeaning {
+  margin: 0;
+  min-height: 1.3em;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ note */
+
+.note {
+  composes: well from '../../../ui/surface.module.css';
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  box-shadow: none;
+}
+
+.noteLine {
+  margin: 0;
+  color: var(--c-cream);
+  font-size: var(--t-body);
+  line-height: 1.35;
+}
+
+.noteHow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding-top: var(--s-2);
+  border-top: var(--outline-w) solid var(--c-night-line);
+  width: 100%;
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+}

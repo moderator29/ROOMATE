@@ -1,0 +1,25 @@
+{
+  "bytes": 17548,
+  "triangles": 126,
+  "vertices": 232,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["citybits_texture"],
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "textureBytes": 7894,
+  "sizeMetres": [0.566, 0.317, 0.352],
+  "min": [-0.283, 0, -0.176],
+  "max": [0.283, 0.317, 0.176],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

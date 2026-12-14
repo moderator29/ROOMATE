@@ -1,0 +1,39 @@
+{
+  "bytes": 368248,
+  "triangles": 5528,
+  "vertices": 4920,
+  "meshes": 3,
+  "nodes": 3,
+  "materials": ["gallinera_table"],
+  "textures": [
+    {
+      "name": "gallinera_table_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64756
+    },
+    {
+      "name": "gallinera_table_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44798
+    },
+    {
+      "name": "gallinera_table_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64716
+    }
+  ],
+  "textureBytes": 174270,
+  "sizeMetres": [0.83, 0.488, 0.518],
+  "min": [-0.415, 0, -0.259],
+  "max": [0.415, 0.488, 0.259],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

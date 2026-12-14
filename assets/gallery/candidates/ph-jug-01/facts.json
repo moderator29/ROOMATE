@@ -1,0 +1,43 @@
+{
+  "id": "ph-jug-01",
+  "file": "assets/gallery/candidates/ph-jug-01/ph-jug-01.glb",
+  "bytes": 223628,
+  "triangles": 5770,
+  "vertices": 3202,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "jug_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 2512
+    },
+    {
+      "name": "jug_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 36424
+    },
+    {
+      "name": "jug_01_metal-jug_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45714
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.275, 0.211, 0.168],
+  "min": [-0.152, 0, -0.084],
+  "max": [0.123, 0.212, 0.084],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jug_01/jug_01_1k.gltf",
+    "https://api.polyhaven.com/files/jug_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts jug_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/jug_01.gltf ph-jug-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

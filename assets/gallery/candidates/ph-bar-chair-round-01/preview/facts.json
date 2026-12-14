@@ -1,0 +1,39 @@
+{
+  "bytes": 1272800,
+  "triangles": 14373,
+  "vertices": 29091,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["Bar Chair"],
+  "textures": [
+    {
+      "name": "bar_chair_round_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48680
+    },
+    {
+      "name": "bar_chair_round_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86166
+    },
+    {
+      "name": "bar_chair_round_01_metal-bar_chair_round_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 118788
+    }
+  ],
+  "textureBytes": 253634,
+  "sizeMetres": [0.483, 0.751, 0.486],
+  "min": [-0.229, 0, -0.244],
+  "max": [0.254, 0.751, 0.242],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

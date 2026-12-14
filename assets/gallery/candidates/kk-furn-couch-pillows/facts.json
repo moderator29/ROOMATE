@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [3, 1.224, 1.6],
   "min": [-1.5, 0, -0.75],
-  "max": [1.5, 1.224, 0.85]
+  "max": [1.5, 1.224, 0.85],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/96d5930a8dbdb363409bbc2d3341718b00e17c9c/addons/kaykit_furniture_bits/Assets/gltf/couch_pillows.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_furniture_bits/Assets/gltf/couch_pillows.gltf kk-furn-couch-pillows",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

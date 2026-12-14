@@ -1,0 +1,53 @@
+{
+  "bytes": 614040,
+  "triangles": 16356,
+  "vertices": 11153,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["ceiling_fan"],
+  "textures": [
+    {
+      "name": "ceiling_fan_emissive",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4860
+    },
+    {
+      "name": "ceiling_fan_spec",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 3824
+    },
+    {
+      "name": "ceiling_fan_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44484
+    },
+    {
+      "name": "ceiling_fan_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33858
+    },
+    {
+      "name": "ceiling_fan_metal-ceiling_fan_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68862
+    }
+  ],
+  "textureBytes": 155888,
+  "sizeMetres": [1.463, 0.516, 1.463],
+  "min": [-0.732, -0.516, -0.731],
+  "max": [0.731, 0, 0.732],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -40,11 +40,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. Plain, clean, generic shapes with no maker likeness; about 7.7k faces a car. Below the hero bar (flat glass, simple wheels) but right for street distance. The same pack is sold with interiors on Superhive for $89.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-generic-passenger-car-pack-20f9af/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -90,11 +90,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. The strongest free car found: full interior, opening doors, bonnet and boot, engine bay, detailed multi-spoke wheels, PBR paint. 137k faces, so it needs the intake to cut it to 50k hero and 10k near. Creator calls it a concept; the front has four round lamps and a grille that must be checked against real muscle cars before approval, and any plate text removed.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-muscle-car-concept-aa5dbd/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -140,11 +140,11 @@
       "replaces": null,
       "qualityNotes": "Creator says it is \"made by German manufacturer\" and the shape is a recognisable real hatchback, with a dated plate. Real design.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-compact-hatchback-abbd4e/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "rejected",
@@ -190,11 +190,11 @@
       "replaces": null,
       "qualityNotes": "Original late-90s concept shape, 13k faces, opaque black glass, no interior, simple wheels. Below the bar for a hero; acceptable far away.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -240,11 +240,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. Game-ready 16.5k faces, PBR, glass with a cabin behind it, good wheels. Creator gives unconditional permission and credits are optional. It reads as a generic European budget SUV; the grille and lamps should be reworked to the maker before use, and the plate text removed.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-urban-10-low-poly-model-2866ef/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -290,11 +290,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. 28k faces, strong boxy silhouette, knobbly tyres, roof and bumpers, matches Ironvale's language (boxy, tall, big tyres). Inspired by 1960s utility wagons without copying one. Plate text to remove.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-bokaroo-67-low-poly-model-22015d/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -340,11 +340,11 @@
       "replaces": null,
       "qualityNotes": "21k faces, good finish, but the creator says it uses \"a well-known car from the 90s\". Likeness must be checked before it goes further.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -390,11 +390,11 @@
       "replaces": null,
       "qualityNotes": "Chunky toy proportions with oversized wheels and a body kit. Stylised, but the founder asked us to avoid oversized wheels; not our language.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -440,11 +440,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. An original design with its own light signature (an angled light line front and rear), glass roof, 61k faces. No interior visible and wheels are plain discs: both need work. Closest thing found to the concept references.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-futuristic-suv-b312a1/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -490,11 +490,11 @@
       "replaces": null,
       "qualityNotes": "Original concept, 198k faces. The Sketchfab licence field says Free Standard, which forbids making the file available stand-alone; the description says public domain (CC0). The two disagree, so it cannot be used until the creator confirms in writing.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -540,11 +540,11 @@
       "replaces": null,
       "qualityNotes": "10k faces. The low version of the same creator's superbike: the fairing is right but the wheels are faceted and flat-coloured. Use the v1.1 below instead and let the intake make the low tiers.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -590,11 +590,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. A generic full-fairing superbike, not a copy of one maker's: detailed engine, frame, forks, discs, screen. 94k faces, 21 textures up to 2k, so the intake must cut it to 25k hero and 5k near and repaint it (the yellow and green are not ours). Single-sided swingarm and winglets would have to be added to match Sabrecut's cues.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-superbike-v1-1-free-download-82b69f/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -640,11 +640,11 @@
       "replaces": null,
       "qualityNotes": "The public viewer would not display this model, so it could not be inspected. 56k faces, 76 textures.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-superbike-concept-for-games-1-6-a76053/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -690,11 +690,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. Despite its name this is a pedal bicycle: full-suspension frame, spoked wheels, disc brakes, drivetrain. 71k faces. Creator says it follows no single real model. The camouflage paint must go.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-sports-bike-f1d8d0/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -740,11 +740,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. High quality: spoked wheels, engine with fins, twin shocks, leather seat, round lamp. 95k faces on one material. Realistic weathering would need cleaning to sit beside our paint.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-cafe-racer-c02dec/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -790,11 +790,11 @@
       "replaces": null,
       "qualityNotes": "Science-fiction machine with enclosed wheels and lettering on the body. Not our world; text would have to be removed.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -840,11 +840,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. A stylised cruiser with real craft: V-twin, chrome pipes, whitewall tyres, round lamp, mirrors. Its rounded, slightly cartoon proportions sit well beside the raccoons. 99k faces to cut down.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-38404e/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-motorcycle-38404e/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -890,11 +890,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. Game-ready dirt bike at about 3k triangles each with number boards. Good for mid and far tiers; too light for a hero. Race numbers are fine; no maker marks seen.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-mid-poly-dirt-bike-3009c8/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -940,11 +940,11 @@
       "replaces": null,
       "qualityNotes": "A pack of five tiny low-poly two-wheelers on one material. Toy-like; far tier only.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -990,11 +990,11 @@
       "replaces": null,
       "qualityNotes": "The creator names it as a real 1976 scooter by a real maker. Real design.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-old-scooter-5e9b50/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "rejected",
@@ -1040,11 +1040,11 @@
       "replaces": null,
       "qualityNotes": "A stand-up kick scooter, not a motor scooter. Wrong kind of vehicle for this slot.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-retro-scooter-129f71/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "rejected",
@@ -1090,11 +1090,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. A charming rounded retro scooter: leg shield, flat floor, leather seat, round lamp in the bars, mirrors, vented cowls. 16k faces, so it is close to budget already. It follows the classic Italian scooter type in general without a badge; the main coordinator should judge the likeness. Would be repainted two-tone with white sidewalls for Nippa.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-vintage-pink-retro-scooter-classic-3-faa545/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -1140,11 +1140,11 @@
       "replaces": null,
       "qualityNotes": "A stand-up electric kick scooter with a number on its deck. A different vehicle from a motor scooter; could serve the \"modern electric scooters\" line as street furniture.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-scooter-8f5246/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1190,11 +1190,11 @@
       "replaces": null,
       "qualityNotes": "A stand-up electric scooter with a cargo box and a triple lamp. 65k faces. Interesting silhouette; a different vehicle from a motor scooter.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1240,11 +1240,11 @@
       "replaces": null,
       "qualityNotes": "12k triangles, a small cruiser with panniers. Modest quality; the creator compares it to a real maker's style.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1290,11 +1290,11 @@
       "replaces": null,
       "qualityNotes": "A set of low-poly bicycles, 86k faces across the set.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1340,11 +1340,11 @@
       "replaces": null,
       "qualityNotes": "The creator names it as a rendition of a real maker's 1989 road bicycle. Real design.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-3d-road-bike-43860f/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "rejected",
@@ -1390,11 +1390,11 @@
       "replaces": null,
       "qualityNotes": "Three minimalist bicycles, 3k faces in all. Far tier only.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1440,11 +1440,11 @@
       "replaces": "The instanced box fleet in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "A generic single-engine light aircraft, 14.7k faces, by the creator of the superbike. Not a copy of a named type. A jump plane needs a wide side door; this would need one cut in.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-light-aircraft-a8dd34/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "shortlisted",
@@ -1490,11 +1490,11 @@
       "replaces": null,
       "qualityNotes": "A high-wing six-seat utility aircraft, the classic jump-plane layout, 32k faces, 90 materials. It is named as a real type by a real maker, so it is a likeness question for the main coordinator.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-cessna185-6453c2/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1540,11 +1540,11 @@
       "replaces": null,
       "qualityNotes": "A small original \"aircraft from the future\", 7k faces, made quickly. Low detail.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/preview-source.jpg"
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-1.webp",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-2.webp",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-3.webp",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-4.webp",
+        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/preview-source.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1588,12 +1588,12 @@
       },
       "intendedUse": "Far-tier service vehicles: ambulance, bus, fire engine, police cars, limousine, lorry",
       "replaces": null,
-      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack.",
+      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack. The downloaded archive is kept out of git (main coordinator, 14 December: models and archives are a local cache); fetch it again from the source page.",
       "previews": [
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.jpg",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.jpg",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.jpg",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.jpg"
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.webp",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.webp",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.webp",
+        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.webp"
       ],
       "candidateFile": null,
       "status": "discovered",

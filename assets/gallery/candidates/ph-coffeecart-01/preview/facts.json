@@ -1,0 +1,60 @@
+{
+  "bytes": 1248268,
+  "triangles": 27659,
+  "vertices": 21867,
+  "meshes": 3,
+  "nodes": 3,
+  "materials": ["CoffeeCart_01_cart", "CoffeeCart_01_props", "CoffeeCart_01_mugs"],
+  "textures": [
+    {
+      "name": "CoffeeCart_01_cart_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56340
+    },
+    {
+      "name": "CoffeeCart_01_cart_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 40968
+    },
+    {
+      "name": "CoffeeCart_01_cart_metallic-CoffeeCart_01_cart_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58688
+    },
+    {
+      "name": "CoffeeCart_01_props_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 65066
+    },
+    {
+      "name": "CoffeeCart_01_props_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 73594
+    },
+    {
+      "name": "CoffeeCart_01_props_metallic-CoffeeCart_01_props_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92838
+    }
+  ],
+  "textureBytes": 387494,
+  "sizeMetres": [2.168, 1.718, 1.074],
+  "min": [-1.397, 0.004, -0.558],
+  "max": [0.771, 1.722, 0.516],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

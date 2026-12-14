@@ -1,0 +1,15 @@
+{
+  "id": "ph-mat-concrete-tiles-02",
+  "file": "assets/gallery/candidates/ph-mat-concrete-tiles-02/ph-mat-concrete-tiles-02.glb",
+  "bytes": 241128,
+  "kind": "material",
+  "tileMetres": 1.8250000476837158,
+  "previewTriangles": 4098,
+  "source": "concrete_tiles_02",
+  "creator": "Charlotte Baglioni",
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/concrete_tiles_02"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts concrete_tiles_02 ph-mat-concrete-tiles-02",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
+}

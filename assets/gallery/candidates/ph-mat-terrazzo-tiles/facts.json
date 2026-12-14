@@ -1,0 +1,15 @@
+{
+  "id": "ph-mat-terrazzo-tiles",
+  "file": "assets/gallery/candidates/ph-mat-terrazzo-tiles/ph-mat-terrazzo-tiles.glb",
+  "bytes": 471712,
+  "kind": "material",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "source": "terrazzo_tiles",
+  "creator": "Amal Kumar",
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/terrazzo_tiles"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts terrazzo_tiles ph-mat-terrazzo-tiles",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
+}

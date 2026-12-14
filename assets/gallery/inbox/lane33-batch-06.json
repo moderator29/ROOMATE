@@ -1,0 +1,533 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "kk-city-car-hatchback",
+      "name": "Hatchback",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/car_hatchback.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1050,
+        "vertices": 1358,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.806 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 54384
+      },
+      "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
+      "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
+      "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-car-hatchback/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-car-hatchback/preview/close.webp",
+        "assets/gallery/candidates/kk-city-car-hatchback/preview/front.webp",
+        "assets/gallery/candidates/kk-city-car-hatchback/preview/side.webp",
+        "assets/gallery/candidates/kk-city-car-hatchback/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-car-hatchback/kk-city-car-hatchback.glb",
+      "status": "discovered",
+      "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
+    },
+    {
+      "id": "kk-city-car-sedan",
+      "name": "Sedan",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/car_sedan.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1078,
+        "vertices": 1408,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 56132
+      },
+      "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
+      "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
+      "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-car-sedan/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-car-sedan/preview/close.webp",
+        "assets/gallery/candidates/kk-city-car-sedan/preview/front.webp",
+        "assets/gallery/candidates/kk-city-car-sedan/preview/side.webp",
+        "assets/gallery/candidates/kk-city-car-sedan/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-car-sedan/kk-city-car-sedan.glb",
+      "status": "discovered",
+      "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
+    },
+    {
+      "id": "kk-city-car-stationwagon",
+      "name": "Station wagon",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/car_stationwagon.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1090,
+        "vertices": 1432,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.369 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 57008
+      },
+      "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
+      "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
+      "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-car-stationwagon/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-car-stationwagon/preview/close.webp",
+        "assets/gallery/candidates/kk-city-car-stationwagon/preview/front.webp",
+        "assets/gallery/candidates/kk-city-car-stationwagon/preview/side.webp",
+        "assets/gallery/candidates/kk-city-car-stationwagon/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-car-stationwagon/kk-city-car-stationwagon.glb",
+      "status": "discovered",
+      "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
+    },
+    {
+      "id": "kk-city-car-taxi",
+      "name": "Taxi",
+      "category": "Vehicles",
+      "subcategory": "Commercial vehicles",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/car_taxi.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1112,
+        "vertices": 1507,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.434 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 59496
+      },
+      "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
+      "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
+      "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-car-taxi/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-car-taxi/preview/close.webp",
+        "assets/gallery/candidates/kk-city-car-taxi/preview/front.webp",
+        "assets/gallery/candidates/kk-city-car-taxi/preview/side.webp",
+        "assets/gallery/candidates/kk-city-car-taxi/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-car-taxi/kk-city-car-taxi.glb",
+      "status": "discovered",
+      "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
+    },
+    {
+      "id": "kk-city-car-police",
+      "name": "Police car",
+      "category": "Vehicles",
+      "subcategory": "Commercial vehicles",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/car_police.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1172,
+        "vertices": 1604,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: the file measures 0.419 x 0.413 x 0.938 units (width, height, depth) and must be rescaled at intake",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 62972
+      },
+      "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
+      "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
+      "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6. The police car carries a shield badge on the door: check it is not a real force's.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-car-police/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-car-police/preview/close.webp",
+        "assets/gallery/candidates/kk-city-car-police/preview/front.webp",
+        "assets/gallery/candidates/kk-city-car-police/preview/side.webp",
+        "assets/gallery/candidates/kk-city-car-police/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-car-police/kk-city-car-police.glb",
+      "status": "discovered",
+      "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
+    },
+    {
+      "id": "ph-covered-car",
+      "name": "Covered Car",
+      "category": "Vehicles",
+      "subcategory": "Sedans",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/covered_car",
+        "creator": "MP",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 12592,
+        "vertices": 10722,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "covered_car_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58478
+          },
+          {
+            "name": "covered_car_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 61608
+          },
+          {
+            "name": "covered_car_metal-covered_car_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 97106
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.789, 1.411, 4.38],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2349276
+      },
+      "intendedUse": "For Lane 30 and the street lanes. A parked car under a dust cover: driveways, garages, back lots",
+      "replaces": "Parked box cars in apps/client/src/world/transit/parked.ts",
+      "qualityNotes": "A saloon under a grey tarpaulin, wheels showing. No maker can be recognised, so it is safe, and it is a detail that makes a driveway look lived in. Photoreal cloth, 12,592 triangles. A prop only: it cannot be driven. Shortlisted as set dressing, not as a vehicle.",
+      "previews": [
+        "assets/gallery/candidates/ph-covered-car/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-covered-car/preview/close.webp",
+        "assets/gallery/candidates/ph-covered-car/preview/front.webp",
+        "assets/gallery/candidates/ph-covered-car/preview/side.webp",
+        "assets/gallery/candidates/ph-covered-car/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-covered-car/ph-covered-car.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "itch-duhgless-psx-bike",
+      "name": "PSX Style Low-poly Bike",
+      "category": "Vehicles",
+      "subcategory": "Motorcycles",
+      "source": {
+        "site": "itch.io",
+        "url": "https://duhgless.itch.io/psx-style-low-poly-bike",
+        "creator": "Duhgless",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1800000
+      },
+      "intendedUse": "For Lane 30. A no-account, CC0 motorcycle to study",
+      "replaces": "The absence of any two-wheeler in the game (quality gap 4)",
+      "qualityNotes": "The page offers New-Bike.glb (1.8 MB) free under \"name your own price\", no account. Two warnings from the page itself: it is retro low-detail by design, so it will not stand close inspection, and it is tagged with a real maker's name, so the silhouette is probably a real cruiser and may fail the original-silhouette rule. NOT INSPECTED: nothing was downloaded or rendered here.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Free and CC0 by the page; the itch download step was not run. Likely below the bar; recorded so Lane 30 does not repeat the search."
+    },
+    {
+      "id": "itch-styloo-scooter",
+      "name": "Simple scooter (Styloo)",
+      "category": "Vehicles",
+      "subcategory": "Scooters",
+      "source": {
+        "site": "itch.io",
+        "url": "https://styloo.itch.io/scooter",
+        "creator": "styloo",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$3.00 USD or more"
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["fbx", "glb"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 30. A stylised scooter with colour variants",
+      "replaces": "The absence of any two-wheeler in the game (quality gap 4)",
+      "qualityNotes": "A stylised game-ready scooter with many colour variants, rated 4.9 from 11 ratings. CC0 once bought, so it could be modified freely into an original silhouette. Whether its shape is original or the iconic classic scooter could not be judged without the file. NOT INSPECTED: nothing was downloaded or rendered here.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "PAID: $3.00 USD minimum. Not bought. For the founder's decision."
+    },
+    {
+      "id": "superhive-motorcycle-asset-pack",
+      "name": "Motorcycle Asset Pack: 20 game-ready PBR motorcycles",
+      "category": "Vehicles",
+      "subcategory": "Superbikes",
+      "source": {
+        "site": "Superhive",
+        "url": "https://superhivemarket.com/products/motorcycle-asset-pack",
+        "creator": "ZEG",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$6 USD (Commercial License); $30 USD (Studio, up to 100 seats); $3 USD is personal use only"
+      },
+      "licence": {
+        "name": "Superhive Royalty Free (Commercial License tier)",
+        "url": "https://superhivemarket.com/products/motorcycle-asset-pack",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 30. Twenty motorcycles in one pack, including a sportbike, scooter, cafe racer and chopper by its tags",
+      "replaces": "The absence of any two-wheeler in the game (quality gap 4)",
+      "qualityNotes": "Described as procedural and generic rather than copies of real bikes, which is what the original-silhouette rule wants; twenty types for the price of a coffee. Blender files: needs export to glTF. NOT INSPECTED: nothing was downloaded or rendered here.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "PAID: $6 USD for the commercial tier. Not bought. The marketplace's full Royalty Free terms were not read: whether files may be served to a browser is not established."
+    },
+    {
+      "id": "superhive-bicycle-asset-pack",
+      "name": "Bicycle Asset Pack: 22 game-ready PBR bicycles",
+      "category": "Vehicles",
+      "subcategory": "Bicycles",
+      "source": {
+        "site": "Superhive",
+        "url": "https://superhivemarket.com/products/bicycle-asset-pack",
+        "creator": "ZEG",
+        "needsAccount": true,
+        "paid": true,
+        "price": "$6 USD (Commercial License); $30 USD (Studio, up to 100 seats); $3 USD is personal use only"
+      },
+      "licence": {
+        "name": "Superhive Royalty Free (Commercial License tier)",
+        "url": "https://superhivemarket.com/products/bicycle-asset-pack",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": false,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 30. Road, mountain, BMX, children's and cargo bicycles",
+      "replaces": "The absence of any two-wheeler in the game (quality gap 4)",
+      "qualityNotes": "22 bicycles with real detail (derailleurs, chains, brake discs, racks, baskets), each capped at 60,000 triangles by the page, so every one needs a low LOD. Same seller as the motorcycle pack. NOT INSPECTED: nothing was downloaded or rendered here.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "PAID: $6 USD for the commercial tier. Not bought. Full licence terms not read."
+    }
+  ]
+}

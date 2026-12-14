@@ -1,0 +1,39 @@
+{
+  "bytes": 512960,
+  "triangles": 6324,
+  "vertices": 4846,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["folding_wooden_stool"],
+  "textures": [
+    {
+      "name": "folding_wooden_stool_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 112144
+    },
+    {
+      "name": "folding_wooden_stool_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 115834
+    },
+    {
+      "name": "folding_wooden_stool_metal-folding_wooden_stool_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89986
+    }
+  ],
+  "textureBytes": 317964,
+  "sizeMetres": [0.528, 0.442, 0.547],
+  "min": [-0.263, 0, -0.272],
+  "max": [0.265, 0.442, 0.275],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

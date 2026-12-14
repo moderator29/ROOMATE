@@ -299,6 +299,23 @@ button.stage:hover {
   color: var(--c-cream-soft);
 }
 
+.branchName svg {
+  flex-shrink: 0;
+  margin-right: var(--s-2);
+  vertical-align: -3px;
+}
+
+.branchCount[data-alert='true'] {
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.rule {
+  margin: var(--s-2) var(--s-2);
+  border: none;
+  border-top: 1px solid var(--c-night-line);
+}
+
 .branchName {
   min-width: 0;
   padding: var(--s-1) 0;
@@ -644,6 +661,23 @@ button.stage:hover {
   font-weight: 800;
 }
 
+.fetchHint {
+  position: absolute;
+  top: calc(var(--s-2) + 36px);
+  left: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--c-scrim-deep) 88%, transparent);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  font-weight: 700;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .carouselKeys {
   composes: glass from '../../ui/surface.module.css';
   position: absolute;
@@ -960,6 +994,167 @@ button.stage:hover {
   overflow-wrap: anywhere;
 }
 
+/* ---------- decisions waiting, and the founder's list ---------- */
+
+.decisionGroup {
+  margin-bottom: var(--s-5);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 var(--s-3);
+  font-size: var(--t-heading);
+}
+
+.decisionList {
+  display: grid;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.decision {
+  composes: card from '../../ui/surface.module.css';
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-3);
+}
+
+.decisionLook {
+  display: grid;
+  grid-template-columns: repeat(2, 72px);
+  gap: var(--s-1);
+  padding: 0;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  transition: transform 90ms ease;
+}
+
+.decisionLook:hover {
+  outline: 1px solid var(--c-gold);
+}
+
+.decisionLook:active,
+.founderLook:active {
+  transform: translateY(1px);
+}
+
+.decisionLook img,
+.founderLook img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  background: var(--c-cream-soft);
+}
+
+.decisionBlank {
+  display: grid;
+  place-items: center;
+  grid-column: 1 / -1;
+  width: 148px;
+  height: 72px;
+  border-radius: var(--radius-m);
+  border: 1px dashed var(--c-night-edge);
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+.decisionFacts {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.decisionMeta {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.decisionUse {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.decisionUse strong {
+  color: var(--c-cream-soft);
+}
+
+.decisionNote {
+  padding: var(--s-1) var(--s-2);
+  border-left: 2px solid var(--c-gold);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.decisionNote strong {
+  color: var(--c-gold);
+}
+
+.decisionRule {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.decisionRule .toolGroup {
+  flex-wrap: wrap;
+}
+
+.founderRow {
+  composes: row from '../../ui/surface.module.css';
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
+}
+
+.founderLook {
+  padding: 0;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  transition: transform 90ms ease;
+}
+
+.founderLook:hover {
+  outline: 1px solid var(--c-gold);
+}
+
+.founderLook .decisionBlank {
+  width: 72px;
+}
+
+.founderSide {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-1);
+}
+
+.price {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.standing {
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--c-cream-soft);
+}
+
+.standing[data-wanted='true'] {
+  color: var(--c-hour-afternoon);
+}
+
 /* ---------- compare ---------- */
 
 .compare {
@@ -1083,6 +1278,14 @@ button.stage:hover {
 
   .compareStage {
     height: 176px;
+  }
+
+  .decision {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .decisionRule {
+    grid-column: 1 / -1;
   }
 }
 

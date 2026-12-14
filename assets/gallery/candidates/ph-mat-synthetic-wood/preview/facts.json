@@ -1,0 +1,39 @@
+{
+  "bytes": 227720,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Synthetic Wood"],
+  "textures": [
+    {
+      "name": "synthetic_wood_arm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 31086
+    },
+    {
+      "name": "synthetic_wood_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 72958
+    },
+    {
+      "name": "synthetic_wood_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28138
+    }
+  ],
+  "textureBytes": 132182,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

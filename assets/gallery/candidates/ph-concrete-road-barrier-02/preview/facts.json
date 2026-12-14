@@ -1,0 +1,39 @@
+{
+  "bytes": 980256,
+  "triangles": 23822,
+  "vertices": 12499,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["concrete_road_barrier_02"],
+  "textures": [
+    {
+      "name": "concrete_road_barrier_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185030
+    },
+    {
+      "name": "concrete_road_barrier_02_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 164314
+    },
+    {
+      "name": "concrete_road_barrier_02_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85990
+    }
+  ],
+  "textureBytes": 435334,
+  "sizeMetres": [1.565, 1.112, 0.442],
+  "min": [-0.776, -0.003, -0.254],
+  "max": [0.789, 1.109, 0.188],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

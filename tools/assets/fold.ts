@@ -13,6 +13,7 @@ import {
   EMPTY_DECISION,
   LANE_STATUSES,
   STATUS_LABELS,
+  candidateFileProblems,
   sourceKey,
   type AssetEntry,
   type InboxBatch,
@@ -77,12 +78,16 @@ export function foldBatch(
       refuse(candidate.id, `the source page is already registered as "${sameSource.id}"`);
       continue;
     }
-    const missing = [
-      ...candidate.previews,
-      ...(candidate.candidateFile === null ? [] : [candidate.candidateFile]),
-    ].filter((path) => !path.startsWith('assets/gallery/') || !options.fileExists(path));
+    const missing = candidate.previews.filter(
+      (path) => !path.startsWith('assets/gallery/') || !options.fileExists(path),
+    );
     if (missing.length > 0) {
       refuse(candidate.id, `not found under assets/gallery/: ${missing.join(', ')}`);
+      continue;
+    }
+    const record = candidateFileProblems(candidate, options.fileExists);
+    if (record.length > 0) {
+      refuse(candidate.id, record.join('; '));
       continue;
     }
 
@@ -123,6 +128,7 @@ export function foldBatch(
           why: candidate.note ?? `Submitted by ${batch.lane}.`,
         },
       ],
+      notes: [],
       productionFiles: [],
       addedBy: batch.lane,
       addedOn: options.on,

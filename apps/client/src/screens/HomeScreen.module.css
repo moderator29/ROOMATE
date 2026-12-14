@@ -1,123 +1,267 @@
 /*
- * Home: one panel, the founder's app board.
+ * Home, the main menu (FRONTEND-INVENTORY 1.7), on the neutral base.
  *
- * The panel is the flat seen at evening, and everything a player picks
- * stands inside it: a line about the flat at the top, the four big rows two
- * by two, and a hotbar of square keys along the foot. Nothing is laid over
- * the panel from outside it, and nothing scrolls — on a phone held sideways
- * the whole board is one view, Play first.
+ * Three pieces and nothing laid over them: the hero (the flat itself, with
+ * the player's raccoon and the one light key), a column of quiet rows
+ * beside it, and the hotbar along the foot. On a phone held sideways the
+ * whole board is one view, Play first. Charcoal and off-white throughout;
+ * the flat's evening light is the only colour.
  */
 .board {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
-    'head'
-    'last'
-    'rows'
-    'quick';
+    'hero side'
+    'quick quick';
   gap: var(--s-3);
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--s-4);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
+}
+
+/* ---------- The hero ---------- */
+
+.hero {
+  composes: card from '../ui/surface.module.css';
+  grid-area: hero;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'text mark'
+    '. art'
+    'key art';
+  min-height: 0;
+  padding: var(--s-5);
   overflow: hidden;
   isolation: isolate;
-  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
   animation: enter var(--dur-slow) var(--ease) backwards;
 }
 
-/* The flat's evening view, filling the panel behind everything in it. */
-.backdrop {
+@media (hover: hover) {
+  .hero:hover {
+    border-color: var(--c-night-edge);
+  }
+
+  .hero:hover .heroBackdrop {
+    transform: scale(1.03);
+  }
+}
+
+.hero:active {
+  transform: scale(0.99);
+}
+
+.hero:focus-visible {
+  outline: 3px solid var(--c-cream);
+  outline-offset: 2px;
+}
+
+.heroBackdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transition: transform var(--dur-slower) var(--ease);
 }
 
-.scrim {
+.heroScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-scrim) 72%, transparent) 0%,
-    color-mix(in srgb, var(--c-scrim) 30%, transparent) 34%,
-    color-mix(in srgb, var(--c-scrim) 34%, transparent) 64%,
-    color-mix(in srgb, var(--c-scrim) 88%, transparent) 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--c-scrim-deep) 82%, transparent) 0%,
+      color-mix(in srgb, var(--c-scrim-deep) 40%, transparent) 55%,
+      color-mix(in srgb, var(--c-scrim-deep) 18%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 50%,
+      color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 100%
+    );
 }
 
-.head {
-  grid-area: head;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-4);
-  min-width: 0;
-}
-
-.bannerText {
+.heroText {
+  grid-area: text;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--s-1);
   min-width: 0;
+  max-width: 36ch;
 }
 
-.bannerLine {
+.heroLine {
   font-family: var(--font-display);
-  font-size: var(--t-heading);
+  font-size: var(--t-title);
   font-weight: 700;
+  line-height: var(--lh-heading);
   color: var(--c-cream);
-  text-shadow: 0 2px 6px color-mix(in srgb, var(--c-scrim) 90%, transparent);
+  text-shadow: 0 2px 10px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
 }
 
-.bannerSub {
+.heroSub {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
-  text-shadow: 0 2px 6px color-mix(in srgb, var(--c-scrim) 90%, transparent);
+  text-shadow: 0 2px 8px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
 }
 
-.bannerMark {
-  flex: none;
+.heroArt {
+  grid-area: art;
+  align-self: end;
+  justify-self: end;
+  margin: 0 calc(var(--s-2) * -1) calc(var(--s-5) * -1) 0;
+  filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--c-scrim-deep) 70%, transparent));
+}
+
+/*
+ * The one light key, drawn inside the card rather than as a second control:
+ * the card is the press. Same face, height and corner as the kit's primary.
+ */
+.heroKey {
+  grid-area: key;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--radius-key);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  box-shadow: var(--shadow-ambient);
+}
+
+/* The game signs itself where there is room; never on a short screen. */
+.heroMark {
+  grid-area: mark;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
+}
+
+.markArt svg {
+  width: 150px;
+  height: auto;
+}
+
+.slogan {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-cream) 70%, transparent);
+}
+
+/* ---------- The side column ---------- */
+
+.side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 0;
 }
 
 .lastNight {
-  grid-area: last;
   min-width: 0;
+  margin-bottom: auto;
 }
 
 .lastNight:empty {
   display: none;
 }
 
-.rows {
-  grid-area: rows;
+.row {
+  composes: row from '../ui/surface.module.css';
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--s-3);
-  min-height: 0;
-}
-
-.rows > * {
-  min-width: 0;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
   animation: enter var(--dur-slow) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
-/* The oversized gear and cup the app board draws on the right of a row. */
-.glyph {
+@media (hover: hover) {
+  .row:hover {
+    border-color: var(--c-night-edge);
+  }
+
+  .row:hover .rowChevron {
+    transform: translateX(2px);
+    color: var(--c-cream);
+  }
+}
+
+.row:active {
+  transform: scale(0.98);
+  background: var(--c-night);
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--c-cream);
+  outline-offset: 2px;
+}
+
+.rowIcon {
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
-  opacity: 0.9;
-  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--c-scrim) 35%, transparent));
+  width: 36px;
+  height: 36px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.rowSub {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowChevron {
+  color: var(--c-cream-soft);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 /*
- * The hotbar. A grid, so seven keys share the width of the panel exactly:
- * never a scroller with the fourth key sliced off at the edge.
+ * The hotbar. A grid, so the keys share the width exactly: never a
+ * scroller with the fourth key sliced off at the edge.
  */
 .quick {
   grid-area: quick;
@@ -125,84 +269,91 @@
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   grid-auto-flow: column;
   gap: var(--s-2);
-  padding-bottom: var(--lip-h);
+  animation: enter var(--dur-slow) var(--ease) calc(var(--stagger) * 4) backwards;
 }
 
 @keyframes enter {
   from {
-    transform: translateY(16px);
+    transform: translateY(8px);
     opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
 
 /*
- * A phone held sideways, the main target: 390 pixels of height. The air
- * tightens, the wordmark goes (the title bar carries one) and the line about
- * the flat sits beside yesterday's card instead of over it.
+ * A tablet or a desktop: the board is a composed block in the middle of
+ * the room, not columns stretched to the floor. The hero keeps a picture's
+ * proportions and the rows stand beside it.
  */
-@media (max-height: 560px) {
+@media (min-height: 700px) {
   .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'head last'
-      'rows rows'
-      'quick quick';
-    gap: var(--s-2) var(--s-3);
-    padding: var(--s-2) var(--s-3);
+    grid-template-rows: auto auto;
+    align-content: start;
+    gap: var(--s-4);
+    padding-top: var(--s-4);
   }
 
-  /*
-   * A phone held sideways is 390 px tall, and the wordmark costs more of
-   * that than it earns on a screen the player has already opened.
-   *
-   * The slogan goes with it, and that was tried the other way first: left
-   * on its own it still held its share of the row, squeezed "Flat 3B is
-   * still standing" onto three lines and pushed the hotbar off the bottom
-   * of the screen. `CLAUDE.md` §3 is explicit — if something does not fit
-   * in 390 px, redesign it, do not shrink it. The founder's menu board is
-   * a wide mock; on a short screen the game signs itself on the title
-   * screen instead, where the wordmark has room to be the wordmark.
-   */
-  .bannerMark {
+  .hero {
+    aspect-ratio: 16 / 10;
+  }
+
+  .row {
+    min-height: 68px;
+  }
+}
+
+/* A phone held sideways: 390 pixels of height. The wordmark goes; the
+   title screen signs the game instead. */
+@media (max-height: 560px) {
+  .board {
+    gap: var(--s-2);
+  }
+
+  .hero {
+    padding: var(--s-4);
+  }
+
+  .heroMark {
     display: none;
   }
 
-  .rows {
-    gap: var(--s-2) var(--s-3);
+  .heroArt {
+    margin-bottom: calc(var(--s-4) * -1);
+  }
+
+  .heroArt > * {
+    width: 104px;
+    height: 104px;
+  }
+
+  .row {
+    min-height: 52px;
+    padding-block: var(--s-1);
   }
 }
 
-/* The smallest phone, 360 pixels tall: the hotbar keys give back a few. */
+/* The smallest phone, 360 pixels tall. */
 @media (max-height: 380px) {
-  .board {
-    gap: var(--s-1) var(--s-3);
+  .heroSub {
+    display: none;
   }
 
-  .quick > * {
-    min-height: 46px;
+  .row {
+    min-height: 48px;
   }
 }
 
-/*
- * The game's own line, under the wordmark, where the founder's menu board
- * of 10 December puts it. Gold and small: it is a signature, not a heading,
- * and on a 390 px-tall screen it has to earn its line.
- */
-.slogan {
-  display: block;
-  margin-top: 2px;
-  color: var(--c-gold);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-align: right;
-  text-shadow: 0 2px 0 color-mix(in srgb, var(--c-ink) 55%, transparent);
+/* Played upright on purpose: one column. */
+@media (max-aspect-ratio: 1 / 1) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'hero'
+      'side'
+      'quick';
+  }
+
+  .hero {
+    min-height: 220px;
+  }
 }

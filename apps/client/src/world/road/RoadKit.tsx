@@ -10,11 +10,12 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Color, Vector3 } from 'three';
 import { ROAD_LIGHTS, type RoadNetwork } from '@roomate/content';
 import { buildRoadGeometry, type RoadPart } from './buildRoad.ts';
 import { layoutRoads, type RoadLayout } from './layout.ts';
+import { streamRoadAssets } from './roadAssets.ts';
 import { roadMaterials, roadUniforms, setRoadWetness } from './roadMaterials.ts';
 
 const CASTS: ReadonlySet<RoadPart> = new Set(['kerb']);
@@ -42,6 +43,10 @@ export function RoadKit({
 }): React.JSX.Element {
   const geometries = useMemo(() => buildRoadGeometry(layout), [layout]);
   const materials = roadMaterials();
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    void streamRoadAssets(gl);
+  }, [gl]);
   useEffect(() => setRoadWetness(wetness), [wetness]);
   useEffect(
     () => () => {

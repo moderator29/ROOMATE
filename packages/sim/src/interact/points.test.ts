@@ -13,9 +13,11 @@ import {
   INTERIORS,
   MOVEMENT,
   POINT_TUNING,
+  PROPOSED_POINTS,
   REST,
   type InteriorDef,
   type InteriorObjectDef,
+  type ProposedPiece,
 } from '@roomate/content';
 import { createRng } from '../core/rng.js';
 import { isWalkable } from '../world/collision.js';
@@ -26,6 +28,7 @@ import {
   kindRestAnchors,
   nearestFreePoint,
   pickFreePoint,
+  pointsFrom,
   pointsIn,
   pointsOf,
   releasePoints,
@@ -39,6 +42,15 @@ const ALL: readonly InteriorDef[] = [
   FLAT_3B,
   ...Object.values(INTERIORS).filter((interior) => interior.id !== FLAT_3B.id),
 ];
+
+/** Points for a home of the new kind: real kinds looked up, proposed pieces handed in. */
+function pointsInHome(pieces: readonly PlacedPiece[]): readonly PlacedPoint[] {
+  return pieces.flatMap((p) =>
+    p.kind in PROPOSED_POINTS
+      ? pointsFrom(p, PROPOSED_POINTS[p.kind as ProposedPiece])
+      : pointsOf(p),
+  );
+}
 
 function piece(
   id: string,
@@ -64,7 +76,8 @@ describe('placing points', () => {
 
   it('counts a row of seats off the width: the terrace seat-steps', () => {
     const step = piece('step-1', 'seat-step', { width: 6.4, depth: 0.9, height: 0.45 });
-    const seats = pointsOf(step);
+    expect(pointsOf(step), 'not one of the kinds yet, so the game offers nothing').toEqual([]);
+    const seats = pointsFrom(step, PROPOSED_POINTS['seat-step']);
     expect(seats).toHaveLength(8);
     expect(seats.every((s) => s.use === 'seat' && s.clip === 'sit-step' && s.y === 0.45)).toBe(
       true,
@@ -243,7 +256,7 @@ function walkInAndSit(
   pieces: readonly PlacedPiece[],
   seed: number,
 ): PlacedPoint {
-  const points = pointsIn(pieces);
+  const points = pointsInHome(pieces);
   const picked = pickFreePoint(createRng(seed), points, {}, 'seat').point;
   if (picked === undefined) throw new Error(`${interior.id} has nowhere to sit`);
   /*
@@ -431,7 +444,9 @@ describe('a walk to a random seat', () => {
   });
 
   it('the deck also offers the lounger, the rail, the island and the water', () => {
-    const uses = new Set([...pointsIn(POOL_DECK), ...pointsIn(ROOF_TERRACE)].map((p) => p.use));
+    const uses = new Set(
+      [...pointsInHome(POOL_DECK), ...pointsInHome(ROOF_TERRACE)].map((p) => p.use),
+    );
     expect([...uses].sort()).toEqual(['cook', 'lean', 'lie', 'seat', 'swim-entry']);
   });
 });

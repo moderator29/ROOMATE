@@ -74,7 +74,7 @@ export const POOL_KIT = {
   floorDeep: '#2f9fb4',
   waterTint: '#7fe0e4',
   /** How see-through the surface is. */
-  waterOpacity: 0.55,
+  waterOpacity: 0.42,
   /** The scrolling light pattern on the basin: metres per repeat, metres a second. */
   causticScale: 1.6,
   causticSpeed: 0.12,

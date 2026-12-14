@@ -1,0 +1,39 @@
+{
+  "bytes": 723632,
+  "triangles": 11837,
+  "vertices": 7741,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["watering_can_metal_01"],
+  "textures": [
+    {
+      "name": "watering_can_metal_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 105514
+    },
+    {
+      "name": "watering_can_metal_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 111826
+    },
+    {
+      "name": "watering_can_metal_01_metal-watering_can_metal_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185398
+    }
+  ],
+  "textureBytes": 402738,
+  "sizeMetres": [0.191, 0.197, 0.453],
+  "min": [-0.095, -0.001, -0.175],
+  "max": [0.096, 0.196, 0.278],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_ior", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '../apartment/flat-3b.js';
 import { INTERIORS } from '../building/index.js';
-import { KIND_POINTS, KINDS_WITH_A_SEAT, POINT_TUNING, pointsOfKind } from './kindPoints.js';
+import {
+  KIND_POINTS,
+  KINDS_WITH_A_SEAT,
+  POINT_TUNING,
+  PROPOSED_POINTS,
+  pointsOfKind,
+} from './kindPoints.js';
 
 describe('interaction points by furniture kind', () => {
   it('EVERY KIND WITH A SEAT HAS A SEAT POINT', () => {
@@ -40,7 +46,10 @@ describe('interaction points by furniture kind', () => {
   });
 
   it('a held point has a surface, and a row leaves room for a body', () => {
-    for (const [kind, points] of Object.entries(KIND_POINTS)) {
+    for (const [kind, points] of [
+      ...Object.entries(KIND_POINTS),
+      ...Object.entries(PROPOSED_POINTS),
+    ]) {
       for (const point of points) {
         if (point.use === 'seat' || point.use === 'lie') {
           const surface = point.surfaceOfHeight ?? point.surfaceY;
@@ -56,8 +65,20 @@ describe('interaction points by furniture kind', () => {
     }
   });
 
+  it('keys the game’s table to the one list of kinds, and proposes the rest', () => {
+    for (const piece of Object.keys(PROPOSED_POINTS)) {
+      expect(Object.keys(KIND_POINTS), `${piece} is proposed and already a kind`).not.toContain(
+        piece,
+      );
+    }
+  });
+
   it('covers every use the directive names', () => {
-    const uses = new Set(Object.values(KIND_POINTS).flatMap((points) => points.map((p) => p.use)));
+    const uses = new Set(
+      [...Object.values(KIND_POINTS), ...Object.values(PROPOSED_POINTS)].flatMap((points) =>
+        points.map((p) => p.use),
+      ),
+    );
     expect([...uses].sort()).toEqual(
       ['cook', 'lean', 'lie', 'seat', 'swim-entry', 'wash', 'watch'].sort(),
     );

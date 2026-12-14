@@ -1,0 +1,39 @@
+{
+  "bytes": 668068,
+  "triangles": 18736,
+  "vertices": 14937,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["plastic_broom", "plastic_broom_bristles"],
+  "textures": [
+    {
+      "name": "plastic_broom_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8872
+    },
+    {
+      "name": "plastic_broom_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21570
+    },
+    {
+      "name": "plastic_broom_metal-plastic_broom_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44444
+    }
+  ],
+  "textureBytes": 74886,
+  "sizeMetres": [0.416, 1.197, 0.567],
+  "min": [-0.208, 0, -0.528],
+  "max": [0.208, 1.197, 0.039],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

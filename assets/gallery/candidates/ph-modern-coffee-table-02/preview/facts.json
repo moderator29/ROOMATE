@@ -1,0 +1,60 @@
+{
+  "bytes": 1131768,
+  "triangles": 13645,
+  "vertices": 25035,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["modern_coffee_table_02_base", "modern_coffee_table_02_wood"],
+  "textures": [
+    {
+      "name": "modern_coffee_table_02_base_nor_gl.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 3800
+    },
+    {
+      "name": "modern_coffee_table_02_base_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6526
+    },
+    {
+      "name": "modern_coffee_table_02_base_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 23654
+    },
+    {
+      "name": "modern_coffee_table_02_wood_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 12490
+    },
+    {
+      "name": "modern_coffee_table_02_wood_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 106452
+    },
+    {
+      "name": "modern_coffee_table_02_wood_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92402
+    }
+  ],
+  "textureBytes": 245324,
+  "sizeMetres": [1.2, 0.369, 1.199],
+  "min": [-0.599, 0, -0.597],
+  "max": [0.601, 0.369, 0.602],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

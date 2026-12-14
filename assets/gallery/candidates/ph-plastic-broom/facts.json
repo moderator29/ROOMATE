@@ -1,0 +1,43 @@
+{
+  "id": "ph-plastic-broom",
+  "file": "assets/gallery/candidates/ph-plastic-broom/ph-plastic-broom.glb",
+  "bytes": 668068,
+  "triangles": 18736,
+  "vertices": 14937,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "plastic_broom_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8872
+    },
+    {
+      "name": "plastic_broom_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21570
+    },
+    {
+      "name": "plastic_broom_metal-plastic_broom_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44444
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.416, 1.198, 0.567],
+  "min": [-0.208, 0, -0.528],
+  "max": [0.208, 1.197, 0.039],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_broom/plastic_broom_1k.gltf",
+    "https://api.polyhaven.com/files/plastic_broom"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts plastic_broom <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/plastic_broom.gltf ph-plastic-broom",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

@@ -3,6 +3,7 @@ import { BUILD_RANGE, CHARACTERS, clampBuild } from '../characters.js';
 import { slotFor } from '../buyables.js';
 import { BUILD_PRESETS, DEFAULT_BUILD_PRESET_ID, buildPresetFor } from './builds.js';
 import { RACCOON_NAMES } from './names.js';
+import { CHARACTER_SIZE } from '../size.js';
 import {
   ACCESSORY_IDS,
   CREATE_ACCESSORIES,
@@ -112,7 +113,8 @@ describe('the build presets', () => {
   it('stays inside the range a slider could reach', () => {
     for (const preset of BUILD_PRESETS) {
       expect(clampBuild(preset.build), preset.id).toEqual(preset.build);
-      expect(preset.build.height).toBeGreaterThanOrEqual(BUILD_RANGE.height.min);
+      const floor = preset.build.young === true ? CHARACTER_SIZE.young.min : BUILD_RANGE.height.min;
+      expect(preset.build.height).toBeGreaterThanOrEqual(floor);
       expect(preset.build.girth).toBeLessThanOrEqual(BUILD_RANGE.girth.max);
     }
   });

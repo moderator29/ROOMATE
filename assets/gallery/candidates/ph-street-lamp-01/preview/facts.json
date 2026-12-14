@@ -1,0 +1,39 @@
+{
+  "bytes": 904924,
+  "triangles": 30610,
+  "vertices": 17664,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["street_lamp_01", "street_lamp_01_glass"],
+  "textures": [
+    {
+      "name": "street_lamp_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39020
+    },
+    {
+      "name": "street_lamp_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 25424
+    },
+    {
+      "name": "street_lamp_01_metal-street_lamp_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 88170
+    }
+  ],
+  "textureBytes": 152614,
+  "sizeMetres": [0.704, 3.871, 0.386],
+  "min": [-0.352, 0, -0.193],
+  "max": [0.352, 3.871, 0.193],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -87,6 +87,18 @@ export const RECS_SURFACES = {
   steel: solid('#b9bcc0', 'plain', 1, 0.35, 0.85),
   roofDark: solid('#3a3b3e', 'grain', 2, 0.95),
   roofTile: solid('#7c5a48', 'bands', 0.7, 0.9),
+  /* Indoors. */
+  oak: solid('#c9a376', 'boards', 1.6, 0.55),
+  plaster: solid('#f1ece2', 'grain', 3, 0.95),
+  oakSlat: solid('#b98d5c', 'slats', 0.6, 0.6),
+  rug: solid('#d9cdb8', 'tiles', 0.5, 1),
+  marble: solid('#e9e6df', 'slabs', 2.4, 0.25),
+  rubber: solid('#3b4148', 'tiles', 1, 0.9),
+  courtGreen: solid('#3f7f6a', 'grain', 3, 0.85),
+  courtBlue: solid('#3d6f9c', 'grain', 3, 0.85),
+  /* The far city: a grid that reads as floors and bays from a long way off. */
+  towerFar: solid('#aab6c2', 'tiles', 14, 0.5, 0.2),
+  towerFarWarm: solid('#c9c2b4', 'ashlar', 12, 0.7),
   /* Pools. */
   poolTile: solid('#58c4c9', 'tiles', 0.6, 0.35),
   poolCoping: solid('#e2dccd', 'slabs', 1.2, 0.7),

@@ -6,7 +6,6 @@ import styles from './NeedBar.module.css';
 
 export type NeedTone = 'health' | 'hunger' | 'sanity' | 'energy';
 
-
 /**
  * How bad a need is. The two edges are the simulation's own: `complainBelow`
  * is where the raccoon starts complaining and `criticalBelow` is where the

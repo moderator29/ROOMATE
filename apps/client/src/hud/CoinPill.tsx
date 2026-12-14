@@ -63,7 +63,7 @@ export function CoinPill(): React.JSX.Element {
        */
       data-testid="flat-coins"
     >
-      <Coins size={16} aria-hidden color="var(--c-gold)" />
+      <Coins size={16} aria-hidden color="var(--c-earned)" />
       {/*
         The figure is one thing to a screen reader, not a label stuck on a
         plain span: `aria-label` on a span with no role is ignored by most of

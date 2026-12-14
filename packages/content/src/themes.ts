@@ -2,10 +2,10 @@
  * Colour that follows the place (the founder, 14 December, 17:25).
  *
  * "Different color around the entire experience depending on how it's and
- * the flow." The brand stays underneath (deep purple surfaces, gold for the
- * one action that matters and anything earned), and each place and activity
- * tints the interface with its own palette, so a choice in the hospital
- * reads like a clinic display and a choice at a stall like a till.
+ * the flow." Ruled again at 19:00 (QUALITY-BAR.md, the master directive
+ * §2): the interface stays neutral everywhere, and the place supplies an
+ * accent: the mark on a choice, a place header, a district marker, the
+ * selected destination.
  *
  * This file only says which theme belongs where. The colours themselves are
  * tokens (`apps/client/src/styles/themes.css`), because a colour is
@@ -17,23 +17,23 @@ import type { PlacePurposeId } from './city/purpose.js';
 export type ContextThemeId =
   /** The brand itself: menus, the map, anywhere that is not a place. */
   | 'brand'
-  /** Warm neutrals: a home, a flat, a landing. */
+  /** Soft clay: a home, a flat, a landing. */
   | 'home'
-  /** Clean teal and white. */
+  /** Clinical teal. */
   | 'hospital'
-  /** Cool slate and signal yellow. */
+  /** Signal yellow, as the signs are. */
   | 'airport'
-  /** Neon magenta and cyan on near-black. */
+  /** Controlled neon. */
   | 'night'
-  /** Warm terracotta and canvas. */
+  /** Terracotta. */
   | 'market'
-  /** Moss and bark. */
+  /** Leaf green. */
   | 'forest'
-  /** Sand and sea. */
+  /** Sea blue. */
   | 'beach'
   /** Ice blue. */
   | 'snow'
-  /** The phone's own OS look, while it is out. */
+  /** A system blue, while the phone is out. */
   | 'phone';
 
 export const CONTEXT_THEMES: readonly ContextThemeId[] = [
@@ -48,31 +48,6 @@ export const CONTEXT_THEMES: readonly ContextThemeId[] = [
   'snow',
   'phone',
 ];
-
-/**
- * What a choice list looks like in each theme: the real object of the place.
- *
- * - `glass`: the HUD's quiet see-through plate.
- * - `clinic`: a white display with a teal rule.
- * - `board`: a departures board, dark with signal-yellow type.
- * - `neon`: a near-black panel with a lit edge.
- * - `till`: a till screen, dark glass with a tabular readout.
- * - `paper`: a printed card, light on the page.
- */
-export type ChoiceStyle = 'glass' | 'clinic' | 'board' | 'neon' | 'till' | 'paper';
-
-export const CHOICE_STYLE: Readonly<Record<ContextThemeId, ChoiceStyle>> = {
-  brand: 'glass',
-  home: 'glass',
-  hospital: 'clinic',
-  airport: 'board',
-  night: 'neon',
-  market: 'till',
-  forest: 'paper',
-  beach: 'paper',
-  snow: 'glass',
-  phone: 'glass',
-};
 
 /** A place's theme from what it is for, when nothing narrower says. */
 export const THEME_BY_PURPOSE: Readonly<Record<PlacePurposeId, ContextThemeId>> = {

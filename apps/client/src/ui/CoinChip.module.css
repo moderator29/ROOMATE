@@ -9,7 +9,7 @@
   border-radius: var(--radius-pill);
   background: var(--c-night-deep);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--c-gold) 35%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--c-earned) 35%, transparent),
     var(--shadow-ambient);
 }
 
@@ -48,7 +48,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--c-gold);
+  background: var(--c-earned);
   color: var(--c-ink);
   border: 2px solid var(--c-ink);
   transition: transform var(--dur-fast) var(--ease);

@@ -23,7 +23,7 @@ const PROFILE = JSON.stringify({
 const TAG = process.env['SHOT_TAG'] ?? 'flat';
 
 test('the flat HUD at this size', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
   test.skip(view.height > view.width, 'Upright gets the rotate card.');
@@ -34,35 +34,67 @@ test('the flat HUD at this size', async ({ page }) => {
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(4000);
-  await page.screenshot({ path: `docs/screens/hud/${TAG}-${size}.png` });
+  await page.screenshot({ path: `docs/screens/hud/${TAG}-${size}.png`, timeout: 60_000 });
 
   /*
    * The same choice list in three places (the founder, 14 December: colour
-   * that follows the place). The theme is set as the game sets it, on the
-   * document, so the list is drawn by its real stylesheet.
+   * that follows the place; since 19:00 the place tints the accent only).
+   * Each theme is set on the document as the game sets it, its accent read
+   * back from the real stylesheet, and the list copied beside the live one
+   * with that accent, so the three sit in one shot with the roommate still
+   * in front of the player. One shot keeps a loaded machine inside the
+   * timeout.
    */
-  const chips = page.getByTestId('pair-chips');
-  if (await chips.isVisible()) {
-    for (const theme of ['hospital', 'market', 'airport', 'home'] as const) {
-      await page.evaluate((id) => {
-        document.documentElement.dataset.theme = id;
-      }, theme);
-      await page.waitForTimeout(1200);
-      await page.screenshot({ path: `docs/screens/hud/${TAG}-theme-${theme}-${size}.png` });
+  const list = page.getByTestId('pair-chips').locator('ul');
+  if (await list.isVisible()) {
+    const box = await page.evaluate((themes) => {
+      const root = document.documentElement;
+      const live = document.querySelector('[data-testid="pair-chips"] ul');
+      if (!(live instanceof HTMLElement)) return null;
+      root.style.setProperty('--theme-blend', '0ms');
+      const strip = document.createElement('div');
+      strip.style.cssText =
+        'position:fixed;left:12px;top:12px;display:flex;gap:12px;z-index:99;pointer-events:none';
+      for (const theme of themes) {
+        root.dataset.theme = theme;
+        const accent = getComputedStyle(root).getPropertyValue('--theme-accent');
+        const copy = live.cloneNode(true);
+        if (!(copy instanceof HTMLElement)) continue;
+        copy.style.setProperty('--theme-accent', accent);
+        copy.style.width = `${String(live.offsetWidth)}px`;
+        strip.append(copy);
+      }
+      root.dataset.theme = 'home';
+      document.body.append(strip);
+      const r = strip.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    }, ['hospital', 'market', 'airport']);
+    if (box) {
+      await page.screenshot({
+        path: `docs/screens/hud/${TAG}-choices-three-themes-${size}.png`,
+        clip: box,
+        timeout: 60_000,
+      });
     }
+    await page.evaluate(() => {
+      document.body.lastElementChild?.remove();
+    });
   }
 
   const status = page.getByTestId('hud-status-toggle');
   if (await status.isVisible()) {
     await status.click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `docs/screens/hud/${TAG}-status-open-${size}.png` });
+    await page.screenshot({
+      path: `docs/screens/hud/${TAG}-status-open-${size}.png`,
+      timeout: 60_000,
+    });
     await status.click();
   }
   const hide = page.getByTestId('hud-hide');
   if (await hide.isVisible()) {
     await hide.click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `docs/screens/hud/${TAG}-hidden-${size}.png` });
+    await page.screenshot({ path: `docs/screens/hud/${TAG}-hidden-${size}.png`, timeout: 60_000 });
   }
 });

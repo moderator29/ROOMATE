@@ -137,21 +137,20 @@
 }
 
 /*
- * The quality bar, 14 December: no slab of cream with gold circles. The
- * chips look like the place (`--theme-choice-*`, styles/themes.css): the
- * HUD's quiet plate at home, a clinic display in the hospital, a till at a
- * stall, the departures board at the airport. The mark takes the place's
- * accent.
+ * The quality bar, 14 December, and the neutral base at 19:00: no slab of
+ * cream with gold circles, and no list repainted per place either. The
+ * chips are the HUD's quiet charcoal plate everywhere; the place speaks
+ * through the mark and the rule down the chip's edge (`--theme-accent`,
+ * styles/themes.css).
  */
 .chip {
-  border: 1px solid var(--theme-choice-edge);
-  border-radius: var(--theme-choice-radius);
-  background: var(--theme-choice-bg);
+  border: 1px solid var(--hud-edge);
+  border-left: 3px solid var(--theme-accent);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
   backdrop-filter: var(--hud-blur);
-  box-shadow: var(--theme-choice-glow), var(--shadow-ambient);
-  color: var(--theme-choice-ink);
-  font-family: var(--theme-choice-font);
-  text-transform: var(--theme-choice-case);
+  box-shadow: var(--shadow-ambient);
+  color: var(--hud-ink);
 }
 
 .mark {
@@ -160,7 +159,7 @@
 }
 
 .why {
-  color: color-mix(in srgb, var(--theme-choice-ink) 62%, transparent);
+  color: var(--hud-quiet);
 }
 
 .kicker {
@@ -176,14 +175,14 @@
 @media (hover: hover) {
   .chip:hover:not(:disabled) {
     border-color: var(--theme-accent);
-    background: var(--theme-choice-bg);
+    background: var(--hud-glass-press);
   }
 }
 
 .chip:active:not(:disabled) {
   border-color: var(--theme-accent);
-  background: var(--theme-choice-bg);
-  color: var(--theme-choice-ink);
+  background: var(--hud-glass-press);
+  color: var(--hud-ink);
 }
 
 /*
@@ -191,8 +190,8 @@
  * kicker, two hundred pixels of cream standing in the middle of a room 390
  * tall. So the chips run in rows instead, and a dimmed chip folds to its
  * mark: its reason is still its name for a screen reader, and it keeps its
- * place, so nothing moves under a thumb. Lighter, too: a night plate with a
- * cream mark rather than a slab of cream, so the room shows through.
+ * place, so nothing moves under a thumb. Lighter, too: a charcoal plate
+ * rather than a slab of cream, so the room shows through.
  */
 @media (max-height: 560px) {
   .stack {

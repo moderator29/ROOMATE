@@ -14,7 +14,7 @@
 
 import { useEffect, useId } from 'react';
 import { create } from 'zustand';
-import { CHOICE_STYLE, themeForPlace, type ChoiceStyle, type ContextThemeId } from '@roomate/content';
+import { themeForPlace, type ContextThemeId } from '@roomate/content';
 import { usePlace } from '../world/place/placeStore.ts';
 import { purposeOfId } from '../map/placePurpose.ts';
 
@@ -55,11 +55,6 @@ export function useContextTheme(): ContextThemeId {
   const claims = useActivityThemes((s) => s.claims);
   const top = claims[claims.length - 1];
   return top === undefined ? themeOfPlace(place) : top.theme;
-}
-
-/** How a choice list should look in the live theme. */
-export function useChoiceStyle(): ChoiceStyle {
-  return CHOICE_STYLE[useContextTheme()];
 }
 
 /** While `active`, this activity's theme has the screen. */

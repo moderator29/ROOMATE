@@ -87,15 +87,36 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 - [ ] The pause hub to his redrawing: household portraits, money, places and
       services grid, back, return home, quick menu.
 
-**Lane 5 — Frontend II: the whole interface to industry standard.**
+**Lane 5 — Frontend transformation** (statuses: Not started, In progress,
+Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
 
-- [ ] One container system: panels, cards, edges, shadows, borders, insets,
-      used by every screen. Audit every screen against it.
-- [ ] D-001: the collapsible needs chip and the stick under the thumb.
-- [ ] The location selector and map as one city discovery experience.
-- [ ] Back buttons and Escape on every screen; no dead ends.
-- [ ] Story mode for travel and "Finding people": the character moving
-      there, quick cuts, its own sounds, then arriving.
+- [x] One container system (`ui/surface.module.css`), every screen composes it;
+      guard `tools/guards/containers.test.ts`. **Tested** (f3b76cb).
+- [x] Design system written: `docs/design/DESIGN-SYSTEM.md`. **Implemented.**
+- [x] Neutral base (master directive 19:00): charcoal surfaces, off-white type,
+      off-white primary key, gold only as `--c-earned`, purple only as
+      `--c-identity-*`; acknowledgement in `docs/ACKNOWLEDGEMENTS.md`.
+      **Implemented**; evidence `docs/screens/hud/after-*.png`. Menu screens
+      still to be reviewed one by one against it: **Needs improvement**.
+- [x] Context theme layer, accent only: `packages/content/src/themes.ts`,
+      `styles/themes.css`, `useContextTheme()` / `useActivityTheme()`.
+      **Implemented**; evidence `docs/screens/hud/after-choices-*.png`.
+- [ ] Compact HUD (D-001): status chip, slim quest line, docked choices, stick
+      under the thumb, hide key (H). **In progress**: shots taken, layout spec
+      being brought green at all four sizes.
+- [ ] HUD settings: move, size and opacity, with reset. **Not started.**
+- [ ] Contextual actions only near their target, never an impossible one.
+      **Not started.**
+- [ ] The first seconds: live world camera, animated identity, returning and
+      first-time flows, skip. **Not started.**
+- [ ] The map as a navigation product, per the master directive's flow
+      (search, categories, zoom levels with clustering, panels with distance
+      and time, Go here, confirm, transport options with fare and transfers,
+      route line, arrival). Journeys are Lane 1's. **Not started.**
+- [ ] Every other screen: character studio, phone, wallet, messages,
+      inventory, shopping, settings, notifications, dealership with a
+      rotating 3D preview, compare and specs. **Not started.**
+- [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
 
 **Lane 6 — Bugs.**
 

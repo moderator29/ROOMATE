@@ -229,7 +229,7 @@
 }
 
 .statusRow svg {
-  color: var(--theme-accent);
+  color: var(--hud-quiet);
 }
 
 @media (hover: hover) {

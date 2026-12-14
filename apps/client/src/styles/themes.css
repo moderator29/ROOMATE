@@ -1,216 +1,80 @@
 /*
- * Colour that follows the place (the founder, 14 December, 17:25).
+ * Colour that follows the place, as an accent (the founder, 14 December;
+ * ruled again at 19:00 in QUALITY-BAR.md and the master directive §2).
  *
- * The brand is the base: these are the `brand` values, and every theme is a
- * tint over it. Each place and activity names its palette here, and the HUD,
- * the choice lists and anything else that wants to look like where the
- * player is reads the `--theme-*` properties rather than a brand colour.
+ * The interface itself is neutral in every place: charcoal plates,
+ * off-white type, quiet greys, few borders. "The interface remains
+ * consistent. The world supplies the variety." What the place changes is
+ * the accent: the mark on a choice, a place header, a district marker, the
+ * selected destination, a category chip. Each place names its accent here.
  * Which theme is live is `html[data-theme]`, written by
  * `theme/ContextTheme.tsx`; which theme belongs where is
  * `packages/content/src/themes.ts`.
  *
- * Gold is not a theme colour. It stays `--c-gold`, for the one primary
- * action and anything earned, in every theme.
+ * Gold is not a theme colour: it is `--c-earned`, for things earned.
  *
- * The colour properties are registered, so a change of place is a blend
- * rather than a cut: `--theme-blend` long, set from `THEME_BLEND_MS`.
+ * The accent is registered, so a change of place is a blend rather than a
+ * cut: `--theme-blend` long, set from `THEME_BLEND_MS`.
  */
-
-@property --theme-plate {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #120e26;
-}
-
-@property --theme-edge {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff6e429;
-}
-
-@property --theme-ink {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff6e4eb;
-}
-
-@property --theme-quiet {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff6e49e;
-}
 
 @property --theme-accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f5b427;
-}
-
-@property --theme-choice-bg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #120e2694;
-}
-
-@property --theme-choice-ink {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff6e4eb;
-}
-
-@property --theme-choice-edge {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff6e429;
+  initial-value: #f2f0eb;
 }
 
 :root {
   --theme-blend: 900ms;
-  --font-mono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
 
-  /* brand: the base every theme tints */
-  --theme-plate: #120e26;
-  --theme-edge: #fff6e429;
-  --theme-ink: #fff6e4eb;
-  --theme-quiet: #fff6e49e;
-  --theme-accent: #f5b427;
-  --theme-choice-bg: #120e2694;
-  --theme-choice-ink: #fff6e4eb;
-  --theme-choice-edge: #fff6e429;
-  --theme-choice-font: var(--font-display);
-  --theme-choice-case: none;
-  --theme-choice-radius: 12px;
-  --theme-choice-glow: none;
+  /* The place's accent. Off-white where nothing names one. */
+  --theme-accent: #f2f0eb;
 
-  transition:
-    --theme-plate var(--theme-blend) ease,
-    --theme-edge var(--theme-blend) ease,
-    --theme-ink var(--theme-blend) ease,
-    --theme-quiet var(--theme-blend) ease,
-    --theme-accent var(--theme-blend) ease,
-    --theme-choice-bg var(--theme-blend) ease,
-    --theme-choice-ink var(--theme-blend) ease,
-    --theme-choice-edge var(--theme-blend) ease;
+  transition: --theme-accent var(--theme-blend) ease;
 }
 
-/* Home: warm neutrals, a lived-in room rather than a menu. */
+/* Home: a soft, welcoming clay. */
 :root[data-theme='home'] {
-  --theme-plate: #241b16;
-  --theme-edge: #f1dcc040;
-  --theme-ink: #fbf3e6;
-  --theme-quiet: #d9c8b4;
-  --theme-accent: #e9b77a;
-  --theme-choice-bg: #241b16a6;
-  --theme-choice-ink: #fbf3e6;
-  --theme-choice-edge: #f1dcc040;
+  --theme-accent: #e0a982;
 }
 
-/* Hospital: clean teal and white. Choices read like a clinic display. */
+/* Hospital: clinical teal. */
 :root[data-theme='hospital'] {
-  --theme-plate: #0e3438;
-  --theme-edge: #bfeee94d;
-  --theme-ink: #ffffff;
-  --theme-quiet: #bfe3df;
   --theme-accent: #3fc4b5;
-  --theme-choice-bg: #f4fbfa;
-  --theme-choice-ink: #0f3438;
-  --theme-choice-edge: #3fc4b5;
-  --theme-choice-font: var(--font-text);
-  --theme-choice-radius: 8px;
 }
 
-/* Airport: cool slate and signal yellow. Choices read like the board. */
+/* Airport: signal yellow, as the signs are. */
 :root[data-theme='airport'] {
-  --theme-plate: #1a222c;
-  --theme-edge: #8fa3b84d;
-  --theme-ink: #eef3f8;
-  --theme-quiet: #a9b8c8;
-  --theme-accent: #ffd400;
-  --theme-choice-bg: #0e1319f0;
-  --theme-choice-ink: #ffd400;
-  --theme-choice-edge: #2c3846;
-  --theme-choice-font: var(--font-mono);
-  --theme-choice-case: uppercase;
-  --theme-choice-radius: 3px;
+  --theme-accent: #f4c430;
 }
 
-/* A night out: neon magenta and cyan on near-black. */
+/* A night out: controlled neon. */
 :root[data-theme='night'] {
-  --theme-plate: #0a0810;
-  --theme-edge: #ff3fb473;
-  --theme-ink: #f7f0ff;
-  --theme-quiet: #b8a9d9;
-  --theme-accent: #34e6ff;
-  --theme-choice-bg: #0a0810e0;
-  --theme-choice-ink: #f7f0ff;
-  --theme-choice-edge: #ff3fb4;
-  --theme-choice-glow: 0 0 12px #ff3fb466;
+  --theme-accent: #ff4fb8;
 }
 
-/* Market: warm terracotta and canvas. Choices read like a till. */
+/* Market: terracotta. */
 :root[data-theme='market'] {
-  --theme-plate: #331c15;
-  --theme-edge: #e9c9a04d;
-  --theme-ink: #fff4e4;
-  --theme-quiet: #e3c4a6;
   --theme-accent: #e0703f;
-  --theme-choice-bg: #0f2019f2;
-  --theme-choice-ink: #b9f5c8;
-  --theme-choice-edge: #2f5a47;
-  --theme-choice-font: var(--font-mono);
-  --theme-choice-radius: 6px;
 }
 
-/* Forest: moss and bark. Choices are a printed trail card. */
+/* Forest and parks: leaf green. */
 :root[data-theme='forest'] {
-  --theme-plate: #1b2719;
-  --theme-edge: #a8c08a47;
-  --theme-ink: #f2f6ea;
-  --theme-quiet: #bccaa8;
   --theme-accent: #8fc46a;
-  --theme-choice-bg: #f3ecd9;
-  --theme-choice-ink: #2c2a1f;
-  --theme-choice-edge: #b9a77f;
-  --theme-choice-font: var(--font-text);
-  --theme-choice-radius: 6px;
 }
 
-/* Beach: sand and sea. */
+/* Beach and waterfront: sea blue. */
 :root[data-theme='beach'] {
-  --theme-plate: #10364a;
-  --theme-edge: #f3dcae59;
-  --theme-ink: #fffaf0;
-  --theme-quiet: #cfe3ea;
-  --theme-accent: #ffb35c;
-  --theme-choice-bg: #fbf2dc;
-  --theme-choice-ink: #1b3b4a;
-  --theme-choice-edge: #e0c48d;
-  --theme-choice-font: var(--font-text);
+  --theme-accent: #4fb6d8;
 }
 
 /* Snow region: ice blue. */
 :root[data-theme='snow'] {
-  --theme-plate: #192838;
-  --theme-edge: #cfe8ff59;
-  --theme-ink: #f4fbff;
-  --theme-quiet: #b9cfe3;
-  --theme-accent: #8fd3ff;
-  --theme-choice-bg: #192838b3;
-  --theme-choice-ink: #f4fbff;
-  --theme-choice-edge: #cfe8ff59;
+  --theme-accent: #9fd6ff;
 }
 
-/* The phone: its own OS look, neutral and system-like, while it is out. */
+/* The phone: a system blue while it is out. */
 :root[data-theme='phone'] {
-  --theme-plate: #101014;
-  --theme-edge: #ffffff24;
-  --theme-ink: #ffffff;
-  --theme-quiet: #a1a1aa;
   --theme-accent: #5b8cff;
-  --theme-choice-bg: #1c1c22f0;
-  --theme-choice-ink: #ffffff;
-  --theme-choice-edge: #ffffff24;
-  --theme-choice-font: var(--font-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

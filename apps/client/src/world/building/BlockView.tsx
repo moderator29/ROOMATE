@@ -24,7 +24,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, NeutralToneMapping, OrthographicCamera, Vector3 } from 'three';
-import { X } from 'lucide-react';
+import { X } from '../../ui/icons/index.ts';
 import {
   BLOCK_COPY,
   BLOCK_VIEW,

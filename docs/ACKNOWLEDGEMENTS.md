@@ -442,3 +442,35 @@ Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LA
 - **Testing duty.** Every money path tested in the sim and on the server; layout, people and words tested in content; e2e shots and the check-in flow; all checks through `tools/dev/heavy.sh`.
 - **Visual-quality duty.** Every place shot at the four sizes by day and night into `docs/screens/lane27/`, beside the references, asking whether it reads as a life-sim.
 - **First task.** LEISURE.md and The Overnight. Done in this hand-back.
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, every section from the high-gen reorganisation on, Cloud C, the vehicle programme, the residential showcase, Cloud D and its rulings), the 14 December sections of `docs/DECISIONS.md`, and `2026-12-14-architecture-interiors-galleries.md` line by line; studied the benchmark interface frames in `docs/refs/benchmark/2026-12-14/`.
+
+- **Ownership.** The ROOMATE identity system: the icon family (`ui/icons/`), the control family (`ui/family.module.css`, and the shared `Button`, `IconButton`, `Chip`), the identity and motion tokens (`styles/identity.css`, `ui/motion.ts`), the flow transitions (`app/Router`, `app/GameReveal`, `app/FlowMark`, `app/SceneLoading`), the night interface tokens, the streak display spec, the story skip control; later the vehicle showroom and premium purchase card with Lane 5.
+- **Deliverables.** `docs/design/IDENTITY.md`; the family built and adopted by every shared control and every icon in the client; flow transitions that ease (first page to game, game to phone, game to any screen and back); guards and an end-to-end test.
+- **Dependencies.** Lane 5 (design system v2, every screen's layout and restyle); Lane 4 (phone, streaks); Lane 8 (story card, sheet, stage); Lane 2 (night scene light); Lane 30 (vehicle models and `VEHICLE-CONTRACT.md`); Lane 12 (wallet purchase flow).
+- **Testing duty.** `tools/guards/identity.test.ts` and `tests/e2e/identity-flow.spec.ts` green at every playing size; typecheck, lint, format and tests through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Every family change shot at 844x390, 780x360, 1180x820 and 1440x900 into `docs/screens/lane25/`, beside the benchmark interface frames, and looked at.
+- **First task.** IDENTITY.md, the icon and control families adopted across the client, and the first two flows easing in the running game. Done in this hand-back.
+
+## Lane 29 — Sound library and placement (cloud C, 14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, the Lane 29 brief and the "Rules for every lane" in
+`docs/LANES.md`, `docs/design/SOUND.md` (all of it, D-S1 to D-S5) and
+`docs/design/STORY-SOUND.md`'s layers, the founder's message of 14 December
+(`2026-12-14-architecture-interiors-galleries.md`) and the coordinator's
+night-bed ruling.
+
+- **Ownership.** The catalogue and the sourced files: `docs/design/SOUND-CATALOGUE.md`,
+  `packages/content/src/sound/`, `tools/audio/import-library.ts`, the Lane 29 files in
+  `apps/client/public/assets/audio/`, and the thin hooks that place them
+  (`crossingCues`, `useOutdoorTone`, `SquareTone`, `ApplianceTone`, `placeTone`, `bedDriver`).
+- **Deliverables.** Every sound with when, where, how loud, how often and its licence;
+  CC0 or credited CC-BY files logged in `ASSETS.csv`; wired at the places events happen.
+- **Dependencies.** Lane 16's engine (zones, emitters, intake); Lane 7 and 26 objects
+  (fans, AC); Lane 3 / 6 footwear state; Lane 12 / 19 vehicles; Lane 13 clubs; Lane 17 crowds.
+- **Testing duty.** Catalogue against files and `ASSETS.csv`; no control makes a sound;
+  rewards only on guarded success paths; curves for wind, night and distance.
+- **Visual-quality duty.** Sound has no picture; screenshots only where a visible change
+  exists. None in this hand-back.
+- **First task.** The catalogue and a first sourced set playing in the game. Done.

@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Car, Footprints, Bus, Clock3 } from 'lucide-react';
+import { Car, Footprints, Bus, Clock3 } from '../../ui/icons/index.ts';
 import {
   HOME_KERB,
   LOOP_ROUTE,

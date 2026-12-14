@@ -8,7 +8,7 @@
  * else, and the corner of your eye tells you so.
  */
 
-import { Smartphone } from 'lucide-react';
+import { Smartphone } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
 import { feedback } from '../../ui/index.ts';

@@ -25,21 +25,21 @@
 .inForward {
   position: relative;
   z-index: 1;
-  animation: inForward var(--dur-slow) var(--ease) both;
+  animation: inForward var(--motion-enter) var(--ease-enter) both;
 }
 
 .inBack {
   position: relative;
   z-index: 1;
-  animation: inBack var(--dur-slow) var(--ease) both;
+  animation: inBack var(--motion-enter) var(--ease-enter) both;
 }
 
 .outForward {
-  animation: outForward var(--dur-slow) var(--ease) both;
+  animation: outForward var(--motion-exit) var(--ease-exit) both;
 }
 
 .outBack {
-  animation: outBack var(--dur-slow) var(--ease) both;
+  animation: outBack var(--motion-exit) var(--ease-exit) both;
 }
 
 /*
@@ -97,6 +97,76 @@
 }
 
 /*
+ * The flow hand-over (IDENTITY.md §5), for a change to or from the game
+ * world. Over one --motion-flow: the veil rises over the screen being left
+ * (which eases back a step), holds while the screens swap under it, and
+ * lifts off the one arriving. The arriving screen stays hidden until the
+ * veil is fully up, so the swap itself is never seen.
+ */
+.flowIn {
+  position: relative;
+  z-index: 1;
+  animation: flowIn var(--motion-flow) var(--ease-standard) both;
+}
+
+.flowOut {
+  animation: flowOut var(--motion-flow) var(--ease-exit) both;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /* The same surface as the loading card and the game-reveal veil. */
+  background: radial-gradient(120% 90% at 50% 40%, var(--id-ink-2) 0%, var(--id-ink-0) 70%);
+  animation: veil var(--motion-flow) linear both;
+}
+
+@keyframes flowIn {
+  0%,
+  45% {
+    opacity: 0;
+  }
+
+  46% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes flowOut {
+  from {
+    transform: scale(1);
+  }
+
+  45%,
+  to {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes veil {
+  0% {
+    opacity: 0;
+    animation-timing-function: var(--ease-standard);
+  }
+
+  42%,
+  52% {
+    opacity: 1;
+    animation-timing-function: var(--ease-standard);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
  * With reduced motion the shell never mounts the outgoing screen, and the
  * durations above collapse to zero in tokens.css. This is belt and braces
  * for a browser that reports the preference late.
@@ -105,7 +175,10 @@
   .inForward,
   .inBack,
   .outForward,
-  .outBack {
+  .outBack,
+  .flowIn,
+  .flowOut,
+  .veil {
     animation: none;
   }
 }

@@ -2239,6 +2239,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 29, the sound catalogue (`docs/design/SOUND-CATALOGUE.md`)
+
+- **14 Dec · The catalogue is content data keyed by the sound names.**
+  - What: `SOUND_CATALOGUE` in `packages/content/src/sound/` has one entry per name in `AUDIO_LEVELS` (kind, bus, when, where, how often, source, `reward`). Tests hold it to the files on disk and to the licence in each `ASSETS.csv` row.
+  - Why: a list in a document drifts the day after it is written; a typed table that fails the build cannot.
+- **14 Dec · Every district gets a distinct night bed; the day bed hands over rather than turning down.**
+  - What: Market Row's night is its own recording (`toneRowNight`), Fairlight Square's too (`toneSquareNight`). Across 20:00–22:30 the night bed rises and the day bed drops to 35 % of itself (`NIGHT_BED`), and the reverse at dawn.
+  - Why: the ruling of 14 December, "not the day bed played quieter". The floor keeps far traffic alive so the city never goes dead silent.
+- **14 Dec · Barefoot pads are the default footstep; shoes only when worn.**
+  - What: `FOOTSTEP_SOUND.barefoot` for six surfaces (board, rug, tile, stone, tarmac, grass), cut from CC0 barefoot recordings. The shoe recordings stay for when Lane 3 / Lane 6 hand over the footwear state.
+  - Why: barefoot by default is the founder's rule; the old steps were shoes on every floor.
+- **14 Dec · The Settings volume preview plays a knock, not a coin.**
+  - What: one word in `SettingsScreen.tsx`.
+  - Why: a coin means money moved. A money sound with no transaction breaks the reward rule. Whether a volume preview may make a sound at all (it is a control) is left to the founder; the preview is the one control whose job is to be heard.
+- **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
@@ -2247,6 +2263,17 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+
+## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
+
+- **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
+- **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
+- **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
+- **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
+- **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
+  \
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2292,6 +2319,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
 
+<<<<<<< HEAD
 ## 14 December 2026, late night: Lane 27, leisure (`docs/design/LEISURE.md`)
 
 - **L27-1. The city hotel is The Overnight, from Lane 11's bible.** The bible already named the game's hotel brand. The hotel built on Market Row is its house: name, plum-brass-cream palette, mark, night price (150) and menu are read from `brands/rivals.ts`, never retyped, and `leisure/overnight.test.ts` holds them equal. The name "The Lantern" from HOTELS.md §4 retires for this building. Why: one brand, one identity, the coordinator's ruling.
@@ -2301,3 +2329,5 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L27-5. People in a place are the sim's call, drawn by `PlacePeople`.** `fillPlace` (`packages/sim/src/stay/occupancy.ts`) applies staff lead, seat first and a cap per area by the hour; the result is an ordinary `PlaceCrowdDef`. Swimmers are the one shape `PlacePeople` lacks and are drawn beside it. Why: no second crowd system.
 - **L27-6. The roof is a park round a pool.** Planting on every edge, a lawn, a stepped deck, loungers, a pergola bar, changing cabins (his note and `ref-tower-lobby-rooftop-pool.jpg`). The pool and roof-park pieces are one builder per kind in `scene/props/kinds/leisure.ts`, so Lane 31's W-06 and W-11 kits and Lane 33's assets replace them line by line.
 - **L27-7. Check-in and bar orders are server intents with no price on the wire** (`stayCheckIn`, `barOrder`, zod in `packages/shared/src/protocol.ts`; decided in `apps/server/src/rooms/hotelDesk.ts`). Offline, the client runs the same sim rules on the profile purse, as the garage and the Mend do.
+=======
+> > > > > > > 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0

@@ -1,4 +1,4 @@
-import { Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { Play, Shirt, Settings, Trophy } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import {
   HotKey,

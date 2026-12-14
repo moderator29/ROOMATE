@@ -13,7 +13,7 @@
  */
 
 import { useState } from 'react';
-import { ArrowDownUp, FileText, HandCoins, PiggyBank, Send, Target } from 'lucide-react';
+import { ArrowDownUp, FileText, HandCoins, PiggyBank, Send, Target } from '../ui/icons/index.ts';
 import { documentById, formatNumber, t } from '@roomate/content';
 import {
   dailyBurn,

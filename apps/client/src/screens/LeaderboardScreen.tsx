@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Brush, CalendarCheck, Coins, Crown, Medal, SprayCan, Trophy } from 'lucide-react';
+import { Brush, CalendarCheck, Coins, Crown, Medal, SprayCan, Trophy } from '../ui/icons/index.ts';
 import {
   RANK_TIERS,
   STANDING_CRITERIA,

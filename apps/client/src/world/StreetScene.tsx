@@ -56,6 +56,7 @@ import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { SquareTone } from '../audio/SquareTone.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
@@ -412,6 +413,8 @@ export function StreetScene({
         tarmac are two samples the flat already carries.
       */}
         <Footsteps motion={motionRef} surface={underfoot} />
+        {/* Fairlight Square's garden, night and fountain, by distance. */}
+        <SquareTone layout={MARKET_ROW_LAYOUT} viewerRef={motionRef} />
         <LocalPlayer
           characterId={characterId}
           start={start}

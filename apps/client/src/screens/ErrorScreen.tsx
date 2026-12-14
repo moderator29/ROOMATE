@@ -1,5 +1,5 @@
 import { t } from '@roomate/content';
-import { DoorClosed, PlugZap, Users } from 'lucide-react';
+import { DoorClosed, PlugZap, Users } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
 import { Button, NightCity } from '../ui/index.ts';
 import styles from './ErrorScreen.module.css';

@@ -10,7 +10,7 @@
  */
 
 import { useMemo } from 'react';
-import { FileText, FileWarning, Lock } from 'lucide-react';
+import { FileText, FileWarning, Lock } from '../ui/icons/index.ts';
 import {
   DOCUMENTS,
   PAPER_WARNING_DAYS,

@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { Clock, Hammer, MapPin, Stamp, Timer, TriangleAlert } from 'lucide-react';
+import { Clock, Hammer, MapPin, Stamp, Timer, TriangleAlert } from '../../ui/icons/index.ts';
 import {
   ODD_JOBS,
   ROSTERS,

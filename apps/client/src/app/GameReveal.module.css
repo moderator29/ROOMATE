@@ -1,0 +1,40 @@
+.host {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+/* The world settles from a hair larger to its true size as the veil lifts. */
+.live {
+  animation: settle var(--motion-reveal) var(--ease-enter) backwards;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 90% at 50% 40%, var(--id-ink-2) 0%, var(--id-ink-0) 70%);
+}
+
+.veilOut {
+  pointer-events: none;
+  animation: lift var(--motion-reveal) var(--ease-standard) forwards;
+}
+
+@keyframes lift {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}

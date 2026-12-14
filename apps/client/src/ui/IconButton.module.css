@@ -1,113 +1,16 @@
 /*
- * The small key: one icon, 44px, the same rounded square and the same lip as
- * every other control in the kit.
- *
- * It was a circle until 2026-12-09. The founder's note — "make most button be
- * square shapes mostly ... too dumb in those capsule shape" — and the hotbar
- * references he sent are square item keys, so the undo, the dice and the
- * reset paddles are keys now too.
+ * IconButton: the icon key of the control family (IDENTITY.md §3). One 18 px
+ * family glyph on a 40 px charcoal-glass square in a 44 px touch area.
  */
 
 .button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  flex: none;
-  border-radius: var(--radius-key);
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--shadow-ambient);
-  overflow: hidden;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    opacity var(--dur-fast) var(--ease);
-}
-
-/* The moulded top light, behind the glyph. */
-.button::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 50%;
-  background: var(--sheen);
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .button:hover:not(:disabled) {
-    border-color: var(--c-gold);
-    background: var(--c-night-rise);
-  }
-}
-
-/* A pressed key drops onto its own lip: the same move the big button makes. */
-.button:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--c-night-deep),
-    var(--shadow-press);
-}
-
-.button:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--focus-ring);
-}
-
-.button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  border-color: var(--c-night-line);
-  color: var(--c-cream-soft);
-  box-shadow: none;
-  transform: translateY(var(--lip-h));
+  composes: iconKey from './family.module.css';
 }
 
 .gold {
-  border-color: var(--c-gold-deep);
-  background: var(--c-gold);
-  color: var(--c-ink);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-gold-deep),
-    var(--shadow-ambient);
+  composes: iconGold from './family.module.css';
 }
 
-@media (hover: hover) {
-  .gold:hover:not(:disabled) {
-    border-color: var(--c-ink);
-    background: var(--c-gold-light);
-  }
-}
-
-.gold:active:not(:disabled) {
-  box-shadow:
-    0 0 0 var(--c-gold-deep),
-    var(--shadow-press);
-}
-
-.gold:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-gold-deep),
-    var(--focus-ring);
-}
-
-/* A control that throws something away: leaving a flat, deleting a save. */
 .danger {
-  border-color: var(--c-coral-fill);
-  color: var(--c-coral-text);
-}
-
-@media (hover: hover) {
-  .danger:hover:not(:disabled) {
-    border-color: var(--c-coral);
-    background: var(--c-night);
-  }
+  composes: iconDanger from './family.module.css';
 }

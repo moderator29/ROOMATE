@@ -1,192 +1,63 @@
 /*
- * The game key: a chunky rounded square with a flat fill, an ink outline, a
- * moulded top light and a solid lip under it sitting on a soft ambient
- * shadow. Pressing drops the key onto its lip rather than fading it.
- *
- * It was a capsule until 2026-12-09, when the founder's note was "make most
- * button be square shapes mostly ... too dumb in those capsule shape". The
- * references he sent are hotbars of square item keys, so the whole kit now
- * shares one corner radius and one lip: button, icon button, option tile,
- * choice and segmented control.
- *
- * The ink outline is load-bearing and is not softened: it is what separates
- * a gold or coral face from a bright 3D flat behind it. The label is title
- * case, not shouted caps, which is how the board writes "Start Game".
+ * Button: the worded member of the control family. Shape, surface and the
+ * five states come from family.module.css (IDENTITY.md §3); this sheet only
+ * adds the size steps. The face is 36–48 px, the touch area never under 44.
  */
 
 .button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-key);
-  box-shadow: var(--bevel), var(--shadow-ambient);
-  transform: translateY(0);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    filter var(--dur-fast) var(--ease);
-  white-space: nowrap;
-  overflow: hidden;
+  composes: control from './family.module.css';
 }
 
-/* The curved top light. Behind the label, never over it. */
-.button::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 54%;
-  background: var(--sheen);
-  pointer-events: none;
+.loading {
+  composes: loading from './family.module.css';
 }
-
-@media (hover: hover) {
-  .button:hover:not(:disabled) {
-    filter: brightness(1.07);
-  }
-}
-
-.button:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--bevel-colour),
-    var(--shadow-press);
-}
-
-/*
- * The keyboard ring has to survive the bevel, so it is spelled out rather
- * than left to the global rule, whose single box-shadow would replace it.
- */
-.button:focus-visible {
-  box-shadow: var(--bevel), var(--focus-ring);
-}
-
-.button:disabled {
-  cursor: not-allowed;
-  filter: grayscale(0.6);
-  opacity: 0.55;
-  box-shadow: var(--bevel);
-}
-
-/*
- * A button that is working is not a button that is off. It is disabled while
- * it waits, so the press cannot land twice, but it keeps its colour: greying
- * it out tells the player the action is unavailable, which is the opposite
- * of what is happening.
- */
-.loading:disabled {
-  cursor: progress;
-  filter: none;
-  opacity: 0.92;
-}
-
-.button:disabled::before {
-  opacity: 0.4;
-}
-
-/* Variants */
 
 .primary {
-  --bevel-colour: var(--c-gold-deep);
-  --bevel: 0 var(--lip-h) 0 var(--c-gold-deep);
-
-  background: var(--c-gold);
-  color: var(--c-ink);
+  composes: primary from './family.module.css';
 }
 
 .secondary {
-  --bevel-colour: var(--c-night-deep);
-  --bevel: 0 var(--lip-h) 0 var(--c-night-deep);
-
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  border-color: var(--c-gold);
+  composes: secondary from './family.module.css';
 }
 
 .ghost {
-  --bevel-colour: transparent;
-  --bevel: 0 0 0 transparent;
-
-  background: transparent;
-  color: var(--c-cream-soft);
-  border-color: transparent;
-  box-shadow: none;
-  text-transform: none;
-}
-
-.ghost::before {
-  display: none;
-}
-
-@media (hover: hover) {
-  .ghost:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--c-cream) 10%, transparent);
-    color: var(--c-cream);
-  }
-}
-
-.ghost:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: none;
-  background: color-mix(in srgb, var(--c-cream) 6%, transparent);
-}
-
-.ghost:focus-visible {
-  box-shadow: var(--focus-ring);
+  composes: ghost from './family.module.css';
 }
 
 .danger {
-  --bevel-colour: var(--c-coral-deep);
-  --bevel: 0 var(--lip-h) 0 var(--c-coral-deep);
-
-  background: var(--c-coral-fill);
-  color: var(--c-cream);
+  composes: danger from './family.module.css';
 }
 
-/*
- * The quiet third option: a night face with a jade edge, for a confirm that
- * is neither the main action nor a danger. Added for choice panels, where
- * three buttons in a row all shouting gold reads as noise.
- */
 .calm {
-  --bevel-colour: var(--c-jade-deep);
-  --bevel: 0 var(--lip-h) 0 var(--c-jade-deep);
-
-  background: var(--c-jade-fill);
-  color: var(--c-cream);
+  composes: calm from './family.module.css';
 }
 
-/* Sizes. Never below the 44px touch floor. */
+/* Sizes. The face is 36–48 px; the touch area is never under 44 px. */
 
 .s {
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
+  min-height: var(--ctl-h-s);
+  padding: 0 var(--ctl-pad);
   font-size: var(--t-small);
 }
 
 .m {
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
+  min-height: var(--ctl-h);
+  padding: 0 calc(var(--ctl-pad) + 2px);
   font-size: var(--t-body);
 }
 
 .l {
-  min-height: 52px;
-  padding: 0 var(--s-5);
+  min-height: var(--ctl-h-l);
+  padding: 0 calc(var(--ctl-pad) + 6px);
   font-size: var(--t-body);
 }
 
-/* The title screen's Play: the one button on the screen, sized like it. */
+/* The title screen's Play: the one hero button, and still a compact one. */
 .xl {
-  min-height: 62px;
+  min-height: var(--ctl-h-hero);
   padding: 0 var(--s-6);
   font-size: var(--t-heading);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .block {
@@ -200,9 +71,3 @@
   align-items: center;
   gap: var(--s-2);
 }
-
-/*
- * The label stays while the button waits: a bare ring tells a player
- * something is happening and never what. The ring takes the icon's place
- * beside it.
- */

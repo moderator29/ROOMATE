@@ -88,7 +88,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
         data-step={String(story.active?.step ?? 0)}
       >
         <span className={styles.ring} aria-hidden="true">
-          <BookOpen size={16} strokeWidth={2.6} />
+          <BookOpen size={15} strokeWidth={2.6} />
         </span>
         <span className={styles.words}>
           <span className={styles.kicker}>{active.title}</span>
@@ -136,7 +136,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
   return (
     <div className={cx(styles.card, styles.cardWaiting)} data-testid="story-waiting" role="status">
       <span className={styles.ring} aria-hidden="true">
-        <Moon size={16} strokeWidth={2.6} />
+        <Moon size={15} strokeWidth={2.6} />
       </span>
       <span className={styles.words}>
         <span className={styles.kicker}>{waiting.title}</span>

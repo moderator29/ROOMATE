@@ -59,7 +59,7 @@ function Line({ stage }: { readonly stage: Extract<Stage, { kind: 'line' }> }): 
   return (
     <div className={styles.lineBox} data-testid="story-line" data-speaker={stage.line.speaker}>
       <span className={styles.face}>
-        <StoryFace speaker={stage.line.speaker} player={player} size={52} />
+        <StoryFace speaker={stage.line.speaker} player={player} size={42} />
       </span>
       <span className={styles.lineWords}>
         <span className={styles.speaker}>{name}</span>
@@ -87,7 +87,7 @@ function Decision({
     <>
       <div className={styles.lineBox} data-testid="story-decision" data-decision={decision.id}>
         <span className={styles.face}>
-          <StoryFace speaker={decision.prompt.speaker} player={player} size={52} />
+          <StoryFace speaker={decision.prompt.speaker} player={player} size={42} />
         </span>
         <span className={styles.lineWords}>
           <span className={styles.speaker}>{name}</span>

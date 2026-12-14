@@ -3,6 +3,35 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 8 — Story, the high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the "High-gen reorganisation" section of
+`docs/LANES.md`, and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`
+line by line, with its three images.
+
+- **Ownership:** the mission system (`packages/sim/src/story`), the writing
+  (`packages/content/src/story`), the story save, and the story screens and
+  runner (`apps/client/src/story`).
+- **Deliverables:** chapter one playable end to end (built, tested); then
+  chapters two to six and the side stories, each mission set in a real place
+  as it lands — Lane 11's brands, restaurants and plaza complex, Lane 10's
+  duplexes, towers and car parks, Lane 12's taxis and cars, Lane 1's Mend and
+  stations, Lane 7's construction site and courtroom; then the cinematic
+  travel shots.
+- **Dependencies:** Lane 2's render pipeline and Lane 3's scale and framing
+  for the cinematic shots; Lane 5's design system v2 for the story screens
+  (applied by hand to ruling 4's sizes until it exists); the places above.
+- **Testing duty:** sim rules unit-tested; every mission played through the
+  real controls in `tests/e2e/lane8-story.spec.ts`, including a closed tab
+  mid-mission; typecheck, lint, format and tests green before each hand-back.
+- **Visual-quality duty:** no story screen or shot in the old cosy look.
+  Cinematic shots in the modern city with a low camera down the street, at
+  the new scale, never the clear colour; checked at 844x390 beside
+  `ref-downtown-crossing.jpg` and `ref-modern-duplex-street.jpg` before they
+  are called done.
+- **First task now:** chapter one's e2e green at every size, then the
+  cinematic travel shots on the new pipeline as it lands.
+
 ## Lane 8 — Story mode, 14 December 2026
 
 Read, line by line: `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md`

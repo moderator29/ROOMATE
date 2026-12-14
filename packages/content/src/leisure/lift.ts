@@ -241,3 +241,19 @@ export const OVERNIGHT_PORTALS: readonly PortalDef[] = [
 export const OVERNIGHT_KEYED_DOORS: Readonly<Record<string, string>> = {
   'overnight-904-in': '904',
 };
+
+/**
+ * How the Overnight's cars run on the shared lift machine
+ * (`packages/sim/src/lift`): a hotel's express cars, quicker than the kit's
+ * default, so twelve floors is a ride you watch count, not a wait.
+ */
+export const OVERNIGHT_LIFT_TUNING = {
+  speed: 6,
+  accel: 2,
+  doorTime: 1,
+  dwell: 2,
+  chimeLead: 0.7,
+} as const;
+
+/** Floor to floor, metres: the street's own storey (`SURROUND.storeyHeight`). */
+export const OVERNIGHT_STOREY = 3;

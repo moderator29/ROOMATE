@@ -167,7 +167,14 @@ test('the lift, from the lobby to the ninth floor and up to the roof pool', asyn
   await expect(page.getByTestId('lift-refused')).toContainText('nine');
 
   await page.getByTestId('lift-floor-9').dispatchEvent('click');
+  /* The car on the shared lift machine: doors, ride, the indicator counting. */
+  await expect(page.getByTestId('overnight-lift-ride')).toBeVisible();
+  await expect
+    .poll(async () => page.getByTestId('overnight-lift-floor').innerText(), { timeout: 60_000 })
+    .not.toBe('G');
+  await page.screenshot({ path: `${OUT}/lift-riding-${size}.jpg` });
   await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/f9$/u);
+  await expect(page.getByTestId('overnight-lift-ride')).toHaveCount(0);
   await page.waitForTimeout(6000);
   await page.screenshot({ path: `${OUT}/lift-arrive-9-${size}.jpg` });
 

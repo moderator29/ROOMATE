@@ -28,6 +28,7 @@
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useJar } from './jar.ts';
+import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
 import { usePhone } from './phone.ts';
@@ -43,4 +44,5 @@ export function wipeSave(): void {
   useGarage.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
+  useMend.getState().reset();
 }

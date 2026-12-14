@@ -36,9 +36,13 @@ import { splitBill } from '../life/bill.js';
 
 const MINUTES_PER_DAY = 1440;
 
-/** A point on the sim clock as one number: minutes since day one began. */
+/**
+ * A point on the sim clock as one whole number: minutes since day one began.
+ * The clock runs in fractions of a minute; a stay is kept in whole ones, so
+ * the save reads back exactly what was written.
+ */
 export function simMinute(clock: SimClock): number {
-  return (clock.day - 1) * MINUTES_PER_DAY + clock.minuteOfDay;
+  return (clock.day - 1) * MINUTES_PER_DAY + Math.floor(clock.minuteOfDay);
 }
 
 /** One line on the Mend's bill. */
@@ -208,7 +212,9 @@ export function admit(input: AdmitInput): AdmitResult {
 export function takeBed(
   stay: MendStay,
   now: number,
-): { readonly ok: true; readonly stay: MendStay } | { readonly ok: false; readonly reason: MendRefusalId } {
+):
+  | { readonly ok: true; readonly stay: MendStay }
+  | { readonly ok: false; readonly reason: MendRefusalId } {
   if (stayStage(stay, now) !== 'called') return { ok: false, reason: 'not-called' };
   return { ok: true, stay: { ...stay, bedAt: now } };
 }
@@ -223,6 +229,23 @@ export function bedLapsed(stay: MendStay, now: number): MendStay | null {
   if (now - stay.calledAt < MEND.treatment.holdBedMinutes) return null;
   const tier = careTier(stay.tier);
   return { ...stay, calledAt: now + (tier?.waitMinutes.min ?? 0) };
+}
+
+/**
+ * A stay read back against a clock that went backwards — a reload starts the
+ * flat's clock over — keeps its place: every time on it moves back by the
+ * same amount, so the wait left and the treatment left are what they were.
+ * Null when the clock did not go back and nothing needs moving.
+ */
+export function rebaseStay(stay: MendStay, now: number): MendStay | null {
+  if (stay.paid || now >= stay.queuedAt) return null;
+  const shift = now - stay.queuedAt;
+  return {
+    ...stay,
+    queuedAt: now,
+    calledAt: stay.calledAt + shift,
+    bedAt: stay.bedAt === null ? null : stay.bedAt + shift,
+  };
 }
 
 /** What a bed did for the needs between two sim minutes. */

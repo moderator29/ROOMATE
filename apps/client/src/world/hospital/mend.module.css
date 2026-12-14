@@ -1,0 +1,220 @@
+/*
+ * The Mend's desk and the stay chip, on a phone first.
+ *
+ * The desk lives inside `Sheet` (a bottom sheet on a phone, a side panel
+ * from 768px), so it only lays out its own rows. The chip sits along the
+ * top in the middle, between the status cards and the clock, because a
+ * stay is status: the middle of the screen stays the game. Every colour,
+ * size and gap is a token; nothing depends on hover.
+ */
+
+.desk {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.keeper {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.said {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.health,
+.note {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  opacity: 0.84;
+}
+
+.tiers {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  max-height: 52vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.tier {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+}
+
+.tierHead {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.tierName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.tierWait {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  opacity: 0.76;
+}
+
+.tierLine {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.bill {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+}
+
+.billTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line,
+.total {
+  display: flex;
+  gap: var(--s-3);
+  justify-content: space-between;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+}
+
+.total {
+  padding-top: 4px;
+  border-top: 1px solid var(--c-night-line);
+  color: var(--c-gold);
+  font-weight: 800;
+}
+
+/* ---- The stay chip, along the top ---- */
+
+.chip {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  max-width: min(320px, 44vw);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-pill);
+  background: var(--c-night);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  transform: translateX(-50%);
+  animation: chipIn var(--dur-base) var(--ease) backwards;
+  pointer-events: none;
+}
+
+.ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--c-night) 78%, transparent 80%),
+    conic-gradient(var(--c-gold) calc(var(--p) * 360deg), var(--c-night-line) 0);
+  color: var(--c-gold);
+}
+
+.chipText {
+  display: grid;
+  min-width: 0;
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.chipLine {
+  overflow: hidden;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}

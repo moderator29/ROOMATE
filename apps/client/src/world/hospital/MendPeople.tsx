@@ -12,7 +12,13 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import { MEND_PATIENTS, MEND_ROUNDS, THE_MEND, type PatientDef, type RoundsDef } from '@roomate/content';
+import {
+  MEND_PATIENTS,
+  MEND_ROUNDS,
+  THE_MEND,
+  type PatientDef,
+  type RoundsDef,
+} from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
 import { roundsPlan, roundsPose } from './rounds.ts';

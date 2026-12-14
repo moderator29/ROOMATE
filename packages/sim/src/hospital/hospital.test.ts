@@ -8,6 +8,7 @@ import {
   stayBillTotal,
   takeBed,
   prescribe,
+  rebaseStay,
   quoteStay,
   settleStay,
   simMinute,
@@ -138,6 +139,10 @@ describe('the desk', () => {
 });
 
 describe('a stay, over sim time', () => {
+  it('keeps the clock in whole minutes, so a saved stay reads back as written', () => {
+    expect(simMinute({ day: 2, minuteOfDay: 844.9999999999989 })).toBe(1440 + 844);
+  });
+
   const medicine = MEDICINES[0];
   const stay: MendStay = {
     tier: 'seen-now',
@@ -152,6 +157,14 @@ describe('a stay, over sim time', () => {
     ],
     paid: false,
   };
+
+  it('keeps its place when the clock starts over', () => {
+    const later = { ...stay, queuedAt: 3000, calledAt: 3006, bedAt: 3010 };
+    const moved = rebaseStay(later, 840);
+    expect(moved).toMatchObject({ queuedAt: 840, calledAt: 846, bedAt: 850 });
+    expect(rebaseStay(later, 3001)).toBeNull();
+    expect(rebaseStay({ ...later, paid: true }, 840)).toBeNull();
+  });
 
   it('waits, is called, lies down, is treated and is discharged', () => {
     expect(stayStage(stay, 1000)).toBe('waiting');

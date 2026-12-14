@@ -29,6 +29,7 @@ export type CopilotTopicId =
   | 'places-night'
   | 'places-home'
   | 'places-green'
+  | 'places-open'
   | 'places';
 
 export interface CopilotTopicDef {
@@ -109,6 +110,10 @@ export const COPILOT_TOPICS: readonly CopilotTopicDef[] = [
     words: ['park', 'outside', 'fresh air', 'square', 'bench', 'fountain'],
     purposes: ['green'],
   },
+  {
+    id: 'places-open',
+    words: ['what is open', 'whats open', 'open now', 'still open', 'open late', 'opening hours'],
+  },
   { id: 'places', words: ['where', 'find', 'near', 'nearby', 'place', 'places', 'visit'] },
 ];
 
@@ -137,6 +142,9 @@ export const PLACE_ASK_PREFIXES: readonly string[] = [
 ];
 
 /** Words that never count as part of a place name the player asked for. */
+/** Words that ask for places open right now, whatever kind they are. */
+export const OPEN_NOW_WORDS: readonly string[] = ['now', 'right now', 'open', 'tonight', 'still'];
+
 export const PLACE_NAME_FILLER: readonly string[] = [
   'the',
   'a',

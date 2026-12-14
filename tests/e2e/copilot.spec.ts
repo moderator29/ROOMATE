@@ -8,7 +8,8 @@
  * shots land in `docs/screens/copilot/`.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 interface Box {
   readonly x: number;
@@ -18,6 +19,27 @@ interface Box {
 }
 
 const SHOTS = 'docs/screens/copilot';
+
+/** The repository's rule since the disk filled: shots are JPEG, at most 1280 wide. */
+const SHOT_MAX_WIDTH = 1280;
+
+async function shoot(
+  target: Page | Locator,
+  name: string,
+  clip?: { x: number; y: number; width: number; height: number },
+  /* Close crops keep the device's pixels, so edges and type can be judged. */
+  scale: 'css' | 'device' = 'css',
+): Promise<void> {
+  const raw = await target.screenshot({
+    type: 'png',
+    scale,
+    ...(clip === undefined ? {} : { clip }),
+  });
+  await sharp(raw)
+    .resize({ width: SHOT_MAX_WIDTH, withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(`${SHOTS}/${name}.jpg`);
+}
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -79,7 +101,14 @@ test.describe('Nosy, the copilot', () => {
     const view = page.viewportSize();
     if (view === null) return;
     expect(key.x + key.width, 'on the right edge').toBeGreaterThan(view.width - 80);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-key.png` });
+    await shoot(page, `${info.project.name}-key`);
+    const crop = {
+      x: Math.max(0, key.x - 120),
+      y: Math.max(0, key.y - 70),
+      width: Math.min(220, view.width - Math.max(0, key.x - 120)),
+      height: 150,
+    };
+    await shoot(page, `${info.project.name}-crop-key`, crop, 'device');
   });
 
   test('the sheet leaves the middle, answers a chip, and holds a journey for the confirm', async ({
@@ -99,13 +128,16 @@ test.describe('Nosy, the copilot', () => {
     expect(panel.x, 'the sheet stays clear of the middle').toBeGreaterThan(view.width / 2 + 40);
     // Full height on a phone; a floating panel under the top row from 1000px.
     expect(panel.height).toBeGreaterThanOrEqual(view.height * (view.width >= 1000 ? 0.8 : 1) - 1);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-sheet-open.png` });
+    // The HUD steps back while Nosy is open: no control is half under the sheet.
+    await expect(page.getByTestId('hud-actions')).toBeHidden();
+    await shoot(page, `${info.project.name}-sheet-open`);
 
     await page.getByTestId('nosy-chip-eat').click();
     const answer = page.getByTestId('nosy-answer').last();
     await expect(answer).toHaveAttribute('data-kind', 'answer');
     await expect(answer.getByTestId('nosy-card-place').first()).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-answer-places.png` });
+    await shoot(page, `${info.project.name}-answer-places`);
+    await shoot(sheet, `${info.project.name}-crop-sheet`, undefined, 'device');
 
     // A journey is consequential: the tap only brings the confirm card.
     const go = answer.getByTestId('nosy-action-go-here').first();
@@ -115,7 +147,13 @@ test.describe('Nosy, the copilot', () => {
     await expect(page.getByTestId('nosy-confirm-way').first()).toBeVisible();
     expect(new URL(page.url()).hash, 'nothing moved: still playing').toBe('#play');
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-confirm.png` });
+    await shoot(page, `${info.project.name}-confirm`);
+    await shoot(
+      page.getByTestId('nosy-confirm'),
+      `${info.project.name}-crop-confirm`,
+      undefined,
+      'device',
+    );
 
     await page.getByTestId('nosy-confirm-no').click();
     await expect(page.getByTestId('nosy-confirm')).toHaveCount(0);
@@ -137,7 +175,7 @@ test.describe('Nosy, the copilot', () => {
     await page.getByTestId('nosy-send').click();
     await expect(page.getByTestId('nosy-card-money').last()).toBeVisible();
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-answer-rent.png` });
+    await shoot(page, `${info.project.name}-answer-rent`);
 
     await input.fill('where is the airport');
     await input.press('Enter');
@@ -146,10 +184,12 @@ test.describe('Nosy, the copilot', () => {
 
     await page.getByTestId('nosy-privacy-open').click();
     await expect(page.getByTestId('nosy-privacy')).toBeVisible();
+    // Smarter answers is off until the player turns it on.
+    await expect(page.getByTestId('nosy-switch-smarter')).toHaveAttribute('aria-checked', 'false');
     await page.getByTestId('nosy-switch-money').click();
     await expect(page.getByTestId('nosy-switch-money')).toHaveAttribute('aria-checked', 'false');
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-privacy.png` });
+    await shoot(page, `${info.project.name}-privacy`);
 
     await page.getByTestId('nosy-privacy-back').click();
     await input.fill('what is my balance');
@@ -158,6 +198,8 @@ test.describe('Nosy, the copilot', () => {
 
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('nosy-sheet')).toHaveCount(0);
+    // And the HUD comes back as it was.
+    await expect(page.getByTestId('hud-actions')).toBeVisible();
     await expect(page.getByTestId('play-screen')).toBeVisible();
   });
 });

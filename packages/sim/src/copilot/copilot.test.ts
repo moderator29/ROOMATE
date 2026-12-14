@@ -12,6 +12,7 @@ import {
   ODD_JOBS,
   SHIFTS,
   TRAVEL_MODES,
+  brandById,
   coins,
   type HeldDocument,
 } from '@roomate/content';
@@ -22,6 +23,7 @@ import {
   ECONOMY_RENT_ID,
   WALLET_BALANCE_ID,
   answerQuestion,
+  openAt,
 } from './answer.js';
 import {
   placeSourceOf,
@@ -60,6 +62,8 @@ const NOTHING_SHARED: CopilotContext = { clock: MORNING };
 
 /** Questions a player might ask, covering every topic and the awkward ones. */
 const QUESTIONS: readonly string[] = [
+  'what is open',
+  'where can I eat now',
   ...Object.values(COPILOT_SUGGESTIONS),
   ...COPILOT_TOPICS.flatMap((topic) => topic.words.map((word) => `what about ${word}?`)),
   'Where is the Market hall?',
@@ -103,6 +107,8 @@ function resolves(citation: Citation, source: PlaceSource): boolean {
       return COPILOT_CONTROLS.some((control) => control.id === citation.id);
     case 'travel':
       return TRAVEL_MODES.some((mode) => mode.id === citation.id);
+    case 'brand':
+      return brandById(citation.id) !== undefined;
     case 'economy':
       return citation.id === ECONOMY_RENT_ID || citation.id === ECONOMY_LATE_FEE_ID;
     case 'wallet':
@@ -447,5 +453,43 @@ describe('suggestions', () => {
 
   it('still offers chips with every privacy switch off', () => {
     expect(suggestFor(NOTHING_SHARED, registryPlaceSource).length).toBe(3);
+  });
+});
+
+describe('Nosy knows what is open, from the venues and the brand bible', () => {
+  const late: CopilotContext = { clock: createClock(3, 23) };
+
+  it('lists only places trading at this minute when asked what is open', () => {
+    const answer = answerQuestion('what is open', late, registryPlaceSource);
+    for (const card of answer.cards) {
+      if (card.kind !== 'place') continue;
+      const place = registryPlaceSource.byId(card.placeId);
+      expect(place).toBeDefined();
+      if (place !== undefined) expect(openAt(place, late.clock.minuteOfDay), place.id).toBe(true);
+    }
+  });
+
+  it('filters "where can I eat now" by the hour, and says so when nothing is open', () => {
+    const dawn: CopilotContext = { clock: createClock(3, 3) };
+    const answer = answerQuestion('where can I eat now', dawn, registryPlaceSource);
+    const shownOpen = answer.cards.every((card) => {
+      if (card.kind !== 'place') return true;
+      const place = registryPlaceSource.byId(card.placeId);
+      return place !== undefined && openAt(place, dawn.clock.minuteOfDay);
+    });
+    expect(shownOpen).toBe(true);
+    if (answer.cards.length === 0) expect(answer.lines).toContain('Nothing like that is open right now.');
+  });
+
+  it('cites the brand trading at a place, and only brands that exist', () => {
+    const answers = everyAnswer(registryPlaceSource);
+    const brands = answers.flatMap((a) => a.citations.filter((c) => c.source === 'brand'));
+    expect(brands.length).toBeGreaterThan(0);
+    for (const citation of brands) expect(brandById(citation.id), citation.id).toBeDefined();
+  });
+
+  it('tells the hours of a named place that keeps them', () => {
+    const answer = answerQuestion('Where is the Green Crate?', late, registryPlaceSource);
+    expect(answer.lines.some((line) => /^(Shut right now|Open now)/.test(line))).toBe(true);
   });
 });

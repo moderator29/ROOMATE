@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, Square, X } from 'lucide-react';
-import { COPILOT_NAME, COPILOT_SUGGESTIONS, COPILOT_TUNING, COPILOT_UI } from '@roomate/content';
+import {
+  COPILOT_ENGINE_TUNING,
+  COPILOT_ENGINE_VOICE,
+  COPILOT_NAME,
+  COPILOT_SUGGESTIONS,
+  COPILOT_TUNING,
+  COPILOT_UI,
+} from '@roomate/content';
 import {
   hintNow,
   pressingSuggestions,
@@ -21,7 +28,14 @@ import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
 import { useDismissable } from '../ui/useDismissable.ts';
-import { askNosy, nosyPlayerId, type NosyHistoryTurn } from './api.ts';
+import {
+  askNosy,
+  localTransport,
+  setNosyTransport,
+  type NosyFailure,
+  type NosyHistoryTurn,
+} from './api.ts';
+import { engineTransport, nosyPlayerId } from './engineClient.ts';
 import { nosyContextNow } from './contextNow.ts';
 import { dispatchProposal, type NosyEffects } from './dispatch.ts';
 import { ActionRow, NosyCard } from './NosyCards.tsx';
@@ -119,6 +133,15 @@ export function Nosy(): React.JSX.Element | null {
     };
   }, [toggle]);
 
+  /* "Smarter answers" decides the transport: off, nothing leaves the device. */
+  const smarter = useNosySettings((s) => s.smarter);
+  useEffect(() => {
+    setNosyTransport(smarter ? engineTransport() : localTransport);
+    return () => {
+      setNosyTransport(localTransport);
+    };
+  }, [smarter]);
+
   useQuietHint(hintsOn && !open && !away);
   useHudStepsBack(open);
 
@@ -193,11 +216,20 @@ function historyOf(turns: readonly NosyTurn[]): readonly NosyHistoryTurn[] {
   );
 }
 
+/** The line above an answer the engine could not finish, or null for silence. */
+function noteFor(reason: NosyFailure, stopped: boolean): string | null {
+  if (stopped) return null;
+  if (reason === 'timeout') return COPILOT_ENGINE_VOICE.slow;
+  if (reason === 'rate-limited') return COPILOT_ENGINE_VOICE.rateLimited;
+  /* No key, offline, or an answer that did not check out: the local answer, said plainly. */
+  return null;
+}
+
 /**
  * Asks through the one seam (`api.ts`) and records the turn. With "Smarter
- * answers" off, the knowledge layer answers on this device and nothing
- * leaves it; on, the engine streams its progress and checked lines, and any
- * failure comes back as the local answer with a notice where one applies.
+ * answers" off the knowledge layer answers on this device; on, the engine
+ * streams its steps and checked lines, then its answer. Every stream ends
+ * with an answer, the local one whenever anything went wrong.
  */
 async function ask(question: string): Promise<void> {
   const text = question.trim().slice(0, COPILOT_TUNING.maxQuestionChars);
@@ -205,31 +237,42 @@ async function ask(question: string): Promise<void> {
   inFlight?.controller.abort();
   const mine = { controller: new AbortController(), stopped: false };
   inFlight = mine;
+  /* The engine gives up at its own timeout; a little more here covers the trip. */
+  const timer = window.setTimeout(
+    () => {
+      mine.controller.abort();
+    },
+    (COPILOT_ENGINE_TUNING.timeoutSeconds + 2) * 1000,
+  );
   const store = useNosy.getState();
   store.setPending({ question: text, phase: 'asking', lines: [] });
-  const reply = await askNosy({
-    question: text,
-    context: nosyContextNow(),
-    history: historyOf(store.turns),
-    smarter: useNosySettings.getState().smarter,
-    playerId: nosyPlayerId(),
-    signal: mine.controller.signal,
-    onProgress: (progress) => {
+  try {
+    const parts = askNosy(
+      {
+        question: text,
+        context: nosyContextNow(),
+        history: historyOf(store.turns),
+        playerId: nosyPlayerId(),
+      },
+      mine.controller.signal,
+    );
+    for await (const part of parts) {
       if (inFlight !== mine) return;
-      const now = useNosy.getState().pending;
-      if (now === null) return;
-      useNosy
-        .getState()
-        .setPending(
-          progress.type === 'line'
-            ? { ...now, lines: [...now.lines, progress.text] }
-            : { ...now, phase: progress.type },
-        );
-    },
-  });
-  if (inFlight !== mine) return;
-  inFlight = null;
-  useNosy.getState().add(text, reply.answer, mine.stopped ? null : (reply.notice ?? null));
+      const pending = useNosy.getState().pending;
+      if (part.kind === 'working' && pending !== null) {
+        useNosy.getState().setPending({ ...pending, phase: part.phase });
+      } else if (part.kind === 'line' && pending !== null) {
+        useNosy.getState().setPending({ ...pending, lines: [...pending.lines, part.text] });
+      } else if (part.kind === 'answer') {
+        useNosy.getState().add(text, part.answer, mine.stopped ? null : (part.notice ?? null));
+      } else if (part.kind === 'failed') {
+        useNosy.getState().add(text, part.answer, noteFor(part.reason, mine.stopped));
+      }
+    }
+  } finally {
+    window.clearTimeout(timer);
+    if (inFlight === mine) inFlight = null;
+  }
 }
 
 /** The Stop key: the engine is cut off and the local answer stands in. */

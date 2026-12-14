@@ -14,6 +14,7 @@ import {
   COPILOT_AVAILABILITY,
   COPILOT_UI,
   PLACE_PURPOSES,
+  brandById,
   clockLabel,
   copilotControlById,
   formatCoinsFull,
@@ -22,7 +23,14 @@ import {
   type CopilotActionId,
   type CopilotControlId,
 } from '@roomate/content';
-import { registryPlaceSource, type CopilotCard, type CopilotProposal } from '@roomate/sim';
+import {
+  openAt,
+  registryPlaceSource,
+  type CopilotCard,
+  type CopilotPlace,
+  type CopilotProposal,
+} from '@roomate/sim';
+import { useGameStore } from '../game/store.ts';
 import { cx } from '../ui/cx.ts';
 import styles from './nosy.module.css';
 
@@ -72,15 +80,12 @@ export function NosyCard({
           <header className={styles.cardHead}>
             <MapPin {...ICON} />
             <h3 className={styles.cardTitle}>{place.name}</h3>
-            {card.here ? (
-              <span className={styles.tag}>{COPILOT_UI.youAreHere}</span>
-            ) : place.status === 'listed' ? (
-              <span className={styles.tag}>{COPILOT_UI.notOpenYet}</span>
-            ) : (
-              <span className={styles.tag}>{PLACE_PURPOSES[place.purpose].label}</span>
-            )}
+            <PlaceTag place={place} here={card.here} />
           </header>
           <p className={styles.cardLine}>{place.line}</p>
+          {place.brandId === undefined ? null : (
+            <p className={styles.brandLine}>{brandById(place.brandId)?.tagline}</p>
+          )}
           <ActionRow proposals={mine} onAction={onAction} />
         </article>
       );
@@ -178,6 +183,33 @@ export function NosyCard({
       );
     }
   }
+}
+
+/**
+ * The one tag on a place card, most useful first: you are here, not open
+ * yet, open or shut by its own hours at the game's hour, else what it is for.
+ */
+function PlaceTag({
+  place,
+  here,
+}: {
+  readonly place: CopilotPlace;
+  readonly here: boolean;
+}): React.JSX.Element {
+  const minute = useGameStore((s) => Math.floor(s.clock.minuteOfDay / 15) * 15);
+  if (here) return <span className={styles.tag}>{COPILOT_UI.youAreHere}</span>;
+  if (place.status === 'listed') return <span className={styles.tag}>{COPILOT_UI.notOpenYet}</span>;
+  if (place.hours !== undefined) {
+    const open = openAt(place, minute);
+    return (
+      <span className={cx(styles.tag, open && styles.tagLive)} data-testid="nosy-place-hours">
+        {open
+          ? COPILOT_UI.openTill(clockLabel(place.hours.closes))
+          : COPILOT_UI.opensAt(clockLabel(place.hours.opens))}
+      </span>
+    );
+  }
+  return <span className={styles.tag}>{PLACE_PURPOSES[place.purpose].label}</span>;
 }
 
 /** The keys under a card: looking ones plain, a consequential one marked as such. */

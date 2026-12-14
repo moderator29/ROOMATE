@@ -476,6 +476,12 @@
   color: var(--nosy-text-soft);
 }
 
+.brandLine {
+  font-size: var(--t-small);
+  font-style: italic;
+  color: var(--nosy-text-soft);
+}
+
 .cardNote {
   font-size: var(--t-small);
   color: var(--c-coral-text);

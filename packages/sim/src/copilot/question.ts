@@ -30,7 +30,7 @@ export function cleanQuestion(text: string): string {
 }
 
 /** True when `phrase` sits in `text` as whole words. Both already clean. */
-function hasPhrase(text: string, phrase: string): boolean {
+export function hasPhrase(text: string, phrase: string): boolean {
   return ` ${text} `.includes(` ${phrase} `);
 }
 

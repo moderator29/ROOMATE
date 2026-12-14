@@ -28,6 +28,8 @@ export const COPILOT_UI = {
   keys: 'Keys',
   youAreHere: 'You are here',
   notOpenYet: 'Not open yet',
+  openTill: (time: string): string => `Open till ${time}`,
+  opensAt: (time: string): string => `Opens ${time}`,
   pays: (coins: string): string => `${coins} Coins`,
   hours: (opens: string, closes: string): string => `${opens} to ${closes}`,
   anyTime: 'Any time',

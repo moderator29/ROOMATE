@@ -27,6 +27,11 @@ export const COPILOT_VOICE = {
   placesNone: 'Nothing like that round here yet.',
   placeFound: (name: string): string => `That is ${name}.`,
   placeYouAreHere: 'You are standing in it.',
+  placesOpenNow: (count: number): string =>
+    count === 1 ? 'One place open right now.' : `${count} places open right now.`,
+  placesNoneOpen: 'Nothing like that is open right now.',
+  shutNow: (opens: string): string => `Shut right now. Opens at ${opens}.`,
+  openUntil: (closes: string): string => `Open now, until ${closes}.`,
 
   /* Money. Amounts in, never computed here. */
   moneyPrivate: 'You keep your money to yourself. Fair.',

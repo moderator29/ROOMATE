@@ -21,7 +21,14 @@
  * keyboard and a key press is a gesture too.
  */
 
-import { audioIsUnlocked, audioProbe, unlockAudio, type AudioProbe } from '../audio/index.ts';
+import {
+  audioIsUnlocked,
+  audioProbe,
+  soundProbe,
+  unlockAudio,
+  type AudioProbe,
+  type SoundProbe,
+} from '../audio/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 
 declare global {
@@ -35,6 +42,12 @@ declare global {
      * nothing about whether anybody can hear it.
      */
     __roomateAudio?: () => AudioProbe;
+    /**
+     * Behind `?debug=1` only: the sound engine — the zone the ear is in, the
+     * zones heard through the walls, every bed and its level, the buses, the
+     * voices against the cap and what one tick of the engine costs.
+     */
+    __roomateSound?: () => SoundProbe;
   }
 }
 
@@ -42,6 +55,7 @@ export function unlockAudioOnFirstTap(): void {
   if (debugEnabled()) {
     window.__roomateAudioUnlocked = audioIsUnlocked;
     window.__roomateAudio = audioProbe;
+    window.__roomateSound = soundProbe;
   }
 
   // `once` takes the listener off after the first one of each, and `capture`

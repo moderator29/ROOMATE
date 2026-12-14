@@ -234,6 +234,58 @@ export const vehicleRefusedSchema = z.object({
 });
 export type VehicleRefusedMessage = z.infer<typeof vehicleRefusedSchema>;
 
+/**
+ * Buying a ticket for a night out (`docs/design/NIGHTLIFE.md` §3).
+ *
+ * The same shape as buying a vehicle and for the same reason: **no price
+ * field.** The night is named by its id (`series:day`, as the programme
+ * writes it); the server rebuilds the night from content and its own seed,
+ * reads the price there, and debits the wallet. `requestId` makes a double
+ * tap buy one ticket.
+ */
+export const nightEventIdSchema = z
+  .string()
+  .min(3)
+  .max(48)
+  .regex(/^[a-z][a-z-]*:\d{1,6}$/u);
+
+export const buyTicketIntentSchema = z.object({
+  eventId: nightEventIdSchema,
+  requestId: z.string().min(1).max(64),
+});
+export type BuyTicketIntent = z.infer<typeof buyTicketIntentSchema>;
+
+/** The ticket is in the player's name, with the figures for the receipt. */
+export const ticketBoughtSchema = z.object({
+  requestId: z.string(),
+  eventId: nightEventIdSchema,
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type TicketBoughtMessage = z.infer<typeof ticketBoughtSchema>;
+
+/** Why a ticket was not sold, as the sim names it. `unknown`: no such night. */
+export const TICKET_REFUSALS = [
+  'unknown',
+  'door-only',
+  'not-on-sale',
+  'past',
+  'sold-out',
+  'holding',
+  'short',
+] as const;
+export const ticketRefusalSchema = z.enum(TICKET_REFUSALS);
+
+/** A sale the server would not carry out, with the line to show. */
+export const ticketRefusedSchema = z.object({
+  requestId: z.string(),
+  eventId: z.string(),
+  code: ticketRefusalSchema,
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type TicketRefusedMessage = z.infer<typeof ticketRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -484,6 +536,7 @@ export const CLIENT_MESSAGE = {
   reach: 'reach',
   report: 'report',
   buyVehicle: 'buyVehicle',
+  buyTicket: 'buyTicket',
   chat: 'chat',
   voiceStart: 'voiceStart',
   voiceChunk: 'voiceChunk',
@@ -503,6 +556,10 @@ export const SERVER_MESSAGE = {
   vehicleBought: 'vehicleBought',
   /** A purchase the server would not carry out, with the line to show. */
   vehicleRefused: 'vehicleRefused',
+  /** A ticket for a night out is in the player's name. */
+  ticketBought: 'ticketBought',
+  /** A ticket the server would not sell, with the line to show. */
+  ticketRefused: 'ticketRefused',
   /** A typed line from somebody in this flat. */
   chat: 'chat',
   /** A voice note from somebody in this flat. */
@@ -523,6 +580,7 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.reach]: reachIntentSchema,
   [CLIENT_MESSAGE.report]: reportIntentSchema,
   [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
+  [CLIENT_MESSAGE.buyTicket]: buyTicketIntentSchema,
   [CLIENT_MESSAGE.chat]: chatIntentSchema,
   [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,

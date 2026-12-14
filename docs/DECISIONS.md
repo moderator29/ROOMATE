@@ -2263,7 +2263,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
-
 ## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
 
 - **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
@@ -2274,6 +2273,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
 - **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
   \
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2320,6 +2320,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
 
 <<<<<<< HEAD
+
 ## 14 December 2026, late night: Lane 27, leisure (`docs/design/LEISURE.md`)
 
 - **L27-1. The city hotel is The Overnight, from Lane 11's bible.** The bible already named the game's hotel brand. The hotel built on Market Row is its house: name, plum-brass-cream palette, mark, night price (150) and menu are read from `brands/rivals.ts`, never retyped, and `leisure/overnight.test.ts` holds them equal. The name "The Lantern" from HOTELS.md §4 retires for this building. Why: one brand, one identity, the coordinator's ruling.
@@ -2329,5 +2330,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L27-5. People in a place are the sim's call, drawn by `PlacePeople`.** `fillPlace` (`packages/sim/src/stay/occupancy.ts`) applies staff lead, seat first and a cap per area by the hour; the result is an ordinary `PlaceCrowdDef`. Swimmers are the one shape `PlacePeople` lacks and are drawn beside it. Why: no second crowd system.
 - **L27-6. The roof is a park round a pool.** Planting on every edge, a lawn, a stepped deck, loungers, a pergola bar, changing cabins (his note and `ref-tower-lobby-rooftop-pool.jpg`). The pool and roof-park pieces are one builder per kind in `scene/props/kinds/leisure.ts`, so Lane 31's W-06 and W-11 kits and Lane 33's assets replace them line by line.
 - **L27-7. Check-in and bar orders are server intents with no price on the wire** (`stayCheckIn`, `barOrder`, zod in `packages/shared/src/protocol.ts`; decided in `apps/server/src/rooms/hotelDesk.ts`). Offline, the client runs the same sim rules on the profile purse, as the garage and the Mend do.
-=======
+  \=======
+
 > > > > > > > 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0

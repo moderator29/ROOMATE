@@ -5,3 +5,4 @@ export * from './overnight.js';
 export * from './stay.js';
 export * from './people.js';
 export * from './lift.js';
+export * from './anchors.js';

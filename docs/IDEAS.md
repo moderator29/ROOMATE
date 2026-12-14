@@ -2051,3 +2051,22 @@ wording below.
 - **CREDITS page from the register.** CC BY assets need their credit line shown. The
   register already stores it; generate `CREDITS.md` and an in-game credits screen from
   it at intake. Small.
+
+### 14 December — Lane 30, the vehicle collection
+
+- **A vehicle sized for a raccoon.** The raccoon stands as tall as a scooter is long, so a
+  correctly scaled scooter looks like a toy under him (`docs/screens/lane30-vehicles/
+game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed with
+  Lane 3's world scale, checked by a test that seats the rig on every model. Small; it
+  changes how every two-wheeler reads.
+- **"Get on", not "Get in", for two wheels.** The prompt says "Get in" with a car icon
+  for a scooter. One word and one icon by `form`. Small, Lane 12's prompt.
+- **A turntable on the forecourt card.** The card shows a still PNG per kind. The same
+  `buildVehicle` the street uses can turn slowly in the card, in the paint the player is
+  about to pay for. Medium, with Lane 25.
+- **Headlamps that light the road at night.** The lamp anchors are in the contract; a
+  cheap projected pool of light under each owned vehicle at night would do more for the
+  night look than any mesh. Medium, with Lane 2.
+- **The HUD's coin chip should read the same purse the forecourt charges.** In the proof
+  the forecourt took the price from the saved purse while the street's chip showed 250.
+  One balance on every screen. Small, but it is the money rule.

@@ -294,7 +294,11 @@ export function Inspector({
             <Fact label="Download">
               {source.paid ? `Paid: ${source.price ?? 'price not recorded'}` : 'Free'}
               {source.needsAccount ? ', needs an account' : ', no account needed'}
-              {asset.candidateFile === null ? '. Not in the repository.' : '. In the repository.'}
+              {asset.candidateFile === null
+                ? '. Not fetched.'
+                : cache === 'present'
+                  ? '. In the local cache.'
+                  : '. Not in the local cache yet.'}
               <AccessMarks asset={asset} />
             </Fact>
           </dl>

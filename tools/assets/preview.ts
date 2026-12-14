@@ -1,12 +1,13 @@
 /**
- * Photograph a candidate from four sides and read its facts from the file.
+ * Photograph a candidate from four sides and close up, and read its facts from the file.
  *
  *   pnpm assets:preview <file.glb | file.gltf | folder> [...more]
  *                       [--size 800] [--register] [--thumbs <folder>]
  *
  * For every model found it writes, beside the file,
  *
- *   preview/front.webp  side.webp  three-quarter.webp  top.webp
+ *   preview/front.webp  side.webp  three-quarter.webp  top.webp  close.webp
+ *                       (800 px, 90 kB for the five: the preview policy)
  *   preview/facts.json  triangles, vertices, materials, textures and their
  *                       sizes, the bounding box in metres, animations
  *
@@ -35,13 +36,15 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page, type Route } from '@playwright/test';
 import sharp from 'sharp';
+import { PREVIEW_POLICY_FULL } from '../../packages/shared/src/assetRegister.ts';
 import { readFacts, type GlbFacts } from './glb-facts.ts';
+import { encodeToBudget } from './picture-budget.ts';
 import { CANDIDATES_DIR, REPO, readRegister, writeJson, writeRegister } from './register-file.ts';
 
 const ORIGIN = 'http://booth.local';
 const THREE_DIR = fileURLToPath(new URL('../../apps/client/node_modules/three/', import.meta.url));
 const BOOTH_HTML = fileURLToPath(new URL('./preview-booth.html', import.meta.url));
-const VIEWS = ['front', 'side', 'three-quarter', 'top'] as const;
+const VIEWS = ['front', 'side', 'three-quarter', 'top', 'close'] as const;
 /** Rendered at twice the size and scaled down: cleaner edges than MSAA in software. */
 const SUPERSAMPLE = 2;
 
@@ -135,7 +138,7 @@ async function shoot(page: Page, model: string, size: number, prefix: string): P
     `${ORIGIN}/model/${encodeURIComponent(basename(model))}`,
   );
 
-  const written: string[] = [];
+  const renders: Buffer[] = [];
   for (const view of VIEWS) {
     const dataUrl = await page.evaluate(
       ([name, pixels]) => {
@@ -145,15 +148,20 @@ async function shoot(page: Page, model: string, size: number, prefix: string): P
       },
       [view, size * SUPERSAMPLE] as const,
     );
-    const png = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
+    renders.push(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
+  }
+  // The five together stay inside the preview policy, so they can be committed as they are.
+  const encoded = await encodeToBudget(
+    renders,
+    Math.min(size, PREVIEW_POLICY_FULL.maxSide),
+    PREVIEW_POLICY_FULL.maxBytes,
+  );
+  const written: string[] = [];
+  for (const [index, view] of VIEWS.entries()) {
+    const picture = encoded[index];
+    if (picture === undefined) continue;
     const out = join(outDir, `${prefix}${view}.webp`);
-    await writeFile(
-      out,
-      await sharp(png)
-        .resize({ width: size, height: size, kernel: 'lanczos3' })
-        .webp({ quality: 82, effort: 6 })
-        .toBuffer(),
-    );
+    await writeFile(out, picture);
     written.push(out);
   }
   return written;

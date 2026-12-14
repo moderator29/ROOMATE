@@ -496,6 +496,35 @@ export function checkEntry(entry: AssetEntry): string[] {
   return problems;
 }
 
+/**
+ * How many pictures a candidate keeps in git, and how heavy they may be.
+ *
+ * A candidate that has been shortlisted or decided keeps the pictures a
+ * ruling needs: four studio views and a close view. One that is only
+ * Discovered keeps a single three-quarter view, enough to recognise it in
+ * the list; the rest are made again if a lane shortlists it.
+ */
+export interface PreviewPolicy {
+  readonly maxPictures: number;
+  readonly maxSide: number;
+  readonly maxBytes: number;
+}
+
+export const PREVIEW_POLICY_FULL: PreviewPolicy = {
+  maxPictures: 5,
+  maxSide: 800,
+  maxBytes: 90_000,
+};
+export const PREVIEW_POLICY_DISCOVERED: PreviewPolicy = {
+  maxPictures: 1,
+  maxSide: 480,
+  maxBytes: 15_000,
+};
+
+export function previewPolicy(status: AssetStatus): PreviewPolicy {
+  return status === 'discovered' ? PREVIEW_POLICY_DISCOVERED : PREVIEW_POLICY_FULL;
+}
+
 /** Where a candidate's own files live: `assets/gallery/candidates/<id>/`. */
 export function candidateFolder(id: string): string {
   return `assets/gallery/candidates/${id}`;

@@ -189,13 +189,7 @@
       "intendedUse": "A background city car",
       "replaces": null,
       "qualityNotes": "Original late-90s concept shape, 13k faces, opaque black glass, no interior, simple wheels. Below the bar for a hero; acceptable far away.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-hatchback-concept-car-1bae82/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -340,11 +334,7 @@
       "replaces": null,
       "qualityNotes": "21k faces, good finish, but the creator says it uses \"a well-known car from the 90s\". Likeness must be checked before it goes further.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-conquer-89-pickup-low-poly-model-6c48c9/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -389,13 +379,7 @@
       "intendedUse": "A stylised SUV",
       "replaces": null,
       "qualityNotes": "Chunky toy proportions with oversized wheels and a body kit. Stylised, but the founder asked us to avoid oversized wheels; not our language.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-stylized-suv-car-b919f6/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -490,11 +474,7 @@
       "replaces": null,
       "qualityNotes": "Original concept, 198k faces. The Sketchfab licence field says Free Standard, which forbids making the file available stand-alone; the description says public domain (CC0). The two disagree, so it cannot be used until the creator confirms in writing.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-free-concept-car-037-public-domain-c-646a3a/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -540,11 +520,7 @@
       "replaces": null,
       "qualityNotes": "10k faces. The low version of the same creator's superbike: the fairing is right but the wheels are faceted and flat-coloured. Use the v1.1 below instead and let the intake make the low tiers.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-superbike-low-poly-downloadable-48581e/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -790,11 +766,7 @@
       "replaces": null,
       "qualityNotes": "Science-fiction machine with enclosed wheels and lettering on the body. Not our world; text would have to be removed.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-low-poly-sci-fi-motorcycle-cyberpunk-50c387/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -940,11 +912,7 @@
       "replaces": null,
       "qualityNotes": "A pack of five tiny low-poly two-wheelers on one material. Toy-like; far tier only.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-two-wheeler-vehicles-pack-low-poly-4e7fb6/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1139,13 +1107,7 @@
       "intendedUse": "Stand-up electric scooter for hire racks",
       "replaces": null,
       "qualityNotes": "A stand-up electric kick scooter with a number on its deck. A different vehicle from a motor scooter; could serve the \"modern electric scooters\" line as street furniture.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-scooter-8f5246/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-scooter-8f5246/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1189,13 +1151,7 @@
       "intendedUse": "Stand-up electric scooter, delivery",
       "replaces": null,
       "qualityNotes": "A stand-up electric scooter with a cargo box and a triple lamp. 65k faces. Interesting silhouette; a different vehicle from a motor scooter.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-cyberpunk-scooter-1381b7/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1239,13 +1195,7 @@
       "intendedUse": "Commuter cruiser",
       "replaces": null,
       "qualityNotes": "12k triangles, a small cruiser with panniers. Modest quality; the creator compares it to a real maker's style.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-moped-motorcycle-3dfd25/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1289,13 +1239,7 @@
       "intendedUse": "Bicycles for racks",
       "replaces": null,
       "qualityNotes": "A set of low-poly bicycles, 86k faces across the set.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-low-poly-bicycles-c256e9/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Not previewed closely. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1390,11 +1334,7 @@
       "replaces": null,
       "qualityNotes": "Three minimalist bicycles, 3k faces in all. Far tier only.",
       "previews": [
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/preview-source.webp"
+        "assets/gallery/candidates/veh-sf-ultra-low-poly-bicycles-set-of-3-fca329/angle-1.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1489,13 +1429,7 @@
       "intendedUse": "Jump plane, if likeness is accepted",
       "replaces": null,
       "qualityNotes": "A high-wing six-seat utility aircraft, the classic jump-plane layout, 32k faces, 90 materials. It is named as a real type by a real maker, so it is a likeness question for the main coordinator.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-cessna185-6453c2/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-cessna185-6453c2/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Real aircraft type. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1539,13 +1473,7 @@
       "intendedUse": "A light aircraft on the apron",
       "replaces": null,
       "qualityNotes": "A small original \"aircraft from the future\", 7k faces, made quickly. Low detail.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-1.webp",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-2.webp",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-3.webp",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-4.webp",
-        "assets/gallery/candidates/veh-sf-stingray-mx-359a1a/preview-source.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-sf-stingray-mx-359a1a/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -1589,12 +1517,7 @@
       "intendedUse": "Far-tier service vehicles: ambulance, bus, fire engine, police cars, limousine, lorry",
       "replaces": null,
       "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack. The downloaded archive is kept out of git (main coordinator, 14 December: models and archives are a local cache); fetch it again from the source page.",
-      "previews": [
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.webp",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.webp",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.webp",
-        "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.webp"
-      ],
+      "previews": ["assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE.md). The archive was opened for preview and is not kept in the repository.",

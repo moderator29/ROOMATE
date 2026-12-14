@@ -65,13 +65,14 @@ test('W-13: the plan, the key and the place panel in each standing', async ({ pa
   await shoot(page, 'w13-map', 'locked-mend', size);
   await crop(page.getByTestId('place-detail'), 'w13-map', 'locked-panel', size);
 
-  /* Built: there, and shut. The list narrowed to it. */
+  /* The list narrowed by the key, and a shut door with no way in to name. */
   await page.getByTestId('standing-back').click();
-  await page.getByTestId('standing-filter-built').click();
-  await shoot(page, 'w13-map', 'filter-built', size);
+  await page.getByTestId('standing-filter-locked').click();
+  await shoot(page, 'w13-map', 'filter-locked', size);
   await page.getByTestId('row-Flat 3A').click();
   await expect(page.getByTestId('standing-note')).toBeVisible();
-  await shoot(page, 'w13-map', 'built-flat-3a', size);
+  await expect(page.getByTestId('standing-how')).toHaveCount(0);
+  await shoot(page, 'w13-map', 'locked-flat-3a', size);
 
   expect(errors).toEqual([]);
 });

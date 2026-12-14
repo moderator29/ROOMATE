@@ -43,13 +43,12 @@ describe('how a destination stands', () => {
     expect(offered).toBeGreaterThan(5);
   });
 
-  it('reads the three things the registry knows as three different words', () => {
+  it('reads the registry’s own stage when no lock is in the way', () => {
+    for (const record of registry.records) {
+      expect(standingOf(record, [], NOBODY).standing, record.id).toBe(record.stage);
+    }
     const lampside = registry.records.find((r) => r.name === 'Lampside');
-    const neighbour = registry.records.find((r) => r.name === 'Flat 3A');
-    const mend = registry.records.find((r) => r.name === 'The Mend');
     expect(lampside && standingOf(lampside, [], NOBODY).standing).toBe('planned');
-    expect(mend && standingOf(mend, [], NOBODY).standing).toBe('open');
-    if (neighbour !== undefined) expect(standingOf(neighbour, [], NOBODY).standing).toBe('built');
   });
 
   it('a locked place says how to open it, offers no journey, and opens when the need is met', () => {
@@ -72,7 +71,7 @@ describe('how a destination stands', () => {
 
   it('a lock on a district locks what stands inside it, and a day opens it', () => {
     const mend = registry.records.find((r) => r.name === 'The Mend');
-    if (mend?.district == null) throw new Error('the Mend is in no district');
+    if (mend === undefined || mend.district === null) throw new Error('the Mend is in no district');
     const lock: DestinationLock = {
       place: mend.district,
       need: { kind: 'day', day: 3 },

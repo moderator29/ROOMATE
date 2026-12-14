@@ -13,7 +13,8 @@
  * - a preview picture, or a candidate's LICENCE.md or facts.json, that is not in the repository;
  * - production files on a candidate that is not approved;
  * - a founder's list that no longer matches the register;
- * - a model, archive or HDR file committed under assets/gallery/, or that folder over 15 MB.
+ * - a model, archive or HDR file committed under assets/gallery/, or that folder over 15 MB;
+ * - a candidate with more or heavier pictures than the preview policy allows.
  *
  * The inbox batches are checked for shape too, so a research lane finds out
  * here, and not when the coordinator runs the ingest.
@@ -26,6 +27,8 @@ import { describe, expect, it } from 'vitest';
 import {
   LANE_STATUSES,
   checkRegister,
+  previewPolicy,
+  type AssetStatus,
   inboxBatchSchema,
 } from '../../packages/shared/src/assetRegister.ts';
 import { FOUNDER_LIST_PATH, founderListFile } from '../assets/founder-list.ts';
@@ -84,6 +87,36 @@ describe('assets/gallery in git', () => {
     expect(
       files.filter((path) => /^assets\/gallery\/candidates\/.*\.(jpe?g|png)$/i.test(path)),
     ).toEqual([]);
+  });
+
+  it('keeps every candidate inside the preview policy (pnpm assets:diet)', () => {
+    const register = readJson('assets/gallery/register.json') as {
+      assets: { id: string; status: AssetStatus; previews: string[] }[];
+    };
+    const over: string[] = [];
+    const listed = new Set<string>();
+    for (const asset of register.assets) {
+      const policy = previewPolicy(asset.status);
+      const bytes = asset.previews.reduce(
+        (sum, path) => sum + (inRepo(path) ? statSync(`${REPO}${path}`).size : 0),
+        0,
+      );
+      asset.previews.forEach((path) => listed.add(path));
+      if (asset.previews.length > policy.maxPictures) {
+        over.push(
+          `${asset.id}: ${String(asset.previews.length)} pictures, at most ${String(policy.maxPictures)}`,
+        );
+      }
+      if (bytes > policy.maxBytes) {
+        over.push(
+          `${asset.id}: ${String(Math.round(bytes / 1000))} kB of pictures, at most ${String(policy.maxBytes / 1000)}`,
+        );
+      }
+    }
+    const strays = files.filter(
+      (path) => /^assets\/gallery\/candidates\/.*\.webp$/i.test(path) && !listed.has(path),
+    );
+    expect([...over, ...strays.map((path) => `${path}: not listed by any candidate`)]).toEqual([]);
   });
 
   it('stays under 15 MB', () => {

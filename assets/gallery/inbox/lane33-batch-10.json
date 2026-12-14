@@ -226,7 +226,7 @@
         "textures": "none in the public release: the FBX names a gradient texture the repository does not ship",
         "textureFiles": [],
         "scale": "centimetres: the file measures 487.155 x 600 x 556.458 units",
-        "sizeMetres": [4.872, 6.0, 5.565],
+        "sizeMetres": [4.872, 6, 5.565],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -235,13 +235,7 @@
       "intendedUse": "For Lane 14 (rail). Game-weight tree (checked and found wanting)",
       "replaces": null,
       "qualityNotes": "374 triangles: a stack of four flat-topped cones. Lighter than anything else found, and exactly the toy tree the quality-gap review wants replaced. Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/cc0tree-pine-tree/preview/three-quarter.webp",
-        "assets/gallery/candidates/cc0tree-pine-tree/preview/close.webp",
-        "assets/gallery/candidates/cc0tree-pine-tree/preview/front.webp",
-        "assets/gallery/candidates/cc0tree-pine-tree/preview/side.webp",
-        "assets/gallery/candidates/cc0tree-pine-tree/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/cc0tree-pine-tree/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."
@@ -284,13 +278,7 @@
       "intendedUse": "For Lane 14 (rail). Game-weight deciduous tree (checked and found wanting)",
       "replaces": null,
       "qualityNotes": "272 triangles: a faceted ball on a stick. It is the placeholder the game already has. Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/cc0tree-tree-rounded/preview/three-quarter.webp",
-        "assets/gallery/candidates/cc0tree-tree-rounded/preview/close.webp",
-        "assets/gallery/candidates/cc0tree-tree-rounded/preview/front.webp",
-        "assets/gallery/candidates/cc0tree-tree-rounded/preview/side.webp",
-        "assets/gallery/candidates/cc0tree-tree-rounded/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/cc0tree-tree-rounded/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."
@@ -333,13 +321,7 @@
       "intendedUse": "Street litter bin (checked and found wanting)",
       "replaces": null,
       "qualityNotes": "234 triangles: a pedal bin as a tapered box. Below the bar; the bin is a build (see the briefs). Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/cc0tree-trash-can/preview/three-quarter.webp",
-        "assets/gallery/candidates/cc0tree-trash-can/preview/close.webp",
-        "assets/gallery/candidates/cc0tree-trash-can/preview/front.webp",
-        "assets/gallery/candidates/cc0tree-trash-can/preview/side.webp",
-        "assets/gallery/candidates/cc0tree-trash-can/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/cc0tree-trash-can/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."

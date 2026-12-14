@@ -6,6 +6,23 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
+
+Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.
+
+- [ ] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens.
+- [ ] **Systems: the bit engine.** Content (`content/src/comedy/`: BitDef, roles, five-way choice, reaction tables, excuses, nicknames). Sim (`sim/src/comedy/`: casting, director, beat runner, ripple through the real needs, ledger, patience and relationships, flat memory and callbacks, clip log). Server intents zod-checked.
+- [ ] **Systems: the Boss Lady** joins Flat 3B as its fourth flatmate. **The Freeloader owns the dog.**
+- [ ] **Systems: Wave 1's seventeen bits as data,** each tested: it fires, it answers every way, it leaves its mark.
+- [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
+- [ ] **World: emanata** in world space, and **the face decal layer.**
+- [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).
+- [ ] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips.
+- [ ] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card.
+- [ ] **Wave 2:** the dog bits, the street and shops, winter. **Wave 3:** social, work, nightlife, sport, the Mend, travel. **Wave 4:** the rest, and player-made bits.
+
+---
+
 ## Lane 32 — Recommendations builder B, life and connection (Cloud D, 14 December 2026, late night)
 
 Owner: Lane 32. Branch `cloud-d/lane32-recs-b`. Each item is a new module with an

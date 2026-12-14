@@ -2704,7 +2704,7 @@ nothing reaches the game before the real approval.
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
-<<<<<<< HEAD
+- **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
 
 ## 14 December 2026, late night: Lane 24b, shared limits and the eval set
 
@@ -2713,7 +2713,3 @@ nothing reaches the game before the real approval.
 - **An eval set guards the checker, in CI, with the model faked.** 46 questions in players' words, graded on rules (real citations, confirm on anything consequential, private money stays private, no invented names or figures) rather than wording. A faithful fake must be answered by the model at least 95% of the time; a lying fake must be caught every time.
   - Why: a checker that is too loose lets an invention through; one that is too strict quietly throws good answers away. The eval caught the second: shop answers were capped below what the knowledge layer itself offers.
 - **The engine reads places through `registryPlaceSource`**, the source Lane 24's sheet draws cards with, so every place the server cites is one the sheet can draw.
-  \=======
-- **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
-
-> > > > > > > claude/cloud-b-life

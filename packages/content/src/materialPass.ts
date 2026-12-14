@@ -19,14 +19,14 @@ import { PALETTE, PROPS } from './palette.js';
  * world is #808080.
  */
 export const STREET_NEUTRALS = {
-  asphalt: '#4c4d4a',
-  asphaltWorn: '#6a6b66',
-  concrete: '#a8a59c',
-  concretePale: '#c9c5ba',
-  stone: '#8c877c',
+  asphalt: '#4b4a48',
+  asphaltWorn: '#6b6966',
+  concrete: '#a9a59d',
+  concretePale: '#cbc7bd',
+  stone: '#8d877d',
   brick: '#a7594a',
-  metalDark: '#4a4d50',
-  metalPale: '#aeb2ae',
+  metalDark: '#4b4c4e',
+  metalPale: '#b0b1ae',
   grass: '#6fa25a',
 } as const;
 
@@ -71,10 +71,10 @@ export interface MaterialPassParams {
 }
 
 export const MATERIAL_PASS: MaterialPassParams = {
-  detail: 0.55,
+  detail: 0.6,
   grimeFloor: 0.72,
-  paletteStrength: 0.4,
-  paletteFocus: 3,
+  paletteStrength: 0.35,
+  paletteFocus: 5,
   matteRoughness: 0.82,
   metalRoughness: 0.48,
   metalness: 0.6,
@@ -84,3 +84,42 @@ export const MATERIAL_PASS: MaterialPassParams = {
   creaseAngleDegrees: 50,
   textureSide: 1024,
 };
+
+/**
+ * Surfaces the general pass would spoil, and what changes for each.
+ *
+ * - **glass** must stay smooth and reflective or a window turns to plastic.
+ * - **foliage** keeps more of its texture: a leaf's veins and its cut-out
+ *   edge are its shape, not grime.
+ * - **lamp** is a surface that gives light: its colour is the light's colour
+ *   and is barely moved.
+ */
+export type MaterialPassKind = 'general' | 'glass' | 'foliage' | 'lamp';
+
+export const MATERIAL_PASS_KINDS: Readonly<
+  Record<Exclude<MaterialPassKind, 'general'>, Partial<MaterialPassParams>>
+> = {
+  glass: {
+    matteRoughness: 0.12,
+    environmentStrength: 1,
+    paletteStrength: 0.15,
+    normalStrength: 1,
+  },
+  foliage: {
+    detail: 0.8,
+    grimeFloor: 0.5,
+    paletteStrength: 0.45,
+    matteRoughness: 0.9,
+    normalStrength: 0.2,
+  },
+  lamp: {
+    detail: 0.85,
+    paletteStrength: 0.1,
+    matteRoughness: 0.6,
+  },
+};
+
+/** Words in a material's name that mark it as foliage. */
+export const FOLIAGE_NAMES = /leaf|leaves|foliage|frond|petal|grass|plant|fern|ivy|hedge/i;
+/** Words in a material's name that mark it as glass. */
+export const GLASS_NAMES = /glass|window|windscreen|windshield|pane|lens/i;

@@ -3902,7 +3902,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [2.796, 0.5, 1.798],
+        "sizeMetres": [2.796, 0.499, 1.798],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -3913,10 +3913,11 @@
       "qualityNotes": "Seven anthurium plants, long glossy leaves that arch outward, so at a planter edge they give the trailing look. 67,152 triangles for seven: simplify.",
       "previews": [
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-anthurium-botany-01/preview/close.webp",
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/front.webp",
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/side.webp",
-        "assets/gallery/candidates/ph-anthurium-botany-01/preview/top.webp"
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/top.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/close.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
       "status": "rejected",
@@ -4178,7 +4179,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [2.492, 0.424, 1.194],
+        "sizeMetres": [2.492, 0.424, 1.193],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -4189,10 +4190,11 @@
       "qualityNotes": "Six calathea plants with striped round leaves, on leaf cards. 16,688 triangles for six (about 2,800 each): usable nearly as is.",
       "previews": [
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/close.webp",
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/front.webp",
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/side.webp",
-        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/top.webp"
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/top.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/close.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
       "status": "shortlisted",
@@ -4405,10 +4407,11 @@
       "qualityNotes": "Black four-blade modern fan with a detailed motor housing. 16,356 triangles: simplify the housing. Blades are separate enough to animate.",
       "previews": [
         "assets/gallery/candidates/ph-ceiling-fan/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-ceiling-fan/preview/close.webp",
         "assets/gallery/candidates/ph-ceiling-fan/preview/front.webp",
         "assets/gallery/candidates/ph-ceiling-fan/preview/side.webp",
-        "assets/gallery/candidates/ph-ceiling-fan/preview/top.webp"
+        "assets/gallery/candidates/ph-ceiling-fan/preview/top.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/close.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
       "status": "shortlisted",
@@ -4582,7 +4585,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [1.301, 0.491, 1.301],
+        "sizeMetres": [1.302, 0.491, 1.302],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -4593,10 +4596,11 @@
       "qualityNotes": "White marble-look top on crossed black steel straps. Elegant and light, 4,044 triangles. A second table so that two homes do not share one.",
       "previews": [
         "assets/gallery/candidates/ph-coffee-table-round-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-coffee-table-round-01/preview/close.webp",
         "assets/gallery/candidates/ph-coffee-table-round-01/preview/front.webp",
         "assets/gallery/candidates/ph-coffee-table-round-01/preview/side.webp",
-        "assets/gallery/candidates/ph-coffee-table-round-01/preview/top.webp"
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/top.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/close.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-coffee-table-round-01/ph-coffee-table-round-01.glb",
       "status": "shortlisted",
@@ -4881,7 +4885,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.202, 0.893, 0.614],
+        "sizeMetres": [0.201, 0.893, 0.614],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -4892,10 +4896,11 @@
       "qualityNotes": "Orange articulated architect lamp. Characterful, reads clearly at small size, the orange suits the game palette. 25,710 triangles is far too many for a desk prop: needs simplifying to about 3,000.",
       "previews": [
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/close.webp",
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/front.webp",
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/side.webp",
-        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/top.webp"
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/top.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/close.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
       "status": "shortlisted",
@@ -5143,10 +5148,11 @@
       "qualityNotes": "Two wall-mounted condenser units, one clean and one rust-streaked. Very convincing. Use the clean one; 9,493 triangles each is heavy for a repeated prop, so it needs a low LOD.",
       "previews": [
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/close.webp",
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/front.webp",
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/side.webp",
-        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/top.webp"
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/top.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/close.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-exterior-aircon-unit/ph-exterior-aircon-unit.glb",
       "status": "shortlisted",
@@ -5232,7 +5238,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [1.973, 0.428, 1.724],
+        "sizeMetres": [1.972, 0.428, 1.724],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -5243,10 +5249,11 @@
       "qualityNotes": "Four ferns on alpha cards, 6,232 triangles for four (about 1,560 each): game-ready weight. Hung in a basket, the arching fronds are the closest free thing to a trailing planter.",
       "previews": [
         "assets/gallery/candidates/ph-fern-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-fern-02/preview/close.webp",
         "assets/gallery/candidates/ph-fern-02/preview/front.webp",
         "assets/gallery/candidates/ph-fern-02/preview/side.webp",
-        "assets/gallery/candidates/ph-fern-02/preview/top.webp"
+        "assets/gallery/candidates/ph-fern-02/preview/top.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/close.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-fern-02/ph-fern-02.glb",
       "status": "shortlisted",
@@ -5778,13 +5785,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "asphalt_02_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 236840
+          },
+          {
+            "name": "asphalt_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 382986
+          },
+          {
+            "name": "asphalt_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 362206
+          }
+        ],
         "scale": "one tile covers 3.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -5795,10 +5824,11 @@
       "qualityNotes": "Strong cracks: one long crack repeats every 3 m and would show as a pattern on a long road. Use only as a decal source or on small patches. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-asphalt-02/preview/close.webp",
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/front.webp",
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-asphalt-02/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-02/ph-mat-asphalt-02.glb",
       "status": "shortlisted",
@@ -5856,13 +5886,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "asphalt_pit_lane_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 41496
+          },
+          {
+            "name": "asphalt_pit_lane_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 292992
+          },
+          {
+            "name": "asphalt_pit_lane_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 271996
+          }
+        ],
         "scale": "one tile covers 2.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -5873,10 +5925,11 @@
       "qualityNotes": "Coarse aggregate with a brown cast; reads as older tarmac. Good second asphalt for variety between districts. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/close.webp",
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/front.webp",
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-pit-lane/ph-mat-asphalt-pit-lane.glb",
       "status": "shortlisted",
@@ -5934,13 +5987,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "brick_wall_006_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99044
+          },
+          {
+            "name": "brick_wall_006_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 312610
+          },
+          {
+            "name": "brick_wall_006_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 234830
+          }
+        ],
         "scale": "one tile covers 3.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -5951,10 +6026,11 @@
       "qualityNotes": "Weathered red brick with heavy mortar variation; a period look, not the modern family. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/close.webp",
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/front.webp",
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-brick-wall-006/ph-mat-brick-wall-006.glb",
       "status": "shortlisted",
@@ -6012,13 +6088,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "clean_asphalt_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71298
+          },
+          {
+            "name": "clean_asphalt_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 153802
+          },
+          {
+            "name": "clean_asphalt_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 111808
+          }
+        ],
         "scale": "one tile covers 2.1 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6029,10 +6127,11 @@
       "qualityNotes": "Even, fine-grained fresh asphalt with no loud features, so it tiles over a whole street without a visible repeat. The calmest of the four asphalts tried; best base for painted markings and a wet-road pass. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/close.webp",
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/front.webp",
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-clean-asphalt/ph-mat-clean-asphalt.glb",
       "status": "shortlisted",
@@ -6090,13 +6189,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "concrete_floor_worn_001_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 64008
+          },
+          {
+            "name": "concrete_floor_worn_001_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 43986
+          },
+          {
+            "name": "concrete_floor_worn_001_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 36168
+          }
+        ],
         "scale": "one tile covers 3.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6107,10 +6228,11 @@
       "qualityNotes": "Smooth grey cast concrete with light scuffs; a neutral that sits under anything. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/close.webp",
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/front.webp",
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/ph-mat-concrete-floor-worn-001.glb",
       "status": "shortlisted",
@@ -6168,13 +6290,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "concrete_pavement_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92548
+          },
+          {
+            "name": "concrete_pavement_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 250068
+          },
+          {
+            "name": "concrete_pavement_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 349468
+          }
+        ],
         "scale": "one tile covers 1.8 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6185,10 +6329,11 @@
       "qualityNotes": "Pale rectangular concrete pavers with fine joints; clean and modern, matches the driveway in ref-modern-duplex-street. Light value: check it does not blow out at noon. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/close.webp",
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/front.webp",
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-concrete-pavement/ph-mat-concrete-pavement.glb",
       "status": "shortlisted",
@@ -6246,13 +6391,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "hexagonal_concrete_paving_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 94078
+          },
+          {
+            "name": "hexagonal_concrete_paving_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 292216
+          },
+          {
+            "name": "hexagonal_concrete_paving_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 154850
+          }
+        ],
         "scale": "one tile covers 1.6 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6263,10 +6430,11 @@
       "qualityNotes": "Small cream hexagonal pavers; crisp joints, reads designed. Pattern is fine-grained, so it may shimmer at a distance on low tiers: needs mipmaps and a low-tier flat colour. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/close.webp",
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/front.webp",
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/ph-mat-hexagonal-concrete-paving.glb",
       "status": "shortlisted",
@@ -6324,13 +6492,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "laminate_floor_02_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44780
+          },
+          {
+            "name": "laminate_floor_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 145440
+          },
+          {
+            "name": "laminate_floor_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 30644
+          }
+        ],
         "scale": "one tile covers 1.7 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6341,10 +6531,11 @@
       "qualityNotes": "Light, even laminate planks; calm and modern, matches the oak in ref-interior-kitchen-dining-oak. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/close.webp",
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/front.webp",
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-laminate-floor-02/ph-mat-laminate-floor-02.glb",
       "status": "shortlisted",
@@ -6402,13 +6593,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "large_square_pattern_01_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 45430
+          },
+          {
+            "name": "large_square_pattern_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 215800
+          },
+          {
+            "name": "large_square_pattern_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 227268
+          }
+        ],
         "scale": "one tile covers 3.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6419,10 +6632,11 @@
       "qualityNotes": "Large concrete slabs with moss and weeds in the joints; reads neglected, which fights the clean high-gen look. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/close.webp",
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/front.webp",
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-large-square-pattern-01/ph-mat-large-square-pattern-01.glb",
       "status": "shortlisted",
@@ -6480,13 +6694,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "leafy_grass_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 223278
+          },
+          {
+            "name": "leafy_grass_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 354036
+          },
+          {
+            "name": "leafy_grass_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 475986
+          }
+        ],
         "scale": "one tile covers 2.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6497,10 +6733,11 @@
       "qualityNotes": "Yellow-green grass with dead leaves; reads dry and autumnal. ambientCG Grass 004 (acg-grass004) is the better lawn. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-leafy-grass/preview/close.webp",
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/front.webp",
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-leafy-grass/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-leafy-grass/ph-mat-leafy-grass.glb",
       "status": "shortlisted",
@@ -6558,13 +6795,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "marble_01_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 16116
+          },
+          {
+            "name": "marble_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58852
+          },
+          {
+            "name": "marble_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5718
+          }
+        ],
         "scale": "one tile covers 1.5 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6575,10 +6834,11 @@
       "qualityNotes": "Cream marble tiles with faint veining; quiet luxury, useful for the upper home tiers and the mall. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-marble-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-marble-01/preview/close.webp",
         "assets/gallery/candidates/ph-mat-marble-01/preview/front.webp",
         "assets/gallery/candidates/ph-mat-marble-01/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-marble-01/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-marble-01/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
       "status": "shortlisted",
@@ -6636,13 +6896,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "painted_plaster_wall_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 11322
+          },
+          {
+            "name": "painted_plaster_wall_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 155324
+          },
+          {
+            "name": "painted_plaster_wall_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 174712
+          }
+        ],
         "scale": "one tile covers 2.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6653,10 +6935,11 @@
       "qualityNotes": "Near-white painted plaster with very soft relief. Exactly the upper-box finish in ref-modern-duplex-street; tint per home. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/close.webp",
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/front.webp",
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-painted-plaster-wall/ph-mat-painted-plaster-wall.glb",
       "status": "shortlisted",
@@ -6714,13 +6997,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "pavement_03_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 176050
+          },
+          {
+            "name": "pavement_03_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 371154
+          },
+          {
+            "name": "pavement_03_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 352826
+          }
+        ],
         "scale": "one tile covers 2.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6731,10 +7036,11 @@
       "qualityNotes": "Running-bond block paving in mixed warm greys; lively without looking dirty. Strongest pavement of the set for a high street. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-pavement-03/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-pavement-03/preview/close.webp",
         "assets/gallery/candidates/ph-mat-pavement-03/preview/front.webp",
         "assets/gallery/candidates/ph-mat-pavement-03/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-pavement-03/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-pavement-03/ph-mat-pavement-03.glb",
       "status": "shortlisted",
@@ -6792,13 +7098,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "synthetic_wood_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 31086
+          },
+          {
+            "name": "synthetic_wood_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 72958
+          },
+          {
+            "name": "synthetic_wood_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28138
+          }
+        ],
         "scale": "one tile covers 2.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6809,10 +7137,11 @@
       "qualityNotes": "Narrow even battens in warm brown, clean and regular: the slatted screen in the residential references. Slightly orange; pull the saturation down a little. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/close.webp",
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/front.webp",
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-synthetic-wood/ph-mat-synthetic-wood.glb",
       "status": "shortlisted",
@@ -6870,13 +7199,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "white_rough_plaster_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 78734
+          },
+          {
+            "name": "white_rough_plaster_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 325228
+          },
+          {
+            "name": "white_rough_plaster_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 201788
+          }
+        ],
         "scale": "one tile covers 1.0 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6887,10 +7238,11 @@
       "qualityNotes": "Stained and peeling; reads derelict. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/close.webp",
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/front.webp",
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-white-rough-plaster/ph-mat-white-rough-plaster.glb",
       "status": "shortlisted",
@@ -6948,13 +7300,35 @@
       },
       "technical": {
         "formats": ["jpg", "png", "exr", "blend", "gltf"],
-        "triangles": null,
-        "vertices": null,
+        "triangles": 4098,
+        "vertices": 2149,
         "materials": 1,
         "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
-        "textureFiles": [],
+        "textureFiles": [
+          {
+            "name": "wood_floor_deck_arm",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 76714
+          },
+          {
+            "name": "wood_floor_deck_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 211358
+          },
+          {
+            "name": "wood_floor_deck_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 57718
+          }
+        ],
         "scale": "one tile covers 1.8 m",
-        "sizeMetres": null,
+        "sizeMetres": [3, 1, 3],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -6965,10 +7339,11 @@
       "qualityNotes": "Glossy red-brown varnished deck; too red and too shiny for the references. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
       "previews": [
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/close.webp",
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/front.webp",
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/side.webp",
-        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/top.webp"
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/top.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mat-wood-floor-deck/ph-mat-wood-floor-deck.glb",
       "status": "shortlisted",
@@ -7251,7 +7626,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [1.009, 1.169, 1.19],
+        "sizeMetres": [1.008, 1.169, 1.19],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -7262,10 +7637,11 @@
       "qualityNotes": "Moulded plywood shell, tan leather, star swivel base. A real hero prop with a strong silhouette. 6,148 triangles. Leather is worn; fine for a lived-in luxury home.",
       "previews": [
         "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/close.webp",
         "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/front.webp",
         "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/side.webp",
-        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/top.webp"
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/top.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/close.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
       "status": "shortlisted",
@@ -7372,7 +7748,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.82, 1.023, 0.987],
+        "sizeMetres": [0.821, 1.023, 0.986],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -7383,10 +7759,11 @@
       "qualityNotes": "Oak frame with black leather cushions, mid-century modern. Crisp joinery, visible dowels, believable leather creases in the close crop. 8,916 triangles. The best single furniture piece found; it sets the level the rest must meet.",
       "previews": [
         "assets/gallery/candidates/ph-modern-arm-chair-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/close.webp",
         "assets/gallery/candidates/ph-modern-arm-chair-01/preview/front.webp",
         "assets/gallery/candidates/ph-modern-arm-chair-01/preview/side.webp",
-        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/top.webp"
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/top.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-arm-chair-01/ph-modern-arm-chair-01.glb",
       "status": "shortlisted",
@@ -7472,7 +7849,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.432, 0.952, 0.432],
+        "sizeMetres": [0.432, 0.952, 0.431],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -7483,10 +7860,11 @@
       "qualityNotes": "Opal glass globe under a brushed steel cap on a thin cord. Simple, modern, 5,602 triangles. Give the globe an emissive material.",
       "previews": [
         "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/close.webp",
         "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/front.webp",
         "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/side.webp",
-        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/top.webp"
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/top.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
       "status": "shortlisted",
@@ -7551,24 +7929,24 @@
         "textureFiles": [
           {
             "name": "modern_coffee_table_01_nor_gl",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 359134
+            "bytes": 19876
           },
           {
             "name": "modern_coffee_table_01_diff",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 410569
+            "bytes": 47072
           },
           {
             "name": "modern_coffee_table_01_rough",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 403959
+            "bytes": 62294
           }
         ],
         "scale": "real-world metres, Y up",
@@ -7586,7 +7964,8 @@
         "assets/gallery/candidates/ph-modern-coffee-table-01/preview/front.webp",
         "assets/gallery/candidates/ph-modern-coffee-table-01/preview/side.webp",
         "assets/gallery/candidates/ph-modern-coffee-table-01/preview/top.webp",
-        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/close.webp"
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
       "status": "shortlisted",
@@ -7693,10 +8072,11 @@
       "qualityNotes": "Long walnut sideboard with slatted sliding doors on thin steel legs. Looks expensive. 24,976 triangles, most of it in the slats: bake the slats to a normal map at intake.",
       "previews": [
         "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/close.webp",
         "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/front.webp",
         "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/side.webp",
-        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/top.webp"
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/top.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
       "status": "shortlisted",
@@ -7856,10 +8236,11 @@
       "qualityNotes": "Modern slatted timber bench kit on steel legs: straight run, corner pieces and arm rests, so it composes into long runs. Clean and contemporary, the right family for the modern street. 25,156 triangles for the whole kit; split per piece at intake.",
       "previews": [
         "assets/gallery/candidates/ph-modular-street-seating/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modular-street-seating/preview/close.webp",
         "assets/gallery/candidates/ph-modular-street-seating/preview/front.webp",
         "assets/gallery/candidates/ph-modular-street-seating/preview/side.webp",
-        "assets/gallery/candidates/ph-modular-street-seating/preview/top.webp"
+        "assets/gallery/candidates/ph-modular-street-seating/preview/top.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/close.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modular-street-seating/ph-modular-street-seating.glb",
       "status": "shortlisted",
@@ -8218,10 +8599,11 @@
       "qualityNotes": "Folding bistro table with two slatted chairs, pale timber on thin steel. Light, pretty and instantly reads as a cafe terrace. 9,828 triangles for the set of three.",
       "previews": [
         "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/close.webp",
         "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/front.webp",
         "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/side.webp",
-        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/top.webp"
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/top.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/close.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb",
       "status": "shortlisted",
@@ -8339,10 +8721,11 @@
       "qualityNotes": "Four money-tree plants from sapling to bush, leaves on alpha cards already. 76,914 triangles for all four (about 19,000 each): still needs a low LOD. No pots: they go into the mall's own planters.",
       "previews": [
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/close.webp",
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/front.webp",
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/side.webp",
-        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/top.webp"
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/top.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/close.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
       "status": "shortlisted",
@@ -8990,10 +9373,11 @@
       "qualityNotes": "A small leafy tree in a terracotta urn, 1.35 m tall, with real leaf geometry. Elegant and exactly the indoor-tree read. 176,226 triangles as downloaded (the site quotes 96,030 polygons): it must be rebuilt with leaf cards to about 6,000 before use. For a taller atrium tree, scale to 2 to 2.5 m and replace the pot with a mall planter.",
       "previews": [
         "assets/gallery/candidates/ph-potted-plant-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-potted-plant-01/preview/close.webp",
         "assets/gallery/candidates/ph-potted-plant-01/preview/front.webp",
         "assets/gallery/candidates/ph-potted-plant-01/preview/side.webp",
-        "assets/gallery/candidates/ph-potted-plant-01/preview/top.webp"
+        "assets/gallery/candidates/ph-potted-plant-01/preview/top.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-01/ph-potted-plant-01.glb",
       "status": "rejected",
@@ -9111,10 +9495,11 @@
       "qualityNotes": "Arrowhead vine in a terracotta bowl, leaves as real geometry. Lovely, but 69,806 triangles: must be cut to about 8,000 with leaf cards before any use.",
       "previews": [
         "assets/gallery/candidates/ph-potted-plant-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-potted-plant-02/preview/close.webp",
         "assets/gallery/candidates/ph-potted-plant-02/preview/front.webp",
         "assets/gallery/candidates/ph-potted-plant-02/preview/side.webp",
-        "assets/gallery/candidates/ph-potted-plant-02/preview/top.webp"
+        "assets/gallery/candidates/ph-potted-plant-02/preview/top.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-02/ph-potted-plant-02.glb",
       "status": "rejected",
@@ -9179,24 +9564,24 @@
         "textureFiles": [
           {
             "name": "potted_plant_04_nor_gl",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 817786
+            "bytes": 175640
           },
           {
             "name": "potted_plant_04_diff",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 577545
+            "bytes": 97622
           },
           {
             "name": "potted_plant_04_rough",
-            "mimeType": "image/jpeg",
+            "mimeType": "image/webp",
             "width": 1024,
             "height": 1024,
-            "bytes": 478413
+            "bytes": 56632
           }
         ],
         "scale": "real-world metres, Y up",
@@ -9214,7 +9599,8 @@
         "assets/gallery/candidates/ph-potted-plant-04/preview/front.webp",
         "assets/gallery/candidates/ph-potted-plant-04/preview/side.webp",
         "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp"
+        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
       "status": "shortlisted",
@@ -9659,7 +10045,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.55, 0.551, 0.45],
+        "sizeMetres": [0.55, 0.55, 0.45],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -9670,10 +10056,11 @@
       "qualityNotes": "Plain pale timber side table with two lower shelves. Honest and simple, 2,756 triangles. Not a hero, but clean.",
       "previews": [
         "assets/gallery/candidates/ph-side-table-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-side-table-01/preview/close.webp",
         "assets/gallery/candidates/ph-side-table-01/preview/front.webp",
         "assets/gallery/candidates/ph-side-table-01/preview/side.webp",
-        "assets/gallery/candidates/ph-side-table-01/preview/top.webp"
+        "assets/gallery/candidates/ph-side-table-01/preview/top.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-side-table-01/ph-side-table-01.glb",
       "status": "shortlisted",
@@ -10057,7 +10444,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.92, 1.509, 0.759],
+        "sizeMetres": [0.919, 1.509, 0.758],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -10068,10 +10455,11 @@
       "qualityNotes": "Timber A-frame chalkboard with a clean blank slate. 2,372 triangles. Blank, so each business can have its own chalk menu.",
       "previews": [
         "assets/gallery/candidates/ph-standing-chalkboard-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/close.webp",
         "assets/gallery/candidates/ph-standing-chalkboard-01/preview/front.webp",
         "assets/gallery/candidates/ph-standing-chalkboard-01/preview/side.webp",
-        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/top.webp"
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/top.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/close.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
       "status": "shortlisted",
@@ -10157,7 +10545,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [10.974, 21.405, 5.021],
+        "sizeMetres": [10.974, 21.405, 5.022],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -10168,10 +10556,11 @@
       "qualityNotes": "Black steel frame with five pale timber shelves. The standard modern shelf; set dressing goes on it. 4,348 triangles.",
       "previews": [
         "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/close.webp",
         "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/front.webp",
         "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/side.webp",
-        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/top.webp"
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/top.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/close.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
       "status": "shortlisted",
@@ -10268,10 +10657,11 @@
       "qualityNotes": "Beautiful Victorian cast-iron gas lamp, but it is the wrong period for the modern street family and 30,610 triangles per lamp. Keep for a heritage corner only. Not shortlisted.",
       "previews": [
         "assets/gallery/candidates/ph-street-lamp-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/close.webp",
         "assets/gallery/candidates/ph-street-lamp-01/preview/front.webp",
         "assets/gallery/candidates/ph-street-lamp-01/preview/side.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/top.webp"
+        "assets/gallery/candidates/ph-street-lamp-01/preview/top.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/close.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
       "status": "shortlisted",
@@ -10368,10 +10758,11 @@
       "qualityNotes": "Wall-mounted version of the same Victorian lantern; same period mismatch. 20,338 triangles. Not shortlisted.",
       "previews": [
         "assets/gallery/candidates/ph-street-lamp-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/close.webp",
         "assets/gallery/candidates/ph-street-lamp-02/preview/front.webp",
         "assets/gallery/candidates/ph-street-lamp-02/preview/side.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/top.webp"
+        "assets/gallery/candidates/ph-street-lamp-02/preview/top.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/close.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
       "status": "shortlisted",
@@ -10728,7 +11119,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.3, 0.63, 0.359],
+        "sizeMetres": [0.3, 0.63, 0.358],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -10739,10 +11130,11 @@
       "qualityNotes": "Yellow folding caution sign, 228 triangles, perfect silhouette. It carries the English words CAUTION and WET FLOOR: the texture must be repainted to the pictogram alone before use (global rule). Shortlisted on that condition.",
       "previews": [
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wetfloorsign-01/preview/close.webp",
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/front.webp",
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/side.webp",
-        "assets/gallery/candidates/ph-wetfloorsign-01/preview/top.webp"
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/top.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/close.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
       "status": "shortlisted",
@@ -10849,7 +11241,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [2.241, 0.746, 3.022],
+        "sizeMetres": [2.241, 0.746, 3.023],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -10860,10 +11252,11 @@
       "qualityNotes": "Classic timber picnic table with attached benches, weathered but sound. 10,210 triangles: simplify to about 3,000.",
       "previews": [
         "assets/gallery/candidates/ph-wooden-picnic-table/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wooden-picnic-table/preview/close.webp",
         "assets/gallery/candidates/ph-wooden-picnic-table/preview/front.webp",
         "assets/gallery/candidates/ph-wooden-picnic-table/preview/side.webp",
-        "assets/gallery/candidates/ph-wooden-picnic-table/preview/top.webp"
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/top.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
       "status": "shortlisted",

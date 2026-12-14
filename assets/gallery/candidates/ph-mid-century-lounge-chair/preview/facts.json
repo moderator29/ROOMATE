@@ -1,0 +1,39 @@
+{
+  "bytes": 416480,
+  "triangles": 6148,
+  "vertices": 4203,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["mid_century_lounge_chair"],
+  "textures": [
+    {
+      "name": "mid_century_lounge_chair_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81200
+    },
+    {
+      "name": "mid_century_lounge_chair_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82588
+    },
+    {
+      "name": "mid_century_lounge_chair_metal-mid_century_lounge_chair_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 79310
+    }
+  ],
+  "textureBytes": 243098,
+  "sizeMetres": [1.008, 1.169, 1.19],
+  "min": [-0.504, 0, -0.661],
+  "max": [0.504, 1.169, 0.529],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

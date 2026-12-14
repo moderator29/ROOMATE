@@ -4,7 +4,7 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 Late night, the next-gen brief (`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, §2 and §12) adds three asks this bible now answers: **competing businesses in the major categories**, a **catalogue that records names, logos, colours and designs** so a brand looks the same in every place, and an identity that runs **from the map to the shopfront, the menu, the packaging and the phone**. There are 50 brands on one standard: 40 new ones, Lane 13's 3 nightlife venues entered here (Thin Air, Loud Neighbours, Small Hours), and the Row's 7.
 
-**The data is `packages/content/src/brands/`.** This page explains it and lists what is in it. If the two disagree, the code is the source of truth: everything from "Every brand" down is written from it by `pnpm brands:doc`. Every brand passes `brands.test.ts`, so a hand edit that breaks a rule below fails the build. The review sheet of every mark and sign, by day and by night, is `pnpm brands:board`, which writes `docs/screens/commerce/brand-board-*.png`.
+**The data is `packages/content/src/brands/`.** This page explains it and lists what is in it. If the two disagree, the code is the source of truth: everything from "Every brand" down is written from it by `pnpm brands:doc`. Every brand passes `brands.test.ts`, so a hand edit that breaks a rule below fails the build. The review sheet of every mark and sign, by day and by night, is `pnpm brands:board`, which writes `docs/screens/commerce/brand-board-*.jpg`.
 
 ## The rules every brand keeps
 
@@ -58,7 +58,7 @@ A brand's mark is one vector, the `shapes` list. Every other version of it is ma
 4. **Two colours means the flat split.** Where a surface prints only two colours, the flat version is used, never a full-colour mark with colours dropped. The split keeps the figure: shapes nearer the darkest colour print and the rest cut through, unless a brand sets `mark.flat` by hand (Crumbcoat, Bunline, Drip Theory, Pearlwell, The Ninth Course, Late Bloom). A flat mark that prints its own backdrop always has something cut from it (tested).
 5. **The name is always the sign text,** in the brand's case and lettering (`signText`), never retyped.
 
-`pnpm brands:board` draws every version of every brand on one sheet, and writes the full day and night atlases (`docs/screens/commerce/sign-atlas-day.png`, `sign-atlas-night.png`).
+`pnpm brands:board` draws every version of every brand on one sheet, and writes the full day and night atlases (`docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.png`).
 
 ## Who builds what (R-31, and the late-night lanes)
 

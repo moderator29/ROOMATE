@@ -95,7 +95,7 @@ test.describe('the main menu', () => {
     });
     await openMenu(page);
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `docs/screens/menu/home-${info.project.name}.png` });
+    await page.screenshot({ path: `docs/screens/menu/home-${info.project.name}.jpg` });
     expect(errors).toEqual([]);
   });
 });

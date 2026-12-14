@@ -841,7 +841,7 @@ Everything in the active queue before the second reset, word for word. Headings 
 ### What the game looks like today, and what the queue answers
 
 Read on 14 December from the newest merged street shots
-(`docs/screens/audit/district-after/street-day-844x390.png` and `-night-`) beside
+(`docs/screens/audit/district-after/street-day-844x390.jpg` and `-night-`) beside
 `docs/refs/benchmark/2026-12-14-quality-bar/`:
 
 - **Already there, so not proposed again:** a laid-out street with lane lines, centre
@@ -1147,9 +1147,9 @@ on. Waiting for Lane 2 to adopt it.
 ### Review round 1: the Mend, 14 December evening
 
 Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
-`docs/screens/street/the-mend-front-844x390.png`, `the-mend-desk-844x390.png`,
+`docs/screens/street/the-mend-front-844x390.jpg`, `the-mend-desk-844x390.png`,
 `the-mend-ward-844x390.png`, and `docs/screens/mend/01` to `05`, plus
-`docs/screens/pause/hub-844x390.png`. Each claim below was checked in the code
+`docs/screens/pause/hub-844x390.jpg`. Each claim below was checked in the code
 where the code could settle it. Three findings become new queue items; the rest go
 to work a lane already owns, with the evidence.
 

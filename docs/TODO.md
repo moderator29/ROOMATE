@@ -6,6 +6,54 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 22 — People at work and costumes (14 December 2026, late night)
+
+Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.
+Folders: `content/atwork/`, `sim/atwork/`, `content/work/kit.ts` (costumes),
+client staff drawing (`world/hospital/MendPeople.tsx`, `world/venue/VenueCounters.tsx`
+people only) once item 3 starts. Branch `lane22-people-at-work`.
+
+- [x] **Item 1: CAST-AT-WORK.md, data and rota rules** — **Tested** (Lane 22):
+      every cast character's workplace, rota and side job; the ten keepers on
+      their venues' hours; the Mend round the clock (14 staff); Plot Seven's crew
+      of eight; the Hearing House's six. Data `content/src/atwork/`, rules
+      `sim/src/atwork/rota.ts` and `audit.ts`. Evidence:
+      `sim/src/atwork/audit.test.ts` ("passes every rule, across a whole week"),
+      `sim/src/atwork/rota.test.ts`, `content/src/atwork/atwork.test.ts`
+      ("never stand anybody at work on a bed, a bench or a counter").
+- [x] **Costumes on sockets, as data** — **Implemented** (Lane 22): eleven new
+      costumes from five new kit pieces on existing cuts (`work/kit.ts`). Drawn in
+      the client: Not started (item 2).
+- [ ] **Item 2: costumes drawn on the cast**, screenshotted beside the T-poses at
+      the four sizes — **Not started** (Lane 22). Includes the old kit defects
+      from Lane 7: belt drawn too low, boots overstretched, tabard narrow, hard-hat
+      ridge too sharp.
+- [ ] **Item 3: staff routines at the Mend first**, then venues as they land —
+      **Not started** (Lane 22). The client reads the rota: people come and go at
+      shift change, wear their costume, stand at their anchors.
+- [ ] **Item 4: Plot Seven's crew and the player's site job** — **Blocked** on
+      Lane 10 (the structure) and Lane 2 (placing it); the rota is ready.
+- [ ] **Item 5: the Hearing House courtroom and small claims** — **Not started**
+      (Lane 22); the shell is Lane 10's.
+
+### Needs improvement (old-look leftovers in the people-at-work area, found 14 December)
+
+- [ ] **Needs improvement** — keepers are drawn as "two chunky masses" in three
+      flat colours behind every counter (`world/venue/VenueCounters.tsx`), and at
+      every hour, open or shut. Owner: Lane 22 (item 3: a cast model at its
+      `KEEPER_BODIES` build, on the venue's hours).
+- [ ] **Needs improvement** — the Mend's Wren and Odo are prop-kit raccoons, not
+      models, and all five Mend staff are drawn at every hour
+      (`world/hospital/MendPeople.tsx`). Owner: Lane 22 (item 3).
+- [ ] **Needs improvement** — crowd workwear is a body tint, not a garment
+      (`city/crowd.ts` `WORKWEAR`). Owner: Lane 17 (crowd), using Lane 22's kit.
+- [ ] **Needs improvement** — the Meter Man's chest lettering, the Influencer's
+      hat label and the swoosh-shaped trainer marks are in the approved models.
+      Owner: Lane 3 (models), as ruled on 14 December.
+- [ ] **Needs improvement** — a patient on a ward bed stands on it
+      (`boss-standing-on-ward-bed.jpg`): the lie anchors. Owner: Lane 3. Lane 22's
+      staff never use a lie anchor (tested).
+
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 
 Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,

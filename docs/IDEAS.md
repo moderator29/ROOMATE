@@ -780,3 +780,23 @@ wording below.
   that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
+
+### 14 December — Lane 22, people at work (item 1)
+
+- **Shift change you can watch.** At 07:00 and 19:00 the Mend's night nurse
+  hands over to the day nurse at the desk: two raccoons, a clipboard passed, a
+  yawn. The rota already knows the minute; the client needs a two-person beat.
+  Small, and it is the single best proof that the city runs without you.
+- **"Where is everyone?" on the phone.** A contacts card that says where a cast
+  member is right now ("At Plot Seven until three", "Off today") from
+  `atWorkState`. Lets a player find the Crypto Degen to talk to him. Small; Lane 4
+  owns the phone.
+- **A work-board pin for side jobs.** The cast's side jobs (flyers on Lantern
+  Parade, the Saturday shelf job at the Green Crate) offered to the player as
+  one-off shifts when the cast member is off sick. Medium; reuses `work/jobs.ts`.
+- **Staff remember the player.** A keeper who has served you five times says a
+  different greeting; a nurse who treated you asks how the arm is. Medium; the
+  relationship store already exists.
+- **The rota as a dev overlay.** A debug panel (dev builds only) with a week
+  strip per workplace showing who is on, so lanes can see cover holes at a
+  glance. Small; reads `auditRota`.

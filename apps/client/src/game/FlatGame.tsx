@@ -45,7 +45,7 @@ import {
   type VenueDef,
   venueById,
 } from '@roomate/content';
-import { buildObstacles, restFrame, simMinute, stayStage, type MoverState } from '@roomate/sim';
+import { buildObstacles, restFrameFor, simMinute, stayStage, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -114,10 +114,13 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 
-/** The hotel bed's pillow, where the player lies in room 904. */
-const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed)
-  ?.restAt?.[0];
-const HOTEL_BED_REST = HOTEL_BED === undefined ? null : restFrame(HOTEL_BED);
+/**
+ * Where the player lies in room 904: the bed as a rest object, through the
+ * shared rest rules (`packages/sim/src/interact/rest.ts`), the same way a
+ * bed at home or in the Mend gives its pillow.
+ */
+const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed);
+const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED, 'lie', 0) ?? null);
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;

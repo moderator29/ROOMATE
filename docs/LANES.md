@@ -230,3 +230,164 @@ What moved:
 - **Recreation:** to Lane 18.
 
 Every lane runs heavy commands through `tools/dev/heavy.sh`.
+
+# Three machines and twenty-four lanes, 14 December late night
+
+The founder approved more machines. Work now runs on three machines. Each machine has its own coordinator and its own lane agents.
+
+| Machine                    | Coordinator branch                                       | Lanes                                                                                                                           |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Main** (this session)    | `claude/audit-2026-12-09`, the integration branch; PR #2 | 1 to 12                                                                                                                         |
+| **Cloud A — city build**   | `claude/cloud-a-city`                                    | 13 nightlife, 14 rail and transit, 15 map and navigation, 19 vehicle design, 20 the mall, 21 roads and street construction      |
+| **Cloud B — life systems** | `claude/cloud-b-life`                                    | 16 sound, 17 city life, 18 recreation, 22 people at work and costumes, 23 performance and the asset pipeline, 24 the AI copilot |
+
+The cloud coordinators follow `docs/CLOUD-SESSIONS.md`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`. Nobody pushes to `main`.
+
+## What moved, again
+
+- **Roads, pavements, crossings, kerbs, drains, markings, junctions and street furniture:** from Lane 2 to **Lane 21**. Lane 2 keeps the render pipeline (materials, the asphalt and stone material sets, sky, light, post), the city and district layout, landscaping and weather. Lane 21 builds its road kit with Lane 2's materials.
+- **The mall interior** (atrium, floors, escalators, lifts, food court, cinema lobby, services): from Lane 11 to **Lane 20**. Lane 11 keeps the brand bible and mark pipeline, the plaza outside, the retail street, and the restaurants and shops. Lane 11's brands fill Lane 20's shop units.
+- **Vehicle design:** **Lane 19** owns the original manufacturer family and the hero, premium and emergency vehicles, with interiors. They are built to Lane 12's vehicle data shape (dimensions; door, seat, wheel and light anchors). Lane 12 keeps the base traffic set it started, traffic, parking and the driving lifecycle.
+- **People at work, costumes, keepers, the construction-site workers and the courtroom inside:** from Lane 7 to **Lane 22**. Lane 7 keeps the interior kit and every interior.
+- **Performance and the asset pipeline:** **Lane 23** takes the first-load budget and its test (R-27, from Lane 6) and the asset intake script (R-28, from Lane 2). It also owns district streaming, the LOD and stand-in system, and a budget harness for draw calls, triangles and texture memory per scene, which every lane's gate uses.
+- **The AI copilot:** from Lane 6 to **Lane 24**. Lane 6 keeps bugs, help and report, support tickets and admin.
+
+## Lane 19 — Vehicle design (cloud A)
+
+1. **Design the manufacturer family.**
+   - Six original makers, each with a name, a mark we draw (never a real badge), a design language and a lineup.
+   - Write it in `docs/world/VEHICLE-MAKERS.md` and `packages/content/src/vehicle/makers.ts`.
+2. **Build the vehicles, category by category**, in this order:
+   - luxury saloon, executive, sports car, supercar, SUV, family car, compact, hatchback, pickup;
+   - van, delivery van, taxi;
+   - police car, police van, ambulance, fire engine, bus;
+   - motorbikes.
+3. **Every vehicle meets the same standard:**
+   - proportions that convince, wheel arches, detailed wheels and tyres;
+   - head, tail, brake and indicator lights; glass; mirrors; door seams; grilles; bumpers;
+   - an interior with seats, a steering wheel and a dashboard;
+   - PBR paint with a clearcoat look on mid and high tiers;
+   - LODs, compressed through Lane 23's intake.
+4. **Rules:**
+   - Built to Lane 12's data shape.
+   - CC0 base meshes or our own modelling. A Meshy model only by request through the main coordinator.
+   - No square wheels, no floating tyres, no boxes.
+   - References: `docs/refs/benchmark/2026-12-14-next-gen/ref-rainy-downtown-taxi-sportscar.jpg` and `2026-12-14-quality-bar/ref-plaza-car.jpg`.
+
+## Lane 20 — The mall (cloud A)
+
+1. Write `docs/design/MALL.md`.
+2. Build the mall interior inside Lane 11's plaza complex:
+   - main entrances, an atrium over several floors, balconies, escalators and lifts that visibly move;
+   - shop units for Lane 11's brands;
+   - a food court with seating, a cinema lobby;
+   - toilets, an information desk, directional signs, indoor planting;
+   - security and staff, customers (Lane 1's people-in-a-place system), and parking access to Lane 10's car park.
+3. Build on Lane 7's interior kit. Browsing and buying go through the real wallet. Complete down to the bins and the wet-floor signs.
+
+## Lane 21 — Roads and street construction (cloud A)
+
+1. Write `docs/design/ROADS.md`.
+2. Build a road kit that Lane 2's layout uses:
+   - **Road surfaces:** asphalt with variation, wear, patches and wet response; lane and centre markings, arrows; junctions, roundabouts and crossings.
+   - **Edges and pavements:** kerbs with real height; drains, gullies and manholes; tactile paving; pavement slabs with joints; driveways and dropped kerbs; parking bays and loading zones.
+   - **Street furniture and signals:** traffic lights (in sync with Lane 12's traffic), street signs, streetlights with pools of light at night, bus shelters, bollards, benches, bins, utility cabinets, bike racks, planters.
+   - **Bridges** and an elevated road.
+3. Cars sit on it with wheels touching. Pavements meet building entrances.
+4. References: `ref-downtown-crossing.jpg`, `ref-board-street-level.jpg`, the plaza frames and `ref-modern-duplex-street.jpg` (the stone kerb).
+
+## Lane 22 — People at work and costumes (cloud B)
+
+1. Pick up `docs/design/CAST-COSTUMES.md` and `CAST-AT-WORK.md` and build:
+   - a workplace and schedule for every character, with their side jobs;
+   - work costumes on sockets, with no change to the approved T-poses;
+   - keepers and staff routines in every venue (doctors and nurses at the Mend, cooks and cashiers in Lane 11's restaurants, security at Lane 13's clubs);
+   - the construction-site workers, with hard hats and hi-vis, on real routines, and a job the player can take (the structure is Lane 10's);
+   - the courtroom inside, with a lawyer, clerk and usher, and the small-claims flow (rent disputes, deposits).
+
+## Lane 23 — Performance and the asset pipeline (cloud B)
+
+1. **The budget harness.** A headless measurement of draw calls, triangles, texture memory and CPU time per scene. It runs in CI and writes `docs/perf/BUDGETS.md`. Every lane's gate reads it.
+2. **The first-load test.** The first load stays under 8 MB.
+3. **District streaming.** It runs behind the travel transition.
+4. **The asset intake script.** It simplifies, writes LODs, compresses to KTX2 and meshopt, logs to `ASSETS.csv` and checks the licence.
+5. **The LOD and stand-in system** for far buildings, trees and crowds, and device tiers with a measured switch.
+6. **Never claim a frame rate.** Measure what this machine can measure.
+
+## Lane 24 — The AI copilot (cloud B)
+
+1. Write `docs/design/COPILOT.md`. It feels native to ROOMATE and is never a pasted chatbot. It covers the entry point, the conversation, contextual suggestions, loading and error states, and privacy controls.
+2. Build the interface on Lane 5's design system v2, and a knowledge layer that reads only real game data (controls, the destination registry, the real wallet, jobs, rent).
+3. The copilot never invents a place or a purchase. It never spends, sends or buys without the player confirming.
+4. The language model sits behind a provider interface. Until the founder supplies a key, it answers from that knowledge layer. The empty key line goes in `.env.example`, and the founder is asked to paste the value himself.
+
+## Cloud C and five more lanes (25–29), 14 December, late night
+
+The founder sent sixteen architecture and interiors images (`docs/refs/benchmark/2026-12-14-architecture-interiors/`) and asked for more agents, a ROOMATE identity system across every icon, button and flow, story mode on the new flows, and many more sounds with where and when each plays. A third cloud machine, **Cloud C** (branch `claude/cloud-c-identity-homes`), runs five new lanes.
+
+| Lane | Work                                  | Takes from                                                                                        |
+| ---- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 25   | Identity, iconography and motion      | Lane 5 keeps the screens; 25 owns the icon set, button family, motion tokens and flow transitions |
+| 26   | Homes by price tier, furnished        | Lane 7 keeps the kit and Flat 3B; 26 builds every other home                                      |
+| 27   | Resorts, hotels, leisure estates      | Hotels move from Lane 1                                                                           |
+| 28   | Landscape and planting library        | Planting and EZ-Tree (R-29) move from Lane 2                                                      |
+| 29   | Sound library and placement catalogue | Lane 16 keeps the engine and mixer                                                                |
+
+## Lane 25 — Identity, iconography and motion (cloud C)
+
+1. Write `docs/design/IDENTITY.md`: the ROOMATE identity system. One icon family drawn on one grid and stroke (Lucide as the base, our own glyphs where it has none), one button family (primary gold, secondary, ghost, icon, chip) with rest, hover, pressed, disabled and loading states, one motion language (durations, easings, enter and exit), and the sound each control makes: none (the founder's rule).
+2. Build it as tokens and components on Lane 5's design system v2 and replace every older icon and button in the client. Lane 5 restyles screens with these parts; 25 never rewrites a screen's layout.
+3. Flow transitions: first page to game, game to phone, map, shop, story stage and back. Every one eases; nothing pops.
+4. Story mode uses the same parts (Lane 8's story card, sheet and cutscene stage).
+
+## Lane 26 — Homes by price tier (cloud C)
+
+1. Write `docs/design/HOMES.md`: studio, shared flat, family house, duplex, luxury villa, penthouse. For each: rooms, size, furniture list, materials, lighting, view, price.
+2. Build them with Lane 7's interior kit: no voids, window holes that show the real outside, furniture colliders, full set dressing down to the cables and the fruit bowl.
+3. References: the three interior images, `ref-penthouse-cutaway-pool.jpg`, `ref-modern-villa-evening.jpg`.
+
+## Lane 27 — Resorts, hotels and leisure estates (cloud C)
+
+1. Write `docs/design/LEISURE.md`: a lake resort, a city hotel with lobby, rooms and rooftop pool, a community clubhouse with pool and park.
+2. Build them complete: reception and staff, loungers and towels, pool edges and water, changing rooms, a bar, bins, signs, guests (Lane 1's people-in-a-place), check-in through the real wallet.
+3. References: `ref-lake-resort-pool.jpg`, `ref-rooftop-pool-amphitheatre.jpg`, `ref-community-clubhouse-pool-park.jpg`.
+
+## Lane 28 — Landscape and planting (cloud C)
+
+1. Write `docs/design/LANDSCAPE.md`: a planting library by climate band and setting (street trees, palms, pines, hedges, green walls, flower beds, lawns, pool planting, planters on roofs and balconies), with LODs and wind.
+2. Build the library and the placement rules Lane 2's layout and Lane 10's estates call. EZ-Tree (MIT) generates trees offline only.
+3. References: the villa, estate, pavilion and resort images.
+
+## Lane 29 — Sound library and placement (cloud C)
+
+1. Write `docs/design/SOUND-CATALOGUE.md`: every sound, the moment it plays, where, how loud, how often, and its licence. District beds, venue beds, weather, vehicles, footsteps by surface, doors, appliances, phone, story beats, rewards (only after the real transaction), crowds by density.
+2. Source CC0 or credited CC-BY sounds, log them in `ASSETS.csv`, and wire them through Lane 16's engine. Controls stay silent.
+
+## The vehicle collection programme, 14 December, late night
+
+His directive (`docs/refs/chat-prompts/2026-12-14-vehicle-collection-and-directives.md`) asks for a real automotive world: cars from hatchbacks to hypercars, two-wheelers from retro scooters to superbikes, and real bicycles. Each model needs its own silhouette, and the collection belongs to fictional makers with dealerships, a 360° showroom and full gameplay. He asked for **no new agents and no duplicate owners**, so it runs on lanes that already exist:
+
+| Owner                         | Part                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lane 19 (Cloud A)             | **The collection.** It runs his execution steps 1–3 and 6–7: the audit of the vehicle code, a sourced shortlist (Fab, CGTrader, Superhive, Sketchfab, Poly Haven, Quaternius, Kenney) with previews from several angles, licence, format, triangles, price; the fictional makers, model names and badges (with Lane 11's brand bible); the asset pipeline; expansion category by category. |
+| Lane 12 (main)                | **Gameplay.** Steering, throttle, brakes, reverse, wheels that turn and spin, parking, ownership, storage, traffic, dealership purchase through the real wallet.                                                                                                                                                                                                                           |
+| Lane 3 (main)                 | **Raccoon on board.** Door entry and exit, the seated driving pose, mounting and dismounting, riding poses for motorcycle and scooter. The approved T-poses are unchanged.                                                                                                                                                                                                                 |
+| Lane 25 (Cloud C) with Lane 5 | **The showroom and the cards.** The 360° showcase (orbit, zoom, front, rear, sides, top, interior, paint swap, compare, specs, price class) on phone and desktop, and the premium purchase card.                                                                                                                                                                                           |
+| Lane 23 (Cloud B)             | **Budgets.** Close inspection detail versus street distance, LODs, traffic stand-ins, texture sizes.                                                                                                                                                                                                                                                                                       |
+| Lane 11 (main)                | **Dealerships** as complete places.                                                                                                                                                                                                                                                                                                                                                        |
+
+**First milestone, his step 5:** one car, one superbike and one scooter that work in the running game, from purchase to driving or riding to parking. Expansion starts only after that.
+
+**Money rule.** Nothing is bought or imported until the licence is checked. Every paid item goes to the founder as a shortlist with price and licence, and waits for his word. CC0 and credited CC-BY can be used under `CLAUDE.md` §12. Meshy stays with Lane 3, inside his allowance.
+
+## The residential showcase, first (his fifth directive §13)
+
+Before the world expands, prove the standard with five complete homes. Each has its exterior surroundings and accessible, furnished interiors:
+
+1. a modern bungalow neighbourhood;
+2. a family duplex estate;
+3. a premium luxury compound;
+4. a high-rise apartment development;
+5. a luxury penthouse.
+
+The owners are Lane 26 (interiors and homes), Lane 10 (exteriors and estates), Lane 28 (landscaping) and Lane 21 (estate roads). They must differ in architecture, layout, materials, lighting, furniture and character activities. The references are the three interiors sets and the villa and tower images in `docs/refs/benchmark/2026-12-14-architecture-interiors/` and `2026-12-14-vehicles-residential/`.

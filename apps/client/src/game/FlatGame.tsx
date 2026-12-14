@@ -36,6 +36,7 @@ import {
   type CharacterId,
   type PortalDef,
   type VenueDef,
+  venueById,
 } from '@roomate/content';
 import { buildObstacles, simMinute, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
@@ -90,6 +91,12 @@ import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
 import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
+import {
+  StoryStage,
+  tellStory,
+  useStoryTrust,
+  useStoryWhereabouts,
+} from '../story/missions/index.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -339,6 +346,10 @@ export function FlatGame({
     if (counter === null) setAtCounter(null);
   }, [counter]);
 
+  /* The story hears where the raccoon gets to, and the flat hears the story. */
+  useStoryWhereabouts({ place, at: motion, counter });
+  useStoryTrust(game);
+
   /**
    * One purchase, sent as an intent.
    *
@@ -358,6 +369,8 @@ export function FlatGame({
       // The till, not a button: the interface makes no sound of its own.
       if (!done.ok) return { ok: false as const, reason: done.reason };
       playSound('till');
+      const venue = venueById(venueId);
+      if (venue !== undefined) tellStory({ type: 'bought', place: venue.place, count });
       return { ok: true as const, paidMinor: done.paidMinor };
     },
     [buyAt, clock.day, clock.minuteOfDay],
@@ -571,6 +584,7 @@ export function FlatGame({
         )}
         <GameApiProvider value={game}>{children}</GameApiProvider>
         <PlaceTransition />
+        <StoryStage />
       </div>
     </PlayNet>
   );

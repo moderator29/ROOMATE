@@ -40,6 +40,7 @@ import {
 } from 'three';
 import { GARMENT_FIT, type GarmentCut } from '@roomate/content';
 import { fuseGeometry } from './mergeParts.ts';
+import { vestShell, type ShellSpec } from './vestShell.ts';
 
 type Vec3 = [number, number, number];
 
@@ -816,26 +817,38 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
     ],
     trim: [ring(H.radius * 1.0, 0.012, [0, -H.sink - 0.006, 0])],
   }),
-  /* A tabard: a curved panel front and back, wrapping the belly and the
-     back, joined over the shoulders and open under the arms, with two
-     reflective bands right round. Open at the sides, as a worn one is, so
-     it never reads as a box round the body. */
+  /* A vest, as `vestShell.ts` cuts it: a little drape at the hem, narrow
+     at the shoulders, a V at the front, cut away under the arms, thin, and
+     two reflective bands that follow the same curve. Straps arch over each
+     shoulder from the front to the back. */
   tabard: () => {
-    const rx = B.halfWidth + K.panel;
-    const rz = B.halfDepth + K.panel;
-    /* Open at the sides: the shirt underneath shows between the panels. */
-    const span = Math.PI * 0.6;
-    const bands = (y: number): BufferGeometry[] =>
-      [0, Math.PI].map((facing) =>
-        wrap(rx + 0.006, rz + 0.006, y + K.band / 2, y - K.band / 2, facing, span),
-      );
+    const spec: ShellSpec = {
+      rx: (B.halfWidth + K.panel) * K.clearance,
+      rz: (B.halfDepth + K.panel) * K.clearance,
+      top: KIT_TOP,
+      bottom: KIT_BOTTOM,
+      hemFlare: 1.05,
+      shoulderTaper: 0.8,
+      gapHem: 0.06,
+      gapNeck: 0.42,
+      armholeFrom: 0.55,
+      armholeHalf: 0.34,
+    };
+    const band = (at: number): BufferGeometry => vestShell(spec, at, at + 0.09, 0.005);
+    const strapZ = spec.rz * spec.shoulderTaper;
     return {
       main: [
-        wrap(rx, rz, KIT_TOP, KIT_BOTTOM, 0, span),
-        wrap(rx, rz, KIT_TOP, KIT_BOTTOM, Math.PI, span),
-        ...shoulders(B.halfWidth * 0.42, B.halfWidth * 0.5),
+        vestShell(spec, 0, 1, 0, 0.008),
+        ...[-1, 1].map((side) => {
+          /* A flat band over the shoulder: an arc front to back, low. */
+          const strap = new TorusGeometry(strapZ, 0.022, 4, 10, Math.PI);
+          strap.rotateY(Math.PI / 2);
+          strap.scale(1.6, 0.06 / strapZ, 1);
+          strap.translate(side * spec.rx * 0.5, KIT_TOP - 0.01, 0);
+          return strap;
+        }),
       ],
-      trim: [...bands(B.halfHeight * 0.05), ...bands(-B.halfHeight * 0.85)],
+      trim: [band(0.18), band(0.42)],
     };
   },
   /* A coat worn open: a back that wraps round the sides, two fronts with a
@@ -926,8 +939,9 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   /* A leather belt right round, two pouches at the front, a hammer on one
      hip and a buckle in the middle. */
   toolBelt: () => {
-    const rx = K.waist.width / 2 + 0.012;
-    const rz = K.waist.depth / 2 + 0.012;
+    /* Worn over the vest's hem, not under it: the clearance the coats use. */
+    const rx = (K.waist.width / 2 + 0.012) * K.clearance;
+    const rz = (K.waist.depth / 2 + 0.012) * K.clearance;
     const belt = new CylinderGeometry(1, 1, K.waist.height, 16, 1, true);
     belt.scale(rx, 1, rz);
     return {
@@ -946,20 +960,23 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       ],
     };
   },
-  /* A work boot: a chunky upper, a shaft up round the ankle, a dark sole
-     with a lip. The toe is a little higher than the heel, the way a boot
-     with a cap in it is. */
-  boots: () => ({
-    main: [
-      slab(F.width + 0.03, F.height * 0.7, F.length * 0.92, [0, F.sole + F.height * 0.35, 0.004]),
-      dome(F.width * 0.62, [0, F.sole + F.height * 0.3, F.length * 0.38]),
-      tube(F.width * 0.62, F.height * 0.8, [0, F.sole + F.height * 0.95, -F.length * 0.2]),
-    ],
-    trim: [
-      slab(F.width + 0.04, F.sole, F.length + 0.03, [0, F.sole / 2, 0.01]),
-      slab(F.width * 0.7, 0.018, 0.02, [0, F.sole + F.height * 0.72, F.length * 0.22]),
-    ],
-  }),
+  /* A work boot shaped like a foot in a boot: a rounded upper over the
+     foot, a short padded collar round the ankle, and an oval sole flat on
+     the ground with a lip, never a brick. */
+  boots: () => {
+    const upper = new SphereGeometry(1, SEG.round, SEG.dome + 2, 0, Math.PI * 2, 0, Math.PI / 2);
+    upper.scale(F.width / 2 + 0.02, F.height * 0.78, F.length / 2 + 0.01);
+    upper.translate(0, F.sole, 0.006);
+    const collar = new CylinderGeometry(F.width * 0.44, F.width * 0.52, F.height * 0.5, SEG.round);
+    collar.translate(0, F.sole + F.height * 0.62, -F.length * 0.16);
+    const sole = new CylinderGeometry(1, 1, F.sole, SEG.round + 4);
+    sole.scale(F.width / 2 + 0.016, 1, F.length / 2 + 0.014);
+    sole.translate(0, F.sole / 2, 0.006);
+    const cuff = new TorusGeometry(F.width * 0.42, 0.012, 4, SEG.round);
+    cuff.rotateX(Math.PI / 2);
+    cuff.translate(0, F.sole + F.height * 0.84, -F.length * 0.16);
+    return { main: [upper, collar], trim: [sole, cuff] };
+  },
   /* A clog: a thick pale sole and a rounded closed toe, open at the heel. */
   clogs: () => {
     const toe = new SphereGeometry(1, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2);

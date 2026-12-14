@@ -32,7 +32,7 @@ test('a job reads as a job, not as a button', async ({ page }) => {
   const sheet = page.getByTestId('job-sheet');
   await expect(sheet).toBeVisible();
   // Everything the founder asked a job to say, each from real data.
-  await expect(sheet.getByText('Market hall')).toBeVisible();
+  await expect(sheet.getByText('At Market hall', { exact: true })).toBeVisible();
   await expect(page.getByTestId('job-xp')).toBeVisible();
   await expect(page.getByTestId('job-permit')).toContainText('permit');
   await expect(page.getByTestId('job-level')).toBeVisible();

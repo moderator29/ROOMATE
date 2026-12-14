@@ -1,0 +1,162 @@
+/*
+ * Lane 36's layout for the money, work, life and travel screens, on design
+ * system v2: the neutral base, `--key` and `--chip` sizes, 14 px floor,
+ * gold (`--c-earned`) for things earned and nothing else. Surfaces come
+ * from the kit's `surface.module.css`; this sheet writes layout and type.
+ */
+
+.frame {
+  container: life / inline-size;
+  width: 100%;
+}
+
+.layout {
+  display: grid;
+  gap: var(--s-4);
+  align-items: start;
+  width: 100%;
+}
+
+.summary {
+  composes: panel from '../../ui/surface.module.css';
+  container: lifesummary / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+/*
+ * Side by side once the layout itself has the room. The summary stays put
+ * while the content scrolls past it: the screen's main is the scroller, so
+ * `sticky` holds it to the top of what is visible.
+ */
+@container life (min-width: 560px) {
+  .layout {
+    grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+
+  .summary {
+    position: sticky;
+    top: 0;
+  }
+
+  .end {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
+  }
+
+  .end .summary {
+    order: 2;
+  }
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+/* The keys under a figure: two across, one row of four once there is room. */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.section {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--chip);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.count {
+  composes: tag from '../../ui/surface.module.css';
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.count.countUrgent {
+  border-color: var(--c-coral-fill);
+  background: var(--c-coral-fill);
+}
+
+.sectionAction {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

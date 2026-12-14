@@ -118,8 +118,7 @@ of kerb with the footway outside it, eased into the street's kerbs by 4 m
 fillets. The street's last stretch into it (the head's radius plus the
 fillet) must be straight, or the fillets miss the street's kerbs.
 
-Still to come at junctions (Group 2 and 3 below): box hatching, signal poles and
-mast arms, roundabouts with splitter islands.
+Still to come at junctions: roundabouts with splitter islands.
 
 ### 2.4 Markings
 
@@ -305,18 +304,33 @@ numbers in `surface.ts`. Any CC0 set (asphalt, paving, granite; lamp or bollard
 meshes) comes only through the main coordinator's approval (Lane 33 sources,
 Lane 34's gallery), then through `setRoadMaterialSet` or the furniture kit.
 
-## 12. Using the kit in a district (the adapter for Lane 2)
+## 12. Using the kit in a district (the adapter, live on Market Row)
 
-Lane 2's current districts are axis-aligned grids of `StreetSegment`s
-(`packages/world`). The swap is an adapter, not a rewrite: each district street
-becomes a road segment of a class (Market Row's 18 m street is `commercial`),
-each crossing of two streets a `signals` or `give-way` node, and
-`<RoadKit layout=... />` replaces `streetParts` in `DistrictView`. Kerb and
-footway heights are `KERB.height` everywhere, so a building's entrance sits on
-the footway at 0.14 m. Offered to Lane 2 in the hand-back; Lane 21 does not
-edit Lane 2's layout files.
+`districtRoadNetwork(layout)` (`apps/client/src/world/road/districtNetwork.ts`)
+turns a generated district's grid into a road network: every crossing of two
+streets is a node, each street is cut at its nodes, the section comes from the
+district's kind (`ROAD_SECTION_OF_DISTRICT`, data in `content/road/classes.ts`).
+The junction nearest the district's middle is signalled with box hatching,
+every other crossroads and T gives way, the four corners are square bends, and
+every stretch of 40 m or more has a zebra at its middle.
 
----
+**In the running game since 14 December (parity ruling):** `DistrictView` draws
+Market Row's streets through `<RoadKit>`, `<RoadFixtures>` and
+`<TrafficSignals>` (heads on the sim clock: `hour x CLOCK.secondsPerSimHour`).
+The old ground pass is reduced to `blockGround` (one slab per block, flush with
+the footway) and `streetFurniture(layout, true)` (signs, barriers, postboxes
+and hydrants only; its signals, drains, bumps and kerb strips are the kit's
+now). Market Row's section (`market`) puts the kerb exactly where the old
+pavement edge was (2.4 m in from the 18 m street's edge), so the parked cars,
+the owned-car kerb spots and the traffic lanes stand where they did. Shots:
+`docs/screens/roads/marketrow-game-*.jpg`, walked to in the game by
+`tests/e2e/lane2-street.spec.ts` (29 draw calls resting, under the 40 budget;
+33 before).
+
+Still from the old pass: the district's lamps (their pools light the kit's
+road through `DISTRICT_ROAD_LIGHT`), `life/Lamps.tsx`'s pool discs, and the
+furniture above. They move onto the furniture line with group 3 and Lane 2's
+ground pass (queue item 1).
 
 ## 13. Work in order
 

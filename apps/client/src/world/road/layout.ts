@@ -198,6 +198,19 @@ function cornerBetween(node: P2, i: Arm, j: Arm): Corner {
   let sweep = j.heading - i.heading;
   while (sweep <= 0) sweep += Math.PI * 2;
   const radius = Math.min(i.cls.cornerRadius, j.cls.cornerRadius);
+  if (sweep > Math.PI + 0.02) {
+    /* The outside of a bend (an L corner): the two kerbs meet in a square
+       corner where their lines cross, behind the node. */
+    const miter = intersect(
+      add(node, scale(ni, i.halfWidth)),
+      di,
+      sub(node, scale(nj, j.halfWidth)),
+      dj,
+    );
+    if (miter === null) return { ti: 0, tj: 0, arc: [], centre: null, radius: 0 };
+    const corner = add(add(node, scale(ni, i.halfWidth)), scale(di, miter.t));
+    return { ti: 0, tj: 0, arc: [corner], centre: null, radius: 0 };
+  }
   if (sweep >= Math.PI - 0.02) {
     return { ti: 0, tj: 0, arc: [], centre: null, radius: 0 };
   }
@@ -487,6 +500,9 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
         if (corner.centre && k > 0 && k < run.length - 1) {
           return normalise(sub(corner.centre, point));
         }
+        /* A square outside corner: the sum of the two kerbs' normals, so an
+           offset of the run meets itself exactly at the mitre. */
+        if (!corner.centre && k > 0 && k < run.length - 1) return sub(n, nn);
         return k === 0 ? n : scale(nn, -1);
       });
       if (corner.centre) {

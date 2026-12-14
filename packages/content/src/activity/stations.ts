@@ -8,7 +8,9 @@
  * data, keyed by the anchor a beat names; `packages/sim/src/activity/station.ts`
  * runs it. The place's owner (Lane 27) provides each anchor's two points:
  * the **approach** spot the raccoon walks to, and the **use** spot and facing
- * it aligns to before the start clip plays. Clips are Lane 3's.
+ * it aligns to before the start clip plays. Clip ids name motions in Lane 3's
+ * animation coverage matrix (missing ones are Lane 32's W-08); this file is
+ * data, never an animation system.
  *
  * An anchor with no station here (a locker, a ticket desk) uses
  * `DEFAULT_STATION`: a short start and stop, no rest.

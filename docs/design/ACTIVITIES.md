@@ -507,8 +507,13 @@ requestId }` and `leaveActivity { requestId }`. The server reads the price from
 
 ## 8. Animations needed from Lane 3
 
-Every clip on the approved raccoon, barefoot, never a change to the T-pose. Ids are
-the ones content names, so they wire with no renaming.
+**Lane 18 authors no animation system.** Clips come from Lane 3's animation coverage
+matrix; the missing ones are Lane 32's W-08. Content only names a clip per station
+phase and per beat, and the scene asks Lane 3's player for it. The matrix is not on
+this machine yet, so every id below is a request: where the matrix has an id for the
+same motion, content is re-pointed to the matrix id (a one-line data change, no
+code), and every id with no match is on W-08's missing list. Every clip is on the
+approved raccoon, barefoot, never a change to the T-pose.
 
 **Station clips (gym and park equipment, the pool lane), each a start, a loop, a
 stop and a rest** (`content/activity/stations.ts`):

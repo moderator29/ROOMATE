@@ -99,6 +99,8 @@ export function stepStation(
     }
     case 'rest':
       return r.phaseSeconds >= station.restSeconds ? moveOn(r, activity, input.beatNow) : r;
+    case 'done':
+      return r;
   }
 }
 

@@ -2564,8 +2564,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
 
 ## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
 
@@ -2667,7 +2665,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **A map journey is paid through the sim wallet.**
   - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
   - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
-    \=======
 
 ## 14 December late night: the primary key and shot files (main coordinator)
 

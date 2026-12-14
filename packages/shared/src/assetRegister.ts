@@ -313,6 +313,13 @@ export const historyEntrySchema = z.strictObject({
   why: text,
 });
 
+/** A remark on a candidate that is not a decision: a likely verdict, a thing to check. */
+export const noteSchema = z.strictObject({
+  by: text,
+  on: isoDate,
+  text,
+});
+
 /** What a lane writes about a candidate. Everything here is a fact or a note. */
 const candidateShape = {
   id: assetIdSchema,
@@ -338,6 +345,8 @@ export const assetEntrySchema = z.strictObject({
   status: z.enum(ASSET_STATUSES),
   decision: decisionSchema,
   history: z.array(historyEntrySchema),
+  /** Remarks that do not move the status. The newest is last. */
+  notes: z.array(noteSchema),
   /** Where the intake wrote the game-ready files. Empty until it has run. */
   productionFiles: z.array(repoPath),
   addedBy: text,
@@ -374,6 +383,7 @@ export type AssetTechnical = z.infer<typeof technicalSchema>;
 export type TextureFact = z.infer<typeof textureFactSchema>;
 export type AssetDecision = z.infer<typeof decisionSchema>;
 export type AssetHistoryEntry = z.infer<typeof historyEntrySchema>;
+export type AssetNote = z.infer<typeof noteSchema>;
 export type AssetEntry = z.infer<typeof assetEntrySchema>;
 export type AssetRegister = z.infer<typeof registerSchema>;
 export type InboxEntry = z.infer<typeof inboxEntrySchema>;
@@ -484,6 +494,35 @@ export function checkEntry(entry: AssetEntry): string[] {
     say(`the last history line says "${last.status}" but the status is "${status}"`);
   }
   return problems;
+}
+
+/**
+ * How many pictures a candidate keeps in git, and how heavy they may be.
+ *
+ * A candidate that has been shortlisted or decided keeps the pictures a
+ * ruling needs: four studio views and a close view. One that is only
+ * Discovered keeps a single three-quarter view, enough to recognise it in
+ * the list; the rest are made again if a lane shortlists it.
+ */
+export interface PreviewPolicy {
+  readonly maxPictures: number;
+  readonly maxSide: number;
+  readonly maxBytes: number;
+}
+
+export const PREVIEW_POLICY_FULL: PreviewPolicy = {
+  maxPictures: 5,
+  maxSide: 800,
+  maxBytes: 90_000,
+};
+export const PREVIEW_POLICY_DISCOVERED: PreviewPolicy = {
+  maxPictures: 1,
+  maxSide: 480,
+  maxBytes: 15_000,
+};
+
+export function previewPolicy(status: AssetStatus): PreviewPolicy {
+  return status === 'discovered' ? PREVIEW_POLICY_DISCOVERED : PREVIEW_POLICY_FULL;
 }
 
 /** Where a candidate's own files live: `assets/gallery/candidates/<id>/`. */

@@ -1,0 +1,153 @@
+/**
+ * The side sheet's list: nearby first, or what the search found, or the
+ * places the player saved. One row per destination: its mark, its name, and
+ * one line of real facts (what it is, how far, how long on foot, open or not).
+ */
+
+import {
+  PLACE_CATEGORY_LABEL,
+  PLACE_CATEGORY_ORDER,
+  t,
+  type PlaceCategory,
+} from '@roomate/content';
+import { filtersPresent, type Measured } from '@roomate/sim';
+import { cx, vars } from '../../ui/index.ts';
+import { distanceLabel, minutesLabel, openingWord } from '../format.ts';
+import { REGISTRY } from '../registry.ts';
+import { MapChip } from './controls.tsx';
+import { MarkGlyph, accentOf } from './marks.tsx';
+import styles from './CityMap.module.css';
+
+const FILTERS: readonly PlaceCategory[] = filtersPresent(REGISTRY, PLACE_CATEGORY_ORDER);
+
+export type ListTab = 'nearby' | 'saved';
+
+export interface PlaceListProps {
+  readonly tab: ListTab;
+  readonly onTab: (tab: ListTab) => void;
+  readonly filter: PlaceCategory | null;
+  readonly onFilter: (filter: PlaceCategory | null) => void;
+  readonly searching: boolean;
+  readonly rows: readonly Measured[];
+  readonly minuteOfDay: number;
+  readonly hereId: string;
+  readonly onPick: (id: string) => void;
+}
+
+export function PlaceList({
+  tab,
+  onTab,
+  filter,
+  onFilter,
+  searching,
+  rows,
+  minuteOfDay,
+  hereId,
+  onPick,
+}: PlaceListProps): React.JSX.Element {
+  const heading = searching ? t('nav.results') : tab === 'saved' ? t('nav.saved') : t('nav.nearby');
+  const empty = searching
+    ? t('nav.none.search')
+    : tab === 'saved'
+      ? t('nav.none.saved')
+      : t('map.none.here');
+
+  return (
+    <div className={styles.listView}>
+      <div
+        className={styles.chipRow}
+        role="toolbar"
+        aria-label={t('map.filter.label')}
+        data-testid="map-filters"
+      >
+        {searching ? null : (
+          <>
+            <MapChip
+              on={tab === 'nearby' && filter === null}
+              onClick={() => {
+                onTab('nearby');
+                onFilter(null);
+              }}
+              testId="map-tab-nearby"
+            >
+              {t('nav.nearby')}
+            </MapChip>
+            <MapChip
+              on={tab === 'saved'}
+              onClick={() => {
+                onTab('saved');
+                onFilter(null);
+              }}
+              testId="map-tab-saved"
+            >
+              {t('nav.saved')}
+            </MapChip>
+            <span className={styles.chipRule} aria-hidden="true" />
+          </>
+        )}
+        {FILTERS.map((option) => (
+          <span
+            key={option}
+            className={styles.chipWrap}
+            style={vars({ '--accent': accentOf(option) })}
+          >
+            <MapChip
+              on={filter === option}
+              dot
+              onClick={() => {
+                onTab('nearby');
+                onFilter(filter === option ? null : option);
+              }}
+              testId={`map-filter-${option}`}
+            >
+              {PLACE_CATEGORY_LABEL[option]}
+            </MapChip>
+          </span>
+        ))}
+      </div>
+      <p className={styles.sectionLabel}>{heading}</p>
+      {rows.length === 0 ? (
+        <p className={styles.empty} data-testid="map-empty">
+          {empty}
+        </p>
+      ) : (
+        <ul className={styles.rows} data-testid="map-list">
+          {rows.map(({ record, metres, walkMinutes, basis }) => {
+            const opening = openingWord(record, minuteOfDay);
+            const here = record.id === hereId;
+            const facts = [
+              here ? t('map.here') : distanceLabel(metres, basis),
+              here || record.stage !== 'open' ? null : minutesLabel(walkMinutes),
+            ].filter((part): part is string => part !== null);
+            return (
+              <li key={record.id}>
+                <button
+                  type="button"
+                  className={cx(styles.row, record.stage !== 'open' && styles.rowDim)}
+                  style={vars({ '--accent': accentOf(record.filter) })}
+                  onClick={() => {
+                    onPick(record.id);
+                  }}
+                  data-testid={`row-${record.id}`}
+                >
+                  <span className={styles.rowMark} aria-hidden="true">
+                    <MarkGlyph mark={record.mark} />
+                  </span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowName}>{record.name}</span>
+                    <span className={styles.rowFacts}>
+                      {facts.join(' · ')}
+                      <span className={cx(styles.rowOpen, styles[`tone-${opening.tone}`])}>
+                        {opening.text}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

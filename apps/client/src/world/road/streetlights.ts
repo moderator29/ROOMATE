@@ -1,15 +1,16 @@
 /**
  * Where the streetlights stand, worked out from the road layout.
  *
- * A column on the footway just behind the kerb, every `spacing` metres, its
- * arm reaching over the carriageway. Main and shopping streets are lit from
- * both kerbs; homes from one, the side swapping every other lamp so the
- * pools fall in a zigzag, as they do on a real residential street. A lamp
- * never stands on a crossing or in a junction mouth. Pure: tested on its own.
+ * A column on the furniture line (`furniture.ts`), in every other slot of
+ * the street's rhythm, its arm reaching over the carriageway. Main and
+ * shopping streets are lit from both kerbs; homes from alternate kerbs, so
+ * the pools fall in a zigzag, as on a real residential street. A lamp never
+ * stands in a keep-clear zone. Pure: tested on its own.
  */
 
 import { STREETLIGHT, type RoadClassId } from '@roomate/content';
-import { add, p2, resample, rightOf, scale, type P2 } from './geometry2d.ts';
+import { add, scale, type P2 } from './geometry2d.ts';
+import { furnitureSlots } from './furniture.ts';
 import type { RoadLayout } from './layout.ts';
 
 export interface StreetlightSpot {
@@ -25,37 +26,23 @@ export interface StreetlightSpot {
   readonly lamp: { readonly x: number; readonly y: number; readonly z: number };
 }
 
-export function streetlightSpots(layout: RoadLayout): readonly StreetlightSpot[] {
-  const out: StreetlightSpot[] = [];
-  for (const seg of layout.segments) {
-    const spec = STREETLIGHT[seg.cls.id];
-    const clearEnd = 3;
-    const first = spec.spacing / 2;
-    let index = 0;
-    for (let s = first; s < seg.length - clearEnd; s += spec.spacing, index += 1) {
-      if (s < clearEnd) continue;
-      const onCrossing = seg.crossings.some((c) => s > c.from - 2 && s < c.to + 2);
-      if (onCrossing) continue;
-      const { points, dirs } = resample(seg.centre, s, s + 0.01, 1);
-      const at = points[0] ?? p2(0, 0);
-      const right = rightOf(dirs[0] ?? p2(1, 0));
-      const sides: (1 | -1)[] = spec.bothSides ? [-1, 1] : [index % 2 === 0 ? 1 : -1];
-      for (const side of sides) {
-        const off = seg.halfWidth + STREETLIGHT.setBack + seg.cls.verge;
-        const foot = add(at, scale(right, side * off));
-        const toRoad = scale(right, -side);
-        const head = add(foot, scale(toRoad, spec.reach + seg.cls.verge));
-        out.push({
-          id: `${seg.id}-lamp-${index}-${side > 0 ? 'r' : 'l'}`,
-          classId: seg.cls.id,
-          foot,
-          toRoad,
-          height: spec.height,
-          reach: spec.reach + seg.cls.verge,
-          lamp: { x: head.x, y: spec.height - 0.15, z: head.z },
-        });
-      }
-    }
-  }
-  return out;
+export function streetlightSpots(
+  layout: RoadLayout,
+  doors: readonly P2[] = [],
+): readonly StreetlightSpot[] {
+  return furnitureSlots(layout, doors)
+    .filter((slot) => slot.kind === 'lamp')
+    .map((slot) => {
+      const spec = STREETLIGHT[slot.classId];
+      const head = add(slot.at, scale(slot.toRoad, spec.reach));
+      return {
+        id: `${slot.id}-lamp`,
+        classId: slot.classId,
+        foot: slot.at,
+        toRoad: slot.toRoad,
+        height: spec.height,
+        reach: spec.reach,
+        lamp: { x: head.x, y: spec.height - 0.15, z: head.z },
+      };
+    });
 }

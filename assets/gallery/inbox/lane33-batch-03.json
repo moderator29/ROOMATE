@@ -359,7 +359,7 @@
       "replaces": null,
       "qualityNotes": "Steel catering trolley with two filter-coffee machines, jugs, cups and tins. Richly detailed (27,659 triangles), but it is an office coffee station, not a street vendor cart, and the tins carry printed labels that must be checked for real brands. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-coffeecart-01/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-coffeecart-01/ph-coffeecart-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -438,7 +438,7 @@
       "replaces": null,
       "qualityNotes": "1950s mechanical cash register with an open drawer. Charming, 9,927 triangles, but period, and it has lettering on the top sign and drawer. Shops in the game are modern. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-cashregister-01/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-cashregister-01/ph-cashregister-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -503,7 +503,7 @@
       "replaces": null,
       "qualityNotes": "Antique barber chair in black buttoned leather with gilt ironwork. A showpiece at 4,280 triangles, but ornate Victorian; a modern barbershop wants a plain hydraulic chair. Keep in mind for a heritage barber. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-barbershopchair-01/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-barbershopchair-01/ph-barbershopchair-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -568,7 +568,7 @@
       "replaces": null,
       "qualityNotes": "Rough-sawn timber trough with a liner, empty. Rustic; the street planter slot (W-03) wants a clean rendered or steel planter. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-planter-box-01/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-planter-box-01/ph-planter-box-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -619,7 +619,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "828 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-a/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-a/kk-city-building-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -670,7 +670,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,082 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-b/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-b/kk-city-building-b.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -721,7 +721,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,020 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-c/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-c/kk-city-building-c.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -772,7 +772,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,118 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-d/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-d/kk-city-building-d.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -823,7 +823,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,356 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-e/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-e/kk-city-building-e.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -874,7 +874,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,389 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-f/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-f/kk-city-building-f.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -925,7 +925,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,711 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-g/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-g/kk-city-building-g.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -976,7 +976,7 @@
       "replaces": "The hipped-roof block buildings (quality gap 2)",
       "qualityNotes": "1,885 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
       "previews": ["assets/gallery/candidates/kk-city-building-h/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-building-h/kk-city-building-h.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1027,7 +1027,7 @@
       "replaces": null,
       "qualityNotes": "176 triangles. A clean modern curved-arm lamp: the right shape for the street, but so low in detail that it only works far from the camera.",
       "previews": ["assets/gallery/candidates/kk-city-streetlight/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-streetlight/kk-city-streetlight.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1078,7 +1078,7 @@
       "replaces": null,
       "qualityNotes": "508 triangles. Readable and friendly; yellow housing. Fine at district distance, too simple beside the raccoon.",
       "previews": ["assets/gallery/candidates/kk-city-trafficlight-a/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-trafficlight-a/kk-city-trafficlight-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1129,7 +1129,7 @@
       "replaces": null,
       "qualityNotes": "44 triangles. A slab on two blocks: no better than what the game has.",
       "previews": ["assets/gallery/candidates/kk-city-bench/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-bench/kk-city-bench.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1180,7 +1180,7 @@
       "replaces": null,
       "qualityNotes": "180 triangles. Cute and legible.",
       "previews": ["assets/gallery/candidates/kk-city-firehydrant/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-firehydrant/kk-city-firehydrant.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1231,7 +1231,7 @@
       "replaces": null,
       "qualityNotes": "126 triangles.",
       "previews": ["assets/gallery/candidates/kk-city-dumpster/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-dumpster/kk-city-dumpster.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1282,7 +1282,7 @@
       "replaces": null,
       "qualityNotes": "18 triangles.",
       "previews": ["assets/gallery/candidates/kk-city-trash-a/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-trash-a/kk-city-trash-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1333,7 +1333,7 @@
       "replaces": null,
       "qualityNotes": "72 triangles. A faceted green gem in a pot: stylised, but too crude close up.",
       "previews": ["assets/gallery/candidates/kk-city-bush/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-bush/kk-city-bush.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1437,7 +1437,7 @@
       "replaces": null,
       "qualityNotes": "170 triangles. As above.",
       "previews": ["assets/gallery/candidates/kk-city-road-junction/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-road-junction/kk-city-road-junction.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1488,7 +1488,7 @@
       "replaces": null,
       "qualityNotes": "146 triangles. A nice rooftop silhouette detail for older blocks.",
       "previews": ["assets/gallery/candidates/kk-city-watertower/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-city-watertower/kk-city-watertower.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1645,7 +1645,7 @@
       "replaces": null,
       "qualityNotes": "1,622 triangles. Reads perfectly at any size; food is where the stylised look is an asset rather than a weakness. The strongest KayKit piece.",
       "previews": ["assets/gallery/candidates/kk-rest-food-burger/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-rest-food-burger/kk-rest-food-burger.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1696,7 +1696,7 @@
       "replaces": null,
       "qualityNotes": "2,072 triangles. Bright and readable; suits apps/client/src/world/MarketStalls.tsx.",
       "previews": ["assets/gallery/candidates/kk-rest-crate-tomatoes/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-rest-crate-tomatoes/kk-rest-crate-tomatoes.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },
@@ -1747,7 +1747,7 @@
       "replaces": null,
       "qualityNotes": "428 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": ["assets/gallery/candidates/kk-rest-chair-a/preview/three-quarter.webp"],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/kk-rest-chair-a/kk-rest-chair-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
     },

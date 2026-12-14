@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { FLIGHTS, ROUTES, routeById } from '@roomate/content';
 import { createRng } from '../core/rng.js';
 import { boardAt, checkInOpen, departureStatus, flightsFrom } from './schedule.js';
-import { buyAtDesk, fareFor, passSecurity, quoteWalkUp } from './ticket.js';
+import {
+  boardFlight,
+  buyAtDesk,
+  dropBag,
+  fareFor,
+  groupCalledAt,
+  passSecurity,
+  quoteWalkUp,
+} from './ticket.js';
 
 const SEED = 4242;
 const DAY = 1440;
@@ -160,5 +168,56 @@ describe('buying at the desk', () => {
     const through = passSecurity(out.ticket, open + 10);
     expect(through.ok && through.ticket.cleared).toBe(true);
     expect(passSecurity(out.ticket, flight.departsAt)).toEqual({ ok: false, reason: 'departed' });
+  });
+});
+
+describe('bag drop and boarding', () => {
+  const flight = flightsFrom('riverside-intl', 3, SEED)[1];
+  if (flight === undefined) throw new Error('no flight');
+  const open = flight.departsAt - 90;
+  const sold = buyAtDesk({
+    departure: flight,
+    cabin: 'economy',
+    holdBag: true,
+    now: open,
+    purseMinor: 1_000_000,
+    rng: createRng(7),
+    current: null,
+  });
+  if (!sold.ok) throw new Error('not sold');
+  const ticket = sold.ticket;
+
+  it('takes a hold bag once, while check-in is open', () => {
+    const dropped = dropBag(ticket, open);
+    expect(dropped.ok).toBe(true);
+    if (!dropped.ok) return;
+    expect(dropBag(dropped.ticket, open)).toEqual({ ok: false, reason: 'already-dropped' });
+    expect(dropBag(ticket, flight.departsAt - FLIGHTS.checkInClosesSimMinutes)).toEqual({
+      ok: false,
+      reason: 'closed',
+    });
+    expect(dropBag(null, open)).toEqual({ ok: false, reason: 'no-ticket' });
+  });
+
+  it('boards only cleared, with the bag in, once the group is called and before the gate shuts', () => {
+    const called = groupCalledAt(ticket);
+    expect(boardFlight(ticket, called).ok).toBe(false);
+    const dropped = dropBag(ticket, open);
+    if (!dropped.ok) throw new Error('no bag');
+    expect(boardFlight(dropped.ticket, called)).toEqual({ ok: false, reason: 'not-cleared' });
+    const through = passSecurity(dropped.ticket, open + 5);
+    if (!through.ok) throw new Error('not cleared');
+    expect(boardFlight(through.ticket, called - 1)).toEqual({ ok: false, reason: 'not-called' });
+    const on = boardFlight(through.ticket, called);
+    expect(on.ok && on.ticket.boarded).toBe(true);
+    expect(boardFlight(through.ticket, flight.departsAt - FLIGHTS.gateClosesSimMinutes)).toEqual({
+      ok: false,
+      reason: 'gate-closed',
+    });
+  });
+
+  it('calls group one first and the others in turn', () => {
+    expect(groupCalledAt({ boardsAt: 100, group: 1 })).toBe(100);
+    expect(groupCalledAt({ boardsAt: 100, group: 3 })).toBe(100 + 2 * FLIGHTS.groupCallSimMinutes);
   });
 });

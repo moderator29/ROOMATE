@@ -30,6 +30,7 @@ import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
+import { useFlight } from './flight.ts';
 import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
@@ -37,6 +38,7 @@ import { usePhone } from './phone.ts';
 import { useProfile } from './profile.ts';
 import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
+import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 
 export function wipeSave(): void {
   useProfile.getState().reset();
@@ -45,10 +47,12 @@ export function wipeSave(): void {
   useDayRecap.getState().clear();
   usePhone.getState().reset();
   useGarage.getState().reset();
+  useTickets.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
   useStorySave.getState().reset();
   useMend.getState().reset();
+  useFlight.getState().reset();
   useFlatSave.getState().reset();
   useActivity.getState().reset();
 }

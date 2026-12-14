@@ -294,7 +294,11 @@ export function Inspector({
             <Fact label="Download">
               {source.paid ? `Paid: ${source.price ?? 'price not recorded'}` : 'Free'}
               {source.needsAccount ? ', needs an account' : ', no account needed'}
-              {asset.candidateFile === null ? '. Not in the repository.' : '. In the repository.'}
+              {asset.candidateFile === null
+                ? '. Not fetched.'
+                : cache === 'present'
+                  ? '. In the local cache.'
+                  : '. Not in the local cache yet.'}
               <AccessMarks asset={asset} />
             </Fact>
           </dl>
@@ -390,6 +394,17 @@ export function Inspector({
               {decision.assignedLane ?? 'Not assigned'}
             </Fact>
             <Fact label="Integration">{decision.integrationStatus.replace('-', ' ')}</Fact>
+            {asset.notes.length > 0 && (
+              <Fact label="Notes">
+                <ul className={styles.plainList}>
+                  {asset.notes.map((note, index) => (
+                    <li key={`${note.on}-${String(index)}`}>
+                      {note.on}, {note.by}: {note.text}
+                    </li>
+                  ))}
+                </ul>
+              </Fact>
+            )}
             <Fact label="History">
               <ol className={styles.plainList}>
                 {asset.history.map((line, index) => (

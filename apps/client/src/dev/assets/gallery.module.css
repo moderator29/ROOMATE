@@ -1086,6 +1086,18 @@ button.stage:hover {
   color: var(--c-cream-soft);
 }
 
+.decisionNote {
+  padding: var(--s-1) var(--s-2);
+  border-left: 2px solid var(--c-gold);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.decisionNote strong {
+  color: var(--c-gold);
+}
+
 .decisionRule {
   display: grid;
   gap: var(--s-2);

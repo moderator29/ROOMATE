@@ -1,12 +1,13 @@
 /**
- * Photograph a candidate from four sides and read its facts from the file.
+ * Photograph a candidate from four sides and close up, and read its facts from the file.
  *
  *   pnpm assets:preview <file.glb | file.gltf | folder> [...more]
- *                       [--size 800] [--register]
+ *                       [--size 800] [--register] [--thumbs <folder>]
  *
  * For every model found it writes, beside the file,
  *
- *   preview/front.webp  side.webp  three-quarter.webp  top.webp
+ *   preview/front.webp  side.webp  three-quarter.webp  top.webp  close.webp
+ *                       (800 px, 90 kB for the five: the preview policy)
  *   preview/facts.json  triangles, vertices, materials, textures and their
  *                       sizes, the bounding box in metres, animations
  *
@@ -15,6 +16,13 @@
  * name. `--register` copies the measured facts and the preview paths onto the
  * register entry whose id is the candidate's folder name
  * (`assets/gallery/candidates/<id>/`); the status is never touched.
+ *
+ * `--thumbs <folder>` also writes game thumbnails for cards and showrooms:
+ * `<folder>/<file stem>.webp` (three-quarter) and `<folder>/<file stem>-side.webp`,
+ * 512 px square, transparent background with the ground shadow kept. The
+ * suggested folder is `apps/client/public/assets/<area>/thumbs/`, for example
+ * `apps/client/public/assets/vehicles/thumbs/`, and only for models that are
+ * already in the game: a candidate's pictures stay in the gallery.
  *
  * One studio for every lane, so two candidates from two libraries can be
  * compared: neutral backdrop, one key light, a soft sky, a ground shadow.
@@ -28,13 +36,15 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page, type Route } from '@playwright/test';
 import sharp from 'sharp';
+import { PREVIEW_POLICY_FULL } from '../../packages/shared/src/assetRegister.ts';
 import { readFacts, type GlbFacts } from './glb-facts.ts';
+import { encodeToBudget } from './picture-budget.ts';
 import { CANDIDATES_DIR, REPO, readRegister, writeJson, writeRegister } from './register-file.ts';
 
 const ORIGIN = 'http://booth.local';
 const THREE_DIR = fileURLToPath(new URL('../../apps/client/node_modules/three/', import.meta.url));
 const BOOTH_HTML = fileURLToPath(new URL('./preview-booth.html', import.meta.url));
-const VIEWS = ['front', 'side', 'three-quarter', 'top'] as const;
+const VIEWS = ['front', 'side', 'three-quarter', 'top', 'close'] as const;
 /** Rendered at twice the size and scaled down: cleaner edges than MSAA in software. */
 const SUPERSAMPLE = 2;
 
@@ -63,7 +73,7 @@ const MIME: Readonly<Record<string, string>> = {
 interface Booth {
   readonly assetBooth?: {
     load: (url: string) => Promise<unknown>;
-    shot: (view: string, pixels: number) => string;
+    shot: (view: string, pixels: number, transparent?: boolean) => string;
   };
 }
 
@@ -111,6 +121,7 @@ async function serveFrom(route: Route, base: string, relativePath: string): Prom
 export interface PreviewResult {
   readonly model: string;
   readonly images: readonly string[];
+  readonly thumbs: readonly string[];
   readonly factsFile: string;
   readonly facts: GlbFacts;
 }
@@ -127,7 +138,7 @@ async function shoot(page: Page, model: string, size: number, prefix: string): P
     `${ORIGIN}/model/${encodeURIComponent(basename(model))}`,
   );
 
-  const written: string[] = [];
+  const renders: Buffer[] = [];
   for (const view of VIEWS) {
     const dataUrl = await page.evaluate(
       ([name, pixels]) => {
@@ -137,13 +148,51 @@ async function shoot(page: Page, model: string, size: number, prefix: string): P
       },
       [view, size * SUPERSAMPLE] as const,
     );
-    const png = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
+    renders.push(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
+  }
+  // The five together stay inside the preview policy, so they can be committed as they are.
+  const encoded = await encodeToBudget(
+    renders,
+    Math.min(size, PREVIEW_POLICY_FULL.maxSide),
+    PREVIEW_POLICY_FULL.maxBytes,
+  );
+  const written: string[] = [];
+  for (const [index, view] of VIEWS.entries()) {
+    const picture = encoded[index];
+    if (picture === undefined) continue;
     const out = join(outDir, `${prefix}${view}.webp`);
+    await writeFile(out, picture);
+    written.push(out);
+  }
+  return written;
+}
+
+const THUMB_SIZE = 512;
+const THUMB_VIEWS = [
+  { view: 'three-quarter', suffix: '' },
+  { view: 'side', suffix: '-side' },
+] as const;
+
+/** Game thumbnails of the model the booth has loaded: transparent, shadow kept. */
+async function shootThumbs(page: Page, model: string, folder: string): Promise<string[]> {
+  mkdirSync(folder, { recursive: true });
+  const written: string[] = [];
+  for (const { view, suffix } of THUMB_VIEWS) {
+    const dataUrl = await page.evaluate(
+      ([name, pixels]) => {
+        const booth = (globalThis as unknown as Booth).assetBooth;
+        if (booth === undefined) throw new Error('The booth did not open.');
+        return booth.shot(String(name), Number(pixels), true);
+      },
+      [view, THUMB_SIZE * SUPERSAMPLE] as const,
+    );
+    const png = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
+    const out = join(folder, `${basename(model, extname(model))}${suffix}.webp`);
     await writeFile(
       out,
       await sharp(png)
-        .resize({ width: size, height: size, kernel: 'lanczos3' })
-        .webp({ quality: 82, effort: 6 })
+        .resize({ width: THUMB_SIZE, height: THUMB_SIZE, kernel: 'lanczos3' })
+        .webp({ quality: 86, alphaQuality: 90, effort: 6 })
         .toBuffer(),
     );
     written.push(out);
@@ -154,6 +203,7 @@ async function shoot(page: Page, model: string, size: number, prefix: string): P
 export async function renderPreviews(
   models: readonly string[],
   size: number,
+  thumbsFolder?: string,
 ): Promise<PreviewResult[]> {
   const launchPath = chromiumPath();
   const browser = await chromium.launch({
@@ -192,6 +242,8 @@ export async function renderPreviews(
       problems.length = 0;
       const facts = await readFacts(model);
       const images = await shoot(page, model, size, prefix);
+      const thumbs =
+        thumbsFolder === undefined ? [] : await shootThumbs(page, model, resolve(thumbsFolder));
       if (problems.length > 0) {
         throw new Error(`${model}: the booth logged errors:\n${problems.join('\n')}`);
       }
@@ -200,7 +252,7 @@ export async function renderPreviews(
         // Outside the repository there is no prettier config to follow.
         await writeFile(factsFile, `${JSON.stringify(facts, null, 2)}\n`);
       });
-      results.push({ model, images, factsFile, facts });
+      results.push({ model, images, thumbs, factsFile, facts });
     }
   } finally {
     await browser.close();
@@ -228,6 +280,11 @@ function report(result: PreviewResult): void {
   console.log(
     `  animations  ${facts.animations.length === 0 ? 'none' : facts.animations.join(', ')}${facts.rigged ? ' (rigged)' : ''}`,
   );
+  if (result.thumbs.length > 0) {
+    console.log(
+      `  thumbnails  ${result.thumbs.map((thumb) => relative(process.cwd(), thumb)).join('  ')}`,
+    );
+  }
   console.log(
     `  previews    ${result.images.map((image) => relative(process.cwd(), image)).join('  ')}`,
   );
@@ -283,12 +340,20 @@ async function main(): Promise<void> {
   if (!Number.isInteger(size) || size < 64 || size > 2048) {
     throw new Error('--size is a whole number of pixels between 64 and 2048.');
   }
+  const thumbsAt = args.indexOf('--thumbs');
+  const thumbsFolder = thumbsAt === -1 ? undefined : args[thumbsAt + 1];
+  if (thumbsAt !== -1 && (thumbsFolder === undefined || thumbsFolder.startsWith('--'))) {
+    throw new Error('--thumbs needs a folder.');
+  }
   const paths = args.filter(
-    (arg, index) => !arg.startsWith('--') && (sizeAt === -1 || index !== sizeAt + 1),
+    (arg, index) =>
+      !arg.startsWith('--') &&
+      (sizeAt === -1 || index !== sizeAt + 1) &&
+      (thumbsAt === -1 || index !== thumbsAt + 1),
   );
   if (paths.length === 0) {
     console.error(
-      'Usage: pnpm assets:preview <file.glb | file.gltf | folder> [--size 800] [--register]',
+      'Usage: pnpm assets:preview <file.glb | file.gltf | folder> [--size 800] [--register] [--thumbs <folder>]',
     );
     process.exit(2);
   }
@@ -297,7 +362,7 @@ async function main(): Promise<void> {
     console.error('No .glb or .gltf files found.');
     process.exit(1);
   }
-  const results = await renderPreviews(models, size);
+  const results = await renderPreviews(models, size, thumbsFolder);
   results.forEach(report);
   if (args.includes('--register')) await updateRegister(results);
   console.log(

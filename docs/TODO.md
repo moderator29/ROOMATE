@@ -197,6 +197,63 @@ everyday play, social, travel, environment, story.
 
 ---
 
+## Lane 18 — Recreation and activities (14 December 2026, late night)
+
+Owner: Lane 18. Folders: `world/activity/`, `sim/activity`, `content/activity/`.
+Status: survey done. Nothing built yet. The lane moves to a cloud session.
+
+### What the survey found
+
+- **No activity system exists.** There is no `content/activity`, no `sim/activity` and
+  no `world/activity`. `docs/design/ACTIVITIES.md` and `docs/design/BEACH.md` are not
+  written. (Lane 2 was handed them on 14 Dec evening; they now belong to Lane 18.)
+- **What is already there to reuse:**
+  - The place pattern from the Mend: pure rules in `packages/sim/src/hospital/care.ts`
+    (quote, admit, stages from sim minutes, settle). A client zustand store with a
+    zod-checked save is in `apps/client/src/state/mend.ts`. It moves money through
+    `debit` from `sim/economy/wallet.ts` and only then marks the stay paid.
+  - Needs change through `GameApi` hooks in `game/localGame.ts` (`mendTreat`,
+    `mendDose` use `applyNeedDeltas`). An activity needs its own hook here.
+  - Interiors are data: `InteriorDef` in `content/apartment/types.ts`, registered in
+    `content/building/index.ts` (`INTERIORS`, portals). Props are part lists per
+    `ObjectKind` in `apps/client/src/scene/props/kinds/*.ts`, registered in
+    `scene/props/registry.ts`.
+  - Recreation props that already exist: `outdoor-gym`, `drinking-fountain`,
+    `park-bench`, `picnic-table`, `bandstand`, `pool-table`, `foosball`,
+    `arcade-cabinet`, `shower`, `reception-desk`, `water-cooler`,
+    `wayfinding-sign`, `queue-belt`.
+  - The Green's district card (`docs/design/DISTRICT-KITS.md`) lists a football pitch,
+    basketball and tennis courts, an outdoor gym, a lake, picnics and jogging. It is
+    listed, not built. Saltmere's card puts the beach in a warm coastal city.
+  - Multiplayer: `apps/server/src/rooms/PlaceRoom.ts` is keyed by place id. Client
+    messages are zod schemas in `packages/shared/src/protocol.ts`
+    (`clientMessageSchemas`). Session rosters for joining an activity can go here.
+- **Old-look leftovers in my area:** the park and recreation props
+  (`scene/props/kinds/park.ts`, `recreation.ts`) are flat matte part-builds at the
+  old level. Needs improvement. Owner: Lane 18, with Lane 2's materials pipeline.
+
+### Queue (from the coordinator's brief)
+
+- [ ] 1. `docs/design/ACTIVITIES.md`: every activity (sports centre, football, basketball,
+      tennis, gym, pool, beach and water, bowling, arcade, cinema showings with Lane
+      11, park picnic, jogging and frisbee, rooftop events, parachuting as a full
+      flow). Each one gets why go, steps, people, costs, needs, skills, multiplayer,
+      props, Lane 3 animations, Lane 16 sounds and tests.
+- [ ] 2. Framework: `content/activity` (defs, sessions, capacity, prices, skills,
+      parachute tuning) and `sim/activity` (slots from the sim clock, booking, the
+      seeded outcome, needs and skill changes, a settle step the caller pays through
+      the wallet, and the parachute phase machine). Then a client store like
+      `state/mend.ts`, a `GameApi` hook, and zod join and leave messages on `PlaceRoom`.
+- [ ] 3. Build, in order: a sports centre with a gym and a pool; the courts in a park;
+      parachuting; bowling and the arcade; the beach. Placement goes to Lane 2 and
+      buildings to Lane 10, both through hand-backs.
+
+### Note for the cloud session
+
+The branch `lane18-activities` was cut from `claude/audit-2026-12-09` at `460273f`.
+`node_modules` was not installed in this worktree; the install was stopped before it
+finished.
+
 ## NOW — where the whole project stands (before the reset, 14 Dec 2026)
 
 Read `docs/HANDOFF.md` with this. **Two lanes at most** — the founder cut it

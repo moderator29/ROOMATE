@@ -79,6 +79,18 @@ export * from './humour.js';
 export * from './wardrobe/outfits.js';
 export * from './road/index.js';
 export * from './brands/index.js';
+/*
+ * Lane 11's brand bible (`brands/makers.ts`) and Lane 19's vehicle makers
+ * (`vehicle/makers.ts`) both export these four names; the client's vehicles
+ * read Lane 19's. Named here so the two star exports do not collide, until the
+ * coordinator merges the two maker lists into one.
+ */
+export {
+  VEHICLE_MAKERS,
+  type MakerTier,
+  type MarkShape,
+  type VehicleMaker,
+} from './vehicle/makers.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';

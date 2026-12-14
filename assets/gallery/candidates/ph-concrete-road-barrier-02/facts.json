@@ -1,0 +1,37 @@
+{
+  "id": "ph-concrete-road-barrier-02",
+  "file": "assets/gallery/candidates/ph-concrete-road-barrier-02/ph-concrete-road-barrier-02.glb",
+  "bytes": 980256,
+  "triangles": 23822,
+  "vertices": 12499,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "concrete_road_barrier_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185030
+    },
+    {
+      "name": "concrete_road_barrier_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 164314
+    },
+    {
+      "name": "concrete_road_barrier_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85990
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.565, 1.112, 0.442],
+  "min": [-0.776, -0.003, -0.254],
+  "max": [0.789, 1.109, 0.188]
+}

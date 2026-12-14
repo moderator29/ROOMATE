@@ -2535,6 +2535,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   <<<<<<< HEAD
   \=======
 
+## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
+
+- **The register is a file, and the tools are the only writers.** `assets/gallery/register.json`
+  is validated by `packages/shared/src/assetRegister.ts` (not exported from the package index:
+  the game and the server never load it). Lanes add candidates through `assets/gallery/inbox/`
+  and `pnpm assets:ingest`; statuses move through `pnpm assets:status`. Reason: five lanes feed
+  it, and a rule kept in a tool and a guard cannot be skipped by a hand edit.
+- **Only `main-coordinator` approves, and the build enforces it.** Approved, Assigned,
+  Integrated and Tested and verified need `decision.approvedBy` to be `main-coordinator`;
+  `tools/guards/asset-register.test.ts` fails otherwise. This is a process control, not
+  authentication: anyone can type the name, and the history line records that they did.
+- **A conditional approval is not a status.** The main coordinator's "approve, on conditions"
+  is `decision.verdict: "conditional-approve"` with `decision.conditions`, and the status stays
+  Shortlisted. The intake refuses it by name. Reason: the pipeline's Approved must keep meaning
+  "may enter the game".
+- **The gallery page ships in no build.** `apps/client/assets.html` is not in the Vite input
+  map and its data is served by a plugin with `apply: 'serve'`, the same way the other
+  developer pages are kept out (6 December ruling). Checked on a production build.
+- **No new dependency.** Previews use Playwright, three and sharp; facts use glTF-Transform.
+  KTX2 encoding, the official glTF validator and Draco reading in Node each need one, and are
+  left to Lane 23's intake script or a later dated line.
+- **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
+  and the bookkeeping only (main coordinator's order, 14 December).
+
 ## 14 December 2026, late night: Lane 21, roads
 
 - **The road kit generates its textures at load until approved CC0 sets arrive.**
@@ -2589,3 +2613,33 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
 - **Screenshots are committed as JPEG or WebP, at most 1280 wide, replacing in place.** Every shot spec writes them that way. Why: tonight's hand-backs brought 93 MB, 85 MB and 15 MB of PNG. I converted them on merge, but the repository's history cannot be shrunk later.
+
+## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
+
+The main coordinator's ruling, word for word:
+
+> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
+
+How it is recorded: every such candidate is a conditional approval in the register
+(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
+carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
+nothing reaches the game before the real approval.
+
+## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
+
+- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
+  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
+  source URL in facts.json) and in the same push delete the ones already added. Target the
+  gallery folder under 15 MB."
+- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
+  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
+  refills them from the source page the register records. Only Poly Haven's public API and
+  public GitHub repositories are fetched; a candidate that is paid or needs an account is
+  refused. The guard fails if a model is committed there or the folder passes 15 MB.
+- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
+  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
+- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
+  are and count toward the 15 MB.
+- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
+  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
+  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.

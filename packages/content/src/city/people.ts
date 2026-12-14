@@ -28,6 +28,7 @@
  */
 
 import type { CharacterId } from '../characters.js';
+import type { Outfit } from '../wearables.js';
 import type { InteriorDef } from '../apartment/types.js';
 import type { RoundsDef } from './hospital.js';
 
@@ -42,6 +43,8 @@ export interface StanderDef {
   /** Doing something with their paws: scanning, typing, holding a phone. */
   readonly busy: boolean;
   readonly build?: { readonly height: number; readonly girth: number };
+  /** The work costume over their own look, when the rota puts them on shift (Lane 22). */
+  readonly worn?: Outfit;
 }
 
 /**

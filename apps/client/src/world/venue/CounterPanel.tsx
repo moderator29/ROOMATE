@@ -17,7 +17,9 @@
 import { useMemo, useState } from 'react';
 import { Lock, Minus, Plus, ShoppingBasket } from 'lucide-react';
 import {
+  AT_WORK_COPY,
   VENUES,
+  counterOf,
   clockLabel,
   formatCoinsFull,
   shutLine,
@@ -28,11 +30,12 @@ import {
   type VenueDef,
 } from '@roomate/content';
 import { compareVenues, isOpenAt, orderTotalMinor, keeperLine } from '@roomate/world';
-import type { SimClock } from '@roomate/sim';
+import { nextOnAt, whoIsOn, type SimClock } from '@roomate/sim';
 import { Button, Chip, CoinChip, Sheet, tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { KeeperFace } from './KeeperFace.tsx';
 import styles from './counter.module.css';
+import { OnDutyList } from '../people/OnDutyList.tsx';
 
 /** The most of one thing a player can order in a single press. */
 const MOST = 6;
@@ -94,6 +97,18 @@ export function CounterPanel({
     );
   }, [chosen, clock.minuteOfDay]);
 
+  /* Who is working here this hour, and who opens up next: the rota's answer (Lane 22). */
+  const { workplaceId, postId } = counterOf(venue === null ? '' : venue.id);
+  const rotaHour = Math.floor(clock.minuteOfDay / 60);
+  const onDuty = useMemo(
+    () => whoIsOn(workplaceId, { day: clock.day, minuteOfDay: rotaHour * 60 }),
+    [workplaceId, clock.day, rotaHour],
+  );
+  const backAt = useMemo(
+    () => nextOnAt(workplaceId, postId, { day: clock.day, minuteOfDay: rotaHour * 60 }),
+    [workplaceId, postId, clock.day, rotaHour],
+  );
+
   if (venue === null) return null;
 
   const here = quotes.find((quote) => quote.venueId === venue.id) ?? null;
@@ -149,12 +164,17 @@ export function CounterPanel({
         </div>
 
         {open ? (
-          <p className={styles.hours} data-testid="counter-hours">
-            Open until {clockLabel(venue.hours.closes)}.
-          </p>
+          <>
+            <p className={styles.hours} data-testid="counter-hours">
+              Open until {clockLabel(venue.hours.closes)}.
+            </p>
+            <OnDutyList lines={onDuty} testId="counter-on-duty" />
+          </>
         ) : (
           <p className={cx(styles.hours, styles.shut)} data-testid="counter-shut">
-            {shutLine(venue)}
+            {backAt === null
+              ? shutLine(venue)
+              : AT_WORK_COPY.backAt(backAt.name, backAt.minuteOfDay)}
           </p>
         )}
 

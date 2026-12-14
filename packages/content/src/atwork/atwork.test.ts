@@ -20,7 +20,7 @@ import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
 import { FOOTWEAR_ALLOWED, WORK_COSTUMES, isWorkKit, type CostumeId } from '../work/kit.js';
 import { DUTIES } from './duties.js';
 import { KEEPER_BODIES, WORKERS } from './workers.js';
-import { WORKPLACES } from './workplaces.js';
+import { WORKPLACES, counterOf } from './workplaces.js';
 
 /** The interiors a built workplace is drawn in, where its anchors are placed. */
 const INTERIORS: Readonly<Record<string, InteriorDef>> = { 'the-mend': THE_MEND };
@@ -251,5 +251,18 @@ describe('costumes', () => {
     const unworn = (Object.keys(WORK_COSTUMES) as CostumeId[]).filter((id) => !worn.has(id));
     /* The crowd's workwear is worn by the crowd (`city/crowd.ts`), not the rota. */
     expect(unworn.sort()).toEqual(['hi-vis', 'night-vest']);
+  });
+});
+
+describe('counters', () => {
+  it('map every venue on the Row to a real workplace and post on the rota', () => {
+    for (const venue of VENUES) {
+      const { workplaceId, postId } = counterOf(venue.id);
+      const place = WORKPLACES.find((entry) => entry.id === workplaceId);
+      expect(
+        place?.posts.some((post) => post.id === postId),
+        venue.id,
+      ).toBe(true);
+    }
   });
 });

@@ -48,6 +48,7 @@ import type { InteriorDef, InteriorObjectDef, WallDef, WallFinish } from '../apa
 import type { KeeperLook } from './keepers.js';
 import type { PlaceCrowdDef, VisitorDef } from './people.js';
 import type { CharacterId } from '../characters.js';
+import type { Outfit } from '../wearables.js';
 import { LIFE } from '../life/tuning.js';
 
 /* ------------------------------------------------------------------ colour */
@@ -474,6 +475,8 @@ export interface RoundsDef {
   readonly pace: number;
   /** In order, and back to the first. Every leg is a straight line clear of furniture. */
   readonly stops: readonly RoundStop[];
+  /** The work costume over their own look, when the rota puts them on shift (Lane 22). */
+  readonly worn?: Outfit;
 }
 
 /**

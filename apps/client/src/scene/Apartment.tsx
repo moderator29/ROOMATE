@@ -14,7 +14,6 @@ import { Matrix4 } from 'three';
 import {
   AIRPORT_COLOURS,
   FLOOR,
-  MEND_STAFF,
   PALETTE,
   PROPS,
   WALL_TRIM,
@@ -24,9 +23,7 @@ import {
   type WallDef,
   type WallFinish,
 } from '@roomate/content';
-import type { CharacterId } from '@roomate/shared';
 import { Scenery } from './props/Prop.tsx';
-import { CharacterRig, useStaticMotion } from './CharacterRig.tsx';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
 import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
@@ -572,45 +569,13 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
     return hidden.size === 0 ? all : all.filter((object) => !hidden.has(object.id));
   }, [apartment.objects, cutWalls, extras, visible]);
 
-  /* Somebody with a generated model stands there as themselves, not as a prop. */
-  const props = useMemo(() => objects.filter((o) => standingRaccoon(o) === null), [objects]);
-  const people = useMemo(
-    () =>
-      objects.flatMap((o) => {
-        const who = standingRaccoon(o);
-        return who === null ? [] : [{ object: o, characterId: who }];
-      }),
-    [objects],
-  );
+  /*
+   * A `staff` object marks a post, not a person: who stands there is the
+   * rota's answer at this minute (Lane 22, `sim/atwork/staffing.ts`), drawn
+   * by the place's people. Drawing a figure here too put the day nurse at
+   * the desk at three in the morning.
+   */
+  const props = useMemo(() => objects.filter((o) => o.kind !== 'staff'), [objects]);
 
-  return (
-    <>
-      <Scenery objects={props} structure={structure} />
-      {people.map(({ object, characterId }) => (
-        <StandingRaccoon key={object.id} object={object} characterId={characterId} />
-      ))}
-    </>
-  );
-}
-
-/**
- * The member of staff an interior object stands for, when the cast has a
- * model of them. The Mend's nurse is the roster nurse, so the desk is kept
- * by the same raccoon a player can be, on the same clips; the pharmacist has
- * no model yet and is still built from the prop kit.
- */
-function standingRaccoon(object: InteriorObjectDef): CharacterId | null {
-  return object.kind === 'staff' && object.id === MEND_STAFF.nurse.objectId ? 'nurse' : null;
-}
-
-/** A raccoon on duty: standing where the object is, facing the way it does. */
-function StandingRaccoon({
-  object,
-  characterId,
-}: {
-  readonly object: InteriorObjectDef;
-  readonly characterId: CharacterId;
-}): React.JSX.Element {
-  const motion = useStaticMotion(object.x, object.z, object.rotation);
-  return <CharacterRig characterId={characterId} motion={motion} />;
+  return <Scenery objects={props} structure={structure} />;
 }

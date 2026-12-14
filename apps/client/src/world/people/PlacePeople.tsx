@@ -39,7 +39,7 @@ function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
     }),
     [def],
   );
-  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+  return <CharacterRig characterId={def.model} motion={motion} build={def.build} worn={def.worn} />;
 }
 
 /** A visitor where the plan put them: settled on a seat, or standing. */
@@ -170,7 +170,7 @@ function Walker({
     m.facing += turn * MathUtils.clamp(dt * TURN_RATE, 0, 1);
   });
 
-  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+  return <CharacterRig characterId={def.model} motion={motion} build={def.build} worn={def.worn} />;
 }
 
 /**

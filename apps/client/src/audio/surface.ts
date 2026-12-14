@@ -10,9 +10,13 @@
  * comparisons against three or four rectangles.
  */
 
-import { FLAT_3B } from '@roomate/content';
+import { FLAT_3B, type FloorSurface } from '@roomate/content';
 
-export type Surface = 'board' | 'tile' | 'rug';
+/**
+ * Every floor the game knows. The flat answers three of them; the street
+ * adds stone, tarmac and grass (`world/streetSurface.ts`).
+ */
+export type Surface = FloorSurface;
 
 interface Patch {
   readonly minX: number;

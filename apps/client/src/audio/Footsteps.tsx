@@ -1,6 +1,6 @@
 /**
  * Footsteps, driven by how fast the raccoon is moving and by what he is
- * moving across.
+ * moving across, barefoot unless he has shoes on.
  *
  * The cadence comes from speed, so a walk and a run sound different without
  * two timers. The sample comes from the floor under him: boards in the
@@ -12,21 +12,19 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AUDIO_MIX, MOVEMENT } from '@roomate/content';
+import {
+  AUDIO_MIX,
+  BAREFOOT_RUN,
+  FOOTSTEP_SOUND,
+  MOVEMENT,
+  type Footwear,
+} from '@roomate/content';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
 import { playSound } from './bus.ts';
 import { surfaceAt, type Surface } from './surface.ts';
-import type { SoundId } from './sounds.ts';
 
 /** Steps a second at walking pace, and at running pace. Tuning, in content. */
 const { walkCadence: WALK_CADENCE, runCadence: RUN_CADENCE } = AUDIO_MIX;
-
-/** The sample for each floor, at each gait. */
-const STEP: Readonly<Record<Surface, { readonly walk: SoundId; readonly run: SoundId }>> = {
-  board: { walk: 'stepWalk', run: 'stepRun' },
-  rug: { walk: 'stepRugWalk', run: 'stepRugRun' },
-  tile: { walk: 'stepTileWalk', run: 'stepTileRun' },
-};
 
 /** How far the off foot sits from the leading one. */
 const OFF_FOOT = AUDIO_MIX.offFoot;
@@ -44,9 +42,18 @@ export interface FootstepsProps {
   readonly motion: MotionRef;
   /** What is underfoot at a point. Defaults to the apartment's floors. */
   readonly surface?: (x: number, z: number) => Surface;
+  /**
+   * What is on his feet. Barefoot unless the wardrobe says otherwise
+   * (decision of 10 December), so the default is the pad, not the shoe.
+   */
+  readonly footwear?: Footwear;
 }
 
-export function Footsteps({ motion, surface: surfaceOf = surfaceAt }: FootstepsProps): null {
+export function Footsteps({
+  motion,
+  surface: surfaceOf = surfaceAt,
+  footwear = 'barefoot',
+}: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
 
@@ -63,9 +70,14 @@ export function Footsteps({ motion, surface: surfaceOf = surfaceAt }: FootstepsP
 
     phase.current -= 1;
     left.current = !left.current;
-    const surface = surfaceOf(motion.current.x, motion.current.z);
-    const sample = STEP[surface];
-    playSound(running ? sample.run : sample.walk, left.current ? OFF_FOOT : {});
+    const step = FOOTSTEP_SOUND[footwear][surfaceOf(motion.current.x, motion.current.z)];
+    // A barefoot run is the same pad landing harder, not another recording.
+    const land = running && footwear === 'barefoot' ? BAREFOOT_RUN : { gain: 1, rate: 1 };
+    const foot = left.current ? OFF_FOOT : { gain: 1, rate: 1 };
+    playSound(running ? step.run : step.walk, {
+      gain: (step.gain ?? 1) * land.gain * foot.gain,
+      rate: (step.rate ?? 1) * land.rate * foot.rate,
+    });
   });
 
   return null;

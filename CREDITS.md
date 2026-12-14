@@ -32,6 +32,9 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   pack's own licence and attribution files beside the audio.
   The doors, drawers, plumbing, footsteps, machines, animals, birds,
   vehicles and the room, street, market and rain beds.
+  Since 14 December (Lane 29, `tools/audio/import-library.ts`) also the
+  glass and front-door hardware, the lift doors, the fan and the air
+  conditioner, and the garden, night and fountain beds of Fairlight Square.
 
   > "Oculus Audio Pack 01" by Oculus VR, LLC
   > (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
@@ -43,6 +46,13 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   https://github.com/constructive-io/media-engine-library-foley
   The two music beds, the night bed, the clock tick, the wind and the
   murmur heard through a wall.
+
+- **Freesound, CC0 1.0 per file**, no credit required, given anyway. Each
+  file's licence was read on its own page (`ASSETS.csv` has the URL):
+  barefoot footsteps by Yuval (205835), SpliceSound (338106), tothrec2
+  (596538) and bruno.auzet (720441); wind by dhallcomposer (697217) and
+  florianreichelt (459981); thunder by lennyboy (244053); the lift's bell
+  by lmbubec (119448); Market Row's night air by leonelmail (427841).
 
 Nothing is ripped from another game, film or brand, and nothing carries a
 logo. No sound in the set is a voice saying words in any language: the game

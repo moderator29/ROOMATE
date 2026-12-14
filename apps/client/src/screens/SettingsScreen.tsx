@@ -87,12 +87,14 @@ export function SettingsScreen(): React.JSX.Element {
    * A slider is only believable if you can hear what it did.
    *
    * A game sound rather than an interface one: since 9 December the
-   * interface makes no sound of its own, so the preview borrows the coin —
-   * short, friendly, and on the effects channel the slider is setting.
+   * interface makes no sound of its own, so the preview borrows a door
+   * knock — short, a real world sound, and on the effects channel the slider
+   * is setting. Never the coin: money sounds play only when money really
+   * moved (Lane 29's rule, `audio/rules.test.ts`).
    */
   const preview = (): void => {
     void unlockAudio().then(() => {
-      playSound('coin');
+      playSound('knock');
     });
   };
 

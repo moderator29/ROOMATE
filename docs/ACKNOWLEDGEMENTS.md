@@ -377,3 +377,26 @@ December sections of `docs/DECISIONS.md`, §20 of
   1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
+
+## Lane 29 — Sound library and placement (cloud C, 14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, the Lane 29 brief and the "Rules for every lane" in
+`docs/LANES.md`, `docs/design/SOUND.md` (all of it, D-S1 to D-S5) and
+`docs/design/STORY-SOUND.md`'s layers, the founder's message of 14 December
+(`2026-12-14-architecture-interiors-galleries.md`) and the coordinator's
+night-bed ruling.
+
+- **Ownership.** The catalogue and the sourced files: `docs/design/SOUND-CATALOGUE.md`,
+  `packages/content/src/sound/`, `tools/audio/import-library.ts`, the Lane 29 files in
+  `apps/client/public/assets/audio/`, and the thin hooks that place them
+  (`crossingCues`, `useOutdoorTone`, `SquareTone`, `ApplianceTone`, `placeTone`, `bedDriver`).
+- **Deliverables.** Every sound with when, where, how loud, how often and its licence;
+  CC0 or credited CC-BY files logged in `ASSETS.csv`; wired at the places events happen.
+- **Dependencies.** Lane 16's engine (zones, emitters, intake); Lane 7 and 26 objects
+  (fans, AC); Lane 3 / 6 footwear state; Lane 12 / 19 vehicles; Lane 13 clubs; Lane 17 crowds.
+- **Testing duty.** Catalogue against files and `ASSETS.csv`; no control makes a sound;
+  rewards only on guarded success paths; curves for wind, night and distance.
+- **Visual-quality duty.** Sound has no picture; screenshots only where a visible change
+  exists. None in this hand-back.
+- **First task.** The catalogue and a first sourced set playing in the game. Done.
+

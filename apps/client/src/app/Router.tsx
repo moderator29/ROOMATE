@@ -36,6 +36,7 @@ import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useCityTone } from '../audio/useCityTone.ts';
+import { useOutdoorTone } from '../audio/useOutdoorTone.ts';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useAmbientLife } from '../audio/useAmbientLife.ts';
 import { useProfile } from '../state/profile.ts';
@@ -206,6 +207,11 @@ export function Router(): React.JSX.Element {
    * sound at all, and the ear must not restart every time the scene does.
    */
   useCityTone();
+  /*
+   * And the open air over it: the wind by weather, the Row's own night bed
+   * handing over from its day (Lane 29).
+   */
+  useOutdoorTone();
   /*
    * And the music: a bright bed over the menus, a calm one under play. On
    * the shell for the same reason as the street's, and because the bed has

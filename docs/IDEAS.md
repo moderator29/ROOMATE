@@ -1191,3 +1191,12 @@ wording below.
 3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
+
+### 14 December — Lane 29, sound library
+
+- **A listening page in the dev tools.** `?debug=1` lists every catalogue entry with a play button, its level, source and licence, so the founder can audition the set on his phone. Small; reads `SOUND_CATALOGUE`.
+- **Rain on what you stand under.** Under an awning, a bus shelter or the square's bandstand, the rain bed switches to drumming on a roof. Small with Lane 21's cover volumes; one CC0 loop.
+- **Raccoon vocal barks.** Three or four non-word chitters per character (pleased, annoyed, startled) under emotes and story lines. Medium; CC0 animal vocals pitched per character, no words.
+- **Night birds by district.** An owl over the square, a fox in Larkhill, gulls going quiet on the waterfront at dusk, each a night scatter in its district's timetable. Small once each night bed lands.
+- **A day-one walla recording session.** One clean CC0 crowd murmur per density (light, busy, packed) checked for no intelligible words, so every crowded place shares a cleared base. Small; unblocks Lane 17's density hook.
+

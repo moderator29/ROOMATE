@@ -186,6 +186,44 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   toneWard: { file: 'tone-ward', channel: 'ambience', loop: true },
   monitorBeep: { file: 'monitor-beep', channel: 'ambience' },
   callChime: { file: 'call-chime', channel: 'ambience' },
+
+  /*
+   * --- Lane 29's library (`docs/design/SOUND-CATALOGUE.md`), built by
+   * `tools/audio/import-library.ts`. Barefoot pads by surface: three takes
+   * each, cut from real walks.
+   */
+  padBoard: { file: takes('pad-board'), channel: 'sfx' },
+  padRug: { file: takes('pad-rug'), channel: 'sfx' },
+  padTile: { file: takes('pad-tile'), channel: 'sfx' },
+  padStone: { file: takes('pad-stone'), channel: 'sfx' },
+  padGrass: { file: takes('pad-grass'), channel: 'sfx' },
+  // Crossings.
+  glassDoorOpen: { file: 'glass-door-open', channel: 'sfx' },
+  glassDoorClose: { file: 'glass-door-close', channel: 'sfx' },
+  frontDoorKnob: { file: 'front-door-knob', channel: 'sfx' },
+  doorUnlock: { file: 'door-unlock', channel: 'sfx' },
+  garageDoor: { file: 'garage-door', channel: 'sfx' },
+  liftDoorOpen: { file: 'lift-door-open', channel: 'sfx' },
+  liftDoorClose: { file: 'lift-door-close', channel: 'sfx' },
+  liftDing: { file: 'lift-ding', channel: 'sfx' },
+  // Appliances.
+  fanLoop: { file: 'fan-loop', channel: 'ambience', loop: true },
+  fanOn: { file: 'fan-on', channel: 'sfx' },
+  fanOff: { file: 'fan-off', channel: 'sfx' },
+  acHum: { file: 'ac-hum', channel: 'ambience', loop: true },
+  acOn: { file: 'ac-on', channel: 'sfx' },
+  acOff: { file: 'ac-off', channel: 'sfx' },
+  // Weather.
+  windLight: { file: 'wind-light', channel: 'ambience', loop: true },
+  windStrong: { file: 'wind-strong', channel: 'ambience', loop: true },
+  thunder: { file: 'thunder', channel: 'ambience' },
+  thunderIndoor: { file: 'thunder-indoor', channel: 'ambience' },
+  // Night beds per district.
+  toneRowNight: { file: 'tone-row-night', channel: 'ambience', loop: true },
+  toneSquareNight: { file: 'tone-square-night', channel: 'ambience', loop: true },
+  // Fairlight Square.
+  toneGarden: { file: 'tone-garden', channel: 'ambience', loop: true },
+  toneFountain: { file: 'tone-fountain', channel: 'ambience', loop: true },
 };
 
 function define(id: SoundId): SoundDef {

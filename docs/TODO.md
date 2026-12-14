@@ -6277,3 +6277,41 @@ record — nothing underneath was rebuilt.
 - [ ] **Nothing counts the places found.** The record holds every place a
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
+
+## Lane 29 — Sound library and placement (14 December 2026, late night, cloud C)
+
+Owner: Lane 29. Catalogue: `docs/design/SOUND-CATALOGUE.md`; data
+`packages/content/src/sound/`; build `tools/audio/import-library.ts`.
+Lane 16 keeps the engine and the mix; until it lands, hooks are thin and go
+through `apps/client/src/audio/bus.ts`.
+
+- [x] **The catalogue** — **Implemented** (Lane 29): every category (district
+      beds day and night, venues, weather, vehicles, footsteps by surface,
+      doors, appliances, phone, story, rewards, crowds by density), live and
+      planned, with level, frequency and licence. Tests: `audio/catalogue.test.ts`.
+- [x] **First sourced set, 37 files** — **Tested**: barefoot pads on six
+      surfaces, door hardware, lift doors and bell, fan and AC, wind light and
+      strong, thunder in and out, the square's garden, fountain and night, the
+      Row's night. Licence read on each page; `ASSETS.csv` and `CREDITS.md`.
+- [x] **Wired in the running game** — **Implemented**: footsteps by surface
+      (barefoot default, lawns are grass), crossing cues on every portal (no
+      more fridge on doors), wind and Market Row's night bed (`useOutdoorTone`),
+      Fairlight Square (`SquareTone`), appliances by distance (`ApplianceTone`,
+      the Mend's vending machine), thunder and street AC in the timetable.
+- [x] **Rule tests** — **Tested**: no control sound, reward sounds only on a
+      guarded success path (`audio/rules.test.ts`); six synthesised files that
+      had no `ASSETS.csv` row now have one (SOUND.md leftover 13).
+- [ ] **Night beds for every other district** — Not started; each listed in
+      the catalogue §2, sourced as each district lands.
+- [ ] **Walla crowd beds by density** (no intelligible words) — Not started.
+- [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
+      loops are in the pack).
+- [ ] **Fan and AC switch sounds** need a device state (Lane 7) — Blocked.
+- [ ] **Shoe footsteps** need the worn-footwear state (Lane 3 / 6) — Blocked.
+- Needs improvement (found in the survey):
+  - [ ] `PlaceTransition` crossings now sound right, but the stairwell has no
+        bed of its own (it plays the flat's pipes). Owner Lane 16.
+  - [ ] Whether the Settings volume preview may make a sound at all is a
+        founder question (it is a control). Now a knock, never a coin.
+  - [ ] All beds are still MP3 only; Opus and loudness normalisation wait for
+        Lane 16's intake (D-S5). Lane 29 files are peak-normalised meanwhile.

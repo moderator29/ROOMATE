@@ -1,12 +1,12 @@
 /**
  * The showroom's settings, read from the address so every shot can be
- * reproduced: `?model=solenne-ledger&view=exterior&light=wet&angle=rear3q`.
+ * reproduced: `?model=halcyra-ledger&view=exterior&light=wet&angle=rear3q`.
  */
 
 import { VEHICLE_DESIGNS } from '@roomate/content';
 import type { Detail } from '../materials.ts';
 
-export type View = 'exterior' | 'interior' | 'lineup' | 'lods' | 'marks';
+export type View = 'exterior' | 'interior' | 'lineup' | 'lods' | 'marks' | 'identity';
 export type Light = 'day' | 'night' | 'wet';
 export type Angle = 'front3q' | 'rear3q' | 'side' | 'front' | 'rear' | 'top' | 'street';
 export type Lamps = 'auto' | 'off' | 'on' | 'brake' | 'left' | 'right';
@@ -32,7 +32,7 @@ export function readQuery(search: string): ShowroomQuery {
     model: pick(q.get('model'), ids, ids[0] ?? ''),
     view: pick(
       q.get('view'),
-      ['exterior', 'interior', 'lineup', 'lods', 'marks'] as const,
+      ['exterior', 'interior', 'lineup', 'lods', 'marks', 'identity'] as const,
       'exterior',
     ),
     light: pick(q.get('light'), ['day', 'night', 'wet'] as const, 'day'),

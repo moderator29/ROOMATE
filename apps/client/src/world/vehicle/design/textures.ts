@@ -19,6 +19,13 @@ import {
   SRGBColorSpace,
   type Texture,
 } from 'three';
+import type { PlateStyle } from '@roomate/content';
+
+/** `#rrggbb` to three bytes. */
+function rgb(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
 
 type Painter = (u: number, v: number) => readonly [number, number, number, number];
 
@@ -56,7 +63,7 @@ function paint(
 const frac = (t: number): number => Math.abs(t - Math.round(t));
 
 /**
- * Solenne's lattice: rows of small overlapping crescents, like scales, each
+ * The lattice grille: rows of small overlapping crescents, like scales, each
  * row offset by half — the maker's crescent repeated, and no real grille.
  */
 function lattice(): DataTexture {
@@ -137,7 +144,10 @@ const GLYPHS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** A plate: pale field, a thin dark border, a fleet number in the middle. */
-function plate(text: string): DataTexture {
+function plate(text: string, style: PlateStyle): DataTexture {
+  const field = rgb(style.field);
+  const ink = rgb(style.ink);
+  const edge = rgb(style.border);
   const w = 256;
   const h = 64;
   const cell = 5;
@@ -151,7 +161,7 @@ function plate(text: string): DataTexture {
       const px = Math.floor(u * w);
       const py = Math.floor((1 - v) * h);
       const border = px < 4 || px >= w - 4 || py < 4 || py >= h - 4;
-      if (border) return [34, 36, 40, 255];
+      if (border) return [...edge, 255];
       const gx = px - startX;
       const gy = py - startY;
       if (gx >= 0 && gy >= 0 && gy < 7 * cell) {
@@ -159,9 +169,9 @@ function plate(text: string): DataTexture {
         const inX = Math.floor((gx % glyphW) / cell);
         const glyph = GLYPHS[text[index] ?? ' '];
         const row = glyph?.[Math.floor(gy / cell)];
-        if (row !== undefined && inX < 5 && row[inX] === '1') return [30, 32, 36, 255];
+        if (row !== undefined && inX < 5 && row[inX] === '1') return [...ink, 255];
       }
-      return [236, 236, 230, 255];
+      return [...field, 255];
     },
     false,
     true,
@@ -201,11 +211,12 @@ export function vehicleTextures(): NonNullable<typeof shared> {
 const plates = new Map<string, Texture>();
 
 /** A plate for a fleet number, made once per number. */
-export function plateTexture(text: string): Texture {
-  let texture = plates.get(text);
+export function plateTexture(text: string, style: PlateStyle): Texture {
+  const key = `${text}|${style.field}|${style.ink}`;
+  let texture = plates.get(key);
   if (texture === undefined) {
-    texture = plate(text);
-    plates.set(text, texture);
+    texture = plate(text, style);
+    plates.set(key, texture);
   }
   return texture;
 }

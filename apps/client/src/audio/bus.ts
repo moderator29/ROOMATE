@@ -320,7 +320,7 @@ export function stopSound(id: SoundId): void {
  * plays it on the music bus and does the cross-fade with ramps; a bed whose
  * file has not arrived yet fades in when it lands.
  */
-export function playMusic(id: Extract<SoundId, 'musicTitle' | 'musicPlay'>): void {
+export function playMusic(id: Extract<SoundId, 'musicTitle'>): void {
   if (!unlocked) return;
   setMusic(id);
 }

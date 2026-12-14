@@ -187,6 +187,27 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   toneWard: { file: 'tone-ward', channel: 'ambience', loop: true },
   monitorBeep: { file: 'monitor-beep', channel: 'ambience' },
   callChime: { file: 'call-chime', channel: 'ambience' },
+
+  // --- The night's own layers, and the clubs' stems: ours, synthesised.
+  engineSmall: { file: 'engine-small', channel: 'sfx', loop: true },
+  engineCar: { file: 'engine-car', channel: 'sfx', loop: true },
+  engineDiesel: { file: 'engine-diesel', channel: 'sfx', loop: true },
+  bikeFreewheel: { file: 'bike-freewheel', channel: 'sfx', loop: true },
+  hornCar: { file: 'horn-car', channel: 'sfx' },
+  liftRide: { file: 'lift-ride', channel: 'sfx' },
+  escalatorHum: { file: 'escalator-hum', channel: 'sfx', loop: true },
+  toneAtrium: { file: 'tone-atrium', channel: 'ambience', loop: true },
+  toneNightCity: { file: 'tone-night-city', channel: 'ambience', loop: true },
+  lampHum: { file: 'lamp-hum', channel: 'ambience', loop: true },
+  sirenFar: { file: 'siren-far', channel: 'ambience' },
+  clubDeepDrums: { file: 'club-deep-drums', channel: 'sfx', loop: true },
+  clubDeepBass: { file: 'club-deep-bass', channel: 'sfx', loop: true },
+  clubDeepChords: { file: 'club-deep-chords', channel: 'sfx', loop: true },
+  clubDeepTop: { file: 'club-deep-top', channel: 'sfx', loop: true },
+  clubAirDrums: { file: 'club-air-drums', channel: 'sfx', loop: true },
+  clubAirBass: { file: 'club-air-bass', channel: 'sfx', loop: true },
+  clubAirChords: { file: 'club-air-chords', channel: 'sfx', loop: true },
+  clubAirTop: { file: 'club-air-top', channel: 'sfx', loop: true },
 };
 
 function define(id: SoundId): SoundDef {

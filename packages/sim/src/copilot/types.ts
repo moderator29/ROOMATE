@@ -12,6 +12,7 @@ import type {
   CopilotControlId,
   CopilotTopicId,
   HeldDocument,
+  JobAvailabilityLabel,
 } from '@roomate/content';
 import type { SimClock } from '../clock/clock.js';
 
@@ -50,7 +51,7 @@ export interface CopilotContext {
   };
 }
 
-export type JobAvailability = 'now' | 'later' | 'shut' | 'unknown';
+export type JobAvailability = JobAvailabilityLabel;
 
 export type CopilotCard =
   | { readonly kind: 'place'; readonly placeId: string; readonly here: boolean }

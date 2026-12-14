@@ -84,7 +84,7 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
   );
   const canvasMs = Date.now() - started;
   await page.waitForTimeout(3500);
-  await page.screenshot({ path: `docs/screens/shell/create-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/create-${size}.jpg` });
   const createFps = await page.evaluate(FPS);
   info.annotations.push({
     type: 'create',
@@ -105,24 +105,24 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
   await expect(page.getByTestId('character-test-screen')).toBeVisible();
   await expect(page.getByTestId('test-triangles')).toHaveCount(0);
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: `docs/screens/shell/character-test-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/character-test-${size}.jpg` });
   const testFps = await page.evaluate(FPS);
   console.log(`TEST ${size}: ${String(testFps)} fps, triangles ${triangles ?? 'unknown'}`);
   await page.getByTestId('test-clip-walk').click();
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `docs/screens/shell/character-test-walk-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/character-test-walk-${size}.jpg` });
 
   await page.goto('/#title');
   await expect(page.getByTestId('title-screen')).toBeVisible();
   await page.waitForTimeout(3500);
-  await page.screenshot({ path: `docs/screens/shell/title-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/title-${size}.jpg` });
   const titleFps = await page.evaluate(FPS);
   console.log(`TITLE ${size}: ${String(titleFps)} fps`);
 
   await page.goto('/#home');
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await page.waitForTimeout(1000);
-  await page.screenshot({ path: `docs/screens/shell/home-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/home-${size}.jpg` });
 
   expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
 });

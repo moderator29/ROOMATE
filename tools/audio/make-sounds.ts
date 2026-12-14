@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLUB_RECIPES } from './club-stems.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '../../apps/client/public/assets/audio');
@@ -129,6 +130,11 @@ interface Recipe {
    * partial divides into the length and the noise is cross-faded end to end.
    */
   readonly seamless?: boolean;
+  /**
+   * A music stem whose notes already wrap round the loop. Rendered twice and
+   * the second pass kept, so every filter is warm at the seam; no fades.
+   */
+  readonly musicLoop?: true;
 }
 
 const RECIPES: readonly Recipe[] = [
@@ -755,6 +761,237 @@ const RECIPES: readonly Recipe[] = [
   },
 ];
 
+/** The night's own layers (SOUND.md §5): not the day bed turned down. */
+const NIGHT_RECIPES: readonly Recipe[] = [
+  {
+    /*
+     * The city after dark, a long way off: a deep wash of tyres on a ring
+     * road nobody can see, a slow swell where one car is heard for a while,
+     * and none of the day bed's mains hum or bright air. Sixteen seconds,
+     * so its swell is not the day bed's eight-second one.
+     */
+    id: 'tone-night-city',
+    seconds: 16,
+    seed: 220,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const wash = lowPass(140);
+      const road = lowPass(520);
+      const under = lowPass(260);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const deep = wash(noise) * 2.2 * (0.7 + 0.3 * sine(t, 0.0625));
+        // One far car, swelling in and away across the loop.
+        const pass = Math.max(0, sine(t, 0.0625)) ** 3;
+        const tyres = (road(noise) - under(noise)) * 1.4 * pass;
+        return (deep + tyres) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * The street lamps: a faint electrical buzz, a hundred cycles and its
+     * overtones, with a little grit. Heard under everything late at night,
+     * when nothing else is loud enough to cover it.
+     */
+    id: 'lamp-hum',
+    seconds: 4,
+    seed: 221,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const grit = lowPass(900);
+      return (t: number, random: () => number): number => {
+        const buzz =
+          sine(t, 100) * 0.5 + sine(t, 200) * 0.3 + sine(t, 300) * 0.15 + sine(t, 500) * 0.05;
+        return (buzz * (0.9 + 0.1 * sine(t, 0.5)) + grit(random() * 2 - 1) * 0.2) * 0.4;
+      };
+    })(),
+  },
+  {
+    /*
+     * A siren several streets away: two tones taking turns, low-passed by
+     * the buildings in between, rising out of the city and sinking back.
+     * Generic on purpose: no country's pattern.
+     */
+    id: 'siren-far',
+    seconds: 7,
+    seed: 222,
+    bitrate: '40k',
+    shape: (() => {
+      const far = lowPass(1_100);
+      let phase = 0;
+      return (t: number): number => {
+        const tone = Math.floor(t / 0.65) % 2 === 0 ? 660 : 520;
+        phase += (2 * Math.PI * tone) / RATE;
+        const wave = Math.sin(phase) + Math.sin(phase * 3) * 0.2;
+        const swell = Math.sin((Math.PI * t) / 7) ** 2;
+        return far(wave) * swell * 0.8;
+      };
+    })(),
+  },
+];
+
+/**
+ * Buildings that go up (LANES.md "Every building works"): the lift's own
+ * ride, the escalators and the big shared space of a mall or a tower lobby.
+ */
+const BUILDING_RECIPES: readonly Recipe[] = [
+  {
+    /*
+     * A lift in its shaft: the motor spinning up, a steady hum and the
+     * cables, then slowing for the floor. Played under a lift crossing.
+     */
+    id: 'lift-ride',
+    seconds: 4,
+    seed: 230,
+    bitrate: '40k',
+    shape: (() => {
+      const air = lowPass(400);
+      return (t: number, random: () => number): number => {
+        const rise = Math.min(1, t / 0.6) * Math.min(1, (4 - t) / 0.8);
+        const motor = sine(t, 62 + 6 * rise) * 0.5 + sine(t, 124 + 12 * rise) * 0.2;
+        const cable = air(random() * 2 - 1) * 1.2;
+        return (motor + cable) * rise * 0.7;
+      };
+    })(),
+  },
+  {
+    /*
+     * An escalator: the motor's low hum and the soft knock of each step
+     * passing the comb, twice a second. Played at the escalator itself.
+     */
+    id: 'escalator-hum',
+    seconds: 4,
+    seed: 231,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const body = lowPass(600);
+      return (t: number, random: () => number): number => {
+        const hum = sine(t, 50) * 0.35 + sine(t, 100) * 0.25 + sine(t, 150) * 0.08;
+        const step = (t * 2) % 1;
+        const knock = step < 0.05 ? sine(step, 180) * Math.exp(-step * 70) : 0;
+        return (hum + knock * 0.6 + body(random() * 2 - 1) * 0.15) * 0.6;
+      };
+    })(),
+  },
+  {
+    /*
+     * A tall shared space: a mall's atrium or a tower's lobby. Air handling
+     * high above, a wide wash of many people a long way off, and a long
+     * bloom on everything. Nobody's words.
+     */
+    id: 'tone-atrium',
+    seconds: 16,
+    seed: 232,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const crowd = lowPass(900);
+      const under = lowPass(180);
+      const vent = lowPass(2_200);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const people = (crowd(noise) - under(noise)) * 1.6 * (0.75 + 0.25 * sine(t, 0.125));
+        const hall = under(noise) * 1.2 * (0.8 + 0.2 * sine(t, 0.0625));
+        const air = (vent(noise) - crowd(noise)) * 0.25;
+        return (people + hall + air) * 0.5;
+      };
+    })(),
+  },
+];
+
+/**
+ * Vehicles (SOUND.md §14, Lane 30): one engine loop per kind of power,
+ * played at a rate that follows speed and throttle. Every partial divides
+ * into the two-second loop, so the seam is clean at any playback rate.
+ */
+const VEHICLE_RECIPES: readonly Recipe[] = [
+  {
+    /* A small two-stroke: a scooter or a light motorcycle. Buzzy, nasal. */
+    id: 'engine-small',
+    seconds: 2,
+    seed: 240,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const rasp = lowPass(2_500);
+      return (t: number, random: () => number): number => {
+        let tone = 0;
+        for (let k = 1; k <= 9; k += 1) tone += sine(t, 45 * k) / (k * 0.8);
+        const grit = rasp(random() * 2 - 1) * 0.3;
+        return (tone * 0.22 + grit) * (0.9 + 0.1 * sine(t, 3));
+      };
+    })(),
+  },
+  {
+    /* A four-cylinder car: a round, even firing note and a little intake air. */
+    id: 'engine-car',
+    seconds: 2,
+    seed: 241,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const intake = lowPass(800);
+      return (t: number, random: () => number): number => {
+        const firing =
+          sine(t, 30) * 0.55 + sine(t, 60) * 0.35 + sine(t, 90) * 0.15 + sine(t, 120) * 0.1;
+        const air = intake(random() * 2 - 1) * 0.5;
+        return (firing + air) * 0.6 * (0.94 + 0.06 * sine(t, 2));
+      };
+    })(),
+  },
+  {
+    /* A diesel: a van, a delivery truck, the coach. Low, with a clatter on top. */
+    id: 'engine-diesel',
+    seconds: 2,
+    seed: 242,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const knock = lowPass(1_400);
+      return (t: number, random: () => number): number => {
+        const body = sine(t, 22) * 0.6 + sine(t, 44) * 0.4 + sine(t, 66) * 0.2;
+        const beat = (t * 22) % 1;
+        const clatter = beat < 0.12 ? knock(random() * 2 - 1) * (1 - beat / 0.12) : knock(0) * 0.2;
+        return (body + clatter * 0.7) * 0.6;
+      };
+    })(),
+  },
+  {
+    /* A bicycle rolling: the freewheel's ticks and tyres on tarmac. */
+    id: 'bike-freewheel',
+    seconds: 2,
+    seed: 243,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const tyre = lowPass(1_200);
+      const under = lowPass(250);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const tick = (t * 14) % 1;
+        const click = tick < 0.02 ? sine(tick, 3_000) * Math.exp(-tick * 300) : 0;
+        return (click * 0.6 + (tyre(noise) - under(noise)) * 0.8) * 0.7;
+      };
+    })(),
+  },
+  {
+    /* A horn: two notes together, short. Nobody's brand. */
+    id: 'horn-car',
+    seconds: 0.45,
+    seed: 244,
+    bitrate: '48k',
+    shape: (t) => {
+      const square = (hz: number): number => Math.tanh(sine(t, hz) * 4);
+      const body = square(410) * 0.5 + square(515) * 0.5;
+      return body * Math.min(1, t / 0.01) * Math.min(1, (0.45 - t) / 0.03) * 0.6;
+    },
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -763,15 +1000,25 @@ function main(): void {
   mkdirSync(TEMP, { recursive: true });
 
   const report: string[] = [];
-  for (const recipe of RECIPES.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
+  const all: readonly Recipe[] = [
+    ...RECIPES,
+    ...NIGHT_RECIPES,
+    ...BUILDING_RECIPES,
+    ...VEHICLE_RECIPES,
+    ...CLUB_RECIPES,
+  ];
+  for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
     const overlap = 0.6;
+    const length = Math.round(recipe.seconds * RATE);
     const samples =
-      recipe.seamless === true
-        ? normalise(
-            loopFold(render(recipe.seconds + overlap, recipe.shape, recipe.seed), recipe.seconds),
-            0.7,
-          )
-        : normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
+      recipe.musicLoop === true
+        ? normalise(render(recipe.seconds * 2, recipe.shape, recipe.seed).slice(length, length * 2))
+        : recipe.seamless === true
+          ? normalise(
+              loopFold(render(recipe.seconds + overlap, recipe.shape, recipe.seed), recipe.seconds),
+              0.7,
+            )
+          : normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
     const wav = join(TEMP, `${recipe.id}.wav`);
     const mp3 = join(OUT, `${recipe.id}.mp3`);
     writeFileSync(wav, toWav(samples));

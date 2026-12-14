@@ -133,7 +133,7 @@ test.describe('the sound is really on', () => {
       .toBeGreaterThan(before);
   });
 
-  test('the flat has a bed under it and music over it', async ({ page }) => {
+  test('the flat has a bed under it and its own radio', async ({ page }) => {
     test.skip(upright(page), 'The rotate card is over the flat on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
@@ -152,8 +152,12 @@ test.describe('the sound is really on', () => {
       })
       .toBe(true);
 
-    // And the calm bed is the one playing, not the title's bright one.
-    await expect.poll(async () => (await probe(page)).music, { timeout: 30_000 }).toBe('musicPlay');
+    // No score follows the player into play (D-S1): the title's theme is
+    // off, and the calm bed plays from the living room's radio instead.
+    await expect.poll(async () => (await probe(page)).music, { timeout: 30_000 }).toBeNull();
+    await expect
+      .poll(async () => (await probe(page)).playing.includes('musicPlay'), { timeout: 30_000 })
+      .toBe(true);
 
     const sounding = await probe(page);
     // More than one voice is held: the beds cross-fade, so they all play.

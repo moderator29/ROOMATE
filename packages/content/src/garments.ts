@@ -82,7 +82,9 @@ export type GarmentCut =
   | 'lanyard'
   | 'toolBelt'
   | 'boots'
-  | 'clogs';
+  | 'clogs'
+  /* Lane 22: the court's long gown, closed at the front, knee length. */
+  | 'gown';
 
 export interface GarmentDef {
   /** The catalogue item this is. Garments are not a second catalogue. */
@@ -537,6 +539,17 @@ export const GARMENT_FIT = {
     drop: 0.09,
     /** A coat's skirt, below the tabard's hem. */
     coatSkirt: 0.08,
+    /** A court gown falls to the knee: this far below the tabard's hem. */
+    gownSkirt: 0.18,
+    /** How much wider a gown is at the hem than at the chest. */
+    gownFlare: 1.18,
+    /**
+     * How far a panel stands off the measured trunk, as a share of it. The
+     * trunk is measured on the skin's 97th percentile, and an approved
+     * model's own apron, overalls or chef's jacket stands proud of that:
+     * without the clearance a coat was drawn inside them.
+     */
+    clearance: 1.12,
     /** How thick a panel is, and how proud a reflective band stands of it. */
     panel: 0.018,
     band: 0.032,

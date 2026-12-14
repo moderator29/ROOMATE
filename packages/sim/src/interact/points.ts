@@ -60,6 +60,13 @@ export interface PlacedPoint {
   readonly facing: number;
   /** The floor spot to walk to first. The point itself for standing uses. */
   readonly approach: { readonly x: number; readonly z: number };
+  /**
+   * Every side a seat can be reached from, best first: its front, then its
+   * sides, then behind it. A chair pulled up to a desk faces the desk, so
+   * its front is under the desk and it is reached from a side. `approachFor`
+   * picks the first one a body can stand on.
+   */
+  readonly approaches: readonly { readonly x: number; readonly z: number }[];
 }
 
 function turn(lx: number, lz: number, rotation: number): { x: number; z: number } {
@@ -122,6 +129,14 @@ export function pointsFrom(
        * the way of the feet.
        */
       let approach = { x, z };
+      let sides: { x: number; z: number }[] = [];
+      if (def.use === 'seat') {
+        const off = Math.max(piece.width, piece.depth) / 2 + POINT_TUNING.approachOff;
+        sides = [90, 270, 180].map((turnBy) => {
+          const way = turn(0, off, facing + turnBy);
+          return { x: round3(x + way.x), z: round3(z + way.z) };
+        });
+      }
       if (isHeld(def.use) && piece.interactAt !== undefined) {
         approach = { x: piece.interactAt.x, z: piece.interactAt.z };
       } else if (def.use === 'seat') {
@@ -146,10 +161,22 @@ export function pointsFrom(
         y: isHeld(def.use) ? round3(base + surface) : base,
         facing,
         approach,
+        approaches: [approach, ...sides],
       });
     }
   }
   return out;
+}
+
+/**
+ * Where to walk to for this point: the first of its approaches a body can
+ * stand on, or its front when none can (the caller's walk will say so).
+ */
+export function approachFor(
+  point: PlacedPoint,
+  canStand: (x: number, z: number) => boolean,
+): { readonly x: number; readonly z: number } {
+  return point.approaches.find((spot) => canStand(spot.x, spot.z)) ?? point.approach;
 }
 
 /** Every point in a room. */

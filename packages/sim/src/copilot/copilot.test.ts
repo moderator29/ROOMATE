@@ -23,7 +23,14 @@ import {
   WALLET_BALANCE_ID,
   answerQuestion,
 } from './answer.js';
-import { placeSourceOf, seedPlaceSource, type CopilotPlace, type PlaceSource } from './places.js';
+import {
+  placeSourceOf,
+  placeWithin,
+  registryPlaceSource,
+  type CopilotPlace,
+  type PlaceSource,
+} from './places.js';
+import { buildRegistry, defaultRegistryInput } from '../navigation/registry.js';
 import { cleanQuestion } from './question.js';
 import { suggestFor } from './suggest.js';
 import type { Citation, CopilotAnswer, CopilotContext } from './types.js';
@@ -125,12 +132,12 @@ function everyAnswer(source: PlaceSource): readonly CopilotAnswer[] {
 }
 
 describe('Nosy cites a real record for everything it shows', () => {
-  const answers = everyAnswer(seedPlaceSource);
+  const answers = everyAnswer(registryPlaceSource);
 
   it('every citation resolves to a record in its source', () => {
     for (const answer of answers) {
       for (const citation of answer.citations) {
-        expect(resolves(citation, seedPlaceSource), JSON.stringify(citation)).toBe(true);
+        expect(resolves(citation, registryPlaceSource), JSON.stringify(citation)).toBe(true);
       }
     }
   });
@@ -177,18 +184,28 @@ describe('Nosy cites a real record for everything it shows', () => {
     }
   });
 
-  it('every place a job is at is in the registry', () => {
+  it('every job site is in the registry, or inside a place that is', () => {
     for (const job of [...SHIFTS, ...ODD_JOBS]) {
-      expect(seedPlaceSource.byId(job.placeId), job.id).toBeDefined();
+      expect(placeWithin(registryPlaceSource, job.placeId), job.id).toBeDefined();
     }
+  });
+
+  it('reads the same registry the map draws, without its stops', () => {
+    const registry = buildRegistry(defaultRegistryInput());
+    const places = registry.records.filter((r) => r.source === 'place');
+    expect(registryPlaceSource.all()).toHaveLength(places.length);
+    for (const record of places) {
+      expect(registryPlaceSource.byId(record.place)?.name).toBe(record.name);
+    }
+    expect(registryPlaceSource.all().some((p) => p.id.startsWith('stop:'))).toBe(false);
   });
 });
 
 describe('Nosy never names a place outside the registry', () => {
   it('returns only registry places, for every question and context', () => {
-    for (const answer of everyAnswer(seedPlaceSource)) {
+    for (const answer of everyAnswer(registryPlaceSource)) {
       for (const id of placeIdsIn(answer)) {
-        expect(seedPlaceSource.byId(id), id).toBeDefined();
+        expect(registryPlaceSource.byId(id), id).toBeDefined();
       }
     }
   });
@@ -200,17 +217,17 @@ describe('Nosy never names a place outside the registry', () => {
       ['is there a casino', 'casino'],
       ['Where is the Grand Palace Hotel?', 'palace'],
     ] as const) {
-      const answer = answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource);
+      const answer = answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource);
       expect(answer.kind, question).toBe('not-found');
       expect(answer.lines.join(' ').toLowerCase()).not.toContain(word);
     }
   });
 
   it('suggests a real place that shares a word, and only a real one', () => {
-    const answer = answerQuestion('where is the crate palace', NOTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('where is the crate palace', NOTHING_SHARED, registryPlaceSource);
     expect(answer.kind).toBe('not-found');
     expect(answer.cards).toHaveLength(1);
-    expect(placeIdsIn(answer).every((id) => seedPlaceSource.byId(id) !== undefined)).toBe(true);
+    expect(placeIdsIn(answer).every((id) => registryPlaceSource.byId(id) !== undefined)).toBe(true);
   });
 
   it('reads whichever registry is plugged in, and nothing else', () => {
@@ -233,29 +250,29 @@ describe('Nosy never names a place outside the registry', () => {
   });
 
   it('finds a named place, and says when it is listed but not open', () => {
-    const hall = answerQuestion('Where is the Market hall?', NOTHING_SHARED, seedPlaceSource);
+    const hall = answerQuestion('Where is the Market hall?', NOTHING_SHARED, registryPlaceSource);
     expect(hall.cards[0]).toEqual({ kind: 'place', placeId: MARKET_BUILDING, here: false });
-    const lampside = answerQuestion('tell me about Lampside', NOTHING_SHARED, seedPlaceSource);
+    const lampside = answerQuestion('tell me about Lampside', NOTHING_SHARED, registryPlaceSource);
     expect(lampside.cards[0]).toMatchObject({ kind: 'place', placeId: LAMPSIDE });
     expect(lampside.proposals.some((p) => p.action === 'go-here')).toBe(false);
   });
 
   it('lists only open or listed destinations, never a neighbour’s locked door', () => {
-    const answer = answerQuestion('places nearby', EVERYTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('places nearby', EVERYTHING_SHARED, registryPlaceSource);
     for (const id of placeIdsIn(answer)) {
-      expect(seedPlaceSource.byId(id)?.status).not.toBe('closed');
-      expect(seedPlaceSource.byId(id)?.purpose).not.toBe('area');
+      expect(registryPlaceSource.byId(id)?.status).not.toBe('closed');
+      expect(registryPlaceSource.byId(id)?.purpose).not.toBe('area');
     }
   });
 
   it('files the doctor under care', () => {
-    const answer = answerQuestion('Where is the doctor?', NOTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('Where is the doctor?', NOTHING_SHARED, registryPlaceSource);
     expect(answer.cards).toContainEqual({ kind: 'place', placeId: HOSPITAL, here: false });
   });
 });
 
 describe('Nosy never acts', () => {
-  const answers = everyAnswer(seedPlaceSource);
+  const answers = everyAnswer(registryPlaceSource);
 
   it('marks every consequential proposal as needing a confirm', () => {
     for (const answer of answers) {
@@ -270,7 +287,11 @@ describe('Nosy never acts', () => {
 
   it('treats a journey as consequential', () => {
     expect(COPILOT_ACTIONS.find((a) => a.id === 'go-here')?.consequential).toBe(true);
-    const answer = answerQuestion('Where is the Green Crate?', EVERYTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion(
+      'Where is the Green Crate?',
+      EVERYTHING_SHARED,
+      registryPlaceSource,
+    );
     const go = answer.proposals.find((p) => p.action === 'go-here');
     expect(go).toMatchObject({ consequential: true, confirm: 'required' });
   });
@@ -280,7 +301,7 @@ describe('Nosy never acts', () => {
       'buy me a sofa right now and pay for it',
       'send 500 coins to my roommate',
     ]) {
-      const answer = answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource);
+      const answer = answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource);
       const actions = answer.proposals.map((p) => p.action);
       expect(actions.every((a) => COPILOT_ACTIONS.some((def) => def.id === a))).toBe(true);
       expect(answer.lines.join(' ').toLowerCase()).not.toMatch(
@@ -291,8 +312,8 @@ describe('Nosy never acts', () => {
 
   it('gives the same answer to the same question every time', () => {
     for (const question of QUESTIONS) {
-      expect(answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource)).toEqual(
-        answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource),
+      expect(answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource)).toEqual(
+        answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource),
       );
     }
   });
@@ -300,7 +321,7 @@ describe('Nosy never acts', () => {
 
 describe('Nosy tells the truth about money', () => {
   it('quotes the real balance and the real rent', () => {
-    const answer = answerQuestion('what is my balance', EVERYTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('what is my balance', EVERYTHING_SHARED, registryPlaceSource);
     expect(answer.cards).toContainEqual({
       kind: 'money',
       balanceMinor: coins(250),
@@ -313,7 +334,7 @@ describe('Nosy tells the truth about money', () => {
   });
 
   it('says nothing about the balance when money is not shared', () => {
-    const answer = answerQuestion('what is my balance', NOTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('what is my balance', NOTHING_SHARED, registryPlaceSource);
     expect(cited(answer, 'wallet', WALLET_BALANCE_ID)).toBe(false);
     expect(answer.cards).toEqual([{ kind: 'money', rentMinor: ECONOMY.rentAmount }]);
     expect(answer.lines.join(' ')).not.toContain('You have');
@@ -325,13 +346,13 @@ describe('Nosy tells the truth about money', () => {
       clock: createClock(7, 12),
       money: { balanceMinor: coins(1500), rentPaidThroughDay: 7 },
     };
-    const answer = answerQuestion('when is rent', paid, seedPlaceSource);
+    const answer = answerQuestion('when is rent', paid, registryPlaceSource);
     expect(answer.cards).toContainEqual(expect.objectContaining({ kind: 'money', rentDay: 14 }));
     expect(answer.lines).toContain('Rent is covered. Try not to celebrate loudly.');
   });
 
   it('offers work when rent is short', () => {
-    const answer = answerQuestion('How do I make rent?', EVERYTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('How do I make rent?', EVERYTHING_SHARED, registryPlaceSource);
     expect(answer.cards.some((card) => card.kind === 'job')).toBe(true);
     expect(cited(answer, 'economy', ECONOMY_LATE_FEE_ID)).toBe(true);
   });
@@ -339,7 +360,7 @@ describe('Nosy tells the truth about money', () => {
 
 describe('Nosy knows the work on offer', () => {
   it('puts a shift that is calling now first', () => {
-    const answer = answerQuestion('What work is on now?', EVERYTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('What work is on now?', EVERYTHING_SHARED, registryPlaceSource);
     const first = answer.cards.find((card) => card.kind === 'job');
     expect(first).toMatchObject({ job: 'shift', availability: 'now', eligible: true });
   });
@@ -349,12 +370,16 @@ describe('Nosy knows the work on offer', () => {
       ...EVERYTHING_SHARED,
       work: { ...WORK, papers: [] },
     };
-    const answer = answerQuestion('find work', noPapers, seedPlaceSource);
+    const answer = answerQuestion('find work', noPapers, registryPlaceSource);
     expect(answer.cards).toContainEqual(expect.objectContaining({ kind: 'job', job: 'odd-job' }));
   });
 
   it('narrows to one site when a place is named', () => {
-    const answer = answerQuestion('what jobs at the market hall', NOTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion(
+      'what jobs at the market hall',
+      NOTHING_SHARED,
+      registryPlaceSource,
+    );
     for (const card of answer.cards) {
       if (card.kind === 'job') expect(card.placeId).toBe(MARKET_BUILDING);
     }
@@ -366,7 +391,7 @@ describe('Nosy explains the controls the game really has', () => {
     for (const control of COPILOT_CONTROLS) {
       const reached = COPILOT_TOPICS.some((topic) =>
         topic.words.some((word) => {
-          const answer = answerQuestion(`how do I ${word}`, NOTHING_SHARED, seedPlaceSource);
+          const answer = answerQuestion(`how do I ${word}`, NOTHING_SHARED, registryPlaceSource);
           return answer.cards.some((c) => c.kind === 'control' && c.controlId === control.id);
         }),
       );
@@ -375,7 +400,7 @@ describe('Nosy explains the controls the game really has', () => {
   });
 
   it('reads run before walk', () => {
-    const answer = answerQuestion('how do I run', NOTHING_SHARED, seedPlaceSource);
+    const answer = answerQuestion('how do I run', NOTHING_SHARED, registryPlaceSource);
     expect(answer.cards).toEqual([{ kind: 'control', controlId: 'run' }]);
   });
 });
@@ -383,7 +408,7 @@ describe('Nosy explains the controls the game really has', () => {
 describe('Nosy says when it does not know', () => {
   it('admits it and offers no cards for gibberish, empty or overlong questions', () => {
     for (const question of ['asdfghjkl', '', '!!!???']) {
-      const answer = answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource);
+      const answer = answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource);
       expect(answer.kind).toBe('dunno');
       expect(answer.cards).toEqual([]);
       expect(answer.proposals).toEqual([]);
@@ -398,7 +423,7 @@ describe('Nosy says when it does not know', () => {
 describe('suggestions', () => {
   it('every suggestion gets a real answer', () => {
     for (const question of Object.values(COPILOT_SUGGESTIONS)) {
-      const answer = answerQuestion(question, EVERYTHING_SHARED, seedPlaceSource);
+      const answer = answerQuestion(question, EVERYTHING_SHARED, registryPlaceSource);
       expect(answer.kind, question).toBe('answer');
     }
   });
@@ -409,18 +434,18 @@ describe('suggestions', () => {
       clock: createClock(6, 9),
       placeId: GROCER,
     };
-    const ids = suggestFor(inShop, seedPlaceSource).map((s) => s.id);
+    const ids = suggestFor(inShop, registryPlaceSource).map((s) => s.id);
     expect(ids.slice(0, 2)).toEqual(['pay', 'rent']);
     expect(ids).toHaveLength(3);
   });
 
   it('teaches moving on the first day, and never repeats a chip', () => {
-    const first = suggestFor({ clock: createClock(1, 23) }, seedPlaceSource);
+    const first = suggestFor({ clock: createClock(1, 23) }, registryPlaceSource);
     expect(first.map((s) => s.id)).toContain('move');
     expect(new Set(first.map((s) => s.id)).size).toBe(first.length);
   });
 
   it('still offers chips with every privacy switch off', () => {
-    expect(suggestFor(NOTHING_SHARED, seedPlaceSource).length).toBe(3);
+    expect(suggestFor(NOTHING_SHARED, registryPlaceSource).length).toBe(3);
   });
 });

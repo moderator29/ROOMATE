@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { House, Pause } from 'lucide-react';
 import { t, tp, type CharacterId } from '@roomate/content';
 import { FlatGame } from '../game/FlatGame.tsx';
+import { Nosy } from '../copilot/Nosy.tsx';
 import { Button, Modal, tap } from '../ui/index.ts';
 import { FlatCoach } from './FlatCoach.tsx';
 import { FlatTips } from './FlatTips.tsx';
@@ -77,6 +78,9 @@ export function FlatScreen({
         >
           <Pause size={20} strokeWidth={2.8} />
         </button>
+
+        {/* The copilot: its key one rung under pause, its sheet from the right. */}
+        <Nosy />
 
         <PauseSheet
           open={paused}

@@ -2073,6 +2073,18 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December, later — Lane 24, the copilot's sheet
+
+- **A shared "keep focus while typing" rule for in-game fields.** Nosy's field lost focus on
+  every keystroke because the dismiss hook re-ran on a new close callback. `useDismissable`
+  could take its callback through a ref so no caller can trip it. Small; Lane 5's file.
+- **WASD stops at text fields, everywhere.** Nosy stops key propagation in its field;
+  `input/useInput.ts` could ignore keys whose target is an input, which also fixes the
+  chat field. Small; Lane 3 or Lane 5.
+- **A fake-slow transport in the dev harness.** One switch in the dev panel that plugs a
+  delayed transport into `setNosyTransport`, so the loading and error states can be shot
+  and reviewed without the engine. Small.
+
 ### 14 December — Lane 23, the budget harness
 
 - **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
@@ -2229,6 +2241,21 @@ wording below.
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
 
+### 14 December — Lane 22, costumes drawn (item 2)
+
+- **Skinned kit.** Bake the tabard, apron and gown as skinned meshes weighted
+  to the spine and hips, so they bend with a lean and a turn instead of riding
+  the chest joint rigidly. Medium; needs Lane 23's intake for the glTF.
+- **Kit in the brand's colours.** Lane 11's uniform colours fed straight into
+  the kit pieces per venue (one material per brand), so a burger counter and
+  a chicken counter read apart at street distance. Small.
+- **A clocking-on beat.** At the door, the worker takes the hat or tabard off a
+  hook and puts it on (two seconds), so the costume never just appears. Small
+  once Lane 3's reach clip exists.
+- **Costume wear.** Dust on the site crew's hi-vis by the afternoon, a spill
+  on the cook's apron by the dinner rush, both gone the next morning: the day
+  shows on the clothes. Small; a decal per piece.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -2308,3 +2335,12 @@ wording below.
 - **CREDITS page from the register.** CC BY assets need their credit line shown. The
   register already stores it; generate `CREDITS.md` and an in-game credits screen from
   it at intake. Small.
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

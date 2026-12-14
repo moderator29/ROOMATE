@@ -10,6 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   CROWD_DENSITY_BY_HOUR,
+  BUILDING_SOUND,
+  CLUB_SOUNDS,
   EMITTER_CLASSES,
   HOME_BLOCK,
   HOME_FLOOR,
@@ -22,6 +24,8 @@ import {
   SQUARE_PLACE,
   STREET_QUIET,
   VENUES,
+  VEHICLE_KINDS,
+  VEHICLE_SOUND,
   VOICE_CAPS,
   WEATHER_AUDIO,
 } from '@roomate/content';
@@ -31,19 +35,23 @@ import {
   bedTargets,
   crowdShareAt,
   distanceGain,
+  engineVoice,
   driveLevel,
   emitterScore,
   inScoringRange,
   loopOffset,
   openingWait,
+  peopleShare,
   resolveZone,
   scattersNow,
+  setAtBar,
   shapeScatterIn,
   stealFor,
   throughWalls,
   tierOf,
   weatherFromSky,
   windLevel,
+  windowLevel,
   zoneLevels,
   zoneOf,
   type MixContext,
@@ -117,6 +125,19 @@ describe('the zone registry', () => {
   });
 });
 
+describe('music in play (D-S1)', () => {
+  it('plays the calm bed from the radio at home, and nowhere else', () => {
+    const radios = SOUND_ZONE_IDS.flatMap((id) =>
+      (SOUND_ZONES[id].emitters ?? [])
+        .filter((emitter) => emitter.sound === 'musicPlay')
+        .map((emitter) => ({ id, emitter })),
+    );
+    expect(radios.map((radio) => radio.id)).toEqual(['flat-3b']);
+    expect(radios[0]?.emitter.bus).toBe('music');
+    expect(radios[0]?.emitter.loop).toBe(true);
+  });
+});
+
 describe('which zone the ear is in', () => {
   it('knows the flat, the stairwell, the Row, the square, the Mend and a shop', () => {
     expect(zoneOf(HOME_UNIT)).toBe('flat-3b');
@@ -138,13 +159,11 @@ describe('which zone the ear is in', () => {
 
 describe('the street bed', () => {
   it('plays in Fairlight Square, not only on the Row itself', () => {
-    // It used to play only when the place id was exactly Market Row.
-    for (const hour of [3, 12, 22]) {
-      const square = bedTargets(SOUND_ZONES[zoneOf(SQUARE_PLACE)], at(hour));
-      expect(square.get('toneStreet') ?? 0, `silent square at ${String(hour)}:00`).toBeGreaterThan(
-        0,
-      );
-    }
+    // It used to play only when the place id was exactly Market Row. By day
+    // the square has the street bed; at night it has the night's own.
+    const square = SOUND_ZONES[zoneOf(SQUARE_PLACE)];
+    expect(bedTargets(square, at(12)).get('toneStreet') ?? 0).toBeGreaterThan(0);
+    expect(bedTargets(square, at(3)).get('toneNightCity') ?? 0).toBeGreaterThan(0);
   });
 
   it('reads the same curve the crowd is drawn from, across the turn of the hour', () => {
@@ -398,5 +417,178 @@ describe('one scattered event', () => {
     const gale = shapeScatterIn(gust, { ...DRY, windMps: 20 }, fixed(0.5));
     expect(gale.gain).toBeGreaterThan(still.gain);
     expect(gale.wait).toBeLessThan(still.wait);
+  });
+});
+
+describe('the night has its own beds', () => {
+  it('hands the street from the day bed to the night bed, not the same bed turned down', () => {
+    for (const id of ['market-row', 'market-row-side', 'lampside'] as const) {
+      const zone = SOUND_ZONES[id];
+      const night = bedTargets(zone, at(2));
+      const day = bedTargets(zone, at(13));
+      expect(night.get('toneStreet') ?? 0, `${id} plays the day bed at 2:00`).toBe(0);
+      expect(night.get('toneNightCity') ?? 0, `${id} has no night bed`).toBeGreaterThan(0);
+      expect(day.get('toneNightCity') ?? 0, `${id} plays the night bed at 13:00`).toBe(0);
+    }
+  });
+
+  it('gives each district a night of its own', () => {
+    const nights = (['market-row', 'market-row-side', 'lampside'] as const).map((id) =>
+      [...bedTargets(SOUND_ZONES[id], at(1)).entries()]
+        .filter(([, gain]) => gain > 0)
+        .map(([sound, gain]) => `${sound}:${gain.toFixed(2)}`)
+        .join(','),
+    );
+    expect(new Set(nights).size).toBe(3);
+  });
+
+  it('cross-fades a time layer across its edges instead of switching on the hour', () => {
+    expect(windowLevel([21, 6], 21, 0.5)).toBe(0);
+    expect(windowLevel([21, 6], 21.25, 0.5)).toBeCloseTo(0.5, 6);
+    expect(windowLevel([21, 6], 23, 0.5)).toBe(1);
+    expect(windowLevel([21, 6], 5.75, 0.5)).toBeCloseTo(0.5, 6);
+    expect(windowLevel([21, 6], 12, 0.5)).toBe(0);
+    expect(windowLevel([0, 24], 12, 0.5)).toBe(1);
+  });
+
+  it('never leaves a district without a bed through the small hours and the dawn', () => {
+    for (const id of ['market-row', 'market-row-side', 'lampside'] as const) {
+      for (let hour = 0; hour < 24; hour += 0.25) {
+        const loudest = Math.max(...bedTargets(SOUND_ZONES[id], at(hour)).values());
+        expect(loudest, `${id} is silent at ${String(hour)}`).toBeGreaterThan(0.2);
+      }
+    }
+  });
+});
+
+describe('club music', () => {
+  it('plays every stem the set names, from files the set has', () => {
+    for (const club of CLUB_SOUNDS) {
+      for (const sound of Object.values(club.stems)) {
+        expect((SOUND_IDS as readonly string[]).includes(sound), sound).toBe(true);
+      }
+      expect((SOUND_IDS as readonly string[]).includes(club.cheer)).toBe(true);
+    }
+  });
+
+  it('gives two clubs two tempos, so they never play in time', () => {
+    const tempos = CLUB_SOUNDS.map((club) => club.tempo);
+    expect(new Set(tempos).size).toBe(tempos.length);
+  });
+
+  it('switches stems on the bar, cycles the set, and cheers when the drums come back', () => {
+    const deep = CLUB_SOUNDS.find((club) => club.zone === 'deep-end');
+    expect(deep).toBeDefined();
+    if (!deep) return;
+    const total = deep.set.reduce((sum, section) => sum + section.bars, 0);
+    expect(setAtBar(deep.set, 0).stems.has('top')).toBe(false);
+    expect(setAtBar(deep.set, 8).stems.has('top')).toBe(true);
+    expect(setAtBar(deep.set, 16).stems.has('drums')).toBe(false);
+    expect(setAtBar(deep.set, 24).cheer).toBe(true);
+    expect(setAtBar(deep.set, 25).cheer).toBe(false);
+    expect(setAtBar(deep.set, 24 + total).cheer).toBe(true);
+  });
+
+  it('is the bass through the walls on the street, and opens at the door', () => {
+    for (const club of CLUB_SOUNDS) {
+      const door = {
+        to: club.zone,
+        kind: 'openDoor' as const,
+        open: true,
+        x: [0, 2] as const,
+        z: [0, 0.3] as const,
+      };
+      const far = throughWalls(club.insulation, club.zone, ear(1, 20), [door]);
+      const at = throughWalls(club.insulation, club.zone, ear(1, 0.1), [door]);
+      expect(far.lowpassHz).toBe(OCCLUSION.wall.lowpassHz);
+      expect(far.gain).toBeCloseTo(club.insulation, 6);
+      expect(at.lowpassHz).toBeGreaterThan(5_000);
+      expect(at.gain).toBeGreaterThan(far.gain);
+    }
+  });
+});
+
+describe('buildings that go up', () => {
+  it('gives every multi-storey place an atrium bed and some life, day and night', () => {
+    for (const id of ['mall-atrium', 'tower-lobby', 'hotel-lobby'] as const) {
+      for (const hour of [3, 13, 23]) {
+        expect(bedTargets(SOUND_ZONES[id], at(hour)).get('toneAtrium') ?? 0).toBeGreaterThan(0);
+      }
+      expect(SOUND_ZONES[id].scatters.map((s) => s.sound)).toContain('liftDing');
+    }
+  });
+
+  it('is quieter in a mall at night than by day', () => {
+    const mall = SOUND_ZONES['mall-atrium'];
+    expect(bedTargets(mall, at(3)).get('toneAtrium') ?? 0).toBeLessThan(
+      bedTargets(mall, at(13)).get('toneAtrium') ?? 0,
+    );
+  });
+
+  it('names real sounds for escalators and lifts', () => {
+    for (const part of Object.values(BUILDING_SOUND)) {
+      expect((SOUND_IDS as readonly string[]).includes(part.sound), part.sound).toBe(true);
+    }
+  });
+});
+
+describe('a neat street sounds calm', () => {
+  const row = SOUND_ZONES['market-row'];
+  const withPeople = (count: number) => ({ ...at(12), people: peopleShare(count) });
+
+  it('drives the walla from the people near the ear, not a fixed busy bed', () => {
+    const few = bedTargets(row, withPeople(3)).get('toneMarket') ?? 0;
+    const full = bedTargets(row, withPeople(20)).get('toneMarket') ?? 0;
+    expect(few).toBeLessThan(0.05);
+    expect(full).toBeCloseTo(1, 6);
+    expect(few).toBeLessThan(bedTargets(row, at(12)).get('toneMarket') ?? 0);
+  });
+
+  it('stops other feet and stall calls when nobody is about', () => {
+    const empty = scattersNow(row, withPeople(0)).map((s) => s.sound);
+    expect(empty).not.toContain('stallCall1');
+    expect(scattersNow(row, withPeople(8)).map((s) => s.sound)).toContain('stallCall1');
+  });
+
+  it('spaces voices out and quietens them on a quiet street', () => {
+    const call = row.scatters.find((s) => s.sound === 'stallCall1');
+    expect(call?.drive).toBe('people');
+    if (!call) return;
+    const quiet = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(2));
+    const busy = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(20));
+    expect(quiet.gain).toBeLessThan(busy.gain);
+    expect(quiet.wait).toBeGreaterThan(busy.wait);
+  });
+});
+
+describe('vehicle engines', () => {
+  it('gives every kind of vehicle an engine the set can play', () => {
+    for (const kind of VEHICLE_KINDS) {
+      const engine = VEHICLE_SOUND[kind.id];
+      expect((SOUND_IDS as readonly string[]).includes(engine.sound), kind.id).toBe(true);
+      expect(engine.topRate).toBeGreaterThan(engine.idleRate);
+    }
+  });
+
+  it('revs with speed, and harder pulling away than coasting', () => {
+    const car = VEHICLE_SOUND.sedan;
+    const idle = engineVoice(car, 0, 0);
+    const cruise = engineVoice(car, 10, 0.2);
+    const pulling = engineVoice(car, 10, 1);
+    expect(idle.rate).toBeCloseTo(car.idleRate, 6);
+    expect(cruise.rate).toBeGreaterThan(idle.rate);
+    expect(pulling.rate).toBeGreaterThan(cruise.rate);
+    expect(pulling.gain).toBeGreaterThan(cruise.gain);
+    expect(engineVoice(car, 40, 1).rate).toBeLessThanOrEqual(car.topRate);
+  });
+
+  it('keeps a parked bicycle silent and a diesel ticking over', () => {
+    expect(engineVoice(VEHICLE_SOUND.bicycle, 0, 0).gain).toBe(0);
+    expect(engineVoice(VEHICLE_SOUND.coach, 0, 0).gain).toBeGreaterThan(0);
+  });
+
+  it('sounds a van lower than a scooter at the same speed', () => {
+    expect(VEHICLE_SOUND.van.sound).not.toBe(VEHICLE_SOUND.scooter.sound);
+    expect(VEHICLE_SOUND.van.idleRate * 22).toBeLessThan(VEHICLE_SOUND.scooter.idleRate * 45);
   });
 });

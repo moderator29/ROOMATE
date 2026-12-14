@@ -320,3 +320,45 @@ The cloud coordinators follow `docs/CLOUD-SESSIONS.md`. The main coordinator mer
 2. Build the interface on Lane 5's design system v2, and a knowledge layer that reads only real game data (controls, the destination registry, the real wallet, jobs, rent).
 3. The copilot never invents a place or a purchase. It never spends, sends or buys without the player confirming.
 4. The language model sits behind a provider interface. Until the founder supplies a key, it answers from that knowledge layer. The empty key line goes in `.env.example`, and the founder is asked to paste the value himself.
+
+## Cloud C and five more lanes (25–29), 14 December, late night
+
+The founder sent sixteen architecture and interiors images (`docs/refs/benchmark/2026-12-14-architecture-interiors/`) and asked for more agents, a ROOMATE identity system across every icon, button and flow, story mode on the new flows, and many more sounds with where and when each plays. A third cloud machine, **Cloud C** (branch `claude/cloud-c-identity-homes`), runs five new lanes.
+
+| Lane | Work                                  | Takes from                                                                                        |
+| ---- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 25   | Identity, iconography and motion      | Lane 5 keeps the screens; 25 owns the icon set, button family, motion tokens and flow transitions |
+| 26   | Homes by price tier, furnished        | Lane 7 keeps the kit and Flat 3B; 26 builds every other home                                      |
+| 27   | Resorts, hotels, leisure estates      | Hotels move from Lane 1                                                                           |
+| 28   | Landscape and planting library        | Planting and EZ-Tree (R-29) move from Lane 2                                                      |
+| 29   | Sound library and placement catalogue | Lane 16 keeps the engine and mixer                                                                |
+
+## Lane 25 — Identity, iconography and motion (cloud C)
+
+1. Write `docs/design/IDENTITY.md`: the ROOMATE identity system. One icon family drawn on one grid and stroke (Lucide as the base, our own glyphs where it has none), one button family (primary gold, secondary, ghost, icon, chip) with rest, hover, pressed, disabled and loading states, one motion language (durations, easings, enter and exit), and the sound each control makes: none (the founder's rule).
+2. Build it as tokens and components on Lane 5's design system v2 and replace every older icon and button in the client. Lane 5 restyles screens with these parts; 25 never rewrites a screen's layout.
+3. Flow transitions: first page to game, game to phone, map, shop, story stage and back. Every one eases; nothing pops.
+4. Story mode uses the same parts (Lane 8's story card, sheet and cutscene stage).
+
+## Lane 26 — Homes by price tier (cloud C)
+
+1. Write `docs/design/HOMES.md`: studio, shared flat, family house, duplex, luxury villa, penthouse. For each: rooms, size, furniture list, materials, lighting, view, price.
+2. Build them with Lane 7's interior kit: no voids, window holes that show the real outside, furniture colliders, full set dressing down to the cables and the fruit bowl.
+3. References: the three interior images, `ref-penthouse-cutaway-pool.jpg`, `ref-modern-villa-evening.jpg`.
+
+## Lane 27 — Resorts, hotels and leisure estates (cloud C)
+
+1. Write `docs/design/LEISURE.md`: a lake resort, a city hotel with lobby, rooms and rooftop pool, a community clubhouse with pool and park.
+2. Build them complete: reception and staff, loungers and towels, pool edges and water, changing rooms, a bar, bins, signs, guests (Lane 1's people-in-a-place), check-in through the real wallet.
+3. References: `ref-lake-resort-pool.jpg`, `ref-rooftop-pool-amphitheatre.jpg`, `ref-community-clubhouse-pool-park.jpg`.
+
+## Lane 28 — Landscape and planting (cloud C)
+
+1. Write `docs/design/LANDSCAPE.md`: a planting library by climate band and setting (street trees, palms, pines, hedges, green walls, flower beds, lawns, pool planting, planters on roofs and balconies), with LODs and wind.
+2. Build the library and the placement rules Lane 2's layout and Lane 10's estates call. EZ-Tree (MIT) generates trees offline only.
+3. References: the villa, estate, pavilion and resort images.
+
+## Lane 29 — Sound library and placement (cloud C)
+
+1. Write `docs/design/SOUND-CATALOGUE.md`: every sound, the moment it plays, where, how loud, how often, and its licence. District beds, venue beds, weather, vehicles, footsteps by surface, doors, appliances, phone, story beats, rewards (only after the real transaction), crowds by density.
+2. Source CC0 or credited CC-BY sounds, log them in `ASSETS.csv`, and wire them through Lane 16's engine. Controls stay silent.

@@ -50,7 +50,6 @@ import { Messages } from './Messages.tsx';
 import { Wallet } from './Wallet.tsx';
 import styles from './phone.module.css';
 
-
 /** An app that lives on the phone, or one that hands over to a screen. */
 interface AppDef {
   readonly id: string;

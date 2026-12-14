@@ -298,8 +298,7 @@ export function Router(): React.JSX.Element {
   const back = direction === 'back';
   const veil = leaving?.kind === 'veil';
   const outClass = veil ? styles.flowOut : back ? styles.outBack : styles.outForward;
-  const inClass =
-    arrival === 'veil' ? styles.flowIn : back ? styles.inBack : styles.inForward;
+  const inClass = arrival === 'veil' ? styles.flowIn : back ? styles.inBack : styles.inForward;
 
   return (
     <div className={styles.host}>
@@ -317,7 +316,12 @@ export function Router(): React.JSX.Element {
         <Page route={route} />
       </div>
       {veil ? (
-        <div key={`veil-${route}`} className={styles.veil} aria-hidden="true" data-testid="flow-veil" />
+        <div
+          key={`veil-${route}`}
+          className={styles.veil}
+          aria-hidden="true"
+          data-testid="flow-veil"
+        />
       ) : null}
       {/* Over every screen: a phone held upright is asked to turn, unless
           its owner has said they would rather play that way. */}

@@ -107,24 +107,28 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   await page.screenshot({ path: `docs/screens/lane25/phone-${size(page)}.png` });
 
   /*
-   * Pressed, then watched every frame inside the page: the exit is 180 ms,
-   * shorter than a round trip from the test runner on a software renderer.
+   * Pressed, then caught by a mutation observer inside the page the moment
+   * the phone takes its leaving class: the exit is 180 ms, shorter than a
+   * frame of a large software-rendered viewport, so polling can miss it.
    */
-  const watching = page.waitForFunction(
-    () => {
-      const phone = document.querySelector('[data-testid="phone"]');
-      if (phone === null) return null;
-      const style = getComputedStyle(phone);
-      if (!style.animationName.includes('phoneOut')) return null;
-      const raw = style.animationDuration.trim();
-      const ms = raw.endsWith('ms') ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
-      return { name: style.animationName, ms, easing: style.animationTimingFunction };
-    },
-    null,
-    { polling: 'raf', timeout: 10_000 },
+  const watching = page.evaluate(
+    () =>
+      new Promise<{ name: string; ms: number; easing: string }>((resolve) => {
+        const phone = document.querySelector('[data-testid="phone"]');
+        if (phone === null) return;
+        const observer = new MutationObserver(() => {
+          const style = getComputedStyle(phone);
+          if (!style.animationName.includes('phoneOut')) return;
+          observer.disconnect();
+          const raw = style.animationDuration.trim();
+          const ms = raw.endsWith('ms') ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+          resolve({ name: style.animationName, ms, easing: style.animationTimingFunction });
+        });
+        observer.observe(phone, { attributes: true, attributeFilter: ['class'] });
+      }),
   );
   await page.getByTestId('phone-close').click();
-  const closing = await (await watching).jsonValue();
+  const closing = await watching;
   expect(closing?.name).toContain('phoneOut');
   expect(closing?.ms).toBe(Number.parseFloat(exit));
   expect(closing?.easing).toBe(easeExit);

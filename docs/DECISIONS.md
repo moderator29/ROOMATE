@@ -2244,3 +2244,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
+
+## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
+
+- **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
+- **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
+- **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
+- **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
+- **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.

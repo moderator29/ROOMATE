@@ -162,7 +162,6 @@
 
 /* ---------- Icon key ---------- */
 
-
 .iconKey {
   position: relative;
   display: grid;
@@ -254,7 +253,6 @@
 
 /* ---------- Chip ---------- */
 
-
 .chip {
   position: relative;
   display: inline-flex;
@@ -323,4 +321,66 @@
   .chipSelected.chipPressable:hover:not(:disabled) {
     color: var(--id-ink-0);
   }
+}
+
+/* ---------- Skip ---------- */
+/*
+ * The way out of anything the game plays at the player: a cutscene, a story
+ * line, a cinematic journey beat. Story mode is skippable everywhere (ruled
+ * 14 December), so the skip is a family member of its own: a compact glass
+ * control, always the same chevrons and the same word, always top right of
+ * the stage. It is never gold; skipping is never the main action.
+ */
+.skip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: var(--ctl-h-s);
+  padding: 0 var(--ctl-pad) 0 calc(var(--ctl-pad) - 2px);
+  border: 1px solid var(--id-line-strong);
+  border-radius: var(--ctl-radius);
+  background: var(--id-glass);
+  backdrop-filter: var(--id-glass-blur);
+  color: var(--id-text);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.skip::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
+}
+
+@media (hover: hover) {
+  .skip:hover:not(:disabled) {
+    background: var(--id-glass-hover);
+    border-color: var(--id-text-soft);
+  }
+}
+
+.skip:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.skip:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.skip:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
 }

@@ -10,7 +10,14 @@
  * knows, folded by the two pure readings beside them.
  */
 
-import { ChevronRight, Coins, Compass, ListChecks, Users, type IconComponent } from '../../ui/icons/index.ts';
+import {
+  ChevronRight,
+  Coins,
+  Compass,
+  ListChecks,
+  Users,
+  type IconComponent,
+} from '../../ui/icons/index.ts';
 import { ECONOMY, formatCoinsFull, formatNumber, tp } from '@roomate/content';
 import { Avatar, Meter, cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';

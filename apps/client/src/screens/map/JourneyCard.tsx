@@ -8,7 +8,15 @@
  * it is now.
  */
 
-import { CalendarDays, Clock, Coins, House, MapPinned, MoveRight, Sparkles } from '../../ui/icons/index.ts';
+import {
+  CalendarDays,
+  Clock,
+  Coins,
+  House,
+  MapPinned,
+  MoveRight,
+  Sparkles,
+} from '../../ui/icons/index.ts';
 import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { formatClock, type Journey } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';

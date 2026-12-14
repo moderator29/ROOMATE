@@ -1,5 +1,5 @@
 /**
- * The ROOMATE identity system, enforced (docs/design/IDENTITY.md §7).
+ * The ROOMATE identity system, enforced (docs/design/IDENTITY.md §10).
  *
  * The founder asked for "the icons, looks, buttons, the flows" to become one
  * identity system. A system that is only written down drifts back into
@@ -66,7 +66,7 @@ describe('one icon family', () => {
 
 describe('no emoji', () => {
   /* The emoji blocks and the variation selector that turns a symbol into one. */
-  const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+  const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]|\u{FE0F}/u;
 
   it('has none in the client or its copy', () => {
     const found: string[] = [];
@@ -88,7 +88,7 @@ describe('one control family, every state drawn', () => {
   const family = read(join(CLIENT, 'ui/family.module.css'));
   const has = (selector: string): boolean => family.includes(selector);
 
-  it.each(['control', 'iconKey', 'chipPressable'])('%s styles every state', (base) => {
+  it.each(['control', 'iconKey', 'chipPressable', 'skip'])('%s styles every state', (base) => {
     const missing = [
       `.${base} {`,
       `.${base}:hover:not(:disabled)`,
@@ -104,16 +104,14 @@ describe('one control family, every state drawn', () => {
   });
 
   it('gives every member a 44 px touch area', () => {
-    for (const base of ['control', 'iconKey', 'chipPressable']) {
+    for (const base of ['control', 'iconKey', 'chipPressable', 'skip']) {
       const block = family.slice(family.indexOf(`.${base}::after`));
       expect(block.slice(0, 200)).toContain('var(--ctl-hit)');
     }
   });
 
   it.each(['Button', 'IconButton', 'Chip'])('%s is built from the family', (name) => {
-    expect(read(join(CLIENT, `ui/${name}.module.css`))).toContain(
-      "from './family.module.css'",
-    );
+    expect(read(join(CLIENT, `ui/${name}.module.css`))).toContain("from './family.module.css'");
   });
 });
 
@@ -127,10 +125,9 @@ describe('one motion language', () => {
 
   it.each(MOTION_SHEETS)('%s writes no raw duration or curve', (sheet) => {
     const css = read(join(CLIENT, sheet)).replace(/\/\*[\s\S]*?\*\//g, '');
-    const raw = [
-      ...css.matchAll(/\b\d+(?:\.\d+)?m?s\b/g),
-      ...css.matchAll(/cubic-bezier\(/g),
-    ].map((m) => m[0]);
+    const raw = [...css.matchAll(/\b\d+(?:\.\d+)?m?s\b/g), ...css.matchAll(/cubic-bezier\(/g)].map(
+      (m) => m[0],
+    );
     expect(raw).toEqual([]);
   });
 
@@ -163,4 +160,15 @@ describe('raw buttons only go down', () => {
       .reduce((a, b) => a + b, 0);
     expect(count).toBeLessThanOrEqual(BASELINE);
   });
+});
+
+describe('story mode is skippable with the family skip', () => {
+  it.each(['story/story.module.css', 'story/missions/missions.module.css'])(
+    '%s composes the skip control',
+    (sheet) => {
+      expect(read(join(CLIENT, sheet))).toMatch(
+        /composes: skip from '[./]+ui\/family\.module\.css'/,
+      );
+    },
+  );
 });

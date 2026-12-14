@@ -1937,3 +1937,11 @@ wording below.
 3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
+
+## Lane 25 — identity, iconography and motion (14 December, late night)
+
+1. **A shared-element hand-over for places.** When the player taps a place on the map, its card grows into the destination screen's header instead of a page slide, so the eye follows one object across the change. Medium: a small FLIP helper on top of the motion tokens.
+2. **Press haptics tuned per family member.** Primary gets a firmer tick than secondary, the skip a soft double; still no sound. Small: a table in `ui/haptics.ts`.
+3. **An in-game identity sheet at `#gallery`** that renders every icon at every step and every control in every state, day and night, so Lane 5 and the founder can review the whole family on one phone screen. Small: the gallery route already exists.
+4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
+5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.

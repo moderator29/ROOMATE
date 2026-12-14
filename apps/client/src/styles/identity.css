@@ -38,7 +38,12 @@
   --id-gold-hi: #ffcb63;
   --id-gold-lo: #d4931c;
   --id-on-gold: #19140a;
-  --id-gold-face: linear-gradient(180deg, var(--id-gold-hi) 0%, var(--id-gold) 55%, var(--id-gold-lo) 100%);
+  --id-gold-face: linear-gradient(
+    180deg,
+    var(--id-gold-hi) 0%,
+    var(--id-gold) 55%,
+    var(--id-gold-lo) 100%
+  );
 
   /* Two meanings that keep a colour of their own on the neutral base. */
   --id-danger: #e2604b;
@@ -88,6 +93,40 @@
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+/*
+ * The interface at night (IDENTITY.md §6). The world and the controls over
+ * it read as one look: the glass goes deeper and cooler and lets more of the
+ * lit scene through, type cools from warm paper to moonlit white, and gold
+ * steps down so the one primary action glows rather than glares. Dusk is the
+ * halfway step. Written by `ui/useInterfaceHour.ts` from the sim clock.
+ */
+html[data-hour='evening'] {
+  --id-ink-0: #0c0d12;
+  --id-ink-1: #13151c;
+  --id-ink-2: #1b1e27;
+  --id-glass: color-mix(in srgb, var(--id-ink-1) 76%, transparent);
+  --id-text: #f3f2f0;
+}
+
+html[data-hour='night'] {
+  --id-ink-0: #080a0f;
+  --id-ink-1: #0f121a;
+  --id-ink-2: #161a24;
+  --id-ink-3: #202533;
+  --id-ink-4: #2b3142;
+  --id-text: #edf0f5;
+  --id-text-soft: #a7adbb;
+  --id-text-faint: #7f8696;
+  --id-line: rgb(214 226 255 / 11%);
+  --id-line-strong: rgb(214 226 255 / 22%);
+  --id-glass: color-mix(in srgb, var(--id-ink-1) 70%, transparent);
+  --id-glass-hover: color-mix(in srgb, var(--id-ink-3) 80%, transparent);
+  --id-shadow: 0 8px 22px -8px rgb(0 0 0 / 75%);
+  --id-gold: #e8a936;
+  --id-gold-hi: #f5c25a;
+  --id-gold-lo: #c4861c;
 }
 
 /* The short screen: a phone held sideways. Controls drop to the low end of

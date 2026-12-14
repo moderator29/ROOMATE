@@ -15,6 +15,7 @@ import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
 import { GLASSHOUSE, GLASSHOUSE_DOOR } from './glasshouse.js';
+import { DUPLEX_DOOR, DUPLEX_GROUND, DUPLEX_UPPER } from './larkhill-duplex.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
 
 /** Facing north, in the radians the simulation uses: 0 is +Z. */
@@ -35,6 +36,10 @@ export const LARKHILL = `${CITY}/larkhill`;
 export const LARKHILL_CLOSE = `${LARKHILL}/fern-close`;
 /** A bungalow is one building and one home, so the home is the building. */
 export const GLASSHOUSE_PLACE = `${LARKHILL_CLOSE}/glasshouse`;
+/** Number 4: a duplex is one building of two floors, a home on each. */
+export const NUMBER_4 = `${LARKHILL_CLOSE}/number-4`;
+export const NUMBER_4_GROUND = `${NUMBER_4}/f0`;
+export const NUMBER_4_UPPER = `${NUMBER_4}/f1`;
 /** East, in the radians the simulation uses. */
 const EAST = Math.PI / 2;
 
@@ -123,12 +128,42 @@ export const HOME_PLACES = [
     status: 'open',
     venue: { kind: 'home', ref: GLASSHOUSE.id },
   },
+  {
+    id: NUMBER_4,
+    name: 'Number 4, Fern Close',
+    line: 'Two floors, a stair, a table for six.',
+    position: { x: 22, y: 0, z: 0 },
+    size: { width: DUPLEX_GROUND.width, depth: DUPLEX_GROUND.depth },
+    arrival: { x: 0, z: 8, facing: NORTH },
+    status: 'listed',
+  },
+  {
+    id: NUMBER_4_GROUND,
+    name: 'Number 4, Fern Close',
+    line: 'An oak kitchen, the long table, the stair up.',
+    position: { x: -DUPLEX_GROUND.width / 2, y: 0, z: -DUPLEX_GROUND.depth / 2 },
+    size: { width: DUPLEX_GROUND.width, depth: DUPLEX_GROUND.depth },
+    arrival: { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z, facing: EAST },
+    status: 'open',
+    venue: { kind: 'home', ref: DUPLEX_GROUND.id },
+  },
+  {
+    id: NUMBER_4_UPPER,
+    name: 'Number 4, upstairs',
+    line: 'Three bedrooms, a snug and a study.',
+    position: { x: -DUPLEX_UPPER.width / 2, y: 3, z: -DUPLEX_UPPER.depth / 2 },
+    size: { width: DUPLEX_UPPER.width, depth: DUPLEX_UPPER.depth },
+    arrival: { x: 1.85, z: 4.4, facing: EAST },
+    status: 'open',
+  },
 ] as const;
 
 /** The interiors standing at those places. */
 export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [TERN_12A]: TERN_HOUSE_12A,
   [GLASSHOUSE_PLACE]: GLASSHOUSE,
+  [NUMBER_4_GROUND]: DUPLEX_GROUND,
+  [NUMBER_4_UPPER]: DUPLEX_UPPER,
 };
 
 /**
@@ -156,6 +191,36 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     shutLine: 'The garden is still being planted. Go takes you out.',
     seconds: 0,
   },
+  {
+    id: 'number-4-out',
+    from: NUMBER_4_GROUND,
+    objectId: 'door-front',
+    kind: 'door',
+    to: null,
+    label: 'Out to the drive',
+    shutLine: 'The drive is still being laid. Go takes you out.',
+    seconds: 0,
+  },
+  {
+    id: 'number-4-up',
+    from: NUMBER_4_GROUND,
+    objectId: 'stair-up',
+    kind: 'stair',
+    to: NUMBER_4_UPPER,
+    label: 'Stair up',
+    note: 'Upstairs',
+    seconds: 1.2,
+  },
+  {
+    id: 'number-4-down',
+    from: NUMBER_4_UPPER,
+    objectId: 'stair-down',
+    kind: 'stair',
+    to: NUMBER_4_GROUND,
+    label: 'Stair down',
+    note: 'Downstairs',
+    seconds: 1.2,
+  },
 ];
 
 /**
@@ -167,6 +232,8 @@ export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north' },
   /* On the ground, street to the front. Lane 10's bungalow shell replaces the Row's terrace. */
   [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south' },
+  [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south' },
+  [DUPLEX_UPPER.id]: { storey: 1, landmark: 'number-14', street: 'south' },
 };
 
 /**
@@ -209,4 +276,25 @@ export const HOME_DESTINATIONS: readonly DestinationEntry[] = [
     activities: ['Look round', 'Fire and garden glass'],
     keywords: ['home', 'bungalow', 'house', 'garden', 'glass'],
   },
+  {
+    place: NUMBER_4_GROUND,
+    purpose: 'home',
+    prominence: 'local',
+    hours: 'always',
+    activities: ['Look round', 'Up the stair'],
+    keywords: ['home', 'duplex', 'house', 'family', 'stair'],
+  },
+];
+
+/**
+ * Every showcase home as a player knows it: the place they travel to, and
+ * every floor's interior. A one-floor home has one.
+ */
+export const SHOWCASE_HOMES: readonly {
+  readonly entry: string;
+  readonly floors: readonly InteriorDef[];
+}[] = [
+  { entry: TERN_12A, floors: [TERN_HOUSE_12A] },
+  { entry: GLASSHOUSE_PLACE, floors: [GLASSHOUSE] },
+  { entry: NUMBER_4_GROUND, floors: [DUPLEX_GROUND, DUPLEX_UPPER] },
 ];

@@ -25,6 +25,18 @@ const HOMES = [
     /* The living room by the glass, where a player spends the evening. */
     focus: '&focus=5.2,2.6',
   },
+  {
+    tag: 'duplex-ground',
+    place: 'mainland/riverside/larkhill/fern-close/number-4/f0',
+    /* The long table, with the kitchen and the living room either side. */
+    focus: '&focus=5.6,4.6',
+  },
+  {
+    tag: 'duplex-upper',
+    place: 'mainland/riverside/larkhill/fern-close/number-4/f1',
+    /* The main bedroom from the upstairs hall. */
+    focus: '&focus=5.0,3.4',
+  },
 ] as const;
 
 /** Day at the playing camera, day pulled back, and night. */

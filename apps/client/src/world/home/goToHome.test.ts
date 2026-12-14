@@ -5,12 +5,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { HOME_INTERIORS, HOME_UNIT, coins } from '@roomate/content';
+import { HOME_UNIT, SHOWCASE_HOMES, coins } from '@roomate/content';
 import { goPlaces } from '../../hud/go/goPlaces.ts';
 import { reachable, targetFor } from '../../map/travelWorld.ts';
 
 describe('the showcase homes are places a player can go', () => {
-  for (const place of Object.keys(HOME_INTERIORS)) {
+  for (const { entry: place } of SHOWCASE_HOMES) {
     it(`${place} is reachable and entered, not left at a doorstep`, () => {
       expect(reachable(place)).toBe(true);
       const target = targetFor(place);

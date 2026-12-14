@@ -121,7 +121,7 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
     },
   },
   {
-    interiorId: 'larkhill-duplex',
+    interiorId: 'larkhill-duplex-ground',
     reference: 'ref-interior-kitchen-dining-oak.jpg',
     floor: 'Herringbone oak',
     walls: 'Sand plaster',
@@ -174,9 +174,17 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
   },
 ];
 
+/** A home on more than one floor: its other floors, painted the same. */
+const UPPER_FLOORS: Readonly<Record<string, readonly string[]>> = {
+  'larkhill-duplex-ground': ['larkhill-duplex-upper'],
+};
+
 /** By `InteriorDef.id`. A home with no row is painted in the kit's own colours. */
 export const HOME_STYLES: Readonly<Record<string, MaterialSwap>> = Object.fromEntries(
-  SHOWCASE_STYLES.map((style) => [style.interiorId, style.swap]),
+  SHOWCASE_STYLES.flatMap((style) => [
+    [style.interiorId, style.swap] as const,
+    ...(UPPER_FLOORS[style.interiorId] ?? []).map((id) => [id, style.swap] as const),
+  ]),
 );
 
 export function materialSwap(interiorId: string): MaterialSwap | undefined {

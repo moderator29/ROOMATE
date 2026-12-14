@@ -140,6 +140,23 @@ test.describe('asset gallery', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the material pass, beside the model as scanned', async ({ page }, testInfo) => {
+    const errors = watch(page);
+    await page.goto(`/assets.html#asset=${FIRST}`);
+    await modelsReady(page, 1);
+    await page.getByTestId('toggle-split').click();
+    await modelsReady(page, 2);
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${OUT}/inspect-material-pass-${testInfo.project.name}.png` });
+    await crop(
+      page,
+      page.getByTestId('split-stage'),
+      `crop-material-pass-${testInfo.project.name}`,
+    );
+    expect(errors).toEqual([]);
+  });
+
   test('decisions waiting: one screen for the main coordinator', async ({ page }, testInfo) => {
     const errors = watch(page);
     await page.goto('/assets.html#view=decisions');

@@ -7,7 +7,8 @@
  * For every model found it writes, beside the file,
  *
  *   preview/front.webp  side.webp  three-quarter.webp  top.webp  close.webp
- *                       (800 px, 90 kB for the five: the preview policy)
+ *           beside-raccoon.webp   the candidate at true size next to the game's raccoon
+ *                       (800 px, 90 kB for the six: the preview policy)
  *   preview/facts.json  triangles, vertices, materials, textures and their
  *                       sizes, the bounding box in metres, animations
  *
@@ -44,7 +45,12 @@ import { CANDIDATES_DIR, REPO, readRegister, writeJson, writeRegister } from './
 const ORIGIN = 'http://booth.local';
 const THREE_DIR = fileURLToPath(new URL('../../apps/client/node_modules/three/', import.meta.url));
 const BOOTH_HTML = fileURLToPath(new URL('./preview-booth.html', import.meta.url));
-const VIEWS = ['front', 'side', 'three-quarter', 'top', 'close'] as const;
+const VIEWS = ['front', 'side', 'three-quarter', 'top', 'close', 'beside-raccoon'] as const;
+/** The game's own raccoon, 1.1 m, for the scale view. */
+const RACCOON_DIR = fileURLToPath(
+  new URL('../../apps/client/public/assets/raccoon/', import.meta.url),
+);
+const RACCOON_FILE = 'boss.glb';
 /** Rendered at twice the size and scaled down: cleaner edges than MSAA in software. */
 const SUPERSAMPLE = 2;
 
@@ -73,6 +79,7 @@ const MIME: Readonly<Record<string, string>> = {
 interface Booth {
   readonly assetBooth?: {
     load: (url: string) => Promise<unknown>;
+    loadRaccoon: (url: string) => Promise<unknown>;
     shot: (view: string, pixels: number, transparent?: boolean) => string;
   };
 }
@@ -226,6 +233,8 @@ export async function renderPreviews(
         await route.fulfill({ contentType: 'text/html', body: readFileSync(BOOTH_HTML) });
       } else if (path.startsWith('/three/')) {
         await serveFrom(route, resolve(THREE_DIR), path.slice('/three/'.length));
+      } else if (path.startsWith('/raccoon/')) {
+        await serveFrom(route, resolve(RACCOON_DIR), path.slice('/raccoon/'.length));
       } else if (path.startsWith('/model/')) {
         await serveFrom(route, modelDir, path.slice('/model/'.length));
       } else {
@@ -234,6 +243,11 @@ export async function renderPreviews(
     });
     await page.goto(`${ORIGIN}/booth.html`);
     await page.waitForFunction(() => (globalThis as unknown as Booth).assetBooth !== undefined);
+    await page.evaluate(async (url) => {
+      const booth = (globalThis as unknown as Booth).assetBooth;
+      if (booth === undefined) throw new Error('The booth did not open.');
+      await booth.loadRaccoon(url);
+    }, `${ORIGIN}/raccoon/${RACCOON_FILE}`);
 
     for (const model of models) {
       modelDir = dirname(model);

@@ -1,5 +1,5 @@
 {
-  "bytes": 176216,
+  "bytes": 176192,
   "triangles": 4098,
   "vertices": 2149,
   "meshes": 2,
@@ -7,21 +7,21 @@
   "materials": ["Marble 01"],
   "textures": [
     {
-      "name": "ph-mat-marble-01_orm",
+      "name": "marble_01_arm",
       "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
       "bytes": 16116
     },
     {
-      "name": "ph-mat-marble-01_colour",
+      "name": "marble_01_diff",
       "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
       "bytes": 58852
     },
     {
-      "name": "ph-mat-marble-01_normal",
+      "name": "marble_01_nor_gl",
       "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,

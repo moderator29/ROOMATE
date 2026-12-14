@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-lamp-standing",
+  "file": "assets/gallery/candidates/kk-furn-lamp-standing/kk-furn-lamp-standing.glb",
+  "bytes": 19604,
+  "triangles": 320,
+  "vertices": 304,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1, 2.52, 1],
+  "min": [-0.5, 0, -0.5],
+  "max": [0.5, 2.52, 0.5]
+}

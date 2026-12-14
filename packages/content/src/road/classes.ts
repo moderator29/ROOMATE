@@ -1,0 +1,119 @@
+/**
+ * The road classes: what a carriageway is made of, kerb to kerb.
+ *
+ * Widths are real ones. A running lane on a city street is 3.0 to 3.65 m, a
+ * parking lane 2.0 to 2.5 m, a cycle lane 1.5 to 2.0 m; a residential
+ * pavement is about 2 m and a busy one 3.5 to 4.5 m. The classes are the six
+ * road kinds of `docs/design/STREETS.md` §6 (the cul-de-sac is a residential
+ * segment ending in a turning head), sized to those numbers rather than to
+ * the old district's single 18 m street.
+ *
+ * **Which side the traffic keeps to.** The traffic that already runs on the
+ * Row keeps to the left (`apps/client/src/world/transit/lanes.ts`, the "out"
+ * lane on the near side), so the kit paints for the left: looking along a
+ * segment, the left-hand bands carry traffic along it. `DRIVE_SIDE` is the
+ * one switch; the kit mirrors the bands if it ever changes, and Lane 12 owns
+ * that decision.
+ */
+
+import type { RoadClass, RoadClassId } from './types.js';
+
+/** The side of the road traffic keeps to. Lane 12's to change, with the traffic. */
+export const DRIVE_SIDE: 'left' | 'right' = 'left';
+
+const ALONG = 1 as const;
+const AGAINST = -1 as const;
+const NONE = 0 as const;
+
+export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
+  /**
+   * The Ring Road: two lanes each way, a planted central reservation and a
+   * cycle lane on each side. 19.6 m kerb to kerb, 4 m pavements.
+   */
+  main: {
+    id: 'main',
+    bands: [
+      { kind: 'cycle', width: 1.6, flow: ALONG },
+      { kind: 'running', width: 3.5, flow: ALONG },
+      { kind: 'running', width: 3.5, flow: ALONG },
+      { kind: 'median', width: 2.4, flow: NONE },
+      { kind: 'running', width: 3.5, flow: AGAINST },
+      { kind: 'running', width: 3.5, flow: AGAINST },
+      { kind: 'cycle', width: 1.6, flow: AGAINST },
+    ],
+    pavement: 4.0,
+    verge: 0,
+    cornerRadius: 8,
+    centreLine: 'none',
+    wear: 0.2,
+    speedKmh: 50,
+  },
+  /** Market Row's kind: one lane each way, parking both sides, a dashed centre. */
+  commercial: {
+    id: 'commercial',
+    bands: [
+      { kind: 'parking', width: 2.4, flow: NONE },
+      { kind: 'running', width: 3.4, flow: ALONG },
+      { kind: 'running', width: 3.4, flow: AGAINST },
+      { kind: 'parking', width: 2.4, flow: NONE },
+    ],
+    pavement: 3.6,
+    verge: 0,
+    cornerRadius: 5,
+    centreLine: 'dashed',
+    wear: 0.55,
+    speedKmh: 30,
+  },
+  /**
+   * Larkhill's street (`ref-modern-duplex-street.jpg`): no paint down the
+   * middle, parking both sides, a grass verge between kerb and footway.
+   */
+  residential: {
+    id: 'residential',
+    bands: [
+      { kind: 'parking', width: 2.1, flow: NONE },
+      { kind: 'running', width: 3.0, flow: ALONG },
+      { kind: 'running', width: 3.0, flow: AGAINST },
+      { kind: 'parking', width: 2.1, flow: NONE },
+    ],
+    pavement: 2.0,
+    verge: 1.2,
+    cornerRadius: 6,
+    centreLine: 'none',
+    wear: 0.25,
+    speedKmh: 30,
+  },
+  /** The Old Lanes: one-way, parking on one side, narrow footways. */
+  side: {
+    id: 'side',
+    bands: [
+      { kind: 'running', width: 3.6, flow: ALONG },
+      { kind: 'parking', width: 2.1, flow: NONE },
+    ],
+    pavement: 1.8,
+    verge: 0,
+    cornerRadius: 4,
+    centreLine: 'none',
+    wear: 0.8,
+    speedKmh: 20,
+  },
+  /** Hillcrest's loop: no parking, wide verges, almost new. */
+  gated: {
+    id: 'gated',
+    bands: [
+      { kind: 'running', width: 3.0, flow: ALONG },
+      { kind: 'running', width: 3.0, flow: AGAINST },
+    ],
+    pavement: 1.6,
+    verge: 2.0,
+    cornerRadius: 7,
+    centreLine: 'none',
+    wear: 0.05,
+    speedKmh: 20,
+  },
+};
+
+/** Kerb to kerb, in metres. */
+export function carriagewayWidth(id: RoadClassId): number {
+  return ROAD_CLASSES[id].bands.reduce((sum, band) => sum + band.width, 0);
+}

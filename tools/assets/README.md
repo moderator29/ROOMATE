@@ -1,5 +1,20 @@
 # Asset pipeline
 
+## Third-party assets: the gallery tools
+
+Candidates from asset libraries go through the Asset Gallery before anything reaches the
+game. The data, the rules and every command are described in `assets/gallery/README.md`.
+
+| File                                            | Job                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `ingest.ts`, `fold.ts`                          | Fold `assets/gallery/inbox/*.json` into the register                    |
+| `status.ts`, `pipeline.ts`                      | Move a candidate along the pipeline; only the main coordinator approves |
+| `preview.ts`, `preview-booth.html`              | Four studio views of any .glb or .gltf                                  |
+| `glb-facts.ts`                                  | Triangles, textures, size and animations, read from the file            |
+| `pack.ts`                                       | A .gltf and its files into one .glb, unchanged                          |
+| `intake.ts`, `intake-gate.ts`, `bookkeeping.ts` | The gate in front of Lane 23's intake script, and the ledgers after it  |
+| `squash-shots.ts`                               | Review screenshots small enough to commit                               |
+
 ## Characters
 
 The three demo raccoons are generated from the approved T-pose images with the
@@ -72,3 +87,19 @@ angles. `tests/e2e/character-shots.spec.ts` saves those shots to
 
 Meshy API output on a paid plan belongs to ROOMATE. Every generated file is
 logged in `ASSETS.csv` with its source image, task ids and date.
+
+## Gallery candidates (Lane 33)
+
+Third-party candidates for the Asset Gallery never go near `apps/client/public/`.
+They are fetched, packed and photographed into `assets/gallery/candidates/<id>/`:
+
+```bash
+NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts <slug> <scratch-dir>
+pnpm tsx tools/assets/pack-candidate.ts <scratch-dir>/<slug>.gltf <asset-id>
+NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts <slug> <asset-id>
+pnpm tsx tools/assets/render-previews.ts <asset-id>... [--sheet out.webp] [--sheet-only]
+```
+
+`render-previews.ts` is a stopgap until Lane 34's `pnpm assets:preview` lands.
+See `assets/gallery/README.md` for the register and
+`docs/research/2026-12-14-asset-sourcing.md` for the sources and the batches.

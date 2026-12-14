@@ -2032,3 +2032,42 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+### 14 December — Lane 34, the Asset Gallery
+
+- **Proposal, not built: a player-facing "collection" view.** The gallery's viewer (orbit,
+  zoom, saved angles, a raccoon for scale) is the same thing a player wants when deciding on a
+  sofa or a car: turn it, see it beside a raccoon, read three facts, buy. Reuse `ModelViewer`
+  as the 360° stage for the furniture shop, the dealership showroom (Lane 25's card) and a
+  "things I own" page in the phone. It would read `packages/content` items, never the
+  register. Medium; needs the main coordinator's yes, and Lane 25 and Lane 5 own the surfaces.
+- **A decision session page.** Everything Shortlisted or conditionally approved on one page,
+  grouped by the slot it fills, four angles each, with the approve and reject commands. Turns
+  a review into ten minutes. Small to medium; queued as Lane 34 item 3.
+- **Slots, not just assets.** Group by `replaces` and show the current placeholder beside its
+  candidates, so the gallery answers "what is still a box?" as well as "what did we find?".
+  Medium; queued as item 4.
+- **The founder's shopping list, generated.** Paid and account-only candidates as one
+  document with price and licence, rebuilt from the register, never typed. Small; item 5.
+- **Before and after the intake.** The production file beside the source in compare, with
+  bytes and triangles, so a simplification that hurt the silhouette is seen before a lane
+  builds on it. Small once Lane 23's script lands; item 8.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.

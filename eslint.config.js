@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/playwright-report/**',
       '**/test-results/**',
       'tools/meshy/downloads/**',
+      '.claude/**',
       /*
        * Throwaway verification scripts. They have to sit inside the repo so
        * that `@playwright/test` resolves from here, and they are gitignored,

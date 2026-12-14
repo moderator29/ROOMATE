@@ -14,3 +14,4 @@ tools/meshy/downloads/
 *.tsbuildinfo
 *.tmp.*
 roomate-demo.zip
+.claude/worktrees/

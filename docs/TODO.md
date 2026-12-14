@@ -31,8 +31,12 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
    coats wrap the trunk, a long A-line court gown, belts round on the hips
    on every rig, boots bounded, the hard-hat ridge a seam. Evidence:
    `apps/client/src/scene/kitStretch.test.ts`, `docs/screens/at-work/`.
-2. [ ] **Mend staff on the rota in the client**: people come and go at shift
-       change, in costume, at their anchors; nobody at every hour — **Not started**.
+2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
+       surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
+       first, then the Row's counters. People come and go at shift change, in
+       costume, at their anchors; nobody at every hour. The place panel and the
+       door card show who is working now and until when ("Wren on the desk until
+       19:00", "Shut. Mirek is back at 07:00"), on design system v2 — **Not started**.
 3. [ ] **Shopkeepers behind every counter** (the Row's keepers as real raccoons
        at their `KEEPER_BODIES` build, then Lane 11's brands on their hours and
        uniforms) — **Not started**; Lane 11's brands not on this machine yet.

@@ -340,6 +340,7 @@
 }
 
 .choice {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -349,9 +350,6 @@
   gap: var(--s-2) var(--s-3);
   min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
 }
 
 .choiceIcon {
@@ -512,6 +510,7 @@
  * without opening anything.
  */
 .band {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -522,9 +521,6 @@
   width: 100%;
   min-height: 56px;
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
   text-align: left;
   transition:
     background var(--dur-fast) var(--ease),

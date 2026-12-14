@@ -282,7 +282,7 @@ test.describe('buying something means owning it', () => {
     /*
      * The shop sells one of each keepsake — a second lamp has no BUY button
      * once you own one — so four in a row is not a shot this loop can take.
-     * Logged in docs/IDEAS.md: furniture is the kind of thing people want
+     * Logged in docs/ideas/ARCHIVE-2026-12-14.md: furniture is the kind of thing people want
      * two of, and the shelf should say how many.
      */
 

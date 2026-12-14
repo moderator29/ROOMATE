@@ -46,9 +46,12 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       `apps/server/src/rooms/nightTickets.test.ts` (pure sale and a real flat over
       Colyseus: content price whatever the wire says, request id sells once, malformed
       intent ignored, unknown night refused).
-- [ ] **Needs improvement** — the room's calendar for ticket sales starts at move-in
-      when the room opens (`roomSimClock`); it must read the one server-owned sim clock
-      once Lane 6 lands it. Owner: Lane 6, with Lane 13.
+- [x] **Tested** — the box office reads the room's own sim calendar: `openCalendar` and
+      `calendarAt` in `packages/sim/src/clock/calendar.ts`, held by `HouseRoom` and
+      published as `state.calendar` (day, whole minute). Ledger lines in the room are
+      stamped on it too, no longer day 0. Evidence:
+      `packages/sim/src/clock/calendar.test.ts`, `apps/server/src/rooms/nightTickets.test.ts`
+      ("the flat room's calendar"). Lane 6.
 - [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
       `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
 - [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
@@ -117,11 +120,12 @@ Found in the survey (each "Needs improvement"):
 
 - [ ] **Needs improvement** — `content/destinations.ts` is the six-entry gate-1 list
       (one open, five "locked"), not the world the game draws. Owner: Lane 15.
-- [ ] **Needs improvement** — the pause menu's "How to play" panel (`flat.help.*` in
-      `content/copy.ts`) still says "Watch the three bars, top right", which the compact
-      HUD (D-001) no longer has. Owner: Lane 6 (help), with Lane 5's HUD.
-- [ ] **Needs improvement** — `coins.earn.where` says Coins come from chores in the
-      flat; shifts and odd jobs pay most of them now. Owner: Lane 6.
+- [x] **Implemented** — the pause menu's "How to play" panel now says "Health, Hunger
+      and Sanity sit top left. Keep them off empty." (`flat.help.needs`), true of the
+      corner card today and of D-001's folded chip. The player guide's HUD lines match.
+      Lane 6.
+- [x] **Implemented** — `coins.earn.where` now says "Coins come from chores, work shifts,
+      missions and selling things." Lane 6.
 - [ ] **Needs improvement** — no shared keyboard map: bindings live in
       `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
       `content/copilot/controls.ts` copies them by hand. One bindings table in content
@@ -234,9 +238,35 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       a hips-to-head tilt of 7 degrees with the clip playing (debug read-out).
 - [ ] The Mend at the quality bar: real materials, light and depth once
       Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
-- [ ] The airport, new: outside drop-off, doors, check-in desks, bag drop,
-      security arch and trays, departures board, shops, gate, rows of seats
-      with travellers sitting, boarding. Characters walk in, queue, sit, board.
+- [~] **People in a place (R-22/R-23), foundation for Lanes 7 and 11** — In
+  progress (Lane 1, 14 Dec night). One `PlacePeople` component and one
+  `PlaceCrowdDef` shape (`packages/content/src/city/people.ts`): - [x] posted staff; visitors who take a free seat before standing, with
+  a gap left between strangers while seats allow
+  (`world/people/crowdPlan.ts`); - [x] a density cap and minimum gap for anyone standing
+  (`CROWD_SPACING`); - [x] walkers on loops; one can be an escort who fetches the player,
+  leads, waits when they fall behind, and goes back
+  (`world/people/escort.ts`); - [x] customers who queue and keep moving: served, walk off, the line
+  steps up (`world/people/queue.ts`); - [x] the Mend moved onto it (`MEND_CROWD`; the nurse leads a called
+  patient to bed one); the airport uses it (`AIRPORT_CROWD`); - [x] tests: crowdPlan, escort, queue, rounds; - [ ] seen working in the running game at four sizes.
+- [ ] Vehicles moved to Lane 12 (14 Dec night): lifecycle, bicycle,
+      motorcycle journey, parking and garages. Lane 1 had none in progress.
+- [ ] Trains, buses and the ferry moved to Lane 14 (14 Dec night). Lane 1
+      keeps people in places and the airport and flights. Hotels moved to
+      Lane 27 (no Lane 1 hotel work existed); Lane 27 seats guests and staff
+      with the people-in-a-place system. The
+      terminal-to-station seam (rail link and monorail at the landside
+      kerb) is agreed with Lane 14 through hand-backs.
+- [ ] **Needs improvement (Lane 1):** the airport terminal is a flat-roofed
+      44 x 34 box of flat-colour parts; rebuild at the next-gen references
+      (`docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`): curved
+      roof, tall glass hall, control tower, apron with aircraft, car parks,
+      monorail on a viaduct, at the scale table's heights.
+- [ ] **Needs improvement (Lane 3):** NPCs given a bed's `lie` anchor and the
+      `lie` clip still stand upright on the mattress
+      (`docs/screens/people/mend-bed2-npc-upright-844x390.png`).
+- [~] The airport, new: outside drop-off, doors, check-in desks, bag drop,
+  security arch and trays, departures board, shops, gate, rows of seats
+  with travellers sitting, boarding. Characters walk in, queue, sit, board.
 - [ ] Each flow plays in story mode (the character doing it by itself, quick,
       with its own sounds).
 
@@ -271,15 +301,59 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 - [ ] The pause hub to his redrawing: household portraits, money, places and
       services grid, back, return home, quick menu.
 
-**Lane 5 — Frontend II: the whole interface to industry standard.**
+**Lane 5 — Frontend transformation** (statuses: Not started, In progress,
+Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
 
-- [ ] One container system: panels, cards, edges, shadows, borders, insets,
-      used by every screen. Audit every screen against it.
-- [ ] D-001: the collapsible needs chip and the stick under the thumb.
-- [ ] The location selector and map as one city discovery experience.
-- [ ] Back buttons and Escape on every screen; no dead ends.
-- [ ] Story mode for travel and "Finding people": the character moving
-      there, quick cuts, its own sounds, then arriving.
+- [x] One container system (`ui/surface.module.css`), every screen composes it;
+      guard `tools/guards/containers.test.ts`. **Tested** (f3b76cb).
+- [x] Design system written: `docs/design/DESIGN-SYSTEM.md`. **Implemented.**
+- [x] Neutral base (master directive 19:00): charcoal surfaces, off-white type,
+      off-white primary key, gold only as `--c-earned`, purple only as
+      `--c-identity-*`; acknowledgement in `docs/ACKNOWLEDGEMENTS.md`.
+      **Implemented**; evidence `docs/screens/hud/after-*.png`. Menu screens
+      still to be reviewed one by one against it: **Needs improvement**.
+- [x] Context theme layer, accent only: `packages/content/src/themes.ts`,
+      `styles/themes.css`, `useContextTheme()` / `useActivityTheme()`.
+      **Implemented**; evidence `docs/screens/hud/after-choices-*.png`.
+- [x] Design system v2 (BUILD-FLOW ruling 4): `--key` 40/36 inside a 44 px
+      `reach`, `--chip` 28, `--icon` 18, sharper corners, no lip or sheen,
+      type a step smaller; kit moved (Button, IconButton, HotKey, Chip,
+      ChoiceButton, MenuRow, OptionTile, TabBar, RadialMenu, CoinChip).
+      **Implemented**; doc `docs/design/DESIGN-SYSTEM.md` §1a.
+- [x] Compact HUD under 10% of every playing size: 780x360 9.9%, 844x390
+      8.4%, 1180x820 5.4%, 1440x900 4.0% (`tests/e2e/hud-layout.spec.ts`).
+      Status chip, slim quest chip, docked choices, stick under the thumb,
+      hide key (H), offline as a small key. **Tested.** 780x360 has little
+      headroom: **Needs improvement** (one more control folded).
+- [ ] The sweep onto v2, every screen first page to last (the founder sees
+      it once, finished): opening, menu, creator, pause, settings, phone,
+      wallet, inventory, jobs, housing, travel, help, loading, empty and
+      error states; dealership screens for Lane 12. Hand-written buttons in
+      screens compose `reach` (the global floor is now `--key`).
+      **Not started.**
+- [ ] Premium cards placed on Lane 5's screens (directive 2026-12-14
+      vehicle collection): vehicle purchase as an automotive presentation,
+      destination, property and shop cards. Lane 25 builds the card parts and
+      the 360° showroom; Lane 5 places them. **Blocked** on Lane 25's parts.
+- [ ] Character creation: big preview, studio lighting, smooth camera, our
+      raccoons kept (content by Lane 4 on Lane 5's system). **Not started.**
+- [ ] Restyle every screen with Lane 25's icon and button families as they
+      land; never a second set. **Blocked** on Lane 25.
+- [ ] Settings: two volume sliders, Ambience and Voices, laid out now; wired
+      to Lane 16's store keys when the coordinator sends them. **Not started.**
+- [ ] Menus still in v1 kit corners/edges where screens draw their own:
+      audit and list each. **Needs improvement.**
+- [ ] HUD settings: move, size and opacity, with reset. **Not started.**
+- [ ] Contextual actions only near their target, never an impossible one.
+      **Not started.**
+- [ ] The first seconds: live world camera, animated identity, returning and
+      first-time flows, skip. **Not started.**
+- [ ] The map as a navigation product: **moved to Lane 15** (14 December
+      night), built on the v2 kit. Lane 5 had no map work in progress.
+- [ ] Every other screen: character studio, phone, wallet, messages,
+      inventory, shopping, settings, notifications, dealership with a
+      rotating 3D preview, compare and specs. **Not started.**
+- [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
 
 **Lane 6 — Bugs.**
 
@@ -297,6 +371,165 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 - [ ] Each one written as: why go, what you do, who is there, what it costs,
       what it pays, the flow step by step, the props, the sounds, the test.
       Lands in `docs/design/` and feeds lanes 1, 2, 4 and 5.
+
+### Lane 6 status, 14 December night
+
+Statuses as the founder set them. Evidence is a test name or a screenshot path.
+
+- **Tested** · Lane 6 · Walls and furniture collision (founder bugs 1 and 2): the sim
+  holds in every interior. Evidence: `packages/sim/src/world/walkInto.test.ts`.
+- **Tested** · Lane 6 · "Inside the wardrobe" (inside-wardrobe.png): the cutaway drew the
+  wardrobe over him; it now cuts a clean hole near him. Evidence:
+  `packages/content/src/cutaway.test.ts`, `docs/screens/bugs/wardrobe-cutaway-*.png`.
+  Lane 3 owns the speckle from here on.
+- **Tested** · Lane 6 · Slippers only when they fit his feet ("Swap Shoes" in shoes, nothing
+  in slippers). Evidence: `packages/sim/src/interact/feet.test.ts`,
+  `docs/screens/bugs/slippers-*.png`. The physical swap is Lane 3's.
+- **Implemented** · Lane 6 · Portrait card on the deployed build: the card shows on a fresh
+  profile; it is hidden only after "Play upright instead", which is saved for ever. No
+  code change; Lane 5 to decide whether that choice should last one session only.
+- **Tested** · Lane 6 · Purses (R-19): the Mend bills his own coins, never the jar.
+  Evidence: `apps/client/src/state/mend.test.ts`. Labels: Lane 5.
+- **Tested** · Lane 6 · The day survives a reload (R-21). Evidence:
+  `tests/e2e/flat-save.spec.ts`, `apps/client/src/state/flatSave.test.ts`.
+- **Tested** · Lane 6 · Support tickets, five staff roles, audit log, in the database.
+  Evidence: `tools/db/support.test.sql` (CI job "Database rules"). Not applied to the
+  hosted project.
+- **Not started** · Lane 6 · Help and Report screens, the player's ticket list, the admin
+  screens (on Lane 5's design system v2).
+- **Not started** · Lane 6, for Lane 24 · Admin: the copilot kill switch (enabled, model
+  on or off; super administrator and administrator, reason required, audit-logged) and
+  a read-only per-player copilot limits view (counts only, never the text). Design:
+  `docs/design/ADMIN.md` §4.
+- **In progress** · Lane 6 · `docs/design/ADMIN.md`. `docs/design/COPILOT.md` is written and
+  now Lane 24's.
+- **Implemented** · Lane 6, handed to Lane 23 · First load under 8 MB (R-27):
+  `tests/e2e/first-load.spec.ts` counts every byte from the title to the street. Measured
+  7.62 MB against a `vite preview` of the client build. Runs only with `E2E_BASE_URL` and
+  `E2E_BUILD=1`; wiring it into CI is Lane 23's.
+
+### Old-look audit, 14 December night (Lane 6, repo-wide)
+
+Everything found that keeps the old look or reads as a life-sim. Each is **Needs
+improvement** with its owning lane from the `docs/BUILD-FLOW.md` table. Lane 6 lists;
+the owner fixes.
+
+Hard-coded colours outside tokens:
+
+- [ ] [5] `screens/transit/KerbScreen.tsx` lines 77, 379, 398, 420: fallback vehicle
+      colour `#3f6f8f` inline; belongs in a token or the vehicle data (Lane 12).
+- [ ] [5] `ui/NightCity.tsx` line 134: window colours `#f5b427` and `#ffd98a` inline.
+- [ ] [5] Gold used as a surface: `background: var(--c-gold)` in 45 rules across 30 files
+      (HUD action button, Button, Chip, Badge, TabBar, IconButton, OptionTile, CoachMark,
+      QuestCard, portals, venue prompt, story, Papers, Map, Welcome and more). The ruling
+      says gold only for what is earned.
+- [ ] [5] `styles/tokens.css` still builds the purple, gold and cream identity as the
+      base; the ruling is a neutral near-black and charcoal base with place colour as
+      the accent.
+
+Oversized controls (ruling: 36 to 40 px to the eye in a 44 px touch area):
+
+- [ ] [5] `hud/hud.module.css` 388 (action button 56 px), 768 (48 px), 1462 (card 60 px).
+- [ ] [5] `ui/Button.module.css` 179 and 186 (52 and 62 px), `ui/HotKey.module.css` 14
+      (52), `ui/Field.module.css` 19 (52), `ui/TabBar.module.css` 25 (56),
+      `ui/ChoiceButton.module.css` 17 (56), `ui/QuestCard.module.css` 21 (56).
+- [ ] [5] `ui/MenuRow.module.css` 15 and 164 (66 and 92 px rows, 64 px icon),
+      `ui/OptionTile.module.css` 19 and 20 (76 by 96 px), `ui/RadialMenu.module.css` 20
+      (68 px keys), `ui/TopBar.module.css` 53 (56), `ui/Toggle.module.css` 49 (64 wide),
+      `ui/EmptyState.module.css` 13 (96 px art).
+- [ ] [4] `hud/chat/chat.module.css` 46 and 62 (88 px compose boxes).
+- [ ] [5] Screens with 52 px or taller controls: `screens/yard`, `screens/larder`,
+      `screens/journey`, `CreateCharacterScreen`, `KerbScreen`, `DayRecap`, `map`,
+      `den/rows`, `WelcomeScreen`, `SendScreen`, `ErrorScreen`.
+
+Life-sim tells on screen:
+
+- [ ] [5] `hud/NeedsPanel.tsx`: the three big Health, Hunger and Sanity bars, always on,
+      top left. The single loudest life-sim signal in every frame (founder image 1).
+- [ ] [5] The "Playing offline" chip takes a whole row of the HUD (founder image 1).
+- [ ] [5] The interaction list sits in the middle of the screen over the raccoon
+      (`docs/screens/bugs/wardrobe-cutaway-after-844x390.png`); the middle is the game.
+- [ ] [3] Close characters and furniture still break into dots near the camera (the
+      foreground of `docs/screens/bugs/slippers-swap-shoes-844x390.png`, the sofa).
+
+Low dividers, void and cosy-house parts:
+
+- [ ] [7] Low walls (`kind: 'low'`) instead of full-height walls with doors:
+      `content/apartment/flat-3b.ts` (9, including every internal wall; no wall at all
+      between the corridor and the bedrooms), `content/building/number-14.ts` (3),
+      `content/city/grocer.ts` (2), `content/city/hospital.ts` (2, after the ward wall),
+      `content/city/social-venue.ts` (3).
+- [ ] [10] Every street building gets a hipped roof: `packages/world/src/district/kit.ts`
+      around line 393 (`roofPitchOf`), drawn by the `roof` batch in
+      `apps/client/src/world/districtMaterials.ts`. The ruling is flat roofs with dark
+      parapets and rooftop plant.
+- [ ] [10] Building heights below the ruling: `packages/world/src/district/generate.ts`
+      lines 33 to 38 (towers 6 to 12 floors at 3.0 m, shop ground floors 3.3 m). The
+      ruling: shop ground floor 4.5 m, office 3.5 m, towers 20 to 60 storeys.
+- [ ] [2] Streets still end in a flat sky colour where no building closes the view
+      (`world/OutdoorLight.tsx` 84). Interiors are covered by Lane 7's
+      `tests/e2e/no-void.spec.ts`; the streets have no such test yet.
+
+Icons, buttons and motion not on one system (for Lane 25, Cloud C). Counted in
+`apps/client/src` on 14 December night; paths are relative to it. Lane 25 replaces the
+parts, Lane 5 keeps the layouts.
+
+- [ ] [25] No icon size or stroke token. Lucide is used in 117 files at 26 different
+      `size` values (18, 20, 16, 22, 40, 26, 14, 28, 38, 24, 44, 36 and more) and 8
+      stroke widths (2.6 in 174 places, 2.4 in 110, then 2, 3, 2.2, 2.8, 2.5, 3.4).
+- [ ] [25] Four home-drawn icon sets beside Lucide, on their own grids and strokes:
+      `screens/parts/itemIcons.tsx`, `screens/pause/wayIcons.tsx`,
+      `hud/chat/ChatIcon.tsx`, `ui/ChipIcon.tsx`.
+- [ ] [25] Inline `<svg>` art in 12 files, each drawn its own way: `hud/ProgressRing`,
+      `hud/chat/ChatIcon`, `overlay/RotateCard`, `screens/CreateCharacterScreen`,
+      `screens/TitleScreen`, `screens/map/MapPlan`, `ui/ChipIcon`, `ui/FlatRaccoon`,
+      `ui/NightCity`, `ui/ReactionMark`, `ui/Wordmark`, `world/venue/KeeperFace`.
+- [ ] [25] Nine button families in `ui/`: `Button`, `IconButton`, `ChoiceButton`,
+      `HotKey`, `Chip`, `CoinChip`, `MenuRow`, `OptionTile`, `TabBar` (and `Toggle`).
+      The ruling is one family: primary, secondary, ghost, icon, chip.
+- [ ] [25] Raw `<button>` styled locally, outside `ui/`, in 46 files. The most:
+      `screens/den/DenRows`, `hud/ActionPanel`, `auth/AccountCard` (4 each),
+      `world/venue/CounterPanel`, `world/transit/DrivePrompt`, `hud/phone/Phone`,
+      `hud/WayOut`, `hud/ActionPrompt` (3 each), then `world/hospital/MendVisit`,
+      `world/building/LiftPanel`, `screens/transit/KerbScreen`, `screens/TitleScreen`,
+      `screens/PlaceScreen`, `screens/JarScreen`, `net/play/PlayNetBar`, `net/NetGame`,
+      `net/JoinGate`, `hud/chat/RecordButton`, `hud/Hud`, `hud/EmoteButton` (2 each), and
+      one each in `CounterPrompt`, `PortalPrompt`, `StoryChip`, `WayMap`, `PauseCards`,
+      `LastNight`, `PlaceStack`, `LarderScreen`, `JourneySheet`, `WelcomeScreen`,
+      `TrailScreen`, `SubHeader`, `SendScreen`, `InventoryScreen`, `FriendsScreen`,
+      `FlatScreen`, `CharacterTestScreen`, `NetHud`, `ConnectionOverlay`, `Wallet`,
+      `PhoneKey`, `NetSpeechLayer`, `PairChips`, `EventSheet`, `DoingCard`, `AuthField`.
+      `WelcomeScreen`'s has no pressed state.
+- [ ] [25] Durations off the motion scale (`--dur-*` in `styles/tokens.css`):
+      `screens/TitleScreen.module.css` 700 and 900 ms; `screens/BootScreen.module.css`
+      760 ms (three times); `world/place/transition.module.css` 900 ms;
+      `hud/hud.module.css` 497 1.6 s; `overlay/RotateCard.module.css` 3.2 s (twice);
+      `screens/WelcomeScreen.module.css` 108 5.5 s with a bare `ease-in-out`;
+      `screens/FriendsScreen.module.css` 76 and `screens/parts/itemGrid.module.css` 71
+      `160ms ease`; `ui/Toast.module.css` 108 a 2600 ms fallback.
+- [ ] [25] `game/worldTags.module.css` 20 uses `--motion-quick`, a token that does not
+      exist, so it always falls back to 160 ms.
+- [ ] [25] Stagger steps written as 40, 50 and 60 ms in nine files although
+      `--stagger` (45 ms) exists: `ProfileScreen`, `HomeScreen`, `StatsScreen`,
+      `WardrobeScreen`, `EventsScreen` (two), `journey`, `itemGrid`, `pockets`,
+      `confrontation`.
+- [ ] [25] 119 `@keyframes` in 61 files, the same moves redrawn per file: `rise` 8
+      times, `enter` 8, `fade` 6, `nudge` 5, `pop` 4, `slideIn`, `breathe` and `arrive`
+      3 each, and `sink`, `scrimIn`, `popIn`, `lineIn`, `fadeIn`, `cardIn`, `bubbleIn`
+      twice. One shared set of enters and exits would replace them.
+- [ ] [25] Two separate curtains for flow changes: `hud/Curtain.tsx` (title to flat)
+      and `world/place/PlaceTransition.tsx` (place to place). Phone, map, shop and the
+      story stage each open with their own keyframes.
+- [ ] [25] Reduced motion is handled three ways: the token collapse in `tokens.css`,
+      the `!important` overrides in `styles/global.css` 89 to 108, and local 1 ms
+      overrides in `net/net.css`, `net/join.css` and `screens/transit/KerbScreen.module.css`.
+
+Stale copy and docs:
+
+- [ ] [coordinator] `CLAUDE.md` §5 and §6 still describe purple surfaces, gold for the
+      one action and cream content as the interface; superseded by the neutral base.
+- [ ] [5] The rotate card's "Play upright instead" is saved in settings for ever, so a
+      player who tapped it once never sees the card again (founder bug 4).
 
 ### Lane 7 — interiors, the quality bar (14 December evening)
 
@@ -429,6 +662,47 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 - [ ] Resend: verify a sending domain in Resend, then put the SMTP settings
       in Supabase (the key only through the dashboard or the secure form).
 - [ ] D-005 deploy and D-010 TURN need his accounts.
+
+### Lane 11 — Commerce and brands (14 December night)
+
+Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 11), `docs/design/PLAZA-COMPLEX.md`.
+
+**Queue**
+
+- [x] Brand bible: 34 new brands across every category in BUILD-FLOW, plus the Row's 7 shops on the standard. Data in `packages/content/src/brands/`, prose in `docs/world/BRANDS.md`, names in `docs/world/NAMING.md`. Tested: `brands.test.ts` (20 tests: schema, word limits, whole Coins, combos cheaper than parts, sign contrast 3:1, no shoes, no clashing names, every menu line buyable through `buyable()`). Review sheet: `docs/screens/commerce/brand-board-*.png` (`pnpm brands:board`).
+- [x] Menu lines are buyables: `buyables.ts` answers for them, so they go through `buyItem` and the one wallet.
+- [x] Plaza complex plan: `docs/design/PLAZA-COMPLEX.md` (Glasswharf, Tower Quay), with R-31 (shopfront slot), R-32 (day and night shots) and Lane 7's interior kit written in.
+- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.png`, `sign-atlas-night.png`.
+- [x] Next-gen brief: rivals in the big categories (Slow Pour, Hotplate, Off The Rail), a shoe shop (Toe Room), a kiosk (Pocket Stop) and a hotel (The Overnight); `packaging` and `interior` on every brand; logo usage rules in `BRANDS.md`; `pnpm brands:doc` writes the catalogue half of `BRANDS.md` from the data.
+- [x] Retail street fill plan: `docs/design/RETAIL-STREET.md` (Linden Walk, a working name; Lane 2 lays it out).
+- [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
+- [ ] Hand The Deep End and Half Measures to Lane 13 (identity only), and Quiet Please showings, Tilt Hall and Sweat Equity activities to Lane 18, through the coordinator.
+- [x] Lane 13's three venues entered in the bible (Thin Air, Loud Neighbours, Small Hours; `brands/night.ts`), all five held equal to `nightlife/venues.ts` by test. The convenience store renamed Still Open.
+- [x] The 14 December architecture references studied (retail street at dusk, tower podium, mall atrium): `signage.finish` on every brand (the front's frame material, tested for variety); RETAIL-STREET.md §7 sets layered signs, soffit downlights, stocked windows and live upper floors as the front standard.
+- [x] Vehicle makers (founder's vehicle directive §3): 12 fictional makers in `brands/makers.ts`, cars and two wheels at four tiers, each with badge, palette, segments, design language, light signature and dealership; tested (`makers.test.ts`); listed at the end of `BRANDS.md` for Lane 19.
+- [ ] Dealerships as complete places: Keyturn Motors (Pebble, Everyway, Wrenmoor, Ironvale), The Short Lease (Nippa, Hushride, Gravelle), and the own showrooms of Halcyra, Arrowmere, Kestrava, Longstroke and Sabrecut. Each with a showroom floor, display vehicles from Lane 19, a sales desk with staff, a test-drive bay, a service counter and customers; purchase through the wallet with Lane 12.
+- [ ] Badges on the brand board and as key-fob and grille textures from the pipeline.
+- [ ] Glasswharf: the plaza outside (ground, furniture, water jets) and the unit list as data (`content/commerce/glasswharf.ts`) with tests. The mall interior is Lane 20's since late night; Lane 11's brands fill its units.
+- [ ] Forkyard's 8 counters and kitchens in Lane 20's food court hall; order flow through `buyAtVenue` with brand menus; receipt number and wait.
+- [ ] Aisle Nine, then the L0 shops, then L1; Quiet Please with screen 1.
+- [ ] Brand venues in their districts: Proof Hour, Still Open, Well Kept, Short Back, The Lint Trap (Market Row); Ember Wing (Lampside); Hotplate (Larkhill); The Overnight (Tower Quay); Coalyard Grill, Dog-Ear Books (Old Lanes); Late Bloom (Larkhill); The Ninth Course (Hillcrest); Grindshift, Sweat Equity, Copperhold (Tower Quay); Nestwell, Plumb Line, Last Drop, Keyturn Motors (Ring Road).
+- [ ] Services wired to the wallet (haircut, wash, ticket, fuel, gym pass) with the sim clock advancing by `minutes`.
+- [ ] Brand menu lines edible: the larder's ready-made and drink defaults extended to brand lines.
+- [ ] Server: a zod-validated "buy at brand counter" intent (brand id and line id only, never a price).
+
+**Old-look venues, found in the survey (status: Needs improvement)**
+
+| Place           | What is there today                                                                                                | Why it is old-look                                                                                      | Owner                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| The Late Shelf  | Front and counter only (`world/venue/VenueCounters.tsx`, `stands.ts`)                                              | A counter on the pavement and a flat name board; no interior, no staff beyond the keeper, no night sign | Lane 11 (item 4)                                  |
+| Second Thread   | Stall counter on the pavement                                                                                      | No rails, mirror or awning at the new fidelity; flat board sign                                         | Lane 11                                           |
+| Nail and Bucket | Stall counter on the pavement                                                                                      | No pegboard, trestle or buckets of fixings; flat board sign                                             | Lane 11                                           |
+| Market Hall     | Outdoor stalls (`world/MarketStalls.tsx`) and a building front                                                     | Stalls read as boxes; no hall interior; no traders beyond Pell                                          | Lane 11                                           |
+| The Long Room   | Front and counter only                                                                                             | Showroom with no room sets, tall windows or lit sofas                                                   | Lane 11                                           |
+| The Short Lease | Front and counter only                                                                                             | No forecourt of bikes, no showroom glass, no mechanic                                                   | Lane 11, with Lane 12                             |
+| The Green Crate | Interior in the flat's old material language (`content/city/grocer.ts`: low south and east walls, boxes for goods) | Low lip walls and box props; no ceiling, no light fittings, one keeper                                  | Lane 11, with Lane 7's interior kit               |
+| The Long Night  | Interior of the same kind (`content/city/social-venue.ts`)                                                         | Low walls, box props; not a nightlife venue at the `ref-night-corner-cafe` level                        | Lane 13 since late night (nightlife), with Lane 7 |
+| Every shop sign | Flat name boards drawn in `VenueCounters.tsx`                                                                      | No brand mark, no lit letters, no blade signs; nothing glows at night                                   | Lane 11                                           |
 
 ---
 

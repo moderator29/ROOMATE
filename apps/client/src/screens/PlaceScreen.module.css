@@ -19,6 +19,7 @@
 }
 
 .thing {
+  composes: row from '../ui/surface.module.css';
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -27,9 +28,6 @@
   width: 6.5rem;
   min-height: var(--touch-min);
   padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
   color: var(--c-cream);
   font: inherit;
   text-align: center;
@@ -86,6 +84,7 @@
 
 /* The plan: one square per quarter metre of the room being looked at. */
 .plan {
+  composes: well from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
@@ -99,9 +98,6 @@
   width: min(100%, calc(42vh * var(--ratio)));
   margin: var(--s-3) auto var(--s-2);
   padding: var(--s-1);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-deep);
   touch-action: manipulation;
 }
 

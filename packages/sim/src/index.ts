@@ -54,6 +54,7 @@ export * from './atwork/index.js';
 export * from './larder/index.js';
 export * from './life/index.js';
 export * from './hospital/index.js';
+export * from './flight/index.js';
 export * from './containers/index.js';
 export * from './journey/index.js';
 export * from './pet/index.js';

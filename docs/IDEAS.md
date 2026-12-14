@@ -2015,3 +2015,20 @@ wording below.
 - **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
+
+### 14 December — Lane 11, the brand bible
+
+- **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
+  as a receipt drawn with the brand's receipt mark, its lines and the total. The
+  pipeline already makes the mark; small once the till intent exists.
+- **Loyalty stamps that are honest.** A card per café brand: the tenth coffee is
+  free, and the stamp count is saved. A reason to pick Slow Pour over Grindshift,
+  and it is a real saving (tested like a combo). Small to medium.
+- **Brand adverts from the pipeline.** The media wall at Glasswharf, bus shelters
+  and the phone's feed show ads composed from mark, palette, tagline and one menu
+  line, so no advert is ever drawn by hand or off-brand. Medium.
+- **Recognise it without reading.** A tiny quiz in the phone's city guide shows a
+  flat mark and asks which place it is; a player learns the city's brands the way
+  the brief wants (§12). Small, and a good test of whether the marks work.
+- **Night price boards.** After 22:00, Still Open and Last Drop show a different
+  hot-food board, from the same data with an `hours` field per line. Small.

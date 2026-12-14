@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import { FLIGHTS, ROUTES, routeById } from '@roomate/content';
+import { createRng } from '../core/rng.js';
+import { boardAt, checkInOpen, departureStatus, flightsFrom } from './schedule.js';
+import { buyAtDesk, fareFor, passSecurity, quoteWalkUp } from './ticket.js';
+
+const SEED = 4242;
+const DAY = 1440;
+
+describe('the departures from Riverside', () => {
+  const day3 = flightsFrom('riverside-intl', 3, SEED);
+
+  it('is the same flights on every call, for a seed and a day', () => {
+    expect(flightsFrom('riverside-intl', 3, SEED)).toEqual(day3);
+  });
+
+  it('flies every departure of every route out of the airport', () => {
+    const expected = ROUTES.filter((r) => r.from === 'riverside-intl').reduce(
+      (n, r) => n + r.departures.length,
+      0,
+    );
+    expect(day3).toHaveLength(expected);
+  });
+
+  it('never has two flights at one gate at once', () => {
+    for (const a of day3) {
+      for (const b of day3) {
+        if (a === b || a.gate !== b.gate) continue;
+        const aOpen = a.departsAt - FLIGHTS.boardingOpensSimMinutes;
+        const bOpen = b.departsAt - FLIGHTS.boardingOpensSimMinutes;
+        expect(aOpen >= b.departsAt || bOpen >= a.departsAt, `${a.flightId} ${b.flightId}`).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it('names a flight by carrier and number, never a two-letter code', () => {
+    for (const f of day3) expect(f.label).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)* \d{3}$/);
+  });
+
+  it('moves a flight through its phases in order', () => {
+    const f = day3[0];
+    if (f === undefined) throw new Error('no flights');
+    const order = ['scheduled', 'check-in', 'boarding', 'closed', 'departed'];
+    let last = 0;
+    for (let t = f.departsAt - 400; t <= f.departsAt + 5; t++) {
+      const at = order.indexOf(departureStatus(f, t));
+      expect(at - last === 0 || at - last === 1).toBe(true);
+      last = at;
+    }
+    expect(last).toBe(order.length - 1);
+  });
+
+  it('shows the next flights still to go on the board', () => {
+    const now = 2 * DAY + 12 * 60;
+    const board = boardAt('riverside-intl', now, SEED);
+    expect(board.length).toBeLessThanOrEqual(FLIGHTS.boardRows);
+    for (const f of board) expect(f.departsAt).toBeGreaterThan(now);
+  });
+});
+
+describe('fares', () => {
+  const route = routeById('riverside-whitepine');
+  const flight = flightsFrom('riverside-intl', 3, SEED).find(
+    (f) => f.routeId === 'riverside-whitepine' && f.carrier !== 'hopscotch',
+  );
+
+  it('costs more booked on the day, a little more the day before, the base after that', () => {
+    if (route === undefined || flight === undefined) throw new Error('no route');
+    const base = route.fares.economy ?? 0;
+    const sameDay = fareFor(flight, 'economy', flight.scheduledAt - 60);
+    const dayBefore = fareFor(flight, 'economy', flight.scheduledAt - DAY);
+    const ahead = fareFor(flight, 'economy', flight.scheduledAt - 2 * DAY);
+    expect(sameDay).toBe(Math.round((base * FLIGHTS.demandSameDayBp) / 10_000));
+    expect(dayBefore).toBe(Math.round((base * FLIGHTS.demandNextDayBp) / 10_000));
+    expect(ahead).toBe(base);
+    for (const fare of [sameDay, dayBefore, ahead]) expect(Number.isInteger(fare)).toBe(true);
+  });
+
+  it('itemises a walk-up quote, and the lines add to the total', () => {
+    if (flight === undefined) throw new Error('no flight');
+    const quote = quoteWalkUp(flight, 'economy', true, flight.departsAt - 90);
+    expect(quote).not.toBeNull();
+    const sum = quote?.lines.reduce((n, l) => n + l.amountMinor, 0);
+    expect(sum).toBe(quote?.totalMinor);
+    for (const line of quote?.lines ?? []) expect(Number.isInteger(line.amountMinor)).toBe(true);
+  });
+});
+
+describe('buying at the desk', () => {
+  const flight = flightsFrom('riverside-intl', 3, SEED)[1];
+  if (flight === undefined) throw new Error('no flight');
+  const open = flight.departsAt - 90;
+
+  it('sells nothing to a purse that cannot cover it', () => {
+    const quote = quoteWalkUp(flight, 'economy', false, open);
+    const out = buyAtDesk({
+      departure: flight,
+      cabin: 'economy',
+      holdBag: false,
+      now: open,
+      purseMinor: (quote?.totalMinor ?? 0) - 1,
+      rng: createRng(1),
+      current: null,
+    });
+    expect(out).toEqual({ ok: false, reason: 'cannot-afford' });
+  });
+
+  it('charges exactly the quote and issues a ticket when the purse covers it', () => {
+    const quote = quoteWalkUp(flight, 'economy', true, open);
+    const out = buyAtDesk({
+      departure: flight,
+      cabin: 'economy',
+      holdBag: true,
+      now: open,
+      purseMinor: 1_000_000,
+      rng: createRng(1),
+      current: null,
+    });
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    expect(out.chargeMinor).toBe(quote?.totalMinor);
+    expect(out.ticket.paidMinor).toBe(out.chargeMinor);
+    expect(out.ticket.code).toMatch(/^[A-Z2-9]{6}$/);
+    expect(out.ticket.cleared).toBe(false);
+  });
+
+  it('refuses before check-in opens and after it closes', () => {
+    for (const now of [
+      flight.departsAt - FLIGHTS.checkInOpensSimMinutes - 1,
+      flight.departsAt - FLIGHTS.checkInClosesSimMinutes,
+    ]) {
+      expect(checkInOpen(flight, now)).toBe(false);
+      const out = buyAtDesk({
+        departure: flight,
+        cabin: 'economy',
+        holdBag: false,
+        now,
+        purseMinor: 1_000_000,
+        rng: createRng(1),
+        current: null,
+      });
+      expect(out).toEqual({ ok: false, reason: 'closed' });
+    }
+  });
+
+  it('lets a ticket through security until the flight goes, and nobody without one', () => {
+    const out = buyAtDesk({
+      departure: flight,
+      cabin: 'economy',
+      holdBag: false,
+      now: open,
+      purseMinor: 1_000_000,
+      rng: createRng(1),
+      current: null,
+    });
+    if (!out.ok) throw new Error('not sold');
+    expect(passSecurity(null, open)).toEqual({ ok: false, reason: 'no-ticket' });
+    const through = passSecurity(out.ticket, open + 10);
+    expect(through.ok && through.ticket.cleared).toBe(true);
+    expect(passSecurity(out.ticket, flight.departsAt)).toEqual({ ok: false, reason: 'departed' });
+  });
+});

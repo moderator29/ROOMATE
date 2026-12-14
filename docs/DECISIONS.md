@@ -2001,3 +2001,6 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
   - (a) the Freeloader, Gym Bro and Rider move from Flat 3B to Number 9, a shared house, and the roommate comedy goes with them;
   - (b) `ECONOMY.rentAmount` and `startBalance` become per-home values in a new homes content table;
   - (c) Lane 2 gives Flat 3B its devices first: a working fan and AC are added, nothing is restyled.
+- **14 Dec · Streets design ruled** (Lane 7, `docs/design/STREETS.md`). He asked for varied streets, with bungalows and duplexes of different designs. So:
+  - (a) named landmarks (the school gate, the airport, hotels, shop fronts) carry their invented names in letters, because he asked for the school's name on its gate. Generic street signs stay pictograms and numerals. Every name is invented and global.
+  - (b) Riverside has five districts joined by a Ring Road: Market Row (kept as it is), Larkhill, the Old Lanes, Hillcrest and Tower Quay.

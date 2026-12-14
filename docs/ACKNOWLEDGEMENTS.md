@@ -15,6 +15,85 @@ How I prove it: data tests for every rule a brand keeps; the brand board at the 
 
 First now: the brand bible and the pipeline are done; next is Glasswharf's `ComplexDef` and the Forkyard food court working end to end.
 
+## Lane 16 — Sound and atmosphere (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules
+and the last three sections), and
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`,
+both pasted directives, wherever sound appears: §15 "Sound and atmosphere",
+vehicle sounds, club music and lighting, arrival announcements, music
+venues, environmental sounds in the district identity, weather, §16
+performance, and nightlife's "original fictional music and properly licensed
+audio". Also read: `docs/design/STORY-SOUND.md`, the 10 December story-sound
+prompt, `docs/SOURCES.md`, `CREDITS.md`, `ASSETS.csv`, and the sound
+sections of DISTRICT-KITS, STREETS, WEATHER, AIRPORT, HOMES, HOTELS, SCHOOL
+and VEHICLES.
+
+- **Ownership:** `apps/client/src/audio/`, `packages/content/src/audio*`,
+  `apps/client/public/assets/audio/`, `tools/audio/`, and the sound rows of
+  `ASSETS.csv` and `CREDITS.md`.
+- **Deliverables:**
+  - the soundscape map (`docs/design/SOUND.md`);
+  - a zone, bus and emitter engine that other lanes call;
+  - the first street, Flat 3B and the Mend filled at the new level, then
+    every district and venue as it lands;
+  - one intake script that checks licences.
+- **Dependencies:**
+  - Lane 2 for `WeatherNow`, district outlines and cover;
+  - Lane 3 for footwear and the head and camera pose;
+  - Lane 7 for device states;
+  - Lanes 11, 12, 13, 14 and 17 for venues, cars, clubs, trains and crowds;
+  - Lane 15 for the destination registry;
+  - Lane 5 for the two new sliders on the Settings screen.
+- **Testing duty:**
+  - pure modules (zone resolving, bed weights, the voice allocator,
+    occlusion, the thunder delay) unit tested;
+  - a budget test on the first-street pack;
+  - a test that the `ui` bus stays empty;
+  - the probe read in an end-to-end walk from the flat to the street;
+  - everything through `tools/dev/heavy.sh`.
+- **Quality duty:**
+  - the place is heard before it is named;
+  - no click, gap or cut;
+  - controls stay silent;
+  - nothing in the background speaks words;
+  - nothing ships without a licence read on its own page.
+  - Sound has no screenshot, so each hand-back carries the probe's numbers
+    and a recorded listen.
+- **First task now:** the map is done. Next is the engine (queue item 2).
+
+## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
+
+Read in full on 14 December: `CLAUDE.md`, `docs/BUILD-FLOW.md` (team tables, new
+districts, machine rule), `docs/LANES.md` (rules and the last three sections),
+`docs/QUALITY-BAR.md`, `docs/research/nightlife.md`, `docs/design/DISTRICT-KITS.md`
+(Lampside), and the founder's prompt
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, its §6
+and §8 line by line. Frames studied: `ref-nightlife-boulevard-neon-facades.jpg`,
+`ref-nightclub-district-signage.jpg`, `ref-board-nightlife.jpg`,
+`ref-night-corner-cafe.jpg`.
+
+- **Ownership:** the nightlife quarter in Lampside (Lantern Parade and Late Lane), its
+  venues, clubs and bars (moved from Lane 11), the events system. Folders
+  `world/nightlife/`, `content/nightlife/`, `sim/events/`.
+- **Deliverables:** `docs/design/NIGHTLIFE.md`; the events system (programme, tickets
+  through the real wallet, capacity, entry rules) with a zod-validated intent; the
+  quarter exterior by night and by day; The Deep End's full interior; the other four
+  venues.
+- **Dependencies:** Lane 2 (placement and the render pipeline), Lane 10 (building kit
+  swap-in), Lane 11 (brand bible), Lane 3 (dance clips), Lane 16 (music), Lane 17
+  (night crowds), Lane 4 (phone card), Lane 15 (map pins and journeys), Lanes 12 and
+  14 (taxis, night bus).
+- **Testing duty:** pure rules tested in vitest (programme determinism, exact debits,
+  refusals, idempotent request ids, entry rules); server handler tested; every heavy
+  command through `tools/dev/heavy.sh`.
+- **Visual-quality duty:** every frame shot at 844x390, 780x360, 1180x820 and 1440x900,
+  by night and by day, beside its reference, asking whether anyone could tell it is a
+  life-sim; night is a lighting model of its own, never a dark overlay; one accent per
+  venue; no real brand, venue, artist or game.
+- **First task now:** the design brief, then the events system, because the poster
+  wall, the door and the phone all read it.
+
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
 Read in full on 14 December: QUALITY-BAR.md with the 19:00 addition, the master directive
@@ -143,3 +222,38 @@ What Lane 1 commits to:
 
 Known gap at the time of writing: the Mend and its props are still built from
 flat-colour parts; they are re-dressed when Lane 2's material set arrives.
+
+## Lane 14 — Rail and transit network (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (all sections,
+the last three closely), `docs/QUALITY-BAR.md`, the founder's
+`2026-12-14-next-gen-research-links-more-agents.md` line by line (§9 the map and
+§10 the transport network), the train, station, bus and ferry passages of
+`2026-12-14-frontend-transformation-camera-world-map.md`, `docs/design/VEHICLES.md`,
+`docs/design/AIRPORT.md`, and the two images
+`ref-airport-terminal-monorail-viaduct.jpg` and
+`ref-airport-tower-terminal-rail-carpark.jpg`.
+
+- **Ownership.** Trains, the metro and the Glide on its viaduct, stations
+  (architecture, entrances, ticket machines, boards, gates, platforms, waiting
+  areas), boarding and journeys, the bus network (routes, stops, shelters, the
+  bus station) and the ferries. Folders: `world/rail/`, `content/rail/`,
+  `sim/transit/network/`.
+- **Deliverables.** `docs/design/TRAIN.md`; the network data and a pure sim
+  (timetables on the sim clock, vehicles as functions of sim time, boards, fares
+  with a day cap, tickets through the Jar, `planJourneys` for Lane 15); Riverside
+  Central at the new level with a train that arrives, opens, boards and leaves;
+  the Glide to the airport; bus stops, the bus station, the pier and ferries.
+- **Dependencies.** Lane 15 reads the planner and the stops; Lane 1 names the
+  airport's rail door and lends the people-in-a-place system; Lane 12 owns bus
+  models and buses in traffic; Lane 2 places the stations; Lane 16 makes the
+  sounds; Lane 5's design system for screens.
+- **Testing duty.** Every rule in the sim has a unit test (timetable, headway
+  against the show cycle, boards, fares and cap, tickets only after a debit,
+  gates, the planner's refusals); typecheck, lint, format and tests through
+  `tools/dev/heavy.sh` before every hand-back.
+- **Visual-quality duty.** Every station is shot at 844x390, 780x360, 1180x820
+  and 1440x900, by day and night, into `docs/screens/rail/`, beside the two
+  references, and asked "would anyone tell this is a life-sim from this frame?"
+  until the answer is no. Real glass, real ground, people in the place.
+- **First task now.** TRAIN.md, then the network data and sim.

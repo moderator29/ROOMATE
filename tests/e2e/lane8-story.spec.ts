@@ -127,6 +127,11 @@ test('chapter one opens: the note, a roommate, and the fridge', async ({ page },
   const errors = watchErrors(page);
   const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
   await enter(page);
+  /*
+   * In the flat the house's quest has the card slot (one card at a time), so
+   * a chapter is picked up out of doors: the market hall is the first stop.
+   */
+  await travel(page, 'market-hall');
 
   /* 1. A Key and a Note: the title card, the note, then talk to a roommate. */
   const offer = page.getByTestId('story-offer');
@@ -144,14 +149,15 @@ test('chapter one opens: the note, a roommate, and the fridge', async ({ page },
   await expect(page.getByTestId('story-card')).toHaveAttribute('data-mission', 'c1-key-and-note');
   await page.screenshot({ path: shot('04-objective') });
 
+  await travel(page, 'flat-3b');
   const hello = page.getByTestId('pair-chip-greet');
   await expect(hello).toBeVisible({ timeout: 30_000 });
   await hello.click();
   await missionDone(page, 10);
 
-  /* 2. The Fridge Situation: travel to the market hall, buy food there. */
-  await startMission(page, 'c1-fridge');
+  /* 2. The Fridge Situation: picked up at the market hall, which counts as there. */
   await travel(page, 'market-hall');
+  await startMission(page, 'c1-fridge');
   await expect(page.getByTestId('story-card')).toHaveAttribute('data-step', '1', {
     timeout: 60_000,
   });
@@ -171,8 +177,9 @@ test("Mirek's tab: a decision with a real price", async ({ page }, info) => {
   const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
   await enter(page, storySave(['c1-key-and-note', 'c1-fridge']));
 
-  await startMission(page, 'c1-tab');
+  /* Picked up at the shop's own door, which already counts as arriving. */
   await travel(page, 'late-shelf');
+  await startMission(page, 'c1-tab');
   await expect(page.getByTestId('story-decision')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: shot('05-decision') });
@@ -195,7 +202,8 @@ test('chapter one closes: the square, a closed tab, and home before the knock', 
   const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
   await enter(page, storySave(['c1-key-and-note', 'c1-fridge', 'c1-tab'], { 'mirek-tab': 'pay' }));
 
-  /* 4. Finding People: start it, then close the tab mid-mission. */
+  /* 4. Finding People: start it out of doors, then close the tab mid-mission. */
+  await travel(page, 'market-hall');
   await startMission(page, 'c1-finding-people');
   await page.reload();
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
@@ -229,6 +237,7 @@ test('the story scenes at this size', async ({ page }, info) => {
   const errors = watchErrors(page);
   const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
   await enter(page);
+  await travel(page, 'market-hall');
   const offer = page.getByTestId('story-offer');
   await expect(offer).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: shot('01-offer') });

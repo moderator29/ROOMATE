@@ -5,11 +5,11 @@ players: the game is built from `apps/client/public/`, and a third-party file
 only gets there through `pnpm assets:intake`, which refuses anything that is
 not approved.
 
-| Path               | What it is                                                                | Who writes it                  |
-| ------------------ | ------------------------------------------------------------------------- | ------------------------------ |
-| `register.json`    | One record per candidate: source, licence, facts, status, decision record | The tools only. Never by hand. |
-| `inbox/*.json`     | Batches of new candidates, waiting to be folded in                        | Research lanes (33, 30)        |
-| `candidates/<id>/` | The downloaded file, its licence note and `preview/` images, for review   | The lane that sourced it       |
+| Path               | What it is                                                                                | Who writes it                  |
+| ------------------ | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| `register.json`    | One record per candidate: source, licence, facts, status, decision record                 | The tools only. Never by hand. |
+| `inbox/*.json`     | Batches of new candidates, waiting to be folded in                                        | Research lanes (33, 30)        |
+| `candidates/<id>/` | Licence note, `facts.json` and preview pictures in git; the model itself is a local cache | The lane that sourced it       |
 
 ## The rule
 
@@ -143,6 +143,19 @@ A register entry is the candidate above, without `note`, plus:
 
 `integrationStatus` is `not-started`, `in-progress`, `integrated` or `verified`.
 
+`decision.verdict` and `decision.conditions` record a **conditional approval**: the main
+coordinator wants the candidate, on conditions. It is not an approval. The status stays
+`shortlisted`, `assignedLane` names the lane it is meant for, and the intake refuses it until
+the conditions are met and the coordinator runs the real approval:
+
+```bash
+pnpm assets:status <id> shortlisted --by main-coordinator --lane lane-30 \
+  --why "<the decision, in the coordinator's words>" --conditions "<what must happen first>"
+```
+
+`productionFiles` lists what the intake wrote under `apps/client/public/assets/`. It is empty
+until the intake has run, and the guard fails if an unapproved candidate has any.
+
 ## The commands
 
 ```bash
@@ -156,10 +169,49 @@ pnpm assets:intake <id>               # approved assets only: validate, optimise
 The gallery page itself is a developer tool: `pnpm --filter @roomate/client dev`
 and open `/assets.html`. It is not part of the production build.
 
-## Candidate folders
+## Candidate folders, and the cache
 
-`candidates/<id>/` holds the candidate file, a `LICENCE.md` note (the licence
-name, the page it was read on, the date, who read it) and `preview/`. Only CC0
-files, or files whose licence allows it, are downloaded here, for review only.
-Keep the repository lean: no file over 25 MB; say so in `qualityNotes` and leave
-`candidateFile` as `null` when a file is too large to commit.
+`candidates/<id>/` holds, in git:
+
+- `LICENCE.md`: the licence name, the page it was read on, the date, who read it;
+- `facts.json`: what was measured from the file (`pack-candidate.ts` writes it);
+- the preview pictures.
+
+The model itself (`<id>.glb`) is **not in git**. Models, archives and HDR files under
+`candidates/` are gitignored: they are a local cache, and
+
+```bash
+pnpm assets:fetch <id>        # one candidate
+pnpm assets:fetch --missing   # everything not yet on this machine
+pnpm assets:fetch --all       # fetch everything again
+```
+
+puts them back from the source page the register records. Only Poly Haven's public API and
+public GitHub repositories are fetched. A candidate that is paid or needs an account is
+refused: nothing is bought and no account is used. In the gallery, a candidate whose file is
+not in the cache shows its pictures and the fetch command where the 3D viewer would be.
+
+`candidateFile` in a batch therefore names where the file will be, and the ingest and the
+guard check that `LICENCE.md` and `facts.json` are beside it, not that the model is.
+`candidateFile` is `null` when the source cannot be fetched this way (paid, account-only).
+The guard fails if a model or archive is committed under `assets/gallery/`, or if the folder
+passes 15 MB in git: keep previews small (800 px `.webp`).
+
+## The intake
+
+The intake itself is Lane 23's: `pnpm asset:intake`, described in
+`docs/design/ASSET-INTAKE.md`. It simplifies, writes the levels of detail, encodes KTX2 and
+meshopt, judges the budgets and writes `ASSETS.csv` and `CREDITS.md`.
+
+`pnpm assets:intake <id> --kind <kind> [--out <folder>] [--hero] [--dry-run]` is the
+gallery's door in front of it:
+
+1. **The gate.** Refused unless the candidate is Approved or Assigned with the main
+   coordinator's approval on record, the licence allows commercial use, modification and
+   serving to a browser, and the file is in the local cache. A conditional approval is
+   refused by name.
+2. **The hand-over.** Lane 23's script is run with the licence, source page, author, title
+   and credit line taken from the register.
+3. **The register.** The files named in the script's `<id>.intake.json` are recorded as the
+   entry's `productionFiles`. The status does not move: the implementation lane sets
+   `integrated` when the asset is in the game.

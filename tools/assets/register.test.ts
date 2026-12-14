@@ -8,7 +8,10 @@ import {
   type AssetEntry,
   type InboxEntry,
 } from '../../packages/shared/src/assetRegister.ts';
+import { recipeFor } from './fetch.ts';
 import { foldBatch } from './fold.ts';
+import { intakeRefusal } from './intake-gate.ts';
+import { intakeArguments, writtenFiles } from './intake.ts';
 import { PipelineError, applyStatus } from './pipeline.ts';
 
 const ON = '2026-12-14';
@@ -266,6 +269,53 @@ describe('the approval rule', () => {
   });
 });
 
+describe('a conditional approval', () => {
+  const request = {
+    status: 'shortlisted',
+    by: MAIN_COORDINATOR,
+    why: 'CONDITIONAL APPROVE as a base, not as-is.',
+    conditions: 'Rework the nose; the file is not fetched yet.',
+    lane: 'lane-30',
+    on: ON,
+  } as const;
+
+  it('is recorded at Shortlisted, by the main coordinator, with its conditions', () => {
+    const next = applyStatus(registered({ status: 'shortlisted' }), request);
+    expect(next.status).toBe('shortlisted');
+    expect(next.decision.verdict).toBe('conditional-approve');
+    expect(next.decision.conditions).toContain('Rework the nose');
+    expect(next.decision.assignedLane).toBe('lane-30');
+    expect(next.decision.approvedBy).toBeNull();
+    expect(checkRegister({ version: 1, assets: [next] }, present)).toEqual([]);
+  });
+
+  it('cannot be given by a lane', () => {
+    expect(() => applyStatus(registered(), { ...request, by: 'lane-30' })).toThrow(PipelineError);
+  });
+
+  it('is still refused by the intake', () => {
+    const next = applyStatus(
+      registered({ candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' }),
+      request,
+    );
+    expect(intakeRefusal(next, present)).toContain(
+      'conditionally approved, which is not an approval',
+    );
+  });
+
+  it('is cleared by the real approval', () => {
+    const conditional = applyStatus(registered(), request);
+    const approved = applyStatus(conditional, {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Conditions met',
+      on: ON,
+    });
+    expect(approved.decision.verdict).toBeNull();
+    expect(approved.decision.conditions).toBeNull();
+  });
+});
+
 describe('the guard', () => {
   it('fails a hand-edited approval that does not name the main coordinator', () => {
     const forged: AssetEntry = {
@@ -331,5 +381,145 @@ describe('helpers', () => {
     expect(sourceKey('https://www.Example.org/a/x/?utm=1#top')).toBe(
       sourceKey('http://example.org/a/x'),
     );
+  });
+});
+
+describe('a candidate file that is not in git', () => {
+  const withFile = { candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' };
+  const recordOnly = (path: string): boolean => !path.endsWith('.glb');
+
+  it('is accepted when its licence note and facts are in the repository', () => {
+    const entry = registered(withFile);
+    expect(checkRegister({ version: 1, assets: [entry] }, recordOnly)).toEqual([]);
+  });
+
+  it('is refused without its licence note or facts', () => {
+    const result = foldBatch(
+      [],
+      { lane: 'lane-33', assets: [candidate(withFile)] },
+      {
+        on: ON,
+        fileExists: (path) => !path.endsWith('.glb') && !path.endsWith('LICENCE.md'),
+      },
+    );
+    expect(result.refused[0]?.reason).toContain('LICENCE.md is not in the repository');
+  });
+
+  it('must sit in the folder named after its id', () => {
+    const elsewhere = { ...registered(), candidateFile: 'assets/gallery/candidates/other/x.glb' };
+    expect(checkRegister({ version: 1, assets: [elsewhere] }, present).join('\n')).toContain(
+      'must be under assets/gallery/candidates/park-bench/',
+    );
+  });
+
+  it('is fetched only from open sources', () => {
+    const open = registered(withFile);
+    expect(recipeFor(open)).toMatchObject({ recipe: null });
+    expect(
+      recipeFor({ ...open, source: { ...open.source, url: 'https://polyhaven.com/a/park_bench' } }),
+    ).toEqual({ recipe: 'polyhaven-model' });
+    expect(
+      recipeFor({
+        ...open,
+        source: { ...open.source, url: 'https://polyhaven.com/a/x', needsAccount: true },
+      }),
+    ).toMatchObject({
+      recipe: null,
+      refused: expect.stringContaining('needs an account') as string,
+    });
+  });
+});
+
+describe('the intake gate', () => {
+  const withFile = { candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' };
+
+  it('refuses everything a lane can set', () => {
+    for (const status of ['discovered', 'shortlisted', 'under-review'] as const) {
+      expect(intakeRefusal(registered({ ...withFile, status }), present)).toContain(
+        'Only an asset approved by the main coordinator',
+      );
+    }
+  });
+
+  it('lets an approved candidate with a file through', () => {
+    const approved = applyStatus(registered(withFile), {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Four angles, licence read',
+      on: ON,
+    });
+    expect(intakeRefusal(approved, present)).toBeNull();
+    expect(intakeRefusal(approved, () => false)).toContain('pnpm assets:fetch park-bench');
+  });
+
+  it('refuses a forged approval and a licence that forbids modification', () => {
+    const forged: AssetEntry = { ...registered(withFile), status: 'approved' };
+    expect(intakeRefusal(forged, present)).toContain('no approval by the main coordinator');
+    const fixed = applyStatus(
+      registered({ ...withFile, licence: { ...candidate().licence, modification: false } }),
+      { status: 'approved', by: MAIN_COORDINATOR, why: 'ok', on: ON },
+    );
+    expect(intakeRefusal(fixed, present)).toContain('does not allow modification');
+  });
+});
+
+describe('the hand-over to the intake', () => {
+  const approved = (overrides: Partial<InboxEntry> = {}): AssetEntry =>
+    applyStatus(
+      registered({
+        candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb',
+        ...overrides,
+      }),
+      { status: 'approved', by: MAIN_COORDINATOR, why: 'Four angles, licence read', on: ON },
+    );
+  const options = {
+    kind: 'prop-small',
+    out: 'apps/client/public/assets/props',
+    hero: false,
+    dryRun: false,
+  };
+
+  it('passes the provenance from the register, so it is never typed twice', () => {
+    expect(intakeArguments(approved(), options)).toEqual([
+      'assets/gallery/candidates/park-bench/park-bench.glb',
+      '--kind',
+      'prop-small',
+      '--name',
+      'park-bench',
+      '--out',
+      'apps/client/public/assets/props',
+      '--licence',
+      'CC0-1.0',
+      '--source-url',
+      'https://example.org/a/park-bench',
+      '--author',
+      'A. Maker',
+      '--title',
+      'Park bench',
+    ]);
+  });
+
+  it('carries the credit line for an attribution licence, and refuses one without it', () => {
+    const credited = approved({
+      licence: { ...candidate().licence, name: 'CC BY 4.0', attribution: 'Bench by A. Maker' },
+    });
+    const args = intakeArguments(credited, options);
+    expect(args).toContain('CC-BY-4.0');
+    expect(args).toContain('Bench by A. Maker');
+    const bare = approved({ licence: { ...candidate().licence, name: 'CC BY 4.0' } });
+    expect(intakeArguments(bare, options)).toContain('no credit line');
+  });
+
+  it('refuses a licence the intake does not accept', () => {
+    const odd = approved({ licence: { ...candidate().licence, name: 'Standard marketplace' } });
+    expect(intakeArguments(odd, options)).toContain('not a licence the intake accepts');
+  });
+
+  it('reads the written files from the intake report', () => {
+    expect(
+      writtenFiles({ levels: [{ file: 'a/b.glb' }, { file: 'a/b.lod1.glb' }], pass: true }),
+    ).toEqual(['a/b.glb', 'a/b.lod1.glb']);
+    expect(writtenFiles({ levels: [] })).toBeNull();
+    expect(writtenFiles('nonsense')).toBeNull();
   });
 });

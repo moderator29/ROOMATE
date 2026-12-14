@@ -1,5 +1,22 @@
 # Asset pipeline
 
+## Third-party assets: the gallery tools
+
+Candidates from asset libraries go through the Asset Gallery before anything reaches the
+game. The data, the rules and every command are described in `assets/gallery/README.md`.
+
+| File                               | Job                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `ingest.ts`, `fold.ts`             | Fold `assets/gallery/inbox/*.json` into the register                            |
+| `status.ts`, `pipeline.ts`         | Move a candidate along the pipeline; only the main coordinator approves         |
+| `preview.ts`, `preview-booth.html` | Four studio views of any .glb or .gltf                                          |
+| `glb-facts.ts`                     | Triangles, textures, size and animations, read from the file                    |
+| `pack.ts`                          | A .gltf and its files into one .glb, unchanged                                  |
+| `intake.ts`, `intake-gate.ts`      | The gate in front of Lane 23's `asset:intake`, and the register update after it |
+| `fetch.ts`                         | Refill the local cache of candidate files from their open sources               |
+| `founder-list.ts`                  | Write `docs/design/ASSET-FOUNDER-LIST.md` from the register                     |
+| `squash-shots.ts`                  | Review screenshots small enough to commit                                       |
+
 ## Characters
 
 The three demo raccoons are generated from the approved T-pose images with the

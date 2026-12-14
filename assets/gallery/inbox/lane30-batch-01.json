@@ -1053,7 +1053,7 @@
     },
     {
       "id": "veh-sf-vintage-pink-retro-scooter-classic-3-faa545",
-      "name": "Vintage Pink Retro Scooter – Classic 3D Model",
+      "name": "Vintage Pink Retro Scooter \u2013 Classic 3D Model",
       "category": "Vehicles",
       "subcategory": "Scooters",
       "source": {
@@ -1070,7 +1070,7 @@
         "commercialUse": true,
         "modification": true,
         "redistribution": true,
-        "attribution": "\"Vintage Pink Retro Scooter – Classic 3D Model\" by mata (https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6), licensed under CC BY 4.0"
+        "attribution": "\"Vintage Pink Retro Scooter \u2013 Classic 3D Model\" by mata (https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6), licensed under CC BY 4.0"
       },
       "technical": {
         "formats": ["gltf", "glb", "usdz"],
@@ -1559,7 +1559,7 @@
       "source": {
         "site": "OpenGameArt",
         "url": "https://opengameart.org/content/free-low-poly-vehicles-pack",
-        "creator": "Raphael Gonçalves (rgsdev)",
+        "creator": "Raphael Gon\u00e7alves (rgsdev)",
         "needsAccount": false,
         "paid": false,
         "price": null
@@ -1588,14 +1588,14 @@
       },
       "intendedUse": "Far-tier service vehicles: ambulance, bus, fire engine, police cars, limousine, lorry",
       "replaces": null,
-      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack.",
+      "qualityNotes": "Looked at four angles on the pack's viewer page. Twenty-odd toy-like low-poly vehicles with separated wheels. Far below the hero bar, but CC0, tiny and complete with emergency vehicles nothing else here has. FBX only, so it needs converting. Triangle count is for the whole pack. The downloaded archive is kept out of git (main coordinator, 14 December: models and archives are a local cache); fetch it again from the source page.",
       "previews": [
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-2.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.jpg"
       ],
-      "candidateFile": "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/free_low_poly_vehicles_pack_by_rgsdev.zip",
+      "candidateFile": null,
       "status": "discovered",
       "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE-NOTE.txt). Downloaded for preview only.",
       "licenceVerifiedBy": "lane-30"

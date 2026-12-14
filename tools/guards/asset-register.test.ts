@@ -10,13 +10,17 @@
  * - an id or a source page used twice;
  * - a status of Approved, Assigned, Integrated or Tested and verified whose
  *   decision record does not name the main coordinator as approver;
- * - a preview or candidate file that is not in the repository.
+ * - a preview picture, or a candidate's LICENCE.md or facts.json, that is not in the repository;
+ * - production files on a candidate that is not approved;
+ * - a founder's list that no longer matches the register;
+ * - a model, archive or HDR file committed under assets/gallery/, or that folder over 15 MB.
  *
  * The inbox batches are checked for shape too, so a research lane finds out
  * here, and not when the coordinator runs the ingest.
  */
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -24,6 +28,7 @@ import {
   checkRegister,
   inboxBatchSchema,
 } from '../../packages/shared/src/assetRegister.ts';
+import { FOUNDER_LIST_PATH, founderListFile } from '../assets/founder-list.ts';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const inRepo = (path: string): boolean => existsSync(`${REPO}${path}`);
@@ -32,6 +37,52 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(`${REPO}${pa
 describe('assets/gallery/register.json', () => {
   it('matches the schema and keeps the approval rule', () => {
     expect(checkRegister(readJson('assets/gallery/register.json'), inRepo)).toEqual([]);
+  });
+});
+
+describe('docs/design/ASSET-FOUNDER-LIST.md', () => {
+  it('says what the register says', async () => {
+    const wanted = await founderListFile();
+    const current = inRepo(FOUNDER_LIST_PATH)
+      ? readFileSync(`${REPO}${FOUNDER_LIST_PATH}`, 'utf8')
+      : '';
+    expect(current === wanted, 'out of date: run pnpm assets:founder-list').toBe(true);
+  });
+});
+
+/**
+ * The repository keeps each candidate's record and pictures, never its model:
+ * candidate files are a gitignored cache refilled by `pnpm assets:fetch`.
+ * The main coordinator's ruling of 14 December: the gallery folder stays
+ * under 15 MB in git.
+ */
+const MAX_TRACKED_BYTES = 15 * 1024 * 1024;
+const CACHE_ONLY = /\.(glb|gltf|bin|hdr|exr|zip|fbx|blend)$/i;
+
+function trackedGalleryFiles(): string[] {
+  return execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard', 'assets/gallery'],
+    {
+      cwd: REPO,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  )
+    .split('\0')
+    .filter((path) => path !== '' && existsSync(`${REPO}${path}`));
+}
+
+describe('assets/gallery in git', () => {
+  const files = trackedGalleryFiles();
+
+  it('holds no model, archive or HDR file: those are a local cache', () => {
+    expect(files.filter((path) => CACHE_ONLY.test(path))).toEqual([]);
+  });
+
+  it('stays under 15 MB', () => {
+    const total = files.reduce((sum, path) => sum + statSync(`${REPO}${path}`).size, 0);
+    expect(total, `${(total / 1_048_576).toFixed(1)} MB`).toBeLessThan(MAX_TRACKED_BYTES);
   });
 });
 

@@ -292,7 +292,16 @@ export const decisionSchema = z.strictObject({
   /** Must be `main-coordinator` for Approved and every later status. */
   approvedBy: z.string().trim().min(1).nullable(),
   approvedOn: isoDate.nullable(),
-  /** The implementation lane the approved asset was sent to. */
+  /**
+   * A decision by the main coordinator that is not yet an approval: the
+   * candidate is wanted, on conditions. The status stays Shortlisted, and the
+   * intake still refuses it, until the conditions are met and the coordinator
+   * approves.
+   */
+  verdict: z.enum(['conditional-approve']).nullable(),
+  /** What must happen before a conditional approval becomes an approval. */
+  conditions: z.string().trim().min(1).nullable(),
+  /** The implementation lane the asset is assigned to, or intended for. */
   assignedLane: z.string().trim().min(1).nullable(),
   integrationStatus: integrationStatusSchema,
 });
@@ -329,6 +338,8 @@ export const assetEntrySchema = z.strictObject({
   status: z.enum(ASSET_STATUSES),
   decision: decisionSchema,
   history: z.array(historyEntrySchema),
+  /** Where the intake wrote the game-ready files. Empty until it has run. */
+  productionFiles: z.array(repoPath),
   addedBy: text,
   addedOn: isoDate,
 });
@@ -375,6 +386,8 @@ export const EMPTY_DECISION: AssetDecision = {
   licenceVerifiedBy: null,
   approvedBy: null,
   approvedOn: null,
+  verdict: null,
+  conditions: null,
   assignedLane: null,
   integrationStatus: 'not-started',
 };
@@ -431,6 +444,18 @@ export function checkEntry(entry: AssetEntry): string[] {
     say(`status "${STATUS_LABELS[status]}" must not carry an approval`);
   }
 
+  if (decision.verdict === 'conditional-approve') {
+    if (status !== 'shortlisted') {
+      say('a conditional approval sits at "Shortlisted" until the main coordinator approves');
+    }
+    if (decision.by !== MAIN_COORDINATOR) {
+      say('only the main coordinator gives a conditional approval');
+    }
+    if (decision.conditions === null) say('a conditional approval needs its conditions');
+  } else if (decision.conditions !== null) {
+    say('conditions are recorded only with a conditional approval');
+  }
+
   const needsLane = status === 'assigned' || status === 'integrated' || status === 'verified';
   if (needsLane && decision.assignedLane === null) {
     say(`status "${STATUS_LABELS[status]}" needs decision.assignedLane`);
@@ -450,10 +475,41 @@ export function checkEntry(entry: AssetEntry): string[] {
   if (/^free( download)?$/i.test(licence.name)) {
     say('"free" is not a licence; name the licence the page states');
   }
+  if (entry.productionFiles.length > 0 && !isApprovedStatus(status)) {
+    say('it has production files but is not approved; nothing unapproved goes into the game');
+  }
   if (entry.history.length === 0) say('the history is empty');
   const last = entry.history[entry.history.length - 1];
   if (last !== undefined && last.status !== status) {
     say(`the last history line says "${last.status}" but the status is "${status}"`);
+  }
+  return problems;
+}
+
+/** Where a candidate's own files live: `assets/gallery/candidates/<id>/`. */
+export function candidateFolder(id: string): string {
+  return `assets/gallery/candidates/${id}`;
+}
+
+/**
+ * A candidate file is a local cache entry and is not in git, so it is not
+ * required to exist. What must be in the repository for it is the record:
+ * the licence note and the measured facts, in the candidate's own folder.
+ */
+export function candidateFileProblems(
+  entry: Pick<AssetEntry, 'id' | 'candidateFile'>,
+  fileExists: (repoRelativePath: string) => boolean,
+): string[] {
+  if (entry.candidateFile === null) return [];
+  const folder = candidateFolder(entry.id);
+  const problems: string[] = [];
+  if (!entry.candidateFile.startsWith(`${folder}/`)) {
+    problems.push(`the candidate file must be under ${folder}/`);
+  }
+  for (const record of ['LICENCE.md', 'facts.json']) {
+    if (!fileExists(`${folder}/${record}`)) {
+      problems.push(`${folder}/${record} is not in the repository`);
+    }
   }
   return problems;
 }
@@ -483,13 +539,14 @@ export function checkRegister(
       sources.set(key, entry.id);
     }
     problems.push(...checkEntry(entry));
-    for (const path of [...entry.previews, ...(entry.candidateFile ? [entry.candidateFile] : [])]) {
+    for (const path of entry.previews) {
       if (!path.startsWith('assets/gallery/')) {
         problems.push(`${entry.id}: ${path} is outside assets/gallery/`);
       } else if (!fileExists(path)) {
         problems.push(`${entry.id}: ${path} is not in the repository`);
       }
     }
+    problems.push(...candidateFileProblems(entry, fileExists).map((p) => `${entry.id}: ${p}`));
   }
   for (const [id, count] of ids) {
     if (count > 1) problems.push(`${id}: the id is used ${String(count)} times`);

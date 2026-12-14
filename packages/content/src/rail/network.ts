@@ -17,6 +17,7 @@
  * Every name is ours. No real network, operator, landmark or place.
  */
 
+import { LAMPSIDE, SECOND_CITY, SEED_DISTRICT, THE_GREEN } from '../city/places.js';
 import { LOOP_ROUTE } from '../transit/routes.js';
 
 export type TailwayMode = 'metro' | 'glide' | 'intercity' | 'bus' | 'ferry';
@@ -43,6 +44,12 @@ export interface TailwayDistrict {
   /** Proposed centre and reach, in city metres. Lane 2 owns the layout. */
   readonly centre: CityPoint;
   readonly radius: number;
+  /**
+   * The `SEED_PLACES` id of the district, once it exists as a place. A stop in
+   * a district without one is drawn on the map as listed (named, dimmed, never
+   * offered); Lane 2 sets it when the district is laid out.
+   */
+  readonly place?: string;
 }
 
 export interface TailwayStop {
@@ -95,18 +102,42 @@ export interface TailwayLine {
 
 /** The districts the network serves, with proposed centres (Lane 2 owns them). */
 export const TAILWAY_DISTRICTS: readonly TailwayDistrict[] = [
-  { id: 'market-row', name: 'Market Row', centre: { x: 0, z: 0 }, radius: 140 },
+  {
+    id: 'market-row',
+    name: 'Market Row',
+    centre: { x: 0, z: 0 },
+    radius: 140,
+    place: SEED_DISTRICT,
+  },
   { id: 'ring-road', name: 'The Ring Road', centre: { x: 190, z: 30 }, radius: 90 },
   { id: 'tower-quay', name: 'Tower Quay', centre: { x: 450, z: 60 }, radius: 120 },
-  { id: 'lampside', name: 'Lampside', centre: { x: 380, z: -260 }, radius: 110 },
+  {
+    id: 'lampside',
+    name: 'Lampside',
+    centre: { x: 380, z: -260 },
+    radius: 110,
+    place: LAMPSIDE,
+  },
   { id: 'hillcrest', name: 'Hillcrest', centre: { x: 60, z: -440 }, radius: 150 },
   { id: 'larkhill', name: 'Larkhill', centre: { x: -360, z: -160 }, radius: 150 },
   { id: 'old-lanes', name: 'The Old Lanes', centre: { x: -60, z: 340 }, radius: 120 },
-  { id: 'the-green', name: 'The Green', centre: { x: -420, z: 300 }, radius: 150 },
+  {
+    id: 'the-green',
+    name: 'The Green',
+    centre: { x: -420, z: 300 },
+    radius: 150,
+    place: THE_GREEN,
+  },
   { id: 'waterfront', name: 'The Waterfront', centre: { x: 390, z: 440 }, radius: 120 },
-  { id: 'airport', name: 'Airport district', centre: { x: 1400, z: 150 }, radius: 260 },
-  { id: 'villa-estate', name: 'The villa estate', centre: { x: -80, z: -720 }, radius: 150 },
-  { id: 'saltmere', name: 'Saltmere', centre: { x: 5200, z: -1800 }, radius: 1000 },
+  { id: 'airport', name: 'Riverside Airport', centre: { x: 1400, z: 150 }, radius: 260 },
+  { id: 'villa-estate', name: 'Linden Gate', centre: { x: -80, z: -720 }, radius: 150 },
+  {
+    id: 'saltmere',
+    name: 'Saltmere',
+    centre: { x: 5200, z: -1800 },
+    radius: 1000,
+    place: SECOND_CITY,
+  },
 ];
 
 /** The Loop's seven kerbs, as network stops in Market Row. */

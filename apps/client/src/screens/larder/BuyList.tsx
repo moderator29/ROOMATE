@@ -6,7 +6,7 @@
  * cheapest thing on a stall is rarely the thing that feeds anybody.
  */
 
-import { ShoppingBasket } from 'lucide-react';
+import { ShoppingBasket } from '../lifekit/icons.ts';
 import { catalogueItem, foodTagPhrase, formatList, larderText, recipe } from '@roomate/content';
 import type { ShoppingList } from '@roomate/sim';
 import { Button, CoinChip, EmptyState, Panel } from '../../ui/index.ts';

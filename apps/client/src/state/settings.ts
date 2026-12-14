@@ -7,7 +7,7 @@
  * element both need telling.
  *
  * Three jobs:
- *   1. The three volume sliders and the mute drive the audio bus.
+ *   1. The volume sliders and the mute drive the audio buses.
  *   2. Text size, contrast, graphics quality and reduced motion are written
  *      to the document element, where `styles/accessibility.css` and
  *      the renderer can read them.
@@ -21,14 +21,25 @@ import { setHapticsEnabled } from '../ui/index.ts';
 import { useProfile, type Settings } from './profile.ts';
 
 /**
- * The sliders are a chain: master scales both channels, and the Den's two
+ * The sliders are a chain: master scales every bus, and the Den's two
  * switches cut them. Off is silent, not quiet — a switch that only turned
- * the music down would be a switch that did not work.
+ * the music down would be a switch that did not work. The city's ambience
+ * and other players' voices are sound, not music, so the sound switch cuts
+ * them; each has its own slider (SOUND.md §4).
  */
-function channels(settings: Settings): { music: number; sfx: number; muted: boolean } {
+function channels(settings: Settings): {
+  music: number;
+  sfx: number;
+  ambience: number;
+  voice: number;
+  muted: boolean;
+} {
+  const sound = settings.sound ? settings.masterVolume : 0;
   return {
     music: settings.music ? settings.masterVolume * settings.musicVolume : 0,
-    sfx: settings.sound ? settings.masterVolume * settings.soundVolume : 0,
+    sfx: sound * settings.soundVolume,
+    ambience: sound * settings.ambienceVolume,
+    voice: sound * settings.voiceVolume,
     muted: settings.muted,
   };
 }

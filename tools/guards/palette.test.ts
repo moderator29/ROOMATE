@@ -37,6 +37,7 @@ const CLIENT = join(REPO, 'apps/client/src');
 /** Where the palette itself is allowed to be written out in full. */
 const TOKEN_FILES = new Set([
   'apps/client/src/styles/tokens.css',
+  'apps/client/src/styles/themes.css',
   'apps/client/src/styles/accessibility.css',
 ]);
 
@@ -115,8 +116,18 @@ describe('one palette', () => {
     expect(broken).toEqual([]);
   });
 
-  it('keeps no stylesheet that repaints the tokens on the hour', () => {
-    const swapping = files.filter((file) => /html\[data-theme/.test(file.source));
+  /*
+   * The place themes of 14 December (`styles/themes.css`) are allowed: they
+   * tint the `--theme-*` layer over the brand. What stays forbidden is the
+   * old mistake, a theme block that rewrites the brand's own `--c-*` tokens,
+   * which is how the Jar went indigo and Work went olive.
+   */
+  it('keeps no stylesheet that repaints the brand tokens under a theme', () => {
+    const swapping = files.filter((file) =>
+      [...file.source.matchAll(/\[data-theme[^\]]*\][^{]*\{([^}]*)\}/g)].some((m) =>
+        /--c-[a-z-]+\s*:/.test(m[1] ?? ''),
+      ),
+    );
     expect(swapping.map((file) => file.path)).toEqual([]);
   });
 });

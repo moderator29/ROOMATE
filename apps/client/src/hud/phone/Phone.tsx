@@ -44,6 +44,7 @@ import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useRouter, type Route } from '../../state/router.ts';
 import { usePhone, unreadCount, type PhoneApp } from '../../state/phone.ts';
+import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useFlatThread } from './useFlatThread.ts';
 import { Messages } from './Messages.tsx';
 import { Wallet } from './Wallet.tsx';
@@ -157,6 +158,8 @@ export function Phone(): React.JSX.Element | null {
   const clock = useGameStore((s) => s.clock);
   const balance = useGameStore((s) => s.household.balance);
   const thread = useFlatThread();
+  /* The phone's own OS look, while it is out. */
+  useActivityTheme('phone', open);
   const panel = useDismissable(open, hide);
   const { mounted, state } = usePresence(open, EXIT_MS);
 

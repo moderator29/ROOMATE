@@ -10,7 +10,7 @@
  * nothing depends on hover.
  */
 
-import { Hammer } from 'lucide-react';
+import { Hammer } from '../../ui/icons/index.ts';
 import { BEATS_PER_SHIFT, formatNumber, shiftById, tw } from '@roomate/content';
 import { Button, Meter, Panel } from '../../ui/index.ts';
 import { useWork, type ShiftRun } from './workStore.ts';

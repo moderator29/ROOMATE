@@ -1,4 +1,4 @@
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from '../ui/icons/index.ts';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Badge, Button, Meter, Panel, Screen, cx, vars } from '../ui/index.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';

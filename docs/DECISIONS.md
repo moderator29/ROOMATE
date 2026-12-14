@@ -2263,6 +2263,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+
+## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
+
+- **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
+- **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
+- **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
+- **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
+- **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
+  \
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2307,6 +2319,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
+## 14 December 2026, late night: Lane 29, district nights and crowd walla
+
 - **14 Dec · Walla follows the crowd's own share, three tiers, outdoors and in.**
   - What: sparse, busy and packed walla beds, each a separate CC0 recording, cross-faded on the crowd share the crowd on screen is drawn from (`WALLA_TIERS`); rooms take three quarters of the street's share. Lane 17 can report its real count with `reportCrowdShare`.
   - Why: the ear should hear what the eye sees, and one murmur at every density gives the loop away. Sparse recordings are low-passed hard so no word is understood (global game, D-S4's spirit).

@@ -14,7 +14,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { j, t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import {
+  Armchair,
+  Brush,
+  ChefHat,
+  Route,
+  Settings,
+  ShowerHead,
+  Sparkles,
+  Tv,
+} from '../ui/icons/index.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
@@ -23,6 +32,7 @@ import { Curtain } from './Curtain.tsx';
 import { CoinPill } from './CoinPill.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
+import { useInterfaceHour } from '../ui/useInterfaceHour.ts';
 import { HudFlags } from './HudFlags.tsx';
 import { Nameplates } from './Nameplates.tsx';
 import { PairChips } from './PairChips.tsx';
@@ -58,6 +68,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   // The time of day reaches the whole HUD from here: one attribute, and the
   // stylesheet tints every card and pill off it.
   const phase = useGameStore((s) => s.phase);
+  useInterfaceHour(phase);
   const nameplates = useProfile((s) => s.settings.nameplates);
   /* Read once per mount: the control the flat draws must not change under a
      player's thumb halfway through a game. */

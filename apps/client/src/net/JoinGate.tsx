@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Play } from '../ui/icons/index.ts';
 import { PLAYABLE_CHARACTERS, t } from '@roomate/content';
 import { normaliseRoomCode, type CharacterId } from '@roomate/shared';
 import { unlockAudio } from '../audio/bus.ts';

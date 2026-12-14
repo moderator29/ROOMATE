@@ -6,7 +6,7 @@
  * the difference between a cookbook and a locked door.
  */
 
-import { CookingPot, Flame } from 'lucide-react';
+import { CookingPot, Flame } from '../../ui/icons/index.ts';
 import {
   foodTagPhrase,
   formatList,

@@ -11,7 +11,7 @@
  */
 
 import { useState } from 'react';
-import { Bike, Car, Truck } from 'lucide-react';
+import { Bike, Car, Truck } from '../../ui/icons/index.ts';
 import type { VehicleKindId } from '@roomate/content';
 import type { VehicleGroup } from '@roomate/sim';
 import { previewSrc } from './previews.ts';

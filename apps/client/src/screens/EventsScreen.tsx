@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, Check, ListChecks, Zap } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, ListChecks, Zap } from '../ui/icons/index.ts';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,

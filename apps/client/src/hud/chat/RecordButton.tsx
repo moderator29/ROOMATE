@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Mic } from 'lucide-react';
+import { Mic } from '../../ui/icons/index.ts';
 import { CHAT_GUARD, tc } from '@roomate/content';
 import { CHAT_WIRE } from '@roomate/shared';
 import { feedback } from '../../ui/index.ts';

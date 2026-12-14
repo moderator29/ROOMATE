@@ -21,7 +21,7 @@ import {
   Refrigerator,
   ShoppingBasket,
   TriangleAlert,
-} from 'lucide-react';
+} from '../../ui/icons/index.ts';
 import {
   formatCoins,
   larderText,

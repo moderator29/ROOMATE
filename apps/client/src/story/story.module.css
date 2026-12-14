@@ -107,37 +107,7 @@
 /* --- the way out of watching -------------------------------------------- */
 
 .skip {
+  composes: skip from '../ui/family.module.css';
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-1);
-  min-height: 44px;
   margin-top: var(--s-1);
-  padding: 0 var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-s);
-  background: var(--c-night-deep);
-  color: var(--c-cream-soft);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
-}
-
-.skip:hover {
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-}
-
-.skip:active {
-  transform: translateY(1px);
-}
-
-.skip:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }

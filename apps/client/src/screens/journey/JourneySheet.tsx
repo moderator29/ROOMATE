@@ -12,7 +12,7 @@
  */
 
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X } from '../../ui/icons/index.ts';
 import { j } from '@roomate/content';
 import { cx, feedback, usePresence } from '../../ui/index.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';

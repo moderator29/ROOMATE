@@ -24,7 +24,7 @@ import {
   Sofa,
   Store,
   Trees,
-} from 'lucide-react';
+} from '../../ui/icons/index.ts';
 import { purposeDefOf } from '../../map/placePurpose.ts';
 import { vars } from '../../ui/index.ts';
 import styles from './map.module.css';

@@ -6,7 +6,7 @@
  * a single date.
  */
 
-import { Snowflake, Package, Soup, Trash2, Utensils } from 'lucide-react';
+import { Snowflake, Package, Soup, Trash2, Utensils } from '../../ui/icons/index.ts';
 import { larderText, mealDef, type LarderPlaceId } from '@roomate/content';
 import type { FoodLife, OwnedItem } from '@roomate/sim';
 import { Button, Chip } from '../../ui/index.ts';

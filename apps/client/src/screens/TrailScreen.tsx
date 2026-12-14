@@ -10,7 +10,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ArrowDownUp, Search } from 'lucide-react';
+import { ArrowDownUp, Search } from '../ui/icons/index.ts';
 import { formatNumber, t, type CopyId } from '@roomate/content';
 import {
   filterLedger,

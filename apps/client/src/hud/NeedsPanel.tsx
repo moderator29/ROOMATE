@@ -20,7 +20,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Heart, Smile, Soup } from 'lucide-react';
+import { Heart, Smile, Soup } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, type HudMeterKey } from '@roomate/content';
 import { haptic, NeedBar, needLevel, useCountUp, useFlashOnChange } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';

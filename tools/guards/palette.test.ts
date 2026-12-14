@@ -37,6 +37,7 @@ const CLIENT = join(REPO, 'apps/client/src');
 /** Where the palette itself is allowed to be written out in full. */
 const TOKEN_FILES = new Set([
   'apps/client/src/styles/tokens.css',
+  'apps/client/src/styles/identity.css',
   'apps/client/src/styles/accessibility.css',
 ]);
 

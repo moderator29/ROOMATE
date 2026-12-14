@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Shirt, X } from 'lucide-react';
+import { Shirt, X } from '../ui/icons/index.ts';
 import {
   SLOT_EMPTY,
   SLOT_LABEL,

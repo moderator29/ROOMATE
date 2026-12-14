@@ -16,7 +16,7 @@
  */
 
 import { useEffect } from 'react';
-import { CarFront, Hand, LogOut } from 'lucide-react';
+import { CarFront, Hand, LogOut } from '../../ui/icons/index.ts';
 import { tt } from '@roomate/content';
 import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';

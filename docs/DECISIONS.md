@@ -2013,6 +2013,15 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec evening · Rooms are separated by full-height walls with doors**, never low dividers, in every interior except Flat 3B until he rules on it.
 - **14 Dec evening · Messaging is an inbox first**: every conversation is listed, tapping one opens the direct message, and group chats have invites.
 - **14 Dec · Hotels design ruled** (`docs/design/HOTELS.md`). The lift becomes a shared building part with a simple controller, built by Lane 2. Number 14's curtain move switches to it once it is built. Hotels are built by Lane 1, as LANES.md queues them.
+
+## 14 December 2026: story missions (Lane 8)
+
+- **The story is a line, not a board.** One mission is offered at a time, in chapter order, from a pill in the HUD's top-left column. Free roam is never locked by it.
+- **The world reports, the sim decides.** Every way of getting somewhere (a door, a counter in reach, on foot to a doorstep or the square, a journey) is reported as the same `arrived` event; talking to a roommate and buying at a counter are reported the same way. Nothing on screen ticks an objective. If the objective asks for the place the raccoon already stands in, it counts at once, so nobody walks away and back to prove it.
+- **Money moves before it is named.** A reward is earned through the Jar and claimed in the save before the card says "+10 to the Jar"; a priced option (Mirek's tab) is checked with `canChoose`, then debited through the Jar, then reported. A reward a closed tab left owed is paid the next time the game is up.
+- **Story trust is real trust.** The story keeps its running total per roommate in its save and hands it to the flat's roommates on mount (they are rebuilt each session), then each new nudge as the difference.
+- **Scenes never trap.** One tap per line, Skip per scene, a decision can be put off with "Not yet" and comes back from the pill.
+
 - **14 Dec · Cast costumes** (`docs/design/CAST-COSTUMES.md`). Approved looks stay as they are. A work costume is a second outfit worn only on shift. Small work pieces (hard hat, hi-vis, apron, tabard, lanyard, tool belt, white coat) are wearables on sockets, built now by Lane 7. Full costumes wait for the founder's art, as he asked to design them. Barefoot stays the default; safety boots are worn only on the building site, and the Night Nurse wears clogs on shift. The Night Nurse keeps her home in Flat 3C and works the night shift at the Mend. Lettering and maker marks on clothes are removed (the Meter Man's chest, the Influencer's hat label, the swoosh-shaped trainer mark).
 - **14 Dec 17:00 · The quality bar** (`docs/QUALITY-BAR.md`). He set a high-fidelity third-person city game as the visual bar for the whole game, while keeping our identity. This overrides GRAPHICS.md wherever they disagree: the look moves from flat colours to PBR materials, real light, post-processing by device tier, dense and ordered streets, and no void anywhere. Raccoons, humour, the global setting and invented names stay. The first load stays small, and high-resolution textures stream in after it. Graphics-pipeline work (lighting, post-processing, materials, skyline) is Lane 2's first job.
 - **14 Dec 17:25 · Context themes replace one cream-and-gold look.** He asked for real-world UI with colour that changes through the experience. Tokens gain a theme layer keyed by place and activity: hospital, airport, night, market, forest, beach, snow, phone, home. Each tints surfaces, accents and choice lists, and the brand base stays underneath. Gold is only the primary action and anything earned. Lane 5 builds the theme layer in the design system, and every lane uses it.
@@ -2135,6 +2144,24 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: ffmpeg in the intake tool, howler in the client. No new dependency.
   - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
 
+## 14 December 2026, late night: Lane 16, the sound engine (item 2)
+
+- **D-S6. The engine plays through Web Audio directly, on Howler's own context.**
+  - What: beds, emitters, music and the scattered life are AudioBufferSource voices on a bus graph the engine builds on `Howler.ctx`; Howler keeps the one-shots with no place (footsteps under the raccoon, an object's voice) and the unlock. Howler's auto-suspend is turned off, because it only counts Howler's own sounds and would put the city to sleep after 30 s without a footstep.
+  - Why: a voice cap, a loop that resumes in phase, a panner per emitter and ramps instead of timers all need the nodes; Howler hides them. No new dependency.
+- **D-S7. The world bus keeps the saved key `sfx`.**
+  - What: SOUND.md §4 renames the effects channel to `world`; the saved setting and the profile field keep their old names (`sfx`, `soundVolume`), and only the engine calls the bus `world`.
+  - Why: a saved slider carries over with no migration, and Lane 5's Settings screen keeps working untouched.
+- **D-S8. Ambience and voices are cut by the sound switch, each with its own slider.**
+  - What: two new profile settings, `ambienceVolume` (0.8) and `voiceVolume` (1). The Den's sound switch cuts effects, ambience and voices; the music switch cuts music only.
+  - Why: the city's air is sound, not music. Before this, turning the tune off also silenced the city.
+- **D-S9. The life next door is heard only through a portal opened wide.**
+  - What: an interior plays its district's beds through the walls, but the district's scattered life (a car, a coin, a stall call) only plays when that zone is heard at half level or more, which means standing in an open doorway or on the balcony.
+  - Why: a coin landing through a wall reads as a sound the player made, and the HUD test that no control makes a money sound must stay true indoors.
+- **D-S10. The voice tier comes from the screen and the pointer until Lane 2 publishes device tiers.**
+  - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
+  - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
@@ -2177,3 +2204,53 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the coordinator's instruction, and the registry is still being built on cloud A.
 - **Proposals, never actions.** Each action is typed `looking` or `consequential` in content; a consequential proposal can only be built with `confirm: 'required'`. Nosy has no route of its own to the server.
 - **No model SDK now.** The provider interface comes in item 4 with a knowledge-only default. No dependency is added until a key exists, and then it is logged here first.
+
+## 14 December 2026, late night: three machines, twenty-four lanes
+
+- **Work runs on three machines.**
+  - What: the main session runs Lanes 1 to 12. Cloud A runs Lanes 13, 14, 15, 19, 20 and 21 on `claude/cloud-a-city`. Cloud B runs Lanes 16, 17, 18, 22, 23 and 24 on `claude/cloud-b-life`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`.
+  - Why: the founder approved more machines ("get the extra session and split it"). One machine (4 CPUs, 15 GB) could not carry 18 lanes. Each cloud session costs about as much usage as the main session.
+- **Six more lanes, 19 to 24.**
+  - What: vehicle design, the mall, roads and street construction, people at work and costumes, performance and the asset pipeline, and the AI copilot.
+  - Why: each one was the heaviest remaining part of an overloaded lane (12, 11, 2, 7, 2 and 6, and 6). The founder asked for more agents.
+- **Rail headways are 15 to 30 sim minutes.**
+  - What: Lane 14's proposal is approved.
+  - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.
+
+## 14 December 2026, late night: Cloud C, five more lanes, the identity system
+
+- **Why.** The founder sent sixteen architecture and interiors images and asked for more agents, a ROOMATE identity system for every icon, button and flow, story mode on the new flows, and more sounds with where and when each plays.
+- **Cloud C** runs Lanes 25–29 on `claude/cloud-c-identity-homes`, under `docs/CLOUD-SESSIONS.md`.
+- **Moves.** Icons, buttons and motion go from Lane 5 to Lane 25 (Lane 5 keeps the screens). Homes other than Flat 3B go from Lane 7 to Lane 26. Hotels go from Lane 1 to Lane 27. Planting and EZ-Tree go from Lane 2 to Lane 28. The sound catalogue and sourcing go to Lane 29; Lane 16 keeps the engine.
+- **Story mode** (Lane 8) adopts Lane 25's parts as they land.
+- **References** are studied, never copied; the galleries are not downloaded into the game.
+
+## 14 December 2026, late night: vehicle collection, residential showcase
+
+- **Vehicles run on existing lanes, as he asked: no new agents.** The owners are Lane 19 (collection, sourcing, fictional makers, pipeline), Lane 12 (gameplay), Lane 3 (raccoon on board), Lane 25 with Lane 5 (showroom and cards), Lane 23 (budgets) and Lane 11 (dealerships). Details are in `docs/LANES.md` "The vehicle collection programme".
+- **Proof before scale.** One car, one superbike and one scooter must work in the running game before the collection expands.
+- **Sourcing.** Paid models are shortlisted with price and licence, and wait for his word. Marketplace licences are checked one by one; "downloadable" is not a licence.
+- **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
+- **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
+
+## 14 December 2026, late night: the box office's calendar (Lane 13)
+
+- **The flat's room keeps its own sim calendar for ticket sales.**
+  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
+    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
+    A night is judged past, on sale or sold out on that clock. The programme's seed is the
+    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
+  - Why: the sim clock is still the client's, and a clock the client reports could be
+    wound back to buy a sold-out night. The server has to own the calendar it sells on.
+    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
+    place to change.
+
+## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
+
+- **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
+  - What: buses every 15 to 30 sim minutes, the Copper Line, the Moss Line and the Glide every 20, the River Ferry every 30; the Saltmere Express every 120 and the Saltmere Ferry three times a day.
+  - Why: a timetable a player can read and actually catch; few vehicles to simulate and draw (seventeen in service across the whole network at the busiest minute, measured); and still frequent at game speed, because a sim minute is 1.5 real seconds, so a 20-minute headway is a train every 30 real seconds.
+- **14 Dec · The platform show is tuned per mode so it fits inside the headway.**
+  - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
+  - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
+- **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.

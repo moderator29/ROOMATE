@@ -1,44 +1,37 @@
 /**
  * The flat's quiet, following the raccoon from room to room.
  *
- * Four beds play at once and only their balance changes, so a doorway is a
- * cross-fade rather than a cut. The bathroom also opens a reverb send, which
- * is why a step on its tile rings and the same step on the landing does not.
- *
- * Cheap on purpose: the mix is recomputed a few times a second rather than
- * every frame, and only numbers that actually moved are written. Reduced
- * motion does not silence any of this — a room tone is not motion.
+ * The flat's zone has a bed per kind of room, and each follows a live
+ * weight this hands the engine: four numbers that always add up to one, so
+ * a doorway is a cross-fade rather than a cut. It also opens the bathroom's
+ * reverb send, which is why a step on its tile rings and the same step on
+ * the landing does not. The engine plays, fades and caps; this only says
+ * where in the flat the ear is, four times a second.
  */
 
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
-import { loopSound, setSoundGain, stopSound } from './bus.ts';
-import { setRoomWet } from './reverb.ts';
+import { setSoundInput } from './engine/engine.ts';
 import { bathroomWet, TONES, toneWeights } from './roomTone.ts';
 
-/** Seconds between mixes. Four a second is under the ear's notice. */
+/** Seconds between readings. Four a second is under the ear's notice. */
 const INTERVAL = 0.25;
+
+/** The input each bed of the flat's zone follows (`SOUND_ZONES['flat-3b']`). */
+const inputOf = (tone: (typeof TONES)[number]): string => `room.${tone}`;
+const REVERB = 'reverb.bathroom';
 
 export function RoomTone({ motion }: { readonly motion: MotionRef }): null {
   const since = useRef(INTERVAL);
 
-  useEffect(() => {
-    for (const tone of TONES) {
-      setSoundGain(tone, 0);
-      loopSound(tone);
-    }
-    // The fridge is the one appliance that is always on. It rides the
-    // kitchen's own weight, so it is heard from the doorway and not in bed.
-    setSoundGain('fridgeHum', 0);
-    loopSound('fridgeHum');
-    return () => {
-      for (const tone of TONES) setSoundGain(tone, 0);
-      setSoundGain('fridgeHum', 0);
-      stopSound('fridgeHum');
-      setRoomWet(0);
-    };
-  }, []);
+  useEffect(
+    () => () => {
+      for (const tone of TONES) setSoundInput(inputOf(tone), null);
+      setSoundInput(REVERB, null);
+    },
+    [],
+  );
 
   useFrame((_, delta) => {
     since.current += delta;
@@ -46,9 +39,8 @@ export function RoomTone({ motion }: { readonly motion: MotionRef }): null {
     since.current = 0;
     const { x, z } = motion.current;
     const weights = toneWeights(x, z);
-    for (const tone of TONES) setSoundGain(tone, weights[tone]);
-    setSoundGain('fridgeHum', weights.toneKitchen);
-    setRoomWet(bathroomWet(x, z));
+    for (const tone of TONES) setSoundInput(inputOf(tone), weights[tone]);
+    setSoundInput(REVERB, bathroomWet(x, z));
   });
 
   return null;

@@ -19,12 +19,13 @@ import {
   GROCER,
   HARDWARE_STALL,
   HOME_BUILDING,
-  LAMPSIDE,
   MARKET_BUILDING,
   MARKET_ROW_ANCHORS,
+  SEED_CITY,
+  SEED_PLACES,
   SHOP_ANCHORS,
   SHOWROOM,
-  THE_GREEN,
+  type SeedPlace,
 } from '../city/places.js';
 
 export interface TransitStop {
@@ -153,63 +154,49 @@ export interface KerbDestination {
 }
 
 /**
- * Everywhere the Kerb will take you, and two places it will not.
+ * Everywhere the Kerb will take you, and the places it will not yet.
  *
- * The two refusals are deliberate and they are the honest kind: Lampside and
- * The Green are `listed` in `city/places.ts` — real pins, named, with a line
- * saying what they are — and no service reaches them until they are built.
+ * Derived, never declared: the Loop's own kerbs, each described by the line
+ * of the place it serves (`city/places.ts`), and every district of the city
+ * that is `listed` there. A district is refused honestly — named, with its
+ * own line, and nothing offered — until it is built. The destination
+ * registry (`destinations.ts`, Lane 15) is the one list of places; this is a
+ * view of it for the kerb, so the two can never disagree.
+ *
+ * Coordinates are district metres for the kerbs. A listed district stands at
+ * its city position, which is the same frame: Market Row's origin is the
+ * city's origin (`docs/design/TRAIN.md` §4).
  */
-/** What is at each kerb, in twelve words or fewer. One line each, no filler. */
-const KERB_LINES: Readonly<Record<string, string>> = {
-  'late-corner': 'The late shop, open when nothing else is.',
-  'crate-steps': 'The grocer. Vegetables, and a queue.',
-  'thread-corner': 'Second-hand clothes, on a rail, out front.',
-  'hall-steps': 'The market hall, and everything inside it.',
-  'works-end': 'Hardware. Buckets, nails, and a kettle.',
-  'long-room-gate': 'Furniture nobody could carry home.',
-};
+const PLACE_BY_ID: ReadonlyMap<string, SeedPlace> = new Map(
+  SEED_PLACES.map((place) => [place.id, place]),
+);
 
 export const KERB_DESTINATIONS: readonly KerbDestination[] = [
   ...LOOP_ROUTE.stops.slice(1).map((stop): KerbDestination => ({
     id: stop.id,
     name: stop.name,
-    line: KERB_LINES[stop.id] ?? stop.name,
+    line: PLACE_BY_ID.get(stop.placeId)?.line ?? stop.name,
     placeId: stop.placeId,
     x: stop.x,
     z: stop.z,
     served: ['flag', 'loop'],
     walkable: true,
   })),
-  {
-    id: 'row-end',
-    name: 'Row End',
-    line: 'The far end of the Row, past the stalls.',
-    placeId: LOOP_ROUTE.stops[4]?.placeId ?? HOME_KERB.placeId,
-    x: 96,
-    z: -44,
-    served: ['flag'],
-    walkable: true,
-  },
-  {
-    id: 'lampside',
-    name: 'Lampside',
-    line: 'The next district over. Nothing runs there yet.',
-    placeId: LAMPSIDE,
-    x: 0,
-    z: 0,
+  ...SEED_PLACES.filter(
+    (place) =>
+      place.status === 'listed' &&
+      place.id.startsWith(`${SEED_CITY}/`) &&
+      place.id.split('/').length === SEED_CITY.split('/').length + 1,
+  ).map((place): KerbDestination => ({
+    id: place.id.split('/').pop() ?? place.id,
+    name: place.name,
+    line: place.line,
+    placeId: place.id,
+    x: place.position.x,
+    z: place.position.z,
     served: [],
     walkable: false,
-  },
-  {
-    id: 'the-green',
-    name: 'The Green',
-    line: 'Parkland across the city. Nothing runs there yet.',
-    placeId: THE_GREEN,
-    x: 0,
-    z: 0,
-    served: [],
-    walkable: false,
-  },
+  })),
 ];
 
 export function stopById(id: string): TransitStop | undefined {

@@ -662,6 +662,80 @@ lanes touch them.
 
 ---
 
+## 14b. How to add a sound, and how to place it (built, 14 December)
+
+For Lane 29 (the catalogue) and every lane that makes noise. The engine is
+`apps/client/src/audio/engine/`; its tuning and the zone registry are
+`packages/content/src/soundscape/`. Nobody sets a bus gain by hand.
+
+### Add a sound
+
+1. **The file.** Mono MP3 under `apps/client/public/assets/audio/<name>.mp3`
+   (several takes: `<name>-1.mp3`, `-2`, `-3`). Kebab-case, no brand or game
+   names. Beds and loops 12 to 20 s and seamless; one-shots trimmed tight.
+   Until the intake script (item 4) lands, encode as today's set: 32 kbps
+   beds, 48 to 64 kbps one-shots.
+2. **The licence log.** One row in `ASSETS.csv` (file, the exact download
+   page URL, licence, author, tool, date, bytes). CC0 first; CC-BY also gets a
+   line in `CREDITS.md`. No licence on the page, no download. Our own
+   synthesis: a recipe in `tools/audio/make-sounds.ts` and "ROOMATE original".
+3. **The level.** An entry in `AUDIO_LEVELS` (`packages/content/src/audio.ts`),
+   camelCase id, 0 to 1. This key _is_ the sound's id everywhere. Optional
+   pitch spread in `AUDIO_PITCH_SPREAD`.
+4. **The file and channel.** One line in `SHAPES` in
+   `apps/client/src/audio/sounds.ts`: `{ file: 'name', channel }`, or
+   `takes('name')`, plus `loop: true` for a loop. Channel picks the slider:
+   `ambience` (beds and scattered life), `sfx` (the world bus: foley,
+   emitters, one-shots), `music` (the theme only; venue music is world sound
+   from a speaker). There is no `ui` channel: controls make no sound, and a
+   test keeps it that way. `sounds.test.ts` checks every id has a file.
+
+### Place a sound
+
+**In a zone** (`SOUND_ZONES` in `packages/content/src/soundscape/zones.ts`):
+
+- **Bed** (a loop under a place): `{ sound, gain, hours?, weather?, drive?, input? }`.
+  `hours: [from, to)` on the sim clock, wrapping midnight when `from > to`.
+  `weather: 'wet' | 'dry'`. `drive`: `'crowd'` (the street's crowd curve,
+  never silent), `'stalls'` (crowd squared, gone at night), `'rain'`, `'wind'`,
+  or `'constant'`. `input`: a live number a scene sets with
+  `setSoundInput(key, value)` (the flat's room blend).
+- **Scatter** (life over the bed, at random moments): `{ sound, hours, gap,
+gain, rate, weather?, drive?: 'wind' }`. `gap` is seconds between two;
+  `gain` and `rate` are ranges. Keep gains at 0.6 or under.
+- **Fixed emitter** (at an object): `{ id, sound, at: {x, y, z}, cls, gain?,
+loop?, pulse?: { first, every: [lo, hi] } }`. `cls` is the distance class:
+  `tiny` (till beep), `small` (fan), `medium` (door), `large` (engine),
+  `huge` (ferry horn), `area` (a box: fountain, shoreline).
+- **Portal** (a door or window to another zone): `{ id, to, kind:
+'openDoor' | 'window' | 'closedDoor', x: [a, b], z: [a, b] }`.
+- **A new zone**: add its id to `SOUND_ZONE_IDS`, its entry to `SOUND_ZONES`
+  (an interior names `outside` and `insulation`), and map its place ids in
+  `zoneOf` (`audio/engine/rules.ts`). `rules.test.ts` fails if any zone names
+  a sound the set does not have or is silent at any hour.
+
+**From a scene, at run time** (`import { ... } from '../audio'`):
+
+```ts
+const fryer = registerEmitter({ sound: 'fryerSizzle', at: () => pos, cls: 'small', loop: true });
+fryer.setActive(open);
+fryer.setGain(0.7);
+fryer.dispose();
+useSoundEmitter(meshRef, { sound: 'acHum', loop: true, active: acOn }); // R3F object
+playAt('doorOpen', { x, y, z }, { cls: 'medium' }); // one-shot in the world
+useSoundZone('mend-ward'); // a sub-zone while mounted
+registerPortal({ to: 'market-row', kind: 'window', x: [a, b], z: [c, d] });
+setWeatherAudio({ rain, windMps, crowd }); // Lane 2, once WeatherNow lands
+announce('the-mend'); // the zone's chime, ducked
+```
+
+Every emitter is virtual until it is loud enough to win one of the tier's
+voices (phone 20, tablet 28, desktop 40). Check placement with
+`window.__roomateSound()` under `?debug=1`: zone, zones heard through the
+walls, each bed's level, voices against the cap, the tick's cost.
+
+---
+
 ## 15. Acceptance
 
 Each item is a test or a recorded listen with the probe numbers in the

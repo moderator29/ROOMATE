@@ -36,6 +36,7 @@ import {
   type CharacterId,
   type PortalDef,
   type VenueDef,
+  venueById,
 } from '@roomate/content';
 import { buildObstacles, simMinute, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
@@ -49,6 +50,7 @@ import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -68,7 +70,6 @@ import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
-import { WardTone } from '../world/hospital/WardTone.tsx';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -89,6 +90,12 @@ import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
 import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
+import {
+  StoryStage,
+  tellStory,
+  useStoryTrust,
+  useStoryWhereabouts,
+} from '../story/missions/index.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -338,6 +345,10 @@ export function FlatGame({
     if (counter === null) setAtCounter(null);
   }, [counter]);
 
+  /* The story hears where the raccoon gets to, and the flat hears the story. */
+  useStoryWhereabouts({ place, at: motion, counter });
+  useStoryTrust(game);
+
   /**
    * One purchase, sent as an intent.
    *
@@ -357,6 +368,8 @@ export function FlatGame({
       // The till, not a button: the interface makes no sound of its own.
       if (!done.ok) return { ok: false as const, reason: done.reason };
       playSound('till');
+      const venue = venueById(venueId);
+      if (venue !== undefined) tellStory({ type: 'bought', place: venue.place, count });
       return { ok: true as const, paidMinor: done.paidMinor };
     },
     [buyAt, clock.day, clock.minuteOfDay],
@@ -491,15 +504,10 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
-            {inMend ? (
-              <>
-                {/* The Mend has its own people and its own sound. */}
-                <MendPeople />
-                <WardTone motion={motion} />
-              </>
-            ) : (
-              <RoomTone motion={motion} />
-            )}
+            {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+            <SoundListener motion={motion} />
+            {/* The Mend has its own people; its sound is its zone's, in the engine. */}
+            {inMend ? <MendPeople /> : <RoomTone motion={motion} />}
             <PlayPresence motion={motion} projector={!inFlat} />
           </HouseScene>
         )}
@@ -569,6 +577,7 @@ export function FlatGame({
         )}
         <GameApiProvider value={game}>{children}</GameApiProvider>
         <PlaceTransition />
+        <StoryStage />
       </div>
     </PlayNet>
   );

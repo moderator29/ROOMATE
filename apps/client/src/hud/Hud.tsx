@@ -13,8 +13,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { j, t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import { t, type InteractionVerb } from '@roomate/content';
+import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
@@ -161,7 +161,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       */}
       {hidden ? null : (
         <div className={styles.topLeft} ref={left} data-top-strip="">
-          <StatusChip />
+          <StatusChip
+            onJourney={() => {
+              setJourneyOpen(true);
+            }}
+          />
           <div className={styles.cards} data-testid="hud-cards">
             <QuestCard />
             <AlertCard />
@@ -184,17 +188,6 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               <CoinPill />
             </div>
             <PhoneKey />
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={j('journey.open')}
-              onClick={() => {
-                setJourneyOpen(true);
-              }}
-              data-testid="journey-open"
-            >
-              <Route size={18} aria-hidden />
-            </button>
           </>
         )}
         {focused ? null : <HideHudKey />}

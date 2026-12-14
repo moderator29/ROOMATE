@@ -14,9 +14,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { HUD_METERS, NEED_ALERT, t, type HudMeterKey } from '@roomate/content';
-import { Avatar, NEED_COLOUR, haptic, needLevel, useFlashOnChange, vars } from '../ui/index.ts';
+import { ChevronDown, Route } from 'lucide-react';
+import { HUD_METERS, NEED_ALERT, j, t, type HudMeterKey } from '@roomate/content';
+import { Avatar, haptic, needLevel, useFlashOnChange, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
@@ -57,7 +57,6 @@ function MiniMeter({ meterKey, value }: MiniMeterProps): React.JSX.Element {
       className={cx(styles.mini, moved === 'down' && styles.needFell)}
       data-level={level}
       style={vars({
-        '--need-colour': NEED_COLOUR[meterKey],
         '--fill': `${String(Math.max(0, Math.min(100, Math.round(value))))}%`,
       })}
       data-testid={`mini-${meterKey}`}
@@ -67,7 +66,16 @@ function MiniMeter({ meterKey, value }: MiniMeterProps): React.JSX.Element {
   );
 }
 
-export function StatusChip(): React.JSX.Element {
+export interface StatusChipProps {
+  /**
+   * Opens the Your Journey card. It lives in the open status card rather
+   * than as a key of its own on the top line: how you are and how far you
+   * have come are one question, and the line is a key shorter for it.
+   */
+  readonly onJourney?: () => void;
+}
+
+export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const roommates = useGameStore((s) => s.roommates);
   const meters = useGameStore((s) => s.meters);
   const [open, setOpen] = useState(false);
@@ -104,6 +112,20 @@ export function StatusChip(): React.JSX.Element {
         <div className={cx(styles.card, styles.statusCard)} data-testid="hud-status-card">
           <RoommatePanel />
           <NeedsPanel />
+          {onJourney === undefined ? null : (
+            <button
+              type="button"
+              className={styles.statusRow}
+              onClick={() => {
+                setOpen(false);
+                onJourney();
+              }}
+              data-testid="journey-open"
+            >
+              <Route size={16} aria-hidden />
+              {j('journey.open')}
+            </button>
+          )}
         </div>
       ) : null}
     </div>

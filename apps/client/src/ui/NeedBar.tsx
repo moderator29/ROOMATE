@@ -2,18 +2,10 @@ import type { ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { NEEDS, SHELL_COPY } from '@roomate/content';
 import { cx } from './cx.ts';
-import { vars } from './style.ts';
 import styles from './NeedBar.module.css';
 
 export type NeedTone = 'health' | 'hunger' | 'sanity' | 'energy';
 
-/** The colour each need is drawn in, full bar or folded chip. */
-export const NEED_COLOUR: Readonly<Record<NeedTone, string>> = {
-  health: 'var(--c-coral)',
-  hunger: 'var(--c-gold)',
-  sanity: 'var(--c-sky-bar)',
-  energy: 'var(--c-jade)',
-};
 
 /**
  * How bad a need is. The two edges are the simulation's own: `complainBelow`
@@ -70,7 +62,7 @@ export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): Rea
         level === 'empty' && styles.critical,
       )}
       data-level={level}
-      style={vars({ '--need-colour': NEED_COLOUR[tone] })}
+      data-tone={tone}
       data-testid={testId}
     >
       <span className={styles.icon} aria-hidden="true">

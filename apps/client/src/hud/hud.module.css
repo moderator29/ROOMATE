@@ -174,7 +174,6 @@
   inset: auto 0 0;
   height: var(--fill);
   border-radius: inherit;
-  background: var(--need-colour);
   transition: height var(--dur-slow) var(--ease);
 }
 
@@ -210,6 +209,38 @@
   min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
   animation: rise var(--dur-base) var(--ease);
+}
+
+/* The way to the journey card, as the last line of the status card. */
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  margin-top: var(--s-1);
+  padding: 0 var(--s-2);
+  border-top: 1px solid var(--hud-edge);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.statusRow svg {
+  color: var(--theme-accent);
+}
+
+@media (hover: hover) {
+  .statusRow:hover {
+    color: var(--c-cream);
+  }
+}
+
+.statusRow:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
 }
 
 /* Put away with the rest of the buttons: still mounted, never in the way. */
@@ -274,7 +305,7 @@
 .chip {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: var(--s-1);
   height: var(--touch-min);
   padding: 0 var(--s-1);
   border-radius: var(--radius-key);
@@ -1581,5 +1612,132 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* --- the quiet material (the quality bar, 14 December) ------------------- */
+
+/*
+ * The founder: "no all this yellow and blue everywhere, make it feel
+ * experience". The reference he set draws its whole HUD in one dark
+ * see-through plate with a hairline edge, and the world carries the screen.
+ * So every surface the HUD stands on over the room takes that one material,
+ * written once here, last, so it wins over the older slab rules above.
+ * Colour is kept for meaning: gold marks the one thing to do, amber and
+ * coral a need in trouble, red an unread count. Nothing else is coloured.
+ */
+.card,
+.pill,
+.iconButton,
+.statusChip,
+.chip,
+.running {
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+.chip .pill {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .iconButton:hover:not(:disabled),
+  .statusChip:hover {
+    background: var(--hud-glass-press);
+    border-color: color-mix(in srgb, var(--c-cream) 34%, transparent);
+  }
+}
+
+.iconButton:active,
+.statusChip:active {
+  transform: scale(0.95);
+  background: var(--hud-glass-press);
+  box-shadow: none;
+}
+
+.statusChipOpen {
+  border-color: color-mix(in srgb, var(--c-cream) 40%, transparent);
+}
+
+.statusCard {
+  background: var(--hud-glass-press);
+}
+
+/* The hour turns the plate a few percent, never repaints it. */
+.card::after,
+.pill::after {
+  opacity: calc(var(--phase-wash) * 0.5);
+}
+
+/*
+ * The one thing to do. Gold used to fill the whole pill; on a phone that was
+ * the brightest thing in the room. Now it is the plate with a gold hairline
+ * and a gold mark: still the one gold on the screen, no longer a sticker.
+ */
+.actionButton {
+  background: var(--hud-glass);
+  border: 1px solid color-mix(in srgb, var(--c-gold) 70%, transparent);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+  font-weight: 700;
+}
+
+.actionButton svg {
+  color: var(--c-gold);
+}
+
+.actionButton:active {
+  background: var(--hud-glass-press);
+  box-shadow: none;
+}
+
+.actionSub {
+  color: var(--hud-quiet);
+  opacity: 1;
+}
+
+.radial [data-testid='radial-centre'] {
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+/* The needs, folded: quiet cream while they are fine, coloured only in trouble. */
+.miniFill {
+  background: var(--hud-quiet);
+}
+
+.mini {
+  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
+}
+
+.hideKeyOn {
+  border-color: color-mix(in srgb, var(--c-cream) 46%, transparent);
+  color: var(--hud-ink);
+}
+
+/*
+ * Held upright, which is the rotate card's size and never a layout, but a
+ * browser that does not report it turned must still not stack the two top
+ * corners on each other: the left line drops under the right one and wraps.
+ */
+@media (max-width: 600px) {
+  .topLeft {
+    top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+    width: auto;
+    max-width: calc(100vw - var(--s-3) * 2);
+    flex-wrap: wrap;
   }
 }

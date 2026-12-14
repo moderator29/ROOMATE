@@ -1,9 +1,7 @@
 /*
- * The chip stack that stands beside a pair of raccoons.
- *
- * Its own layer, like the bubbles and the reaction marks, because it is
- * placed by the projector inside the canvas rather than laid out by the
- * page. The layer itself takes no touches; the chips do.
+ * The choices for the roommate in front of you, docked at the right edge
+ * (`PairChips.tsx` says why they left the middle of the room). The layer
+ * itself takes no touches; the chips do.
  */
 
 .layer {
@@ -15,33 +13,33 @@
   z-index: 4;
 }
 
-.anchor {
+/*
+ * The dock: the right edge, under the top line and above the action bar,
+ * inside the outer quarter of the screen so it never stands over the room's
+ * middle or the raccoons in it. It is laid out by the page, not the camera.
+ */
+.dock {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-3));
+  width: min(240px, calc(25vw - var(--s-3)));
+  min-width: 176px;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
-  align-items: flex-start;
-  will-change: transform;
-  pointer-events: auto;
-  /* Hidden until the projector has put it somewhere: every world-anchored
-     element starts in the top left corner until its first frame. */
-  visibility: hidden;
+  align-items: flex-end;
+  overflow: hidden;
+  pointer-events: none;
   animation: chipsIn var(--dur-base) var(--ease);
 }
 
-/*
- * What actually holds the chips, so the stack can be slid back onto the
- * screen without fighting the projector, which rewrites the anchor's own
- * transform every frame. `--lift` is written by the component.
- */
 .hold {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
-  align-items: flex-start;
-  transform: translate(var(--slide, 0px), var(--lift, 0px));
+  align-items: flex-end;
+  max-width: 100%;
+  pointer-events: auto;
 }
 
 .kicker {
@@ -64,6 +62,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
+  align-items: flex-end;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -138,6 +137,56 @@
 }
 
 /*
+ * The quality bar, 14 December: no slab of cream with gold circles. The
+ * chips look like the place (`--theme-choice-*`, styles/themes.css): the
+ * HUD's quiet plate at home, a clinic display in the hospital, a till at a
+ * stall, the departures board at the airport. The mark takes the place's
+ * accent.
+ */
+.chip {
+  border: 1px solid var(--theme-choice-edge);
+  border-radius: var(--theme-choice-radius);
+  background: var(--theme-choice-bg);
+  backdrop-filter: var(--hud-blur);
+  box-shadow: var(--theme-choice-glow), var(--shadow-ambient);
+  color: var(--theme-choice-ink);
+  font-family: var(--theme-choice-font);
+  text-transform: var(--theme-choice-case);
+}
+
+.mark {
+  background: none;
+  color: var(--theme-accent);
+}
+
+.why {
+  color: color-mix(in srgb, var(--theme-choice-ink) 62%, transparent);
+}
+
+.kicker {
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  color: var(--hud-quiet);
+}
+
+.kicker strong {
+  color: var(--hud-ink);
+}
+
+@media (hover: hover) {
+  .chip:hover:not(:disabled) {
+    border-color: var(--theme-accent);
+    background: var(--theme-choice-bg);
+  }
+}
+
+.chip:active:not(:disabled) {
+  border-color: var(--theme-accent);
+  background: var(--theme-choice-bg);
+  color: var(--theme-choice-ink);
+}
+
+/*
  * A phone held sideways (D-001): the stack was four 44 pixel rows and a
  * kicker, two hundred pixels of cream standing in the middle of a room 390
  * tall. So the chips run in rows instead, and a dimmed chip folds to its
@@ -148,7 +197,7 @@
 @media (max-height: 560px) {
   .stack {
     flex-flow: row wrap;
-    max-width: 236px;
+    justify-content: flex-end;
   }
 
   .stack > li {
@@ -159,13 +208,6 @@
     position: relative;
     width: auto;
     padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
-    border-color: var(--c-ink);
-    background: color-mix(in srgb, var(--c-night-lift) 92%, transparent);
-    color: var(--c-cream);
-  }
-
-  .chip:active:not(:disabled) {
-    color: var(--c-ink);
   }
 
   .mark {
@@ -190,12 +232,6 @@
 
   .kicker {
     padding: 0 var(--s-2);
-  }
-}
-
-@media (max-height: 560px) and (hover: hover) {
-  .chip:hover:not(:disabled) {
-    background: var(--c-night-edge);
   }
 }
 

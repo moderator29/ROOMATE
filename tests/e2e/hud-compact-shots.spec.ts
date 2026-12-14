@@ -36,6 +36,22 @@ test('the flat HUD at this size', async ({ page }) => {
   await page.waitForTimeout(4000);
   await page.screenshot({ path: `docs/screens/hud/${TAG}-${size}.png` });
 
+  /*
+   * The same choice list in three places (the founder, 14 December: colour
+   * that follows the place). The theme is set as the game sets it, on the
+   * document, so the list is drawn by its real stylesheet.
+   */
+  const chips = page.getByTestId('pair-chips');
+  if (await chips.isVisible()) {
+    for (const theme of ['hospital', 'market', 'airport', 'home'] as const) {
+      await page.evaluate((id) => {
+        document.documentElement.dataset.theme = id;
+      }, theme);
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: `docs/screens/hud/${TAG}-theme-${theme}-${size}.png` });
+    }
+  }
+
   const status = page.getByTestId('hud-status-toggle');
   if (await status.isVisible()) {
     await status.click();

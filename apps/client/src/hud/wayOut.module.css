@@ -22,8 +22,30 @@
   height: var(--bar-key);
 }
 
+/* Go wears the HUD's quiet plate over the room, not the menu's key. */
+.key > button {
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+.key > button::before {
+  content: none;
+}
+
+.key svg {
+  color: var(--hud-ink);
+}
+
+.near svg {
+  color: var(--c-gold);
+}
+
 .near > button {
-  border-color: var(--c-gold);
+  border-color: color-mix(in srgb, var(--c-gold) 70%, transparent);
 }
 
 /* Left-handed: the stick takes the right corner, so the bar takes the left. */

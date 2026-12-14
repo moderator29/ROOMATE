@@ -511,7 +511,7 @@ export interface PreviewPolicy {
 }
 
 export const PREVIEW_POLICY_FULL: PreviewPolicy = {
-  maxPictures: 5,
+  maxPictures: 6,
   maxSide: 800,
   maxBytes: 90_000,
 };

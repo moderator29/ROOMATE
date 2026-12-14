@@ -59,6 +59,131 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 - [ ] Wardrobe, profile, stats, mileposts, ask: still v1 layout sizes (queue 1–5).
 - [ ] `ui/Wordmark.tsx` itself (gold bevel, wood banner): identity, kept; Lane 25 to rule if the mark is redrawn.
 
+## Lane 36 — Life screens and places (Cloud E, 14 December 2026, night)
+
+Inventory §6 and §7 (plus 3.22 prompts and 3.23 Mend) onto design system v2, then Lane 25's
+families. Every row's proof: `tests/e2e/lane36-shots.spec.ts` at 844x390, 780x360, 1180x820,
+1440x900 in `docs/screens/lane36/`, looked at beside the reference, day and night.
+Shared layout: `apps/client/src/screens/lifekit/` (summary that stays + lists that scroll);
+icon seam for Lane 25: `screens/lifekit/icons.ts`.
+
+Old-look leftovers found in the area (each ticked as it passes):
+
+- [x] 6.1 The Jar: hero panel ate the phone; owe list below the fold. Now summary + lists.
+- [x] 6.2 Trail: search box first, ledger below the fold. Now summary (filter, totals, search) + statement rows.
+- [x] 6.2 Stash: two stacked panels and a giant empty-state drawing. Now summary + sections.
+- [x] 6.2 Papers: one long column of tall cards. Now summary (on file, lapsed, missing) + compact cards.
+- [x] 6.2 Send: Send key as a full-width footer bar. Now a preview summary at the right edge with the key under the thumb.
+- [x] 6.3 Inventory: summary strip + shelves in one panel, gold shelf names. Now summary with shelf chips + compact tiles.
+- [x] 6.4 Shop: chips row over one big panel, gold prices. Now purse + aisles summary and compact tiles.
+- [x] 6.5 Work: tall cards with full-width keys. Now the time summary, two-column compact rows.
+- [x] 6.6 Larder: three big tab tiles with an off-white slab. Now a segmented strip in the summary.
+- [x] 6.7 Life: an empty-state drawing for being well. Now a summary and tonight's bill.
+- [x] 6.8 Friends, ranks, events: stacked panels, purple bond bar, gold accents. Now on the layout.
+- [x] 7.3 Kerb: one column of panels. Now where-to on the left, how at the right edge.
+- [ ] Night: `html[data-hour]` changes nothing yet on these screens; Lane 25's night tokens are not merged.
+
+Queue, in order (each closed item is replaced by a new one):
+
+1. [ ] **Sheets and modals in §6** — inventory item sheet, sell confirm, shop confirm and receipt, send receipt, job sheet: compact v2 bodies. Proof: shots with each open.
+2. [ ] **6.5 Shift run and pay slip** — on the layout; pay announced after the ledger line exists. Proof: shots mid-shift and on the slip.
+3. [ ] **6.6 Buy and cook lists, cook sheet** — rows instead of panels. Proof: shots with a stocked larder.
+4. [ ] **6.2 Send-coin sheet (net/play)** and **6.1 live wallet panels and live shop** — v2 bodies. Proof: shots with a seeded server account.
+5. [ ] **3.22 Counters** — counter prompt and counter panel as a till-style side sheet on the neutral base, theme accent only; nightlife box-office tickets through the same panel (Lane 13 data). Proof: shots at a counter in the running game.
+6. [ ] **3.22 Lift panel** — call key, floor panel, floor display, doors state, arrival (LANES "Every building works"). Proof: shots riding a lift in a tower and a mall.
+7. [ ] **3.23 Mend visit** — the clinic flow on the neutral base with the hospital accent. Proof: shots of the visit steps.
+8. [ ] **Rail tickets** — fares in `packages/content/src/rail/fares.ts` have no ticket screen: build the machine/office sheet (Lane 14 data), confirm before charge. Proof: shots at a station.
+9. [ ] **Activities booking** — `packages/sim/src/activity` sessions: a booking sheet with price, time, confirm, failure and retry (Lane 18 data). Proof: shots.
+10. [ ] **7.5 Place screen**, **7.4 Forecourt and 360 showroom**, **7.3 jar drop**, **7.2 Journey and travel sheet**, **7.1 Map (look only)**, portal and drive prompts. Proof: shots of each.
+11. [ ] Night pass on every row above (`html[data-hour='night']`). Proof: `LANE36_NIGHT=1` shots.
+12. [ ] Swap onto Lane 25's families when the coordinator merges them (icons seam, family classes). Proof: guard green, shots.
+
+## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
+
+Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,
+`sim/road/`, `world/road/`. Harness: `/roads.html?view=junction|crossing|residential&hour=&wet=1`.
+Screens: `docs/screens/roads/`.
+
+**Group 1: surfaces, markings, kerbs and pavements**
+
+- [x] `docs/design/ROADS.md` (classes, construction, junction rule, markings,
+      materials hook, wet, light pools, signal contract, deck generator, planting
+      slots, per-district sections, adapter). Implemented.
+- [x] Road classes and construction as data (`content/road/`). Tested
+      (`layout.test.ts` "road classes").
+- [x] Signal phases as a pure function of time, shared with Lane 12
+      (`sim/road/signal.ts`). Tested (`signal.test.ts`).
+- [x] Layout: junction footprints from kerb arcs, kerb runs, crossings, paint
+      (centre, lane, edge, stop, give-way, zebra, arrows, cycle lanes, medians).
+      Tested (`layout.test.ts`), shot (`docs/screens/roads/junction-*.jpg`).
+- [x] Kerb profile with bevel, gutter, dropped kerbs with ramps, tactile
+      paving, footway slabs following the kerb, verges, planted medians. Tested,
+      shot (`junction-day-*`, `residential-day-*`).
+- [x] Generated PBR materials (asphalt with patches, tracks and stains; slabs;
+      granite; tactile; grass) behind `setRoadMaterialSet`. Tested
+      (`roadTextures.test.ts`), shot.
+- [x] Wet response (darker, smoother, puddles, sky in the wet) and lamp pools
+      with long wet reflections. Shot (`*-wet-*`, `*-night-*`).
+- [x] Streetlights by class, placed by rule. Shot.
+- [ ] Needs improvement: streetlights are simple primitives; an approved CC0
+      lamp mesh (via the coordinator and Lane 33) or a finer model of our own.
+- [ ] Needs improvement: generated textures stand in for Lane 2's CC0 sets
+      (KTX2, Lane 23). Hook ready.
+
+**Group 2: drains, edges and estate roads (next)**
+
+- [ ] Gullies every 20 to 30 m on the low side, manholes, inset plaza drains.
+- [ ] Driveways and dropped kerbs; parking bays and loading zones; box hatching.
+- [ ] Estate roads for the residential showcase: curved roads, cul-de-sac
+      turning heads, gated entries with a guardhouse slot, driveways.
+
+**Group 3: furniture and signals**
+
+- [ ] Signal poles and mast arms showing `signalAt`; push buttons; signs
+      (pictograms and numerals); bus shelters; bollards; benches; bins;
+      utility cabinets; bike racks; planters and tree-pit slots (Lane 28);
+      railings. Cars on the road with wheels down (Lane 12's set).
+
+**Group 4: bridges and the elevated road** on the deck generator shared with
+Lane 14 (R-43). **Group 5: roundabouts.**
+
+**Old-look leftovers in the street (owner Lane 21 unless named)**
+
+- [ ] Needs improvement: `packages/world/src/district/kit.ts` `streetParts`
+      draws each carriageway as one flat box, paint as boxes, pavements as one
+      kerbed slab per block. Replace with `<RoadKit>` through the adapter in
+      ROADS.md §12. Owner: Lane 21 (adapter), Lane 2 (layout files).
+- [ ] Needs improvement: `world/DistrictView.tsx` and `StreetScene.tsx` draw the
+      ground with `meshLambertMaterial` and the shared grain map; no PBR, no wet.
+      Owner: Lane 2 (pipeline), Lane 21 (road part).
+- [ ] Needs improvement: `content/city/street-furniture.ts` sizes furniture to
+      the old 1.31 m townsperson scale (`BUILD_SCALE`), not true metres; blank
+      sign faces. Owner: Lane 21 (furniture group), with Lane 3's scale table.
+- [ ] Needs improvement: `world/streetSurface.ts` maps footsteps by the old
+      district surface test; it should read the road kit's footway and
+      carriageway. Owner: Lane 21 with Lane 16.
+- [ ] Needs improvement: `world/InstancedParts.tsx` lamp heads and light pools
+      (`lightPools` in `packages/world`) are flat discs; the kit's road lights
+      replace them. Owner: Lane 21.
+- [ ] Needs improvement: `world/transit/lanes.ts` sets traffic lanes from the
+      old street width; it should read the kit's band offsets. Owner: Lane 12.
+
+## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
+
+| Item                                                                                            | Status                     | Evidence                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Maker looks keyed by Lane 11's makers (`content/vehicle/makerLooks.ts`)                         | Tested                     | `packages/content/src/vehicle/makerLooks.test.ts` (one look per bible maker; no real maker or model name) |
+| Data contract `docs/design/VEHICLE-CONTRACT.md`                                                 | Draft, handed to Lane 30   | the file                                                                                                  |
+| Car specs and anchors (`content/vehicle/models/`)                                               | Tested                     | `models/models.test.ts`                                                                                   |
+| Procedural builder, three LODs (`world/vehicle/design/`)                                        | Tested                     | `design/build.test.ts` (budgets, tyres on road, outward faces)                                            |
+| Halcyra Nocturne (luxury saloon), Halcyra Ledger (executive), procedural hero-distance          | Needs improvement          | showroom shots in `docs/screens/vehicles/`; surfaces still soft, greenhouse to refine                     |
+| Showroom harness `vehicles.html`                                                                | Implemented                | `?model=&view=&light=&angle=`                                                                             |
+| Maker identity kit: `dressVehicle`, badges, signatures, masks, paint coats, plates, upholstery  | Tested                     | `identity/dress.test.ts`; `docs/screens/vehicles/lane19-identity-*.jpg`                                   |
+| Traffic models: mid/far LODs, instanced stand-ins, a street of 20+ cars by day, night and wet   | Not started                | next item                                                                                                 |
+| Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                                       |
+| Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                                               |
+| Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                                                  |
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.
@@ -194,20 +319,65 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       ("the flat room's calendar"). Lane 6.
 - [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
       `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
-- [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
-      wet road, string-lit trees, queue and security, taxis, terrace, groups; bloom on
-      mid and high tiers — **Not started** (Lane 13).
-- [ ] The Deep End interior: reception, cloakroom, pool dance floor, high-board DJ
-      booth, stage, bar, booths, VIP balcony, screens, speakers, light show,
-      restrooms, staff corridor — **Not started** (Lane 13).
-- [ ] The other four venues (Thin Air, Loud Neighbours, Half Measures, Small
-      Hours) — **Not started** (Lane 13).
+- [x] The quarter exterior by night and by day — **Implemented** (Lane 13), harness
+      `apps/client/nightlife.html` (dev server only, not in `build:web`), code in
+      `apps/client/src/world/nightlife/`: one-draw facade shader (true storey heights,
+      window bays, lit windows, colour wash, cove strips on every floor line), wet road with
+      analytic reflection streaks and lamp pools, string-lit trees and palms, lamps,
+      bollards, terrace, rope line, rank, bus shelter, grill cart, arch of bulbs over Late
+      Lane, parked cars, taxis, moving traffic, queues, door hosts, diners, walkers; the
+      gable event screen, the marquee and the poster wall read the programme; scoped bloom
+      on mid and high tiers. Layout tested in `world/nightlife/quarterLayout.test.ts`.
+      Screens: `docs/screens/nightlife/{corner,lane}-{night,day}-{phone,phone-small,tablet,desktop}.png`,
+      `door-night-desktop.png`, `parade-night-desktop.png`.
+- [x] The nightlife sign and light kit (`docs/IDEAS.md` R-45) — **Implemented** (Lane 13):
+      `world/nightlife/kit/` (`VenueSignage` draws a venue's front from its sign form and
+      palette: neon blade, marquee with chaser bulbs and programme letter board, halo
+      letters, awning; `SignPlane`, `BulbOutline`, `Searchlights`, sign canvases from the
+      venue's mark). Chasers and searchlights hold still under reduced motion.
+- [ ] **Needs improvement** — quarter: palms, trees, cars and street furniture are
+      primitives; approved assets wanted from Lane 33 via the coordinator (palms, plane
+      trees, bar stools, speakers, DJ gear). Roof-top people at Thin Air need a crowd that
+      can stand above ground (Lane 1/17). Owner: Lane 13 with Lane 33.
+- [ ] **Needs improvement** — the quarter's own building shells until Lane 10's kit lands;
+      the wash and windows stay. Owner: Lane 10, with Lane 13.
+
+**Queue, in order (coordinator, 14 December late night; 8+ items kept at all times):**
+
+1. [~] The quarter scene to the references with the R-45 sign kit — **In progress** (Lane 13):
+   built and shot (see above); closing the gap to the references and close crops next.
+2. [ ] Ticket purchase screen, reachable in normal play: a venue sheet (v2 kit, Lane 25
+       parts) with tonight's programme, price and dress rule, "Get ticket" sending
+       `buyTicket`, a waiting state, and the ticket in hand only after `ticketBought` —
+       **Not started** (Lane 13).
+3. [ ] The Deep End interior: reception, cloakroom, pool dance floor, high-board DJ booth,
+       stage, bar with backlit bottle wall, booths, VIP balcony, screens, speakers, light
+       show (data-driven, reduced-flash safe), restrooms, staff corridor; DJ, bar crew,
+       bouncers, dancers and the queue — **Not started** (Lane 13; Lane 7 interior kit when
+       it lands).
+4. [ ] The door flow in play: join the queue (`queueWait` chip), bouncer check
+       (`checkEntry`/`admitGuest` with the door's line), entry, and the bar order
+       (`orderAtBar`) with its screen; both through server intents — **Not started**.
+5. [ ] The other four venues: Thin Air (lobby, a lift you ride to the ninth floor, roof
+       lounge), Loud Neighbours (box office, floor, stage, balcony), Half Measures, Small
+       Hours (counter, grill, stools, terrace) — **Not started**.
+6. [ ] Night sound beds with Lane 16: spec the hooks (muffled bass by distance to each
+       door, crowd bed, door swell, bar and grill), request the beds via the coordinator —
+       **Not started**.
+7. [ ] A club-night story beat with Lane 8: spec it (ticket, queue, first dance, the
+       walk home) and request via the coordinator — **Not started**.
+8. [ ] The Long Night on Fairlight Square rebuilt to the club standard (keep the name) —
+       **Not started**.
+9. [x] Box office on Lane 6's server calendar (`openCalendar` / `calendarAt`),
+       `roomSimClock` removed — **Tested** (Lane 6 with Lane 13):
+       `apps/server/src/rooms/nightTickets.test.ts`.
+
 - [ ] **Blocked on Lane 2:** Lampside placed in the city layout (it is `listed` in
       `content/city/places.ts` and refused by the Kerb in `content/transit/routes.ts`).
 - [ ] **Blocked on Lane 3:** dance clips (three styles), bar lean, cheer.
 - [ ] **Blocked on Lane 16:** club music and muffled bass, original or licensed only.
-- [ ] **Blocked on Lane 11:** Thin Air, Loud Neighbours and Small Hours entered in the
-      brand bible (data offered in `content/nightlife/venues.ts`).
+- [x] Lane 11: Thin Air, Loud Neighbours and Small Hours are in the brand bible
+      (`content/brands/night.ts`), held equal by `brands.test.ts`; venues carry `brandId`.
 
 ### Needs improvement (old-look leftovers in the nightlife area, found 14 December)
 
@@ -320,14 +490,64 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       Loop's own screen now uses the same whole-minute rule and a test holds
       them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
       Lane 15 in TRAIN.md §11.3.
-- [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
-      machines, boards showing real departures, gates, platforms with edge
-      markings, seats with people, a train that arrives, opens, boards, departs,
-      and its interior — **Not started** (Lane 14).
-- [ ] 4. The Glide on a viaduct from Riverside Central to the airport district —
-      **Not started** (Lane 14; the airport door from Lane 1).
-- [ ] 5. Bus stops, shelters and the bus station on the network (bus models from
-      Lane 12); the pier and the two ferries — **Not started** (Lane 14).
+- [x] 2a. Tailway stops supplied to Lane 15's registry as `NavStop`s
+      (`tailwayNavStops`), listed until their district is a place; Block Gate
+      moved off the centre line of `street-e2` onto its north pavement —
+      **Tested** (Lane 14, 14 Dec). Evidence: `navStops.test.ts`,
+      `rail.test.ts` "stands Block Gate on the pavement".
+- [x] 3. Riverside Central at the new level in the `rail.html` harness
+      (`apps/client/src/world/rail/`, measured in `content/rail/station.ts`):
+      glass hall with a curved pale roof and timber soffit oversailing the street,
+      the name in metal letters, three lit entrances; forecourt with slabs, kerb,
+      tactile crossing, bollards, planters, trees, benches, bins, lamps, signage
+      pillar, taxi rank, bus station canopy; concourse with four ticket machines,
+      office windows, the live main board, clock, benches, kiosk, help point, CCTV,
+      lost property, eight gates and a wide gate, stairs and lift to the subway;
+      two island platforms with tactile edges, safety lines, canopies, shelters,
+      benches, screens showing their own departures, number signs, mirrors, stop
+      markers; ballasted track with overhead wires between tunnel portals; four
+      trains driven by the platform show (arrive, doors, board, close, leave), with
+      interiors; seated and standing people — **Implemented** (Lane 14, 14 Dec).
+      Evidence: `docs/screens/rail/` day and night at four sizes;
+      `apps/client/src/world/rail/station.test.ts`. Needs improvement: CC0 or
+      approved models for the train, machines and benches (through Lane 33), the
+      Glide and Express platforms on the upper deck (item 4), real blocks round it
+      (Lanes 10 and 2), Lane 1's people system.
+      **Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
+      no screen is not done"), in order:**
+
+- [ ] Q1. Riverside Central at full detail: platform, gates, ticket machines, boards,
+      benches, people — **In progress** (Lane 14; item 3 above is its first pass).
+      Next: close detail crops, approved models through Lane 33 for the train,
+      machines and benches, signage on Lane 25's identity.
+- [ ] Q1b. Lane 2's layout facts (14 Dec): districts renamed Linden Gate and
+      Riverside Airport — **Implemented**; Riverside Central at (180, 0) — already so;
+      `content/transit/routes.ts` to read Market Row's new arrival point outside
+      Number 14 and keep Block Gate on the pavement — **Blocked** until Lane 2's
+      anchors merge into `claude/cloud-a-city`; then the line paths follow the twelve
+      districts of `content/city/riverside-layout.ts` (3600 by 2400) — **Blocked**,
+      same merge (Lane 14).
+- [ ] Q2. Riding the train: board at the doors, an interior with seats and windows
+      that show the city passing, the next-stop diagram, arrive and step off —
+      **Not started** (Lane 14, with Lane 3 for sit and hold).
+- [ ] Q3. A ticket screen on the v2 kit and Lane 25's parts, paid through the Jar
+      (`quoteTailwayTicket`, `buyTailwayTicket`), reachable at the machines in normal
+      play, with the server intents `rail.quote` and `rail.buy` — **Not started**.
+- [ ] Q4. The map tie-in with Lane 15: stations in the registry (done:
+      `tailwayNavStops`) and `planJourneys` driving the map's transport options —
+      **In progress** (Lane 14 supplies, Lane 15 swaps the call).
+- [ ] Q5. The Glide on a viaduct (the R-43 deck generator shared with Lane 21) to
+      Airport Terminal at Lane 1's `AIRPORT_RAIL_DOOR` — **Not started**.
+- [ ] Q6. Night service: last trains, the night bus, the lit station, boards that say
+      when service resumes — **Not started** (sim side done).
+- [ ] Q7. Bus stops, shelters with live panels and the bus station on the network
+      (Lane 12's bus models or a clean stand-in) — **Not started**.
+- [ ] Q8. The pier and the two ferries — **Not started**.
+- [ ] Q9. The station lift and the subway stairs work: call, doors, panel, moving
+      car, chime; stairs the player walks down to the platforms (founder ruling
+      "every building works") — **Not started**.
+- [ ] Q10. Every other station on the kit (interchange, local, elevated halt) —
+      **Not started**.
 
 **Leftovers found in the area (Needs improvement):**
 
@@ -352,6 +572,12 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
   (owner: Lane 14, when the coast city is built).
 - The Loop's coach has no shelter or timetable panel at its kerbs in the
   world; its kerbs are pins (owner: Lane 14, item 5).
+- Other Loop kerbs sit in the road or inside a block when checked against the
+  generated street centre lines: Crate Steps (3 m from `street-e2`, 2 m from
+  `street-n2`, in the junction), Works End (on `street-n2`'s centre line and
+  inside a block row), Long Room Gate (1 m from `street-e2`'s centre), Hall
+  Steps (inside a block). Moved to their pavements with item 5's shelters
+  (owner: Lane 14, item 5).
 - No station, stop, pier, track or train exists in the 3D world today
   (owner: Lane 14, items 3 to 5).
 
@@ -858,6 +1084,37 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 | Every shop sign | Flat name boards drawn in `VenueCounters.tsx`                                                                      | No brand mark, no lit letters, no blade signs; nothing glows at night                                   | Lane 11                                           |
 
 ---
+
+## Lane 20 — The mall (owner: Lane 20, cloud A; 14 December 2026, late night)
+
+Design: `docs/design/MALL.md`. Harness: `apps/client/mall.html` (`?view=`, `?hour=`,
+`?panel=off`). Screens: `docs/screens/mall/`.
+
+- [x] **MALL.md** — Implemented. Research, references, plan, moving parts, budget,
+      Lane 9's study folded in.
+- [x] **Layout data** (`packages/content/src/mall/`) — Tested
+      (`packages/content/src/mall/mall.test.ts`).
+- [x] **Escalator and lift rules** (`packages/sim/src/mall/`, pure) — Tested
+      (`packages/sim/src/mall/mall.test.ts`).
+- [x] **Shell: entrances, three-floor atrium, galleries, bridges, balustrades,
+      skylight, escalators moving, lifts riding P1 to 2 with doors and indicators** —
+      Tested (`apps/client/src/world/mall/plan.test.ts`; screenshots
+      `docs/screens/mall/*`).
+- [ ] **Shop units filled with Lane 11's brands** (signs, fit-outs, stock, tills
+      through the wallet) — Not started; blocked on Lane 11's brand bible for names.
+- [ ] **Food court and cinema lobby** — Not started.
+- [ ] **Services**: toilets inside, information desk, directory totems, hanging
+      signs, level plates, bins, wet-floor signs, ATMs, lockers, CCTV, extinguishers —
+      Not started.
+- [ ] **People**: security, cleaners, desk clerk, shop staff, customers via Lane 1's
+      people-in-a-place system — Not started; blocked on Lane 1.
+- [ ] **Parking link** to Lane 10's car park from the P1 lobby — In progress (lobby
+      and lifts built; car park is Lane 10's).
+- [ ] **Placed in Tower Quay and registered** in Lane 15's registry — Blocked on
+      Lane 11 / Lane 2 placing the plaza complex (no Tower Quay place yet).
+- [ ] **Needs improvement:** foliage is lumps, not leaf cards (owner Lane 28's
+      planting kit); light is not baked (owner Lane 23, R-41); the outside of the
+      west glass is a stand-in plaza (owner Lane 11).
 
 ## Lane 15 — Map and navigation (owner: Lane 15; survey 14 Dec 2026, late night)
 

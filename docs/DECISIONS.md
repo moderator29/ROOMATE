@@ -2319,15 +2319,17 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
-- **The flat's room keeps its own sim calendar for ticket sales.**
-  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
-    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
-    A night is judged past, on sale or sold out on that clock. The programme's seed is the
-    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
-  - Why: the sim clock is still the client's, and a clock the client reports could be
-    wound back to buy a sold-out night. The server has to own the calendar it sells on.
-    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
-    place to change.
+- **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
+  night by Lane 6's room calendar (below): the box office now reads `calendarAt`, and
+  `roomSimClock` is gone._ What stays from this entry: the programme's seed is the flat's
+  code (`seedFromString(code)`), so every player in the flat sees the same acts.
+- **A headline night sells out only in its last three sim hours (coordinator ruling).**
+  - What: `NIGHT_TICKETS.headlineBoost` is 1.043, so the city's purchases reach the
+    whole allocation about three sim hours before the doors, not twelve. Held by
+    `night.test.ts` ("only in the last three sim hours") and `nightTickets.test.ts`
+    ("sells the move-in Friday headline night that afternoon").
+  - Why: the player's first night out must be buyable. "The city got there first"
+    stays, for the player who leaves it to the last minute.
 
 ## 14 December 2026, late night: the room owns the calendar (Lane 6)
 
@@ -2354,6 +2356,36 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers (superseded the same night, see below).**
+  - What: Lane 19 first drew six makers of its own (`vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". Lane 11's brand bible landed with its own list at the same time.
+- **One list of makers: Lane 11's brand bible. Lane 19 keeps their looks.**
+  - What: the makers are `packages/content/src/brands/makers.ts` (Pebble, Everyway, Wrenmoor, Ironvale, Halcyra, Arrowmere, Kestrava, Nippa, Hushride, Gravelle, Longstroke, Sabrecut), with their names, tiers, segments, badges and dealerships. Lane 19's `packages/content/src/vehicle/makerLooks.ts` adds one look per maker, keyed by the same ids: light signature, grille, wheel style, rim, caliper and trim finishes, paints, cabin colours, badge finish and size, plate and upholstery. The clearcoat tier comes from the bible's market tier. Lane 19's six names (Solenne, Torvane, Ironbark, Oriel, Ostler, Kavra) are retired before any player saw them; Nocturne and Ledger are now Halcyra models (`halcyra-nocturne`, `halcyra-ledger`). The no-real-name test now checks the bible's maker names, every paint name and every model name.
+  - Why: the coordinator's ruling: one brand bible and one mark pipeline, never two lists. A badge on a car is the same mark as on the dealership's totem and the key fob.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
+- **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
+
+## 14 December 2026, late night: the mall's storey (Lane 20)
+
+- **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2
+  sets 4.5 m for a shop ground floor; that is a street shop. Lane 9's study
+  (`docs/research/library/mall-interior.md`) puts malls at 5 to 6 m, and both of the
+  founder's mall references (`ref-mall-atrium-skylight.jpg`,
+  `ref-mall-gallery-boutiques.jpg`) are visibly taller. The mall keeps 4.5 m as the
+  floor and takes 5.5 m as its size. The number is `MALL_STOREY.height` in
+  `packages/content/src/mall/tuning.ts`; escalator runs and lift stops follow it.
+- **Floor reflections come from one cube probe captured at load**, not a planar
+  reflector, so the mall costs one extra six-sided render once and nothing per frame.
+  A planar reflector on the atrium floor stays a high-tier option for Lane 23.
 
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
@@ -2410,3 +2442,35 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
+
+## 14 December 2026, late night: Lane 21, roads
+
+- **The road kit generates its textures at load until approved CC0 sets arrive.**
+  - What: asphalt, paving, granite, tactile and grass maps (albedo, roughness, normal) are built from the numbers in `content/road/surface.ts`, seeded, behind one hook (`setRoadMaterialSet`) that takes Lane 2's KTX2 sets.
+  - Why: no third-party asset may be imported without the main coordinator's approval, and the first load stays under 8 MB. Generated maps cost 0 bytes to download and look the same on every device.
+- **Lamps light the road through shared uniforms, not scene lights.**
+  - What: the 24 nearest lamps and signal heads (8 on the low tier) reach the road's materials as view-space points; the shader lights a pool on the ground and a longer specular glint for wet reflections, with three's own physical BRDF.
+  - Why: thirty point lights would multiply every material's cost; this costs no draw calls and gives the rainy references' long reflections.
+- **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
+- **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
+- No new dependency.
+
+## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
+
+Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built in the sim and content with no owner, waiting on a ruling. Both come from the founder's own words, and he has delegated big decisions, so:
+
+- **The cat (`docs/design/PET.md`) goes ahead.** Tuesday, the Freeloader's cat in Flat 3B. Model and animations: Lane 3 (the only lane that spends Meshy, logged first), a real small cat that moves like one, at the approved raccoons' quality. Behaviour and surfaces (where it is, what it does, the mess on the household's numbers): Lane 3 with Lane 7 for its spots in the flat. No needs panel, no talking.
+- **The character spin (`docs/design/SPIN.md`) goes ahead.** One free spin per account, decided and stored on the server so it cannot be rigged (Lane 6 for the database rule and server check), a re-spin the player can ask for later on the same server rule, and the gallery where any character can be viewed and turned but not picked. Picking your own is shown as not available yet: no price, no purchase flow, until the founder rules on money. Screens: Cloud E Lane 35 on the new look.
+
+## 14 December late night: asset gallery, lamps, collection, object kinds (main coordinator, on delegation)
+
+- **The asset gallery stays neutral charcoal.** It is a developer tool behind a dev-only page, and charcoal is the neutral interface base anyway. It never ships in the production build.
+- **Lamp materials count.** Head and tail lamps count against a vehicle's material figure. The modeller folds them into the body's one emissive atlas, so a near-tier car stays at 4 materials. Why: the figure exists to bound draw calls, and a separate lamp material is a separate call.
+- **A player-facing "your things" collection goes ahead.** It shows owned vehicles, wearables and furniture, read from the server's records only (nothing shown as owned before the server settles). It lives in the phone, not as a new top-level screen. Screens: Cloud E Lane 35. Why: the founder asked for a frontend that shows everything the backend holds, and ownership already exists in the sim.
+- **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
+- **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.
+
+## 14 December late night: life screens over the world, one coin (main coordinator, on delegation)
+
+- **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
+- **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).

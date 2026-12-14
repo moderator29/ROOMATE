@@ -25,6 +25,7 @@ import {
   GREET_MISSED,
   INTERACTIONS,
   getCharacter,
+  type Footwear,
   PAIR,
   isQuietHour,
   showsRing,
@@ -43,6 +44,7 @@ import {
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
+  feetOf,
   buildObstacles,
   addMess,
   createAgents,
@@ -128,7 +130,7 @@ import {
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
 import { usePlace } from '../world/place/placeStore.ts';
-import { carriedFrom, countsOf, useThings } from '../state/things.ts';
+import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { startingRoommates } from './household.ts';
@@ -410,6 +412,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    */
   const gestureSeed = seedFromString(options.seed ?? FLAT_3B.id);
   const playerPersonality = personalityOf(options.playerId);
+  /** What his own art has on his feet; anything worn there is read fresh each time. */
+  const ownFeet: Footwear =
+    options.playerId === undefined ? 'none' : getCharacter(options.playerId).ownFootwear;
   let frame = 0;
   let lastFrameMs = 0;
   let lastPushMs = 0;
@@ -427,6 +432,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           z: state.z,
           needs: state.needs,
           busy: state.action !== null,
+          feet: feetOf(ownFeet, outfitFrom(useThings.getState()).feet),
         },
       ],
     };

@@ -12,6 +12,7 @@ export * from './interact/approach.js';
 export * from './interact/rest.js';
 export * from './interact/gesture.js';
 export * from './interact/targets.js';
+export * from './interact/feet.js';
 export * from './interact/pair.js';
 export * from './economy/household.js';
 export * from './economy/wallet.js';

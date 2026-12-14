@@ -1,4 +1,5 @@
 export * from './characters.js';
+export * from './footwear.js';
 export * from './personalities.js';
 export * from './temperament.js';
 export * from './reasons.js';

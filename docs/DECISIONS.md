@@ -2502,3 +2502,9 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
+
+## 14 December late night: which purse the top bar shows (main coordinator, on delegation)
+
+- **The top bar's coin shows your own purse.** Out in the world, the coin chip shows what the player can spend: their own purse, labelled "yours" at every size. The shared flat purse (household balance, rent) shows in the Jar and on rent screens, labelled "house". Why: the top bar showed 250 (house) while the ticket desk charged 1.3K (yours), so the numbers looked wrong. You spend your own coins at a desk.
+- **Every spend goes through the Jar.** Tickets, bills and every other spend call `useJar.spend`. It moves the purse and writes one Trail entry together, and nothing is granted unless the spend succeeds. No throwaway wallets.
+- **Guests keep a purse in the browser** (the 9 December shop ruling stands). A signed-in player's purse is settled by the server. In both cases a purchase or reward shows only after the spend or credit has returned success, never before.

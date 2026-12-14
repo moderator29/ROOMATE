@@ -6,8 +6,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '../city/market-row.js';
-import { HOME_KERB } from '../transit/routes.js';
+import { HOME_KERB, LOOP_ROUTE } from '../transit/routes.js';
 import { RAIL_COPY } from './copy.js';
+import { TAILWAY_STOP_WAITS } from './waits.js';
 import { TAILWAY_DAY_CAP_MINOR, TAILWAY_FARES } from './fares.js';
 import { TAILWAY_DISTRICTS, TAILWAY_LINES, TAILWAY_STOPS, tailwayStop } from './network.js';
 import { JOURNEY_TUNING, PLATFORM_SHOW } from './show.js';
@@ -88,5 +89,40 @@ describe('the Tailway network data', () => {
     const out = Math.abs(HOME_KERB.z - centre);
     expect(out).toBeGreaterThanOrEqual(streetWidth / 2 - pavement);
     expect(out).toBeLessThanOrEqual(streetWidth / 2);
+  });
+
+  it('stands every Loop kerb on a pavement, clear of the junctions', () => {
+    const { blocksX, blocksZ, blockWidth, blockDepth, streetWidth, pavement } = MARKET_ROW.grid;
+    const minX = -(blocksX * blockWidth + (blocksX + 1) * streetWidth) / 2;
+    const minZ = -(blocksZ * blockDepth + (blocksZ + 1) * streetWidth) / 2;
+    const xs = Array.from({ length: blocksX + 1 }, (_, i) => minX + streetWidth / 2 + i * (blockWidth + streetWidth));
+    const zs = Array.from({ length: blocksZ + 1 }, (_, j) => minZ + streetWidth / 2 + j * (blockDepth + streetWidth));
+    for (const kerb of LOOP_ROUTE.stops) {
+      const toX = Math.min(...xs.map((x) => Math.abs(kerb.x - x)));
+      const toZ = Math.min(...zs.map((z) => Math.abs(kerb.z - z)));
+      const near = Math.min(toX, toZ);
+      expect(near, kerb.id).toBeGreaterThanOrEqual(streetWidth / 2 - pavement);
+      expect(near, kerb.id).toBeLessThanOrEqual(streetWidth / 2);
+      /* Not in a junction: off the other street's carriageway as well. */
+      expect(Math.max(toX, toZ), kerb.id).toBeGreaterThan(streetWidth / 2);
+    }
+  });
+
+  it('gives every Loop kerb a waiting post on its pavement, facing the road', () => {
+    expect(TAILWAY_STOP_WAITS).toHaveLength(LOOP_ROUTE.stops.length);
+    const { streetWidth, pavement } = MARKET_ROW.grid;
+    for (const wait of TAILWAY_STOP_WAITS) {
+      const kerb = LOOP_ROUTE.stops.find((stop) => stop.id === wait.stopId);
+      expect(kerb, wait.stopId).toBeDefined();
+      if (kerb === undefined) continue;
+      /* Back from the kerb, still on the pavement, facing the kerb. */
+      const back = Math.abs(wait.z - kerb.z);
+      expect(back).toBeGreaterThan(0);
+      expect(back).toBeLessThan(pavement);
+      const facesRoad = Math.cos(wait.facing) * (kerb.z - wait.z) > 0;
+      expect(facesRoad, wait.stopId).toBe(true);
+      expect(wait.capacity).toBeGreaterThan(0);
+      expect(streetWidth).toBeGreaterThan(0);
+    }
   });
 });

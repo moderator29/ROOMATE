@@ -522,6 +522,16 @@ The hand-off is `tailwayVehiclesOn(bus1Line, minute)`: Lane 12 drives the bus be
 its road lanes and stands it at the stop when the timetable says. Until Lane 12's bus
 model lands, the Tailway draws a placeholder bus of the right size at stops only.
 
+### 11.5b Contract with Lane 17 (people waiting for transport)
+
+`TAILWAY_STOP_WAITS` (`content/rail/waits.ts`, pure data): for every bus stop placed in
+the world, the `stopId`, a waiting point `x`, `z` on the pavement a metre back from the
+kerb (district metres; Market Row's are city metres), the `facing` towards the road
+(radians, 0 faces +z) and a `capacity` (`STOP_WAIT_TUNING`). Lane 17 queues people
+from that point along the kerb, a pace apart, and may time arrivals with
+`tailwayDeparturesAt(stopId, minute)`. Today it lists the Loop's seven kerbs; the other
+bus stops join as Lane 2 places them.
+
 ### 11.6 Server (Lane 14 with the server lane)
 
 Intents, each zod-validated, decided on the server from the player's position and the

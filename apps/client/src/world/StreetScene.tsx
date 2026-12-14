@@ -37,6 +37,7 @@ import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
 import { SquareView } from './SquareView.tsx';
+import { KerbBoards } from './rail/KerbBoards.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -387,6 +388,8 @@ export function StreetScene({
         while somebody is near enough to see them.
       */}
         <SquareView layout={MARKET_ROW_LAYOUT} viewerRef={viewer} />
+        {/* The Loop's stops, each with its live Tailway departure panel (Lane 14). */}
+        <KerbBoards />
         <CityLife
           layout={MARKET_ROW_LAYOUT}
           market={MARKET_ROW_MARKET}

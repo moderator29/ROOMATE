@@ -475,8 +475,14 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       benches, people — **In progress** (Lane 14; item 3 above is its first pass).
       Next: close detail crops, approved models through Lane 33 for the train,
       machines and benches, signage on Lane 25's identity.
-- [ ] P1. Parity (coordinator, 14 Dec; `docs/design/BACKEND-FRONTEND-PARITY.md`), top
-      after Q1: the station board in the real game — **Not started** (Lane 14).
+- [x] P1. Parity (coordinator, 14 Dec; `docs/design/BACKEND-FRONTEND-PARITY.md`): the
+      Tailway board in the real game — **Tested** (Lane 14, 14 Dec). Every Loop kerb on
+      Market Row has a stop pole with the route flag and a lit two-sided panel reading
+      `tailwayDeparturesAt` on the game's clock (`world/rail/KerbBoards.tsx`, drawn in
+      `StreetScene`). The four kerbs that stood in the road or a block now stand on
+      pavements (test `rail.test.ts`). Evidence: `tests/e2e/lane14-kerb-board.spec.ts`,
+      `docs/screens/rail/street-kerb-{day,night}-*.jpg`. Riverside Central's own board
+      reaches the real game when Lane 2 places the station.
 - [ ] P2. The ticket machine sheet: quote, buy through the wallet, the ticket held in
       Papers (sheet components by Cloud E's Lane 36; data, intents and wiring Lane 14)
       — **Not started**.
@@ -504,8 +510,9 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       Airport Terminal at Lane 1's `AIRPORT_RAIL_DOOR` — **Not started**.
 - [ ] Q6. Night service: last trains, the night bus, the lit station, boards that say
       when service resumes — **Not started** (sim side done).
-- [ ] Q7. Bus stops, shelters with live panels and the bus station on the network
-      (Lane 12's bus models or a clean stand-in) — **Not started**.
+- [ ] Q7. Bus stops: shelters, seats and the coach pulling in at the Loop's kerbs (the
+      poles and live panels are in, P1), and the bus station on the network (Lane 12's
+      bus models or a clean stand-in) — **Not started**.
 - [ ] Q8. The pier and the two ferries — **Not started**.
 - [ ] Q9. The station lift and the subway stairs work: call, doors, panel, moving
       car, chime; stairs the player walks down to the platforms (founder ruling

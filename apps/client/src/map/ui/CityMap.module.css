@@ -6,63 +6,11 @@
  * accent layer only: a mark's disc, a filter's dot, the selected outline.
  *
  * Lane 5's v2 component set is not on any branch yet, so the v2 values are
- * declared once here as `--m-*` tokens on the map's root and nowhere else.
+ * declared once as `--m-*` tokens in `styles/tokens.css` and nowhere else.
  * When Lane 5's tokens land, these map onto them one for one.
  */
 
 .root {
-  /* Surfaces and text. */
-  --m-ground: #15171b;
-  --m-land: #1c1f24;
-  --m-district: #23272d;
-  --m-block: #2a2e35;
-  --m-road: #393e46;
-  --m-lane: #5b616b;
-  --m-building: #353a42;
-  --m-building-edge: #454b55;
-  --m-building-place: #40464f;
-  --m-park: #22382b;
-  --m-surface: rgb(22 24 28 / 94%);
-  --m-surface-raise: #22252b;
-  --m-surface-hover: #2b2f36;
-  --m-line: rgb(255 255 255 / 8%);
-  --m-text: #f3f4f6;
-  --m-text-soft: #a9afb8;
-  --m-text-faint: #7d848e;
-  --m-primary: #f3f4f6;
-  --m-primary-ink: #111316;
-  --m-route: #8ab8ff;
-  --m-you: #5aa2ff;
-  --m-open: #5fcf8f;
-  --m-shut: #f08a6b;
-  --m-earned: #e8b84a;
-
-  /* Sizes. */
-  --m-control: 40px;
-  --m-touch: 44px;
-  --m-chip: 28px;
-  --m-icon: 18px;
-  --m-radius: 12px;
-  --m-radius-s: 8px;
-  --m-gap: 8px;
-  --m-text-s: 0.875rem;
-  --m-text-m: 0.9375rem;
-  --m-text-l: 1.125rem;
-  --m-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --m-fast: 140ms;
-  --m-base: 240ms;
-
-  /* Place colour, as accents only. */
-  --m-accent-food: #e88a5a;
-  --m-accent-shopping: #b79cf2;
-  --m-accent-entertainment: #e76fbf;
-  --m-accent-recreation: #5cc489;
-  --m-accent-transport: #5fb0ea;
-  --m-accent-health: #4cc3bb;
-  --m-accent-housing: #d8c7a5;
-  --m-accent-services: #a3adb9;
-  --m-accent-area: #a3adb9;
-
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -97,17 +45,17 @@
 }
 
 .districtListed {
-  stroke: #4a505a;
+  stroke: var(--m-listed-edge);
   stroke-width: 1.25;
   stroke-dasharray: 5 4;
 }
 
 .listedFill {
-  fill: #1f2227;
+  fill: var(--m-listed-fill);
 }
 
 .listedHatch {
-  stroke: #2a2e34;
+  stroke: var(--m-listed-hatch);
   stroke-width: 3;
 }
 
@@ -138,13 +86,13 @@
 
 .buildingPlace {
   fill: var(--m-building-place);
-  stroke: #57606c;
+  stroke: var(--m-building-place-edge);
   stroke-width: 0.75;
 }
 
 .buildingSelected {
-  fill: color-mix(in srgb, var(--accent, #fff) 34%, var(--m-building-place));
-  stroke: var(--accent, #fff);
+  fill: color-mix(in srgb, var(--accent, var(--m-text)) 34%, var(--m-building-place));
+  stroke: var(--accent, var(--m-text));
   stroke-width: 2;
 }
 
@@ -165,19 +113,19 @@
 
 .station {
   fill: var(--m-ground);
-  stroke: #e6e8eb;
+  stroke: var(--m-station);
   stroke-width: 1.5;
 }
 
 .stationListed {
   fill: var(--m-ground);
-  stroke: #6b717b;
+  stroke: var(--m-station-listed);
   stroke-width: 1.25;
 }
 
 .routeCasing {
   fill: none;
-  stroke: #0b1a33;
+  stroke: var(--m-route-casing);
   stroke-width: 7;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -229,7 +177,7 @@
   margin-left: 8px;
   border-radius: 50%;
   background: var(--accent);
-  color: #121417;
+  color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
     0 4px 10px rgb(0 0 0 / 45%);
@@ -334,7 +282,7 @@
   border-radius: 50%;
   background: var(--m-you);
   box-shadow:
-    0 0 0 3px #fff,
+    0 0 0 3px rgb(255 255 255 / 100%),
     0 3px 8px rgb(0 0 0 / 50%);
 }
 
@@ -502,6 +450,12 @@
   outline: none;
 }
 
+.search input:focus,
+.search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .search input::placeholder {
   color: var(--m-text-faint);
 }
@@ -540,7 +494,7 @@
 }
 
 .chipRow {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 100%) calc(100% - 28px), transparent);
 }
 
 .chipRow::-webkit-scrollbar {
@@ -723,7 +677,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--accent);
-  color: #121417;
+  color: var(--m-on-accent);
   box-shadow:
     0 0 0 3px var(--m-ground),
     0 6px 14px rgb(0 0 0 / 50%);
@@ -891,12 +845,13 @@
   height: 10px;
   border-radius: 50%;
   background: var(--m-you);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 100%);
 }
 
 .legLine {
-  grid-column: 1;
-  justify-self: center;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-left: 8px;
   width: 2px;
   height: 14px;
   margin: 3px 0;
@@ -914,10 +869,6 @@
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.legLine + .legPin {
-  grid-row: 3;
 }
 
 .options {

@@ -1,6 +1,6 @@
 /*
  * The map's controls (see controls.tsx): v2 sizes and states, swappable for
- * Lane 25's parts. The tokens (`--m-*`) come from the map's root.
+ * Lane 25's parts. The tokens (`--m-*`) are in `styles/tokens.css`.
  */
 
 .icon {
@@ -120,7 +120,7 @@
 }
 
 .primary:hover {
-  background: #fff;
+  background: rgb(255 255 255 / 100%);
 }
 
 .primary:active,

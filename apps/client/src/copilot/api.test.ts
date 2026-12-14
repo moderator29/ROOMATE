@@ -82,7 +82,8 @@ describe('askNosy', () => {
       { type: 'looking' },
       { type: 'line', text: 'Two good spots.' },
     ]);
-    const sent: unknown = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body));
+    const sentBody = fetch.mock.calls[0]?.[1]?.body;
+    const sent: unknown = JSON.parse(typeof sentBody === 'string' ? sentBody : 'null');
     expect(sent).toMatchObject({
       question: 'Where can I eat?',
       smarter: true,

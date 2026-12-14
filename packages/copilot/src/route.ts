@@ -138,7 +138,7 @@ async function readCapped(request: Request, max: number): Promise<string | null>
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(declared) && declared > max) return null;
   if (request.body === null) return '';
-  const reader = request.body.getReader();
+  const reader: ReadableStreamDefaultReader<Uint8Array> = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
   for (;;) {

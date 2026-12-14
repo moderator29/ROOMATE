@@ -12,10 +12,16 @@ import type Anthropic from '@anthropic-ai/sdk';
 import {
   COPILOT_CONTROLS,
   JOURNEY_TUNING,
+  VENUES,
+  brandForVenue,
+  brandShelfStock,
+  venueStock,
+  type VenueDef,
   ODD_JOBS,
   PLACE_CATEGORY_LABEL,
   SHIFTS,
   formatCoinsFull,
+  type Brand,
   type CopilotControlId,
   type PlaceCategory,
 } from '@roomate/content';
@@ -59,6 +65,49 @@ const CATEGORIES = Object.keys(PLACE_CATEGORY_LABEL).filter(
 const CONTROL_IDS = COPILOT_CONTROLS.map((c) => c.id);
 
 const PLACE_LIMIT = 5;
+/** Priced lines quoted per place, so a result stays short. */
+const MENU_LINES = 3;
+
+interface BrandAt {
+  readonly brand: Brand;
+  readonly venue: VenueDef;
+}
+
+/** The brand trading at a place, from the brand bible, when one does. */
+function brandAt(placeId: string): BrandAt | undefined {
+  const venue = VENUES.find((v) => v.place === placeId);
+  const brand = venue === undefined ? undefined : brandForVenue(venue.id);
+  return venue === undefined || brand === undefined ? undefined : { brand, venue };
+}
+
+/**
+ * What a brand sells. A menu line carries the price the counter charges, so
+ * it is quoted. Shelf and venue stock carry a base price that the till's own
+ * pricing rules may change, so only the name is given: Nosy never quotes a
+ * figure the till would not charge.
+ */
+function brandGoods(
+  at: BrandAt,
+): readonly { readonly name: string; readonly priceMinor?: number }[] {
+  const menu = (at.brand.menu ?? []).map((m) => ({ name: m.name, priceMinor: m.priceMinor }));
+  if (menu.length > 0) return menu;
+  const shelves = brandShelfStock(at.brand);
+  return (shelves.length > 0 ? shelves : venueStock(at.venue)).map((item) => ({ name: item.name }));
+}
+
+/** Whether every word searched for is in the brand's own words. */
+function brandMatches(at: BrandAt | undefined, query: string): boolean {
+  if (at === undefined) return false;
+  const words = query
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w !== '');
+  if (words.length === 0) return false;
+  const text = [at.brand.name, at.brand.tagline, ...brandGoods(at).map((m) => m.name)]
+    .join(' ')
+    .toLowerCase();
+  return words.every((word) => text.includes(word));
+}
 
 /* --------------------------------------------------------------- inputs */
 
@@ -86,7 +135,8 @@ export const COPILOT_TOOLS: readonly Anthropic.Tool[] = [
     name: 'find_place',
     description:
       'Look up real places in the city by words, by category, or open right now. ' +
-      'Returns name, line, category, district, hours, open now and walking minutes, ' +
+      'Returns name, line, category, district, hours, open now, walking minutes and the brand ' +
+      'trading there (tagline, a few things it sells, with the price where the counter fixes one), ' +
       'each with a ref to use in the reply. The only source of places.',
     input_schema: {
       type: 'object',
@@ -201,9 +251,11 @@ function findPlace(input: z.infer<typeof findPlaceInput>, world: ToolWorld): Too
     .filter((record) => record.source === 'place' && places.byId(record.id) !== undefined)
     .filter((record) => record.filter !== 'area' && record.status !== 'listed')
     .filter((record) => input.category === undefined || record.filter === input.category)
-    .map((record) => ({
+    .map((record) => ({ record, brand: brandAt(record.id) }))
+    .map(({ record, brand }) => ({
       record,
-      score: searchScore(record, query, registry),
+      brand,
+      score: Math.max(searchScore(record, query, registry), brandMatches(brand, query) ? 1 : 0),
       openNow: record.status === 'open' && isOpenAt(record.hours, minute),
       walk: from === undefined ? undefined : measure(record, from, null, JOURNEY_TUNING.walkKph),
     }))
@@ -217,7 +269,7 @@ function findPlace(input: z.infer<typeof findPlaceInput>, world: ToolWorld): Too
     )
     .slice(0, PLACE_LIMIT);
 
-  const results = found.map(({ record, openNow, walk }) => {
+  const results = found.map(({ record, brand, openNow, walk }) => {
     const place = { source: 'place', id: record.id } as const;
     const here =
       context.placeId !== undefined &&
@@ -239,10 +291,28 @@ function findPlace(input: z.infer<typeof findPlaceInput>, world: ToolWorld): Too
       open_now: openNow,
       here,
       walk_minutes: walk === undefined ? null : Math.max(1, Math.round(walk.walkMinutes)),
+      brand:
+        brand === undefined
+          ? null
+          : {
+              name: brand.brand.name,
+              tagline: brand.brand.tagline,
+              sells: brandGoods(brand)
+                .slice(0, MENU_LINES)
+                .map((m) => ({
+                  name: m.name,
+                  price_coins: m.priceMinor === undefined ? null : formatCoinsFull(m.priceMinor),
+                })),
+            },
       actions,
     };
     for (const text of [record.name, record.line, entry.category, district ?? '', entry.hours]) {
       grounding.addFact(text);
+    }
+    if (entry.brand !== null) {
+      grounding.addFact(entry.brand.name);
+      grounding.addFact(entry.brand.tagline);
+      for (const m of entry.brand.sells) grounding.addFact(`${m.name} ${m.price_coins ?? ''}`);
     }
     if (entry.walk_minutes !== null) grounding.addFact(String(entry.walk_minutes));
     return entry;

@@ -4,7 +4,14 @@
  */
 
 import type Anthropic from '@anthropic-ai/sdk';
-import { COPILOT_ENGINE_TUNING, COPILOT_ENGINE_VOICE } from '@roomate/content';
+import {
+  COPILOT_ENGINE_TUNING,
+  COPILOT_ENGINE_VOICE,
+  VENUES,
+  brandForVenue,
+  formatCoinsFull,
+  venueStock,
+} from '@roomate/content';
 import { copilotEventSchema, type CopilotEvent, type CopilotRequestInput } from '@roomate/shared';
 import {
   answerQuestion,
@@ -108,9 +115,9 @@ function fakeModel(turns: (Anthropic.Message | 'hang' | Error)[]): FakeModel {
           options.signal.addEventListener('abort', () => reject(new Error('aborted')));
         });
         return {
-          async *[Symbol.asyncIterator]() {
-            await stopped;
-          },
+          [Symbol.asyncIterator]: () => ({
+            next: () => stopped.then(() => ({ done: true as const, value: undefined })),
+          }),
           finalMessage: () => stopped,
         };
       }
@@ -554,6 +561,40 @@ describe('the checker', () => {
     expect(checked.ok).toBe(true);
   });
 
+  it('find_place carries the brand bible, and never a price the till might not charge', () => {
+    const branded = VENUES.map((v) => ({ venue: v, brand: brandForVenue(v.id) })).find(
+      ({ venue, brand }) => brand !== undefined && registry.byId.has(venue.place),
+    );
+    if (branded?.brand === undefined) throw new Error('a branded venue');
+    const record = registry.byId.get(branded.venue.place);
+    if (record === undefined) throw new Error('its registry record');
+    const world = {
+      context: CONTEXT,
+      places: seedPlaceSource,
+      registry,
+      grounding: new Grounding(),
+    };
+    const outcome = runCopilotTool('find_place', { query: record.name }, world);
+    expect(outcome.content).toContain(branded.brand.name);
+    expect(outcome.content).toContain(branded.brand.tagline);
+    const item = venueStock(branded.venue)[0];
+    if (item === undefined) throw new Error('an item on its shelves');
+    expect(outcome.content).toContain(item.name);
+    /* A base shelf price is not quoted, so the model cannot say it either. */
+    const quoted = checkReply(
+      { lines: [`${item.name} is ${formatCoinsFull(item.price)} Coins.`], cards: [], actions: [] },
+      world.grounding,
+      knowledge,
+    );
+    expect(quoted.ok).toBe(false);
+    const named = checkReply(
+      { lines: [`They stock ${item.name}.`], cards: [], actions: [] },
+      world.grounding,
+      knowledge,
+    );
+    expect(named.ok).toBe(true);
+  });
+
   it('a tool refuses input outside its schema', () => {
     const world = {
       context: CONTEXT,
@@ -607,7 +648,8 @@ describe('the admin panel’s controls', () => {
       outputTokens: 2,
       refusedTools: 0,
     });
-    const raw = String(fetch.mock.calls[0]?.[1].body);
+    const sentBody = fetch.mock.calls[0]?.[1].body;
+    const raw = typeof sentBody === 'string' ? sentBody : '';
     const sent: unknown = JSON.parse(raw);
     expect(sent).toMatchObject({
       p_secret: 'server-secret',

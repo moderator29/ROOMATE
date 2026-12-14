@@ -266,7 +266,25 @@ export function bedGain(bed: ZoneBed, context: MixContext): number {
   if (!weatherAllows(bed.weather, isWet(context.weather))) return 0;
   const input =
     bed.input === undefined ? 1 : (context.inputs.get(bed.input) ?? bed.inputDefault ?? 0);
-  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window);
+  const band =
+    bed.windBand === undefined
+      ? 1
+      : bandLevel(context.weather.windMps, bed.windBand, WEATHER_AUDIO.windBandFadeMps);
+  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window * band);
+}
+
+/**
+ * How far inside a band a value sits, 0 to 1: full between the edges, fading
+ * over `fade` at each. A band from 0 is full from 0. Two beds whose bands
+ * overlap by `fade` cross-fade across it (a light wind into a strong one).
+ */
+export function bandLevel(value: number, band: readonly [number, number], fade: number): number {
+  const [low, high] = band;
+  if (value < low || value > high) return 0;
+  if (fade <= 0) return 1;
+  const rise = low <= 0 ? 1 : (value - low) / fade;
+  const fall = (high - value) / fade;
+  return clamp01(Math.min(rise, fall));
 }
 
 /**

@@ -1603,6 +1603,11 @@ under the same id, through SOUND.md §14b):
 - [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
 - [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
 - [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
+- [ ] Feet, air and crowd: `step-bare-1..3`, `step-slipper-1..3`, `tone-wind`,
+      `tone-walla`, `notice-chime`.
+- [ ] The Tailway: `train-run`, `train-brakes`, `train-door-chime`,
+      `train-warning`, `train-cabin`, `glide-whirr`, `board-flap`,
+      `ticket-print`, `gate-paddle`, `bus-kneel`, `bus-bell`, `ferry-horn`.
 - [ ] Earlier synthesis: `tone-ward`, `monitor-beep`, `call-chime`, the
       flat's room tones (`tone-room`, `tone-kitchen`, `tone-bathroom`,
       `tone-balcony`) and `tone-street`.
@@ -1638,6 +1643,16 @@ under the same id, through SOUND.md §14b):
        a control and every control stays silent. New: `notice-chime` (ours,
        Needs improvement, Lane 29). Lane 25 to call `playEvent` where a
        message, a call and a world notice arrive.
+       6b. [x] The Tailway's sounds for Lane 14 — **Implemented**: `RAIL_ENGINES`
+       (train wheels, the Glide's whirr, bus and ferry diesels, revved by
+       speed), `RAIL_SOUND` (brakes, door chime, doors, closing warning,
+       board, ticket, gates, bus kneel and bell, ferry horn), the
+       `train-cabin` zone with wheels following `train.speed`, and the
+       `ticket-printed` event. Tests: `rules.test.ts` "the Tailway". Lane 14
+       to place them.
+       7a. [x] Item 3, part one — **Implemented**: barefoot steps by default
+       (`audio/feet.ts`), the wind bed by wind speed, a wordless walla by
+       people nearby.
 7. [ ] Item 3 fills — Not started: the first street, Flat 3B and the Mend at
        the new level (walla with no words, barefoot steps, door and lift
        sounds at their objects, wind and rain layers, thunder).

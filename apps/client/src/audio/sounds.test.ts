@@ -17,6 +17,7 @@ import {
   BUILDING_SOUND,
   VEHICLE_SOUND,
   CLUB_SOUNDS,
+  RAIL_ENGINES,
   SOUND_ZONE_IDS,
   SOUND_ZONES,
 } from '@roomate/content';
@@ -72,6 +73,7 @@ describe('the sound set', () => {
       ...CLUB_SOUNDS.flatMap((club) => Object.values(club.stems)),
       BUILDING_SOUND.escalator.sound,
       ...Object.values(VEHICLE_SOUND).map((engine) => engine.sound),
+      ...Object.values(RAIL_ENGINES).map((engine) => engine.sound),
       ...SOUND_ZONE_IDS.flatMap((zone) =>
         (SOUND_ZONES[zone].emitters ?? []).filter((e) => e.loop === true).map((e) => e.sound),
       ),

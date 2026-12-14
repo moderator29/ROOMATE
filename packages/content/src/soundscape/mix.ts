@@ -171,6 +171,8 @@ export const WEATHER_AUDIO = {
   /** Wind below this is still air; above `windFullMps` it is a gale. */
   windCalmMps: 2,
   windFullMps: 12,
+  /** Metres a second over which a wind bed fades in and out at its band's edges. */
+  windBandFadeMps: 2,
 } as const satisfies {
   readonly rain: Readonly<Record<WeatherId, number>>;
   readonly windMps: Readonly<Record<WeatherId, number>>;
@@ -179,6 +181,7 @@ export const WEATHER_AUDIO = {
   readonly nightHours: readonly [number, number];
   readonly windCalmMps: number;
   readonly windFullMps: number;
+  readonly windBandFadeMps: number;
 };
 
 /**

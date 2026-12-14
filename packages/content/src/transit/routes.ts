@@ -48,13 +48,25 @@ export interface TransitStop {
  * the stop stands at z 19. It was at z 26, on the centre line, so the
  * Loop stopped in the middle of the road (found by Lane 15, 14 December).
  */
-const HOME_KERB_BACK_FROM_ANCHOR_M = 1;
+/**
+ * The pavement lines the Loop's kerbs stand on, in district metres: just
+ * inside the kerb edge of the street, never in the carriageway or a
+ * junction. `street-e2`'s centre is z 26 and `street-e1`'s is z -26; each
+ * street is 18 m wide with 2.4 m pavements (`MARKET_ROW.grid`), so the
+ * kerb edges are 6.6 m from the centre and a stop stands 0.4 m inside one.
+ * A test checks every kerb against the generated streets.
+ */
+const KERB_LINE = {
+  northOfE2: 19,
+  southOfE2: 33,
+  northOfE1: -19,
+} as const;
 
 export const HOME_KERB: TransitStop = {
   id: 'block-gate',
   name: 'Block Gate',
   x: MARKET_ROW_ANCHORS.home.x + 4,
-  z: MARKET_ROW_ANCHORS.home.z - HOME_KERB_BACK_FROM_ANCHOR_M,
+  z: KERB_LINE.northOfE2,
   placeId: HOME_BUILDING,
 };
 
@@ -89,42 +101,45 @@ export const LOOP_ROUTE: TransitRoute = {
       id: 'late-corner',
       name: 'Late Corner',
       x: SHOP_ANCHORS.cornerShop.x + 3,
-      z: SHOP_ANCHORS.cornerShop.z + 5,
+      z: KERB_LINE.northOfE2,
       placeId: CORNER_SHOP,
     },
     {
       id: 'crate-steps',
       name: 'Crate Steps',
-      x: SHOP_ANCHORS.grocer.x + 2,
-      z: SHOP_ANCHORS.grocer.z + 5,
+      /* West of the junction, so the coach never stands across the crossing. */
+      x: SHOP_ANCHORS.grocer.x - 8,
+      z: KERB_LINE.northOfE2,
       placeId: GROCER,
     },
     {
       id: 'thread-corner',
       name: 'Thread Corner',
-      x: SHOP_ANCHORS.clothingStall.x + 3,
-      z: SHOP_ANCHORS.clothingStall.z + 5,
+      /* Past the stall, a clear 14 m from Block Gate. */
+      x: SHOP_ANCHORS.clothingStall.x - 6,
+      z: KERB_LINE.northOfE2,
       placeId: CLOTHING_STALL,
     },
     {
       id: 'hall-steps',
       name: 'Hall Steps',
       x: MARKET_ROW_ANCHORS.market.x - 5,
-      z: MARKET_ROW_ANCHORS.market.z + 7,
+      z: KERB_LINE.northOfE1,
       placeId: MARKET_BUILDING,
     },
     {
       id: 'works-end',
       name: 'Works End',
-      x: SHOP_ANCHORS.hardwareStall.x + 2,
-      z: SHOP_ANCHORS.hardwareStall.z - 5,
+      /* East of the junction, on the pavement rather than its centre line. */
+      x: SHOP_ANCHORS.hardwareStall.x + 14,
+      z: KERB_LINE.northOfE2,
       placeId: HARDWARE_STALL,
     },
     {
       id: 'long-room-gate',
       name: 'Long Room Gate',
       x: SHOP_ANCHORS.showroom.x + 3,
-      z: SHOP_ANCHORS.showroom.z - 5,
+      z: KERB_LINE.southOfE2,
       placeId: SHOWROOM,
     },
   ],

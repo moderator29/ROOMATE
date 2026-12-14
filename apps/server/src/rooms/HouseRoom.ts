@@ -58,6 +58,18 @@ import {
   voiceStartIntentSchema,
   liveMicIntentSchema,
   rtcSignalIntentSchema,
+  dmIntentSchema,
+  dmReadIntentSchema,
+  dmTypingIntentSchema,
+  groupAnswerIntentSchema,
+  groupCreateIntentSchema,
+  groupInviteIntentSchema,
+  groupLeaveIntentSchema,
+  groupSendIntentSchema,
+  type GroupInvited,
+  type GroupMessage,
+  type Dm,
+  type DmAck,
   type IceServers,
   type RtcSignal,
   type ChatLine,
@@ -74,6 +86,15 @@ import {
   type VehicleRefusedMessage,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
+import {
+  answer as answerGroup,
+  createGroup,
+  inviteTo,
+  leave as leaveGroup,
+  viewOf,
+  type Group,
+  type Groups,
+} from './groups.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
 import { sellTicket } from './nightTickets.js';
@@ -98,7 +119,12 @@ import {
   addChunk,
   freshChat,
   mayHear,
+  carriesBlocked,
+  carriesContact,
+  mayMarkTyping,
+  noteDm,
   noteText,
+  reviewDm,
   reviewText,
   startClip,
   type Carried,
@@ -272,6 +298,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #chat = new Map<string, ChatState>();
   /** Numbers each carried line and clip, so a client can key and dedupe them. */
   #nextLineId = 1;
+  /** The phone's group chats in this room. See `groups.ts`. */
+  #groups: Groups = new Map();
+  #nextGroupId = 1;
   readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
@@ -543,6 +572,177 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       if (parsed.data.kind === 'bye') this.#calls.delete(pair);
       else this.#calls.add(pair);
       to.send(SERVER_MESSAGE.rtcSignal, signal);
+    });
+
+    /*
+     * The phone: a message to one player in this flat. Judged by the same
+     * floor as a typed line, carried only if the other side may hear from
+     * the sender, and only to a connection that is really there — so the
+     * acknowledgement the sender's phone turns into "delivered" is the
+     * truth. A refusal goes back to the sender alone, as a code.
+     */
+    this.onMessage(CLIENT_MESSAGE.dm, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = dmIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const { to: toId, text, ref } = parsed.data;
+      const refuse = (code: Extract<DmAck, { ok: false }>['code']): void => {
+        const ack: DmAck = { ok: false, ref, code };
+        client.send(SERVER_MESSAGE.dmAck, ack);
+      };
+      if (toId === client.sessionId) {
+        refuse('self');
+        return;
+      }
+      const to = this.clients.find((other) => other.sessionId === toId);
+      if (to === undefined || this.state.players.get(toId)?.connected !== true) {
+        refuse('gone');
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const now = Date.now();
+      const verdict = reviewDm(chat, text, now);
+      if (!verdict.ok) {
+        refuse(verdict.code);
+        return;
+      }
+      if (!this.#mayReach('dm', client.sessionId, toId)) {
+        refuse('closed');
+        return;
+      }
+      this.#chat.set(client.sessionId, noteDm(chat, verdict.text, now));
+      const message: Dm = {
+        id: `d${String(this.#nextLineId++)}`,
+        from: client.sessionId,
+        text: verdict.text,
+      };
+      to.send(SERVER_MESSAGE.dm, message);
+      const ack: DmAck = { ok: true, ref, id: message.id, text: verdict.text };
+      client.send(SERVER_MESSAGE.dmAck, ack);
+    });
+
+    /* A read mark and a typing mark: relayed as they are, to one player who may hear. */
+    this.onMessage(CLIENT_MESSAGE.dmRead, (client, payload: unknown) => {
+      if (!this.#allowSignal(client)) return;
+      const parsed = dmReadIntentSchema.safeParse(payload);
+      if (!parsed.success || parsed.data.to === client.sessionId) return;
+      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+      if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
+      to.send(SERVER_MESSAGE.dmRead, { by: client.sessionId, upTo: parsed.data.upTo });
+    });
+
+    this.onMessage(CLIENT_MESSAGE.dmTyping, (client, payload: unknown) => {
+      const parsed = dmTypingIntentSchema.safeParse(payload);
+      if (!parsed.success || parsed.data.to === client.sessionId) return;
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const now = Date.now();
+      if (!mayMarkTyping(chat, now)) return;
+      this.#chat.set(client.sessionId, { ...chat, typingAt: now });
+      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+      if (to === undefined || !this.#mayReach('dm', client.sessionId, to.sessionId)) return;
+      to.send(SERVER_MESSAGE.dmTyping, { by: client.sessionId });
+    });
+
+    /*
+     * Phone groups. A group holds only people in this room; only members
+     * invite, only the invited join, and a message goes to every other
+     * member who may hear from the sender — judged by the same floor as a
+     * direct message.
+     */
+    this.onMessage(CLIENT_MESSAGE.groupCreate, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = groupCreateIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const { ref, name, invite } = parsed.data;
+      const reachable = invite.filter(
+        (to) => this.#isHere(to) && this.#mayReach('dm', client.sessionId, to),
+      );
+      const step = createGroup(
+        this.#groups,
+        `g${String(this.#nextGroupId++)}`,
+        name,
+        client.sessionId,
+        reachable,
+      );
+      if (!step.ok) {
+        client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: step.code });
+        return;
+      }
+      if (carriesBlocked(step.group.name) || carriesContact(step.group.name)) {
+        client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: 'unkind' });
+        return;
+      }
+      this.#groups = step.groups;
+      client.send(SERVER_MESSAGE.groupView, viewOf(step.group, ref));
+      for (const to of step.group.invited) this.#sendInvite(step.group, client.sessionId, to);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.groupInvite, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = groupInviteIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const { group: id, to } = parsed.data;
+      if (!this.#isHere(to) || !this.#mayReach('dm', client.sessionId, to)) return;
+      const step = inviteTo(this.#groups, id, client.sessionId, to);
+      if (!step.ok) return;
+      this.#groups = step.groups;
+      this.#tellMembers(step.group);
+      this.#sendInvite(step.group, client.sessionId, to);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.groupAnswer, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = groupAnswerIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const step = answerGroup(this.#groups, parsed.data.group, client.sessionId, parsed.data.join);
+      if (!step.ok) return;
+      this.#groups = step.groups;
+      this.#tellMembers(step.group);
+      if (!parsed.data.join) client.send(SERVER_MESSAGE.groupGone, { id: step.group.id });
+    });
+
+    this.onMessage(CLIENT_MESSAGE.groupLeave, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = groupLeaveIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#leaveGroups(client.sessionId, parsed.data.group);
+      client.send(SERVER_MESSAGE.groupGone, { id: parsed.data.group });
+    });
+
+    this.onMessage(CLIENT_MESSAGE.groupSend, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = groupSendIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const { group: id, text, ref } = parsed.data;
+      const group = this.#groups.get(id);
+      if (group === undefined || !group.members.includes(client.sessionId)) {
+        client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: 'gone' });
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const now = Date.now();
+      const verdict = reviewDm(chat, text, now);
+      if (!verdict.ok) {
+        client.send(SERVER_MESSAGE.groupAck, { ok: false, ref, code: verdict.code });
+        return;
+      }
+      this.#chat.set(client.sessionId, noteDm(chat, verdict.text, now));
+      const message: GroupMessage = {
+        group: id,
+        id: `d${String(this.#nextLineId++)}`,
+        from: client.sessionId,
+        text: verdict.text,
+      };
+      for (const other of this.clients) {
+        if (other.sessionId === client.sessionId || !group.members.includes(other.sessionId))
+          continue;
+        if (!this.#mayReach('dm', client.sessionId, other.sessionId)) continue;
+        other.send(SERVER_MESSAGE.groupMessage, message);
+      }
+      client.send(SERVER_MESSAGE.groupAck, { ok: true, ref, id: message.id, text: verdict.text });
     });
 
     this.onMessage(CLIENT_MESSAGE.mute, (client, payload: unknown) => {
@@ -1027,6 +1227,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#tickets.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
+    this.#leaveGroups(sessionId, null);
     this.#poses.delete(sessionId);
     this.#profiles.delete(sessionId);
     this.#lastCoin.delete(sessionId);
@@ -1216,6 +1417,36 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /** Tell one client, and only that client, that an intent was turned down. */
+  /** True when this session is a connected player in this room. */
+  #isHere(sessionId: string): boolean {
+    return this.state.players.get(sessionId)?.connected === true;
+  }
+
+  #sendInvite(group: Group, by: string, to: string): void {
+    const invite: GroupInvited = {
+      id: group.id,
+      name: group.name,
+      by,
+      members: [...group.members],
+    };
+    this.clients.find((other) => other.sessionId === to)?.send(SERVER_MESSAGE.groupInvited, invite);
+  }
+
+  /** Every member is told how the group now stands. */
+  #tellMembers(group: Group): void {
+    const view = viewOf(group);
+    for (const other of this.clients) {
+      if (group.members.includes(other.sessionId)) other.send(SERVER_MESSAGE.groupView, view);
+    }
+  }
+
+  /** Takes a player out of one group (or all of them) and tells whoever is left. */
+  #leaveGroups(sessionId: string, id: string | null): void {
+    const result = leaveGroup(this.#groups, sessionId, id);
+    this.#groups = result.groups;
+    for (const group of result.changed) this.#tellMembers(group);
+  }
+
   #refuse(
     client: Client,
     of: 'say' | 'gift' | 'report' | 'chat' | 'voice',

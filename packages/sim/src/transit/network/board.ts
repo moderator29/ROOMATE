@@ -115,7 +115,8 @@ function rowsFor(
         departs,
         clock: clockAt(departs),
         destinationId: final.stopId,
-        destination: nameOf(final.stopId),
+        /* A ring has no end: it is named by the line, and comes back round. */
+        destination: line.ring ? line.name : nameOf(final.stopId),
         platform: line.platforms[stopId]?.[direction] ?? null,
         inMinutes: Math.max(0, Math.ceil(departs - minute)),
         callingAt: calls.slice(index + 1).map((later) => nameOf(later.stopId)),

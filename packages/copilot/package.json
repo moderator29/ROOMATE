@@ -1,0 +1,26 @@
+{
+  "name": "@roomate/copilot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nosy's server engine. Server-only: never imported by the client.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@roomate/content": "workspace:*",
+    "@roomate/shared": "workspace:*",
+    "@roomate/sim": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

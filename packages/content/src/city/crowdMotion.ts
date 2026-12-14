@@ -174,24 +174,6 @@ export const CROWD_MOTION = {
     maxShare: 0.55,
   },
   /**
-   * How near two people can ever actually be, centre to centre.
-   *
-   * `CROWD.spacing.minGapMetres` is the room people like to leave, and it is
-   * opened gently — no faster than a slow walk — so a newcomer does not
-   * shove a neighbour half a metre in one frame. Measured over the district
-   * at one in the afternoon, that gentleness turned out to be a hole:
-   * easing at nine tenths of a metre a second is a centimetre and a half a
-   * frame, and two people walking towards each other close four times
-   * faster than that, so **the closest pair on the street was zero metres
-   * apart** and a tenth of all close pairs were inside thirty centimetres.
-   * They walked straight through each other.
-   *
-   * So there are two distances. The gap above is a preference, eased.
-   * This one is a body, and it is not negotiable: it is applied last, at
-   * once, however fast anybody is walking. Half a metre is two shoulders.
-   */
-  bodyMetres: 0.52,
-  /**
    * How much of the route everybody shares.
    *
    * A walk from one block to another leaves its pavement at the point

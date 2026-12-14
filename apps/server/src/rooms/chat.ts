@@ -24,7 +24,7 @@
  * sentence either — a refusal is a code and the client owns the words.
  */
 
-import { CHAT_BLOCKED_STEMS, CHAT_GUARD } from '@roomate/content';
+import { CHAT_BLOCKED_STEMS, CHAT_GUARD, PHONE_CHAT } from '@roomate/content';
 import {
   CHAT_WIRE,
   type VoiceChunkIntent,
@@ -60,6 +60,10 @@ export interface ChatState {
   /** When their recent typed lines went, newest last, for the cooldown and the burst cap. */
   readonly textSent: readonly number[];
   readonly voiceSent: readonly number[];
+  /** When their recent phone messages went, for their own cooldown and burst cap. */
+  readonly dmSent: readonly number[];
+  /** When they last told somebody they were typing, so a held key is not a flood. */
+  readonly typingAt: number;
   /** Their last few typed lines, for a report about them. Never a voice note. */
   readonly recent: readonly string[];
   readonly clip: PendingClip | undefined;
@@ -72,6 +76,8 @@ export function freshChat(): ChatState {
     hearLive: false,
     textSent: [],
     voiceSent: [],
+    dmSent: [],
+    typingAt: Number.NEGATIVE_INFINITY,
     recent: [],
     clip: undefined,
   };
@@ -160,6 +166,26 @@ export function foldWord(word: string): string {
 const FOLDED_STEMS = CHAT_BLOCKED_STEMS.map(foldWord);
 
 /**
+ * Everyday words that fold onto the start of a stem and are innocent.
+ * Folding doubled letters is what catches spaced and stretched slurs, and
+ * it also made "night" read as one: "good night" was refused as unkind.
+ * Matched on the folded word, so the stretched spellings of the slur still
+ * do not get through.
+ */
+const INNOCENT = new Set(
+  [
+    'night',
+    'nights',
+    'nightly',
+    'nightmare',
+    'nightmares',
+    'nighttime',
+    'nightclub',
+    'nightowl',
+  ].map(foldWord),
+);
+
+/**
  * True when a line carries a word on the list.
  *
  * Words are matched by their start, so a stem covers its plural and its
@@ -182,7 +208,12 @@ export function carriesBlocked(text: string): boolean {
   if (run !== '') joined.push(run);
   return joined
     .map(foldWord)
-    .some((word) => word.length > 0 && FOLDED_STEMS.some((stem) => word.startsWith(stem)));
+    .some(
+      (word) =>
+        word.length > 0 &&
+        !INNOCENT.has(word) &&
+        FOLDED_STEMS.some((stem) => word.startsWith(stem)),
+    );
 }
 
 export type TextVerdict = { readonly ok: true; readonly text: string } | Refused;
@@ -211,6 +242,45 @@ export function reviewText(state: ChatState, raw: string, now: number): TextVerd
     return { ok: false, code: 'too-soon' };
   }
   return { ok: true, text };
+}
+
+/**
+ * Decide one phone message: the same floor as a typed line (tidied, no
+ * contact details, no word on the list), with the phone's own length and
+ * its own rate, so texting a roommate does not use up the room's chat.
+ */
+export function reviewDm(state: ChatState, raw: string, now: number): TextVerdict {
+  const text = tidyText(raw);
+  if (text.length === 0) return { ok: false, code: 'empty' };
+  if (text.length > PHONE_CHAT.maxChars) return { ok: false, code: 'too-long' };
+  if (carriesContact(text)) return { ok: false, code: 'link' };
+  if (carriesBlocked(text)) return { ok: false, code: 'unkind' };
+  if (
+    !roomForOneMore(
+      state.dmSent,
+      now,
+      PHONE_CHAT.sendCooldownMs,
+      PHONE_CHAT.sendBurstMax,
+      PHONE_CHAT.sendBurstWindowMs,
+    )
+  ) {
+    return { ok: false, code: 'too-soon' };
+  }
+  return { ok: true, text };
+}
+
+/** Write a carried phone message into the sender's standing. */
+export function noteDm(state: ChatState, text: string, now: number): ChatState {
+  return {
+    ...state,
+    dmSent: stamp(state.dmSent, now, PHONE_CHAT.sendBurstWindowMs),
+    recent: [...state.recent, text].slice(-CHAT_GUARD.reportContextLines),
+  };
+}
+
+/** True when a typing mark may go out now; at most one per `typingEveryMs`. */
+export function mayMarkTyping(state: ChatState, now: number): boolean {
+  return now - state.typingAt >= PHONE_CHAT.typingEveryMs;
 }
 
 /** Write a carried line into the sender's standing. */
@@ -344,7 +414,7 @@ export function addChunk(state: ChatState, intent: VoiceChunkIntent, now: number
 /* ------------------------------------------------------------ who hears it */
 
 /** `live` is a WebRTC signal: the setup of a live voice call between two players. */
-export type Carried = 'say' | 'text' | 'voice' | 'live';
+export type Carried = 'say' | 'text' | 'voice' | 'live' | 'dm';
 
 export interface Listener {
   readonly id: string;
@@ -370,6 +440,8 @@ export function mayHear(kind: Carried, speaker: Listener, listener: Listener): b
    * friend list, so there is nobody it could truthfully call a friend.
    */
   if (listener.social.openTo !== 'anyone') return false;
+  // A phone message is addressed, so the room's bubble switch does not apply.
+  if (kind === 'dm') return true;
   if (kind === 'live') {
     // A call is two-way, so both ends must have live voice switched on.
     return speaker.chat.hearLive && listener.chat.hearLive;

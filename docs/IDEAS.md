@@ -2073,6 +2073,18 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December, later — Lane 24, the copilot's sheet
+
+- **A shared "keep focus while typing" rule for in-game fields.** Nosy's field lost focus on
+  every keystroke because the dismiss hook re-ran on a new close callback. `useDismissable`
+  could take its callback through a ref so no caller can trip it. Small; Lane 5's file.
+- **WASD stops at text fields, everywhere.** Nosy stops key propagation in its field;
+  `input/useInput.ts` could ignore keys whose target is an input, which also fixes the
+  chat field. Small; Lane 3 or Lane 5.
+- **A fake-slow transport in the dev harness.** One switch in the dev panel that plugs a
+  delayed transport into `setNosyTransport`, so the loading and error states can be shot
+  and reviewed without the engine. Small.
+
 ### 14 December — Lane 23, the budget harness
 
 - **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
@@ -2229,6 +2241,51 @@ wording below.
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
 
+### 14 December — Lane 22, costumes drawn (item 2)
+
+- **Skinned kit.** Bake the tabard, apron and gown as skinned meshes weighted
+  to the spine and hips, so they bend with a lean and a turn instead of riding
+  the chest joint rigidly. Medium; needs Lane 23's intake for the glTF.
+- **Kit in the brand's colours.** Lane 11's uniform colours fed straight into
+  the kit pieces per venue (one material per brand), so a burger counter and
+  a chicken counter read apart at street distance. Small.
+- **A clocking-on beat.** At the door, the worker takes the hat or tabard off a
+  hook and puts it on (two seconds), so the costume never just appears. Small
+  once Lane 3's reach clip exists.
+- **Costume wear.** Dust on the site crew's hi-vis by the afternoon, a spill
+  on the cook's apron by the dinner rush, both gone the next morning: the day
+  shows on the clothes. Small; a decal per piece.
+
+## Lane 18 — the sports centre (14 December 2026, late night)
+
+- **Set counter on the treadmill console.** The console screen shows the goer's own
+  time and distance from the station machine, readable in a close shot. Small.
+- **Spotting.** A second raccoon stands behind a bench presser and helps the bar back
+  onto the hooks: a pair interaction on the existing pair system. Medium.
+- **Queue manners.** When every treadmill is taken, the waiting goer leans on the
+  water cooler instead of standing in the aisle. Small; one anchor kind.
+- **Pool lane etiquette.** Slow, medium and fast lane signs at the shallow end, and
+  the swimmers sorted by pace. Small; data on the lane anchors.
+
+## Lane 24b, 14 December: Nosy's engine
+
+- **A shared limit store.** Move the per-player counters from instance memory to the
+  `copilot_usage` table (one upsert that returns today's count), so limits hold
+  exactly across Vercel instances. Small; one extra database call per model question.
+- **An eval set before the key goes live.** Forty real questions with the knowledge
+  answers as the expected facts, graded on "no invented fact" and "twelve words", run
+  once against the real model to tune effort and the prompt. Small; costs a few cents.
+- **Prompt caching that actually hits.** The system prompt and tools are fixed, but
+  likely under the fast tier's minimum cacheable size. Measure
+  `cache_read_input_tokens` on the first live day; if zero, fold the controls table
+  into the cached prefix so it crosses the threshold. Small.
+- **Brand facts in `find_place`.** When the brand bible merges, give each place its
+  brand's one-liner and signature item, so "where's good coffee" can answer with the
+  brand's own voice, still only from data. Small.
+- **A "why this answer" tap.** Each card already carries its citations; a long-press
+  could show "from the job board, 10:00" so players learn Nosy never guesses. Medium;
+  needs Lane 24's sheet.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -2245,6 +2302,24 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+## Lane 17 — city life (14 December 2026, late night)
+
+- **Stop at the back of the line.** A walker who will pause at a busy kerb stops where the line ends rather than walking to the kerb and stepping back: plan the pause point from the post office before the walk arrives. Removes the last visible correction in the crowd. Small to medium.
+- **Pairs walk shoulder to shoulder.** Groups with a 0.6 m in-group gap (CITY-LIFE §3) are the single biggest difference between our street and the retail reference. Medium.
+- **A crowd heat strip in the debug harness.** Colour each pavement ring by people per metre at the current hour, so tuning `CROWD.posts` and the hour curve is looking, not guessing. Small.
+- **Pigeons that scatter.** A seeded flock on each plaza that lifts when anybody walks through it: cheap, instantly reads as a real city, and gives the player something to run at. Small to medium.
+- **Doors that people use.** The 0.4 s turn-and-fade at shop doors, with a bag on the way out, makes shops look trading from the street. Medium.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.
 
 ## Lane 10, the vertical kit (14 December 2026, late night)
 
@@ -2308,3 +2383,12 @@ wording below.
 - **CREDITS page from the register.** CC BY assets need their credit line shown. The
   register already stores it; generate `CREDITS.md` and an in-game credits screen from
   it at intake. Small.
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

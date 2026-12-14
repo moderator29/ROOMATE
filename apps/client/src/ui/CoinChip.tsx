@@ -7,7 +7,7 @@ import styles from './CoinChip.module.css';
 export interface CoinChipProps {
   /** The balance in minor units. 100 minor units is one Coin. */
   readonly amountMinor: number;
-  /** Shows the gold plus button. Leave it out and the chip is read-only. */
+  /** Shows the shop key. Leave it out and the chip is read-only. */
   readonly onAdd?: (() => void) | undefined;
   readonly testId?: string;
   /**

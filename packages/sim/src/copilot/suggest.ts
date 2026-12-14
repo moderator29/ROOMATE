@@ -56,6 +56,23 @@ function workCalling(context: CopilotContext): boolean {
   });
 }
 
+/**
+ * The situations worth a quiet hint outside the sheet, most pressing first.
+ * The general chips (eat, earn, move) are never hints: they are not about
+ * anything happening now.
+ */
+export function pressingSuggestions(
+  context: CopilotContext,
+  source: PlaceSource,
+): readonly CopilotSuggestionId[] {
+  const out: CopilotSuggestionId[] = [];
+  const here = context.placeId === undefined ? undefined : source.byId(context.placeId);
+  if (here !== undefined && PAYS_AT_COUNTER.includes(here.purpose)) out.push('pay');
+  if (rentPressing(context)) out.push('rent');
+  if (workCalling(context)) out.push('jobsNow');
+  return out;
+}
+
 /** Up to `COPILOT_TUNING.maxSuggestions` chips, most pressing first. */
 export function suggestFor(
   context: CopilotContext,
@@ -66,10 +83,7 @@ export function suggestFor(
     if (!picked.includes(id)) picked.push(id);
   };
 
-  const here = context.placeId === undefined ? undefined : source.byId(context.placeId);
-  if (here !== undefined && PAYS_AT_COUNTER.includes(here.purpose)) add('pay');
-  if (rentPressing(context)) add('rent');
-  if (workCalling(context)) add('jobsNow');
+  for (const id of pressingSuggestions(context, source)) add(id);
   if (context.clock.day === CLOCK.startDay) add('move');
   for (const fallback of ['eat', 'earn', 'move'] as const) add(fallback);
 

@@ -2085,6 +2085,21 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
   - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
+## 14 December 2026, night: Lane 4 phone rulings
+
+- **The phone is a neutral graphite device.**
+  - What: near-black and charcoal surfaces, off-white bubbles for the player's own lines, white for the primary action with black ink; place colour may tint accents through the phone's own variables, never its surfaces. No gold in the phone except money earned.
+  - Why: the 19:00 ruling (neutral base, gold only for things earned, no yellow brand accent).
+- **A group is either roommates or players, never both.**
+  - What: cast groups live on the phone; player groups live on the server for as long as the room does.
+  - Why: the cast answers from the phone's own reply books, players through the server. Mixing them would mean a cast line the other players never see, which is a lie about the group.
+- **"Good night" is not a slur.**
+  - What: the chat floor's folded stem matched "night". An allowlist of night words now passes; tests prove "good night" and "Nightmare of a day" get through.
+  - Why: a group called "Pizza night" was refused as unkind. The floor must not punish ordinary words.
+- **A reply counts as read.**
+  - What: when a player answers, the sender's earlier messages turn to read even if the read mark was lost on the way.
+  - Why: an answer is proof they saw it, and a lost mark should not leave the sender guessing.
+
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
 - **R-26. The 28% resting-framing floor is retired.**
@@ -2209,6 +2224,17 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
   - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
 
+- **D-S11. The first club music is ours, synthesised, until a composer's stems replace it.**
+  - What: The Deep End (house, 124 BPM, A minor) and Thin Air (downtempo, 96 BPM, D minor), four eight-bar stems each, rendered by `tools/audio/club-stems.ts` from sine and noise. No sample, no real track, artist or genre trademark. A bar-synced set switches stems and the crowd cheers when the drums return.
+  - Why: the directive allows only original or properly licensed music, and no CC0 club stems were checked on their pages yet. Ours is cleared by construction; Lane 29 or a composer can replace the files under the same ids.
+- **D-S12. Night is its own bed, handed over, not the day turned down.**
+  - What: the street bed ends at 22:00 (Lampside 20:00) and the night bed (`tone-night-city`, the lamps' hum, the side streets' still air) starts an hour before, each fading over half a sim hour. A far siren is the night's scattered life.
+  - Why: the founder, 14 December: night-time must have its own beds per district.
+
+- **D-S13. The walla follows the people near the ear, not the hour.**
+  - What: `CrowdEar` counts the crowd within 25 m twice a second; 20 people is a full street. The market murmur is that share squared; other feet, stall calls and laughter are spaced out and quietened on a quiet street and stop when nobody is about. Traffic keeps following the hour.
+  - Why: the founder's "neat streets, not crowded" ruling. A street drawn with five people must not sound like a hundred.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
@@ -2306,6 +2332,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
   - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
 
+- **The asset intake (R-28) is `pnpm asset:intake`, with `pnpm asset:check` beside it.** Interface: `docs/design/ASSET-INTAKE.md`; budgets by kind: `packages/content/src/perf/assetBudgets.ts`.
+  - What: licence check, clean, simplify per level to the kind's triangle budget, join (named nodes kept), resize, KTX2, meshopt, then `ASSETS.csv` rows and a `CREDITS.md` line for CC-BY. Nothing is written if a level misses its budget. Accepted licences: CC0-1.0, CC-BY-4.0, CC-BY-3.0, ROOMATE-owned.
+  - Why: R-28, and Lane 34's Asset Gallery shares the script, so the contract is written down before anyone imports.
+- **New dev dependency: `ktx2-encoder` 0.5.1 (MIT), pinned.** It wraps the Basis Universal encoder (Apache-2.0) as WebAssembly, so KTX2 is made in Node without a native `toktx` binary, which this machine and a CI runner do not have. Build time only; nothing of it ships. 0.5.1 is from October 2025.
+- **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
+- **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**
@@ -2397,6 +2430,41 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 18, the sports centre on a stand-in
+
+- **Activities run on a marked stand-in until Lane 27's place lands.** What:
+  `content/activity/standIn.ts` lays the gym and pool anchors out in a plain hall in
+  the exact shape Lane 27 provides (approach spot, use spot and facing, seat height).
+  Swapping in the real place is a data change. Why: the coordinator's ruling that
+  leisure places are Lane 27's, and a stand-in lets the stations be judged now.
+- **A citizen's set is timed on the equipment, not on the walk.** What: harness
+  gym-goers advance their beat clock only while exercising, so no station is skipped
+  for being far away. The player's own session keeps the sim's rule (a beat that ran
+  out on the walk is skipped). Why: citizens should look like people training.
+- **Until Lane 3's lie fix, nobody lies down in the gym or pool.** What: benches use
+  a seated stand-in and swimmers wade shoulder-deep. Why: the rig's lie pose still
+  stands upright on a bed; a raccoon standing on a weight bench fails the gate.
+
+## 14 December 2026, late night: Lane 24b, Nosy's engine on the Anthropic API
+
+The founder: "the ai copilot we would use Claude Anthropic api would add it to vercel so build the engine very well".
+
+- **Dependency: `@anthropic-ai/sdk` 1.20.0, exact, in `packages/copilot` only.**
+  - Why: the official SDK for the model the founder named, with typed tool use, streaming and typed errors; 1.x sends the current API version. It lives in a server-only package, and `tools/guards/copilot-secrets.test.ts` fails the build if the client, any package bundled into it, or a built chunk names the SDK or the key.
+- **Model: `claude-haiku-5-5`, effort `low`, 1,024 output tokens, in `COPILOT_ENGINE_TUNING`.**
+  - Why: Nosy says three short lines about facts the game already found. That needs the fastest, cheapest tier (about a fortieth of the top tier's price per token), not depth. It is a content value, so moving to `claude-sonnet-5-5` is a one-line change if answers read thin. Adaptive thinking stays on (the API default); `low` effort keeps it brief.
+- **The route is a Vercel function, `api/copilot.ts`, over `packages/copilot`.**
+  - Why: he asked for it on Vercel, the client already deploys there, and the same origin means no CORS and no new address in the client. The function imports the engine's built output, so the Node runtime runs plain JavaScript; `pnpm build:vercel` builds it after the client.
+- **The model only rephrases and chooses.** The knowledge layer answers first, every time. The model gets that answer as grounding and five read-only tools (`find_place`, `wallet_balance`, `rent_status`, `jobs_available`, `controls_help`), each answering through the knowledge layer or the destination registry. It answers with a `reply` tool holding lines plus card and action references. Cards and actions are rebuilt from the grounding; any reference, figure or capitalised name the game did not give throws the whole model answer away for the knowledge layer's.
+  - Why: his rule that Nosy never invents a place, price or purchase is only checkable if the model cannot add a fact. A wrong answer costs the player nothing: they get the local answer.
+- **No tool acts.** There is no pay, buy, send, book or travel tool; a consequential action is only ever a proposal with `confirm: 'required'`, carried from the knowledge layer, and the client's confirm card plus the game's own intent are the only way it happens. The client checks again that an action's kind matches content before drawing it.
+- **The stream carries checked lines only.** Server-sent events: `status` (asking, looking), each `line` after it passed the checks, then exactly one `answer`. Raw model tokens never reach the player, because a line can only be shown once it is known to be true.
+- **Limits in content, kept in memory per instance, with the Console spend limit as the ceiling.** Six model questions a minute and sixty a day per player, thirty and six hundred requests per address, forty thousand tokens a day per player, three million for everyone.
+  - Why: Vercel instances do not share memory, so a shared store would be a new paid service. The numbers are small enough that the worst case across a few instances is still cheap, and the Console spend limit is absolute.
+- **Kill switch and usage view for the admin panel are database rows, role-checked in Postgres** (`20261214190000_roomate_copilot_controls.sql`): `staff_set_copilot_model` (administrator and above, reason required, audit-logged), `staff_copilot_usage` (administrator and above, logged), `copilot_model_enabled()` for the route. The route writes usage with the anon key plus a server secret whose hash only the owner stores, so a browser cannot forge usage rows. An unreachable database reads as "off".
+  - Why: `docs/design/ADMIN.md` §4 asks for exactly these; the staff roles already live in Postgres, so the check sits beside them and the admin screen needs no new server.
+- **The key is `ANTHROPIC_API_KEY`, not `COPILOT_API_KEY`** as `COPILOT.md` §9 first said. It is the SDK's own name, which is what the founder will find in the Console and in Vercel's docs. `COPILOT.md` is corrected.
+
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
 - **Six fictional makers (superseded the same night, see below).**
@@ -2426,6 +2494,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Floor reflections come from one cube probe captured at load**, not a planar
   reflector, so the mall costs one extra six-sided render once and nothing per frame.
   A planar reflector on the atrium floor stays a high-tier option for Lane 23.
+
+## 14 December 2026, late night: Lane 22, costumes drawn and buildings that work
+
+- **Kit is fitted to the body, not held in front of it.** What: vests, aprons, coats and gowns are curved panels round each raccoon's measured trunk, with a 12% clearance over its own clothes; belts are round; boots stretch evenly within 0.85 to 1.3. Why: flat panels read as signs, and the open stretch made belts into ovals and boots into slabs (`kitStretch.test.ts`).
+- **One new cut, the court gown.** What: closed, A-line, knee length; the judge's has a white collar band. No wig, no crest. Why: the doctor's open coat in black read as a waistcoat, not a gown.
+- **Safety boots stay scoped to Plot Seven.** What: crew, foreman, the Boss's site visits and the site patrol; barefoot everywhere else (coordinator, 14 December). A test fails boots on any rota line away from Plot Seven.
+- **Every building works: towers and the mall are staffed by the hour.** What: Ledger House has reception on weekdays, lobby security round the clock and its floors filling 07:30 to 18:30; the mall has two security and two cleaners on the floor whenever it trades, an information desk, and a loading-bay porter. Why: the founder's ruling, "all malls ... and skyscrapers with stuffs"; held by the week-long rota audit.
 
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
@@ -2479,6 +2554,15 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
+## 14 December 2026, late night: Lane 17, crowd spacing (`docs/design/CITY-LIFE.md` §10)
+
+- **L17-1. Two kept gaps, not one preferred gap and a body.** 1.5 m between two people standing still; 0.8 m when either is walking, queuing, seated or a keeper. Why: 1.5 m between every walker would push the evening's pavements into the road, and the old floor of one body (0.52 m) is what let standing people stand half a metre apart. Both are enforced last, not eased.
+- **L17-2. A place has posts and a cap; past the cap, people are inside.** Arrivals stand at posts along the frontage either side of the door, 2.8 m apart, at most 4 at a stall or a green, 3 at a shop door, and clear of every other station's posts. Why: the jam was nineteen routines ending on one point, which no gap setting can fix. Inside is where those people would be.
+- **L17-3. Kerb pauses form short lines back along the way they came** (1.6 m steps, six deep). A window-shopper or early arrival with no room steps inside; a kerb waiter stays.
+- **L17-4. Spacing is measured on the real Market Row, in `packages/world`.** The test lives beside `crowdGround.test.ts` because only the world package can build the real district; the rules stay in `packages/sim`.
+- **L17-5. Neat streets, not crowded (the founder, 14 December).** `CROWD.population` 600 → 210, smaller post caps, kerb lines and queues. A street view holds one or two people on average and at most fourteen at the busiest stall at six; busy moments are local and short. The bound is a test (`crowdSpacing.test.ts`), so the street cannot fill up again unnoticed.
+
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
@@ -2634,3 +2718,5 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+- **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).

@@ -6,8 +6,8 @@
  * the thumb is not steering with, it is the full height between the safe
  * insets, and every row in it clears 44px with type at 14px or more.
  *
- * It borrows the game's own surfaces rather than inventing a chrome of its
- * own: the night panel, the gold accent, the pill radius, one shadow.
+ * Its chrome is the neutral base the master directive rules: near-black and
+ * charcoal surfaces, white type, restrained lines, one shadow.
  */
 
 .scrim {
@@ -22,19 +22,47 @@
   animation: fade var(--dur-fast) var(--ease) reverse forwards;
 }
 
+/*
+ * The phone's own look (QUALITY-BAR.md, "Added 19:00": the interface base
+ * is neutral). A graphite device: near-black and charcoal surfaces, white
+ * and off-white type and bubbles, light greys for what matters less. The
+ * primary action is white on black, never gold: gold is only for things
+ * earned. Every colour the phone's apps use is named here once; the
+ * context-theme layer may tint accents through these variables, never the
+ * surfaces.
+ */
 .phone {
+  --phone-bg: var(--c-base-2);
+  --phone-raised: var(--c-base-3);
+  --phone-sunken: var(--c-base-0);
+  --phone-hover: var(--c-base-4);
+  --phone-line: var(--c-base-5);
+  --phone-text: var(--c-base-9);
+  --phone-muted: var(--c-base-7);
+  --phone-mine: var(--c-base-8);
+  --phone-mine-ink: var(--c-base-2);
+  --phone-accent: var(--c-base-9);
+  --phone-accent-ink: var(--c-base-2);
+  --phone-primary: var(--c-base-9);
+  --phone-primary-hover: var(--c-base-10);
+  --phone-primary-ink: var(--c-base-1);
+  --phone-focus: var(--c-base-9);
+  --phone-offline: var(--c-base-6);
+  --phone-control: 38px;
+
   position: fixed;
   z-index: 41;
   top: calc(var(--safe-top) + var(--s-2));
   bottom: calc(var(--safe-bottom) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-2));
-  width: min(330px, 78vw);
+  /* Narrow enough that most of the game still shows beside it. */
+  width: clamp(272px, 36vw, 320px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--phone-line);
   border-radius: var(--radius-xl);
-  background: var(--c-night);
+  background: var(--phone-bg);
   box-shadow: var(--shadow-lift);
   outline: none;
   animation: phoneIn var(--dur-base) var(--ease-back);
@@ -60,7 +88,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
 }
 
 .statusCoins {
@@ -75,14 +103,14 @@
   justify-content: space-between;
   gap: var(--s-2);
   padding: var(--s-1) var(--s-2) var(--s-2) var(--s-3);
-  border-bottom: 1px solid var(--c-night-line);
+  border-bottom: 1px solid var(--phone-line);
 }
 
 .heading {
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 800;
-  color: var(--c-cream);
+  color: var(--phone-text);
 }
 
 .back,
@@ -95,7 +123,7 @@
   border: 0;
   border-radius: var(--radius-m);
   background: transparent;
-  color: var(--c-cream);
+  color: var(--phone-text);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);
 }
@@ -108,13 +136,13 @@
 @media (hover: hover) {
   .back:hover,
   .close:hover {
-    background: var(--c-night-lift);
+    background: var(--phone-raised);
   }
 }
 
 .back:active,
 .close:active {
-  background: var(--c-night-lift);
+  background: var(--phone-raised);
   transform: translateY(1px);
 }
 
@@ -122,7 +150,7 @@
 .close:focus-visible,
 .tile:focus-visible,
 .walletRow:focus-visible {
-  outline: 3px solid var(--c-gold);
+  outline: 2px solid var(--phone-focus);
   outline-offset: -2px;
 }
 
@@ -139,83 +167,67 @@
 
 .apps {
   display: grid;
-  gap: var(--s-3);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2) var(--s-1);
+  align-content: start;
 }
 
-.group {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.groupName {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-cream-soft);
-  opacity: 0.72;
-  padding-left: var(--s-1);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--s-2);
-}
-
+/*
+ * An app is an icon over its name, as on any phone. A name that does not
+ * fit wraps under the icon; it is never cut short ("The Short Lease" came
+ * back as "The Short…" once, and a place the phone will not name is a place
+ * the player has to guess at).
+ */
 .tile {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--s-2);
+  justify-items: center;
+  align-content: start;
+  gap: var(--s-1);
   min-height: var(--touch-min);
-  padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
+  padding: var(--s-1) 0;
+  border: 0;
   border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  text-align: left;
+  background: transparent;
+  color: var(--phone-text);
+  text-align: center;
   cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 @media (hover: hover) {
-  .tile:hover {
-    background: var(--c-night-edge);
+  .tile:hover .tileIcon {
+    background: var(--phone-hover);
   }
 }
 
-.tile:active {
-  transform: translateY(1px);
-  background: var(--c-night-edge);
+.tile:active .tileIcon {
+  transform: scale(0.94);
+  background: var(--phone-hover);
 }
 
 .tileIcon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-s);
-  background: var(--c-night);
-  color: var(--c-gold);
+  width: var(--phone-control);
+  height: var(--phone-control);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-m);
+  background: var(--phone-raised);
+  color: var(--phone-text);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
-/*
- * A name that does not fit wraps; it is never cut short. "The Short Lease"
- * came back as "The Short…", and a place whose name the phone will not say
- * is a place the player has to guess at. Two lines of 14px still clear the
- * 44px tile, so nothing grows.
- */
 .tileLabel {
-  font-family: var(--font-display);
+  max-width: 100%;
+  font-family: var(--font-text);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  color: var(--phone-text);
+  overflow-wrap: break-word;
 }
 
 .badge,
@@ -238,6 +250,12 @@
   line-height: 1;
 }
 
+/* On the home grid the count sits on the app's icon, not the tile's corner. */
+.badge {
+  top: -2px;
+  right: calc(50% - var(--phone-control) / 2 - 8px);
+}
+
 /* --- the key in the top strip ------------------------------------------- */
 
 .key {
@@ -254,7 +272,7 @@
 .threadLine {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
   padding: 0 var(--s-1) var(--s-1);
 }
 
@@ -268,17 +286,17 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--phone-muted);
   padding-left: var(--s-2);
 }
 
 .bubble {
   max-width: 92%;
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--phone-line);
   border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  background: var(--phone-raised);
+  color: var(--phone-text);
   font-family: var(--font-text);
   font-size: var(--t-small);
   line-height: var(--lh-body);
@@ -288,7 +306,7 @@
 .when {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
   opacity: 0.7;
   padding-left: var(--s-2);
 }
@@ -307,7 +325,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
   opacity: 0.72;
 }
 
@@ -318,13 +336,13 @@
   font-family: var(--font-display);
   font-size: var(--t-title);
   font-weight: 800;
-  color: var(--c-gold);
+  color: var(--phone-text);
 }
 
 .rent {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
 }
 
 .rent[data-rent='soon'] {
@@ -341,10 +359,10 @@
   min-height: var(--touch-min);
   margin-top: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--phone-line);
   border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  background: var(--phone-raised);
+  color: var(--phone-text);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);
@@ -352,12 +370,12 @@
 
 @media (hover: hover) {
   .walletRow:hover {
-    background: var(--c-night-edge);
+    background: var(--phone-hover);
   }
 }
 
 .walletRow:active {
-  background: var(--c-night-edge);
+  background: var(--phone-hover);
   transform: translateY(1px);
 }
 
@@ -372,7 +390,7 @@
   display: block;
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--phone-muted);
 }
 
 /* --- motion -------------------------------------------------------------- */
@@ -436,37 +454,16 @@
 @media (max-height: 560px) {
   /*
    * Short screens have width to spare and none to waste downwards, so the
-   * device takes a little more of it and every group lays its apps out in
-   * one row. Nine apps in four rows instead of five: the ninth, Ranks,
-   * joined the grid when the docked tab bar it used to live on came out.
+   * device takes a little more of it — but never so much that the game
+   * behind it stops being the game: two fifths of the screen at most
+   * (coordinator review, 14 Dec).
    */
   .phone {
-    width: min(420px, 52vw);
-  }
-
-  .tiles {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    width: clamp(300px, 40vw, 340px);
   }
 
   .screen {
     padding: var(--s-1);
-  }
-
-  .apps {
-    gap: var(--s-1);
-  }
-
-  .group {
-    gap: var(--s-1);
-  }
-
-  .groupName {
-    line-height: 1.1;
-  }
-
-  .tile {
-    padding: var(--s-1) var(--s-2);
   }
 
   .status {
@@ -476,4 +473,10 @@
   .bar {
     padding: 0 var(--s-2) var(--s-1) var(--s-3);
   }
+}
+
+/* Messages scrolls its own parts, so the compose bar stays put. */
+.screenFlush {
+  padding: 0;
+  overflow: hidden;
 }

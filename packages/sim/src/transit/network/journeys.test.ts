@@ -5,6 +5,7 @@
 
 import {
   JOURNEY_TUNING,
+  LOOP_ROUTE,
   TAILWAY_DAY_CAP_MINOR,
   TAILWAY_STOPS,
   coins,
@@ -13,6 +14,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../../core/rng.js';
 import { openWallet } from '../../economy/wallet.js';
+import { tailwayDeparturesAt } from './board.js';
 import { tailwayFareForRides, type TailwayRide } from './fares.js';
 import { tailwayGateCheck } from './gates.js';
 import { planJourneys, tailwayWalkMetres, tailwayWalkMinutes } from './planner.js';
@@ -235,5 +237,47 @@ describe('planJourneys, for the map', () => {
 
   it('is the same at the same minute on every run', () => {
     expect(planJourneys(HOME, AIRPORT, at(8, 3))).toEqual(planJourneys(HOME, AIRPORT, at(8, 3)));
+  });
+
+  it('walks by the measure it is handed, and by the straight line times the detour without one', () => {
+    const plain = planJourneys(HOME, AIRPORT, at(8));
+    const twice = planJourneys(HOME, AIRPORT, at(8), {
+      walkMetres: (a, b) => 2 * tailwayWalkMetres(a, b),
+    });
+    const walkOf = (options: typeof plain) => options.find((o) => o.mode === 'walk');
+    expect(walkOf(plain)?.minutes).toBe(tailwayWalkMinutes(tailwayWalkMetres(HOME, AIRPORT)));
+    expect(walkOf(twice)?.minutes).toBe(tailwayWalkMinutes(2 * tailwayWalkMetres(HOME, AIRPORT)));
+    const firstLeg = twice.find((o) => o.mode === 'glide')?.legs[0];
+    expect(firstLeg?.kind === 'walk' && firstLeg.metres).toBe(
+      2 * tailwayWalkMetres(HOME, { x: 180, z: 0 }),
+    );
+  });
+
+  it('offers the Loop across Market Row when it beats the walk, for the map to show', () => {
+    /*
+     * Thread Corner to Long Room Gate, just as a coach is due, with a street
+     * router that makes the walk long (round the blocks). On the straight
+     * line the Row is small enough that walking wins, and then the Loop is
+     * rightly not offered.
+     */
+    const kerb = (id: string) => LOOP_ROUTE.stops.find((stop) => stop.id === id);
+    const from = kerb('thread-corner');
+    const to = kerb('long-room-gate');
+    expect(from !== undefined && to !== undefined).toBe(true);
+    if (from === undefined || to === undefined) return;
+    const due = tailwayDeparturesAt('thread-corner', at(10), 4).rows.find(
+      (row) => row.lineId === 'loop' && row.status !== 'departed',
+    );
+    expect(due).toBeDefined();
+    if (due === undefined) return;
+    const roundTheBlocks = {
+      walkMetres: (a: CityPoint, b: CityPoint) => 10 * tailwayWalkMetres(a, b),
+    };
+    const options = planJourneys(from, to, due.departs - 1, roundTheBlocks);
+    const loop = options.find((o) =>
+      o.legs.some((leg) => leg.kind === 'ride' && leg.lineId === 'loop'),
+    );
+    expect(loop).toBeDefined();
+    expect(loop?.fareMinor).toBe(coins(6));
   });
 });

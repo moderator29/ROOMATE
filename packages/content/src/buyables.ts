@@ -8,6 +8,12 @@
  * never be is two answers to the same question, because a save file holds
  * ids and a purchase has to know what it bought whichever list sold it.
  *
+ * A third list joined on 14 December: the menus of the brand bible
+ * (`brands/`). A box of chicken bought at a counter is a thing in the bag
+ * like any other, so it answers here too, and it is bought through the same
+ * `buyItem` and the same wallet. A menu line is always eaten, never worn and
+ * never put down.
+ *
  * So this is the seam: one shape, one lookup, and the four facts a purchase
  * needs — what it costs, whether it is eaten, whether it is worn, and whether
  * it can stand in the flat. Nothing here is a third catalogue: every field is
@@ -18,6 +24,7 @@
  * rules free of shop knowledge.
  */
 
+import { brandMenuLine } from './brands/index.js';
 import { catalogueItem } from './catalogue/index.js';
 import { isPlaceable } from './placeables.js';
 import { getShopItem } from './shop.js';
@@ -79,7 +86,19 @@ export function buyable(id: string): Buyable | undefined {
     };
   }
   const listed = catalogueItem(id);
-  if (listed === undefined) return undefined;
+  if (listed === undefined) {
+    const served = brandMenuLine(id);
+    if (served === undefined) return undefined;
+    return {
+      id: served.line.id,
+      name: served.line.name,
+      line: served.line.line,
+      priceMinor: served.line.priceMinor,
+      consumable: true,
+      wearSlot: undefined,
+      placeable: false,
+    };
+  }
   return {
     id: listed.id,
     name: listed.name,

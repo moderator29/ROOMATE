@@ -1,6 +1,18 @@
 # Carry-over, 14 December 2026 (night)
 
-The founder stopped every session and lane and cut the team to three agents. This file holds each lane's unfinished queue, word for word in substance, so nothing is lost. `docs/TODO.md` assigns these items to the three agents: World, Screens, Systems and fixes.
+The founder stopped every session and lane and cut the team to three agents. This file holds each lane's unfinished queue, word for word in substance, so nothing is lost.
+
+## Who owns what now
+
+| Agent                 | Takes over                                                                                                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **World**             | Lanes 2, 3 (look, camera, characters, cat), 7, 10, 12; Cloud A L19, L20, L21; Cloud C Lanes 26, 27, 28; Cloud D Lanes 31 to 34, 37 and 38 (seafront station, sea, sky, ground: the founder's coastal-rail directive) |
+| **Screens**           | Lanes 4, 5, 8; Cloud A L15; Cloud C Lane 25 (`lane25-identity`); Cloud D Lane 39 (the welcome flow: the founder's directive); Cloud E Lanes 35 and 36; Cloud B Lane 24's sheet                                       |
+| **Systems and fixes** | Merging Cloud C's head and `lane29-sound`; Lanes 1, 6, 11; Cloud A L13 and L14 (`cloud-a/lane14-rail`); Cloud B Lanes 16, 17, 18, 22, 23, 24b; Cloud C Lane 29; every red check                                      |
+
+Branches not yet on integration: `claude/cloud-c-identity-homes` (17ce87ab, 42 files conflict), `lane25-identity` (5f465577), `lane29-sound` (4df3fb59), `cloud-a/lane14-rail` (8d55dd00), and Cloud D's final branch (to come).
+
+Red on integration at hand-over: `scene/duvet.test.ts` (Lane 3's last duvet revision, unchecked) and `copilot/eval/eval.test.ts` (Nosy cites brand records that no longer exist: market-hall, the-green-crate, the-late-shelf).
 
 ## Lane 1: travel, airport, Mend (local, `lane1-travel`)
 

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import {
+  Bone,
+  BufferGeometry,
+  Float32BufferAttribute,
+  Group,
+  MeshStandardMaterial,
+  Skeleton,
+  SkinnedMesh,
+  Uint16BufferAttribute,
+} from 'three';
+import { attachLods, characterLodUrls } from './characterLod.ts';
+
+function rigged(name: string): { root: Group; mesh: SkinnedMesh; bones: Bone[] } {
+  const root = new Group();
+  const hips = new Bone();
+  hips.name = 'mixamorig:Hips';
+  const spine = new Bone();
+  spine.name = 'mixamorig:Spine';
+  hips.add(spine);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+  geometry.setAttribute(
+    'skinIndex',
+    new Uint16BufferAttribute([0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4),
+  );
+  geometry.setAttribute(
+    'skinWeight',
+    new Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4),
+  );
+  const mesh = new SkinnedMesh(geometry, new MeshStandardMaterial());
+  mesh.name = name;
+  root.add(hips, mesh);
+  mesh.bind(new Skeleton([hips, spine]));
+  return { root, mesh, bones: [hips, spine] };
+}
+
+describe('character far levels', () => {
+  it('sit beside the model, in a lod folder', () => {
+    expect(characterLodUrls('/assets/raccoon/boss.glb')).toEqual([
+      '/assets/raccoon/lod/boss.lod1.glb',
+      '/assets/raccoon/lod/boss.lod2.glb',
+    ]);
+  });
+
+  it('are bound to the raccoon’s own bones, hidden until chosen', () => {
+    const raccoon = rigged('body');
+    const far = rigged('body');
+    const [level1] = attachLods(raccoon.root, [far.root]);
+    expect(level1).toHaveLength(1);
+    const mesh = level1?.[0];
+    expect(mesh?.visible).toBe(false);
+    expect(mesh?.skeleton.bones).toEqual(raccoon.bones);
+    expect(mesh?.material).not.toBe(far.mesh.material);
+    expect(mesh?.material).not.toBe(raccoon.mesh.material);
+    expect(mesh?.parent).toBe(raccoon.root);
+  });
+
+  it('are left out when a bone is missing, so the raccoon stays at full detail', () => {
+    const raccoon = rigged('body');
+    const far = rigged('body');
+    far.bones[1]!.name = 'somewhere-else'; // the second bone exists: rigged() made two
+    expect(attachLods(raccoon.root, [far.root])[0]).toEqual([]);
+  });
+});

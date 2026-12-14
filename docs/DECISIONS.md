@@ -2339,6 +2339,12 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
 - **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
 
+- **Every character has two far levels, and the approved model is never rewritten** (Lane 23, item 2).
+  - What: `pnpm asset:character-lods` writes `lod/<id>.lod1.glb` (about 4,850 triangles) and `lod/<id>.lod2.glb` (about 2,450), 512 px KTX2 (ETC1S), no clips, for all 23 character models. At run time (`apps/client/src/perf/characterLod.ts`) they are bound to the raccoon's own bones and wear copies of his own tuned materials, so clips, poses, tint and shading are his. They are fetched only when a raccoon first stands past the LOD1 band, and nothing waits for them, so the flat fetches none and no raccoon pops in. Bands (`content/perf/lodBands.ts`): mid 9 m and 24 m with 1.5 m hysteresis.
+  - Why: quality first. LOD0 stays the shipped file, so identity cannot drift (`docs/screens/perf/character-lods/`, every model beside its approved sheet). LOD2 was first written at 1,500 triangles and showed texture smears up close; 2,500 removes them, and it only shows past 24 m. KTX2 at LOD0 was tried and rejected: ETC1S visibly blocked the Nurse's badge and scrubs, and UASTC kept the look but added about 1 MB per raccoon to the download.
+- **The district is culled by 60 m tile** (`apps/client/src/perf/tiles.ts`, `DISTRICT_TILE_M`). Each batch becomes one instanced mesh per tile with its own bounding sphere, so tiles out of view are not drawn. It costs about 35 more draw calls on Market Row (68 of 150) and saves about a third of its triangles. Culling only removes what is outside the frame, so it cannot pop.
+- **The budget harness settles for 20 s by default**, so far levels fetched on demand have arrived before the sample.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**

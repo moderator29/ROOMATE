@@ -64,7 +64,27 @@ async function waitFor(url: string, timeoutMs: number): Promise<void> {
  * Starts Vite for the client: `dev` for the scene harness (its `?at=`
  * instrument is dev-only), `preview` to serve the production build.
  */
+async function answers(url: string): Promise<boolean> {
+  try {
+    await fetch(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function serve(mode: 'dev' | 'preview', port: number): Promise<Served> {
+  /*
+   * Something already on the port would answer the readiness check, and the
+   * run would measure it instead: a dev server left running once made the
+   * first-load test count 22 MB of unbundled dev modules as the production
+   * build. So a busy port is an error, not a server.
+   */
+  if (await answers(`http://localhost:${port}/`)) {
+    throw new Error(
+      `Port ${port} is already serving something. Stop it, or pass --port or --base-url.`,
+    );
+  }
   const args =
     mode === 'dev'
       ? [

@@ -16,3 +16,11 @@ export const DISTRICT_LOD: LodTuning = {
   cull: 260,
   hysteresis: 12,
 };
+
+/**
+ * The side of a culling tile, in metres (`perf/tiles.ts`). Large enough
+ * that a street view sees a handful of tiles, so the draw calls they add
+ * stay a few dozen; small enough that what is behind the camera is a tile
+ * of its own and is skipped.
+ */
+export const DISTRICT_TILE_M = 60;

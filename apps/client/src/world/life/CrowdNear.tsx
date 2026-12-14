@@ -50,6 +50,7 @@ import { ClipPose } from '../../scene/clipPose.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
+import { useCharacterLods } from '../../perf/characterLod.ts';
 
 /** What `Crowd.tsx` writes into a slot each frame. */
 export interface NearSlot {
@@ -117,6 +118,9 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       person.current = null;
     };
   }, [scene, material, mixer, near, index]);
+
+  /* Far levels on this person's own bones (`perf/characterLod.ts`), wearing copies of the material above. */
+  useCharacterLods(scene, nearUrl(model), material);
 
   useFrame((_, delta) => {
     const group = outer.current;

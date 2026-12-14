@@ -1,0 +1,40 @@
+/**
+ * Where a character drops to a cheaper level of detail, in metres from the
+ * camera, per device tier.
+ *
+ * Quality first (the founder, 14 December: "LODs and stand-ins must never be
+ * visible as pops or blobs in a frame"). Set from side-by-side renders at a
+ * phone's 844x390 at 2x (`docs/screens/perf/character-lods/nurse-at-9m.jpg` and `-24m.jpg`):
+ * at 9 m LOD1 (about 4,850 triangles) cannot be told from the full model;
+ * LOD2 (about 2,450) is held back to 24 m, where a raccoon is a figure
+ * about a seventh of the screen's height and its simplified seams vanish. The hysteresis keeps a raccoon
+ * walking along a boundary from flicking between two meshes.
+ */
+
+import type { DeviceTier } from './budgets.js';
+
+export interface LodBands {
+  /** LOD1 from here. */
+  readonly lod1M: number;
+  /** LOD2 from here. */
+  readonly lod2M: number;
+  /** How far past a boundary a character keeps the level it had. */
+  readonly hysteresisM: number;
+}
+
+export const CHARACTER_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
+  low: { lod1M: 7, lod2M: 16, hysteresisM: 1 },
+  mid: { lod1M: 9, lod2M: 24, hysteresisM: 1.5 },
+  high: { lod1M: 14, lod2M: 34, hysteresisM: 2 },
+};
+
+/** 0, 1 or 2: the level for a character this far away, given the level it has now. */
+export function lodLevelFor(distanceM: number, current: 0 | 1 | 2, bands: LodBands): 0 | 1 | 2 {
+  const { lod1M, lod2M, hysteresisM } = bands;
+  /* Moving to a farther level needs the boundary plus the margin; coming back needs it minus. */
+  const to1 = current >= 1 ? lod1M - hysteresisM : lod1M + hysteresisM;
+  const to2 = current >= 2 ? lod2M - hysteresisM : lod2M + hysteresisM;
+  if (distanceM >= to2) return 2;
+  if (distanceM >= to1) return 1;
+  return 0;
+}

@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Columns2,
   ImageOff,
+  PackageOpen,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -24,7 +25,13 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AssetEntry } from '../../../../../packages/shared/src/assetRegister.ts';
-import { AccessMarks, LicenceBadge, StatusBadge } from './Badges.tsx';
+import { Button } from '../../ui/Button.tsx';
+import { Chip } from '../../ui/Chip.tsx';
+import { EmptyState } from '../../ui/EmptyState.tsx';
+import { FailureState } from '../../ui/FailureState.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
+import { LoadingState } from '../../ui/LoadingState.tsx';
+import { AccessMarks, LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
 import { Compare } from './Compare.tsx';
 import {
   NO_FILTERS,
@@ -111,11 +118,15 @@ function Card({
         </span>
         <span className={styles.cardName}>{asset.name}</span>
         <span className={styles.cardMeta}>
-          {asset.subcategory} · {asset.source.site} · {formatCount(asset.technical.triangles)}{' '}
-          {asset.technical.triangles === null ? '' : 'tris'}
+          {asset.subcategory} · {asset.source.site}
+          <br />
+          {asset.technical.triangles === null
+            ? 'Triangles not measured'
+            : `${formatCount(asset.technical.triangles)} triangles`}
         </span>
         <span className={styles.cardBadges}>
           <StatusBadge status={asset.status} />
+          <VerdictBadge asset={asset} />
           <LicenceBadge asset={asset} />
           <AccessMarks asset={asset} />
         </span>
@@ -157,7 +168,7 @@ export function AssetGallery(): React.JSX.Element {
       (error: unknown) => {
         setLoad({
           state: 'failed',
-          message: error instanceof Error ? error.message : 'The register did not load.',
+          message: error instanceof Error ? error.message : 'Something went wrong reading it.',
         });
       },
     );
@@ -214,37 +225,28 @@ export function AssetGallery(): React.JSX.Element {
             }}
           />
         </label>
-        <button
-          type="button"
-          className={styles.toolKey}
-          aria-pressed={filtersOpen}
-          aria-expanded={filtersOpen}
+        <Chip
+          selected={filtersOpen || extraFilters > 0}
+          icon={<SlidersHorizontal aria-hidden />}
+          testId="toggle-filters"
           onClick={() => {
             setFiltersOpen(!filtersOpen);
           }}
         >
-          <SlidersHorizontal size={18} aria-hidden />
-          Filters{extraFilters > 0 ? ` (${String(extraFilters)})` : ''}
-        </button>
-        <button
-          type="button"
-          className={styles.compareKey}
+          {extraFilters > 0 ? `Filters (${String(extraFilters)})` : 'Filters'}
+        </Chip>
+        <Button
+          size="s"
+          icon={<Columns2 aria-hidden />}
           disabled={compared.length < 2}
+          testId="open-compare"
           onClick={() => {
             setRoute({ ...route, asset: null, comparing: true });
           }}
         >
-          <Columns2 size={18} aria-hidden />
-          Compare {compared.length > 0 ? `(${String(compared.length)})` : ''}
-        </button>
-        <button
-          type="button"
-          className={styles.toolIcon}
-          aria-label="Reload the register"
-          onClick={reload}
-        >
-          <RefreshCw size={20} aria-hidden />
-        </button>
+          {compared.length > 0 ? `Compare (${String(compared.length)})` : 'Compare'}
+        </Button>
+        <IconButton icon={<RefreshCw aria-hidden />} label="Reload the register" onClick={reload} />
       </header>
 
       <Pipeline
@@ -260,6 +262,7 @@ export function AssetGallery(): React.JSX.Element {
           <label>
             Licence
             <select
+              className={styles.select}
               value={filters.licence ?? ''}
               onChange={(event) => {
                 setFilters({ ...filters, licence: event.target.value || null });
@@ -274,6 +277,7 @@ export function AssetGallery(): React.JSX.Element {
           <label>
             Source
             <select
+              className={styles.select}
               value={filters.site ?? ''}
               onChange={(event) => {
                 setFilters({ ...filters, site: event.target.value || null });
@@ -288,6 +292,7 @@ export function AssetGallery(): React.JSX.Element {
           <label>
             Needs an account
             <select
+              className={styles.select}
               value={triState(filters.needsAccount)}
               onChange={(event) => {
                 setFilters({ ...filters, needsAccount: fromTriState(event.target.value) });
@@ -301,6 +306,7 @@ export function AssetGallery(): React.JSX.Element {
           <label>
             Paid
             <select
+              className={styles.select}
               value={triState(filters.paid)}
               onChange={(event) => {
                 setFilters({ ...filters, paid: fromTriState(event.target.value) });
@@ -311,16 +317,14 @@ export function AssetGallery(): React.JSX.Element {
               <option value="yes">Paid only</option>
             </select>
           </label>
-          <button
-            type="button"
-            className={styles.toolKey}
+          <Chip
+            icon={<X aria-hidden />}
             onClick={() => {
               setFilters(NO_FILTERS);
             }}
           >
-            <X size={18} aria-hidden />
             Clear all
-          </button>
+          </Chip>
         </div>
       )}
 
@@ -394,34 +398,45 @@ export function AssetGallery(): React.JSX.Element {
         </nav>
 
         <main className={styles.main}>
-          {load.state === 'loading' && <p className={styles.message}>Reading the register</p>}
+          {load.state === 'loading' && (
+            <div className={styles.message}>
+              <LoadingState title="Reading the register" line="assets/gallery/register.json" />
+            </div>
+          )}
           {load.state === 'failed' && (
             <div className={styles.message}>
-              <p>{load.message}</p>
-              <p>The gallery runs under the dev server, and the register must pass its guard.</p>
-              <button type="button" className={styles.compareKey} onClick={reload}>
-                <RefreshCw size={18} aria-hidden />
-                Try again
-              </button>
+              <FailureState
+                title="The register did not load"
+                line={`${load.message} The gallery runs under the dev server, and the register must pass its guard.`}
+                onRetry={reload}
+              />
             </div>
           )}
           {load.state === 'ready' && shown.length === 0 && (
             <div className={styles.message}>
-              <p>
-                {assets.length === 0
-                  ? 'The register is empty. Add a batch to assets/gallery/inbox and run pnpm assets:ingest.'
-                  : 'No candidates here yet.'}
-              </p>
-              {assets.length > 0 && (
-                <button
-                  type="button"
-                  className={styles.toolKey}
-                  onClick={() => {
-                    setFilters(NO_FILTERS);
-                  }}
-                >
-                  Show everything
-                </button>
+              {assets.length === 0 ? (
+                <EmptyState
+                  icon={<PackageOpen aria-hidden />}
+                  title="The register is empty"
+                  line="Add a batch to assets/gallery/inbox and run pnpm assets:ingest."
+                />
+              ) : (
+                <EmptyState
+                  icon={<PackageOpen aria-hidden />}
+                  title="No candidates here yet"
+                  line="Nothing matches this category, status and search. This slot is still to be sourced."
+                  action={
+                    <Button
+                      size="s"
+                      variant="secondary"
+                      onClick={() => {
+                        setFilters(NO_FILTERS);
+                      }}
+                    >
+                      Show everything
+                    </Button>
+                  }
+                />
               )}
             </div>
           )}

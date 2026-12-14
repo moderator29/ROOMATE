@@ -15,6 +15,9 @@ export function intakeRefusal(
   entry: AssetEntry,
   fileExists: (repoRelativePath: string) => boolean,
 ): string | null {
+  if (entry.decision.verdict === 'conditional-approve') {
+    return `${entry.id} is conditionally approved, which is not an approval. Conditions: ${String(entry.decision.conditions)}`;
+  }
   if (entry.status !== 'approved' && entry.status !== 'assigned') {
     return `${entry.id} is "${STATUS_LABELS[entry.status]}". Only an asset approved by the main coordinator goes through the intake.`;
   }

@@ -76,6 +76,8 @@
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -172,6 +174,8 @@
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -262,6 +266,8 @@
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -352,6 +358,8 @@
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
         "assignedLane": null,
         "integrationStatus": "not-started"
       },
@@ -448,6 +456,8 @@
         "licenceVerifiedBy": "lane-34",
         "approvedBy": null,
         "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
         "assignedLane": null,
         "integrationStatus": "not-started"
       },

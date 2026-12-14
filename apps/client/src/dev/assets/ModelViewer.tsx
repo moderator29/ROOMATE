@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import {
   Box3,
   Color,
@@ -59,16 +60,19 @@ export interface ViewerSettings {
   readonly scaleReference: boolean;
   /** The saved angle to jump to; `nonce` changes on every press. */
   readonly view: { readonly name: ViewName; readonly nonce: number };
-  /** Zoom in (-1) or out (1); `nonce` changes on every press. */
-  readonly zoom: { readonly direction: -1 | 0 | 1; readonly nonce: number };
 }
 
 export const DEFAULT_SETTINGS: ViewerSettings = {
   wireframe: false,
   scaleReference: false,
   view: { name: 'three-quarter', nonce: 0 },
-  zoom: { direction: 0, nonce: 0 },
 };
+
+/** One press of a zoom key: in (-1) or out (1). `nonce` changes on every press. */
+interface ZoomStep {
+  readonly direction: -1 | 0 | 1;
+  readonly nonce: number;
+}
 
 type LoadState = 'loading' | 'ready' | 'failed';
 
@@ -86,8 +90,8 @@ function frameOf(box: Box3, withMarker: boolean): Frame {
   const framed = box.clone();
   if (withMarker) {
     const marker = markerPosition(box);
-    framed.expandByPoint(new Vector3(marker.x + 0.3, box.min.y + RACCOON_HEIGHT, marker.z));
-    framed.expandByPoint(new Vector3(marker.x - 0.3, box.min.y, marker.z));
+    framed.expandByPoint(new Vector3(marker.x + 0.3, box.min.y + RACCOON_HEIGHT, marker.z + 0.3));
+    framed.expandByPoint(new Vector3(marker.x - 0.3, box.min.y, marker.z - 0.3));
   }
   const size = framed.getSize(new Vector3());
   return { centre: framed.getCenter(new Vector3()), radius: Math.max(size.length() / 2, 0.01) };
@@ -95,7 +99,8 @@ function frameOf(box: Box3, withMarker: boolean): Frame {
 
 function markerPosition(box: Box3): Vector3 {
   const gap = Math.max(0.3, (box.max.x - box.min.x) * 0.12);
-  return new Vector3(box.max.x + gap + 0.3, box.min.y, (box.min.z + box.max.z) / 2);
+  // Past the front right corner, so neither the front view nor the side view hides the model behind it.
+  return new Vector3(box.max.x + gap + 0.3, box.min.y, box.max.z + 0.3);
 }
 
 /** A raccoon-shaped stand-in, 1.1 m to the tips of the ears. Not the character model. */
@@ -129,10 +134,11 @@ interface StageProps {
   readonly viewerId: string;
   readonly synced: boolean;
   readonly settings: ViewerSettings;
+  readonly zoom: ZoomStep;
   readonly onState: (state: LoadState, size: Vector3 | null) => void;
 }
 
-function Stage({ src, viewerId, synced, settings, onState }: StageProps): React.JSX.Element {
+function Stage({ src, viewerId, synced, settings, zoom, onState }: StageProps): React.JSX.Element {
   const { camera, gl, scene, invalidate } = useThree();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const controls = useRef<OrbitControls | null>(null);
@@ -252,14 +258,14 @@ function Stage({ src, viewerId, synced, settings, onState }: StageProps): React.
   }, [frame, settings.view, applyPose]);
 
   useEffect(() => {
-    if (settings.zoom.direction === 0) return;
+    if (zoom.direction === 0) return;
     const pose = currentPose();
     if (pose === null) return;
-    const next = { ...pose, zoom: pose.zoom * (settings.zoom.direction < 0 ? 0.8 : 1.25) };
+    const next = { ...pose, zoom: pose.zoom * (zoom.direction < 0 ? 0.8 : 1.25) };
     applyPose(next);
     if (syncedRef.current) useCameraSync.getState().publish(viewerId, next);
-    // One step per press: keyed on the nonce alone, on purpose.
-  }, [settings.zoom.nonce]);
+    // One step per press: keyed on the press alone, on purpose.
+  }, [zoom]);
 
   // Follow another viewer's orbit.
   const shared = useCameraSync((state) => state.pose);
@@ -272,9 +278,10 @@ function Stage({ src, viewerId, synced, settings, onState }: StageProps): React.
     if (loaded === null) return;
     loaded.object.traverse((node) => {
       if (!(node instanceof Mesh)) return;
-      const materials: Material[] = Array.isArray(node.material) ? node.material : [node.material];
-      for (const material of materials) {
-        if ('wireframe' in material) material.wireframe = settings.wireframe;
+      const material: Material | Material[] = node.material as Material | Material[];
+      const materials = Array.isArray(material) ? material : [material];
+      for (const each of materials) {
+        if ('wireframe' in each) each.wireframe = settings.wireframe;
       }
     });
     invalidate();
@@ -368,6 +375,10 @@ export function ModelViewer({
 }: ModelViewerProps): React.JSX.Element {
   const [state, setState] = useState<LoadState>('loading');
   const [size, setSize] = useState<Vector3 | null>(null);
+  const [zoom, setZoom] = useState<ZoomStep>({ direction: 0, nonce: 0 });
+  const step = (direction: -1 | 1): void => {
+    setZoom((last) => ({ direction, nonce: last.nonce + 1 }));
+  };
   const onState = useMemo(
     () =>
       (next: LoadState, measured: Vector3 | null): void => {
@@ -390,6 +401,7 @@ export function ModelViewer({
           viewerId={viewerId}
           synced={synced}
           settings={settings}
+          zoom={zoom}
           onState={onState}
         />
       </Canvas>
@@ -400,9 +412,33 @@ export function ModelViewer({
         </p>
       )}
       {state === 'ready' && size !== null && (
-        <p className={styles.viewerSize}>
-          {size.x.toFixed(2)} x {size.y.toFixed(2)} x {size.z.toFixed(2)} m
-        </p>
+        <>
+          <p className={styles.viewerSize}>
+            {size.x.toFixed(2)} x {size.y.toFixed(2)} x {size.z.toFixed(2)} m
+          </p>
+          <div className={styles.zoomKeys}>
+            <button
+              type="button"
+              className={styles.zoomKey}
+              aria-label={`Zoom in on ${label}`}
+              onClick={() => {
+                step(-1);
+              }}
+            >
+              <ZoomIn aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={styles.zoomKey}
+              aria-label={`Zoom out from ${label}`}
+              onClick={() => {
+                step(1);
+              }}
+            >
+              <ZoomOut aria-hidden />
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

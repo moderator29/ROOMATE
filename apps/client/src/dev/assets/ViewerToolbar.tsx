@@ -1,6 +1,8 @@
-/** The viewer's controls: the four saved angles, zoom, wireframe and the scale reference. */
+/** The viewer's controls: the four saved angles, the wireframe and the scale reference. */
 
-import { Grid3x3, Ruler, ZoomIn, ZoomOut } from 'lucide-react';
+import { Grid3x3, Ruler } from 'lucide-react';
+import { Chip } from '../../ui/Chip.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
 import { VIEW_LABELS, VIEW_NAMES, type ViewerSettings } from './ModelViewer.tsx';
 import styles from './gallery.module.css';
 
@@ -10,69 +12,41 @@ export interface ViewerToolbarProps {
 }
 
 export function ViewerToolbar({ settings, onChange }: ViewerToolbarProps): React.JSX.Element {
-  const step = (direction: -1 | 1): void => {
-    onChange({ ...settings, zoom: { direction, nonce: settings.zoom.nonce + 1 } });
-  };
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Viewer controls">
       <div className={styles.toolGroup}>
         {VIEW_NAMES.map((name) => (
-          <button
+          <Chip
             key={name}
-            type="button"
-            className={styles.toolKey}
-            aria-pressed={settings.view.name === name}
+            selected={settings.view.name === name}
+            testId={`view-${name}`}
             onClick={() => {
               onChange({ ...settings, view: { name, nonce: settings.view.nonce + 1 } });
             }}
           >
             {VIEW_LABELS[name]}
-          </button>
+          </Chip>
         ))}
       </div>
       <div className={styles.toolGroup}>
-        <button
-          type="button"
-          className={styles.toolIcon}
-          aria-label="Zoom in"
-          onClick={() => {
-            step(-1);
-          }}
-        >
-          <ZoomIn size={20} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={styles.toolIcon}
-          aria-label="Zoom out"
-          onClick={() => {
-            step(1);
-          }}
-        >
-          <ZoomOut size={20} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={styles.toolKey}
-          aria-pressed={settings.wireframe}
+        <IconButton
+          icon={<Grid3x3 aria-hidden />}
+          label={settings.wireframe ? 'Wireframe on' : 'Wireframe off'}
+          tone={settings.wireframe ? 'gold' : 'plain'}
+          testId="toggle-wireframe"
           onClick={() => {
             onChange({ ...settings, wireframe: !settings.wireframe });
           }}
-        >
-          <Grid3x3 size={18} aria-hidden />
-          Wireframe
-        </button>
-        <button
-          type="button"
-          className={styles.toolKey}
-          aria-pressed={settings.scaleReference}
+        />
+        <IconButton
+          icon={<Ruler aria-hidden />}
+          label={settings.scaleReference ? 'Scale reference on' : 'Scale reference off'}
+          tone={settings.scaleReference ? 'gold' : 'plain'}
+          testId="toggle-scale"
           onClick={() => {
             onChange({ ...settings, scaleReference: !settings.scaleReference });
           }}
-        >
-          <Ruler size={18} aria-hidden />
-          Scale
-        </button>
+        />
       </div>
     </div>
   );

@@ -9,8 +9,10 @@
 import { Link2, Link2Off, X } from 'lucide-react';
 import { useState } from 'react';
 import type { AssetEntry } from '../../../../../packages/shared/src/assetRegister.ts';
-import { LicenceBadge, StatusBadge } from './Badges.tsx';
-import { formatBytes, formatCount, galleryUrl } from './data.ts';
+import { Chip } from '../../ui/Chip.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
+import { LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
+import { formatBytes, formatCount, galleryUrl, missingFileReason } from './data.ts';
 import { DEFAULT_SETTINGS, ModelViewer, type ViewerSettings } from './ModelViewer.tsx';
 import { ViewerToolbar } from './ViewerToolbar.tsx';
 import styles from './gallery.module.css';
@@ -53,25 +55,17 @@ export function Compare({ assets, onRemove, onInspect, onClose }: CompareProps):
       <header className={styles.compareHead}>
         <h2>Compare</h2>
         <ViewerToolbar settings={settings} onChange={setSettings} />
-        <button
-          type="button"
-          className={styles.toolKey}
-          aria-pressed={linked}
+        <Chip
+          selected={linked}
+          icon={linked ? <Link2 aria-hidden /> : <Link2Off aria-hidden />}
+          testId="toggle-linked"
           onClick={() => {
             setLinked(!linked);
           }}
         >
-          {linked ? <Link2 size={18} aria-hidden /> : <Link2Off size={18} aria-hidden />}
           {linked ? 'Cameras linked' : 'Cameras free'}
-        </button>
-        <button
-          type="button"
-          className={styles.toolIcon}
-          aria-label="Close compare"
-          onClick={onClose}
-        >
-          <X size={22} aria-hidden />
-        </button>
+        </Chip>
+        <IconButton icon={<X aria-hidden />} label="Close compare" onClick={onClose} />
       </header>
       <div className={styles.compareColumns} style={{ ['--columns' as string]: assets.length }}>
         {assets.map((asset) => (
@@ -86,16 +80,13 @@ export function Compare({ assets, onRemove, onInspect, onClose }: CompareProps):
               >
                 {asset.name}
               </button>
-              <button
-                type="button"
-                className={styles.toolIcon}
-                aria-label={`Remove ${asset.name} from compare`}
+              <IconButton
+                icon={<X aria-hidden />}
+                label={`Remove ${asset.name} from compare`}
                 onClick={() => {
                   onRemove(asset.id);
                 }}
-              >
-                <X size={18} aria-hidden />
-              </button>
+              />
             </header>
             <div className={styles.compareStage}>
               {asset.candidateFile !== null ? (
@@ -107,17 +98,21 @@ export function Compare({ assets, onRemove, onInspect, onClose }: CompareProps):
                   label={asset.name}
                 />
               ) : asset.previews[0] !== undefined ? (
-                <img
-                  className={styles.still}
-                  src={galleryUrl(asset.previews[0])}
-                  alt={asset.name}
-                />
+                <>
+                  <img
+                    className={styles.still}
+                    src={galleryUrl(asset.previews[0])}
+                    alt={asset.name}
+                  />
+                  <p className={styles.noFile}>{missingFileReason(asset)}</p>
+                </>
               ) : (
-                <p className={styles.viewerNote}>No file and no preview yet.</p>
+                <p className={styles.viewerNote}>{missingFileReason(asset)}. No picture either.</p>
               )}
             </div>
             <div className={styles.compareBadges}>
               <StatusBadge status={asset.status} />
+              <VerdictBadge asset={asset} />
               <LicenceBadge asset={asset} />
             </div>
             <dl className={styles.compareFacts}>

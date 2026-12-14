@@ -1,9 +1,12 @@
 /*
- * The Asset Gallery. A developer tool, drawn with the game's own tokens:
- * deep purple cards on the night ground, cream for what is read, gold for
- * the one thing that is chosen or approved. Laid out for a phone held
- * sideways first: 390 px of height, so the chrome is two thin rows and
- * everything else scrolls inside its own pane.
+ * The Asset Gallery. A developer tool, built on design system v2: every
+ * surface is composed from `ui/surface.module.css`, every control is the
+ * kit's own (Button, IconButton, Chip), and this sheet writes layout and
+ * the few things only the gallery has: the pipeline, the badges, the tree.
+ * Deep purple on the night ground, cream for what is read, gold for the one
+ * thing that is chosen or approved. Laid out for a phone held sideways
+ * first: 390 px of height, so the chrome is two thin rows and everything
+ * else scrolls inside its own pane.
  */
 
 .page {
@@ -27,10 +30,10 @@
 .top {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   background: var(--c-night);
-  border-bottom: 2px solid var(--c-night-line);
+  border-bottom: 1px solid var(--c-night-line);
 }
 
 .title {
@@ -50,17 +53,16 @@
 }
 
 .search {
+  composes: well from '../../ui/surface.module.css';
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  height: var(--touch-min);
+  height: var(--key);
   padding: 0 var(--s-3);
-  border-radius: var(--radius-key);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night-deep);
   color: var(--c-cream-soft);
+  transition: border-color 140ms ease;
 }
 
 .search input {
@@ -80,75 +82,9 @@
   border-color: var(--c-gold);
 }
 
-/* ---------- keys: every button in the tool ---------- */
-
-.toolKey,
-.toolIcon,
-.compareKey {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  height: var(--touch-min);
-  padding: 0 var(--s-3);
-  border-radius: var(--radius-key);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  font-size: var(--t-small);
-  font-weight: 800;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease,
-    transform 90ms ease;
-}
-
-.toolIcon {
-  width: var(--touch-min);
-  padding: 0;
-}
-
-.toolKey:hover,
-.toolIcon:hover {
-  background: var(--c-night-rise);
-}
-
-.toolKey:active,
-.toolIcon:active,
-.compareKey:active {
-  transform: translateY(2px);
-}
-
-.toolKey[aria-pressed='true'] {
-  border-color: var(--c-gold);
-  color: var(--c-gold);
-  background: var(--c-night-rise);
-}
-
-.compareKey {
-  border-color: var(--c-gold-deep);
-  background: var(--c-gold);
-  color: var(--c-ink);
-}
-
-.compareKey:hover {
-  background: var(--c-gold-light);
-}
-
-.compareKey:disabled,
-.cardCompare:disabled {
-  border-color: var(--c-night-line);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
 .linkKey {
   min-width: 0;
+  min-height: var(--key);
   padding: 0;
   font-family: var(--font-display);
   font-size: var(--t-heading);
@@ -158,6 +94,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 140ms ease;
 }
 
 .linkKey:hover {
@@ -174,35 +111,36 @@
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--c-night-floor);
-  border-bottom: 2px solid var(--c-night-line);
+  border-bottom: 1px solid var(--c-night-line);
+  mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
 }
 
 .stage {
-  display: inline-flex;
-  align-items: center;
+  composes: tag chip from '../../ui/surface.module.css';
   gap: var(--s-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-3);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--c-night-line);
-  background: var(--c-night);
+  padding: 0 var(--s-2) 0 var(--s-3);
   color: var(--c-cream-soft);
-  font-size: var(--t-small);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    color 140ms ease;
+    color 140ms ease,
+    transform 90ms ease;
 }
 
-span.stage {
-  min-height: 32px;
+.stageKey {
+  composes: reachChip from '../../ui/surface.module.css';
+}
+
+button.stage:active {
+  transform: translateY(1px);
 }
 
 button.stage:hover {
-  border-color: var(--c-night-edge);
+  border-color: var(--c-cream-soft);
   color: var(--c-cream);
 }
 
@@ -230,11 +168,13 @@ button.stage:hover {
 }
 
 .stageCount {
-  min-width: 1.5em;
-  padding: 0 var(--s-1);
+  min-width: 1.6em;
+  padding: 1px var(--s-1);
   border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--c-scrim-deep) 45%, transparent);
+  background: color-mix(in srgb, var(--c-scrim-deep) 55%, transparent);
   color: var(--c-cream);
+  font-family: var(--font-text);
+  font-weight: 800;
   text-align: center;
 }
 
@@ -261,7 +201,7 @@ button.stage:hover {
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   background: var(--c-night);
-  border-bottom: 2px solid var(--c-night-line);
+  border-bottom: 1px solid var(--c-night-line);
   animation: drop 160ms ease;
 }
 
@@ -273,13 +213,11 @@ button.stage:hover {
   color: var(--c-cream-soft);
 }
 
-.filters select {
-  height: var(--touch-min);
+.select {
+  composes: well from '../../ui/surface.module.css';
+  height: var(--key);
   min-width: 9rem;
   padding: 0 var(--s-3);
-  border-radius: var(--radius-key);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night-deep);
 }
 
 /* ---------- the body: tree and grid ---------- */
@@ -295,7 +233,7 @@ button.stage:hover {
   overflow-y: auto;
   padding: var(--s-2);
   background: var(--c-night-floor);
-  border-right: 2px solid var(--c-night-line);
+  border-right: 1px solid var(--c-night-line);
 }
 
 .branchRow {
@@ -307,10 +245,12 @@ button.stage:hover {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 32px;
-  min-width: 32px;
+  width: 28px;
+  min-width: 28px;
+  min-height: var(--key);
   color: var(--c-cream-soft);
   border-radius: var(--radius-s);
+  transition: color 140ms ease;
 }
 
 .twist:hover {
@@ -326,17 +266,20 @@ button.stage:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+  min-height: var(--key);
   padding: 0 var(--s-2);
   border-radius: var(--radius-s);
   font-size: var(--t-small);
   font-weight: 800;
   text-align: left;
   color: var(--c-cream);
-  transition: background-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .leaf {
-  padding-left: calc(32px + var(--s-2));
+  padding-left: calc(28px + var(--s-2));
   font-weight: 600;
 }
 
@@ -358,9 +301,9 @@ button.stage:hover {
 
 .branchName {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: var(--s-1) 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .branchCount {
@@ -387,16 +330,9 @@ button.stage:hover {
 
 .message {
   display: grid;
-  justify-items: center;
-  gap: var(--s-3);
+  place-items: center;
   max-width: 34rem;
   margin: var(--s-6) auto;
-  padding: var(--s-5);
-  border-radius: var(--radius-l);
-  border: 2px solid var(--c-night-line);
-  background: var(--c-night);
-  text-align: center;
-  color: var(--c-cream-soft);
 }
 
 .grid {
@@ -407,31 +343,37 @@ button.stage:hover {
 }
 
 .card {
+  composes: card from '../../ui/surface.module.css';
   position: relative;
   display: flex;
-  border-radius: var(--radius-l);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night);
-  box-shadow: 0 var(--lip-h) 0 var(--c-scrim-deep);
   overflow: hidden;
   transition:
     border-color 140ms ease,
+    box-shadow 140ms ease,
     transform 140ms ease;
 }
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: var(--c-cream-soft);
+  border-color: var(--c-night-edge);
+  box-shadow: var(--shadow-lift);
+}
+
+.card:has(.cardMain:active) {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-press);
 }
 
 .card[data-selected='true'] {
   border-color: var(--c-gold);
+  box-shadow: var(--shadow-glow);
 }
 
 .cardMain {
   flex: 1;
   min-width: 0;
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: var(--s-1);
   padding: 0 0 var(--s-3);
   text-align: left;
@@ -469,14 +411,19 @@ button.stage:hover {
 }
 
 .cardName {
+  margin-top: var(--s-1);
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-size: var(--t-heading);
   font-weight: 800;
   line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cardMeta {
   font-size: var(--t-small);
+  line-height: 1.35;
   color: var(--c-cream-soft);
 }
 
@@ -488,29 +435,41 @@ button.stage:hover {
 }
 
 .cardCompare {
+  composes: glass reach from '../../ui/surface.module.css';
   position: absolute;
   top: var(--s-2);
   right: var(--s-2);
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
+  width: var(--key);
+  min-width: var(--key);
+  height: var(--key);
+  min-height: var(--key);
   border-radius: var(--radius-key);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night);
-  color: var(--c-cream);
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    color 140ms ease;
+    color 140ms ease,
+    transform 90ms ease;
 }
 
-.cardCompare:hover {
+.cardCompare:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cardCompare:disabled {
+  color: var(--c-cream-soft);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cardCompare:hover:not(:disabled) {
   border-color: var(--c-gold);
+  color: var(--c-gold);
 }
 
 .cardCompare[aria-pressed='true'] {
-  border-color: var(--c-gold-deep);
+  border-color: var(--c-ink);
   background: var(--c-gold);
   color: var(--c-ink);
 }
@@ -523,12 +482,13 @@ button.stage:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
-  padding: 2px var(--s-2);
+  min-height: 24px;
+  padding: 0 var(--s-2);
   border-radius: var(--radius-s);
-  border: 2px solid var(--c-night-edge);
+  border: 1px solid var(--c-night-edge);
   font-size: var(--t-small);
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1;
   white-space: nowrap;
   color: var(--c-cream);
 }
@@ -586,6 +546,21 @@ button.stage:hover {
   background: var(--c-coral-fill);
 }
 
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-s);
+  border: 1px dashed var(--c-gold);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c-gold);
+}
+
 .access {
   display: inline-flex;
   gap: var(--s-1);
@@ -635,6 +610,71 @@ button.stage:hover {
   text-align: center;
 }
 
+.noFile {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  max-width: calc(100% - var(--s-4));
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--c-warn);
+  background: color-mix(in srgb, var(--c-scrim-deep) 88%, transparent);
+  color: var(--c-warn);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.carouselKeys {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-2);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  transform: translateX(-50%);
+}
+
+.carouselCount {
+  min-width: 4.5em;
+  font-size: var(--t-small);
+  font-weight: 800;
+  text-align: center;
+}
+
+.zoomKeys {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.zoomKey {
+  composes: glass reach from '../../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  min-width: var(--key);
+  height: var(--key);
+  min-height: var(--key);
+  border-radius: var(--radius-key);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.zoomKey:hover {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+.zoomKey:active {
+  transform: translateY(1px);
+}
+
 .markerLabel {
   padding: 2px var(--s-2);
   border-radius: var(--radius-s);
@@ -660,15 +700,18 @@ button.stage:hover {
 .toolbar {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-4);
   min-width: 0;
+  min-height: var(--touch-min);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .toolGroup {
   display: flex;
-  gap: var(--s-1);
+  align-items: center;
+  gap: var(--s-2);
+  flex-shrink: 0;
 }
 
 /* ---------- the inspection panel ---------- */
@@ -682,7 +725,7 @@ button.stage:hover {
   grid-template-rows: auto minmax(0, 1fr);
   padding: 0 var(--safe-right) var(--safe-bottom) 0;
   background: var(--c-night);
-  border-left: 2px solid var(--c-night-edge);
+  border-left: 1px solid var(--c-night-edge);
   box-shadow: -24px 0 48px rgb(0 0 0 / 45%);
   animation: slide 220ms ease;
 }
@@ -691,10 +734,10 @@ button.stage:hover {
 .compareHead {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   background: var(--c-night-lift);
-  border-bottom: 2px solid var(--c-night-line);
+  border-bottom: 1px solid var(--c-night-line);
 }
 
 .sheetTitle {
@@ -731,7 +774,7 @@ button.stage:hover {
   min-height: 0;
   padding: var(--s-2);
   background: var(--c-night-floor);
-  border-right: 2px solid var(--c-night-line);
+  border-right: 1px solid var(--c-night-line);
 }
 
 .lookStage {
@@ -750,20 +793,23 @@ button.stage:hover {
 }
 
 .stillKey {
+  composes: well from '../../ui/surface.module.css';
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   padding: 0;
-  border-radius: var(--radius-m);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
   font-size: var(--t-small);
   font-weight: 800;
   overflow: hidden;
-  transition: border-color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    transform 90ms ease;
+}
+
+.stillKey:active {
+  transform: translateY(1px);
 }
 
 .stillKey img {
@@ -778,6 +824,7 @@ button.stage:hover {
 
 .stillKey[aria-pressed='true'] {
   border-color: var(--c-gold);
+  box-shadow: 0 0 0 1px var(--c-gold);
   color: var(--c-gold);
 }
 
@@ -800,9 +847,8 @@ button.stage:hover {
 
 .factList,
 .compareFacts {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
-  border-radius: var(--radius-m);
-  border: 2px solid var(--c-night-line);
   overflow: hidden;
 }
 
@@ -879,13 +925,11 @@ button.stage:hover {
 }
 
 .command {
+  composes: well from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3);
-  border-radius: var(--radius-m);
-  border: 2px solid var(--c-night-line);
-  background: var(--c-night-deep);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
 }
 
 .command code {
@@ -922,14 +966,12 @@ button.stage:hover {
 }
 
 .compareColumn {
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   grid-template-rows: auto auto auto auto;
   align-content: start;
   gap: var(--s-2);
-  padding: var(--s-2);
-  border-radius: var(--radius-l);
-  border: 2px solid var(--c-night-edge);
-  background: var(--c-night);
+  padding: var(--s-2) var(--s-3) var(--s-3);
 }
 
 .compareName {
@@ -980,6 +1022,14 @@ button.stage:hover {
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: var(--s-2);
+  }
+
+  .cardImage {
+    aspect-ratio: 16 / 10;
+  }
+
+  .sheetBody {
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
   }
 
   /* The saved views stand beside the model, so the model keeps its height. */

@@ -55,7 +55,7 @@ export function Pipeline({ counts, current, onPick }: PipelineProps): React.JSX.
     ) : (
       <button
         type="button"
-        className={styles.stage}
+        className={`${styles.stage ?? ''} ${styles.stageKey ?? ''}`}
         data-state={state}
         data-status={status}
         title={STATUS_LABELS[status]}

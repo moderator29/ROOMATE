@@ -1,6 +1,6 @@
 /** The two badges every card and panel carries: the licence and the status. */
 
-import { BadgeCheck, CircleAlert, Coins, Lock, Scale } from 'lucide-react';
+import { BadgeCheck, CircleAlert, Coins, Hourglass, Lock, Scale } from 'lucide-react';
 import {
   STATUS_LABELS,
   type AssetEntry,
@@ -24,6 +24,17 @@ export function StatusBadge({ status }: { readonly status: AssetStatus }): React
   return (
     <span className={styles.status} data-status={status} title={STATUS_LABELS[status]}>
       {SHORT_STATUS[status]}
+    </span>
+  );
+}
+
+/** The coordinator wants it, on conditions. Not an approval, and drawn so it cannot pass for one. */
+export function VerdictBadge({ asset }: { readonly asset: AssetEntry }): React.JSX.Element | null {
+  if (asset.decision.verdict !== 'conditional-approve') return null;
+  return (
+    <span className={styles.verdict} title={asset.decision.conditions ?? ''}>
+      <Hourglass size={16} aria-hidden />
+      Conditional
     </span>
   );
 }

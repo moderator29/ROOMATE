@@ -9,7 +9,7 @@
  */
 
 import { mkdirSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/lane34-gallery';
 const FIRST = 'ph-sofa-02';
@@ -30,6 +30,12 @@ async function modelsReady(page: Page, count: number): Promise<void> {
   await page.waitForTimeout(1500);
 }
 
+/** A close crop of one part, at the device's own pixel density. */
+async function crop(page: Page, part: Locator, name: string): Promise<void> {
+  await part.first().screenshot({ path: `${OUT}/${name}.png` });
+  await page.waitForTimeout(50);
+}
+
 test.describe('asset gallery', () => {
   test.setTimeout(180_000);
 
@@ -48,10 +54,35 @@ test.describe('asset gallery', () => {
 
     await page.getByRole('button', { name: 'Unfold Furniture and household objects' }).click();
     await page.getByRole('button', { name: /^Sofas/ }).click();
-    await page.getByRole('button', { name: /^Filters/ }).click();
+    await page.getByTestId('toggle-filters').click();
     await expect(page.getByTestId('asset-grid').locator('li')).toHaveCount(2);
+    await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/list-filtered-${testInfo.project.name}.png` });
+    await crop(page, page.getByTestId(`card-${FIRST}`), `crop-card-${testInfo.project.name}`);
+    await crop(
+      page,
+      page.getByRole('navigation', { name: 'Status pipeline' }),
+      `crop-pipeline-${testInfo.project.name}`,
+    );
+
+    await page.getByRole('searchbox').fill('nothing is called this');
+    await expect(page.getByText('No candidates here yet')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/state-empty-${testInfo.project.name}.png` });
     expect(errors).toEqual([]);
+  });
+
+  test('a register that does not load says so and offers a retry', async ({ page }, testInfo) => {
+    let fail = true;
+    await page.route('**/__gallery/register.json', async (route) => {
+      if (fail) await route.fulfill({ status: 500, body: 'broken' });
+      else await route.continue();
+    });
+    await page.goto('/assets.html');
+    await expect(page.getByRole('heading', { name: 'The register did not load' })).toBeVisible();
+    await page.screenshot({ path: `${OUT}/state-failed-${testInfo.project.name}.png` });
+    fail = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByTestId('asset-grid')).toBeVisible();
   });
 
   test('the inspection panel shows the real model', async ({ page }, testInfo) => {
@@ -61,16 +92,28 @@ test.describe('asset gallery', () => {
     await modelsReady(page, 1);
     await page.screenshot({ path: `${OUT}/inspect-${testInfo.project.name}.png` });
 
-    await page.getByRole('button', { name: 'Scale' }).click();
-    await page.getByRole('button', { name: 'Side', exact: true }).click();
+    await page.getByTestId('toggle-scale').click();
+    await page.getByTestId('view-side').click();
+    // A mouse left on the key would photograph its hover state, not its chosen one.
+    await page.mouse.move(2, 2);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/inspect-scale-${testInfo.project.name}.png` });
 
-    await page.getByRole('button', { name: 'Scale' }).click();
-    await page.getByRole('button', { name: 'Wireframe' }).click();
-    await page.getByRole('button', { name: 'Angled' }).click();
+    await page.getByTestId('toggle-scale').click();
+    await page.getByTestId('toggle-wireframe').click();
+    await page.getByTestId('view-three-quarter').click();
+    await page.mouse.move(2, 2);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/inspect-wireframe-${testInfo.project.name}.png` });
+    await crop(
+      page,
+      page.locator('[data-viewer-state="ready"]'),
+      `crop-viewer-${testInfo.project.name}`,
+    );
+
+    await page.getByText('Move it along').scrollIntoViewIfNeeded();
+    await page.getByText('Reject', { exact: true }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${OUT}/inspect-decision-${testInfo.project.name}.png` });
     expect(errors).toEqual([]);
   });
 

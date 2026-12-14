@@ -292,7 +292,16 @@ export const decisionSchema = z.strictObject({
   /** Must be `main-coordinator` for Approved and every later status. */
   approvedBy: z.string().trim().min(1).nullable(),
   approvedOn: isoDate.nullable(),
-  /** The implementation lane the approved asset was sent to. */
+  /**
+   * A decision by the main coordinator that is not yet an approval: the
+   * candidate is wanted, on conditions. The status stays Shortlisted, and the
+   * intake still refuses it, until the conditions are met and the coordinator
+   * approves.
+   */
+  verdict: z.enum(['conditional-approve']).nullable(),
+  /** What must happen before a conditional approval becomes an approval. */
+  conditions: z.string().trim().min(1).nullable(),
+  /** The implementation lane the asset is assigned to, or intended for. */
   assignedLane: z.string().trim().min(1).nullable(),
   integrationStatus: integrationStatusSchema,
 });
@@ -377,6 +386,8 @@ export const EMPTY_DECISION: AssetDecision = {
   licenceVerifiedBy: null,
   approvedBy: null,
   approvedOn: null,
+  verdict: null,
+  conditions: null,
   assignedLane: null,
   integrationStatus: 'not-started',
 };
@@ -431,6 +442,18 @@ export function checkEntry(entry: AssetEntry): string[] {
     }
   } else if (decision.approvedBy !== null || decision.approvedOn !== null) {
     say(`status "${STATUS_LABELS[status]}" must not carry an approval`);
+  }
+
+  if (decision.verdict === 'conditional-approve') {
+    if (status !== 'shortlisted') {
+      say('a conditional approval sits at "Shortlisted" until the main coordinator approves');
+    }
+    if (decision.by !== MAIN_COORDINATOR) {
+      say('only the main coordinator gives a conditional approval');
+    }
+    if (decision.conditions === null) say('a conditional approval needs its conditions');
+  } else if (decision.conditions !== null) {
+    say('conditions are recorded only with a conditional approval');
   }
 
   const needsLane = status === 'assigned' || status === 'integrated' || status === 'verified';

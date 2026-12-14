@@ -21,7 +21,7 @@ export function galleryUrl(repoPath: string): string {
 
 export async function loadRegister(): Promise<AssetEntry[]> {
   const response = await fetch(`${DATA_ROOT}/register.json`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`The register did not load (${String(response.status)}).`);
+  if (!response.ok) throw new Error(`The dev server answered ${String(response.status)}.`);
   const data: unknown = await response.json();
   return registerSchema.parse(data).assets;
 }
@@ -147,4 +147,12 @@ export function formatBytes(bytes: number | null): string {
 
 export function formatCount(value: number | null): string {
   return value === null ? 'Not measured' : value.toLocaleString('en');
+}
+
+/** Why there is no file to turn in 3D, in the words the panel prints. Null when there is one. */
+export function missingFileReason(asset: AssetEntry): string | null {
+  if (asset.candidateFile !== null) return null;
+  if (asset.source.paid) return "File not fetched: paid, needs the founder's word";
+  if (asset.source.needsAccount) return 'File not fetched: needs an account';
+  return 'File not fetched yet';
 }

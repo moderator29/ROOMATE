@@ -274,6 +274,53 @@ describe('the approval rule', () => {
   });
 });
 
+describe('a conditional approval', () => {
+  const request = {
+    status: 'shortlisted',
+    by: MAIN_COORDINATOR,
+    why: 'CONDITIONAL APPROVE as a base, not as-is.',
+    conditions: 'Rework the nose; the file is not fetched yet.',
+    lane: 'lane-30',
+    on: ON,
+  } as const;
+
+  it('is recorded at Shortlisted, by the main coordinator, with its conditions', () => {
+    const next = applyStatus(registered({ status: 'shortlisted' }), request);
+    expect(next.status).toBe('shortlisted');
+    expect(next.decision.verdict).toBe('conditional-approve');
+    expect(next.decision.conditions).toContain('Rework the nose');
+    expect(next.decision.assignedLane).toBe('lane-30');
+    expect(next.decision.approvedBy).toBeNull();
+    expect(checkRegister({ version: 1, assets: [next] }, present)).toEqual([]);
+  });
+
+  it('cannot be given by a lane', () => {
+    expect(() => applyStatus(registered(), { ...request, by: 'lane-30' })).toThrow(PipelineError);
+  });
+
+  it('is still refused by the intake', () => {
+    const next = applyStatus(
+      registered({ candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' }),
+      request,
+    );
+    expect(intakeRefusal(next, present)).toContain(
+      'conditionally approved, which is not an approval',
+    );
+  });
+
+  it('is cleared by the real approval', () => {
+    const conditional = applyStatus(registered(), request);
+    const approved = applyStatus(conditional, {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Conditions met',
+      on: ON,
+    });
+    expect(approved.decision.verdict).toBeNull();
+    expect(approved.decision.conditions).toBeNull();
+  });
+});
+
 describe('the guard', () => {
   it('fails a hand-edited approval that does not name the main coordinator', () => {
     const forged: AssetEntry = {

@@ -8,7 +8,16 @@
  * command that would, so the approval rule stays in one place.
  */
 
-import { Check, Columns2, Copy, ExternalLink, Rotate3d, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Columns2,
+  Copy,
+  ExternalLink,
+  Rotate3d,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
   MAIN_COORDINATOR,
@@ -16,8 +25,10 @@ import {
   isApprovedStatus,
   type AssetEntry,
 } from '../../../../../packages/shared/src/assetRegister.ts';
-import { AccessMarks, LicenceBadge, StatusBadge } from './Badges.tsx';
-import { formatBytes, formatCount, galleryUrl } from './data.ts';
+import { Chip } from '../../ui/Chip.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
+import { AccessMarks, LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
+import { formatBytes, formatCount, galleryUrl, missingFileReason } from './data.ts';
 import { DEFAULT_SETTINGS, ModelViewer, type ViewerSettings } from './ModelViewer.tsx';
 import { Pipeline } from './Pipeline.tsx';
 import { ViewerToolbar } from './ViewerToolbar.tsx';
@@ -58,14 +69,12 @@ function Command({ text }: { readonly text: string }): React.JSX.Element {
   return (
     <div className={styles.command}>
       <code>{text}</code>
-      <button
-        type="button"
-        className={styles.toolIcon}
-        aria-label="Copy the command"
+      <IconButton
+        icon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+        label={copied ? 'Copied' : 'Copy the command'}
+        tone={copied ? 'gold' : 'plain'}
         onClick={copy}
-      >
-        {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-      </button>
+      />
     </div>
   );
 }
@@ -165,6 +174,14 @@ export function Inspector({
   const { source, licence, technical, decision } = asset;
   const hasModel = asset.candidateFile !== null;
   const shownStill = still ?? (hasModel ? null : (asset.previews[0] ?? null));
+  const noFile = missingFileReason(asset);
+  /** Steps through the saved pictures when there is no model to turn. */
+  const turn = (by: -1 | 1): void => {
+    const count = asset.previews.length;
+    if (count === 0) return;
+    const at = shownStill === null ? 0 : asset.previews.indexOf(shownStill);
+    setStill(asset.previews[(at + by + count) % count] ?? null);
+  };
 
   return (
     <aside className={styles.sheet} aria-label={`Inspect ${asset.name}`} data-testid="inspector">
@@ -176,18 +193,16 @@ export function Inspector({
           </p>
         </div>
         <StatusBadge status={asset.status} />
-        <button
-          type="button"
-          className={styles.toolKey}
-          aria-pressed={inCompare}
-          onClick={onToggleCompare}
-        >
-          <Columns2 size={18} aria-hidden />
+        <VerdictBadge asset={asset} />
+        <Chip selected={inCompare} icon={<Columns2 aria-hidden />} onClick={onToggleCompare}>
           {inCompare ? 'In compare' : 'Compare'}
-        </button>
-        <button type="button" className={styles.toolIcon} aria-label="Close" onClick={onClose}>
-          <X size={22} aria-hidden />
-        </button>
+        </Chip>
+        <IconButton
+          icon={<X aria-hidden />}
+          label="Close"
+          onClick={onClose}
+          testId="close-inspector"
+        />
       </header>
 
       <div className={styles.sheetBody}>
@@ -209,8 +224,35 @@ export function Inspector({
                 alt={`${asset.name}, saved view`}
               />
             )}
+            {noFile !== null && (
+              <p className={styles.noFile} data-testid="no-file">
+                {noFile}
+              </p>
+            )}
+            {!hasModel && asset.previews.length > 1 && (
+              <div className={styles.carouselKeys}>
+                <IconButton
+                  icon={<ChevronLeft aria-hidden />}
+                  label="Previous picture"
+                  onClick={() => {
+                    turn(-1);
+                  }}
+                />
+                <span className={styles.carouselCount}>
+                  {shownStill === null ? 1 : asset.previews.indexOf(shownStill) + 1} of{' '}
+                  {asset.previews.length}
+                </span>
+                <IconButton
+                  icon={<ChevronRight aria-hidden />}
+                  label="Next picture"
+                  onClick={() => {
+                    turn(1);
+                  }}
+                />
+              </div>
+            )}
             {!hasModel && asset.previews.length === 0 && (
-              <p className={styles.viewerNote}>No file and no preview yet.</p>
+              <p className={styles.viewerNote}>No picture yet either.</p>
             )}
           </div>
           {hasModel && <ViewerToolbar settings={settings} onChange={setSettings} />}
@@ -346,12 +388,21 @@ export function Inspector({
               {decision.on === null ? '' : `, ${decision.on}`}
             </Fact>
             <Fact label="Why">{decision.why ?? 'No reason recorded'}</Fact>
+            {decision.verdict === 'conditional-approve' && (
+              <Fact label="Verdict">
+                <VerdictBadge asset={asset} />
+                Conditional approval. Not cleared for the game; the intake refuses it.
+              </Fact>
+            )}
+            {decision.conditions !== null && <Fact label="Conditions">{decision.conditions}</Fact>}
             <Fact label="Approved by">
               {isApprovedStatus(asset.status) && decision.approvedBy !== null
                 ? `${decision.approvedBy}, ${decision.approvedOn ?? ''}`
                 : 'Not approved. Only the main coordinator approves.'}
             </Fact>
-            <Fact label="Assigned lane">{decision.assignedLane ?? 'Not assigned'}</Fact>
+            <Fact label={isApprovedStatus(asset.status) ? 'Assigned lane' : 'Intended lane'}>
+              {decision.assignedLane ?? 'Not assigned'}
+            </Fact>
             <Fact label="Integration">{decision.integrationStatus.replace('-', ' ')}</Fact>
             <Fact label="History">
               <ol className={styles.plainList}>

@@ -1062,11 +1062,7 @@
       "replaces": null,
       "qualityNotes": "A run of matching brown leather encyclopedias. Handsome, but 67,306 triangles for one shelf of books and the spines carry gilt lettering. A row of boxes with a texture does this job. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
-        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/close.webp",
-        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/front.webp",
-        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/side.webp",
-        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/top.webp"
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/three-quarter.webp"
       ],
       "candidateFile": null,
       "status": "discovered",
@@ -1139,13 +1135,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Games console under the TV",
       "replaces": null,
       "qualityNotes": "Black console with a curved top; it carries a maker's wordmark on the lid and its shape follows a real machine. 31,710 triangles. Not shortlisted: text and likeness. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-gaming-console/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-gaming-console/preview/close.webp",
-        "assets/gallery/candidates/ph-gaming-console/preview/front.webp",
-        "assets/gallery/candidates/ph-gaming-console/preview/side.webp",
-        "assets/gallery/candidates/ph-gaming-console/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-gaming-console/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1210,13 +1200,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Old laptop for a joke prop",
       "replaces": null,
       "qualityNotes": "Cream 1990s laptop with a maker's label by the screen. Retro only. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-classic-laptop/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-classic-laptop/preview/close.webp",
-        "assets/gallery/candidates/ph-classic-laptop/preview/front.webp",
-        "assets/gallery/candidates/ph-classic-laptop/preview/side.webp",
-        "assets/gallery/candidates/ph-classic-laptop/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-classic-laptop/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1295,13 +1279,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Portable stereo",
       "replaces": null,
       "qualityNotes": "1980s boombox, well made, 10,168 triangles, but covered in stickers and small printed labels. Scan grime: medium. Not shortlisted until the labels are painted out. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-boombox/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-boombox/preview/close.webp",
-        "assets/gallery/candidates/ph-boombox/preview/front.webp",
-        "assets/gallery/candidates/ph-boombox/preview/side.webp",
-        "assets/gallery/candidates/ph-boombox/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-boombox/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1366,13 +1344,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Controller on the sofa",
       "replaces": null,
       "qualityNotes": "A grey pad with a coiled cable whose layout copies a famous real controller. Not shortlisted: likeness. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-gamepad/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-gamepad/preview/close.webp",
-        "assets/gallery/candidates/ph-gamepad/preview/front.webp",
-        "assets/gallery/candidates/ph-gamepad/preview/side.webp",
-        "assets/gallery/candidates/ph-gamepad/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-gamepad/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1437,13 +1409,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Hall mirror",
       "replaces": null,
       "qualityNotes": "Small arched gilt mirror, 14,246 triangles. Traditional. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-ornate-mirror-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-ornate-mirror-01/preview/close.webp",
-        "assets/gallery/candidates/ph-ornate-mirror-01/preview/front.webp",
-        "assets/gallery/candidates/ph-ornate-mirror-01/preview/side.webp",
-        "assets/gallery/candidates/ph-ornate-mirror-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-ornate-mirror-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1508,13 +1474,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Bowl",
       "replaces": null,
       "qualityNotes": "Rough carved wooden bowl with a broken rim. Rustic. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-wooden-bowl-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wooden-bowl-02/preview/close.webp",
-        "assets/gallery/candidates/ph-wooden-bowl-02/preview/front.webp",
-        "assets/gallery/candidates/ph-wooden-bowl-02/preview/side.webp",
-        "assets/gallery/candidates/ph-wooden-bowl-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-wooden-bowl-02/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1579,13 +1539,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Jug",
       "replaces": null,
       "qualityNotes": "White jug with a painted flower transfer. Country kitchen. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-jug-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-jug-01/preview/close.webp",
-        "assets/gallery/candidates/ph-jug-01/preview/front.webp",
-        "assets/gallery/candidates/ph-jug-01/preview/side.webp",
-        "assets/gallery/candidates/ph-jug-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-jug-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1650,13 +1604,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Chopping board",
       "replaces": null,
       "qualityNotes": "Thick board with deep staining. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-wooden-cutting-board/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wooden-cutting-board/preview/close.webp",
-        "assets/gallery/candidates/ph-wooden-cutting-board/preview/front.webp",
-        "assets/gallery/candidates/ph-wooden-cutting-board/preview/side.webp",
-        "assets/gallery/candidates/ph-wooden-cutting-board/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-wooden-cutting-board/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1721,13 +1669,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. A ball in the park",
       "replaces": null,
       "qualityNotes": "Two footballs, scuffed and grey with dirt. Scan grime: high. A clean ball is a 200-triangle build. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-football/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-football/preview/close.webp",
-        "assets/gallery/candidates/ph-football/preview/front.webp",
-        "assets/gallery/candidates/ph-football/preview/side.webp",
-        "assets/gallery/candidates/ph-football/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-football/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1792,13 +1734,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Dartboard for a bar or games room",
       "replaces": null,
       "qualityNotes": "Bristle dartboard with a number ring, 6,800 triangles. Scan grime: medium (worn, stained). Usable in a bar after a clean-up. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-dartboard/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-dartboard/preview/close.webp",
-        "assets/gallery/candidates/ph-dartboard/preview/front.webp",
-        "assets/gallery/candidates/ph-dartboard/preview/side.webp",
-        "assets/gallery/candidates/ph-dartboard/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-dartboard/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1884,13 +1820,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Luggage",
       "replaces": null,
       "qualityNotes": "Two green suitcases covered in travel stickers that show real places. Not shortlisted: breaks the no-country rule. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-vintage-suitcase/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-vintage-suitcase/preview/close.webp",
-        "assets/gallery/candidates/ph-vintage-suitcase/preview/front.webp",
-        "assets/gallery/candidates/ph-vintage-suitcase/preview/side.webp",
-        "assets/gallery/candidates/ph-vintage-suitcase/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-vintage-suitcase/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1955,13 +1885,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Workshop stool",
       "replaces": null,
       "qualityNotes": "Steel stool with a worn timber seat. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-metal-stool-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-metal-stool-02/preview/close.webp",
-        "assets/gallery/candidates/ph-metal-stool-02/preview/front.webp",
-        "assets/gallery/candidates/ph-metal-stool-02/preview/side.webp",
-        "assets/gallery/candidates/ph-metal-stool-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-metal-stool-02/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2026,13 +1950,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Rustic stool",
       "replaces": null,
       "qualityNotes": "Paint-flaked milking stool. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-wooden-stool-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wooden-stool-01/preview/close.webp",
-        "assets/gallery/candidates/ph-wooden-stool-01/preview/front.webp",
-        "assets/gallery/candidates/ph-wooden-stool-01/preview/side.webp",
-        "assets/gallery/candidates/ph-wooden-stool-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-wooden-stool-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2097,13 +2015,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Tea set",
       "replaces": null,
       "qualityNotes": "Floral china tea set laid out flat, 40,296 triangles. Traditional and heavy. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-tea-set-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-tea-set-01/preview/close.webp",
-        "assets/gallery/candidates/ph-tea-set-01/preview/front.webp",
-        "assets/gallery/candidates/ph-tea-set-01/preview/side.webp",
-        "assets/gallery/candidates/ph-tea-set-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-tea-set-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2231,13 +2143,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Bottles for bars and kitchens",
       "replaces": null,
       "qualityNotes": "Four wine bottles, 28,848 triangles and nine materials, each with a printed label that must be checked for real producers. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-wine-bottles-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wine-bottles-01/preview/close.webp",
-        "assets/gallery/candidates/ph-wine-bottles-01/preview/front.webp",
-        "assets/gallery/candidates/ph-wine-bottles-01/preview/side.webp",
-        "assets/gallery/candidates/ph-wine-bottles-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-wine-bottles-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2302,13 +2208,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Dustpan",
       "replaces": null,
       "qualityNotes": "Plastic dustpan, heavily soiled. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-dustpan/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-dustpan/preview/close.webp",
-        "assets/gallery/candidates/ph-dustpan/preview/front.webp",
-        "assets/gallery/candidates/ph-dustpan/preview/side.webp",
-        "assets/gallery/candidates/ph-dustpan/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-dustpan/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2373,13 +2273,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Rocking chair for a porch",
       "replaces": null,
       "qualityNotes": "Dark spindle-back rocker. Traditional; fine on a farmhouse porch. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-rockingchair-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-rockingchair-01/preview/close.webp",
-        "assets/gallery/candidates/ph-rockingchair-01/preview/front.webp",
-        "assets/gallery/candidates/ph-rockingchair-01/preview/side.webp",
-        "assets/gallery/candidates/ph-rockingchair-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-rockingchair-01/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2444,13 +2338,7 @@
       "intendedUse": "For Lane 26's homes: set dressing. Camp table",
       "replaces": null,
       "qualityNotes": "Weathered slatted folding table. Scan grime: medium. Suits a camp site, not a home. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
-      "previews": [
-        "assets/gallery/candidates/ph-folding-wooden-stool/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-folding-wooden-stool/preview/close.webp",
-        "assets/gallery/candidates/ph-folding-wooden-stool/preview/front.webp",
-        "assets/gallery/candidates/ph-folding-wooden-stool/preview/side.webp",
-        "assets/gallery/candidates/ph-folding-wooden-stool/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-folding-wooden-stool/preview/three-quarter.webp"],
       "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."

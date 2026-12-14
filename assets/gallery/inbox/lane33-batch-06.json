@@ -47,13 +47,7 @@
       "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
       "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
       "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
-      "previews": [
-        "assets/gallery/candidates/kk-city-car-hatchback/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-city-car-hatchback/preview/close.webp",
-        "assets/gallery/candidates/kk-city-car-hatchback/preview/front.webp",
-        "assets/gallery/candidates/kk-city-car-hatchback/preview/side.webp",
-        "assets/gallery/candidates/kk-city-car-hatchback/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-city-car-hatchback/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-city-car-hatchback/kk-city-car-hatchback.glb",
       "status": "discovered",
       "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
@@ -104,13 +98,7 @@
       "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
       "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
       "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
-      "previews": [
-        "assets/gallery/candidates/kk-city-car-sedan/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-city-car-sedan/preview/close.webp",
-        "assets/gallery/candidates/kk-city-car-sedan/preview/front.webp",
-        "assets/gallery/candidates/kk-city-car-sedan/preview/side.webp",
-        "assets/gallery/candidates/kk-city-car-sedan/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-city-car-sedan/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-city-car-sedan/kk-city-car-sedan.glb",
       "status": "discovered",
       "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
@@ -161,13 +149,7 @@
       "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
       "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
       "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
-      "previews": [
-        "assets/gallery/candidates/kk-city-car-stationwagon/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-city-car-stationwagon/preview/close.webp",
-        "assets/gallery/candidates/kk-city-car-stationwagon/preview/front.webp",
-        "assets/gallery/candidates/kk-city-car-stationwagon/preview/side.webp",
-        "assets/gallery/candidates/kk-city-car-stationwagon/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-city-car-stationwagon/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-city-car-stationwagon/kk-city-car-stationwagon.glb",
       "status": "discovered",
       "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
@@ -218,13 +200,7 @@
       "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
       "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
       "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6.",
-      "previews": [
-        "assets/gallery/candidates/kk-city-car-taxi/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-city-car-taxi/preview/close.webp",
-        "assets/gallery/candidates/kk-city-car-taxi/preview/front.webp",
-        "assets/gallery/candidates/kk-city-car-taxi/preview/side.webp",
-        "assets/gallery/candidates/kk-city-car-taxi/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-city-car-taxi/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-city-car-taxi/kk-city-car-taxi.glb",
       "status": "discovered",
       "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."
@@ -275,13 +251,7 @@
       "intendedUse": "For Lane 30. Background traffic on the lowest device tier, or parked filler far from the camera",
       "replaces": "The box cars in apps/client/src/world/transit/ (quality gap 4)",
       "qualityNotes": "About 1,100 triangles. A real car silhouette with wheel arches, glazing, bumpers and lamps, which is already more than the box with a cabin in the game, and the shape is generic (no real maker). But it is a toy: flat colours, no interior, wheels fused to the body so they cannot turn, one shared atlas. Fine 30 m away, not for a showroom or for driving. Scale is miniature (0.94 units long) and must be multiplied by about 4.6. The police car carries a shield badge on the door: check it is not a real force's.",
-      "previews": [
-        "assets/gallery/candidates/kk-city-car-police/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-city-car-police/preview/close.webp",
-        "assets/gallery/candidates/kk-city-car-police/preview/front.webp",
-        "assets/gallery/candidates/kk-city-car-police/preview/side.webp",
-        "assets/gallery/candidates/kk-city-car-police/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-city-car-police/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-city-car-police/kk-city-car-police.glb",
       "status": "discovered",
       "note": "No account needed; file fetched and measured. Recorded for Lane 30, not shortlisted: below the bar for anything seen close."

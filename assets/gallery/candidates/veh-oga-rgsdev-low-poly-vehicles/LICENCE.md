@@ -14,4 +14,3 @@ This asset is under CC0 License
 Public domain and free to use on any project, even commercial.
 
 Credit is not required.
-

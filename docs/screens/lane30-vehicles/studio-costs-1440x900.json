@@ -1,14 +1,14 @@
 {
   "halcyra-solace hero": {
-    "triangles": 21280,
+    "triangles": 22280,
     "drawCalls": 14
   },
   "halcyra-solace near": {
-    "triangles": 9872,
+    "triangles": 9824,
     "drawCalls": 10
   },
   "sabrecut-rapier hero": {
-    "triangles": 9036,
+    "triangles": 9532,
     "drawCalls": 12
   },
   "sabrecut-rapier near": {
@@ -16,7 +16,7 @@
     "drawCalls": 9
   },
   "nippa-biscuit hero": {
-    "triangles": 9332,
+    "triangles": 9556,
     "drawCalls": 12
   },
   "nippa-biscuit near": {
@@ -24,7 +24,7 @@
     "drawCalls": 10
   },
   "showroom": {
-    "triangles": 39648,
+    "triangles": 41368,
     "drawCalls": 38
   }
 }

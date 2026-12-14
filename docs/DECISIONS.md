@@ -2319,15 +2319,17 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
-- **The flat's room keeps its own sim calendar for ticket sales.**
-  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
-    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
-    A night is judged past, on sale or sold out on that clock. The programme's seed is the
-    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
-  - Why: the sim clock is still the client's, and a clock the client reports could be
-    wound back to buy a sold-out night. The server has to own the calendar it sells on.
-    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
-    place to change.
+- **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
+  night by Lane 6's room calendar (below): the box office now reads `calendarAt`, and
+  `roomSimClock` is gone._ What stays from this entry: the programme's seed is the flat's
+  code (`seedFromString(code)`), so every player in the flat sees the same acts.
+- **A headline night sells out only in its last three sim hours (coordinator ruling).**
+  - What: `NIGHT_TICKETS.headlineBoost` is 1.043, so the city's purchases reach the
+    whole allocation about three sim hours before the doors, not twelve. Held by
+    `night.test.ts` ("only in the last three sim hours") and `nightTickets.test.ts`
+    ("sells the move-in Friday headline night that afternoon").
+  - Why: the player's first night out must be buyable. "The city got there first"
+    stays, for the player who leaves it to the last minute.
 
 ## 14 December 2026, late night: the room owns the calendar (Lane 6)
 
@@ -2467,3 +2469,8 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **A player-facing "your things" collection goes ahead.** It shows owned vehicles, wearables and furniture, read from the server's records only (nothing shown as owned before the server settles). It lives in the phone, not as a new top-level screen. Screens: Cloud E Lane 35. Why: the founder asked for a frontend that shows everything the backend holds, and ownership already exists in the sim.
 - **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
 - **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.
+
+## 14 December late night: life screens over the world, one coin (main coordinator, on delegation)
+
+- **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
+- **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).

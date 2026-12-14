@@ -204,7 +204,8 @@ export function buildBody(pieces: Pieces, shape: BodyShape, detail: Detail): voi
   for (const axle of [dims.frontAxleZ, shape.rearAxleZ]) {
     extra.push(axle - archR - 0.002, axle + archR + 0.002);
     const n = Math.ceil((archR * 2) / t.archSpacingM);
-    for (let i = 0; i <= n; i += 1) extra.push(axle - archR + 0.001 + ((archR * 2 - 0.002) * i) / n);
+    for (let i = 0; i <= n; i += 1)
+      extra.push(axle - archR + 0.001 + ((archR * 2 - 0.002) * i) / n);
   }
   // Round the ends: closer stations where the plan turns.
   for (const end of [nose, -nose]) {
@@ -221,25 +222,32 @@ export function buildBody(pieces: Pieces, shape: BodyShape, detail: Detail): voi
   // where the wing turns into the bonnet: creases, as on pressed panels.
   const edge = t.lower + Math.max(1, Math.round(t.upper * 0.45));
   const creases = new Set([t.lower, ringSize - t.lower, edge, ringSize - edge]);
-  loft(pieces, rings, true, (i, j) => {
-    // Segment j runs from point j to j + 1; mirror the far side onto the near one.
-    const k = j < half ? j : ringSize - 1 - j;
-    // Far away nobody sees the underside or into the cabin: leave them out.
-    if (k < 1) return detail === 'far' ? null : 'under';
-    const z0 = zs[i] ?? 0;
-    const z1 = zs[i + 1] ?? 0;
-    const zMid = (z0 + z1) / 2;
-    if (k >= t.lower && zMid > cabin.tailZ && zMid < cabin.cowlZ) {
-      const ring = rings[i];
-      const a = ring?.[j];
-      const b = ring?.[(j + 1) % ringSize];
-      const foot = glassFoot(zMid);
-      if (a !== undefined && b !== undefined && Math.abs(a.x) < foot && Math.abs(b.x) < foot) {
-        return detail === 'far' ? null : 'cabin';
+  loft(
+    pieces,
+    rings,
+    true,
+    (i, j) => {
+      // Segment j runs from point j to j + 1; mirror the far side onto the near one.
+      const k = j < half ? j : ringSize - 1 - j;
+      // Far away nobody sees the underside or into the cabin: leave them out.
+      if (k < 1) return detail === 'far' ? null : 'under';
+      const z0 = zs[i] ?? 0;
+      const z1 = zs[i + 1] ?? 0;
+      const zMid = (z0 + z1) / 2;
+      if (k >= t.lower && zMid > cabin.tailZ && zMid < cabin.cowlZ) {
+        const ring = rings[i];
+        const a = ring?.[j];
+        const b = ring?.[(j + 1) % ringSize];
+        const foot = glassFoot(zMid);
+        if (a !== undefined && b !== undefined && Math.abs(a.x) < foot && Math.abs(b.x) < foot) {
+          return detail === 'far' ? null : 'cabin';
+        }
       }
-    }
-    return 'paint';
-  }, false, creases);
+      return 'paint';
+    },
+    false,
+    creases,
+  );
   const first = rings[0];
   const last = rings[rings.length - 1];
   if (first !== undefined) cap(pieces, first, 'paint', false);
@@ -343,9 +351,7 @@ export function buildGlasshouse(pieces: Pieces, shape: BodyShape, detail: Detail
 
   if (detail === 'near') {
     // The headliner and the inside of the pillars, a hair inside the skin.
-    const inner = rings.map((ring) =>
-      ring.map((p) => new Vector3(p.x * 0.975, p.y - 0.014, p.z)),
-    );
+    const inner = rings.map((ring) => ring.map((p) => new Vector3(p.x * 0.975, p.y - 0.014, p.z)));
     loft(
       pieces,
       inner,

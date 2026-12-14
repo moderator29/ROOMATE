@@ -23,7 +23,6 @@ import {
   ShapeGeometry,
   Group,
   LatheGeometry,
-  type Material,
   Mesh,
   Path,
   Shape,
@@ -162,7 +161,16 @@ function face(style: WheelStyle, dims: VehicleDims, d: WheelDetail): BufferGeome
       const hole = new Path();
       const rad = style === 'steel' ? r * 0.12 : r * 0.14;
       const at = style === 'steel' ? r * 0.62 : r * 0.68;
-      hole.absellipse(Math.cos(a) * at, Math.sin(a) * at, rad, style === 'steel' ? rad : rad * 0.55, 0, Math.PI * 2, false, a);
+      hole.absellipse(
+        Math.cos(a) * at,
+        Math.sin(a) * at,
+        rad,
+        style === 'steel' ? rad : rad * 0.55,
+        0,
+        Math.PI * 2,
+        false,
+        a,
+      );
       disc.holes.push(hole);
     }
     parts.push(
@@ -173,7 +181,8 @@ function face(style: WheelStyle, dims: VehicleDims, d: WheelDetail): BufferGeome
   } else {
     const count = SPOKES[style];
     const shapes: Shape[] = [];
-    for (let k = 0; k < count; k += 1) shapes.push(...spokeShape(style, r, (Math.PI * 2 * k) / count));
+    for (let k = 0; k < count; k += 1)
+      shapes.push(...spokeShape(style, r, (Math.PI * 2 * k) / count));
     parts.push(
       d.solid
         ? new ExtrudeGeometry(shapes, { depth, bevelEnabled: false })
@@ -222,7 +231,7 @@ export function buildWheel(
   turn.add(spin);
   if (facing === -1) turn.rotation.y = Math.PI;
   const mesh = (geometry: BufferGeometry, slot: Slot): Mesh => {
-    const m = new Mesh(geometry, materials[slot] as Material);
+    const m = new Mesh(geometry, materials[slot]);
     m.name = slot;
     m.castShadow = detail !== 'far';
     m.receiveShadow = detail === 'near';

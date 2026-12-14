@@ -21,7 +21,11 @@ export interface LampState {
   readonly reverse: boolean;
 }
 
-function glow(car: BuiltVehicle, slot: keyof typeof LAMP_GLOW, intensity: number): void {
+function glow(
+  car: BuiltVehicle,
+  slot: 'head' | 'drl' | 'tail' | 'brake' | 'reverse',
+  intensity: number,
+): void {
   const material = car.materials[slot];
   if (material instanceof MeshStandardMaterial) material.emissiveIntensity = intensity;
 }

@@ -77,11 +77,15 @@ export const LAMP_GLOW = {
   reverse: { off: 0.0, on: 3 },
 } as const;
 
-function physical(params: ConstructorParameters<typeof MeshPhysicalMaterial>[0]): MeshPhysicalMaterial {
+function physical(
+  params: ConstructorParameters<typeof MeshPhysicalMaterial>[0],
+): MeshPhysicalMaterial {
   return new MeshPhysicalMaterial(params);
 }
 
-function standard(params: ConstructorParameters<typeof MeshStandardMaterial>[0]): MeshStandardMaterial {
+function standard(
+  params: ConstructorParameters<typeof MeshStandardMaterial>[0],
+): MeshStandardMaterial {
   return new MeshStandardMaterial(params);
 }
 

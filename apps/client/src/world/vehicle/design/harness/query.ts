@@ -30,7 +30,11 @@ export function readQuery(search: string): ShowroomQuery {
   const ids = VEHICLE_DESIGNS.map((d) => d.id);
   return {
     model: pick(q.get('model'), ids, ids[0] ?? ''),
-    view: pick(q.get('view'), ['exterior', 'interior', 'lineup', 'lods', 'marks'] as const, 'exterior'),
+    view: pick(
+      q.get('view'),
+      ['exterior', 'interior', 'lineup', 'lods', 'marks'] as const,
+      'exterior',
+    ),
     light: pick(q.get('light'), ['day', 'night', 'wet'] as const, 'day'),
     angle: pick(
       q.get('angle'),

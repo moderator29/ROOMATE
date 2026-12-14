@@ -2236,3 +2236,16 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers.**
+  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.

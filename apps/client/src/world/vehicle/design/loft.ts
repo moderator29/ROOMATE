@@ -53,7 +53,10 @@ export function loft(
 ): void {
   const count = rings[0]?.length ?? 0;
   const segments = closed ? count : count - 1;
-  const bySlot = new Map<Slot, { positions: number[]; index: number[]; seen: Map<number, number> }>();
+  const bySlot = new Map<
+    Slot,
+    { positions: number[]; index: number[]; seen: Map<number, number> }
+  >();
   for (let i = 0; i < rings.length - 1; i += 1) {
     const ring = rings[i];
     const next = rings[i + 1];
@@ -83,12 +86,20 @@ export function loft(
       const p01 = ring[k];
       const p10 = next[j];
       const p11 = next[k];
-      if (p00 === undefined || p01 === undefined || p10 === undefined || p11 === undefined) continue;
+      if (p00 === undefined || p01 === undefined || p10 === undefined || p11 === undefined)
+        continue;
       const a = vertex(i, j, p00, true);
       const b = vertex(i + 1, j, p10, true);
       const c = vertex(i + 1, k, p11, false);
       const d = vertex(i, k, p01, false);
-      const tri = (x: number, y: number, z: number, px: Vector3, py: Vector3, pz: Vector3): void => {
+      const tri = (
+        x: number,
+        y: number,
+        z: number,
+        px: Vector3,
+        py: Vector3,
+        pz: Vector3,
+      ): void => {
         if (area2(px, py, pz) < 1e-9) return;
         if (flip) store.index.push(x, y, z);
         else store.index.push(x, z, y);

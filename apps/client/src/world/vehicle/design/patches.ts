@@ -8,13 +8,7 @@
  * corner the way a real lamp cluster does.
  */
 
-import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  ShapeUtils,
-  Vector2,
-  Vector3,
-} from 'three';
+import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2, Vector3 } from 'three';
 import type { Surface } from './surface.ts';
 
 /** How a patch's flat drawing maps onto the car. */

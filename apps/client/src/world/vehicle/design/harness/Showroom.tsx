@@ -26,7 +26,9 @@ import {
   type Mesh,
   MeshStandardMaterial,
   type Object3D,
-  PCFSoftShadowMap,
+  PCFShadowMap,
+  type PerspectiveCamera,
+  type SpotLight,
   type Texture,
   Vector2,
   Vector3,
@@ -68,15 +70,22 @@ declare global {
   }
 }
 
-const SKY: Readonly<Record<Light, { background: string; fog: string; near: number; far: number }>> = {
-  day: { background: '#c3ced6', fog: '#c3ced6', near: 30, far: 120 },
-  night: { background: '#07090e', fog: '#0b0e16', near: 18, far: 85 },
-  wet: { background: '#3d5a63', fog: '#3f5d66', near: 10, far: 70 },
-};
+const SKY: Readonly<Record<Light, { background: string; fog: string; near: number; far: number }>> =
+  {
+    day: { background: '#c3ced6', fog: '#c3ced6', near: 30, far: 120 },
+    night: { background: '#07090e', fog: '#0b0e16', near: 18, far: 85 },
+    wet: { background: '#3d5a63', fog: '#3f5d66', near: 10, far: 70 },
+  };
 
 function lampState(lamps: Lamps, light: Light): Parameters<typeof setVehicleLamps>[1] {
   const night = light !== 'day';
-  const base = { lights: night, brake: false, indicator: 'none' as const, blinkOn: true, reverse: false };
+  const base = {
+    lights: night,
+    brake: false,
+    indicator: 'none' as const,
+    blinkOn: true,
+    reverse: false,
+  };
   switch (lamps) {
     case 'off':
       return { ...base, lights: false };
@@ -116,7 +125,10 @@ function Car({
   const choice = maker.paints[paint % maker.paints.length];
   const { car, ms } = useMemo(() => {
     const t0 = performance.now();
-    const built = buildVehicle(design, choice === undefined ? { detail } : { detail, paint: choice });
+    const built = buildVehicle(
+      design,
+      choice === undefined ? { detail } : { detail, paint: choice },
+    );
     return { car: built, ms: performance.now() - t0 };
   }, [design, detail, choice]);
   useEffect(() => {
@@ -136,10 +148,7 @@ function Car({
   return (
     <group position={position} rotation={[0, yaw, 0]}>
       <primitive object={car.group} />
-      {state.lights &&
-        head.map((l) => (
-          <HeadBeam key={l.side} at={l.at} />
-        ))}
+      {state.lights && head.map((l) => <HeadBeam key={l.side} at={l.at} />)}
     </group>
   );
 }
@@ -150,7 +159,7 @@ function HeadBeam({ at }: { at: readonly [number, number, number] }): ReactEleme
     const o = new Vector3(at[0] * 1.4, 0, at[2] + 9);
     return o;
   }, [at]);
-  const ref = useRef<import('three').SpotLight>(null);
+  const ref = useRef<SpotLight>(null);
   useLayoutEffect(() => {
     const light = ref.current;
     if (light === null) return;
@@ -177,7 +186,11 @@ function cameraFor(angle: Angle, length: number): { from: Vector3; to: Vector3; 
   const k = length / 5;
   switch (angle) {
     case 'rear3q':
-      return { from: new Vector3(-3.7 * k, 1.15, -4.6 * k), to: new Vector3(0, 0.62, -0.3), fov: 34 };
+      return {
+        from: new Vector3(-3.7 * k, 1.15, -4.6 * k),
+        to: new Vector3(0, 0.62, -0.3),
+        fov: 34,
+      };
     case 'side':
       return { from: new Vector3(7.2 * k, 0.95, 0), to: new Vector3(0, 0.7, 0), fov: 34 };
     case 'front':
@@ -194,7 +207,13 @@ function cameraFor(angle: Angle, length: number): { from: Vector3; to: Vector3; 
   }
 }
 
-function CameraRig({ query, design }: { query: ShowroomQuery; design: VehicleDesign }): ReactElement {
+function CameraRig({
+  query,
+  design,
+}: {
+  query: ShowroomQuery;
+  design: VehicleDesign;
+}): ReactElement {
   const { camera, size } = useThree();
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   useLayoutEffect(() => {
@@ -222,7 +241,7 @@ function CameraRig({ query, design }: { query: ShowroomQuery; design: VehicleDes
     }
     // A short screen sees less of the car: open the lens a little.
     const aspect = size.width / Math.max(1, size.height);
-    const persp = camera as import('three').PerspectiveCamera;
+    const persp = camera as PerspectiveCamera;
     persp.fov = aspect < 1.6 ? fov * 1.18 : fov;
     persp.position.copy(from);
     persp.near = 0.05;
@@ -277,7 +296,9 @@ function Stage({ light }: { light: Light }): ReactElement {
   const night = light !== 'day';
   return (
     <>
-      <hemisphereLight args={[night ? '#2a3550' : '#d8e4ee', night ? '#0c0a08' : '#5a5046', night ? 0.25 : 0.9]} />
+      <hemisphereLight
+        args={[night ? '#2a3550' : '#d8e4ee', night ? '#0c0a08' : '#5a5046', night ? 0.25 : 0.9]}
+      />
       {light === 'day' ? (
         <directionalLight
           position={[6, 9, 4]}
@@ -312,19 +333,87 @@ function Stage({ light }: { light: Light }): ReactElement {
       <Environment resolution={256} frames={1}>
         {night ? (
           <>
-            <Lightformer form="rect" intensity={0.6} color="#4a6a9a" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[20, 20, 1]} />
-            <Lightformer form="rect" intensity={3} color="#ffcf92" position={[6, 4, 2]} rotation-y={-Math.PI / 2} scale={[1, 6, 1]} />
-            <Lightformer form="rect" intensity={2.4} color="#ff4fb0" position={[-6, 2.5, 4]} rotation-y={Math.PI / 2} scale={[8, 0.4, 1]} />
-            <Lightformer form="rect" intensity={2.4} color="#5fd2ff" position={[-6, 3.5, -4]} rotation-y={Math.PI / 2} scale={[8, 0.4, 1]} />
-            <Lightformer form="rect" intensity={1.6} color="#ffffff" position={[0, 3, -8]} scale={[10, 0.3, 1]} />
+            <Lightformer
+              form="rect"
+              intensity={0.6}
+              color="#4a6a9a"
+              position={[0, 8, 0]}
+              rotation-x={Math.PI / 2}
+              scale={[20, 20, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={3}
+              color="#ffcf92"
+              position={[6, 4, 2]}
+              rotation-y={-Math.PI / 2}
+              scale={[1, 6, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2.4}
+              color="#ff4fb0"
+              position={[-6, 2.5, 4]}
+              rotation-y={Math.PI / 2}
+              scale={[8, 0.4, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2.4}
+              color="#5fd2ff"
+              position={[-6, 3.5, -4]}
+              rotation-y={Math.PI / 2}
+              scale={[8, 0.4, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.6}
+              color="#ffffff"
+              position={[0, 3, -8]}
+              scale={[10, 0.3, 1]}
+            />
           </>
         ) : (
           <>
-            <Lightformer form="rect" intensity={1.6} color="#e8f0f8" position={[0, 9, 0]} rotation-x={Math.PI / 2} scale={[24, 24, 1]} />
-            <Lightformer form="rect" intensity={3.2} color="#ffffff" position={[0, 3, 9]} scale={[14, 1.2, 1]} />
-            <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[9, 2.5, 0]} rotation-y={-Math.PI / 2} scale={[14, 0.8, 1]} />
-            <Lightformer form="rect" intensity={1.4} color="#cfd8e0" position={[-9, 2, 0]} rotation-y={Math.PI / 2} scale={[14, 3, 1]} />
-            <Lightformer form="rect" intensity={0.5} color="#8a8070" position={[0, -1, 0]} rotation-x={-Math.PI / 2} scale={[24, 24, 1]} />
+            <Lightformer
+              form="rect"
+              intensity={1.6}
+              color="#e8f0f8"
+              position={[0, 9, 0]}
+              rotation-x={Math.PI / 2}
+              scale={[24, 24, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={3.2}
+              color="#ffffff"
+              position={[0, 3, 9]}
+              scale={[14, 1.2, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2.2}
+              color="#ffffff"
+              position={[9, 2.5, 0]}
+              rotation-y={-Math.PI / 2}
+              scale={[14, 0.8, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.4}
+              color="#cfd8e0"
+              position={[-9, 2, 0]}
+              rotation-y={Math.PI / 2}
+              scale={[14, 3, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={0.5}
+              color="#8a8070"
+              position={[0, -1, 0]}
+              rotation-x={-Math.PI / 2}
+              scale={[24, 24, 1]}
+            />
           </>
         )}
       </Environment>
@@ -416,7 +505,13 @@ function Kerbs(): ReactElement {
 }
 
 /** Reads what was drawn after the scene settles and publishes it. */
-function StatsProbe({ base, onStats }: { base: Omit<Stats, 'drawCalls' | 'frameTriangles' | 'textures' | 'textureMB'>; onStats: (s: Stats) => void }): null {
+function StatsProbe({
+  base,
+  onStats,
+}: {
+  base: Omit<Stats, 'drawCalls' | 'frameTriangles' | 'textures' | 'textureMB'>;
+  onStats: (s: Stats) => void;
+}): null {
   const { gl, scene } = useThree();
   const frames = useRef(0);
   useFrame(() => {
@@ -453,11 +548,36 @@ function StatsProbe({ base, onStats }: { base: Omit<Stats, 'drawCalls' | 'frameT
 
 function Marks(): ReactElement {
   return (
-    <div style={{ minHeight: '100%', background: '#111214', color: '#ecebe6', padding: '24px', fontFamily: 'system-ui, sans-serif', boxSizing: 'border-box', overflow: 'auto', height: '100%' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
+    <div
+      style={{
+        minHeight: '100%',
+        background: '#111214',
+        color: '#ecebe6',
+        padding: '24px',
+        fontFamily: 'system-ui, sans-serif',
+        boxSizing: 'border-box',
+        overflow: 'auto',
+        height: '100%',
+      }}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: '16px',
+        }}
+      >
         {VEHICLE_MAKERS.map((maker) => (
-          <div key={maker.id} style={{ background: '#1b1c1f', borderRadius: '12px', padding: '16px' }}>
-            <svg viewBox="0 0 1 1" width="88" height="88" style={{ display: 'block', transform: 'scaleY(-1)' }}>
+          <div
+            key={maker.id}
+            style={{ background: '#1b1c1f', borderRadius: '12px', padding: '16px' }}
+          >
+            <svg
+              viewBox="0 0 1 1"
+              width="88"
+              height="88"
+              style={{ display: 'block', transform: 'scaleY(-1)' }}
+            >
               {maker.mark.map((shape, i) => (
                 <path
                   key={i}
@@ -474,7 +594,17 @@ function Marks(): ReactElement {
             <div style={{ fontSize: '14px', marginTop: '6px' }}>{maker.tagline}</div>
             <div style={{ display: 'flex', gap: '4px', marginTop: '10px' }}>
               {maker.paints.map((p) => (
-                <span key={p.name} title={p.name} style={{ width: '18px', height: '18px', borderRadius: '50%', background: p.hex, border: '1px solid #444' }} />
+                <span
+                  key={p.name}
+                  title={p.name}
+                  style={{
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    background: p.hex,
+                    border: '1px solid #444',
+                  }}
+                />
               ))}
             </div>
           </div>
@@ -509,19 +639,50 @@ export function Showroom(): ReactElement {
   if (query.view === 'lineup') {
     VEHICLE_DESIGNS.forEach((d, i) => {
       const x = (i - (VEHICLE_DESIGNS.length - 1) / 2) * 2.7;
-      cars.push(<Car key={d.id} design={d} detail="near" paint={query.paint} lamps={query.lamps} light={query.light} position={[x, 0, 0]} yaw={0.5} />);
+      cars.push(
+        <Car
+          key={d.id}
+          design={d}
+          detail="near"
+          paint={query.paint}
+          lamps={query.lamps}
+          light={query.light}
+          position={[x, 0, 0]}
+          yaw={0.5}
+        />,
+      );
     });
   } else if (query.view === 'lods') {
     (['near', 'mid', 'far'] as const).forEach((detail, i) => {
-      cars.push(<Car key={detail} design={design} detail={detail} paint={query.paint} lamps={query.lamps} light={query.light} position={[(1 - i) * 2.7, 0, 0]} yaw={0.5} />);
+      cars.push(
+        <Car
+          key={detail}
+          design={design}
+          detail={detail}
+          paint={query.paint}
+          lamps={query.lamps}
+          light={query.light}
+          position={[(1 - i) * 2.7, 0, 0]}
+          yaw={0.5}
+        />,
+      );
     });
   } else {
-    cars.push(<Car key="car" design={design} detail={query.view === 'interior' ? 'near' : query.detail} paint={query.paint} lamps={query.lamps} light={query.light} />);
+    cars.push(
+      <Car
+        key="car"
+        design={design}
+        detail={query.view === 'interior' ? 'near' : query.detail}
+        paint={query.paint}
+        lamps={query.lamps}
+        light={query.light}
+      />,
+    );
   }
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <Canvas
-        shadows={{ type: PCFSoftShadowMap }}
+        shadows={{ type: PCFShadowMap }}
         dpr={[1, 2]}
         gl={{ antialias: true, preserveDrawingBuffer: true }}
         camera={{ fov: 34, position: [4, 1.2, 4.4] }}
@@ -545,7 +706,19 @@ export function Showroom(): ReactElement {
       </Canvas>
       <div
         data-testid="showroom-card"
-        style={{ position: 'absolute', left: 'max(12px, env(safe-area-inset-left))', top: '10px', padding: '8px 12px', borderRadius: '10px', background: 'rgba(12,13,15,0.72)', color: '#ecebe6', fontFamily: 'system-ui, sans-serif', fontSize: '14px', lineHeight: 1.35, pointerEvents: 'none' }}
+        style={{
+          position: 'absolute',
+          left: 'max(12px, env(safe-area-inset-left))',
+          top: '10px',
+          padding: '8px 12px',
+          borderRadius: '10px',
+          background: 'rgba(12,13,15,0.72)',
+          color: '#ecebe6',
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '14px',
+          lineHeight: 1.35,
+          pointerEvents: 'none',
+        }}
       >
         <div style={{ fontWeight: 700 }}>
           {maker.name} {design.name}
@@ -553,7 +726,8 @@ export function Showroom(): ReactElement {
         <div style={{ opacity: 0.75 }}>{design.blurb}</div>
         {stats !== null && (
           <div style={{ opacity: 0.6, fontSize: '14px' }}>
-            {counts.tris.near.toLocaleString()} / {counts.tris.mid.toLocaleString()} / {counts.tris.far.toLocaleString()} tris · {stats.drawCalls} calls
+            {counts.tris.near.toLocaleString()} / {counts.tris.mid.toLocaleString()} /{' '}
+            {counts.tris.far.toLocaleString()} tris · {stats.drawCalls} calls
           </div>
         )}
       </div>

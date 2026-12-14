@@ -9,7 +9,8 @@ describe('designed vehicles', () => {
   it('have unique ids of the form maker-model', () => {
     const ids = VEHICLE_DESIGNS.map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const design of VEHICLE_DESIGNS) expect(design.id.startsWith(`${design.maker}-`)).toBe(true);
+    for (const design of VEHICLE_DESIGNS)
+      expect(design.id.startsWith(`${design.maker}-`)).toBe(true);
   });
 
   for (const design of VEHICLE_DESIGNS) {

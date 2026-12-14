@@ -26,15 +26,32 @@ import type { Surface } from './surface.ts';
 
 const SEAM_RADIUS_M = 0.0035;
 
-function line(pieces: Pieces, points: readonly Vector3[], slot: Slot, radius: number, detail: Detail): void {
+function line(
+  pieces: Pieces,
+  points: readonly Vector3[],
+  slot: Slot,
+  radius: number,
+  detail: Detail,
+): void {
   if (points.length < 2) return;
   const curve = new CatmullRomCurve3([...points], false, 'centripetal');
-  const tube = new TubeGeometry(curve, Math.max(2, points.length - (detail === 'near' ? 0 : 2)), radius, 3, false);
+  const tube = new TubeGeometry(
+    curve,
+    Math.max(2, points.length - (detail === 'near' ? 0 : 2)),
+    radius,
+    3,
+    false,
+  );
   addPiece(pieces, slot, tube);
 }
 
 /** The skin at (side, y, z), shot from the side. */
-function side(surface: Surface, s: 1 | -1, y: number, z: number): { at: Vector3; normal: Vector3 } | null {
+function side(
+  surface: Surface,
+  s: 1 | -1,
+  y: number,
+  z: number,
+): { at: Vector3; normal: Vector3 } | null {
   const hit = surface.cast(new Vector3(s * 3, y, z), new Vector3(-s, 0, 0));
   return hit === null ? null : { at: hit.point, normal: hit.normal };
 }
@@ -49,7 +66,13 @@ function back(surface: Surface, x: number, y: number, nose: number): Vector3 | n
   return surface.cast(new Vector3(x, y, -nose - 1), new Vector3(0, 0, 1), 'rear')?.point ?? null;
 }
 
-function seamUp(surface: Surface, shape: BodyShape, s: 1 | -1, z: number, steps: number): Vector3[] {
+function seamUp(
+  surface: Surface,
+  shape: BodyShape,
+  s: 1 | -1,
+  z: number,
+  steps: number,
+): Vector3[] {
   const bottom = shape.floorAt(z) + 0.035;
   const topY = shape.topAt(z, shape.glassFootAt(z)) - 0.01;
   const out: Vector3[] = [];
@@ -61,7 +84,12 @@ function seamUp(surface: Surface, shape: BodyShape, s: 1 | -1, z: number, steps:
   return out;
 }
 
-export function buildTrim(pieces: Pieces, surface: Surface, shape: BodyShape, detail: Detail): void {
+export function buildTrim(
+  pieces: Pieces,
+  surface: Surface,
+  shape: BodyShape,
+  detail: Detail,
+): void {
   const design = shape.design;
   const { dims, cabin, doors } = design;
   const nose = dims.lengthM / 2;
@@ -70,7 +98,8 @@ export function buildTrim(pieces: Pieces, surface: Surface, shape: BodyShape, de
 
   if (detail !== 'far') {
     for (const s of sides) {
-      for (const z of doors.seams) line(pieces, seamUp(surface, shape, s, z, steps), 'seam', SEAM_RADIUS_M, detail);
+      for (const z of doors.seams)
+        line(pieces, seamUp(surface, shape, s, z, steps), 'seam', SEAM_RADIUS_M, detail);
       if (detail !== 'near') continue;
       // The bonnet: along each wing, from the scuttle to the lamp.
       const bonnet: Vector3[] = [];
@@ -111,7 +140,13 @@ export function buildTrim(pieces: Pieces, surface: Surface, shape: BodyShape, de
     const foot0 = shape.glassFootAt(cabin.cowlZ);
     const scuttle = projectPatch(
       surface,
-      { origin: new Vector3(0, 4, 0), u: new Vector3(1, 0, 0), v: new Vector3(0, 0, 1), dir: new Vector3(0, -1, 0), end: null },
+      {
+        origin: new Vector3(0, 4, 0),
+        u: new Vector3(1, 0, 0),
+        v: new Vector3(0, 0, 1),
+        dir: new Vector3(0, -1, 0),
+        end: null,
+      },
       { contour: rect(-foot0, cabin.cowlZ - 0.06, foot0, cabin.cowlZ + 0.005) },
       { lift: 0.003, maxEdge: detail === 'near' ? 0.12 : 0.25, uv: 1 },
     );
@@ -147,7 +182,9 @@ function buildMirrors(pieces: Pieces, surface: Surface, shape: BodyShape, detail
     if (root === null) continue;
     const centre = root.at.clone().add(new Vector3(s * 0.15, 0.08, -0.03));
     const housing =
-      detail === 'far' ? new BoxGeometry(2, 2, 2) : new SphereGeometry(1, segments, Math.max(4, segments / 2));
+      detail === 'far'
+        ? new BoxGeometry(2, 2, 2)
+        : new SphereGeometry(1, segments, Math.max(4, segments / 2));
     housing.scale(0.115, 0.07, 0.06);
     housing.translate(centre.x, centre.y, centre.z);
     addPiece(pieces, 'paint', housing);
@@ -192,7 +229,9 @@ function buildArchLips(pieces: Pieces, shape: BodyShape, detail: Detail): void {
       for (let k = 0; k <= 16; k += 1) {
         const a = Math.PI * (-0.02 + (1.04 * k) / 16);
         const z = axle + Math.cos(a) * r;
-        points.push(new Vector3(s * shape.plan.at(z) * 0.985, dims.wheelRadiusM + Math.sin(a) * r, z));
+        points.push(
+          new Vector3(s * shape.plan.at(z) * 0.985, dims.wheelRadiusM + Math.sin(a) * r, z),
+        );
       }
       line(pieces, points, slot, body.archLip === 'black' ? 0.022 : 0.012, detail);
     }

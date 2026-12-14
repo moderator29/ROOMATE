@@ -1,6 +1,6 @@
 /** Every designed vehicle builds, sits on the road, faces outwards and keeps to its budget. */
 
-import { Box3, Mesh, Vector3 } from 'three';
+import { Box3, type BufferGeometry, Mesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { VEHICLE_DESIGNS, VEHICLE_LOD } from '@roomate/content';
 import { buildVehicle } from './build.ts';
@@ -27,7 +27,7 @@ describe('designed vehicles, built', () => {
         it('has no broken vertex', () => {
           car.group.traverse((o) => {
             if (!(o instanceof Mesh)) return;
-            const p = o.geometry.getAttribute('position');
+            const p = (o.geometry as BufferGeometry).getAttribute('position');
             for (let i = 0; i < p.count; i += 1) {
               expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i)), o.name).toBe(true);
             }
@@ -59,8 +59,9 @@ describe('designed vehicles, built', () => {
         it('faces its paint outwards', () => {
           const body = car.group.getObjectByName('paint');
           if (!(body instanceof Mesh)) throw new Error('no paint');
-          const p = body.geometry.getAttribute('position');
-          const n = body.geometry.getAttribute('normal');
+          const geometry = body.geometry as BufferGeometry;
+          const p = geometry.getAttribute('position');
+          const n = geometry.getAttribute('normal');
           let outward = 0;
           let total = 0;
           for (let i = 0; i < p.count; i += 1) {

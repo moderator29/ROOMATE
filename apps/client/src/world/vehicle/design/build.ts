@@ -7,14 +7,7 @@
  * the player's own car all drive the same object.
  */
 
-import {
-  type BufferGeometry,
-  Float32BufferAttribute,
-  Group,
-  type Material,
-  Mesh,
-  PlaneGeometry,
-} from 'three';
+import { type BufferGeometry, Float32BufferAttribute, Group, Mesh, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   makerById,
@@ -105,7 +98,7 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
     const geometry = mergeSlot(parts);
     for (const part of parts) part.dispose();
     if (geometry === null) continue;
-    const mesh = new Mesh(geometry, materials[slot] as Material);
+    const mesh = new Mesh(geometry, materials[slot]);
     mesh.name = slot;
     mesh.castShadow = detail !== 'far' && !NO_SHADOW.has(slot);
     mesh.receiveShadow = detail === 'near' && slot !== 'glass';
@@ -118,7 +111,7 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
   // A soft shadow under the body, so the car never floats even with no sun.
   const shadow = new Mesh(
     new PlaneGeometry(design.dims.widthM * 1.25, design.dims.lengthM * 1.12),
-    materials.shadow as Material,
+    materials.shadow,
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.004;
@@ -137,7 +130,7 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
     group.add(rig.root);
     rig.root.traverse((o) => {
       if (o instanceof Mesh) {
-        triangles += triangleCount(o.geometry);
+        triangles += triangleCount(o.geometry as BufferGeometry);
         meshes += 1;
       }
     });

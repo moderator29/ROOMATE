@@ -25,7 +25,9 @@ import { addPiece, type Pieces } from './loft.ts';
 import type { Detail } from './materials.ts';
 
 function box(w: number, h: number, d: number, round: boolean): BufferGeometry {
-  return round ? new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * 0.3) : new BoxGeometry(w, h, d);
+  return round
+    ? new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * 0.3)
+    : new BoxGeometry(w, h, d);
 }
 
 /** Place a part: tilt it back about X, then move it. */

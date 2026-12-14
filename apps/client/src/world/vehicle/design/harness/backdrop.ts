@@ -22,7 +22,10 @@ function seeded(seed: number): () => number {
   };
 }
 
-function texture(size: number, painter: (x: number, y: number) => [number, number, number]): DataTexture {
+function texture(
+  size: number,
+  painter: (x: number, y: number) => [number, number, number],
+): DataTexture {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {

@@ -100,6 +100,19 @@ corner — and a job is named after the work, never after who owns it.
 No institution in ROOMATE is a real one. A place a Spell happens at is
 invented, reads international, and is named for what it does.
 
+### Vehicle makers (Lane 19)
+
+| Our name     | What it is                              |
+| ------------ | --------------------------------------- |
+| **Solenne**  | Luxury saloons and executive cars       |
+| **Torvane**  | Sports cars and supercars               |
+| **Ironbark** | Four-by-fours and pickups               |
+| **Oriel**    | Family cars, compacts and hatchbacks    |
+| **Ostler**   | Vans, lorries, buses and service fleets |
+| **Kavra**    | Motorbikes and scooters                 |
+| **Nocturne** | Solenne's luxury saloon                 |
+| **Ledger**   | Solenne's executive car                 |
+
 ---
 
 ## When a new thing needs a name

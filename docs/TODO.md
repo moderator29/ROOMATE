@@ -200,7 +200,7 @@ Low dividers, void and cosy-house parts:
 - [ ] [7] Low walls (`kind: 'low'`) instead of full-height walls with doors:
       `content/apartment/flat-3b.ts` (9, including every internal wall; no wall at all
       between the corridor and the bedrooms), `content/building/number-14.ts` (3),
-      `content/city/grocer.ts` (2), `content/city/hospital.ts` (3),
+      `content/city/grocer.ts` (2), `content/city/hospital.ts` (2, after the ward wall),
       `content/city/social-venue.ts` (3).
 - [ ] [10] Every street building gets a hipped roof: `packages/world/src/district/kit.ts`
       around line 393 (`roofPitchOf`), drawn by the `roof` batch in
@@ -209,9 +209,9 @@ Low dividers, void and cosy-house parts:
 - [ ] [10] Building heights below the ruling: `packages/world/src/district/generate.ts`
       lines 33 to 38 (towers 6 to 12 floors at 3.0 m, shop ground floors 3.3 m). The
       ruling: shop ground floor 4.5 m, office 3.5 m, towers 20 to 60 storeys.
-- [ ] [2] Interiors and streets end in a flat sky colour (`scene/lighting/SunRig.tsx`
-      144, `world/OutdoorLight.tsx` 84). No test yet fails when the camera sees the clear
-      colour, as the quality bar asks.
+- [ ] [2] Streets still end in a flat sky colour where no building closes the view
+      (`world/OutdoorLight.tsx` 84). Interiors are covered by Lane 7's
+      `tests/e2e/no-void.spec.ts`; the streets have no such test yet.
 
 Stale copy and docs:
 
@@ -219,6 +219,48 @@ Stale copy and docs:
       one action and cream content as the interface; superseded by the neutral base.
 - [ ] [5] The rotate card's "Play upright instead" is saved in settings for ever, so a
       player who tapped it once never sees the card again (founder bug 4).
+
+### Lane 7 — interiors, the quality bar (14 December evening)
+
+Owner: Lane 7. Order: no void, colliders, then the interior upgrade.
+
+- [x] **No void round any interior.** _Tested._ Every interior stands on a
+      storey of a real building on the Row: storeys below with windows, the
+      street, kerbs and road paint, the block opposite, trees and a terrace,
+      in haze (`packages/content/src/building/surround.ts`,
+      `apps/client/src/scene/surround.ts`, `Surround.tsx`). Evidence:
+      `tests/e2e/no-void.spec.ts` paints the background magenta and counts
+      it in six places at play and wide zoom; shots in
+      `docs/screens/interiors/`.
+- [x] **Windows with frames, glass and an outside.** _Implemented._ A
+      window on an outside wall now cuts a hole in it (`windowHoles` in
+      `Apartment.tsx`); four-member frame and translucent glass
+      (`props/kinds/walls.ts`). Outside walls carry a ceiling slab in section.
+- [x] **Every piece of floor furniture has a collider.** _Tested._ One rule in
+      `packages/content/src/apartment/footprint.ts`, used by the sim's
+      obstacle grid: floor furniture is solid unless it stands on somebody's
+      interaction point. Flat 3B's bathroom plant moved off the doorway.
+      Evidence: `footprint.test.ts`, the Flat 3B reachability tests.
+- [x] **Doorways drawn where the doors are.** _Implemented._ The client read a
+      wall opening's `at` as its start, while the sim and every door object read
+      it as the centre, so each doorway was drawn half a door off. The client
+      now reads it as the centre, and a full-height wall gets a door head at
+      2.1 m (`wallRuns` in `Apartment.tsx`).
+- [x] **The Mend's ward has its own wall.** _Implemented._ It is full height,
+      runs wall to wall, and has a doorway off the waiting room
+      (`mend-divide` in `city/hospital.ts`). Lane 9's review.
+- [ ] Handed to Lane 6: the wardrobe screenshot. The wardrobe is solid in the
+      data, so the founder's raccoon may be an AI roommate or the deployed old
+      build.
+- [ ] Two window entries in Number 14 (fifth floor, 2.6 m wide on a
+      rotation-90 wall; a 0.1 m west window) match no wall, so get no hole.
+- [ ] **Interior upgrade.** _Not started._ The modern clean homes look
+      (render, dark brick, glass rails), full-height walls with doors, rugs,
+      lamps, plants, working TVs. Flat 3B keeps its look.
+- [ ] **Mall, restaurant and club interiors** (master directive §6 and §8).
+      _Not started._
+- [ ] **Work kit on sockets.** _Needs improvement._ Belt drawn too low, boots
+      overstretched, tabard narrow, hard-hat ridge too sharp.
 
 ### Added 14 December afternoon: the world expansion directive
 

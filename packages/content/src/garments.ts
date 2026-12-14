@@ -28,6 +28,7 @@
 
 import { PALETTE, PROPS } from './palette.js';
 import type { WearSlot } from './wearables.js';
+import { workKitFor } from './work/kit.js';
 
 /**
  * The fifteen shapes on the sheet.
@@ -68,7 +69,20 @@ export type GarmentCut =
   | 'tote'
   | 'glasses'
   | 'shades'
-  | 'goggles';
+  | 'goggles'
+  /*
+   * Work kit, ruled on 14 December: the pieces a job issues for a shift.
+   * They are worn over a character's own look, never instead of it, and
+   * are listed in `work/kit.ts` rather than the catalogue because nothing
+   * sells them.
+   */
+  | 'hardHat'
+  | 'tabard'
+  | 'whiteCoat'
+  | 'lanyard'
+  | 'toolBelt'
+  | 'boots'
+  | 'clogs';
 
 export interface GarmentDef {
   /** The catalogue item this is. Garments are not a second catalogue. */
@@ -507,9 +521,40 @@ export const GARMENT_FIT = {
     /** The arm down each side of the head. */
     arm: 0.1,
   },
+  /**
+   * Work kit (`work/kit.ts`), drawn against a measured body rather than a
+   * fixed shell.
+   *
+   * A tabard, a coat or an apron is built round the trunk in `body` above
+   * and then stretched to the trunk this raccoon actually has, measured off
+   * the skin: the front of the belly, the back, the width across. That is
+   * the difference from the clothing cuts, which are rigid shells and stay
+   * off the body until they are made as skinned clothing.
+   */
+  kit: {
+    /** How far a tabard or coat rises above the trunk's top and drops below its bottom. */
+    rise: 0.035,
+    drop: 0.09,
+    /** A coat's skirt, below the tabard's hem. */
+    coatSkirt: 0.08,
+    /** How thick a panel is, and how proud a reflective band stands of it. */
+    panel: 0.018,
+    band: 0.032,
+    /** The waist a belt is drawn round at scale 1: across and front to back. */
+    waist: { width: 0.44, depth: 0.38, height: 0.05 },
+    /** A foot a boot is drawn round at scale 1, and how thick its sole is. */
+    foot: { width: 0.12, length: 0.22, height: 0.1, sole: 0.03 },
+    /** A staff card on its cord: plain, no print. */
+    card: { width: 0.07, height: 0.095, drop: 0.2 },
+  },
 } as const;
 
-/** What a garment looks like, or undefined when nothing has drawn it yet. */
+/**
+ * What a garment looks like, or undefined when nothing has drawn it yet.
+ *
+ * Issued work kit answers here too, after everything a shop sells: a hard
+ * hat is drawn by the same rule as a cap.
+ */
 export function garmentFor(itemId: string): GarmentDef | undefined {
-  return ALL_GARMENTS.find((entry) => entry.itemId === itemId);
+  return ALL_GARMENTS.find((entry) => entry.itemId === itemId) ?? workKitFor(itemId);
 }

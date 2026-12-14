@@ -10,6 +10,7 @@ export * from './copy.js';
 export * from './apartment/types.js';
 export * from './apartment/flat-3b.js';
 export * from './apartment/mess.js';
+export * from './apartment/footprint.js';
 export * from './palette.js';
 export * from './clock.js';
 export * from './needs.js';

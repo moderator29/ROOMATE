@@ -9,7 +9,6 @@
  */
 
 import {
-  CylinderGeometry,
   ExtrudeGeometry,
   Matrix4,
   Shape,
@@ -197,17 +196,14 @@ export function buildFaces(
   badge(pieces, surface, rear, maker, 0, lamps.plateRearY + 0.13, 0.075, detail);
 
   if (detail !== 'far') {
-    // Twin exhaust tips under the rear valance.
-    const y = shape.floorAt(-nose + 0.12) + 0.035;
+    // Twin tailpipe finishers set into the rear valance.
+    const y = shape.floorAt(-nose) + 0.07;
     for (const side of [1, -1]) {
-      const tip = new CylinderGeometry(0.042, 0.042, 0.1, detail === 'near' ? 14 : 8, 1, true);
-      tip.rotateX(Math.PI / 2);
-      tip.translate(side * dims.widthM * 0.27, y, -nose + 0.04);
-      addPiece(pieces, 'chrome', tip);
-      const bore = new CylinderGeometry(0.034, 0.034, 0.002, detail === 'near' ? 12 : 6);
-      bore.rotateX(Math.PI / 2);
-      bore.translate(side * dims.widthM * 0.27, y, -nose + 0.0);
-      addPiece(pieces, 'under', bore);
+      const x = side * dims.widthM * 0.29;
+      const outer = roundedRect(x, y, 0.17, 0.06, 0.03, 4);
+      const inner = roundedRect(x, y, 0.15, 0.042, 0.021, 4);
+      patch(pieces, surface, rear, { contour: outer, holes: [inner] }, 'chrome', 0.006, edge);
+      patch(pieces, surface, rear, { contour: inner }, 'under', 0.004, edge);
     }
   }
 }

@@ -69,7 +69,7 @@ const TESSELLATION: Readonly<Record<Detail, Tessellation>> = {
 };
 
 /** How far the glasshouse's foot stands in from the flank, past the design's sill inset. */
-const SHOULDER_ROLL_M = 0.08;
+const SHOULDER_ROLL_M = 0.03;
 /** How much the roof crowns across its width. */
 const ROOF_CROWN_M = 0.03;
 
@@ -217,8 +217,10 @@ export function buildBody(pieces: Pieces, shape: BodyShape, detail: Detail): voi
   const half = t.lower + t.upper;
   const glassFoot = (z: number): number => shape.glassFootAt(z);
 
-  // The shoulder line: a crease along the widest point of each flank.
-  const creases = new Set([t.lower, ringSize - t.lower]);
+  // The shoulder line along the widest point of each flank, and the edge
+  // where the wing turns into the bonnet: creases, as on pressed panels.
+  const edge = t.lower + Math.max(1, Math.round(t.upper * 0.45));
+  const creases = new Set([t.lower, ringSize - t.lower, edge, ringSize - edge]);
   loft(pieces, rings, true, (i, j) => {
     // Segment j runs from point j to j + 1; mirror the far side onto the near one.
     const k = j < half ? j : ringSize - 1 - j;

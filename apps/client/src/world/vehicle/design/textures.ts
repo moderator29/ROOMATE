@@ -55,16 +55,22 @@ function paint(
 /** Distance from `t` to the nearest whole number. */
 const frac = (t: number): number => Math.abs(t - Math.round(t));
 
-/** A diamond lattice: bright bars on clear, one diamond per tile. */
+/**
+ * Solenne's lattice: rows of small overlapping crescents, like scales, each
+ * row offset by half — the maker's crescent repeated, and no real grille.
+ */
 function lattice(): DataTexture {
   return paint(
     64,
     64,
     (u, v) => {
-      const a = frac(u + v);
-      const b = frac(u - v);
-      const bar = Math.min(a, b) < 0.09 ? 255 : 0;
-      return [bar, bar, bar, 255];
+      // Two rows per tile, the second shifted half a cell.
+      const row = Math.floor(v * 2);
+      const cu = (u * 2 + (row % 2) * 0.5) % 1;
+      const cv = (v * 2) % 1;
+      const d = Math.hypot(cu - 0.5, cv - 0.05);
+      const ring = Math.abs(d - 0.5) < 0.07 && cv > 0.02 ? 255 : 0;
+      return [ring, ring, ring, 255];
     },
     true,
     false,

@@ -21,7 +21,10 @@
 
 import type { MakerId } from '../makers.js';
 
-/** The categories the founder listed, in his order (`docs/LANES.md`). */
+/**
+ * The categories the founder listed, in his order (`docs/LANES.md`), with
+ * bicycles after the motorbikes (his "no box-shaped motorcycles" note).
+ */
 export type DesignCategory =
   | 'luxury-saloon'
   | 'executive'
@@ -40,7 +43,8 @@ export type DesignCategory =
   | 'ambulance'
   | 'fire-engine'
   | 'bus'
-  | 'motorbike';
+  | 'motorbike'
+  | 'bicycle';
 
 /** A station on a profile: `[z, value]`, both in metres. */
 export type ProfilePoint = readonly [number, number];

@@ -1,32 +1,38 @@
 /**
- * Lane 29's place sounds, as numbers: crossings, wind, night beds, the
- * square and the appliances. No speaker needed to prove the curves.
+ * Lane 29's places, as numbers and as zone data on Lane 16's engine:
+ * crossings, district nights, walla, appliances and brand venues. No
+ * speaker needed to prove any of it.
  */
 
 import { describe, expect, it } from 'vitest';
 import {
-  DISTRICT_NIGHT_BED,
-  FLAT_3B,
+  BRAND_CATEGORY_BED,
   GROCER,
   HOME_UNIT,
+  SEED_CITY,
   SEED_DISTRICT,
-  SOCIAL_VENUE,
   SOUND_CATALOGUE,
-  type InteriorObjectDef,
+  SOUND_ZONES,
+  type SoundZoneId,
 } from '@roomate/content';
-import { applianceGains } from './ApplianceTone.tsx';
-import { cuesFor, planCrossing } from './crossingCues.ts';
-import {
-  dayShare,
-  distanceToRect,
-  districtOf,
-  falloff,
-  nightShare,
-  squareGains,
-  wallaGains,
-  wallaKindOf,
-  windGains,
-} from './placeTone.ts';
+import { cuesFor, planCrossing } from './crossing.ts';
+import { bedGain, zoneOf } from './engine/rules.ts';
+import { dayShare, nightShare, wallaGains } from './placeTone.ts';
+import { brandCategoryAt } from './useVenueSound.ts';
+
+const DISTRICTS: readonly SoundZoneId[] = [
+  'market-row',
+  'larkhill',
+  'old-lanes',
+  'hillcrest',
+  'tower-quay',
+  'lampside',
+  'the-green',
+];
+
+function nightBedOf(zone: SoundZoneId): string | undefined {
+  return SOUND_ZONES[zone].beds.find((bed) => bed.phase === 'night')?.sound;
+}
 
 describe('crossings', () => {
   it('gives a shop door a bell and a home door its key', () => {
@@ -48,17 +54,6 @@ describe('crossings', () => {
   });
 });
 
-describe('the wind', () => {
-  it('is near still on a bright day and strong in the rain', () => {
-    expect(windGains('bright', 12).strong).toBe(0);
-    expect(windGains('rain', 12).strong).toBeGreaterThan(windGains('overcast', 12).strong);
-  });
-
-  it('drops at night', () => {
-    expect(windGains('overcast', 2).light).toBeLessThan(windGains('overcast', 14).light);
-  });
-});
-
 describe('night beds', () => {
   it('is day at noon and night at two, easing between', () => {
     expect(nightShare(12)).toBe(0);
@@ -68,95 +63,65 @@ describe('night beds', () => {
     expect(dusk).toBeLessThan(1);
   });
 
-  it('gives every district its own night, each from a different recording', () => {
-    const beds = Object.values(DISTRICT_NIGHT_BED);
-    expect(new Set(beds).size).toBe(beds.length);
-    const sources = beds.map((bed) => SOUND_CATALOGUE[bed].source);
-    expect(new Set(sources).size, sources.join(', ')).toBe(sources.length);
-    for (const district of [
-      'market-row',
-      'larkhill',
-      'old-lanes',
-      'hillcrest',
-      'tower-quay',
-      'lampside',
-      'the-green',
-    ]) {
-      expect(DISTRICT_NIGHT_BED[district], district).toBeDefined();
-    }
-  });
-
-  it('knows a district out of doors from a room inside one', () => {
-    expect(districtOf(SEED_DISTRICT)).toBe('market-row');
-    expect(districtOf(HOME_UNIT)).toBeNull();
-  });
-
   it('hands the day bed over without cutting it', () => {
     expect(dayShare(12)).toBe(1);
     expect(dayShare(2)).toBeGreaterThan(0);
     expect(dayShare(2)).toBeLessThan(0.5);
   });
-});
 
-describe('Fairlight Square', () => {
-  const rect = { x: 0, z: 0, width: 40, depth: 30 };
-  const fountain = { x: 20, z: 15 };
-
-  it('plays the garden by day inside it, and nothing far away', () => {
-    expect(squareGains(10, 10, rect, fountain, 12, false).garden).toBe(1);
-    expect(squareGains(200, 200, rect, fountain, 12, false).garden).toBe(0);
+  it('gives every district its own night, each from a different recording', () => {
+    const beds = DISTRICTS.map(nightBedOf);
+    for (const [index, bed] of beds.entries()) expect(bed, DISTRICTS[index]).toBeDefined();
+    expect(new Set(beds).size).toBe(beds.length);
+    const sources = beds.map((bed) => SOUND_CATALOGUE[bed as keyof typeof SOUND_CATALOGUE].source);
+    expect(new Set(sources).size, sources.join(', ')).toBe(sources.length);
   });
 
-  it('swaps the garden for its own night after dark', () => {
-    const night = squareGains(10, 10, rect, fountain, 1, false);
-    expect(night.garden).toBe(0);
-    expect(night.night).toBe(1);
+  it('hears each district out of doors as its own zone', () => {
+    expect(zoneOf(SEED_DISTRICT)).toBe('market-row');
+    expect(zoneOf(`${SEED_CITY}/lampside`)).toBe('lampside');
+    expect(zoneOf(`${SEED_CITY}/the-green`)).toBe('the-green');
+    expect(zoneOf(HOME_UNIT)).toBe('flat-3b');
   });
 
-  it('grows the fountain as you walk up to it', () => {
-    const far = squareGains(0, 0, rect, fountain, 12, false).fountain;
-    const near = squareGains(20, 16, rect, fountain, 12, false).fountain;
-    expect(near).toBe(1);
-    expect(far).toBeLessThan(near);
-  });
-
-  it('measures distance to the square, zero inside', () => {
-    expect(distanceToRect(5, 5, rect)).toBe(0);
-    expect(distanceToRect(-3, -4, rect)).toBe(5);
-  });
-});
-
-describe('appliances', () => {
-  it('fades a source to nothing at its reach', () => {
-    expect(falloff(0.5, 1, 6)).toBe(1);
-    expect(falloff(6, 1, 6)).toBe(0);
-  });
-
-  it('hums a fan near it and lets the nearer of two set the loop', () => {
-    const base = FLAT_3B.objects[0];
-    if (base === undefined) throw new Error('Flat 3B has no objects');
-    const fan = (x: number): InteriorObjectDef => ({ ...base, kind: 'desk-fan', x, z: 0 });
-    const gains = applianceGains([fan(0), fan(4)], 0.5, 0);
-    expect(gains.get('fanLoop')).toBe(1);
-    expect(applianceGains([fan(20)], 0, 0).get('fanLoop')).toBe(0);
+  it('plays the Row night bed at two and not at noon', () => {
+    const bed = SOUND_ZONES['market-row'].beds.find((b) => b.sound === 'toneRowNight');
+    expect(bed).toBeDefined();
+    if (bed === undefined) return;
+    const at = (hour: number): number =>
+      bedGain(bed, { hour, weather: { rain: 0, windMps: 2, crowd: 1 }, inputs: new Map() });
+    expect(at(12)).toBe(0);
+    expect(at(2)).toBeGreaterThan(0.9);
   });
 });
 
 describe('crowd walla', () => {
   it('moves from a few voices to a murmur to a crowd as the place fills', () => {
     expect(wallaGains(0)).toEqual({ sparse: 0, busy: 0, packed: 0 });
-    expect(wallaGains(0.18).sparse).toBe(1);
-    expect(wallaGains(0.5).busy).toBe(1);
-    expect(wallaGains(0.88).packed).toBe(1);
-    const between = wallaGains(0.35);
-    expect(between.sparse).toBeGreaterThan(0);
-    expect(between.busy).toBeGreaterThan(0);
+    expect(wallaGains(0.35).sparse).toBe(1);
+    expect(wallaGains(1.3).busy).toBe(1);
+    expect(wallaGains(1.6).packed).toBe(1);
   });
 
-  it('plays outdoor walla on the street and indoor walla in public rooms only', () => {
-    expect(wallaKindOf(SEED_DISTRICT)).toBe('outdoor');
-    expect(wallaKindOf(SOCIAL_VENUE)).toBe('indoor');
-    expect(wallaKindOf(GROCER)).toBe('indoor');
-    expect(wallaKindOf(HOME_UNIT)).toBeNull();
+  it('keeps the street mostly sparse at its busiest hour (neat streets)', () => {
+    const noon = wallaGains(0.9);
+    expect(noon.sparse).toBeGreaterThan(noon.busy);
+    expect(noon.packed).toBe(0);
+  });
+});
+
+describe('appliances and brand venues', () => {
+  it("hums the Mend's vending machine where it stands", () => {
+    const hums = (SOUND_ZONES['the-mend'].emitters ?? []).filter((e) =>
+      e.id.startsWith('appliance-'),
+    );
+    expect(hums.length).toBeGreaterThan(0);
+  });
+
+  it('gives the grocer its supermarket floor, through the venue zone', () => {
+    expect(brandCategoryAt(GROCER)).toBe('supermarket');
+    const own = BRAND_CATEGORY_BED.supermarket.own.map((loop) => loop.sound);
+    const venueBeds = SOUND_ZONES.venue.beds.map((bed) => bed.sound);
+    for (const sound of own) expect(venueBeds).toContain(sound);
   });
 });

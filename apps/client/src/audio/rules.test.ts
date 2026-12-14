@@ -19,7 +19,7 @@ import { SOUND_CATALOGUE } from '@roomate/content';
 import { FEEDBACK } from '../ui/feedback.ts';
 import { MOMENT_VOICE } from './momentVoice.ts';
 import { SOUND_IDS } from './sounds.ts';
-import { planCrossing } from './crossingCues.ts';
+import { planCrossing } from './crossing.ts';
 
 const SRC = fileURLToPath(new URL('../', import.meta.url));
 

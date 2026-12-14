@@ -52,8 +52,7 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   file's licence was read on its own page (`ASSETS.csv` has the URL):
   barefoot footsteps by Yuval (205835), SpliceSound (338106), tothrec2
   (596538) and bruno.auzet (720441); wind by dhallcomposer (697217) and
-  florianreichelt (459981); thunder by lennyboy (244053); the lift's bell
-  by lmbubec (119448); Market Row's night air by leonelmail (427841).
+  florianreichelt (459981); thunder by lennyboy (244053); Market Row's night air by leonelmail (427841).
   The district nights: Larkhill by robmerkle (162317), the Old Lanes by
   Eigeus (584048), Hillcrest by SukritSen (482687), Tower Quay by
   softwalls (385104), Lampside by vonfleisch (270881), The Green by kyles

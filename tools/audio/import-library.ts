@@ -118,7 +118,6 @@ const JOBS: readonly Job[] = [
     source: OC('TRNDoor_TrainDoorsClose_OS_01'),
     gain: 0.8,
   },
-  { out: 'lift-ding', type: 'shot', source: FS('lmbubec', 119448), seconds: 3 },
 
   // --- Home appliances.
   {

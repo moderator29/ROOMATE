@@ -8,7 +8,7 @@
  * per file, and `catalogue.test.ts` holds the two together.
  */
 
-export type SoundLicence = 'CC0-1.0' | 'CC-BY-4.0' | 'ROOMATE original';
+export type SoundLicence = 'CC0-1.0' | 'CC-BY-4.0' | 'Owned by ROOMATE';
 
 export interface SoundSource {
   readonly licence: SoundLicence;
@@ -34,7 +34,7 @@ export const SOUND_SOURCES = {
     url: 'https://github.com/constructive-io/media-engine-library-foley',
   },
   roomate: {
-    licence: 'ROOMATE original',
+    licence: 'Owned by ROOMATE',
     author: 'EBEN STUDIO for ROOMATE (tools/audio/make-sounds.ts)',
     url: 'tools/audio/make-sounds.ts',
   },
@@ -57,11 +57,6 @@ export const SOUND_SOURCES = {
     licence: 'CC0-1.0',
     author: 'bruno.auzet',
     url: 'https://freesound.org/people/bruno.auzet/sounds/720441/',
-  },
-  'freesound-119448': {
-    licence: 'CC0-1.0',
-    author: 'lmbubec',
-    url: 'https://freesound.org/people/lmbubec/sounds/119448/',
   },
   'freesound-697217': {
     licence: 'CC0-1.0',

@@ -1,68 +1,66 @@
 /**
- * Fairlight Square, heard: the trees and birds over it by day, its own night
- * after dark, and the fountain at its centre.
+ * Fairlight Square, heard: the trees and birds over it by day, its own
+ * night after dark, and the fountain at its centre. Lane 29, on Lane 16's
+ * engine.
  *
- * Lane 29, 14 December. Out of doors the whole district played one street
- * bed, so the square sounded like the road beside it (`docs/design/SOUND.md`
- * §15, acceptance 3). Now walking in from the Row brings the garden up
- * across `SQUARE_TONE.gardenReach` metres, and the water grows as you near
- * the fountain. Four readings a second, from the player's position.
+ * Three emitters, registered while the street is mounted: the garden and
+ * the night garden as **area** emitters over the square's own rectangle
+ * (heard from its nearest edge, so walking in from the Row brings them up),
+ * and the fountain as a point at the water. The engine does the distance,
+ * the voices and the fades; this only says where they are and hands the
+ * garden over to the night on the same curve as the districts' night beds
+ * (`nightShare`), with rain thinning the birds and the crickets.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { MARKET_ROW, squareObjects } from '@roomate/content';
+import { useEffect } from 'react';
+import { MARKET_ROW, SQUARE_TONE, squareObjects } from '@roomate/content';
 import { clockHour, weatherOnDay } from '@roomate/sim';
 import type { DistrictLayout } from '@roomate/world';
 import { useGameStore } from '../game/store.ts';
-import { bedDriver } from './bedDriver.ts';
-import { squareGains } from './placeTone.ts';
+import { registerEmitter } from './engine/engine.ts';
+import { nightShare } from './placeTone.ts';
 
-const INTERVAL = 0.25;
+/** Seconds between hand-over readings: the curve moves over sim hours. */
+const EVERY_MS = 1_000;
 
-export interface SquareToneProps {
-  readonly layout: DistrictLayout;
-  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
-}
-
-export function SquareTone({ layout, viewerRef }: SquareToneProps): null {
-  const since = useRef(INTERVAL);
-  const square = layout.square;
-  const fountain = useMemo(() => {
-    if (square === null) return null;
-    return squareObjects(square).find((object) => object.kind === 'fountain') ?? null;
-  }, [square]);
-  const beds = useMemo(
-    () => ({
-      garden: bedDriver('toneGarden'),
-      night: bedDriver('toneSquareNight'),
-      fountain: bedDriver('toneFountain'),
-    }),
-    [],
-  );
-
-  useEffect(
-    () => () => {
-      beds.garden.stop();
-      beds.night.stop();
-      beds.fountain.stop();
-    },
-    [beds],
-  );
-
-  useFrame((_, delta) => {
-    since.current += delta;
-    if (since.current < INTERVAL || square === null || fountain === null) return;
-    since.current = 0;
-    const clock = useGameStore.getState().clock;
-    const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
-    const wet = weatherOnDay(MARKET_ROW.seed, clock.day).id === 'rain';
-    const { x, z } = viewerRef.current;
-    const gains = squareGains(x, z, square, fountain, hour, wet);
-    beds.garden.drive(gains.garden);
-    beds.night.drive(gains.night);
-    beds.fountain.drive(gains.fountain);
-  });
+export function SquareTone({ layout }: { readonly layout: DistrictLayout }): null {
+  useEffect(() => {
+    const square = layout.square;
+    if (square === null) return;
+    const fountain = squareObjects(square).find((object) => object.kind === 'fountain');
+    const box = {
+      x: [square.x, square.x + square.width] as const,
+      z: [square.z, square.z + square.depth] as const,
+    };
+    const garden = registerEmitter({ sound: 'toneGarden', box, height: 4, loop: true });
+    const night = registerEmitter({ sound: 'toneSquareNight', box, height: 1, loop: true });
+    const water =
+      fountain === undefined
+        ? null
+        : registerEmitter({
+            sound: 'toneFountain',
+            at: () => ({ x: fountain.x, y: 0.8, z: fountain.z }),
+            cls: 'medium',
+            loop: true,
+          });
+    const handOver = (): void => {
+      const clock = useGameStore.getState().clock;
+      const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
+      const wet = weatherOnDay(MARKET_ROW.seed, clock.day).id === 'rain';
+      const weather = wet ? SQUARE_TONE.wetFactor : 1;
+      const dark = nightShare(hour);
+      garden.setGain((1 - dark) * weather);
+      night.setGain(dark * weather);
+    };
+    handOver();
+    const timer = window.setInterval(handOver, EVERY_MS);
+    return () => {
+      window.clearInterval(timer);
+      garden.dispose();
+      night.dispose();
+      water?.dispose();
+    };
+  }, [layout]);
 
   return null;
 }

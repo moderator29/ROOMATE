@@ -68,7 +68,7 @@ catalogue entry and the place that plays it all exist), **Wired-ready**
 Each district is a day bed, a distinct night bed, a weather layer and
 scattered life. Phases follow the sim clock: dawn 05–08, day 08–17,
 evening 17–21, night 21–01, late 01–05. The night bed rises 20:00–22:30
-and falls 04:00–06:30 (`NIGHT_BED`). `DISTRICT_NIGHT_BED` keys each night by the district's id, and `useOutdoorTone` plays the one for the district the player stands in, so a district plays its own night the day Lane 2 opens it. A test fails if two districts share a recording.
+and falls 04:00–06:30 (`NIGHT_BED`). Each district is a zone in Lane 16's engine (`SOUND_ZONES`), and its night is a bed with `phase: 'night'`; the day bed has `phase: 'day'` and hands over. `zoneOf` maps a district's place id to its zone, so a district plays its own night the day Lane 2 opens it. A test fails if two districts share a recording.
 
 | District                           | Day bed                                                                      | Night bed (distinct)                                                                   | Level       | Status                                  | Source, licence                                              |
 | ---------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------ |
@@ -87,7 +87,7 @@ and falls 04:00–06:30 (`NIGHT_BED`). `DISTRICT_NIGHT_BED` keys each night by t
 | Ring Road                          | Traffic as the bed                                                           | Sparse fast cars, a lorry, tyre roar                                                   | 0.34        | Planned (with Lane 12)                  | Freesound CC0                                                |
 
 The air conditioners on Market Row's facades hum under the street on dry
-afternoons, 11:00–20:00 (`acHum` bed in `AMBIENT_BEDS`, street 0.35,
+afternoons, 11:00–20:00 (`acHum` bed in the Row's zones, 0.35,
 market 0.3). **Live.**
 
 ---
@@ -99,7 +99,7 @@ market 0.3). **Live.**
 | Flat 3B                                | `toneRoom`, `toneKitchen`, `toneBathroom`, `toneBalcony` blended by room | `fridgeHum`, `kettle`, `waterRun`, `tv`; pipes, next door, crickets and rain on glass  | 0.22–0.34 | Live                            | Oculus CC BY, Constructive CC0 |
 | The Mend                               | `toneWard`                                                               | `monitorBeep`, `callChime`; the vending machine's hum (`fanLoop` at 0.55, by distance) | 0.16–0.3  | Live (vending hum new)          | ROOMATE original; Oculus       |
 | Venues (The Long Night, grocer)        | `toneVenue`, `toneVenueMusic`                                            | Glasses, laughter, clatter, till                                                       | 0.3       | Live                            | Oculus, Constructive           |
-| Number 14 stairwell                    | Building hum (`tonePipes` until its own)                                 | Lift doors and bell, steps on tile                                                     | 0.26–0.3  | Live (crossings) / bed planned  | Oculus, Freesound 119448       |
+| Number 14 stairwell                    | Building hum (`tonePipes` until its own)                                 | Lift doors and bell, steps on tile                                                     | 0.26–0.3  | Live (crossings) / bed planned  | Oculus, ROOMATE original       |
 | Supermarket, café, fast food, clothing | `SOUND.md` §6 table                                                      | Fryer, espresso, checkout beeps, hangers                                               | —         | Planned (with Lane 11)          | Freesound CC0                  |
 | Club (Lane 13)                         | Its own stems from its speakers                                          | Crowd cheer on the drop, bar                                                           | —         | Planned                         | ROOMATE original stems         |
 | Hotel, resort, clubhouse (Lane 27)     | Lobby murmur, pool water and echo                                        | Desk bell, card lock, lift, splashes                                                   | —         | Planned                         | Freesound CC0, Oculus `WATR*`  |
@@ -178,24 +178,24 @@ A crossing plays the world's own sounds at its start and at the reveal
 the fridge on every door, the hour chime in the lift and one running step
 on the stairs.
 
-| Crossing                                                                                  | Sounds, in order                                                                    | Level             | Status                           | Source                                 |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------- | -------------------------------- | -------------------------------------- |
-| Any wooden door                                                                           | `frontDoorKnob`, `doorOpen` (+0.12 s), `doorClose` at the reveal                    | 0.34 / 0.3 / 0.32 | **Live**                         | Oculus                                 |
-| Into Flat 3B (`third-home`)                                                               | `doorUnlock`, `doorOpen` (+0.35 s), `doorClose`                                     | 0.34              | **Live**                         | Oculus                                 |
-| Number 14's street door                                                                   | knob, open, close ×1.15 (a heavy door)                                              | —                 | **Live**                         | Oculus                                 |
-| The grocer                                                                                | `glassDoorOpen`, `shopBell` (+0.15 s), `glassDoorClose`                             | 0.3 / 0.45        | **Live**                         | Oculus; Wyzowl CC0                     |
-| The Mend                                                                                  | `glassDoorOpen`, `glassDoorClose`                                                   | 0.3               | **Live**                         | Oculus                                 |
-| A flight of stairs                                                                        | `padTile` every 0.36 s until the reveal                                             | 0.15 ×0.8         | **Live**                         | Freesound 338106                       |
-| The lift                                                                                  | `liftDoorClose`; at the reveal `liftDing`, `liftDoorOpen` (+0.3 s)                  | 0.26 / 0.28       | **Live**                         | Oculus; Freesound 119448, lmbubec, CC0 |
-| Garage, shop shutters                                                                     | `garageDoor`                                                                        | 0.28              | Wired-ready (Lane 10/11 garages) | Oculus                                 |
-| Flat objects (fridge, drawers, wardrobe, sliding door, front-door latch, knock, doorbell) | Played when the object really moves (`PropAnimator`, `useGameSounds`, `VerbSounds`) | 0.26–0.4          | Live                             | Oculus, Wyzowl                         |
-| Car doors, a cab boarded or left                                                          | `carDoor`                                                                           | 0.35              | Live                             | Oculus                                 |
+| Crossing                                                                                  | Sounds, in order                                                                    | Level             | Status                           | Source                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------- | -------------------------------- | ---------------------------------------------------- |
+| Any wooden door                                                                           | `frontDoorKnob`, `doorOpen` (+0.12 s), `doorClose` at the reveal                    | 0.34 / 0.3 / 0.32 | **Live**                         | Oculus                                               |
+| Into Flat 3B (`third-home`)                                                               | `doorUnlock`, `doorOpen` (+0.35 s), `doorClose`                                     | 0.34              | **Live**                         | Oculus                                               |
+| Number 14's street door                                                                   | knob, open, close ×1.15 (a heavy door)                                              | —                 | **Live**                         | Oculus                                               |
+| The grocer                                                                                | `glassDoorOpen`, `shopBell` (+0.15 s), `glassDoorClose`                             | 0.3 / 0.45        | **Live**                         | Oculus; Wyzowl CC0                                   |
+| The Mend                                                                                  | `glassDoorOpen`, `glassDoorClose`                                                   | 0.3               | **Live**                         | Oculus                                               |
+| A flight of stairs                                                                        | `padTile` every 0.36 s until the reveal                                             | 0.15 ×0.8         | **Live**                         | Freesound 338106                                     |
+| The lift                                                                                  | `liftDoorClose`; at the reveal `liftDing`, `liftDoorOpen` (+0.3 s)                  | 0.26 / 0.28       | **Live**                         | Oculus; ROOMATE original (Lane 16, `make-sounds.ts`) |
+| Garage, shop shutters                                                                     | `garageDoor`                                                                        | 0.28              | Wired-ready (Lane 10/11 garages) | Oculus                                               |
+| Flat objects (fridge, drawers, wardrobe, sliding door, front-door latch, knock, doorbell) | Played when the object really moves (`PropAnimator`, `useGameSounds`, `VerbSounds`) | 0.26–0.4          | Live                             | Oculus, Wyzowl                                       |
+| Car doors, a cab boarded or left                                                          | `carDoor`                                                                           | 0.35              | Live                             | Oculus                                               |
 
 ---
 
 ## 7. Appliances
 
-`ApplianceTone` reads each room's objects: any kind in `APPLIANCE_SOUND`
+Each zone's emitters include its room's appliances (`applianceEmitters` in `soundscape/zones.ts`): any kind in `APPLIANCE_SOUND`
 hums, full within `near` metres, gone at `reach`. It runs in every interior
 `FlatGame` draws, so a fan placed by Lane 7 or Lane 26 is heard with no
 further wiring.
@@ -274,17 +274,17 @@ a knock, so a money sound never plays when no money moved.
 ## 12. Crowds by density
 
 Walla is three tiers, each its own recording, outdoors and indoors
-(`WALLA_SOUND`). Each tier rises, peaks and falls on the crowd share
+(zone beds with `drive: 'walla-sparse' | 'walla-busy' | 'walla-packed'`). Each tier rises, peaks and falls on the crowd share
 (`WALLA_TIERS`), so a filling street cross-fades from a few voices to a
 murmur to a crowd. The share is the one the crowd on screen is drawn from
 (`CROWD_DENSITY_BY_HOUR` times the weather's density); when Lane 17 knows
-its real head count near the player it calls `reportCrowdShare` and the
-walla follows that. A room holds three quarters of the street's share
+its real head count it hands it to the engine (`setWeatherAudio`'s `crowd`)
+and the walla follows that. A room holds three quarters of the street's share
 (`WALLA_INDOOR_SHARE`). Sparse recordings are low-passed (1.0–1.4 kHz) and
 busy ones at 2.5–3 kHz, so no word can be made out; a human listen is
-still owed before launch. Wired in `useOutdoorTone`. **Live** on Market Row,
+still owed before launch. Placed as beds in the engine's zones. **Live** on Market Row,
 The Long Night, the grocer, the corner shop and the market hall
-(`WALLA_PLACES`), and ready for Lampside and The Green.
+(the `venue` zone), and in every district zone.
 
 | Tier (share)                     | Outdoors                                           | Indoors                       | Level       | Source, licence                                      |
 | -------------------------------- | -------------------------------------------------- | ----------------------------- | ----------- | ---------------------------------------------------- |

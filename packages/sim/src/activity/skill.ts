@@ -1,0 +1,29 @@
+/**
+ * Skills grow by doing. A skill is a running total of practice; its level is
+ * read off the thresholds in `ACTIVITY.skillLevels`. Pure.
+ */
+
+import { ACTIVITY, type SkillId } from '@roomate/content';
+
+/** Practice per skill. A skill never practised is simply missing. */
+export type SkillBook = Readonly<Partial<Record<SkillId, number>>>;
+
+/** The level a total of practice reaches, from 0 to the last threshold's index. */
+export function skillLevel(practice: number): number {
+  let level = 0;
+  ACTIVITY.skillLevels.forEach((needed, index) => {
+    if (practice >= needed) level = index;
+  });
+  return level;
+}
+
+/** The level a raccoon has in one skill. */
+export function levelIn(book: SkillBook, skill: SkillId): number {
+  return skillLevel(book[skill] ?? 0);
+}
+
+/** The book with practice added. Practice never goes down. */
+export function addPractice(book: SkillBook, skill: SkillId, amount: number): SkillBook {
+  if (amount <= 0) return book;
+  return { ...book, [skill]: (book[skill] ?? 0) + Math.round(amount) };
+}

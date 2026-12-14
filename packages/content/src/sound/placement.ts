@@ -8,7 +8,7 @@
 import type { AudioLevelName } from '../audio.js';
 import type { BrandCategory } from '../brands/types.js';
 import type { PortalKind } from '../building/types.js';
-import type { WeatherId } from '../city/crowd.js';
+import type { EmitterClass } from '../soundscape/mix.js';
 
 // --- Footsteps -------------------------------------------------------------
 
@@ -149,37 +149,24 @@ export const CROSSING_CUES_BY_PORTAL: Readonly<Record<string, readonly CrossingC
 // --- Appliances -------------------------------------------------------------
 
 /**
- * Objects that hum while they stand in a room, by object kind. Heard
- * within `reach` metres of the raccoon, full at `near` and fading to
- * nothing at `reach`. The fridge is not here: Flat 3B's room tone rides it.
+ * Objects that hum while they stand in a room, by object kind. Each becomes
+ * a spot emitter in its zone (`soundscape/zones.ts`, `applianceEmitters`),
+ * so any interior that holds one is heard with no further wiring. The
+ * fridge is not here: Flat 3B's own emitter covers it.
  */
 export interface ApplianceSound {
   readonly sound: AudioLevelName;
-  readonly near: number;
-  readonly reach: number;
-  /** Its own level against the loop's, where one loop serves two objects. */
+  /** The engine's distance class: how far it carries. */
+  readonly cls: EmitterClass;
+  /** A state of the object, where one loop serves two kinds. */
   readonly gain?: number;
 }
 
 export const APPLIANCE_SOUND: Readonly<Record<string, ApplianceSound>> = {
-  'desk-fan': { sound: 'fanLoop', near: 1.2, reach: 6 },
+  'desk-fan': { sound: 'fanLoop', cls: 'small' },
   // A vending machine is a compressor and a fan behind a panel: the fan, lower.
-  'vending-machine': { sound: 'fanLoop', near: 0.8, reach: 5, gain: 0.55 },
+  'vending-machine': { sound: 'fanLoop', cls: 'small', gain: 0.55 },
 };
-
-// --- Weather ----------------------------------------------------------------
-
-/** The wind beds out of doors, by the day's weather, 0 to 1. */
-export const WIND_BED: Readonly<
-  Record<WeatherId, { readonly light: number; readonly strong: number }>
-> = {
-  bright: { light: 0.12, strong: 0 },
-  overcast: { light: 0.6, strong: 0.1 },
-  rain: { light: 0.25, strong: 0.6 },
-};
-
-/** Wind drops at night: the city's air is stillest between these hours. */
-export const WIND_NIGHT = { from: 22, to: 6, factor: 0.7 } as const;
 
 // --- Night beds -----------------------------------------------------------------
 
@@ -188,29 +175,13 @@ export const WIND_NIGHT = { from: 22, to: 6, factor: 0.7 } as const;
  * hours). It rises across `rise`, holds, and falls across `fall`. The day
  * bed does not simply turn down: it hands over, keeping `dayFloor` of
  * itself so the far traffic never quite stops (`docs/design/SOUND.md` §5).
+ * Zone beds opt in with `phase: 'day'` or `phase: 'night'`.
  */
 export const NIGHT_BED = {
   rise: [20, 22.5] as const,
   fall: [4, 6.5] as const,
   dayFloor: 0.35,
 } as const;
-
-/**
- * Each district's own night bed, by the district's id (the slug after the
- * city in its place id, as `TAILWAY_DISTRICTS` spells it). Every one is a
- * different recording: a suburb's crickets are not a quay's river hum.
- * `useOutdoorTone` plays the one for the district the player stands in, so a
- * district Lane 2 builds later is heard at night the day it opens.
- */
-export const DISTRICT_NIGHT_BED: Readonly<Record<string, AudioLevelName>> = {
-  'market-row': 'toneRowNight',
-  larkhill: 'toneLarkhillNight',
-  'old-lanes': 'toneOldLanesNight',
-  hillcrest: 'toneHillcrestNight',
-  'tower-quay': 'toneTowerQuayNight',
-  lampside: 'toneLampsideNight',
-  'the-green': 'toneGreenNight',
-};
 
 // --- Crowd walla by density ------------------------------------------------------
 
@@ -219,56 +190,27 @@ export type WallaTier = 'sparse' | 'busy' | 'packed';
 
 /**
  * Each tier's window on the crowd share: silent below `from`, full at
- * `peak`, silent again above `to`. They overlap, so a filling street moves
- * from a few voices to a murmur to a crowd as a cross-fade.
+ * `peak`, silent again above `to`. They overlap, so a filling place moves
+ * from a few voices to a murmur to a crowd as a cross-fade. Zone beds use
+ * them with `drive: 'walla-sparse' | 'walla-busy' | 'walla-packed'`.
+ *
+ * Tuned for the founder's "neat streets, not crowded" (14 December): the
+ * street's busiest hour (a share of 0.9 on a bright noon) sits at half
+ * sparse with a fifth of a murmur under it. Busy and packed need a bed to
+ * scale the share up (`share` on the bed): a full venue, never the pavement.
  */
 export const WALLA_TIERS: Readonly<
   Record<WallaTier, { readonly from: number; readonly peak: number; readonly to: number }>
 > = {
-  sparse: { from: 0.03, peak: 0.18, to: 0.45 },
-  busy: { from: 0.25, peak: 0.5, to: 0.85 },
-  packed: { from: 0.62, peak: 0.88, to: 1.5 },
+  sparse: { from: 0.02, peak: 0.35, to: 1.5 },
+  busy: { from: 0.8, peak: 1.3, to: 2 },
+  packed: { from: 1.1, peak: 1.6, to: 2.2 },
 };
-
-/** The walla recordings, out of doors and inside. Words are never clear. */
-export const WALLA_SOUND: Readonly<
-  Record<'outdoor' | 'indoor', Readonly<Record<WallaTier, AudioLevelName>>>
-> = {
-  outdoor: { sparse: 'wallaOutSparse', busy: 'wallaOutBusy', packed: 'wallaOutPacked' },
-  indoor: { sparse: 'wallaInSparse', busy: 'wallaInBusy', packed: 'wallaInPacked' },
-};
-
-/**
- * Where walla plays, by place id suffix: the district out of doors, and the
- * public rooms indoors. The flat, the stairwell and the Mend have their own
- * beds and are not here.
- */
-export const WALLA_PLACES: Readonly<Record<string, 'outdoor' | 'indoor'>> = {
-  'market-row': 'outdoor',
-  lampside: 'outdoor',
-  'the-green': 'outdoor',
-  'the-long-night': 'indoor',
-  'green-crate': 'indoor',
-  'late-shelf': 'indoor',
-  'market-hall': 'indoor',
-};
-
-/** Inside, a room holds fewer than the street outside it is carrying. */
-export const WALLA_INDOOR_SHARE = 0.75;
 
 // --- Fairlight Square ---------------------------------------------------------
 
-/**
- * The square's own bed: trees and birds over it by day, and the fountain at
- * its centre. Gains fall off with distance so the square is heard as a place
- * you walk into, not a switch.
- */
+/** The square's garden and night beds (`audio/SquareTone.tsx`). */
 export const SQUARE_TONE = {
-  /** Metres outside the square's edge where the garden bed reaches zero. */
-  gardenReach: 24,
-  /** The fountain: full within `near` metres, silent beyond `reach`. */
-  fountainNear: 3,
-  fountainReach: 30,
   /** Rain thins the birds and the crickets; the fountain is water anyway. */
   wetFactor: 0.4,
 } as const;

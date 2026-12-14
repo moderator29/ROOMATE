@@ -33,7 +33,7 @@ export type SoundKind =
   | 'spot-loop'
   /** A single event in the world: a door, a coin, a thunderclap. */
   | 'one-shot'
-  /** A one-shot the background scatters at random (`AMBIENT_SCATTERS`). */
+  /** A one-shot the background scatters at random (a zone's `scatters`). */
   | 'scatter'
   /** A footfall. Several takes, a pitch spread, a cadence from speed. */
   | 'footstep'
@@ -723,7 +723,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   liftDing: e(
     'one-shot',
     'world',
-    'freesound-119448',
+    'roomate',
     'The lift arrives at a floor',
     'Number 14 lift',
     'per lift ride',
@@ -970,7 +970,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   carIdle: e(
     'spot-loop',
-    'world',
+    'ambience',
     'oculus',
     'A car engine idling',
     'The car the player drives',
@@ -978,7 +978,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   carDrive: e(
     'spot-loop',
-    'world',
+    'ambience',
     'oculus',
     'A car engine under way, pitched by speed',
     'The car the player drives',
@@ -994,7 +994,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   bikeIdle: e(
     'spot-loop',
-    'world',
+    'ambience',
     'freesound-119455',
     'A motorbike idling',
     'Motorbikes and scooters',
@@ -1002,7 +1002,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   bikeDrive: e(
     'spot-loop',
-    'world',
+    'ambience',
     'freesound-724078',
     'A motorbike cruising, pitched by speed',
     'Motorbikes and scooters',
@@ -1026,7 +1026,7 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   busIdle: e(
     'spot-loop',
-    'world',
+    'ambience',
     'freesound-540398',
     'A bus engine idling',
     'Buses and coaches, at stops',

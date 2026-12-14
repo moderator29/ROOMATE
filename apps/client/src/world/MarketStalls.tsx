@@ -61,7 +61,7 @@ export function marketStallInstances(
      * counter on the street side of the spot: the keeper then stood
      * inside the hall and the crowd queued in the gutter, with the
      * counter drawn through them. That is the frame at
-     * `docs/screens/street/day-market-stalls-844x390.png`.
+     * `docs/screens/street/day-market-stalls-844x390.jpg`.
      */
     const back = MARKET_STALL_BUILT.depth / 2 + MARKET_STALL_BUILT.setbackM;
     const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;

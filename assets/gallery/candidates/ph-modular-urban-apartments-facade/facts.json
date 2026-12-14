@@ -1,0 +1,100 @@
+{
+  "id": "ph-modular-urban-apartments-facade",
+  "file": "assets/gallery/candidates/ph-modular-urban-apartments-facade/ph-modular-urban-apartments-facade.glb",
+  "bytes": 8917624,
+  "triangles": 266269,
+  "vertices": 204885,
+  "meshes": 146,
+  "materials": 5,
+  "textures": [
+    {
+      "name": "modular_urban_apartments_facade_objects_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45748
+    },
+    {
+      "name": "modular_urban_apartments_facade_objects_diff-modular_urban_apartments_facade_objects_alpha",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 65228
+    },
+    {
+      "name": "modular_urban_apartments_facade_objects_metal-modular_urban_apartments_facade_objects_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 114390
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 124494
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 47358
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53742
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 107298
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39798
+    },
+    {
+      "name": "modular_urban_apartments_facade_trim_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56474
+    },
+    {
+      "name": "modular_urban_apartments_facade_plaster_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 213464
+    },
+    {
+      "name": "modular_urban_apartments_facade_plaster_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 22940
+    },
+    {
+      "name": "modular_urban_apartments_facade_plaster_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15506
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [51.53, 17, 6.665],
+  "min": [-24.53, -2, -6.24],
+  "max": [27, 15, 0.425]
+}

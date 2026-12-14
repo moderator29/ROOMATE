@@ -5,6 +5,7 @@ commits to. Newest first.
 
 <<<<<<< HEAD
 =======
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
@@ -46,7 +47,8 @@ a long reflection.
 - **First task now:** ROADS.md, then surfaces, markings, kerbs and pavements at a
   signalled junction and a curved residential street.
 
->>>>>>> origin/claude/cloud-a-city
+> > > > > > > origin/claude/cloud-a-city
+
 ## Lane 19 — Vehicle design and the vehicle collection (14 December 2026, late night)
 
 - **Ownership:** the fictional makers (names, marks, design language, paints, price

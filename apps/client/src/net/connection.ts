@@ -41,6 +41,11 @@ import {
   coinResultSchema,
   ticketBoughtSchema,
   ticketRefusedSchema,
+  railTicketBoughtSchema,
+  railTicketRefusedSchema,
+  type RailBuyIntent,
+  type RailTicketBoughtMessage,
+  type RailTicketRefusedMessage,
   type TicketBoughtMessage,
   type TicketRefusedMessage,
   type CoinReceived,
@@ -124,6 +129,9 @@ export interface ConnectionHandlers {
   readonly onCoinReceived?: (received: CoinReceived) => void;
   /** The box office sold this player a ticket (Lane 13). */
   readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
+  /** The Tailway ticket office sold this player a ticket (Lane 14). */
+  readonly onRailTicketBought?: (bought: RailTicketBoughtMessage) => void;
+  readonly onRailTicketRefused?: (refused: RailTicketRefusedMessage) => void;
   /** The box office would not sell it, with the line to show (Lane 13). */
   readonly onTicketRefused?: (refused: TicketRefusedMessage) => void;
 }
@@ -565,6 +573,14 @@ export class HouseConnection {
       const parsed = ticketBoughtSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onTicketBought?.(parsed.data);
     });
+    room.onMessage(SERVER_MESSAGE.railTicketBought, (payload: unknown) => {
+      const parsed = railTicketBoughtSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onRailTicketBought?.(parsed.data);
+    });
+    room.onMessage(SERVER_MESSAGE.railTicketRefused, (payload: unknown) => {
+      const parsed = railTicketRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onRailTicketRefused?.(parsed.data);
+    });
     room.onMessage(SERVER_MESSAGE.ticketRefused, (payload: unknown) => {
       const parsed = ticketRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onTicketRefused?.(parsed.data);
@@ -680,6 +696,11 @@ export class HouseConnection {
   }
 
   /** Ask the box office for a ticket: a night's id and this press's id, never a price. */
+  /** A Tailway ticket: two stop ids, a class and a request id, never a price. */
+  sendRailBuy(intent: RailBuyIntent): void {
+    this.#room?.send(CLIENT_MESSAGE.railBuy, intent);
+  }
+
   sendBuyTicket(eventId: string, requestId: string): void {
     this.#room?.send(CLIENT_MESSAGE.buyTicket, { eventId, requestId });
   }

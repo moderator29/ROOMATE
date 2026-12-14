@@ -58,3 +58,5 @@ export const RAIL_COPY = {
   'bus.nightLine': 'N to Larkhill. Shoes optional. Dignity also.',
   'ferry.coastLine': 'The Saltmere Ferry. Lifejackets under the seats. Snacks above them.',
 } as const;
+
+export type RailCopyKey = keyof typeof RAIL_COPY;

@@ -39,6 +39,7 @@ import { useProfile } from './profile.ts';
 import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
+import { useRailTickets } from '../world/rail/tickets/railTicketStore.ts';
 
 export function wipeSave(): void {
   useProfile.getState().reset();
@@ -48,6 +49,7 @@ export function wipeSave(): void {
   usePhone.getState().reset();
   useGarage.getState().reset();
   useTickets.getState().reset();
+  useRailTickets.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
   useStorySave.getState().reset();

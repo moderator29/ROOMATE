@@ -18,7 +18,7 @@ import { tailwayDeparturesAt } from './board.js';
 import { tailwayFareForRides, type TailwayRide } from './fares.js';
 import { tailwayGateCheck } from './gates.js';
 import { planJourneys, tailwayWalkMetres, tailwayWalkMinutes } from './planner.js';
-import { buyTailwayTicket, quoteTailwayTicket } from './ticket.js';
+import { buyTailwayTicket, quoteTailwayTicket, sellTailwayTicket, tailwaySpentToday } from './ticket.js';
 
 const DAY = 1440;
 const at = (hour: number, minute = 0): number => DAY + hour * 60 + minute;
@@ -279,5 +279,46 @@ describe('planJourneys, for the map', () => {
     );
     expect(loop).toBeDefined();
     expect(loop?.fareMinor).toBe(coins(6));
+  });
+});
+
+describe('selling a ticket, as the server and the offline client both do', () => {
+  const clock = { day: 1, minuteOfDay: 8 * 60 };
+
+  it('sells once per press, and a repeat press moves nothing', () => {
+    const wallet = openWallet('ringtail', coins(50));
+    const first = sellTailwayTicket({ wallet, tickets: [], fromStop: 'central', toStop: 'airport-terminal', clock, requestId: 'press-1' });
+    expect(first.ok && !first.repeat).toBe(true);
+    if (!first.ok) return;
+    expect(first.wallet.balanceMinor).toBe(coins(38));
+    const again = sellTailwayTicket({ wallet: first.wallet, tickets: first.tickets, fromStop: 'central', toStop: 'airport-terminal', clock, requestId: 'press-1' });
+    expect(again.ok && again.repeat).toBe(true);
+    if (!again.ok) return;
+    expect(again.wallet.balanceMinor).toBe(coins(38));
+    expect(again.tickets).toHaveLength(1);
+    /* The same press makes the same code on every device. */
+    const elsewhere = sellTailwayTicket({ wallet, tickets: [], fromStop: 'central', toStop: 'airport-terminal', clock, requestId: 'press-1' });
+    expect(elsewhere.ok && elsewhere.ticket.code).toBe(first.ticket.code);
+  });
+
+  it('says how much more the Jar needs, and changes nothing', () => {
+    const wallet = openWallet('ringtail', coins(3));
+    const sale = sellTailwayTicket({ wallet, tickets: [], fromStop: 'central', toStop: 'airport-terminal', clock, requestId: 'p' });
+    expect(sale).toEqual({ ok: false, code: 'short', reason: 'Not enough coins in the jar.', shortMinor: coins(9) });
+  });
+
+  it('caps the day from the tickets already held', () => {
+    let wallet = openWallet('ringtail', coins(100));
+    let tickets: readonly import('./ticket.js').TailwayTicket[] = [];
+    for (const [i, to] of ['airport-terminal', 'tower-quay', 'lampside'].entries()) {
+      const sale = sellTailwayTicket({ wallet, tickets, fromStop: 'central', toStop: to, clock, requestId: `cap-${i}` });
+      if (!sale.ok) throw new Error(sale.reason);
+      wallet = sale.wallet;
+      tickets = sale.tickets;
+    }
+    /* 12 + 5 would be 17: the second stops at the cap of 16, the third is free. */
+    expect(tailwaySpentToday(tickets, 1)).toBe(TAILWAY_DAY_CAP_MINOR);
+    expect(wallet.balanceMinor).toBe(coins(100) - TAILWAY_DAY_CAP_MINOR);
+    expect(tickets.at(-1)?.priceMinor).toBe(0);
   });
 });

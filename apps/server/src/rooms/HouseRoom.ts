@@ -25,6 +25,7 @@ import {
   type Calendar,
   type Garage,
   type NightTicket,
+  type TailwayTicket,
   type Obstacles,
   type SimClock,
   type Wallet,
@@ -45,6 +46,8 @@ import {
   type PresenceJoin,
   buyVehicleIntentSchema,
   buyTicketIntentSchema,
+  railBuyIntentSchema,
+  type RailBuyIntent,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -77,6 +80,7 @@ import { HouseState, PlayerState } from './schema.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
 import { sellTicket } from './nightTickets.js';
+import { sellRailTicket } from './railTickets.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
@@ -242,6 +246,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * paid for them. The price and the night are resolved in `nightTickets.ts`.
    */
   readonly #tickets = new Map<string, readonly NightTicket[]>();
+  /** Tailway tickets, one list per session, for repeats and the day cap. */
+  readonly #railTickets = new Map<string, readonly TailwayTicket[]>();
   /**
    * The room's sim calendar, opened on move-in day when the room opens.
    * Everything the server judges by date reads it: the box office and the
@@ -596,6 +602,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = buyTicketIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
+    });
+
+    /*
+     * Buying a Tailway ticket. Two stop ids and a request id, never a price:
+     * the journey is planned and priced on this side (Lane 14).
+     */
+    this.onMessage(CLIENT_MESSAGE.railBuy, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = railBuyIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleRailBuy(client, parsed.data);
     });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
@@ -1025,6 +1042,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     this.#wallets.delete(sessionId);
     this.#tickets.delete(sessionId);
+    this.#railTickets.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#poses.delete(sessionId);
@@ -1367,6 +1385,32 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#tickets.set(sessionId, answer.tickets);
     player.coinsMinor = answer.wallet.balanceMinor;
     client.send(SERVER_MESSAGE.ticketBought, answer.message);
+  }
+
+  /**
+   * Sell one Tailway ticket. As with nights out, pocket money is the flat's,
+   * so a shared place sells none; nothing is written until the sim said yes.
+   */
+  #handleRailBuy(client: Client, intent: RailBuyIntent): void {
+    if (!this.isFlat) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const answer = sellRailTicket({
+      wallet,
+      tickets: this.#railTickets.get(sessionId) ?? [],
+      intent,
+      clock: this.#walletClock(),
+    });
+    if (!answer.ok) {
+      client.send(SERVER_MESSAGE.railTicketRefused, answer.message);
+      return;
+    }
+    this.#wallets.set(sessionId, answer.wallet);
+    this.#railTickets.set(sessionId, answer.tickets);
+    player.coinsMinor = answer.wallet.balanceMinor;
+    client.send(SERVER_MESSAGE.railTicketBought, answer.message);
   }
 
   /** The sim time now, on the room's own calendar. */

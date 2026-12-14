@@ -52,6 +52,8 @@ export interface TailwayFareTotal {
   readonly capReliefMinor: number;
   /** What the Jar will lose. */
   readonly fareMinor: number;
+  /** The part of `fareMinor` that counts towards today's cap. */
+  readonly cappedMinor: number;
   /** True once this journey reaches the cap: the receipt says "Day cap reached". */
   readonly capReached: boolean;
   /** The longest validity of the tickets, in sim minutes. */
@@ -160,6 +162,7 @@ export function tailwayFareForRides(
     grossMinor: cappedGross + uncapped,
     capReliefMinor: cappedGross - cappedCharged,
     fareMinor: cappedCharged + uncapped,
+    cappedMinor: cappedCharged,
     capReached: cappedGross > 0 && spent + cappedCharged >= TAILWAY_DAY_CAP_MINOR,
     validMinutes: items.reduce((most, it) => Math.max(most, it.validMinutes), 0),
   };

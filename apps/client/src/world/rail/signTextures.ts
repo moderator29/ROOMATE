@@ -316,3 +316,59 @@ export function routeFlagTexture(letter: string, colour: string): Texture | null
   g.fillText(letter, 128, 190);
   return texture(c);
 }
+
+/** The kerb panel's matrix: fewer, larger dots, so it reads from the street camera. */
+const KERB_MATRIX_W = 132;
+const KERB_ROW_H = 11;
+
+/**
+ * A stop's panel: the stop name, then time, where to and minutes to go, in
+ * big amber dots. Built for the street's default camera at 844x390.
+ */
+export function drawKerbBoard(target: HTMLCanvasElement, board: RailBoard, title: string, rows: number): void {
+  const height = (rows + 1) * KERB_ROW_H + 2;
+  const small = document.createElement('canvas');
+  small.width = KERB_MATRIX_W;
+  small.height = height;
+  const s = small.getContext('2d');
+  const g = target.getContext('2d');
+  if (s === null || g === null) return;
+  s.fillStyle = 'black';
+  s.fillRect(0, 0, KERB_MATRIX_W, height);
+  s.fillStyle = 'white';
+  s.font = 'bold 9px "DejaVu Sans Mono", monospace';
+  s.textBaseline = 'top';
+  s.fillText(title.slice(0, 21), 2, 1);
+  board.rows.slice(0, rows).forEach((row, i) => {
+    const y = (i + 1) * KERB_ROW_H + 1;
+    s.fillText(row.clock, 2, y);
+    const due = row.status === 'boarding' ? 'Now' : row.inMinutes <= 0 ? 'Due' : `${row.inMinutes}m`;
+    s.fillText(due, KERB_MATRIX_W - 4 - s.measureText(due).width, y);
+  });
+  if (board.rows.length === 0) {
+    const first = board.resumes[0];
+    s.fillText(first === undefined ? 'No service' : `First ${first.clock}`, 2, KERB_ROW_H + 1);
+  }
+  const pixels = s.getImageData(0, 0, KERB_MATRIX_W, height).data;
+  const dot = target.width / KERB_MATRIX_W;
+  g.fillStyle = 'rgb(8 8 8)';
+  g.fillRect(0, 0, target.width, target.height);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < KERB_MATRIX_W; x += 1) {
+      const lit = (pixels[(y * KERB_MATRIX_W + x) * 4] ?? 0) > 90;
+      if (!lit) continue;
+      g.fillStyle = 'rgb(255 184 52)';
+      g.beginPath();
+      g.arc((x + 0.5) * dot, (y + 0.5) * dot, dot * 0.48, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}
+
+/** A canvas for a kerb panel of `rows` departures, and its texture. */
+export function kerbBoardSurface(rows: number): { canvas: HTMLCanvasElement; map: CanvasTexture; aspect: number } | null {
+  const height = (rows + 1) * KERB_ROW_H + 2;
+  const made = make(KERB_MATRIX_W * 6, height * 6);
+  if (made === null) return null;
+  return { canvas: made.c, map: texture(made.c), aspect: KERB_MATRIX_W / height };
+}

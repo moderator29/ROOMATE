@@ -9,12 +9,14 @@
  */
 
 import {
+  RAIL_COPY,
   TAILWAY_EXIT_GRACE_MINUTES,
   tailwayStop,
+  type RailCopyKey,
   type TailwayClass,
   type TailwayFareId,
 } from '@roomate/content';
-import { nextInt, type RngState } from '../../core/rng.js';
+import { createRng, nextInt, seedFromString, type RngState } from '../../core/rng.js';
 import { debit, type Txn, type Wallet, type WalletClock } from '../../economy/wallet.js';
 import { tailwayFareForRides, type TailwayFareOptions, type TailwayRide } from './fares.js';
 import { tailwayRouteBetween } from './planner.js';
@@ -34,6 +36,8 @@ export interface TailwayTicketQuote {
   readonly capReliefMinor: number;
   /** What the Jar will lose. The only amount a purchase debits. */
   readonly fareMinor: number;
+  /** The part of the fare that counts towards today's cap. */
+  readonly cappedMinor: number;
   readonly capReached: boolean;
   readonly validMinutes: number;
   /** The planned journey's first departure and final arrival. */
@@ -81,6 +85,7 @@ export function quoteTailwayTicket(
       grossMinor: total.grossMinor,
       capReliefMinor: total.capReliefMinor,
       fareMinor: total.fareMinor,
+      cappedMinor: total.cappedMinor,
       capReached: total.capReached,
       validMinutes: total.validMinutes,
       departs: first.departs,
@@ -97,7 +102,11 @@ export interface TailwayTicket {
   readonly cls: TailwayClass;
   readonly products: readonly TailwayFareId[];
   readonly priceMinor: number;
+  /** The part of the price that counted towards the day cap. */
+  readonly cappedMinor: number;
   readonly capReached: boolean;
+  /** The press that bought it: a repeat of it buys nothing more. */
+  readonly requestId: string;
   /** Absolute sim minutes. */
   readonly issuedAt: number;
   readonly expiresAt: number;
@@ -135,6 +144,7 @@ export function buyTailwayTicket(
   quote: TailwayTicketQuote,
   rng: RngState,
   clock: WalletClock,
+  requestId = '',
 ): TailwayPurchase {
   const fromName = tailwayStop(quote.fromStop)?.name ?? quote.fromStop;
   const toName = tailwayStop(quote.toStop)?.name ?? quote.toStop;
@@ -159,9 +169,109 @@ export function buyTailwayTicket(
     cls: quote.cls,
     products: quote.products,
     priceMinor: quote.fareMinor,
+    cappedMinor: quote.cappedMinor,
     capReached: quote.capReached,
+    requestId,
     issuedAt,
     expiresAt: Math.max(issuedAt + quote.validMinutes, quote.arrives + TAILWAY_EXIT_GRACE_MINUTES),
   };
   return { ok: true, wallet: paid.wallet, ticket, txn: paid.txn, rng: made.rng };
+}
+
+/** Why a sale did not happen. `short`: the Jar cannot cover the fare. */
+export type TailwaySaleRefusal = TailwayQuoteRefusal | 'short';
+
+/** The line each refusal shows, from `RAIL_COPY`. */
+const SALE_LINES: Readonly<Record<TailwaySaleRefusal, RailCopyKey>> = {
+  'unknown-stop': 'refuse.noRoute',
+  'same-stop': 'refuse.sameStop',
+  listed: 'refuse.listed',
+  'no-route': 'refuse.noRoute',
+  'first-not-sold': 'refuse.firstNotSold',
+  short: 'refuse.short',
+};
+
+export interface TailwaySaleInput {
+  readonly wallet: Wallet;
+  /** The tickets this player already holds: today's spend and repeats are read from them. */
+  readonly tickets: readonly TailwayTicket[];
+  readonly fromStop: string;
+  readonly toStop: string;
+  readonly cls?: TailwayClass;
+  readonly clock: WalletClock;
+  /** This press's own id: the same id twice buys one ticket. */
+  readonly requestId: string;
+}
+
+export type TailwaySale =
+  | {
+      readonly ok: true;
+      /** True when this press had already bought: nothing moved this time. */
+      readonly repeat: boolean;
+      readonly wallet: Wallet;
+      readonly tickets: readonly TailwayTicket[];
+      readonly ticket: TailwayTicket;
+      readonly txn: Txn | null;
+    }
+  | {
+      readonly ok: false;
+      readonly code: TailwaySaleRefusal;
+      readonly reason: string;
+      /** How much more the Jar needs, for `short`. */
+      readonly shortMinor: number;
+    };
+
+/** Capped fares already paid on the clock's day, from the tickets held. */
+export function tailwaySpentToday(tickets: readonly TailwayTicket[], day: number): number {
+  return tickets
+    .filter((ticket) => Math.floor(ticket.issuedAt / 1440) === day)
+    .reduce((sum, ticket) => sum + ticket.cappedMinor, 0);
+}
+
+/**
+ * Sell one ticket, decided from the timetable, the fare table and the
+ * tickets already held: the one call the server and the offline client
+ * both make. Nothing from a client carries a price. A repeat request id
+ * returns the first sale and moves nothing; the ticket code is drawn from
+ * the request id, so both sides make the same one.
+ */
+export function sellTailwayTicket(input: TailwaySaleInput): TailwaySale {
+  const earlier = input.tickets.find((ticket) => ticket.requestId === input.requestId);
+  if (earlier !== undefined) {
+    return { ok: true, repeat: true, wallet: input.wallet, tickets: input.tickets, ticket: earlier, txn: null };
+  }
+  const minute = input.clock.day * 1440 + input.clock.minuteOfDay;
+  const quoted = quoteTailwayTicket(input.fromStop, input.toStop, minute, {
+    cls: input.cls ?? 'standard',
+    spentTodayMinor: tailwaySpentToday(input.tickets, input.clock.day),
+  });
+  if (!quoted.ok) {
+    return { ok: false, code: quoted.reason, reason: RAIL_COPY[SALE_LINES[quoted.reason]], shortMinor: 0 };
+  }
+  if (input.wallet.balanceMinor < quoted.quote.fareMinor) {
+    return {
+      ok: false,
+      code: 'short',
+      reason: RAIL_COPY[SALE_LINES.short],
+      shortMinor: quoted.quote.fareMinor - input.wallet.balanceMinor,
+    };
+  }
+  const bought = buyTailwayTicket(
+    input.wallet,
+    quoted.quote,
+    createRng(seedFromString(input.requestId)),
+    input.clock,
+    input.requestId,
+  );
+  if (!bought.ok) {
+    return { ok: false, code: 'short', reason: bought.reason, shortMinor: 0 };
+  }
+  return {
+    ok: true,
+    repeat: false,
+    wallet: bought.wallet,
+    tickets: [...input.tickets, bought.ticket],
+    ticket: bought.ticket,
+    txn: bought.txn,
+  };
 }

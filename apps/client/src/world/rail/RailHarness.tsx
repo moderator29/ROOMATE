@@ -20,6 +20,7 @@ import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
 import { Platforms, TRACKS } from './Platforms.tsx';
 import { StaticBatch } from './StaticBatch.tsx';
+import { StationSound } from './StationSound.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
 import { Train } from './Train.tsx';
@@ -224,6 +225,12 @@ export function RailHarness(): React.JSX.Element {
           minuteOfDay={hour * 60 + minute}
           interior={view === 'interior'}
         />
+        {view !== 'forecourt' && view !== 'aerial' && (
+          <StationSound
+            zone={view === 'concourse' ? 'station-concourse' : 'station-platform'}
+            minuteRef={minuteRef}
+          />
+        )}
         <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
         <Measure onSample={setCost} />
       </Canvas>

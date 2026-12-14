@@ -286,6 +286,81 @@ export const ticketRefusedSchema = z.object({
 });
 export type TicketRefusedMessage = z.infer<typeof ticketRefusedSchema>;
 
+/**
+ * Buying a Tailway ticket (`docs/design/TRAIN.md` §7 and §11.6).
+ *
+ * Two stop ids and a class, and **no price field**: the server plans the
+ * journey from the timetable, prices it from the fare table and the tickets
+ * this player already holds today (the day cap), and debits the wallet.
+ * `requestId` makes a double tap buy one ticket.
+ */
+export const railStopIdSchema = z
+  .string()
+  .min(2)
+  .max(40)
+  .regex(/^[a-z][a-z0-9-]*$/u);
+
+/** The fare products a ticket can carry. Content's `TAILWAY_FARES` keys; a test holds them equal. */
+export const RAIL_FARE_IDS = [
+  'metro',
+  'glide',
+  'bus',
+  'night-bus',
+  'loop',
+  'river-ferry',
+  'express',
+  'coast-ferry',
+] as const;
+
+export const railBuyIntentSchema = z.object({
+  fromStop: railStopIdSchema,
+  toStop: railStopIdSchema,
+  cls: z.enum(['standard', 'first']).default('standard'),
+  requestId: z.string().min(1).max(64),
+});
+export type RailBuyIntent = z.infer<typeof railBuyIntentSchema>;
+
+export const railTicketSchema = z.object({
+  code: z.string().min(4).max(16),
+  fromStop: railStopIdSchema,
+  toStop: railStopIdSchema,
+  cls: z.enum(['standard', 'first']),
+  products: z.array(z.enum(RAIL_FARE_IDS)).max(8),
+  priceMinor: z.number().int().nonnegative(),
+  cappedMinor: z.number().int().nonnegative(),
+  capReached: z.boolean(),
+  requestId: z.string().max(64),
+  issuedAt: z.number().int().nonnegative(),
+  expiresAt: z.number().int().nonnegative(),
+});
+export type RailTicketWire = z.infer<typeof railTicketSchema>;
+
+/** The ticket is the player's, with what is left in the Jar. */
+export const railTicketBoughtSchema = z.object({
+  requestId: z.string(),
+  ticket: railTicketSchema,
+  leftMinor: z.number().int().nonnegative(),
+});
+export type RailTicketBoughtMessage = z.infer<typeof railTicketBoughtSchema>;
+
+/** Why a ticket was not sold, as the sim names it. */
+export const RAIL_SALE_REFUSALS = [
+  'unknown-stop',
+  'same-stop',
+  'listed',
+  'no-route',
+  'first-not-sold',
+  'short',
+] as const;
+
+export const railTicketRefusedSchema = z.object({
+  requestId: z.string(),
+  code: z.enum(RAIL_SALE_REFUSALS),
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type RailTicketRefusedMessage = z.infer<typeof railTicketRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -537,6 +612,7 @@ export const CLIENT_MESSAGE = {
   report: 'report',
   buyVehicle: 'buyVehicle',
   buyTicket: 'buyTicket',
+  railBuy: 'railBuy',
   chat: 'chat',
   voiceStart: 'voiceStart',
   voiceChunk: 'voiceChunk',
@@ -560,6 +636,10 @@ export const SERVER_MESSAGE = {
   ticketBought: 'ticketBought',
   /** A ticket the server would not sell, with the line to show. */
   ticketRefused: 'ticketRefused',
+  /** A Tailway ticket is the player's (Lane 14). */
+  railTicketBought: 'railTicketBought',
+  /** A Tailway ticket the server would not sell, with the line to show. */
+  railTicketRefused: 'railTicketRefused',
   /** A typed line from somebody in this flat. */
   chat: 'chat',
   /** A voice note from somebody in this flat. */
@@ -581,6 +661,7 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.report]: reportIntentSchema,
   [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
   [CLIENT_MESSAGE.buyTicket]: buyTicketIntentSchema,
+  [CLIENT_MESSAGE.railBuy]: railBuyIntentSchema,
   [CLIENT_MESSAGE.chat]: chatIntentSchema,
   [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,

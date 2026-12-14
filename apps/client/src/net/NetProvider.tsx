@@ -31,6 +31,8 @@ import { rememberRoomInUrl } from './config.ts';
 import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
 import { liveSignals } from '../hud/chat/liveSignals.ts';
 import { ticketWire } from '../world/nightlife/tickets/ticketWire.ts';
+import { railWire } from '../world/rail/tickets/railWire.ts';
+import { useRailTickets } from '../world/rail/tickets/railTicketStore.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 
 export interface RemoteRaccoon {
@@ -303,11 +305,22 @@ export function NetProvider({
         if (live.current !== connection) return;
         useTickets.getState().receiveRefused(refused);
       },
+      onRailTicketBought: (bought) => {
+        if (live.current !== connection) return;
+        useRailTickets.getState().receiveBought(bought);
+      },
+      onRailTicketRefused: (refused) => {
+        if (live.current !== connection) return;
+        useRailTickets.getState().receiveRefused(refused);
+      },
     });
     /* Only a flat has a purse: a shared place sells no tickets (Lane 13). */
     if (area === undefined) {
       ticketWire.plug((eventId, requestId) => {
         if (live.current === connection) connection.sendBuyTicket(eventId, requestId);
+      });
+      railWire.plug((intent) => {
+        if (live.current === connection) connection.sendRailBuy(intent);
       });
     }
 
@@ -351,6 +364,7 @@ export function NetProvider({
       // double-mount can never close the one that is actually playing.
       if (live.current === connection) live.current = null;
       ticketWire.plug(null);
+      railWire.plug(null);
       remotes.current.clear();
       pending.current = [];
       // The roster belongs to the connection that is going away.

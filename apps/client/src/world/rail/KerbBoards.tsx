@@ -4,9 +4,9 @@
  * on the game's clock.
  *
  * Each stop is a slim steel pole on the kerb line with the route flag (a
- * bus pictogram and the line's letter) and a two-sided dot-matrix panel
- * turned along the pavement, so it is read walking up and never blocks the
- * way. The panel redraws once a sim minute from `tailwayDeparturesAt`, so
+ * bus pictogram and the line's letter) and a two-sided dot-matrix panel in
+ * large dots, facing the road and tipped back, so it reads from the kerb
+ * and from the street's default camera at 844x390. The panel redraws once a sim minute from `tailwayDeparturesAt`, so
  * what a player reads at Block Gate is exactly when the coach comes.
  *
  * Shelters, seats and the coach itself pulling in are queue item Q7.
@@ -15,15 +15,18 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
-import { LOOP_ROUTE, RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
-import { clockAt, tailwayDeparturesAt } from '@roomate/sim';
+import { LOOP_ROUTE, RIVERSIDE_CENTRAL, TAILWAY_STOP_WAITS, tailwayLine } from '@roomate/content';
+import { tailwayDeparturesAt } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
-import { boardAspect, boardSurface, drawBoard, routeFlagTexture } from './signTextures.ts';
+import { drawKerbBoard, kerbBoardSurface, routeFlagTexture } from './signTextures.ts';
 
 const ROWS = 3;
-const PANEL_WIDTH = 1.25;
-const POLE_HEIGHT = 3.2;
+/** Wide enough to read from the street's default camera (coordinator, 14 Dec). */
+const PANEL_WIDTH = 1.9;
+const POLE_HEIGHT = 3.5;
 const DAY = 1440;
+/** Tipped back towards the camera above the street, radians. */
+const PANEL_TILT = -0.22;
 
 /** The game's clock as an absolute sim minute. */
 function nowMinute(): number {
@@ -36,14 +39,16 @@ interface KerbBoardProps {
   readonly name: string;
   readonly x: number;
   readonly z: number;
+  /** Which way the panel faces: the road, where the coach comes from and the camera looks. */
+  readonly facing: number;
   readonly materials: {
     readonly pole: MeshStandardMaterial;
     readonly flag: MeshBasicMaterial | null;
   };
 }
 
-function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX.Element | null {
-  const surface = useMemo(() => boardSurface(ROWS), []);
+function KerbBoard({ stopId, name, x, z, facing, materials }: KerbBoardProps): React.JSX.Element | null {
+  const surface = useMemo(() => kerbBoardSurface(ROWS), []);
   const shown = useRef(Number.NaN);
   useFrame(() => {
     if (surface === null) return;
@@ -51,7 +56,7 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
     if (Math.floor(minute) === shown.current) return;
     shown.current = Math.floor(minute);
     const board = tailwayDeparturesAt(stopId, minute, ROWS);
-    drawBoard(surface.canvas, board, name, clockAt(minute), ROWS);
+    drawKerbBoard(surface.canvas, board, name, ROWS);
     surface.map.needsUpdate = true;
   });
   const panel = useMemo(
@@ -60,7 +65,7 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
     [surface],
   );
   if (panel === null) return null;
-  const height = PANEL_WIDTH / boardAspect(ROWS);
+  const height = PANEL_WIDTH / (surface?.aspect ?? 2);
   return (
     <group position={[x, 0, z]}>
       <mesh position={[0, POLE_HEIGHT / 2, 0]} material={materials.pole}>
@@ -69,14 +74,17 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
       {materials.flag !== null && (
         <mesh
           position={[0, POLE_HEIGHT - 0.22, 0]}
-          rotation={[0, Math.PI / 2, 0]}
+          rotation={[0, facing, 0]}
           material={materials.flag}
         >
           <planeGeometry args={[0.5, 0.5]} />
         </mesh>
       )}
-      {/* The panel, two-sided, turned along the pavement at reading height. */}
-      <group position={[0, 1.95, 0]} rotation={[0, Math.PI / 2, 0]}>
+      {/*
+        The panel, two-sided, facing the road and tipped back a little, so it
+        reads from the kerb and from the street's own camera above.
+      */}
+      <group position={[0, 2.15, 0]} rotation={[PANEL_TILT, facing, 0, 'YXZ']}>
         <mesh material={materials.pole}>
           <boxGeometry args={[PANEL_WIDTH + 0.08, height + 0.08, 0.06]} />
         </mesh>
@@ -111,6 +119,7 @@ export function KerbBoards(): React.JSX.Element {
           name={kerb.name}
           x={kerb.x}
           z={kerb.z}
+          facing={TAILWAY_STOP_WAITS.find((wait) => wait.stopId === kerb.id)?.facing ?? 0}
           materials={materials}
         />
       ))}

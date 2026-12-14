@@ -22,7 +22,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, vehicleKind } from '@roomate/content';
+import { DRIVE_VIEW, collectionModelForKind, vehicleKind } from '@roomate/content';
 import {
   isParked,
   parkedAt,
@@ -42,6 +42,7 @@ import { perfStats } from '../../perf/stats.ts';
 import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from './fleet.ts';
+import { seatFrameOf } from '../vehicles/seat.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -101,6 +102,7 @@ export function DriveSeat({
   stoppedRef,
 }: DriveSeatProps): null {
   const kind = useMemo(() => vehicleKind(vehicle.kindId), [vehicle.kindId]);
+  const model = useMemo(() => collectionModelForKind(vehicle.kindId), [vehicle.kindId]);
   const braking = useDriving((s) => s.braking);
   const park = useDriving((s) => s.park);
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
@@ -166,12 +168,18 @@ export function DriveSeat({
      */
     const door = exitSpot(next, kind);
     const seat = seatSpot(next, kind);
-    const rest: RestFrame = {
-      origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
-      head: { x: seat.x, z: seat.z },
-      facing: next.facing,
-      pose: 'sit',
-    };
+    /* A kind with a model in the collection sits on the seat that model
+       draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without
+       one keeps the seat worked out from its box. */
+    const rest: RestFrame =
+      model === undefined
+        ? {
+            origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
+            head: { x: seat.x, z: seat.z },
+            facing: next.facing,
+            pose: 'sit',
+          }
+        : seatFrameOf(model, next);
     rideRef.current = { x: door.x, z: door.z, facing: next.facing, rest };
 
     /*

@@ -1,0 +1,40 @@
+{
+  "model": "nippa-biscuit",
+  "size": "844x390",
+  "onFoot": {
+    "drawCalls": 44,
+    "triangles": 452541,
+    "x": -22.456470037663486,
+    "z": 21.34699767325899,
+    "speed": 0,
+    "parked": false
+  },
+  "seated": {
+    "drawCalls": 43,
+    "triangles": 454341,
+    "x": -22.520030474103987,
+    "z": 20.6,
+    "speed": 0,
+    "parked": true
+  },
+  "moving": {
+    "drawCalls": 43,
+    "triangles": 455537,
+    "x": -22.879225993097403,
+    "z": 20.600408329735124,
+    "speed": 1.5979888971720442,
+    "parked": false
+  },
+  "stopped": {
+    "drawCalls": 43,
+    "triangles": 464332,
+    "x": -27.483451726577034,
+    "z": 20.546907446334327,
+    "speed": 0,
+    "parked": true
+  },
+  "after": {
+    "x": -27.69150866561635,
+    "z": 21.983122022961922
+  }
+}

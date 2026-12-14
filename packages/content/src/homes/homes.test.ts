@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MOVEMENT } from '../palette.js';
+import { FLOOR, MOVEMENT, PALETTE, PROPS } from '../palette.js';
 import { blocksWalking, FLOOR_FURNITURE, standSpots } from '../apartment/footprint.js';
 import { INTERIORS, PORTALS } from '../building/index.js';
 import { interiorSetting } from '../building/surround.js';
 import { SEED_CITY, SEED_PLACES } from '../city/places.js';
 import type { InteriorDef } from '../apartment/types.js';
 import { HOME_INTERIORS, TERN_12A } from './places.js';
-import { HOME_STYLES } from './styles.js';
+import { HOME_STYLES, SHOWCASE_STYLES } from './styles.js';
 import { HOME_TIERS, SHOWCASE } from './tiers.js';
 
 const HOMES: readonly InteriorDef[] = Object.values(HOME_INTERIORS);
@@ -176,4 +176,40 @@ describe('every piece of furniture has a collider', () => {
       }
     });
   }
+});
+
+describe('every showcase home has its own materials', () => {
+  const KIT_TOKENS = [
+    PALETTE.floorWood,
+    FLOOR.boardJoint,
+    PALETTE.woodWarm,
+    PROPS.woodPale,
+    PALETTE.fabric,
+    PROPS.cushionShade,
+    PROPS.linenBlue,
+    PROPS.linenDeep,
+    PROPS.rug,
+    PROPS.rugStripe,
+    PROPS.pot,
+    PROPS.potDark,
+    PROPS.tilePale,
+    PROPS.curtainBand,
+    PROPS.curtain,
+  ];
+
+  it('swaps every one of the kit tokens, so no Flat 3B colour is left behind', () => {
+    expect(SHOWCASE_STYLES.length).toBe(5);
+    for (const style of SHOWCASE_STYLES) {
+      for (const token of KIT_TOKENS) {
+        expect(style.swap[token], `${style.interiorId} keeps ${token}`).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
+  });
+
+  it('gives no two homes the same floor, wood or sofa', () => {
+    for (const token of [PALETTE.floorWood, PALETTE.woodWarm, PALETTE.fabric]) {
+      const values = SHOWCASE_STYLES.map((style) => style.swap[token]);
+      expect(new Set(values).size, token).toBe(values.length);
+    }
+  });
 });

@@ -8,33 +8,21 @@
  * the sale and debits the wallet; nothing is written and nothing is
  * announced until it said yes.
  *
- * The room owns the calendar this sale is judged on. The sim clock is
- * still the client's in the flat, and a clock a client reports is a clock
- * a client can wind back to buy last week's sold-out night, so the room
- * keeps its own: move-in day at the content's start hour when the room
- * opened, running at the content's rate. When the server owns the one
- * calendar (Lane 6), `roomSimClock` is the one place to change.
+ * The sale is judged on the room's own calendar (`HouseRoom`'s
+ * `calendarAt`, `packages/sim/src/clock/calendar.ts`), never on a clock a
+ * client reports: that one could be wound back to buy last week's
+ * sold-out night.
  */
 
-import { CLOCK, NIGHT_LINES } from '@roomate/content';
+import { NIGHT_LINES } from '@roomate/content';
 import {
-  advanceMinutes,
   buyTicket,
-  createClock,
   nightEventById,
-  simMinutesFor,
   type NightTicket,
   type SimClock,
   type Wallet,
 } from '@roomate/sim';
 import type { TicketBoughtMessage, TicketRefusedMessage } from '@roomate/shared';
-
-/** The room's sim clock: move-in day when it opened, advanced by real time since. */
-export function roomSimClock(openedAtMs: number, nowMs: number): SimClock {
-  const start = createClock(CLOCK.startDay, CLOCK.startHour);
-  const seconds = Math.max(0, (nowMs - openedAtMs) / 1000);
-  return advanceMinutes(start, simMinutesFor(seconds));
-}
 
 export interface BoxOfficeInput {
   readonly wallet: Wallet;

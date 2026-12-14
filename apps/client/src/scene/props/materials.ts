@@ -18,6 +18,7 @@ import {
   MeshBasicMaterial,
   MeshDepthMaterial,
   MeshLambertMaterial,
+  MeshPhongMaterial,
   RGBADepthPacking,
   Vector3,
 } from 'three';
@@ -72,6 +73,8 @@ const SWAY = `
  */
 const CUTAWAY_FLARE = CUTAWAY.nearFlare.toFixed(3);
 const CUTAWAY_LEAF = CUTAWAY.leafSolid.toFixed(3);
+const CUTAWAY_CLEAR_FROM = CUTAWAY.clearFrom.toFixed(3);
+const CUTAWAY_CLEAR_BY = CUTAWAY.clearBy.toFixed(3);
 
 /**
  * Where a solid surface starts to break up, as a fraction of the tube's
@@ -115,7 +118,10 @@ const cutBody = (thin: boolean): string => `
       // A cone, not a cylinder: widest where it leaves the camera.
       float reach = uCutRadius *
         (1.0 + ${CUTAWAY_FLARE} * (1.0 - clamp(along / max(cutSpan, 0.001), 0.0, 1.0)));
-      float inner = reach * ${thin ? CUTAWAY_LEAF : CUTAWAY_SOLID};
+      // Right in front of the raccoon a solid surface cuts like a leaf: a
+      // clean hole, never a screen of dots drawn across him.
+      float nearRaccoon = ${thin ? '1.0' : `smoothstep(${CUTAWAY_CLEAR_FROM}, ${CUTAWAY_CLEAR_BY}, along / max(cutSpan, 0.001))`};
+      float inner = reach * mix(${CUTAWAY_SOLID}, ${CUTAWAY_LEAF}, nearRaccoon);
       float gone = 1.0 - smoothstep(inner, reach, radial);
       // Ease in off the floor, so a dissolve never cuts a hard waterline.
       ${thin ? '' : 'gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);'}
@@ -127,14 +133,14 @@ const cutBody = (thin: boolean): string => `
       ${
         thin
           ? ''
-          : `gone *= 1.0 - uCutKeep *
+          : `gone *= 1.0 - uCutKeep * (1.0 - nearRaccoon) *
                smoothstep(${CUTAWAY_FOREGROUND_END}, ${CUTAWAY_MIDGROUND}, along / max(cutSpan, 0.001));`
       }
       // A solid surface breaks up into a fine screen of holes; a leaf goes
       // or stays. The leaf branch had the dither too, so a plant anywhere
       // near the edge of the tube came out as a stippled green blob — which
       // is the broken-renderer look the comment above was written to avoid.
-      if (gone > ${thin ? '0.5' : 'roomateDither(gl_FragCoord.xy)'}) discard;
+      if (gone > ${thin ? '0.5' : 'mix(roomateDither(gl_FragCoord.xy), 0.5, nearRaccoon)'}) discard;
     }
   }
 `;
@@ -218,6 +224,34 @@ export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
   return material;
 }
 
+/** How much of the scene shows through glass, and how tight its highlight is. */
+const GLASS = { opacity: 0.32, shininess: 110, specular: '#d8e4ec' } as const;
+/** A polished surface: a clear, tight highlight without going mirror-black. */
+const GLOSS = { shininess: 70, specular: '#5a5a5a' } as const;
+
+/**
+ * A surface with a highlight on it. Phong rather than a physical material:
+ * it needs no environment map to read as polished, which the interiors do
+ * not have yet, and it keeps the cutaway exactly as the matte surfaces do.
+ */
+function polished(colour: string, glass: boolean, vertexColors = false): MeshPhongMaterial {
+  const material = new MeshPhongMaterial({
+    color: new Color(colour),
+    vertexColors,
+    shininess: glass ? GLASS.shininess : GLOSS.shininess,
+    specular: new Color(glass ? GLASS.specular : GLOSS.specular),
+    transparent: glass,
+    opacity: glass ? GLASS.opacity : 1,
+    depthWrite: !glass,
+  });
+  material.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    cut(shader, false);
+  };
+  material.customProgramCacheKey = () => (glass ? 'roomate-glass' : 'roomate-gloss');
+  return material;
+}
+
 function light(colour: string, sway: boolean, vertexColors = false): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color: new Color(colour), vertexColors });
   material.onBeforeCompile = (shader) => {
@@ -248,6 +282,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number): Material 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  } else if (surface === 'gloss' || surface === 'glass') {
+    material = polished(UNPAINTED, surface === 'glass', true);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,
@@ -273,6 +309,8 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
+  } else if (surface === 'gloss' || surface === 'glass') {
+    material = polished(colour, surface === 'glass');
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       color: new Color(colour),

@@ -18,6 +18,7 @@ export * from './palette.js';
 export * from './clock.js';
 export * from './clips/slots.js';
 export * from './points/index.js';
+export * from './livedIn/index.js';
 export * from './needs.js';
 export * from './hud.js';
 export * from './interactions.js';

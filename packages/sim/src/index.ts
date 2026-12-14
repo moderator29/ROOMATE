@@ -7,6 +7,7 @@ export * from './core/rng.js';
 export * from './clock/clock.js';
 export * from './clock/stepper.js';
 export * from './clock/calendar.js';
+export * from './interact/points.js';
 export * from './needs/needs.js';
 export * from './interact/catalogue.js';
 export * from './interact/interact.js';

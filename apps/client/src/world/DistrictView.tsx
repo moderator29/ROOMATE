@@ -26,7 +26,8 @@ import {
 import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
 import { type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
-import { DISTRICT_LOD } from './lodTuning.ts';
+import { DISTRICT_LOD, DISTRICT_TILE_M } from './lodTuning.ts';
+import { batchOfTileKey, tileKey } from '../perf/tiles.ts';
 
 interface DistrictViewProps {
   readonly layout: DistrictLayout;
@@ -102,7 +103,13 @@ export function DistrictView({
   const parts = useMemo(() => {
     const instances = planInstances(layout, plan);
     onPlan?.(plan, instances.length + fixed.length);
-    return groupBy([...fixed, ...instances], batchKeyOf);
+    /*
+     * By batch and by tile (`perf/tiles.ts`): each tile is its own mesh with
+     * its own bounding sphere, so the tiles out of view are not drawn.
+     */
+    return groupBy([...fixed, ...instances], (instance) =>
+      tileKey(batchKeyOf(instance), instance.x, instance.z, DISTRICT_TILE_M),
+    );
   }, [layout, plan, onPlan, fixed]);
 
   /*
@@ -126,10 +133,10 @@ export function DistrictView({
   }, [layout]);
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
-    [...groups.entries()].map(([batch, instances]) => (
+    [...groups.entries()].map(([key, instances]) => (
       <InstancedParts
-        key={batch}
-        batch={batch as Batch}
+        key={key}
+        batch={batchOfTileKey(key) as Batch}
         instances={instances}
         night={night}
         hour={hour}

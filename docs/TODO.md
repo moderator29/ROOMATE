@@ -317,10 +317,17 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 
 0. [x] Facade depth: window reveals, architraves, cornices and balconies (geometry in the
        one-draw mesh) — **Implemented** (Lane 13): shots re-taken in `docs/screens/nightlife/`.
-1. [ ] The box-office sheet in the real game, reachable in normal play (phone → Events →
-       Tonight in Lampside): tonight's programme, price, sold out, every refusal sentence;
-       "Get ticket" sends `buyTicket`, waits, and shows the ticket only after `ticketBought`
-       — **Not started** (Lane 13 data and wiring; Lane 36 on Cloud E the sheet parts).
+1. [x] The box-office sheet in the real game — **Tested** (Lane 13): phone → Events →
+       "Tonight in Lampside" (`world/nightlife/tickets/TonightPanel.tsx`, `NightSheet.tsx`,
+       view model `tonight.ts`, store `ticketStore.ts`, wire `ticketWire.ts`). Tonight's and
+       tomorrow's nights with price, left, sold out and held; the sheet shows dress, group,
+       hours, how full, what the door will say, the bar menu, and "Get ticket" (one request id,
+       waiting state, the server's or the sim's refusal sentence and shortfall). Online the press
+       is the `buyTicket` intent and the ticket appears only on `ticketBought`; alone the sim
+       runs on the profile purse (the garage's pattern). Tests:
+       `world/nightlife/tickets/tickets.test.ts`. Screens:
+       `docs/screens/nightlife/box-office-{list,sheet,bought}-{phone,phone-small,tablet,desktop}.jpg`.
+       Lane 36 (Cloud E) builds its sheet parts to `tonight.ts`.
 2. [ ] The ticket in the player's Papers after `ticketBought` — **Not started**.
 3. [ ] The door check at the venue (`checkEntry`, `admitGuest`), the door's line shown, the
        door price charged once — **Not started**.

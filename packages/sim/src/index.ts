@@ -59,3 +59,4 @@ export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './wardrobe/outfit.js';
 export * from './story/missions.js';
+export * from './copilot/index.js';

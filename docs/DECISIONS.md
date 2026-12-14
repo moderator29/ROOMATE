@@ -2176,6 +2176,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
   - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
 
+- **D-S11. The first club music is ours, synthesised, until a composer's stems replace it.**
+  - What: The Deep End (house, 124 BPM, A minor) and Thin Air (downtempo, 96 BPM, D minor), four eight-bar stems each, rendered by `tools/audio/club-stems.ts` from sine and noise. No sample, no real track, artist or genre trademark. A bar-synced set switches stems and the crowd cheers when the drums return.
+  - Why: the directive allows only original or properly licensed music, and no CC0 club stems were checked on their pages yet. Ours is cleared by construction; Lane 29 or a composer can replace the files under the same ids.
+- **D-S12. Night is its own bed, handed over, not the day turned down.**
+  - What: the street bed ends at 22:00 (Lampside 20:00) and the night bed (`tone-night-city`, the lamps' hum, the side streets' still air) starts an hour before, each fading over half a sim hour. A far siren is the night's scattered life.
+  - Why: the founder, 14 December: night-time must have its own beds per district.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and

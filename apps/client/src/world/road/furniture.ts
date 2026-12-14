@@ -129,16 +129,20 @@ export function furnitureSlots(
   const out: FurnitureSlot[] = [];
   for (const seg of layout.segments) {
     const rhythm = FURNITURE_LINE.rhythm[seg.cls.id];
+    const every = FURNITURE_LINE.lampEvery[seg.cls.id];
     const lit = seg.cls.id === 'main' || seg.cls.id === 'commercial' || seg.cls.id === 'market';
-    for (let index = 0, at = rhythm / 2; at < seg.length; index += 1, at += rhythm) {
-      const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
-      const centre = points[0] ?? p2(0, 0);
-      const right = rightOf(dirs[0] ?? p2(1, 0));
-      for (const side of ['left', 'right'] as const) {
+    for (const side of ['left', 'right'] as const) {
+      const sign = side === 'left' ? -1 : 1;
+      /* Lit streets light both kerbs; elsewhere the kerbs take turns. */
+      let nextLamp = lit || side === 'right' ? 0 : every;
+      const lampStep = lit ? every : every * 2;
+      for (let index = 0, at = rhythm / 2; at < seg.length; index += 1, at += rhythm) {
         if (blocked(zones, seg.id, side, at)) continue;
-        const sign = side === 'left' ? -1 : 1;
-        /* Lamps every other slot: both kerbs on lit streets, alternating kerbs elsewhere. */
-        const lampSide = lit || (index / 2) % 2 === (side === 'right' ? 0 : 1);
+        const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
+        const centre = points[0] ?? p2(0, 0);
+        const right = rightOf(dirs[0] ?? p2(1, 0));
+        const lamp = index >= nextLamp;
+        if (lamp) nextLamp = index + lampStep;
         out.push({
           id: `${seg.id}-${side}-${index}`,
           segmentId: seg.id,
@@ -148,7 +152,7 @@ export function furnitureSlots(
           index,
           at: add(centre, scale(right, sign * (seg.halfWidth + FURNITURE_LINE.zoneOffset))),
           toRoad: scale(right, -sign),
-          kind: index % 2 === 0 && lampSide ? 'lamp' : 'open',
+          kind: lamp ? 'lamp' : 'open',
         });
       }
     }

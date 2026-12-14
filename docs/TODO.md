@@ -147,9 +147,14 @@ Screens: `docs/screens/roads/`.
        agreement, routed by the coordinator.
        3c. [ ] Needs improvement: Market Row by night and in the rain in the game
        (the street spec has no hour or weather switch; ask Lane 2 or add one).
-4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
-       Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
-       railings; furniture placed by rule.
+4. [x] The street kit on the furniture line, placed by rule
+       (`road/furnish.ts`): trees in pits (Lane 28's slot), benches with bins,
+       cycle hoops, cabinets, hydrants, speed signs (numerals), bollards and a
+       bin at every crossing. Merged per material (about seven draw calls with
+       the lamps, signal bodies and drains). Tested (`furnish.test.ts`), shot in
+       the game (`docs/screens/roads/marketrow-game-*`).
+       4b. [ ] Bus stops and shelters on Lane 14's network; railings; a pedestrian
+       sign at zebras.
 5. [ ] Streetlights from the approved Poly Haven `street_lamp_01`/`_02`,
        decimated, replacing the primitive columns.
 6. [ ] Roundabouts: central island, splitter islands, give-way markings.

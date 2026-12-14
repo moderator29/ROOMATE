@@ -26,12 +26,14 @@ import {
 } from 'three';
 import { STREETLIGHT } from '@roomate/content';
 import { createGradientEnvironment } from '../../../scene/lighting/gradientEnvironment.ts';
-import { GateBarriers, RoadFixtures } from '../RoadFixtures.tsx';
+import { fixtureParts, GateBarriers } from '../RoadFixtures.tsx';
 import { RoadKit, useRoadLayout, useRoadLights, type RoadLight } from '../RoadKit.tsx';
 import { signalPoles } from '../signalPoles.ts';
-import { TrafficSignals } from '../TrafficSignals.tsx';
+import { signalBodyParts, TrafficSignals } from '../TrafficSignals.tsx';
 import { roadTextureBytes } from '../roadMaterials.ts';
-import { Streetlights, roadLightsOf } from '../Streetlights.tsx';
+import { roadLightsOf } from '../Streetlights.tsx';
+import { streetPieces } from '../furnish.ts';
+import { StreetFurniture } from '../StreetFurniture.tsx';
 import { streetlightSpots } from '../streetlights.ts';
 import { HarnessContext } from './HarnessContext.tsx';
 import { harnessScene, type RoadView } from './scenes.ts';
@@ -221,7 +223,12 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
   const sky = useMemo(() => skyFor(params.hour, params.wet), [params.hour, params.wet]);
   const spots = useMemo(() => streetlightSpots(layout), [layout]);
   const lamps = useMemo(() => roadLightsOf(spots), [spots]);
+  const pieces = useMemo(() => streetPieces(layout), [layout]);
   const poles = useMemo(() => signalPoles(layout), [layout]);
+  const bodies = useMemo(
+    () => [...signalBodyParts(poles), ...fixtureParts(layout.fixtures)],
+    [poles, layout],
+  );
   const signalLights = useRef<readonly RoadLight[]>([]);
   const started = useRef(performance.now());
   const seconds = useMemo(
@@ -244,8 +251,7 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
     <>
       <Lighting hour={params.hour} wet={params.wet} focus={scene.camera.look} />
       <RoadKit layout={layout} wetness={params.wet ? 1 : 0} />
-      <Streetlights spots={spots} on={sky.night} />
-      <RoadFixtures fixtures={layout.fixtures} />
+      <StreetFurniture pieces={pieces} lamps={spots} on={sky.night} extra={bodies} />
       <TrafficSignals poles={poles} seconds={seconds} lightsOut={signalLights} />
       <GateBarriers gates={layout.gates} />
       <HarnessContext

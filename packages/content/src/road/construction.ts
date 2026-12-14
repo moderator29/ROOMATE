@@ -194,8 +194,14 @@ export const STREETLIGHT = {
 export const FURNITURE_LINE = {
   /** Metres from the kerb face to the line the furniture stands on (on the verge where there is one). */
   zoneOffset: 0.55,
-  /** One slot every so many metres, the same on both kerbs so they line up. Lamps take every other slot. */
-  rhythm: { main: 15, commercial: 12, market: 12, residential: 14, side: 11, gated: 10 },
+  /** One slot every so many metres, the same on both kerbs so they line up. */
+  rhythm: { main: 15, commercial: 12, market: 6, residential: 14, side: 11, gated: 10 },
+  /**
+   * A lamp every so many slots. A lamp whose slot is kept clear takes the
+   * next free slot, so no stretch goes dark; everything else that lands in
+   * a kept-clear slot is simply left out.
+   */
+  lampEvery: { main: 2, commercial: 2, market: 4, residential: 2, side: 2, gated: 2 },
   /** Nothing stands this close (metres, along the kerb) to these. */
   keepClear: {
     crossing: 2.0,
@@ -247,4 +253,38 @@ export const DISTRICT_ROAD_LIGHT = {
   height: 5.5,
   colour: '#ffd3a0',
   intensity: 70,
+} as const;
+
+/**
+ * The street kit: what stands in the furniture line's open slots, and its
+ * real sizes. Which piece a slot gets is a fixed pattern per road class
+ * (`pattern`), walked along each kerb, so a street reads as planned:
+ * tree, bench with its bin, tree, cycle hoops, tree, utility cabinet or
+ * hydrant. Lamps keep every other slot. Bollards and a bin stand at every
+ * crossing, beside its dropped kerbs; the first open slot of each stretch
+ * carries the speed sign. Trees are slots Lane 28 fills; until then the
+ * kit's own young tree stands in its pit.
+ */
+export const STREET_KIT = {
+  pattern: {
+    main: ['tree', 'bench', 'tree', 'utility'],
+    commercial: ['tree', 'bench', 'tree', 'hoops', 'tree', 'utility'],
+    market: ['tree', 'bench', 'tree', 'hoops', 'tree', 'utility'],
+    residential: ['tree', 'tree', 'utility'],
+    side: ['tree', 'utility'],
+    gated: ['tree', 'tree'],
+  },
+  bench: { length: 1.8, depth: 0.55, seatY: 0.45, backY: 0.82 },
+  /** Along the kerb from the bench to its bin. */
+  binBesideBench: 1.4,
+  bin: { radius: 0.24, height: 0.95 },
+  bollard: { radius: 0.09, height: 0.9, band: 0.06 },
+  /** Bollards stand this far past each end of a dropped kerb's ramp. */
+  bollardPastRamp: 0.35,
+  cabinet: { width: 0.9, depth: 0.35, height: 1.25 },
+  hydrant: { radius: 0.12, height: 0.75 },
+  hoops: { count: 3, gap: 0.8, radius: 0.4, tube: 0.025 },
+  sign: { pole: 2.4, face: 0.6 },
+  treePit: { size: 1.2 },
+  tree: { trunkHeight: 2.6, trunkRadius: 0.09, crown: 2.2, crownHeight: 4.2 },
 } as const;

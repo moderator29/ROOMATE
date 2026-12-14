@@ -1953,6 +1953,23 @@ wording below.
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
 
+### 14 December — Lane 10, building kit v1
+
+- **Buildings that fade in, not pop.** When a building changes tier, cross-fade
+  the two merged meshes over a quarter second with a dither in the shader.
+  Small; hides the one visible seam of the LOD.
+- **Facade wear by district.** A per-district grime and streak map (rain
+  streaks under sills, darker at the base) multiplied into the facade sets.
+  Medium; the difference between "new render" and "lived-in city".
+- **Window life at night.** Rooms already light by their own hours; let one
+  in twenty flicker blue (a screen) and one in fifty switch on or off while
+  the player watches. Small, shader-only.
+- **A building inspector in the harness.** Click a building to list its
+  doors, slots and floor shells as overlays, so lanes 7, 11 and 2 can check
+  the seams by eye. Small; developer tool.
+- **Shared rooftop life.** Rooftop items as anchors for Lane 17's city life:
+  a worker at the plant, someone on a terrace at dusk. Medium; needs Lane 17.
+
 ## Lane 18 — recreation (14 December 2026, late night)
 
 - **A jump video in the phone.** Record the jump's state every half second (it is
@@ -2034,3 +2051,27 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+## Lane 10, the vertical kit (14 December 2026, late night)
+
+- **Ride-along lift camera.** When the raccoon steps into a car, the camera eases to a fixed corner of the car and the floor display ticks up; doors open on the new floor. Turns a portal fade into a moment. Medium.
+- **Lift etiquette gags.** NPCs hold the doors, press every button, or wait for the next car; the machine already has `liftHoldDoors` and car calls. Small, with Lane 17.
+- **Glass atrium lift in the mall.** The kit's `glazed` bank in Lane 20's atrium, cars lit at night, seen from the food court. Small once the mall shell lands.
+- **Escalator ride.** Inclines already carry speed: let a raccoon stand still and be carried, with a hand on the rail. Small.
+- **Floor directory on every lobby totem.** Read the shaft's plate and each floor's place names onto the totem's lit face. Small.
+
+### 14 December — Lane 1, the airport flight flow
+
+- **Gate announcements that use the board.** When a group is called, the gate's
+  departures row blinks and a soft chime plays once; a raccoon not at the gate
+  gets a phone nudge. Small: the call time already exists (`groupCalledAt`).
+- **A dropped bag you can watch.** The tagged case rides the belt behind the
+  desks into the flap tunnel, with the player's tag colour on it. Small to medium.
+- **Missed flight, kindly.** Gate closed: Marlo rebooks onto the next departure
+  for a small change fee, paid through the wallet, never silently. Medium.
+- **Security trays with your stuff.** At the pass gate, the player's worn
+  accessories appear in a grey tray on the belt and come back on the far side.
+  Medium; reads as care and costs no new art.
+- **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
+  and a small fee in Economy; the seat feeds the in-flight scene. Small once the
+  seat map lands.

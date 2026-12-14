@@ -361,6 +361,9 @@ export type ObjectKind =
   | 'traffic-cone'
   | 'hangar'
   | 'control-tower'
+  | 'floor-inlay'
+  | 'hanging-sign'
+  | 'waste-bin'
   /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it

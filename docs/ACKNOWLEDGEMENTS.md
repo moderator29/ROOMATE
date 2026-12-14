@@ -547,6 +547,41 @@ What Lane 1 commits to:
 Known gap at the time of writing: the Mend and its props are still built from
 flat-colour parts; they are re-dressed when Lane 2's material set arrives.
 
+## Lane 10 — Architecture (14 December 2026)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, the founder's high-gen
+architecture prompt, `docs/LANES.md`, `docs/QUALITY-BAR.md`, the district,
+homes and streets kit cards, the latest `docs/DECISIONS.md`,
+`docs/research/residential.md` and `city-scale.md`, Lane 7's `surround.ts`,
+and the reference frames (`ref-modern-duplex-street.jpg` is the ROOMATE
+architecture; the skyline and quality-bar frames; the next-gen villa
+estate, airport and nightlife frames).
+
+- **Ownership:** the building kit. Data in `packages/content/src/building/kit.ts`
+  and `designs/`; the pure assembler in `packages/world/src/building/`; the
+  client drawing in `apps/client/src/world/building/kit/`; the harness at
+  `/architecture.html`. I do not edit Lane 11's shop interiors, Lane 2's
+  placement, streets and trees, or Lane 7's interiors.
+- **Deliverables:** kit v1 (three duplexes, a six-storey block over shops, a
+  thirty-storey glass tower, a multi-level car park); every old-look building
+  replaced district by district; homes by character; towers and the skyline
+  band; the construction site; civic buildings; the gated villa estate; the
+  airport terminal, tower and car parks; nightlife facades for Lane 13.
+- **Dependencies:** `scale.ts` from Lane 3 (door 2.2 m and ceiling 2.8 m until
+  then); Lane 2's HDRI and KTX2 pipeline, placement and trees; Lane 11 fills
+  the shopfront slots (R-31); Lane 7's floor shells fit `surround.ts`.
+- **Testing duty:** typecheck, lint, format and tests green through
+  `tools/dev/heavy.sh` before every hand-back; unit tests on the assembler
+  (heights, doors at every tier, slots, colliders, budgets); vite started
+  only to shoot and stopped afterwards.
+- **Visual-quality duty:** every building shot by day and by night at
+  844x390, 780x360, 1180x820 and 1440x900, put beside the reference, and
+  asked "would anyone tell this is a life-sim?" until the answer is no.
+  Draw calls, triangles and texture memory reported with every hand-back.
+  No frame rate claimed.
+- **First task:** kit v1 and its hand-back, with the shopfront slot's shape
+  published for Lane 11.
+
 ## Lane 1 — Travel and people in places: the high-gen reorganisation (14 December 2026, night)
 
 Read in full: `docs/BUILD-FLOW.md`, the reorganisation section of
@@ -720,6 +755,11 @@ the interface rulings).
 - **Proof duty.** `tests/e2e/lane35-shots.spec.ts` shoots every row at the four playing
   sizes (and the rotate card upright) into `docs/screens/lane35/after/`, with the old
   look kept in `docs/screens/lane35/before/`.
+
+## Lane 10, the shared vertical kit (14 December 2026, late night)
+
+What changed: one lift machine in `packages/sim/src/lift`; lift banks, stairs, escalators and lobbies in the building kit (`packages/content/src/building/vertical.ts`, `packages/world/src/building/vertical.ts`); `LiftShafts` running cars on the client; `liftRows` and `LiftPanel` taking any building's plate; Tern House on Tower Quay; lifts and stairs added to the glass tower, apartment tower, block, car park and terminal; night rooms fixed (the interior material was stuck at noon).
+Who it serves: Lane 20 (mall lifts and escalators), Lanes 26 and 27 (towers, Studio 12A on floor 12), Lane 1 (terminal), Lane 17 (people riding them, through `callLift`), Lane 2 (placing Tern House).
 
 ## Lane 20 — The mall (14 December 2026, late night, cloud A)
 

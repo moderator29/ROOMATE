@@ -2142,6 +2142,19 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
 
+## 14 December 2026: Lane 10, the building kit v1
+
+- **Buildings are data plus one pure assembler.**
+  - What: a building is a `BuildingDesign` in `packages/content/src/building/` (volumes of storeys, per-bay facade modules, a roof with rooftop items, a lot, ramps and bay runs). `assembleBuilding` in `packages/world/src/building/` turns it into parts at a tier (near, mid, far) and into records: doors, parking slots, shopfront slots (R-31), floor shells and colliders.
+  - Why: the server and the client read the same doors and colliders. A new building is a data file, not new drawing code. Storey heights: 3.0 m residential, 3.5 m office, 4.5 m shop.
+- **One draw call per family, for every kit building in view.**
+  - What: parts are baked into per-family buffers once per building and tier, then merged across buildings. Fifteen families: four textured facade sets, plain, metal, steel, glass, interior, hedge, foliage, lawn, paint, lamp, water, far.
+  - Why: a street of twelve houses, a block, a tower and a car park cost about 20 kit draw calls before shadows. Instancing would need one mesh per module shape; merging needs none.
+- **Windows are cut, not painted.** Each opening has reveals, a frame set back, glass with real reflections, and an interior-mapped room behind it, lit at night by its own hours. Only the far tier paints a window grid, in the shader.
+- **Facade maps are CC0 Poly Haven sets, baked to 512 px WebP** by `pnpm textures:building` (about 400 KB). They move to KTX2 when Lane 2's pipeline lands. No new dependency: the bake uses sharp, which was already in the repository.
+- **Rooftop items are not ground colliders.** The volume under them already is.
+- **Until Lane 3 publishes `scale.ts`:** door 2.2 m, ceiling 2.8 m, wall 0.3 m (matching `surround.ts`), held in `OPENING` in `kit.ts`.
+
 ## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
 
 - **D-S1. No single tune under all of play.**
@@ -2317,6 +2330,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
 - **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
 
+## 14 December 2026, night: Lane 10, the residential showcase exteriors
+
+- **Five homes, five silhouettes.** Bungalows are one storey and long (a slab under a deep frame, an L under thin overhangs, a pavilion under a deep roof). The family duplexes are the image-2 street. The luxury compound is the Boss's duplex behind white walls and a gate. The apartment tower is a stone podium, a balconied concrete shaft and a glass penthouse under a deep frame. Unit tests check the heights differ.
+  - Why: the founder's "I do not want generic buildings… repetitive houses". Each differs in massing, roofline, material and entrance.
+- **Every building publishes slots for the lanes that finish it.** Floor shells and doors (Lanes 26 and 7), planting slots for beds, tree pits, hedges and roof planters (Lane 28), lot access mouths for drives and paths (Lane 21), shopfront slots (Lane 11). The kit draws a stand-in in each and never edits their files.
+- **Records are the same at every level of detail.** The far tier draws no lot, but it still records the lot's colliders, slots and ways in. The server reads the far tier.
+
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
 - **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
@@ -2443,6 +2463,14 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
 
+## 14 December 2026, late night: Lane 10, the shared vertical kit
+
+- **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
+- **The kit draws what is fixed; the client moves what moves.** Shafts, landing walls, frames, call buttons, displays, stairs, escalators and lobbies are kit parts; cars and door leaves are `LiftShafts` on the client. The kit records every shaft (`LiftShaft`) and incline (`Incline`) at every tier. Why: merged static geometry stays one draw per material; only the cars animate.
+- **Geometry only where it is seen.** A lift landing, a stair flight or an escalator is drawn on open storeys (a lobby behind clear glass, parking decks, glazed stair cores), in glass shafts and on open stairs; behind painted rooms only its records are written. A storey listed in a lobby's `levels` is drawn as real space: no interior-mapped rooms on it. Why: a 27-storey core drawn in full is thousands of triangles nobody sees.
+- **A bank runs through volumes.** `LiftBankDef.through` lets a tower's lifts start in its podium lobby; levels then count from the lowest storey. Why: real towers have one shaft from the lobby to the top, not a lift per volume.
+- **Tern House is the first tower on the kit.** Seventeen floors of flats over a lobby on Tower Quay, two lifts, a stair core, Studio 12A on stop 12 (`TERN_HOUSE_STUDIO_FLOOR`). Placement is Lane 2's.
+
 ## 14 December 2026, late night: Lane 21, roads
 
 - **The road kit generates its textures at load until approved CC0 sets arrive.**
@@ -2474,3 +2502,9 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
+
+## 14 December late night: which purse the top bar shows (main coordinator, on delegation)
+
+- **The top bar's coin shows your own purse.** Out in the world, the coin chip shows what the player can spend: their own purse, labelled "yours" at every size. The shared flat purse (household balance, rent) shows in the Jar and on rent screens, labelled "house". Why: the top bar showed 250 (house) while the ticket desk charged 1.3K (yours), so the numbers looked wrong. You spend your own coins at a desk.
+- **Every spend goes through the Jar.** Tickets, bills and every other spend call `useJar.spend`. It moves the purse and writes one Trail entry together, and nothing is granted unless the spend succeeds. No throwaway wallets.
+- **Guests keep a purse in the browser** (the 9 December shop ruling stands). A signed-in player's purse is settled by the server. In both cases a purchase or reward shows only after the spend or credit has returned success, never before.

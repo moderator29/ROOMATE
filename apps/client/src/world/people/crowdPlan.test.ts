@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIRPORT_CROWD, CROWD_SPACING, MEND_CROWD, type PlaceCrowdDef } from '@roomate/content';
-import { insideObject, placeVisitors } from './crowdPlan.ts';
+import { castFor, insideObject, placeVisitors } from './crowdPlan.ts';
 
 const CROWDS: readonly [string, PlaceCrowdDef][] = [
   ['the Mend', MEND_CROWD],
@@ -75,5 +75,15 @@ describe('a seat before standing', () => {
       (p) => p.kind === 'seat' && p.objectId.startsWith('air-gate-row'),
     );
     expect(seated.length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('nobody meets their twin', () => {
+  it('keeps a crowd model that is not the player', () => {
+    expect(castFor('caretaker', 'boss')).toBe('caretaker');
+  });
+  it('stands someone else in for the player’s own raccoon', () => {
+    expect(castFor('boss', 'boss')).toBe('caretaker');
+    expect(castFor('caretaker', 'caretaker')).toBe('student');
   });
 });

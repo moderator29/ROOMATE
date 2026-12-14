@@ -57,7 +57,7 @@ async function probe(page: Page): Promise<SoundProbe> {
   await page.waitForFunction('typeof window.__roomateSound === "function"', null, {
     timeout: 30_000,
   });
-  return (await page.evaluate('window.__roomateSound()')) as SoundProbe;
+  return page.evaluate<SoundProbe>('window.__roomateSound()');
 }
 
 test.describe.configure({ mode: 'serial' });

@@ -216,6 +216,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   chandelier: leisure.chandelier,
   'hotel-emblem': leisure.hotelEmblem,
   carpet: leisure.carpet,
+  'hotel-desk': leisure.hotelDesk,
   /** Riverside International: the terminal, the gate and the apron. */
   'checkin-desk': airport.checkinDesk,
   'checkin-backdrop': airport.checkinBackdrop,

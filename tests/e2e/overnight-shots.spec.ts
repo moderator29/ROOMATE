@@ -101,7 +101,10 @@ test('the Overnight by day and by night', async ({ page }, info) => {
   let errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    /* No game server runs beside a screenshot pass: playing offline is expected. */
+    if (message.type() === 'error' && !message.text().includes('ERR_CONNECTION_REFUSED')) {
+      errors.push(message.text());
+    }
   });
 
   const seen: Record<string, unknown>[] = [];

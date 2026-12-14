@@ -358,6 +358,7 @@ export type ObjectKind =
   | 'door-hanger'
   | 'chandelier'
   | 'hotel-emblem'
+  | 'hotel-desk'
   | 'carpet'
   /**
    * Riverside International, `packages/content/src/flight/terminal.ts`, from

@@ -87,28 +87,25 @@ const LIFT_SIZE = [1.7, 0.34, 2.3] as const;
 const SILL = 0.6;
 
 /**
- * A lounger: one raccoon lying on it, head at the raised back.
+ * A lounger, and where a guest settles on it.
  *
- * `rotation` 0 puts the back rest to the north (−z), so the head anchor
- * sits near the north end and the body runs south, facing 0.
+ * The anchor is a seat at the middle of the cushion, facing the foot, not
+ * a lie: the shared lie-down puts a raccoon upright on the mattress until
+ * Lane 3's fix lands (it does so on the Mend's beds too), and the rule is
+ * that nobody ever stands on furniture. When the lie-down is fixed, this is
+ * the one line to change: `pose: 'lie'` at the head end.
  */
 function lounger(id: string, roomId: string, x: number, z: number, rotation: number): Piece {
-  const length = 1.6;
-  const head = length / 2 - 0.36;
-  const rad = (rotation * Math.PI) / 180;
-  /* The head end, turned with the lounger: local −z rotated about y. */
-  const hx = x - Math.sin(rad) * head;
-  const hz = z - Math.cos(rad) * head;
   return {
     id,
     kind: 'lounger',
     room: roomId,
     x,
     z,
-    size: [0.62, length, 0.42],
+    size: [0.62, 1.6, 0.42],
     rotation,
     solid: true,
-    restAt: [{ x: hx, z: hz, surfaceY: 0.36, facing: rotation, pose: 'lie' }],
+    restAt: [{ x, z, surfaceY: 0.3, facing: rotation, pose: 'sit' }],
   };
 }
 
@@ -178,7 +175,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   /* --- Reception: the long desk, the mark behind it, the staff zone. --- */
   {
     id: OVERNIGHT_IDS.desk,
-    kind: 'reception-desk',
+    kind: 'hotel-desk',
     room: 'lobby-hall',
     x: 3.6,
     z: 1.5,
@@ -203,16 +200,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 1.38,
     size: [0.24, 0.2, 0.12],
     elevation: 1.05,
-  },
-  {
-    id: 'overnight-desk-screen',
-    kind: 'laptop',
-    room: 'lobby-hall',
-    x: 2.4,
-    z: 1.35,
-    size: [0.4, 0.3, 0.24],
-    elevation: 1.05,
-    rotation: 180,
   },
   {
     id: 'overnight-desk-plant',

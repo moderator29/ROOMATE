@@ -505,3 +505,34 @@ export function carpet(o: InteriorObjectDef): Part[] {
     decal(C.carpet, [0, 0.013, 0], [w - 0.22, d - 0.22], { surface: 'floor' }),
   ];
 }
+
+/**
+ * The hotel's front desk: cream stone fluted along the front, a brass kick
+ * band and rail, a dark bronze top, a working shelf behind, two screens.
+ * The guest's side is +z, the staff's −z, as every counter in the game.
+ */
+export function hotelDesk(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const top = 0.06;
+  const parts: Part[] = [
+    round(C.stone, [0, (h - top) / 2, 0], [w, h - top, d]),
+    box(C.brass, [0, 0.06, d / 2 + 0.005], [w, 0.12, 0.02]),
+    box(C.brass, [0, h * 0.78, d / 2 + 0.008], [w, 0.035, 0.02]),
+    round(C.bronze, [0, h - top / 2, 0.02], [w + 0.08, top, d + 0.12]),
+    box(PROPS.woodPale, [0, h * 0.72, -d / 2 - 0.12], [w * 0.92, 0.04, 0.26]),
+  ];
+  const flutes = Math.floor(w / 0.18);
+  for (let i = 1; i < flutes; i += 1) {
+    parts.push(
+      box(C.marble, [-w / 2 + (i * w) / flutes, h * 0.42, d / 2 + 0.006], [0.05, h * 0.62, 0.012]),
+    );
+  }
+  for (const x of [-w * 0.22, w * 0.3]) {
+    parts.push(
+      box(PROPS.charcoal, [x, h + 0.12, -d * 0.12], [0.04, 0.16, 0.04]),
+      box(PROPS.charcoal, [x, h + 0.3, -d * 0.1], [0.46, 0.3, 0.04]),
+      box(PROPS.screen, [x, h + 0.3, -d * 0.1 + 0.025], [0.4, 0.24, 0.01], { surface: 'glow' }),
+    );
+  }
+  return parts;
+}

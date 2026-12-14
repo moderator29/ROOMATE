@@ -1,0 +1,129 @@
+{
+  "size": "844x390",
+  "seen": [
+    {
+      "file": "front-day",
+      "at": "the-overnight-front",
+      "hour": 13,
+      "place": "mainland/riverside/market-row",
+      "drawCalls": 21,
+      "triangles": 273393,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "lobby-day",
+      "at": "the-overnight-lobby",
+      "hour": 15,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 37,
+      "triangles": 269190,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "desk-day",
+      "at": "the-overnight",
+      "hour": 15,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 33,
+      "triangles": 238159,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "floor-9-day",
+      "at": "the-overnight-9",
+      "hour": 12,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f9",
+      "drawCalls": 16,
+      "triangles": 97996,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "room-904-day",
+      "at": "the-overnight-904",
+      "hour": 13,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f9/room-904",
+      "drawCalls": 20,
+      "triangles": 59568,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "roof-day",
+      "at": "the-overnight-roof",
+      "hour": 14,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 40,
+      "triangles": 394794,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "roof-bar-day",
+      "at": "the-overnight-terrace",
+      "hour": 14,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 27,
+      "triangles": 139828,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "front-night",
+      "at": "the-overnight-front",
+      "hour": 21,
+      "place": "mainland/riverside/market-row",
+      "drawCalls": 23,
+      "triangles": 284600,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "lobby-night",
+      "at": "the-overnight-lobby",
+      "hour": 21,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 30,
+      "triangles": 196990,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "file": "roof-night",
+      "at": "the-overnight-roof",
+      "hour": 21,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 35,
+      "triangles": 343349,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    }
+  ]
+}

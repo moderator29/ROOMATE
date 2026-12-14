@@ -267,6 +267,14 @@
   animation: enter var(--motion-enter) var(--ease-enter) calc(var(--motion-stagger) * 6) both;
 }
 
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: calc(var(--s-1) * -1) calc(var(--s-2) * -1) 0 0;
+}
+
 .name {
   font-family: var(--font-display);
   font-size: var(--t-display);
@@ -350,8 +358,30 @@
   }
 
   .card {
-    padding: var(--s-4);
+    padding: var(--s-3) var(--s-4);
     gap: var(--s-1);
+  }
+
+  /* The facts carry the life on a short screen; the teaser waits for room. */
+  .card .line {
+    display: none;
+  }
+
+  .facts {
+    margin: 0;
+    gap: 0;
+  }
+
+  .actions {
+    margin-top: var(--s-1);
+  }
+
+  .cardHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin: calc(var(--s-1) * -1) calc(var(--s-2) * -1) 0 0;
   }
 
   .name {

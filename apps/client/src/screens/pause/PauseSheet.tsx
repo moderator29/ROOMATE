@@ -36,7 +36,7 @@ import {
   HandCoins,
   Play,
   Settings,
-} from 'lucide-react';
+} from '../../shell/icons.ts';
 import { t, tp } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';

@@ -10,7 +10,14 @@
  * knows, folded by the two pure readings beside them.
  */
 
-import { ChevronRight, Coins, Compass, ListChecks, Users, type LucideIcon } from 'lucide-react';
+import {
+  ChevronRight,
+  Coins,
+  Compass,
+  ListChecks,
+  Users,
+  type LucideIcon,
+} from '../../shell/icons.ts';
 import { ECONOMY, formatCoinsFull, formatNumber, tp } from '@roomate/content';
 import { Avatar, Meter, cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';

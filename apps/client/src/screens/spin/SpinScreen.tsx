@@ -7,7 +7,7 @@ import {
   RotateCcw,
   ShieldCheck,
   ShieldAlert,
-} from 'lucide-react';
+} from '../../shell/icons.ts';
 import {
   RARITIES,
   SPIN_TOTAL_WEIGHT,
@@ -310,14 +310,26 @@ function Reveal({
         />
       </div>
       <div className={styles.card}>
-        <span className={styles.kicker}>
-          {t('spin.reveal.kicker')}
-          {rarity === null ? null : (
-            <span className={styles.rarity}>
-              {rarityLabel(rarity)} · {chanceOf(characterId)}
-            </span>
-          )}
-        </span>
+        <div className={styles.cardHead}>
+          <span className={styles.kicker}>
+            {t('spin.reveal.kicker')}
+            {rarity === null ? null : (
+              <span className={styles.rarity}>
+                {rarityLabel(rarity)} · {chanceOf(characterId)}
+              </span>
+            )}
+          </span>
+          {/* Quiet, in the header row: never the thing the eye lands on. */}
+          <Button
+            variant="ghost"
+            size="s"
+            onClick={onRespin}
+            icon={<RotateCcw size={18} aria-hidden="true" />}
+            testId="spin-respin"
+          >
+            {t('spin.action.respin')}
+          </Button>
+        </div>
         <h1 className={styles.name}>{character.name}</h1>
         <p className={styles.line}>{life.teaser}</p>
         <dl className={styles.facts}>
@@ -355,9 +367,6 @@ function Reveal({
           </Button>
           <Button variant="secondary" onClick={onCast} testId="spin-cast">
             {t('spin.action.cast')}
-          </Button>
-          <Button variant="ghost" size="s" onClick={onRespin} testId="spin-respin">
-            {t('spin.action.respin')}
           </Button>
         </div>
       </div>

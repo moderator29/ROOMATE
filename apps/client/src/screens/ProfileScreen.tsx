@@ -1,4 +1,4 @@
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from '../shell/icons.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Badge, Button, Meter, Panel, cx, vars } from '../ui/index.ts';

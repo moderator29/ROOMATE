@@ -1,4 +1,4 @@
-import { ChevronRight, Play, Settings, Shirt, Trophy } from 'lucide-react';
+import { ChevronRight, Play, Settings, Shirt, Trophy } from '../shell/icons.ts';
 import { formatNumber, t } from '@roomate/content';
 import {
   HotKey,

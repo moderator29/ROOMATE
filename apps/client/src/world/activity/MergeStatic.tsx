@@ -33,9 +33,11 @@ export function MergeStatic({ children }: { readonly children: ReactNode }): Rea
     >();
     root.traverse((child) => {
       if (!(child instanceof Mesh) || child instanceof InstancedMesh) return;
-      const key: Material | Material[] = child.material;
+      /* `instanceof Mesh` narrows to the untyped default; this is the shape every Mesh has. */
+      const mesh = child as Mesh<BufferGeometry, Material | Material[]>;
+      const key = mesh.material;
       if (Array.isArray(key)) return;
-      const geometry = child.geometry.clone();
+      const geometry = mesh.geometry.clone();
       geometry.applyMatrix4(child.matrixWorld);
       /* Merging needs one attribute layout: drop the index so boxes and planes agree. */
       const flat = geometry.index === null ? geometry : geometry.toNonIndexed();

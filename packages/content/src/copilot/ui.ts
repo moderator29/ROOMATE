@@ -20,9 +20,8 @@ export const COPILOT_UI = {
   send: 'Ask',
   you: 'You',
   thinking: 'Asking around…',
+  looking: 'Looking it up…',
   stop: 'Stop',
-  shortVersion: 'Here is the short version.',
-  tooMany: 'That is a lot of questions. Give me a minute.',
 
   /* Cards. */
   touch: 'Touch',
@@ -52,6 +51,9 @@ export const COPILOT_UI = {
   /* Privacy. */
   privacyTitle: 'What Nosy can see',
   privacyLine: 'Nosy answers on this device. Nothing you ask leaves it.',
+  privacyLineSmarter: 'Your question, and only what you allow here, goes to our server.',
+  smarter: 'Smarter answers',
+  smarterLine: 'Nosy words its answers better. Your question leaves this device.',
   hints: 'Hints',
   hintsLine: 'A quiet tip beside the key, now and then.',
   shareWhere: 'Where I am',

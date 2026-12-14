@@ -21,7 +21,7 @@ import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
 import { useDismissable } from '../ui/useDismissable.ts';
-import { askNosy, type NosyFailure, type NosyHistoryTurn } from './api.ts';
+import { askNosy, nosyPlayerId, type NosyHistoryTurn } from './api.ts';
 import { nosyContextNow } from './contextNow.ts';
 import { dispatchProposal, type NosyEffects } from './dispatch.ts';
 import { ActionRow, NosyCard } from './NosyCards.tsx';
@@ -184,32 +184,20 @@ function useHudStepsBack(open: boolean): void {
 /** The question in flight, so a new one or Stop can cancel it. */
 let inFlight: { readonly controller: AbortController; stopped: boolean } | null = null;
 
-/** What the sheet says above an answer the engine could not finish. */
-function noteFor(reason: NosyFailure, stopped: boolean): string | null {
-  if (stopped) return null;
-  if (reason === 'timeout') return COPILOT_UI.shortVersion;
-  if (reason === 'rate-limited') return COPILOT_UI.tooMany;
-  /* No key, no network: the local answer is the answer, said plainly. */
-  return null;
-}
-
-/** The last few exchanges, as text, for an engine that wants them. */
+/** The conversation so far, as text, for the engine (it keeps the last few). */
 function historyOf(turns: readonly NosyTurn[]): readonly NosyHistoryTurn[] {
-  const out: NosyHistoryTurn[] = [];
-  for (let i = 0; i + 1 < turns.length; i += 1) {
-    const asked = turns[i];
-    const said = turns[i + 1];
-    if (asked?.from === 'player' && said?.from === 'nosy') {
-      out.push({ question: asked.text, said: said.prose ?? said.answer.lines.join(' ') });
-    }
-  }
-  return out.slice(-COPILOT_TUNING.modelHistoryTurns);
+  return turns.map((turn) =>
+    turn.from === 'player'
+      ? { from: 'player', text: turn.text }
+      : { from: 'nosy', text: turn.answer.lines.join(' ') },
+  );
 }
 
 /**
- * Asks through the one seam (`api.ts`) and records the turn. The knowledge
- * layer answers at once on this device; an engine, when one is plugged in,
- * streams prose first and its grounded answer last.
+ * Asks through the one seam (`api.ts`) and records the turn. With "Smarter
+ * answers" off, the knowledge layer answers on this device and nothing
+ * leaves it; on, the engine streams its progress and checked lines, and any
+ * failure comes back as the local answer with a notice where one applies.
  */
 async function ask(question: string): Promise<void> {
   const text = question.trim().slice(0, COPILOT_TUNING.maxQuestionChars);
@@ -217,32 +205,31 @@ async function ask(question: string): Promise<void> {
   inFlight?.controller.abort();
   const mine = { controller: new AbortController(), stopped: false };
   inFlight = mine;
-  const timer = window.setTimeout(() => {
-    mine.controller.abort();
-  }, COPILOT_TUNING.modelTimeoutSeconds * 1000);
   const store = useNosy.getState();
-  store.setPending({ question: text, prose: '' });
-  let prose = '';
-  try {
-    const parts = askNosy(
-      { question: text, context: nosyContextNow(), history: historyOf(store.turns) },
-      mine.controller.signal,
-    );
-    for await (const part of parts) {
+  store.setPending({ question: text, phase: 'asking', lines: [] });
+  const reply = await askNosy({
+    question: text,
+    context: nosyContextNow(),
+    history: historyOf(store.turns),
+    smarter: useNosySettings.getState().smarter,
+    playerId: nosyPlayerId(),
+    signal: mine.controller.signal,
+    onProgress: (progress) => {
       if (inFlight !== mine) return;
-      if (part.kind === 'text') {
-        prose += part.delta;
-        useNosy.getState().setPending({ question: text, prose });
-      } else if (part.kind === 'answer') {
-        useNosy.getState().add(text, part.answer, prose === '' ? null : prose);
-      } else if (part.kind === 'failed') {
-        useNosy.getState().add(text, part.answer, null, noteFor(part.reason, mine.stopped));
-      }
-    }
-  } finally {
-    window.clearTimeout(timer);
-    if (inFlight === mine) inFlight = null;
-  }
+      const now = useNosy.getState().pending;
+      if (now === null) return;
+      useNosy
+        .getState()
+        .setPending(
+          progress.type === 'line'
+            ? { ...now, lines: [...now.lines, progress.text] }
+            : { ...now, phase: progress.type },
+        );
+    },
+  });
+  if (inFlight !== mine) return;
+  inFlight = null;
+  useNosy.getState().add(text, reply.answer, mine.stopped ? null : (reply.notice ?? null));
 }
 
 /** The Stop key: the engine is cut off and the local answer stands in. */
@@ -482,15 +469,11 @@ function NosySheet({
                   data-kind={turn.answer.kind}
                 >
                   {turn.note === null ? null : <p className={styles.note}>{turn.note}</p>}
-                  {turn.prose === null ? (
-                    turn.answer.lines.map((line, index) => (
-                      <p key={index} className={styles.line}>
-                        {line}
-                      </p>
-                    ))
-                  ) : (
-                    <p className={styles.line}>{turn.prose}</p>
-                  )}
+                  {turn.answer.lines.map((line, index) => (
+                    <p key={index} className={styles.line}>
+                      {line}
+                    </p>
+                  ))}
                   {turn.answer.cards.map((card, index) => (
                     <NosyCard
                       key={index}
@@ -510,17 +493,23 @@ function NosySheet({
                   {pending.question}
                 </p>
                 <div className={styles.answer} data-testid="nosy-pending">
-                  {pending.prose === '' ? (
+                  {pending.lines.length === 0 ? (
                     <p className={styles.working} role="status">
                       <span className={styles.strokes} aria-hidden="true">
                         <span />
                         <span />
                         <span />
                       </span>
-                      <span className={styles.workingText}>{COPILOT_UI.thinking}</span>
+                      <span className={styles.workingText}>
+                        {pending.phase === 'looking' ? COPILOT_UI.looking : COPILOT_UI.thinking}
+                      </span>
                     </p>
                   ) : (
-                    <p className={styles.line}>{pending.prose}</p>
+                    pending.lines.map((line, index) => (
+                      <p key={index} className={styles.line}>
+                        {line}
+                      </p>
+                    ))
                   )}
                 </div>
               </>

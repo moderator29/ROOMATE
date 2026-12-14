@@ -2369,6 +2369,26 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 24b, Nosy's engine on the Anthropic API
+
+The founder: "the ai copilot we would use Claude Anthropic api would add it to vercel so build the engine very well".
+
+- **Dependency: `@anthropic-ai/sdk` 1.20.0, exact, in `packages/copilot` only.**
+  - Why: the official SDK for the model the founder named, with typed tool use, streaming and typed errors; 1.x sends the current API version. It lives in a server-only package, and `tools/guards/copilot-secrets.test.ts` fails the build if the client, any package bundled into it, or a built chunk names the SDK or the key.
+- **Model: `claude-haiku-5-5`, effort `low`, 1,024 output tokens, in `COPILOT_ENGINE_TUNING`.**
+  - Why: Nosy says three short lines about facts the game already found. That needs the fastest, cheapest tier (about a fortieth of the top tier's price per token), not depth. It is a content value, so moving to `claude-sonnet-5-5` is a one-line change if answers read thin. Adaptive thinking stays on (the API default); `low` effort keeps it brief.
+- **The route is a Vercel function, `api/copilot.ts`, over `packages/copilot`.**
+  - Why: he asked for it on Vercel, the client already deploys there, and the same origin means no CORS and no new address in the client. The function imports the engine's built output, so the Node runtime runs plain JavaScript; `pnpm build:vercel` builds it after the client.
+- **The model only rephrases and chooses.** The knowledge layer answers first, every time. The model gets that answer as grounding and five read-only tools (`find_place`, `wallet_balance`, `rent_status`, `jobs_available`, `controls_help`), each answering through the knowledge layer or the destination registry. It answers with a `reply` tool holding lines plus card and action references. Cards and actions are rebuilt from the grounding; any reference, figure or capitalised name the game did not give throws the whole model answer away for the knowledge layer's.
+  - Why: his rule that Nosy never invents a place, price or purchase is only checkable if the model cannot add a fact. A wrong answer costs the player nothing: they get the local answer.
+- **No tool acts.** There is no pay, buy, send, book or travel tool; a consequential action is only ever a proposal with `confirm: 'required'`, carried from the knowledge layer, and the client's confirm card plus the game's own intent are the only way it happens. The client checks again that an action's kind matches content before drawing it.
+- **The stream carries checked lines only.** Server-sent events: `status` (asking, looking), each `line` after it passed the checks, then exactly one `answer`. Raw model tokens never reach the player, because a line can only be shown once it is known to be true.
+- **Limits in content, kept in memory per instance, with the Console spend limit as the ceiling.** Six model questions a minute and sixty a day per player, thirty and six hundred requests per address, forty thousand tokens a day per player, three million for everyone.
+  - Why: Vercel instances do not share memory, so a shared store would be a new paid service. The numbers are small enough that the worst case across a few instances is still cheap, and the Console spend limit is absolute.
+- **Kill switch and usage view for the admin panel are database rows, role-checked in Postgres** (`20261214190000_roomate_copilot_controls.sql`): `staff_set_copilot_model` (administrator and above, reason required, audit-logged), `staff_copilot_usage` (administrator and above, logged), `copilot_model_enabled()` for the route. The route writes usage with the anon key plus a server secret whose hash only the owner stores, so a browser cannot forge usage rows. An unreachable database reads as "off".
+  - Why: `docs/design/ADMIN.md` §4 asks for exactly these; the staff roles already live in Postgres, so the check sits beside them and the admin screen needs no new server.
+- **The key is `ANTHROPIC_API_KEY`, not `COPILOT_API_KEY`** as `COPILOT.md` §9 first said. It is the SDK's own name, which is what the founder will find in the Console and in Vercel's docs. `COPILOT.md` is corrected.
+
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
 - **Six fictional makers (superseded the same night, see below).**

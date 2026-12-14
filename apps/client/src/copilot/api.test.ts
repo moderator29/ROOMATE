@@ -1,65 +1,193 @@
-import { describe, expect, it } from 'vitest';
-import { askNosy, localTransport, setNosyTransport, type NosyAsk, type NosyPart } from './api.ts';
+import { COPILOT_ENGINE_VOICE } from '@roomate/content';
+import type { CopilotAnswerWire, CopilotEvent } from '@roomate/shared';
+import { answerQuestion, seedPlaceSource, type CopilotContext } from '@roomate/sim';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  answerFromWire,
+  askNosy,
+  type AskNosy,
+  type NosyApiDeps,
+  type NosyProgress,
+} from './api.ts';
 
-const ASK: NosyAsk = {
-  question: 'Where can I eat?',
-  context: { clock: { day: 3, minuteOfDay: 540 } },
-  history: [],
-};
+const CONTEXT: CopilotContext = { clock: { day: 3, minuteOfDay: 600 } };
+const LOCAL = answerQuestion('Where can I eat?', CONTEXT, seedPlaceSource);
 
-async function collect(signal = new AbortController().signal): Promise<NosyPart[]> {
-  const parts: NosyPart[] = [];
-  for await (const part of askNosy(ASK, signal)) parts.push(part);
-  return parts;
+function ask(over: Partial<AskNosy> = {}): AskNosy {
+  return {
+    question: 'Where can I eat?',
+    context: CONTEXT,
+    history: [],
+    smarter: true,
+    playerId: 'device_test_0001',
+    ...over,
+  };
 }
 
-describe('the seam the sheet asks through', () => {
-  it('answers from the knowledge layer by default, in one part', async () => {
-    setNosyTransport(localTransport);
-    const parts = await collect();
-    expect(parts).toHaveLength(1);
-    expect(parts[0]?.kind).toBe('answer');
+function stream(events: readonly CopilotEvent[]): Response {
+  const text = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  const bytes = new TextEncoder().encode(text);
+  /* Split mid-event, as a network would. */
+  const cut = Math.floor(bytes.length / 2);
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, cut));
+      controller.enqueue(bytes.slice(cut));
+      controller.close();
+    },
+  });
+  return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+}
+
+function deps(fetch: NosyApiDeps['fetch']): NosyApiDeps {
+  return { fetch, places: seedPlaceSource, endpoint: '/api/copilot' };
+}
+
+const wire = (over: Partial<CopilotAnswerWire> = {}): CopilotAnswerWire => ({
+  kind: LOCAL.kind,
+  topic: LOCAL.topic,
+  lines: ['Two good spots.'],
+  cards: LOCAL.cards.map((c) => ({ ...c })),
+  citations: LOCAL.citations.map((c) => ({ ...c })),
+  proposals: LOCAL.proposals.map((p) => ({ ...p, target: { ...p.target } })),
+  ...over,
+});
+
+describe('askNosy', () => {
+  it('with "Smarter answers" off, nothing leaves the device', async () => {
+    const fetch = vi.fn<NosyApiDeps['fetch']>();
+    const reply = await askNosy(ask({ smarter: false }), deps(fetch));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(reply).toMatchObject({ source: 'knowledge', fallback: 'not-asked' });
+    expect(reply.answer).toEqual(LOCAL);
   });
 
-  it('passes prose through and ends on the grounded answer', async () => {
-    setNosyTransport(async function* engine(ask) {
-      yield { kind: 'working' };
-      yield { kind: 'text', delta: 'Try the market.' };
-      for await (const part of localTransport(ask, new AbortController().signal)) yield part;
+  it('reads the stream: progress, checked lines, then the answer', async () => {
+    const seen: NosyProgress[] = [];
+    const fetch = vi.fn<NosyApiDeps['fetch']>(() =>
+      Promise.resolve(
+        stream([
+          { type: 'status', phase: 'asking' },
+          { type: 'status', phase: 'looking' },
+          { type: 'line', text: 'Two good spots.' },
+          { type: 'answer', source: 'model', answer: wire() },
+        ]),
+      ),
+    );
+    const reply = await askNosy(ask({ onProgress: (p) => seen.push(p) }), deps(fetch));
+    expect(reply.source).toBe('model');
+    expect(reply.answer.lines).toEqual(['Two good spots.']);
+    expect(seen).toEqual([
+      { type: 'asking' },
+      { type: 'looking' },
+      { type: 'line', text: 'Two good spots.' },
+    ]);
+    const sentBody = fetch.mock.calls[0]?.[1]?.body;
+    const sent: unknown = JSON.parse(typeof sentBody === 'string' ? sentBody : 'null');
+    expect(sent).toMatchObject({
+      question: 'Where can I eat?',
+      smarter: true,
+      playerId: 'device_test_0001',
     });
-    const kinds = (await collect()).map((p) => p.kind);
-    expect(kinds).toEqual(['working', 'text', 'answer']);
-    setNosyTransport(localTransport);
   });
 
-  it('falls back to the local answer when an engine throws or stops short', async () => {
-    // eslint-disable-next-line require-yield -- an engine that fails before saying anything
-    setNosyTransport(async function* broken() {
-      await Promise.resolve();
-      throw new Error('down');
-    });
-    const failed = await collect();
-    expect(failed.at(-1)).toMatchObject({ kind: 'failed', reason: 'unavailable' });
-
-    setNosyTransport(async function* silent() {
-      await Promise.resolve();
-      yield { kind: 'text', delta: 'Hmm' };
-    });
-    const short = await collect();
-    expect(short.at(-1)?.kind).toBe('failed');
-    setNosyTransport(localTransport);
+  it('an answer naming a place content does not know is never drawn', async () => {
+    const bad = wire({ cards: [{ kind: 'place', placeId: 'mainland/nowhere', here: false }] });
+    const fetch = vi.fn<NosyApiDeps['fetch']>(() =>
+      Promise.resolve(stream([{ type: 'answer', source: 'model', answer: bad }])),
+    );
+    const reply = await askNosy(ask(), deps(fetch));
+    expect(reply).toMatchObject({ source: 'knowledge', fallback: 'rejected' });
+    expect(reply.answer).toEqual(LOCAL);
   });
 
-  it('calls a cut-off engine a timeout', async () => {
-    const controller = new AbortController();
-    setNosyTransport(async function* slow(_ask, signal) {
-      yield { kind: 'working' };
-      controller.abort();
-      await Promise.resolve();
-      if (signal.aborted) throw new Error('aborted');
+  it('an action marked looking that content says is consequential is never drawn', async () => {
+    const go = LOCAL.proposals.find((p) => p.consequential);
+    if (go === undefined) throw new Error('a journey on an open place');
+    const sneaky = wire({
+      proposals: [
+        { action: go.action, target: { ...go.target }, consequential: false, confirm: 'none' },
+      ],
     });
-    const parts = await collect(controller.signal);
-    expect(parts.at(-1)).toMatchObject({ kind: 'failed', reason: 'timeout' });
-    setNosyTransport(localTransport);
+    const fetch = vi.fn<NosyApiDeps['fetch']>(() =>
+      Promise.resolve(stream([{ type: 'answer', source: 'model', answer: sneaky }])),
+    );
+    expect((await askNosy(ask(), deps(fetch))).fallback).toBe('rejected');
+  });
+
+  it('rate limited: the local answer and the friendly line', async () => {
+    const fetch = vi.fn<NosyApiDeps['fetch']>(() =>
+      Promise.resolve(
+        Response.json(
+          { error: 'rate-limited', message: COPILOT_ENGINE_VOICE.rateLimited, retryAfter: 30 },
+          { status: 429 },
+        ),
+      ),
+    );
+    const reply = await askNosy(ask(), deps(fetch));
+    expect(reply).toMatchObject({ source: 'knowledge', notice: COPILOT_ENGINE_VOICE.rateLimited });
+  });
+
+  it('offline or broken: the local answer, silently', async () => {
+    for (const fetch of [
+      vi.fn<NosyApiDeps['fetch']>(() => Promise.reject(new TypeError('offline'))),
+      vi.fn<NosyApiDeps['fetch']>(() =>
+        Promise.resolve(new Response('<html>oops</html>', { status: 502 })),
+      ),
+      vi.fn<NosyApiDeps['fetch']>(() => Promise.resolve(stream([]))),
+    ]) {
+      const reply = await askNosy(ask(), deps(fetch));
+      expect(reply.source).toBe('knowledge');
+      expect(reply.notice).toBeUndefined();
+      expect(reply.answer).toEqual(LOCAL);
+    }
+  });
+
+  it('the server’s knowledge answer keeps its notice', async () => {
+    const fetch = vi.fn<NosyApiDeps['fetch']>(() =>
+      Promise.resolve(
+        stream([
+          {
+            type: 'answer',
+            source: 'knowledge',
+            answer: wire(),
+            fallback: 'timeout',
+            notice: COPILOT_ENGINE_VOICE.slow,
+          },
+        ]),
+      ),
+    );
+    expect(await askNosy(ask(), deps(fetch))).toMatchObject({
+      fallback: 'timeout',
+      notice: COPILOT_ENGINE_VOICE.slow,
+    });
+  });
+});
+
+describe('answerFromWire', () => {
+  it('rebuilds the knowledge answer exactly', () => {
+    expect(answerFromWire(wire({ lines: [...LOCAL.lines] }), seedPlaceSource)).toEqual(LOCAL);
+  });
+
+  it('refuses an unknown topic, control or action', () => {
+    expect(answerFromWire(wire({ topic: 'crypto-tips' }), seedPlaceSource)).toBeNull();
+    expect(
+      answerFromWire(wire({ cards: [{ kind: 'control', controlId: 'fly' }] }), seedPlaceSource),
+    ).toBeNull();
+    expect(
+      answerFromWire(
+        wire({
+          proposals: [
+            {
+              action: 'pay-now',
+              target: { source: 'wallet', id: 'balance' },
+              consequential: true,
+              confirm: 'required',
+            },
+          ],
+        }),
+        seedPlaceSource,
+      ),
+    ).toBeNull();
   });
 });

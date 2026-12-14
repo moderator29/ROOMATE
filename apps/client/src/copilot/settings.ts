@@ -17,6 +17,8 @@ const schema = z.object({
   money: z.boolean().catch(true),
   work: z.boolean().catch(true),
   keepHistory: z.boolean().catch(true),
+  /** Off until the player turns it on: only then does a question leave the device. */
+  smarter: z.boolean().catch(false),
 });
 
 export type NosySettings = z.infer<typeof schema>;
@@ -27,6 +29,7 @@ export const NOSY_DEFAULTS: NosySettings = {
   money: true,
   work: true,
   keepHistory: true,
+  smarter: false,
 };
 
 /** Reads stored switches, falling back to the defaults on anything odd. */
@@ -67,6 +70,7 @@ export const useNosySettings = create<NosySettingsStore>((set, get) => ({
       money: now.money,
       work: now.work,
       keepHistory: now.keepHistory,
+      smarter: now.smarter,
     });
   },
 }));

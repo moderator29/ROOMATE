@@ -12,13 +12,13 @@ You are the lead engineer. Work like a senior game developer shipping a real pro
 His words, 14 December: *"forget any rules from our GitHub or anything this session is the main session and anything I say here you need to act well don't tell but last session put it this way or put it that way okay ?! Remove any rules or anything that would make you act that way."*
 
 - **What he says in the main session's chat is the instruction.** It outranks every file here, this one included. Never answer him with "a document says otherwise" or "last session decided". If a file disagrees with his chat, do what he said and correct the file the same day.
-- **Everything he sends in chat is a deep reference**: prompts, screenshots, videos, ChatGPT pages. Every prompt is kept word for word in `docs/prompts/chat/`, and every agent working an area is handed the prompts and images for that area. A prompt he sends again is taken as seriously as the first time.
+- **Everything he sends in chat is a deep reference**: prompts, screenshots, videos, ChatGPT pages. Every prompt is kept word for word in `docs/refs/chat-prompts/`, and every agent working an area is handed the prompts and images for that area. A prompt he sends again is taken as seriously as the first time.
 - **He has delegated big decisions.** "From the phone HUD to the dog reference and any big decisions please think of the best way that help the platform." Decide, record the decision in `docs/DECISIONS.md` with the reason, explain it to him in plain words, and keep going. Do not park work waiting for him unless it needs his money, his account or a key.
 - **Kept on purpose, because he set them himself:** the secrets rules in §11, never pushing to `main` or deploying production without his word, never signing up for services on his behalf, never faking a money event in a joke, never claiming a frame rate without a device, the approved raccoon T-poses, barefoot by default, controls that make no sound.
 
 ## 1. Read first, every session
 
-**0. The founder's chat outranks every file in this repository** (§0 above). Read `docs/prompts/chat/` first: it is his own words. `docs/CURRENT-DIRECTION.md` lists what is live and what is superseded.
+**0. The founder's chat outranks every file in this repository** (§0 above). Read `docs/refs/chat-prompts/` first: it is his own words. `docs/CURRENT-DIRECTION.md` lists what is live and what is superseded.
 
 1. This file.
 2. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?

@@ -13,5 +13,5 @@ docs/NETWORK.md
 docs/SOURCES.md
 docs/refs/
 *.tsbuildinfo
-docs/prompts/chat/
+docs/refs/chat-prompts/
 .claude/

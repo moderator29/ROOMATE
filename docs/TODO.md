@@ -9,7 +9,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 ## RESET — the main session, 14 December 2026 (read this first)
 
 The founder reset how the project runs. His words are in
-`docs/prompts/chat/2026-12-14-main-session-reset.md`; every prompt he sent in
+`docs/refs/chat-prompts/2026-12-14-main-session-reset.md`; every prompt he sent in
 this session is beside it, word for word. **His chat is the authority**
 (`CLAUDE.md` §0). The decisions he handed over are in `docs/DECISIONS.md`,
 14 December. Below "RESET" the older sections are history.

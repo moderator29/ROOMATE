@@ -1963,7 +1963,7 @@ tests can join a real room with the SDK the game ships.
 
 He said, in the main session: "from the phone HUD to the dog reference and any big decisions please think of the best way that help the platform". These are those decisions. Each one is explained to him in plain words in chat the same day.
 
-- **14 Dec · The main session's chat is the authority.** `CLAUDE.md` §0 rewritten. Every prompt he sent is kept word for word in `docs/prompts/chat/`. His own security and money rules are kept because he set them.
+- **14 Dec · The main session's chat is the authority.** `CLAUDE.md` §0 rewritten. Every prompt he sent is kept word for word in `docs/refs/chat-prompts/`. His own security and money rules are kept because he set them.
 - **14 Dec · Seven agents.** Five build lanes, one bugs lane, one recommendations lane. Each works in its own git worktree so seven people never type into one file at once; the coordinator reviews, re-audits and merges into the working branch. Nothing goes to `main`.
 - **14 Dec · D-001, the small-phone HUD: take the collapsible card (C-087).** The status bars become one small chip at top left that opens with a tap, and the movement stick is drawn only where the thumb lands. That frees the screen without removing a single feature. Target: the interface covers less than 15% of a 780x360 phone.
 - **14 Dec · D-003, email: Resend, as the SMTP server behind Supabase Auth.** Host `smtp.resend.com`, port 465, user `resend`, password a Resend API key, sending from a domain verified in Resend. The key goes in the Supabase dashboard by him, or through the secure credential form, never in chat or the repo.

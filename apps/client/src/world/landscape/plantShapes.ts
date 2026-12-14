@@ -432,8 +432,10 @@ function shrub(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const next = sequence(`${species.id}:${tier}`);
   const near = tier === 'near';
   const core = new Color(species.leaf[0] ?? '#4f7838').multiplyScalar(0.5);
-  b.box([-spread * 0.28, 0, -spread * 0.28], [spread * 0.28, height * 0.75, spread * 0.28], core);
-  const count = near ? 22 : 9;
+  /* A small dark heart, well inside the leaves, so the ball never shows a
+     square edge and never shows the sky through its middle. */
+  b.box([-spread * 0.17, 0, -spread * 0.17], [spread * 0.17, height * 0.6, spread * 0.17], core);
+  const count = near ? 30 : 12;
   for (let i = 0; i < count; i += 1) {
     const a = next() * Math.PI * 2;
     const up = 0.15 + next() * 0.85;
@@ -444,7 +446,7 @@ function shrub(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       dir[2] * spread * 0.36,
     ];
     const frame = across(dir, next() * Math.PI * 2);
-    const s = spread * (near ? 0.5 : 0.7) * (0.8 + next() * 0.3);
+    const s = spread * (near ? 0.55 : 0.75) * (0.8 + next() * 0.3);
     const upVec = scale(norm(cross(frame.right, dir)), s);
     b.card(
       [at[0] - upVec[0] / 2, at[1] - upVec[1] / 2, at[2] - upVec[2] / 2],

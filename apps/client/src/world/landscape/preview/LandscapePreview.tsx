@@ -14,7 +14,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { LIGHTING, type ClimateBand, type WeatherId } from '@roomate/content';
 import type { Bounds } from '@roomate/world';
-import { OutdoorLight } from '../../OutdoorLight.tsx';
+import { OutdoorLight, outdoorSky } from '../../OutdoorLight.tsx';
 import { Lawns } from '../Lawns.tsx';
 import { Planting } from '../Planting.tsx';
 import { residentialStreet, type StreetHouse } from './residentialStreet.ts';
@@ -178,6 +178,7 @@ export function LandscapePreview(): React.JSX.Element {
     ];
   const street = useMemo(() => residentialStreet(band), [band]);
   const night = hour >= 19 || hour < 6;
+  const backdrop = useMemo(() => outdoorSky(hour, weather), [hour, weather]);
   const lamps = useMemo(() => {
     const out: { x: number; z: number }[] = [];
     for (let x = -84; x <= 84; x += 26) {
@@ -205,6 +206,10 @@ export function LandscapePreview(): React.JSX.Element {
       >
         <PerfProbe />
         <OutdoorLight hours={hour} weather={weather} />
+        {/* On the scene itself: `OutdoorLight` attaches its own background
+            and fog to its group, where three does not read them. */}
+        <color attach="background" args={[backdrop.behind]} />
+        <fog attach="fog" args={[backdrop.behind.getHex(), backdrop.fogNear, backdrop.fogFar]} />
         {/* Land past the street, so the view ends in ground, never void. */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}>
           <planeGeometry args={[900, 900]} />

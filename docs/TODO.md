@@ -6,6 +6,53 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
+
+Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/src/landscape/`,
+`packages/world/src/landscape/`, `apps/client/src/world/landscape/`. Harness: `/landscape.html`.
+
+- [x] `docs/design/LANDSCAPE.md`: library by form, bands and settings, the placement API,
+      LODs, wind, the Lane 2 seam, the five showcase homes — **Implemented** (Lane 28).
+- [x] Species library (18 species, 9 forms), palettes by band and setting, wind by weather,
+      placement numbers in content — **Tested** (Lane 28): `packages/world/src/landscape/landscape.test.ts`
+      (hardiness per band, no palm in the snowy north, LOD ladders).
+- [x] Placement rules: `plantAlong`, `hedgeAlong`, `vergeAlong`, `scatterIn`, `poolPlanting`,
+      `plantersAt`, `plantSlot`, `lawn`, `fitCrown`, `clearOf`, `districtPlanting`, `keepoutsOf`
+      — **Tested** (Lane 28): no plant in a road, on a door, on a drive or inside a building;
+      crowns never through a wall; hedges break for drives and doors; deterministic; Market Row
+      planted clear of every keepout.
+- [x] Procedural shapes with near and mid tiers: broadleaf, conifer, palm (spline stem, frond
+      cards), hedge module, green wall, shrub, grass, flowers, tropical; foliage atlas painted at
+      start-up; wind in the vertex shader; baked far impostors; contact shadows; containers;
+      lawns — **Tested** (Lane 28): `apps/client/src/world/landscape/planting.test.ts`
+      (triangle budget per tier, nothing floats or is buried, sway zero at the root, matrices).
+- [x] Market Row's street trees, courtyard trees and planters grown by the library in the
+      running game (`StreetScene`); the kit's blob crowns retired — **Implemented** (Lane 28),
+      shots in `docs/screens/lane28/market-row-*`.
+- [x] `/landscape.html`: a residential street in the image-2 language planted only through the
+      API, three bands, day, night and rain — **Implemented** (Lane 28), shots in
+      `docs/screens/lane28/residential-*`, `warm-coast-*`, `snowy-north-*`.
+- [ ] EZ-Tree offline pass for hero broadleaf trees (near tier), through Lane 23's intake —
+      **Not started** (Lane 28). Needs a dated DECISIONS line and a devDependency.
+- [ ] Forest kit (ferns, fallen branches, rocks, roots, clearings, paths) for the founder's
+      forest brief — **Not started** (Lane 28, with Lane 18).
+- [ ] Seasons: autumn colour, bare winter crowns, snow on conifers — **Not started** (Lane 28,
+      with Lane 2's weather export).
+- [ ] Tree trunks as sim obstacles (today only buildings collide) — **Not started** (Lane 28
+      provides `solid` and the clearance; Lane 6 or Lane 3 wires the collider).
+- [ ] Wind from Lane 2's `windMps` and bearing when the weather sim exports them — **Blocked**
+      on Lane 2 (`windFromSpeed` and the `wind`/`windBearing` props are ready).
+- [ ] **Needs improvement** — Fairlight Square's `park-tree` and the `potted-tree` prop
+      (`apps/client/src/scene/props/kinds/park.ts`, `recreation.ts`, `content/city/square.ts`)
+      are still sphere-blob crowns. Owner: Lane 28 (move the square's planting onto `Planting`).
+- [ ] **Needs improvement** — the interior surround's street trees (`content/building/surround.ts`
+      `tree`, `apps/client/src/scene/surround.ts`) are box-and-blob. Owner: Lane 28 with Lane 7.
+- [ ] **Needs improvement** — `OutdoorLight` attaches its `<color attach="background">` and fog
+      to its own group, where three.js does not read them; the scene's own background and fog
+      are never set by it. Owner: Lane 2 (the harness sets them on the scene meanwhile).
+- [ ] **Needs improvement** — the airport terminal content (`content/flight/terminal.ts`) names
+      planters with no planting behind them. Owner: Lane 1 calls `plantSlot('planter')`.
+
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 
 Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,

@@ -1954,3 +1954,21 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+### 14 December — Lane 28, landscape and planting
+
+- **Trees that answer the player.** Walking through a hedge gap or under a low branch
+  rustles it (a short shiver uniform on the nearest plants) and a leaf or two drops. Small:
+  one uniform and a nearest-plant lookup; the sound is a world event, not a control.
+- **Gardens that show who lives there.** Each home's planting reads from its owner's
+  personality: the Boss's clipped and symmetrical, the Freeloader's overgrown with a
+  dead pot by the door. Medium: a "tidiness" input to the rules, drawn from the homes table.
+- **A gardening job.** The grounds worker trims a hedge module by module on a route
+  (the hedge visibly grows and is cut back in sim days), and the player can take the shift.
+  Medium, with Lane 22's people at work.
+- **Seasons in the street.** Autumn colour and falling leaves in Riverside, blossom week for
+  the cherries, snow lying on conifer whorls in Whitepine. Medium: a season tint per species
+  and a crown-density uniform.
+- **Lamp-lit trees.** At night, trees inside a street lamp's pool take a warm uplight on the
+  crown's underside, as `ref-curved-villas-street-dusk.jpg` does. Small: the lamp positions
+  as a uniform array in the plant material.

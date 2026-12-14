@@ -23,9 +23,10 @@ import {
   type JourneyPlan,
   type TravelRefusal,
 } from '@roomate/sim';
-import { advanceMinutes, clockPhase, createClock } from '@roomate/sim';
+import { advanceMinutes, clockPhase, createClock, type WalletClock } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
+import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { choicesFor, nodeOf, reachable, targetFor, type TravelChoice } from './travelWorld.ts';
@@ -75,6 +76,13 @@ export interface TravelStore {
   /** Drop it before departure. Free, and nothing has been charged. */
   readonly clearDestination: () => void;
   readonly depart: (modeId: string) => void;
+  /**
+   * Set off on a way the map worked out (`./ways.ts`): the plan carries the
+   * minutes and the fare the player confirmed, and the fare is paid through
+   * the sim wallet (the Jar's `debit`) before anything moves. A refused
+   * debit leaves the player where they are, with the reason.
+   */
+  readonly departOn: (plan: JourneyPlan, note: string, at: WalletClock) => void;
   /** Real seconds of playback. The journey spends sim minutes for them. */
   readonly tick: (realSeconds: number) => void;
   /**
@@ -170,6 +178,40 @@ export const useTravel = create<TravelStore>((set, get) => ({
     // journey in flight, so there is nothing to refund.
     if (plan.coins > 0) useProfile.getState().addCoins(-plan.coins);
     set({
+      journey: started.journey,
+      playbackSeconds: playbackFor(plan.minutes),
+      refusal: null,
+      arrival: null,
+    });
+    if (started.journey.phase === 'arrived') land(started.journey);
+  },
+
+  departOn: (plan, note, at) => {
+    if (get().journey !== null) return;
+    const from = usePlace.getState().place;
+    const balanceMinor = useProfile.getState().coinsMinor;
+    const started = startJourney({
+      from,
+      plan,
+      reachable: reachable(plan.to),
+      offered: true,
+      balanceMinor,
+    });
+    if (!started.ok) {
+      set({ refusal: REFUSAL_COPY[started.reason] });
+      return;
+    }
+    if (plan.coins > 0) {
+      const jar = useJar.getState();
+      jar.sync(balanceMinor, at);
+      const paid = jar.spend(plan.coins, note, at);
+      if (!paid.ok) {
+        set({ refusal: paid.reason });
+        return;
+      }
+    }
+    set({
+      destination: plan.to,
       journey: started.journey,
       playbackSeconds: playbackFor(plan.minutes),
       refusal: null,

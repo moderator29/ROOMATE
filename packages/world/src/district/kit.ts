@@ -1104,6 +1104,27 @@ export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
   return out;
 }
 
+/**
+ * The ground inside each block, for a district whose streets the road kit
+ * draws (`apps/client/src/world/road/`, ROADS.md §12): one slab per block,
+ * flush with the kit's footway top, and nothing past the block's edge. The
+ * carriageway, kerbs, footways and paint are the kit's.
+ */
+export function blockGround(layout: DistrictLayout): readonly KitInstance[] {
+  return layout.blocks.map((block) => ({
+    part: 'pavement' as const,
+    x: block.x + block.width / 2,
+    y: 0.07,
+    z: block.z + block.depth / 2,
+    rotationY: 0,
+    tiltX: 0,
+    sx: block.width,
+    sy: 0.14,
+    sz: block.depth,
+    colour: layout.def.palette.pavement,
+  }));
+}
+
 /** The quarter turn a facing is, for anything outside this module. */
 export function facingRadians(facing: Facing): number {
   return rotationOf(facing);

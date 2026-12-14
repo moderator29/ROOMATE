@@ -2466,7 +2466,6 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
 - **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
-- **Traffic is an instanced field with a near swap.** Seven Lane 19 traffic models (city car, estate, four-by-four, pickup, taxi, panel van, sports coupe) are baked per level into six surfaces and drawn instanced; cars inside 14 m leave the field and are drawn whole by `buildVehicle` at the near level, so only those few have turning wheels and their own lamps. Why: a street of 28 cars costs 77 draw calls in the field, and the near swap keeps the faceted mid level out of close view.
 
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
@@ -2495,34 +2494,6 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
-
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
-- **Six fictional makers.**
-  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
-  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
-- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-
-## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
-
-- **The map is a navigation product drawn from the world's own data.**
-  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
-  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
-- **The map's controls live in one swappable file until Lane 25's land.**
-  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
-  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
-- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
-  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
-  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
-- **Every registry record carries a category.**
-  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
-  - Why: the map and the copilot (Lane 24) file places by this one field.
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2580,17 +2551,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **A bank runs through volumes.** `LiftBankDef.through` lets a tower's lifts start in its podium lobby; levels then count from the lowest storey. Why: real towers have one shaft from the lobby to the top, not a lift per volume.
 - **Tern House is the first tower on the kit.** Seventeen floors of flats over a lobby on Tower Quay, two lifts, a stair core, Studio 12A on stop 12 (`TERN_HOUSE_STUDIO_FLOOR`). Placement is Lane 2's.
 
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
 - **Six fictional makers.**
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
   <<<<<<< HEAD
   \=======
@@ -2668,6 +2631,34 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **TVs are on by default.**
   - What: a TV plays its programme unless `powered: false`.
   - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.
+
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.
+
+## 14 December 2026, late night: Lane 15, journeys on the map
+
+- **One taxi fare: the Flag's.**
+  - What: the map's taxi is priced by `HAIL_FARE` through `sim/transit`'s `quoteFlag`, the same table and time-of-day bands the Kerb already charges. The map's old `TRAVEL_MODES` cab is no longer offered by the map (the Go sheet keeps it until Lane 15's Q9).
+  - Why: the coordinator asked for one fare source, the content value the vehicle and transit lanes already use. Two taxis with two prices for one trip is the mismatch the founder would notice first.
+- **One distance and time for a walk, everywhere on the map.**
+  - What: the list, the place panel and the confirm step all measure a walk with `navigation`'s street route at the travel table's walking speed (`map/ways.ts` `walkTo`). Public transport options are exactly what `planJourneys` returns, with its own walks to and from the stations.
+  - Why: the confirm step said "under 1 min" while the panel said 80 m from a different calculation.
+- **A map journey is paid through the sim wallet.**
+  - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
+  - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
+    \=======
 
 ## 14 December late night: the primary key and shot files (main coordinator)
 

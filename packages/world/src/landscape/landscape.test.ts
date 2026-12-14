@@ -18,11 +18,13 @@ import {
   crownOf,
   distanceToBounds,
   hasCrown,
+  plantObstacles,
   pointsAlong,
 } from './keepout.js';
 import { districtPlanting, keepoutsOf } from './district.js';
 import {
   chooseSpecies,
+  grow,
   hedgeAlong,
   plantAlong,
   plantSlot,
@@ -32,7 +34,7 @@ import {
   scatterIn,
   vergeAlong,
 } from './rules.js';
-import type { Keepouts, PlantRecord, PlantingContext } from './types.js';
+import { NO_KEEPOUTS, type Keepouts, type PlantRecord, type PlantingContext } from './types.js';
 
 /**
  * A residential street, laid out the way the duplex reference is: a road
@@ -496,5 +498,28 @@ describe('plants in containers stay in proportion', () => {
         expect(p.spread, p.species).toBeLessThanOrEqual(container === 'pot' ? 0.85 : 1.25);
       }
     }
+  });
+});
+
+describe('planting blocks the player', () => {
+  it('blocks at the trunk, along a hedge and at a planter, not under the crown or at a grass tuft', () => {
+    const tree = grow('ob-tree', 'street-plane', { x: 0, z: 0 });
+    const hedge = hedgeAlong(
+      { id: 'ob-hedge', band: 'temperate', setting: 'front-garden', keepouts: NO_KEEPOUTS },
+      { x: 10, z: 0 },
+      { x: 20, z: 0 },
+    );
+    const tuft = grow('ob-grass', 'feather-grass', { x: 30, z: 0 });
+    const tub = grow('ob-tub', 'round-box', { x: 40, z: 0 }, { container: 'planter', soil: 0.6 });
+    const roof = grow('ob-roof', 'young-birch', { x: 50, z: 0, y: 12 });
+    const boxes = plantObstacles([tree, ...hedge, tuft, tub, roof]);
+    const blocks = (x: number, z: number): boolean =>
+      boxes.some((b) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ);
+    expect(blocks(0, 0)).toBe(true);
+    expect(blocks(1.5, 0)).toBe(false);
+    expect(blocks(15, 0)).toBe(true);
+    expect(blocks(30, 0)).toBe(false);
+    expect(blocks(40, 0)).toBe(true);
+    expect(blocks(50, 0)).toBe(false);
   });
 });

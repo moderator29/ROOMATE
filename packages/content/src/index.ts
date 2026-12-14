@@ -62,8 +62,10 @@ export * from './city/hospital.js';
 export * from './city/people.js';
 export * from './flight/index.js';
 export * from './building/index.js';
+export * from './mall/index.js';
 export * from './transit/index.js';
-export * from './vehicle/makers.js';
+export * from './vehicle/makerLooks.js';
+export * from './vehicle/identity.js';
 export * from './vehicle/models/index.js';
 export * from './rail/index.js';
 export * from './larder/index.js';
@@ -82,20 +84,10 @@ export * from './spin/index.js';
 export * from './travel/beats.js';
 export * from './humour.js';
 export * from './wardrobe/outfits.js';
+export * from './road/index.js';
 export * from './activity/index.js';
 export * from './atwork/index.js';
 export * from './brands/index.js';
-/*
- * Lane 11's brand bible and Lane 19's vehicle makers both export these four
- * names. The game reads Lane 19's (the vehicle designer's grilles and paints),
- * so they are named here explicitly; the two lanes merge the sets (coordinator).
- */
-export {
-  VEHICLE_MAKERS,
-  type MakerTier,
-  type MarkShape,
-  type VehicleMaker,
-} from './vehicle/makers.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';

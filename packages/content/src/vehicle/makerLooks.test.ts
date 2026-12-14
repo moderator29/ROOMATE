@@ -1,14 +1,17 @@
 /**
- * The maker family holds together, and none of it is a real car company.
+ * Every maker in the brand bible has one look, and nothing a player reads on
+ * a vehicle is a real car company.
  *
  * This file names real makers and real model names on purpose, in order to
  * forbid them: it is the guard the vehicle design's acceptance test 8 asks
- * for ("no real car maker, model or badge anywhere"). Nothing here reaches
- * a player.
+ * for ("no real car maker, model or badge anywhere"). It checks the brand
+ * bible's maker names, every paint name and every model name. Nothing here
+ * reaches a player.
  */
 
 import { describe, expect, it } from 'vitest';
-import { VEHICLE_MAKERS, makerById, type MakerId } from './makers.js';
+import { VEHICLE_MAKERS } from '../brands/makers.js';
+import { MAKER_LOOKS, makerLook } from './makerLooks.js';
 import { VEHICLE_DESIGNS, designById } from './models/index.js';
 
 /** Real car, van, bus and motorbike makers. Whole names, lower case. */
@@ -146,63 +149,44 @@ const REAL_MODELS = [
 
 const words = (text: string): string => ` ${text.toLowerCase().replace(/[^a-z]+/g, ' ')} `;
 
-describe('the six vehicle makers', () => {
-  it('are six, each with its own id, name and mark', () => {
-    expect(VEHICLE_MAKERS).toHaveLength(6);
-    expect(new Set(VEHICLE_MAKERS.map((m) => m.id)).size).toBe(6);
-    expect(new Set(VEHICLE_MAKERS.map((m) => m.name)).size).toBe(6);
-    for (const maker of VEHICLE_MAKERS) expect(maker.mark.length).toBeGreaterThan(0);
-  });
-
-  it('draw every mark inside the unit square', () => {
-    for (const maker of VEHICLE_MAKERS) {
-      for (const shape of maker.mark) {
-        for (const [x, y] of [shape.outer, ...(shape.holes ?? [])].flat()) {
-          expect(x, maker.id).toBeGreaterThanOrEqual(0);
-          expect(x, maker.id).toBeLessThanOrEqual(1);
-          expect(y, maker.id).toBeGreaterThanOrEqual(0);
-          expect(y, maker.id).toBeLessThanOrEqual(1);
-        }
-        expect(shape.outer.length, maker.id).toBeGreaterThanOrEqual(3);
-      }
-    }
-  });
-
-  it('are found by id', () => {
-    const ids: MakerId[] = ['solenne', 'torvane', 'ironbark', 'oriel', 'ostler', 'kavra'];
-    for (const id of ids) expect(makerById(id).id).toBe(id);
+describe('maker looks', () => {
+  it('give every maker in the brand bible exactly one look, and no other', () => {
+    expect(MAKER_LOOKS.map((l) => l.id).sort()).toEqual(VEHICLE_MAKERS.map((m) => m.id).sort());
   });
 
   it('offer paints as hex colours, with no premium paint on an entry maker', () => {
-    for (const maker of VEHICLE_MAKERS) {
-      expect(maker.paints.length, maker.id).toBeGreaterThanOrEqual(4);
-      for (const paint of maker.paints) expect(paint.hex).toMatch(/^#[0-9a-f]{6}$/);
-      if (maker.tier === 'entry')
+    for (const look of MAKER_LOOKS) {
+      expect(look.paints.length, look.id).toBeGreaterThanOrEqual(4);
+      for (const paint of look.paints) expect(paint.hex).toMatch(/^#[0-9a-f]{6}$/);
+      if (look.tier === 'entry')
         expect(
-          maker.paints.some((p) => p.premium),
-          maker.id,
+          look.paints.some((p) => p.premium),
+          look.id,
         ).toBe(false);
     }
   });
 
-  it('keep taglines to twelve words', () => {
+  it('lacquer premium and extreme makers, and leave affordable ones plain', () => {
     for (const maker of VEHICLE_MAKERS) {
-      expect(maker.tagline.split(/\s+/).length, maker.id).toBeLessThanOrEqual(12);
+      const tier = makerLook(maker.id).tier;
+      if (maker.tier === 'affordable') expect(tier).toBe('entry');
+      if (maker.tier === 'premium' || maker.tier === 'extreme') expect(tier).toBe('high');
     }
   });
 
   it('list only models that exist, made by them', () => {
-    for (const maker of VEHICLE_MAKERS) {
-      for (const id of maker.lineup) expect(designById(id)?.maker, id).toBe(maker.id);
+    for (const look of MAKER_LOOKS) {
+      for (const id of look.lineup) expect(designById(id)?.maker, id).toBe(look.id);
     }
     for (const design of VEHICLE_DESIGNS) {
-      expect(makerById(design.maker).lineup, design.id).toContain(design.id);
+      expect(makerLook(design.maker).lineup, design.id).toContain(design.id);
     }
   });
 
   it('borrow no real maker or model name, whole or in part', () => {
     const ours = [
-      ...VEHICLE_MAKERS.flatMap((m) => [m.name, ...m.paints.map((p) => p.name)]),
+      ...VEHICLE_MAKERS.map((m) => m.name),
+      ...MAKER_LOOKS.flatMap((l) => l.paints.map((p) => p.name)),
       ...VEHICLE_DESIGNS.map((d) => d.name),
     ];
     const hits: string[] = [];

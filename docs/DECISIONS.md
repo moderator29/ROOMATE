@@ -2357,6 +2357,36 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers (superseded the same night, see below).**
+  - What: Lane 19 first drew six makers of its own (`vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". Lane 11's brand bible landed with its own list at the same time.
+- **One list of makers: Lane 11's brand bible. Lane 19 keeps their looks.**
+  - What: the makers are `packages/content/src/brands/makers.ts` (Pebble, Everyway, Wrenmoor, Ironvale, Halcyra, Arrowmere, Kestrava, Nippa, Hushride, Gravelle, Longstroke, Sabrecut), with their names, tiers, segments, badges and dealerships. Lane 19's `packages/content/src/vehicle/makerLooks.ts` adds one look per maker, keyed by the same ids: light signature, grille, wheel style, rim, caliper and trim finishes, paints, cabin colours, badge finish and size, plate and upholstery. The clearcoat tier comes from the bible's market tier. Lane 19's six names (Solenne, Torvane, Ironbark, Oriel, Ostler, Kavra) are retired before any player saw them; Nocturne and Ledger are now Halcyra models (`halcyra-nocturne`, `halcyra-ledger`). The no-real-name test now checks the bible's maker names, every paint name and every model name.
+  - Why: the coordinator's ruling: one brand bible and one mark pipeline, never two lists. A badge on a car is the same mark as on the dealership's totem and the key fob.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
+- **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
+
+## 14 December 2026, late night: the mall's storey (Lane 20)
+
+- **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2
+  sets 4.5 m for a shop ground floor; that is a street shop. Lane 9's study
+  (`docs/research/library/mall-interior.md`) puts malls at 5 to 6 m, and both of the
+  founder's mall references (`ref-mall-atrium-skylight.jpg`,
+  `ref-mall-gallery-boutiques.jpg`) are visibly taller. The mall keeps 4.5 m as the
+  floor and takes 5.5 m as its size. The number is `MALL_STOREY.height` in
+  `packages/content/src/mall/tuning.ts`; escalator runs and lift stops follow it.
+- **Floor reflections come from one cube probe captured at load**, not a planar
+  reflector, so the mall costs one extra six-sided render once and nothing per frame.
+  A planar reflector on the atrium floor stays a high-tier option for Lane 23.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
@@ -2365,6 +2395,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+<<<<<<< HEAD
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
 - **Six fictional makers.**
@@ -2378,6 +2409,8 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
 
+=======
+>>>>>>> origin/claude/cloud-a-city
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2425,3 +2458,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
+<<<<<<< HEAD
+=======
+
+## 14 December 2026, late night: Lane 21, roads
+
+- **The road kit generates its textures at load until approved CC0 sets arrive.**
+  - What: asphalt, paving, granite, tactile and grass maps (albedo, roughness, normal) are built from the numbers in `content/road/surface.ts`, seeded, behind one hook (`setRoadMaterialSet`) that takes Lane 2's KTX2 sets.
+  - Why: no third-party asset may be imported without the main coordinator's approval, and the first load stays under 8 MB. Generated maps cost 0 bytes to download and look the same on every device.
+- **Lamps light the road through shared uniforms, not scene lights.**
+  - What: the 24 nearest lamps and signal heads (8 on the low tier) reach the road's materials as view-space points; the shader lights a pool on the ground and a longer specular glint for wet reflections, with three's own physical BRDF.
+  - Why: thirty point lights would multiply every material's cost; this costs no draw calls and gives the rainy references' long reflections.
+- **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
+- **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
+- No new dependency.
+>>>>>>> origin/claude/cloud-a-city

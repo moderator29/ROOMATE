@@ -1,16 +1,16 @@
 /** Lane 19's designed vehicles: the specs, the anchors and the curves they share. */
 
-import { SOLENNE_LEDGER } from './solenne-ledger.js';
-import { SOLENNE_NOCTURNE } from './solenne-nocturne.js';
+import { HALCYRA_LEDGER } from './halcyra-ledger.js';
+import { HALCYRA_NOCTURNE } from './halcyra-nocturne.js';
 import type { VehicleDesign } from './types.js';
 
 export * from './types.js';
 export * from './anchors.js';
 export * from './profile.js';
-export { SOLENNE_LEDGER, SOLENNE_NOCTURNE };
+export { HALCYRA_LEDGER, HALCYRA_NOCTURNE };
 
 /** Every designed vehicle, in the founder's category order. */
-export const VEHICLE_DESIGNS: readonly VehicleDesign[] = [SOLENNE_NOCTURNE, SOLENNE_LEDGER];
+export const VEHICLE_DESIGNS: readonly VehicleDesign[] = [HALCYRA_NOCTURNE, HALCYRA_LEDGER];
 
 /** A design by id, or `undefined`. */
 export function designById(id: string): VehicleDesign | undefined {

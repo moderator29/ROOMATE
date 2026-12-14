@@ -1,45 +1,126 @@
-# The vehicle makers of ROOMATE (Lane 19, 14 December 2026)
+# How the city's vehicle makers look (Lane 19, 14 December 2026)
 
-**Draft.** The collection programme (shortlist, contract, pipeline, expansion) moved to
-Lane 30 on Cloud D by the founder's ruling. Lane 19 keeps the makers' look and design
-language and builds its own traffic models to Lane 30's contract.
+**Who owns what.** The makers are Lane 11's brand bible:
+`packages/content/src/brands/makers.ts` and `docs/world/BRANDS.md` (names, tiers,
+segments, badges, dealerships). Lane 30 owns the vehicle collection: the sourcing, the
+contract (`docs/design/VEHICLE-CONTRACT.md`), the pipeline, the first proof. **Lane 19
+owns how each maker looks on a vehicle** — the light signature, grille, wheels, paint,
+cabin, badge finish and plate — and its own traffic models, built to Lane 30's
+contract. Lane 19's first six maker names were retired on 14 December, late night, and
+folded into the bible's makers (`docs/DECISIONS.md`).
 
-Six invented makers make every vehicle in the world. The data is
-`packages/content/src/vehicle/makers.ts`; the object contract is
-`docs/design/VEHICLE-CONTRACT.md`. Every name is checked against real makers and model
-names by `packages/content/src/vehicle/makers.test.ts` and registered in
-`docs/world/NAMING.md`. We take the excitement of the great makers, never a shape, a
-badge, a grille or a name. The marks are drawn as polygons in a unit square and shown
-by the showroom at `vehicles.html?view=marks`.
+## One look per maker
 
-| Maker        | Builds                                                            | Tier  | Who buys one                                    | Mark                                             | Lights                                                                          | Grille                                        | Wheel                                    |
-| ------------ | ----------------------------------------------------------------- | ----- | ----------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------- |
-| **Solenne**  | Luxury saloons, executive cars                                    | high  | The Boss; anyone arriving somewhere at night    | A crescent over a short level line               | `blade`: one thin bar with a hook at the outer end, a light bar across the boot | Wide, low, framed, a field of small crescents | Ten thin polished spokes                 |
-| **Torvane**  | Sports cars, supercars                                            | high  | The top of the money ladder                     | Two forward-leaning bars, sheared apart          | `split-slash`: two short slashes per lamp                                       | None above the bumper; one wide low intake    | Five split spokes, a turbine twist, dark |
-| **Ironbark** | Four-by-fours, pickups                                            | mid   | Hillcrest families; anyone who goes off the map | Three staggered strata in a rounded frame        | `square-bar`: a square lamp with a bar across                                   | Three heavy horizontal bars                   | Six broad dark spokes                    |
-| **Oriel**    | Family cars, compacts, hatchbacks; the taxi base                  | mid   | Most of the city                                | A bay window, three panes                        | `round-pair`: soft rounded lamps with rings                                     | A slim slot and a mesh below                  | A near-flat aero disc                    |
-| **Ostler**   | Vans, delivery vans, buses, ambulances, fire engines, police vans | entry | Fleets and services                             | A horseshoe, open at the top, with a yoke across | `tall-block`: tall stacked lamps                                                | A big square honeycomb                        | Pressed steel, eight holes               |
-| **Kavra**    | Motorbikes, scooters (and bicycles until a cycle maker is needed) | mid   | The Rider; couriers                             | Two quick slashes and a dot                      | `split-slash`                                                                   | —                                             | Five split spokes                        |
+From `packages/content/src/vehicle/makerLooks.ts`. Each answers the design language and
+light line the bible gives the maker. The clearcoat tier follows the bible's market tier
+(affordable: plain lacquer; middle: clearcoat; premium and extreme: full clearcoat).
 
-## Design language, in one line each
+| Maker (bible) | Tier       | Lights        | Grille           | Wheel       | Badge (front/rear) | Plate   | Cabin   |
+| ------------- | ---------- | ------------- | ---------------- | ----------- | ------------------ | ------- | ------- |
+| Pebble        | affordable | `round-pair`  | slot             | aero disc   | chrome / chrome    | private | cloth   |
+| Everyway      | affordable | `square-bar`  | honeycomb        | steel       | chrome / chrome    | fleet   | vinyl   |
+| Wrenmoor      | middle     | `split-slash` | slot             | multi-spoke | chrome / chrome    | private | cloth   |
+| Ironvale      | middle     | `square-bar`  | bar stack        | six chunky  | dark / dark        | private | leather |
+| Halcyra       | premium    | `blade`       | crescent lattice | multi-spoke | lit / chrome       | private | leather |
+| Arrowmere     | premium    | `split-slash` | intake           | split five  | dark / dark        | private | suede   |
+| Kestrava      | extreme    | `split-slash` | intake           | split five  | lit / dark         | private | suede   |
+| Nippa         | affordable | `round-pair`  | —                | steel       | chrome / chrome    | square  | vinyl   |
+| Hushride      | middle     | `blade`       | —                | aero disc   | lit / chrome       | square  | vinyl   |
+| Gravelle      | middle     | `tall-block`  | —                | six chunky  | dark / dark        | square  | vinyl   |
+| Longstroke    | premium    | `round-pair`  | —                | multi-spoke | chrome / chrome    | square  | leather |
+| Sabrecut      | extreme    | `split-slash` | —                | split five  | lit / dark         | square  | vinyl   |
 
-- **Solenne:** long bonnet, formal glasshouse, chrome round the glass, a quiet face. Clearcoat paint in deep, smoky colours; tan cabins.
-- **Torvane:** low and wide, cabin pushed forward, a wedge nose, the engine behind the seats on the supercar. Solid reds, silvers and teals; black cabins with gold stitching.
-- **Ironbark:** upright, square shoulders, black arch cladding, real ground clearance. Earth colours.
-- **Oriel:** friendly, rounded, honest; big glass for a family to see out of. Pastel and everyday colours.
-- **Ostler:** working shapes: tall, flat-sided, tough bumpers; fleet white, overcast grey and navy, carried in service colours by the city's services (care, civic and fire marks from `VEHICLES.md` §4.2).
-- **Kavra:** exposed frames, tanks and forks, never a box; scarlet, asphalt, volt yellow, ice.
+The light signatures, drawn as the parts of a real cluster (`identity/signatures.ts`):
 
-## Lineup so far
+- `blade`: one thin bar of light with a short hook at the outer end, and a bar across the tail.
+- `split-slash`: short forward-leaning slashes per lamp.
+- `round-pair`: soft rounded lamps with a ring inside.
+- `square-bar`: a squared lamp with a bar across it.
+- `tall-block`: tall stacked lamps at the corner.
 
-| Model                | Category                          | Status                                   |
-| -------------------- | --------------------------------- | ---------------------------------------- |
-| Solenne **Nocturne** | Luxury saloon, 5.18 m             | Built in code, three LODs; being refined |
-| Solenne **Ledger**   | Executive four-door coupe, 4.96 m | Built in code, three LODs; being refined |
+**What the bible's light lines ask for that the five signatures only approximate**
+(to add as their models are built): Wrenmoor's "three-feather" running lights,
+Ironvale's round lamps in square bezels with a roof bar of spots, Hushride's continuous
+light ring, Kestrava's ice-blue tail line, Longstroke's two round tails on a chrome bar.
 
-The rest of the lineup follows the collection programme in `docs/LANES.md`: a sourced
-shortlist first, then one car, one superbike and one scooter proven in the running game,
-then category by category.
+## The identity kit: dressing any model as one of our makers
+
+Lane 30 sources the collection; Lane 19 owns how each maker looks. The kit applies a
+maker's look to **any model that meets `docs/design/VEHICLE-CONTRACT.md`**, sourced or
+built in code.
+
+### Data (`packages/content`)
+
+| Table                         | File                  | What it holds                                                                                                                                                                                                                                                           |
+| ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VEHICLE_MAKERS`, `makerById` | `vehicle/makers.ts`   | Per maker: name, tagline, tier, mark polygons, mark colour, light signature, grille, wheel style, rim and caliper colours, trim colour, paints (name, hex, finish, premium), cabin colours, `badge` finish and size front and rear, `plate` style, `upholstery`, lineup |
+| `PAINT_FINISHES`              | `vehicle/identity.ts` | Base coat per finish: `solid`, `metallic`, `pearl`, `matte` (metalness, roughness)                                                                                                                                                                                      |
+| `PAINT_COAT`                  | `vehicle/identity.ts` | Lacquer per tier: `entry` none, `mid` clearcoat 0.8 at 0.09, `high` clearcoat 1 at 0.035, with a roughness floor                                                                                                                                                        |
+| `PLATE_STYLES`                | `vehicle/identity.ts` | `private`, `fleet`, `service`, `square` (two-wheelers): field, ink, border, size. A fleet number only, never a word                                                                                                                                                     |
+| `UPHOLSTERY`                  | `vehicle/identity.ts` | `leather`, `suede`, `cloth`, `vinyl`: roughness and sheen                                                                                                                                                                                                               |
+
+### Client (`apps/client/src/world/vehicle/design/`)
+
+```ts
+// Dress a loaded model as a maker. Returns lamp materials for setVehicleLamps.
+dressVehicle(root: Object3D, makerId: string,
+             { detail: 'near' | 'mid' | 'far', paint?: MakerPaint, plate?: string }): DressedVehicle
+
+// Light it (also works on a procedural car from buildVehicle).
+setVehicleLamps(target, { lights, brake, indicator: 'none' | 'left' | 'right' | 'hazard',
+                          blinkOn, reverse })
+
+// The pieces, for anyone building their own:
+vehicleMaterials(look, paint, detail, plateText, inlayColour) // materials.ts: every surface
+badgeGeometry(bibleMark, sizeM, solid); badgeSlot(finish); inlayColour(maker) // identity/badge.ts
+lampDrawing(signature, 'head' | 'tail', wM, hM)      // identity/signatures.ts: the cluster parts
+signatureMask(signature, end, slots, aspect, size?)  // identity/mask.ts: an emissive mask texture
+buildWheel(dims, wheelStyle, materials, detail, facing) // wheel.ts: the maker's wheel, if a model's own is replaced
+plateTexture(text, PLATE_STYLES[style])              // textures.ts
+```
+
+What `dressVehicle` does:
+
+1. **Swaps materials by name.** Every material named for a surface in the contract (§8:
+   `paint`, `glass`, `trim`, `chrome`, `rim`, `caliper`, `seat`, `dash`, `plate`, `head`,
+   `drl`, `tail`, `brake`, `indicatorLeft`, `indicatorRight`, `reverse` …) becomes the
+   maker's. A material with no name is matched by its mesh's name. A single `indicator`
+   material is split left and right by which side of the car its mesh is on. Anything
+   else is left as the model made it.
+2. **Lays the maker's parts on anchor empties.**
+   - `lamp-head-left|right`, `lamp-tail-left|right`: the maker's light signature as
+     thin layered decals, each part on its own lamp material, so head, running lights,
+     tail, brake, reverse and each indicator switch separately. Far away a lamp is one
+     shape.
+   - `badge-front`, `badge-rear`: the brand bible's mark, as a thin solid near and a
+     flat shape at mid. Its first colour is the metal — chrome, dark chrome, or a lit
+     insert that glows with the running lights (Halcyra's, Kestrava's and Sabrecut's
+     fronts, Hushride's nose) — and its other colours are an enamel inlay in the
+     maker's palette.
+   - `plate-front`, `plate-rear`: the maker's plate style with a fleet number.
+
+   An empty's +Z points out of the skin and its +X is the viewer's right; its scale x
+   and y are the part's width and height in metres. The drawing's outer edge always
+   points to the car's side.
+
+3. **Returns** the materials and the added decal groups.
+
+For a sourced lamp lens that already has UVs across its face, use `signatureMask` as
+the lens material's `emissiveMap` instead of decals.
+
+Tested by `identity/dress.test.ts`: every maker in the bible on a stand-in sourced model, lamps
+switching, the far level, and the masks. Seen at `vehicles.html?view=identity` (fronts
+in the top two rows, rears below; `&light=night&lamps=left|brake`) and
+`vehicles.html?view=marks`. Shots: `docs/screens/vehicles/lane19-identity-*.jpg`.
+
+## Lane 19's models
+
+| Model                             | Maker   | Category                          | Status                                                          |
+| --------------------------------- | ------- | --------------------------------- | --------------------------------------------------------------- |
+| **Nocturne** (`halcyra-nocturne`) | Halcyra | Luxury saloon, 5.18 m             | Built in code, three LODs; hero-distance work stopped by ruling |
+| **Ledger** (`halcyra-ledger`)     | Halcyra | Executive four-door coupe, 4.96 m | Built in code, three LODs; hero-distance work stopped by ruling |
+
+Next: the cheap traffic models (mid and far levels, instanced stand-ins) per body type.
 
 ## Never
 

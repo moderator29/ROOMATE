@@ -111,18 +111,41 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
 - [x] Context theme layer, accent only: `packages/content/src/themes.ts`,
       `styles/themes.css`, `useContextTheme()` / `useActivityTheme()`.
       **Implemented**; evidence `docs/screens/hud/after-choices-*.png`.
-- [ ] Compact HUD (D-001): status chip, slim quest line, docked choices, stick
-      under the thumb, hide key (H). **In progress**: shots taken, layout spec
-      being brought green at all four sizes.
+- [x] Design system v2 (BUILD-FLOW ruling 4): `--key` 40/36 inside a 44 px
+      `reach`, `--chip` 28, `--icon` 18, sharper corners, no lip or sheen,
+      type a step smaller; kit moved (Button, IconButton, HotKey, Chip,
+      ChoiceButton, MenuRow, OptionTile, TabBar, RadialMenu, CoinChip).
+      **Implemented**; doc `docs/design/DESIGN-SYSTEM.md` §1a.
+- [x] Compact HUD under 10% of every playing size: 780x360 9.9%, 844x390
+      8.4%, 1180x820 5.4%, 1440x900 4.0% (`tests/e2e/hud-layout.spec.ts`).
+      Status chip, slim quest chip, docked choices, stick under the thumb,
+      hide key (H), offline as a small key. **Tested.** 780x360 has little
+      headroom: **Needs improvement** (one more control folded).
+- [ ] The sweep onto v2, every screen first page to last (the founder sees
+      it once, finished): opening, menu, creator, pause, settings, phone,
+      wallet, inventory, jobs, housing, travel, help, loading, empty and
+      error states; dealership screens for Lane 12. Hand-written buttons in
+      screens compose `reach` (the global floor is now `--key`).
+      **Not started.**
+- [ ] Premium cards placed on Lane 5's screens (directive 2026-12-14
+      vehicle collection): vehicle purchase as an automotive presentation,
+      destination, property and shop cards. Lane 25 builds the card parts and
+      the 360° showroom; Lane 5 places them. **Blocked** on Lane 25's parts.
+- [ ] Character creation: big preview, studio lighting, smooth camera, our
+      raccoons kept (content by Lane 4 on Lane 5's system). **Not started.**
+- [ ] Restyle every screen with Lane 25's icon and button families as they
+      land; never a second set. **Blocked** on Lane 25.
+- [ ] Settings: two volume sliders, Ambience and Voices, laid out now; wired
+      to Lane 16's store keys when the coordinator sends them. **Not started.**
+- [ ] Menus still in v1 kit corners/edges where screens draw their own:
+      audit and list each. **Needs improvement.**
 - [ ] HUD settings: move, size and opacity, with reset. **Not started.**
 - [ ] Contextual actions only near their target, never an impossible one.
       **Not started.**
 - [ ] The first seconds: live world camera, animated identity, returning and
       first-time flows, skip. **Not started.**
-- [ ] The map as a navigation product, per the master directive's flow
-      (search, categories, zoom levels with clustering, panels with distance
-      and time, Go here, confirm, transport options with fare and transfers,
-      route line, arrival). Journeys are Lane 1's. **Not started.**
+- [ ] The map as a navigation product: **moved to Lane 15** (14 December
+      night), built on the v2 kit. Lane 5 had no map work in progress.
 - [ ] Every other screen: character studio, phone, wallet, messages,
       inventory, shopping, settings, notifications, dealership with a
       rotating 3D preview, compare and specs. **Not started.**

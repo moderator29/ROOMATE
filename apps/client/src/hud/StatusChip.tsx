@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Route } from 'lucide-react';
-import { HUD_METERS, NEED_ALERT, j, t, type HudMeterKey } from '@roomate/content';
+import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
 import { Avatar, haptic, needLevel, useFlashOnChange, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { playSound } from '../audio/bus.ts';
@@ -57,7 +57,7 @@ function MiniMeter({ meterKey, value }: MiniMeterProps): React.JSX.Element {
       className={cx(styles.mini, moved === 'down' && styles.needFell)}
       data-level={level}
       style={vars({
-        '--fill': `${String(Math.max(0, Math.min(100, Math.round(value))))}%`,
+        '--fill': String(Math.max(0, Math.min(100, Math.round(value))) / 100),
       })}
       data-testid={`mini-${meterKey}`}
     >
@@ -80,9 +80,9 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
   const [open, setOpen] = useState(false);
   const shown = roommates.slice(0, FACES);
-  const spoken = HUD_METERS.map(
-    (meter) => `${meter.label} ${String(Math.round(meters[meter.key]))}`,
-  ).join(', ');
+  const spoken = formatList(
+    HUD_METERS.map((meter) => `${meter.label} ${String(Math.round(meters[meter.key]))}`),
+  );
 
   return (
     <div className={styles.status} data-testid="hud-strip">

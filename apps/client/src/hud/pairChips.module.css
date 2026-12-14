@@ -20,7 +20,7 @@
  */
 .dock {
   position: absolute;
-  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-3));
+  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-3));
   width: min(240px, calc(25vw - var(--s-3)));
@@ -61,7 +61,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: var(--s-2);
   align-items: flex-end;
   margin: 0;
   padding: 0;
@@ -72,7 +72,8 @@
   display: flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: 44px;
+  position: relative;
+  min-height: var(--key);
   width: 100%;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
   border: var(--outline-w) solid var(--c-ink);
@@ -94,8 +95,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--c-gold);
@@ -210,13 +211,13 @@
   }
 
   .mark {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .shut {
     justify-content: center;
-    width: var(--touch-min);
+    width: var(--key);
     padding: 0;
   }
 
@@ -244,4 +245,11 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+/* Drawn at `--key`, pressed at 44 (design system v2). */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
 }

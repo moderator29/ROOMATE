@@ -42,17 +42,17 @@ Five rules every screen follows:
 "All the containers buttons icons etc should change and looks smaller." v2 is
 the current system; everything below is written to it.
 
-| Token | Value | Rule |
-| --- | --- | --- |
-| `--key` | 40 px, 36 px under `max-height: 560px` | what a control looks like to the eye |
-| `--touch-min` | 44 px | what a control answers; never smaller |
-| `--key-reach` | `(44 - key) / 2` | the invisible margin that makes up the difference |
-| `--chip` | 28 px | a reading or a tag: the hour, a count, a filter |
-| `--icon` | 18 px | every icon in a control, row, tab or status |
-| `--radius-key` / `-m` / `-l` | 10 / 8 / 12 px | sharper than v1 (14 / 12 / 16) |
-| `--outline-w` | 1 px | few borders; panels use the decorative hairline |
-| `--lip-h`, `--sheen` | 0, none | no moulded-plastic lip or highlight |
-| type | display 22/28/36, title 16/20/24, heading 15/16/18, body 14/14/15 (short/phone/tall) | 14 px is the floor |
+| Token                        | Value                                                                                | Rule                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `--key`                      | 40 px, 36 px under `max-height: 560px`                                               | what a control looks like to the eye              |
+| `--touch-min`                | 44 px                                                                                | what a control answers; never smaller             |
+| `--key-reach`                | `(44 - key) / 2`                                                                     | the invisible margin that makes up the difference |
+| `--chip`                     | 28 px                                                                                | a reading or a tag: the hour, a count, a filter   |
+| `--icon`                     | 18 px                                                                                | every icon in a control, row, tab or status       |
+| `--radius-key` / `-m` / `-l` | 10 / 8 / 12 px                                                                       | sharper than v1 (14 / 12 / 16)                    |
+| `--outline-w`                | 1 px                                                                                 | few borders; panels use the decorative hairline   |
+| `--lip-h`, `--sheen`         | 0, none                                                                              | no moulded-plastic lip or highlight               |
+| type                         | display 22/28/36, title 16/20/24, heading 15/16/18, body 14/14/15 (short/phone/tall) | 14 px is the floor                                |
 
 How a control gets its 44 px: compose `reach` (or `reachChip` for a 28 px
 chip) from `ui/surface.module.css`. It adds an invisible absolutely

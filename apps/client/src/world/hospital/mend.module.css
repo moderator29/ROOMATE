@@ -21,15 +21,12 @@
 }
 
 .face {
+  composes: disc from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: 50%;
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
 }
 
 .who {
@@ -74,12 +71,10 @@
 }
 
 .tier {
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
 }
 
 .tierHead {
@@ -111,12 +106,10 @@
 }
 
 .bill {
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
 }
 
 .billTitle {
@@ -153,6 +146,7 @@
 /* ---- The stay chip, along the top ---- */
 
 .chip {
+  composes: glass from '../../ui/surface.module.css';
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: 50%;
@@ -161,13 +155,8 @@
   gap: var(--s-2);
   align-items: center;
   max-width: min(320px, 44vw);
-  min-height: var(--touch-min);
+  min-height: var(--key);
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-pill);
-  background: var(--c-night);
-  box-shadow: var(--shadow-card);
-  color: var(--c-cream);
   transform: translateX(-50%);
   animation: chipIn var(--dur-base) var(--ease) backwards;
   pointer-events: none;
@@ -177,13 +166,13 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background:
     radial-gradient(closest-side, var(--c-night) 78%, transparent 80%),
-    conic-gradient(var(--c-gold) calc(var(--p) * 360deg), var(--c-night-line) 0);
-  color: var(--c-gold);
+    conic-gradient(var(--theme-accent) calc(var(--p) * 360deg), var(--c-night-line) 0);
+  color: var(--theme-accent);
 }
 
 .chipText {

@@ -126,7 +126,8 @@ svg.lucide {
   stroke-width: 2.25;
 }
 
-:where(button, a, [role='button'], [role='status'], [role='tab'], [role='img']) svg.lucide:not(.art) {
+:where(button, a, [role='button'], [role='status'], [role='tab'], [role='img'])
+  svg.lucide:not(.art) {
   width: var(--icon);
   height: var(--icon);
 }

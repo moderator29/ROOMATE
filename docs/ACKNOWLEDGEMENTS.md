@@ -72,6 +72,7 @@ destination navigation) and §13 (complete frontend redesign).
   by the wordmark and the boot screen; the context theme layer now tints the
   accent only (choice marks and edge rules, place headers, markers). Then the
   compact HUD hand-back, then the map flow as the directive describes it.
+
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
 Read in full on 14 December: QUALITY-BAR.md with the 19:00 addition, the master directive

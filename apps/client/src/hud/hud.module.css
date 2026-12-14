@@ -172,7 +172,7 @@
 .miniFill {
   position: absolute;
   inset: auto 0 0;
-  height: var(--fill);
+  height: calc(var(--fill) * 100%);
   border-radius: inherit;
   transition: height var(--dur-slow) var(--ease);
 }

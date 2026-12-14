@@ -209,7 +209,7 @@ Mend's nurse is (`MEND_STAFF`). One-word names, global, no nationality.
 | Who                             | Where and when                                            | What they do and say                                                                                         |
 | ------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **Bram**, gateman               | Gatehouse; at the wicket from 07:30 to 08:15 and at 15:30 | Checks cards, signs visitors in, closes the gate at the bell, whistles, waves at the bus                     |
-| **Juno**, registrar             | Admissions desk, 08:00 to 17:00                           | Takes applications, books exams, stamps approvals, issues cards                                              |
+| **Tilly**, registrar            | Admissions desk, 08:00 to 17:00                           | Takes applications, books exams, stamps approvals, issues cards                                              |
 | **Quill**, head                 | Head's office; in the courtyard at assembly               | Speaks at assembly, hands out certificates, gives the scholarship                                            |
 | **Tock**, invigilator           | Exam hall on exam days                                    | Reads the rules, starts and stops the clock, collects papers                                                 |
 | **Basil**, cooking teacher      | Teaching kitchen                                          | Teaches Cooking                                                                                              |
@@ -289,7 +289,7 @@ in brackets.
    topics. Nothing is hidden behind the fee.
 4. **Why this course?** One question, three answers in the character's voice
    ("For the money." / "I actually like it." / "Someone bet me I couldn't.").
-   No wrong answer. It decides which line Juno says when the player arrives,
+   No wrong answer. It decides which line Tilly says when the player arrives,
    and which humour line follows the result.
 5. **Choose a timetable.** Morning (09:00 to 12:00) or Evening (18:00 to
    21:00). Evening exists for raccoons with day shifts; it is the old Night
@@ -372,17 +372,17 @@ it is tuning (`SCHOOL.passMark`). [`approved` or `refused`]
     serving" display reads 40, then 41, then 42, with a soft chime. Two NPCs
     ahead are served first (about 20 real seconds in all). The founder's
     "auto flow" is automatic; it is not instant.
-22. **At the desk.** Juno reads the letter, types, says the line chosen by
+22. **At the desk.** Tilly reads the letter, types, says the line chosen by
     the player's answer at step 4, and **stamps the form** (the stamp comes
     down with a satisfying thunk). Enrolment confirmed. [`enrolled`]
-23. **The photo.** Juno points to the stool. The raccoon sits in front of the
+23. **The photo.** Tilly points to the stool. The raccoon sits in front of the
     backdrop; the camera flashes. The player sees the photo and may retake it
     once ("Blinked. Again.").
-24. **The card.** The printer pushes out the card. Juno hands it over. It
+24. **The card.** The printer pushes out the card. Tilly hands it over. It
     lands in **Papers** (`student-card`, office Ringtail Academy Registry,
     valid for the term plus 30 days) with the photo just taken. A locker
     number is printed on it.
-25. **The timetable.** Juno hands a timetable; it lands in the phone's
+25. **The timetable.** Tilly hands a timetable; it lands in the phone's
     calendar with every session of the term, each with a reminder.
 26. **The tour (first time only, skippable).** A short walk with an arrow on
     the floor: locker, classroom, canteen, library, exam hall, out. Twenty real

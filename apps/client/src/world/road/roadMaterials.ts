@@ -253,12 +253,13 @@ radiance *= 1.0 + roadWet * ${(WET.envBoost - 1).toFixed(2)} + roadPuddle * ${WE
     float pool = pow(saturate(1.0 - pow(d / range, 4.0)), 2.0);
     float glint = pow(saturate(1.0 - pow(d / (range * ${WET.reflectionReach.toFixed(1)}), 4.0)), 2.0);
     float cone = lc.a > -1.0 ? smoothstep(lc.a, min(1.0, lc.a + 0.4), dot(-dir, roadDown)) : 1.0;
-    vec3 irradiance = saturate(dot(geometryNormal, dir)) * lc.rgb * cone / max(d * d, 1.0);
-    reflectedLight.directDiffuse += irradiance * pool * BRDF_Lambert(material.diffuseContribution);
-    reflectedLight.directSpecular += irradiance * glint * BRDF_GGX(dir, geometryViewDir, geometryNormal, material) * material.multiScatteringCompensation;
+    vec3 roadIrr = saturate(dot(geometryNormal, dir)) * lc.rgb * cone / max(d * d, 1.0);
+    reflectedLight.directDiffuse += roadIrr * pool * BRDF_Lambert(material.diffuseContribution);
+    reflectedLight.directSpecular += roadIrr * glint * BRDF_GGX(dir, geometryViewDir, geometryNormal, material) * material.multiScatteringCompensation;
   }
 }`,
       );
+  };
   material.customProgramCacheKey = () => `road-${kind}-${options.puddles ? 'p' : 'n'}`;
 }
 

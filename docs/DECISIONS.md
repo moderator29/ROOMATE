@@ -2280,6 +2280,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
   - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
 
+- **The asset intake (R-28) is `pnpm asset:intake`, with `pnpm asset:check` beside it.** Interface: `docs/design/ASSET-INTAKE.md`; budgets by kind: `packages/content/src/perf/assetBudgets.ts`.
+  - What: licence check, clean, simplify per level to the kind's triangle budget, join (named nodes kept), resize, KTX2, meshopt, then `ASSETS.csv` rows and a `CREDITS.md` line for CC-BY. Nothing is written if a level misses its budget. Accepted licences: CC0-1.0, CC-BY-4.0, CC-BY-3.0, ROOMATE-owned.
+  - Why: R-28, and Lane 34's Asset Gallery shares the script, so the contract is written down before anyone imports.
+- **New dev dependency: `ktx2-encoder` 0.5.1 (MIT), pinned.** It wraps the Basis Universal encoder (Apache-2.0) as WebAssembly, so KTX2 is made in Node without a native `toktx` binary, which this machine and a CI runner do not have. Build time only; nothing of it ships. 0.5.1 is from October 2025.
+- **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
+- **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**

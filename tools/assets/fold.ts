@@ -128,6 +128,7 @@ export function foldBatch(
           why: candidate.note ?? `Submitted by ${batch.lane}.`,
         },
       ],
+      notes: [],
       productionFiles: [],
       addedBy: batch.lane,
       addedOn: options.on,

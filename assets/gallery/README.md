@@ -162,8 +162,13 @@ until the intake has run, and the guard fails if an unapproved candidate has any
 pnpm assets:ingest                    # fold inbox/*.json into the register
 pnpm assets:ingest --check            # report only
 pnpm assets:preview <file-or-folder>  # four views and measured facts for each .glb / .gltf
+pnpm assets:preview <file> --thumbs <folder>   # also game thumbnails: <stem>.webp and <stem>-side.webp, 512 px, transparent
+pnpm assets:fetch <id> | --missing | --all     # refill the local cache of candidate files
+pnpm assets:diet                      # every candidate picture to an 800 px .webp, paths rewritten
+pnpm assets:founder-list              # rewrite docs/design/ASSET-FOUNDER-LIST.md
+pnpm assets:status <id> note --by <who> --why "<remark>"   # a remark that does not move the status
 pnpm assets:status <id> <status> --by <who> --why "<reason>" [--lane <lane>] [--licence-by <who>]
-pnpm assets:intake <id>               # approved assets only: validate, optimise, log, write to production
+pnpm assets:intake <id> --kind <kind> # approved assets only: the gate in front of Lane 23's asset:intake
 ```
 
 The gallery page itself is a developer tool: `pnpm --filter @roomate/client dev`

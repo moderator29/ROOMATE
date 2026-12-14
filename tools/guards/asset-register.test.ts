@@ -80,6 +80,12 @@ describe('assets/gallery in git', () => {
     expect(files.filter((path) => CACHE_ONLY.test(path))).toEqual([]);
   });
 
+  it('keeps every candidate picture as a .webp (pnpm assets:diet converts them)', () => {
+    expect(
+      files.filter((path) => /^assets\/gallery\/candidates\/.*\.(jpe?g|png)$/i.test(path)),
+    ).toEqual([]);
+  });
+
   it('stays under 15 MB', () => {
     const total = files.reduce((sum, path) => sum + statSync(`${REPO}${path}`).size, 0);
     expect(total, `${(total / 1_048_576).toFixed(1)} MB`).toBeLessThan(MAX_TRACKED_BYTES);

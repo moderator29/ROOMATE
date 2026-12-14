@@ -390,6 +390,17 @@ export function Inspector({
               {decision.assignedLane ?? 'Not assigned'}
             </Fact>
             <Fact label="Integration">{decision.integrationStatus.replace('-', ' ')}</Fact>
+            {asset.notes.length > 0 && (
+              <Fact label="Notes">
+                <ul className={styles.plainList}>
+                  {asset.notes.map((note, index) => (
+                    <li key={`${note.on}-${String(index)}`}>
+                      {note.on}, {note.by}: {note.text}
+                    </li>
+                  ))}
+                </ul>
+              </Fact>
+            )}
             <Fact label="History">
               <ol className={styles.plainList}>
                 {asset.history.map((line, index) => (

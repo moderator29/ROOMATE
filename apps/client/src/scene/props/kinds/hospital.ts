@@ -795,11 +795,12 @@ export function queueDisplay(o: InteriorObjectDef): Part[] {
   ];
   [-0.2, 0, 0.2].forEach((k, i) => {
     parts.push(
-      box(i === 1 ? PROPS.gold : PROPS.applianceShade, [w * k + w * 0.1, h / 2, face + 0.008], [
-        w * 0.14,
-        h * 0.5,
-        0.006,
-      ], i === 1 ? { surface: 'glow' } : {}),
+      box(
+        i === 1 ? PROPS.gold : PROPS.applianceShade,
+        [w * k + w * 0.1, h / 2, face + 0.008],
+        [w * 0.14, h * 0.5, 0.006],
+        i === 1 ? { surface: 'glow' } : {},
+      ),
     );
   });
   parts.push(...heart([-w * 0.32, h / 2, face + 0.01], h * 0.5, 0.008));
@@ -832,11 +833,11 @@ export function wayfindingSign(o: InteriorObjectDef): Part[] {
     if (id.endsWith('ward')) {
       parts.push(
         box(PROPS.applianceWhite, [iconX, y - plaque * 0.12, z], [w * 0.3, plaque * 0.12, 0.01]),
-        box(PROPS.applianceWhite, [iconX - w * 0.13, y - plaque * 0.02, z], [
-          w * 0.06,
-          plaque * 0.3,
-          0.01,
-        ]),
+        box(
+          PROPS.applianceWhite,
+          [iconX - w * 0.13, y - plaque * 0.02, z],
+          [w * 0.06, plaque * 0.3, 0.01],
+        ),
         ball(PROPS.applianceWhite, [iconX - w * 0.07, y + plaque * 0.02, z], plaque * 0.07, {
           scale: [1, 1, 0.2],
         }),
@@ -852,11 +853,7 @@ export function wayfindingSign(o: InteriorObjectDef): Part[] {
     } else {
       parts.push(
         box(PROPS.applianceWhite, [iconX, y, z], [w * 0.2, plaque * 0.62, 0.01]),
-        box(C.scrubsDeep, [iconX + w * 0.02, y, z + 0.004 * side], [
-          w * 0.12,
-          plaque * 0.5,
-          0.01,
-        ]),
+        box(C.scrubsDeep, [iconX + w * 0.02, y, z + 0.004 * side], [w * 0.12, plaque * 0.5, 0.01]),
       );
     }
     // The arrow: a shaft and two short strokes for the head.

@@ -2103,3 +2103,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **R-34. Board crops are saved, one per category.**
   - What: the board is cut into one image per category in `docs/refs/benchmark/2026-12-14-high-gen/`. Everyday neighbourhood streets now points at `ref-neighbourhood-evening.jpg`.
   - Why: the old pointer showed the same street as the architecture reference.
+
+## 14 December 2026, late night: eighteen lanes, new districts, the research links
+
+The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, images in `docs/refs/benchmark/2026-12-14-next-gen/`.
+
+- **Six more lanes, 13 to 18.**
+  - Lane 13: nightlife.
+  - Lane 14: rail and transit.
+  - Lane 15: map and navigation.
+  - Lane 16: sound.
+  - Lane 17: city life.
+  - Lane 18: recreation.
+
+  Why: he asked for more agents and new areas. Each of these is a body of work no lane could finish alongside its own. Moving it out also lightens Lanes 1, 3, 5, 11 and 12. The pasted directive speaks of two agents in one place and seven in another. The current team covers every responsibility it lists, recorded in `docs/BUILD-FLOW.md`.
+
+- **One destination registry.**
+  - What: the world and the map read the same registry (`content/destinations.ts`). Lane 15 owns it.
+  - Why: directive §18. Two lists of places must never disagree.
+- **New districts.**
+  - What: an airport district, a gated villa estate, a nightlife quarter, a pedestrian retail street and a waterfront. Existing district names stay, Number 14 included.
+  - Why: his eight images. The directive preserves the existing places.
+- **The links are studied, not imported.**
+  - What: the Epic City Sample and anything on Fab are licensed for Unreal Engine use. We learn their construction (modular districts, procedural layout, traffic, crowds, lighting) and build our own in three.js. The Unity Shibuya pack is paid. Lane 9 reports its price, licence and value, and nothing is bought without the founder's word.
+  - Why: licences, and the rule on spending money.
+- **A shared machine rule.**
+  - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
+  - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.

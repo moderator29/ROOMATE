@@ -28,6 +28,7 @@ export * from './profile/progress.js';
 export * from './profile/wrap.js';
 export * from './items/useItem.js';
 export * from './events/director.js';
+export * from './events/night/index.js';
 export * from './quests/quests.js';
 export * from './speech/speech.js';
 export * from './humour/humour.js';

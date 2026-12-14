@@ -15,12 +15,7 @@ import type {
   MoveInput,
   MoverState,
 } from '@roomate/sim';
-import type {
-  CharacterId,
-  InteractionVerb,
-  NeedKey,
-  PairApproachId,
-} from '@roomate/content';
+import type { CharacterId, InteractionVerb, NeedKey, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {

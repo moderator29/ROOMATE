@@ -11,7 +11,16 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, LocateFixed, Minus, PanelLeftClose, PanelLeftOpen, Plus, Search, X } from '../../ui/icons/index.ts';
+import {
+  ArrowLeft,
+  LocateFixed,
+  Minus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  X,
+} from '../../ui/icons/index.ts';
 import { SEED_CITY, t, type PlaceCategory } from '@roomate/content';
 import {
   discover,

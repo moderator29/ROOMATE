@@ -10,7 +10,12 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { BaggageClaim, PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
+import {
+  BaggageClaim,
+  PlaneTakeoff,
+  ScanLine,
+  Ticket as TicketIcon,
+} from '../../ui/icons/index.ts';
 import {
   AIRPORT_FLIGHT_COPY,
   FLIGHTS,

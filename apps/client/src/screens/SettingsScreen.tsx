@@ -1,6 +1,18 @@
 import { useState } from 'react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
-import { Camera, Gamepad2, Hand, Info, MessageCircle, MonitorSmartphone, Music, Speaker, SunMedium, Trees, Volume2 } from '../ui/icons/index.ts';
+import {
+  Camera,
+  Gamepad2,
+  Hand,
+  Info,
+  MessageCircle,
+  MonitorSmartphone,
+  Music,
+  Speaker,
+  SunMedium,
+  Trees,
+  Volume2,
+} from '../ui/icons/index.ts';
 import {
   Button,
   Modal,

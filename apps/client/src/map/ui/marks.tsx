@@ -10,7 +10,27 @@
  * mark's disc and the selected outline, never a surface.
  */
 
-import { Bike, Building2, Bus, Carrot, Hammer, HeartPulse, House, Map as MapGlyph, MapPin, Plane, Ship, TramFront, Martini, Shirt, ShoppingBasket, Sofa, Store, TrainFront, Trees } from '../../ui/icons/index.ts';
+import {
+  Bike,
+  Building2,
+  Bus,
+  Carrot,
+  Hammer,
+  HeartPulse,
+  House,
+  Map as MapGlyph,
+  MapPin,
+  Plane,
+  Ship,
+  TramFront,
+  Martini,
+  Shirt,
+  ShoppingBasket,
+  Sofa,
+  Store,
+  TrainFront,
+  Trees,
+} from '../../ui/icons/index.ts';
 import type { PlaceCategory } from '@roomate/content';
 
 const SIZE = 18;

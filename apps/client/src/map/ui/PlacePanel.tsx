@@ -9,7 +9,18 @@
  * in view beside it.
  */
 
-import { Ship, TrainFront, TramFront, Bookmark, BookmarkCheck, ChevronLeft, Footprints, Bus, CarTaxiFront, Navigation } from '../../ui/icons/index.ts';
+import {
+  Ship,
+  TrainFront,
+  TramFront,
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  Footprints,
+  Bus,
+  CarTaxiFront,
+  Navigation,
+} from '../../ui/icons/index.ts';
 import { PLACE_CATEGORY_LABEL, formatCoinsFull, t } from '@roomate/content';
 import {
   wasRewarded,

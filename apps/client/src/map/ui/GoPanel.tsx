@@ -9,7 +9,15 @@
  */
 
 import { useState } from 'react';
-import { CarTaxiFront, Check, ChevronLeft, Clock, Footprints, House, MapPin } from '../../ui/icons/index.ts';
+import {
+  CarTaxiFront,
+  Check,
+  ChevronLeft,
+  Clock,
+  Footprints,
+  House,
+  MapPin,
+} from '../../ui/icons/index.ts';
 import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { formatClock, type DestinationRecord } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';

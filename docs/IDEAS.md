@@ -1937,3 +1937,20 @@ wording below.
 3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
+
+### 14 December — Lane 11, the brand bible
+
+- **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
+  as a receipt drawn with the brand's receipt mark, its lines and the total. The
+  pipeline already makes the mark; small once the till intent exists.
+- **Loyalty stamps that are honest.** A card per café brand: the tenth coffee is
+  free, and the stamp count is saved. A reason to pick Slow Pour over Grindshift,
+  and it is a real saving (tested like a combo). Small to medium.
+- **Brand adverts from the pipeline.** The media wall at Glasswharf, bus shelters
+  and the phone's feed show ads composed from mark, palette, tagline and one menu
+  line, so no advert is ever drawn by hand or off-brand. Medium.
+- **Recognise it without reading.** A tiny quiz in the phone's city guide shows a
+  flat mark and asks which place it is; a player learns the city's brands the way
+  the brief wants (§12). Small, and a good test of whether the marks work.
+- **Night price boards.** After 22:00, Still Open and Last Drop show a different
+  hot-food board, from the same data with an `hours` field per line. Small.

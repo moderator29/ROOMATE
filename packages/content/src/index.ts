@@ -75,6 +75,7 @@ export * from './spin/index.js';
 export * from './travel/beats.js';
 export * from './humour.js';
 export * from './wardrobe/outfits.js';
+export * from './brands/index.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';

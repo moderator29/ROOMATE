@@ -440,6 +440,47 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
       in Supabase (the key only through the dashboard or the secure form).
 - [ ] D-005 deploy and D-010 TURN need his accounts.
 
+### Lane 11 — Commerce and brands (14 December night)
+
+Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 11), `docs/design/PLAZA-COMPLEX.md`.
+
+**Queue**
+
+- [x] Brand bible: 34 new brands across every category in BUILD-FLOW, plus the Row's 7 shops on the standard. Data in `packages/content/src/brands/`, prose in `docs/world/BRANDS.md`, names in `docs/world/NAMING.md`. Tested: `brands.test.ts` (20 tests: schema, word limits, whole Coins, combos cheaper than parts, sign contrast 3:1, no shoes, no clashing names, every menu line buyable through `buyable()`). Review sheet: `docs/screens/commerce/brand-board-*.png` (`pnpm brands:board`).
+- [x] Menu lines are buyables: `buyables.ts` answers for them, so they go through `buyItem` and the one wallet.
+- [x] Plaza complex plan: `docs/design/PLAZA-COMPLEX.md` (Glasswharf, Tower Quay), with R-31 (shopfront slot), R-32 (day and night shots) and Lane 7's interior kit written in.
+- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.png`, `sign-atlas-night.png`.
+- [x] Next-gen brief: rivals in the big categories (Slow Pour, Hotplate, Off The Rail), a shoe shop (Toe Room), a kiosk (Pocket Stop) and a hotel (The Overnight); `packaging` and `interior` on every brand; logo usage rules in `BRANDS.md`; `pnpm brands:doc` writes the catalogue half of `BRANDS.md` from the data.
+- [x] Retail street fill plan: `docs/design/RETAIL-STREET.md` (Linden Walk, a working name; Lane 2 lays it out).
+- [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
+- [ ] Hand The Deep End and Half Measures to Lane 13 (identity only), and Quiet Please showings, Tilt Hall and Sweat Equity activities to Lane 18, through the coordinator.
+- [x] Lane 13's three venues entered in the bible (Thin Air, Loud Neighbours, Small Hours; `brands/night.ts`), all five held equal to `nightlife/venues.ts` by test. The convenience store renamed Still Open.
+- [x] The 14 December architecture references studied (retail street at dusk, tower podium, mall atrium): `signage.finish` on every brand (the front's frame material, tested for variety); RETAIL-STREET.md §7 sets layered signs, soffit downlights, stocked windows and live upper floors as the front standard.
+- [x] Vehicle makers (founder's vehicle directive §3): 12 fictional makers in `brands/makers.ts`, cars and two wheels at four tiers, each with badge, palette, segments, design language, light signature and dealership; tested (`makers.test.ts`); listed at the end of `BRANDS.md` for Lane 19.
+- [ ] Dealerships as complete places: Keyturn Motors (Pebble, Everyway, Wrenmoor, Ironvale), The Short Lease (Nippa, Hushride, Gravelle), and the own showrooms of Halcyra, Arrowmere, Kestrava, Longstroke and Sabrecut. Each with a showroom floor, display vehicles from Lane 19, a sales desk with staff, a test-drive bay, a service counter and customers; purchase through the wallet with Lane 12.
+- [ ] Badges on the brand board and as key-fob and grille textures from the pipeline.
+- [ ] Glasswharf: the plaza outside (ground, furniture, water jets) and the unit list as data (`content/commerce/glasswharf.ts`) with tests. The mall interior is Lane 20's since late night; Lane 11's brands fill its units.
+- [ ] Forkyard's 8 counters and kitchens in Lane 20's food court hall; order flow through `buyAtVenue` with brand menus; receipt number and wait.
+- [ ] Aisle Nine, then the L0 shops, then L1; Quiet Please with screen 1.
+- [ ] Brand venues in their districts: Proof Hour, Still Open, Well Kept, Short Back, The Lint Trap (Market Row); Ember Wing (Lampside); Hotplate (Larkhill); The Overnight (Tower Quay); Coalyard Grill, Dog-Ear Books (Old Lanes); Late Bloom (Larkhill); The Ninth Course (Hillcrest); Grindshift, Sweat Equity, Copperhold (Tower Quay); Nestwell, Plumb Line, Last Drop, Keyturn Motors (Ring Road).
+- [ ] Services wired to the wallet (haircut, wash, ticket, fuel, gym pass) with the sim clock advancing by `minutes`.
+- [ ] Brand menu lines edible: the larder's ready-made and drink defaults extended to brand lines.
+- [ ] Server: a zod-validated "buy at brand counter" intent (brand id and line id only, never a price).
+
+**Old-look venues, found in the survey (status: Needs improvement)**
+
+| Place           | What is there today                                                                                                | Why it is old-look                                                                                      | Owner                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| The Late Shelf  | Front and counter only (`world/venue/VenueCounters.tsx`, `stands.ts`)                                              | A counter on the pavement and a flat name board; no interior, no staff beyond the keeper, no night sign | Lane 11 (item 4)                                  |
+| Second Thread   | Stall counter on the pavement                                                                                      | No rails, mirror or awning at the new fidelity; flat board sign                                         | Lane 11                                           |
+| Nail and Bucket | Stall counter on the pavement                                                                                      | No pegboard, trestle or buckets of fixings; flat board sign                                             | Lane 11                                           |
+| Market Hall     | Outdoor stalls (`world/MarketStalls.tsx`) and a building front                                                     | Stalls read as boxes; no hall interior; no traders beyond Pell                                          | Lane 11                                           |
+| The Long Room   | Front and counter only                                                                                             | Showroom with no room sets, tall windows or lit sofas                                                   | Lane 11                                           |
+| The Short Lease | Front and counter only                                                                                             | No forecourt of bikes, no showroom glass, no mechanic                                                   | Lane 11, with Lane 12                             |
+| The Green Crate | Interior in the flat's old material language (`content/city/grocer.ts`: low south and east walls, boxes for goods) | Low lip walls and box props; no ceiling, no light fittings, one keeper                                  | Lane 11, with Lane 7's interior kit               |
+| The Long Night  | Interior of the same kind (`content/city/social-venue.ts`)                                                         | Low walls, box props; not a nightlife venue at the `ref-night-corner-cafe` level                        | Lane 13 since late night (nightlife), with Lane 7 |
+| Every shop sign | Flat name boards drawn in `VenueCounters.tsx`                                                                      | No brand mark, no lit letters, no blade signs; nothing glows at night                                   | Lane 11                                           |
+
 ---
 
 ## Lane 15 — Map and navigation (owner: Lane 15; survey 14 Dec 2026, late night)

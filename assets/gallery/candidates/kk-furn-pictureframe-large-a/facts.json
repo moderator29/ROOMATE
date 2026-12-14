@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-pictureframe-large-a",
+  "file": "assets/gallery/candidates/kk-furn-pictureframe-large-a/kk-furn-pictureframe-large-a.glb",
+  "bytes": 11160,
+  "triangles": 60,
+  "vertices": 88,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.01, 1.2, 0.2],
+  "min": [-0.5, -0.6, 0],
+  "max": [0.51, 0.6, 0.2]
+}

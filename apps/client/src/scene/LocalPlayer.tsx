@@ -185,6 +185,7 @@ export function LocalPlayer({
       worn={worn}
       carrying={carrying}
       body={body}
+      player
     />
   );
 }

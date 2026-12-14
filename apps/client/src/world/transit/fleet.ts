@@ -803,7 +803,7 @@ export function writeFleet(
      * Sunk into the body rather than balanced on it. The hull's roof falls
      * away towards the tail, so a cabin seated on the hull's *centre* top
      * has daylight under its back edge — which is what the founder saw in
-     * `docs/screens/vehicles/hatchback-side.png`.
+     * `docs/screens/vehicles/hatchback-side.jpg`.
      */
     const cabinY =
       hullY + kind.height / 2 + kind.cabinHeight / 2 - kind.height * VEHICLE_SHAPE.cabinSink;

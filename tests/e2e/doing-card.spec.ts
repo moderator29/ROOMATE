@@ -1,7 +1,7 @@
 /**
  * The card that says what the raccoon is doing, on a phone held sideways.
  *
- * `docs/screens/presence/before-05-sitting-844x390.png` is the fault: the
+ * `docs/screens/presence/before-05-sitting-844x390.jpg` is the fault: the
  * kicker wrapped to two lines, the card grew a line it had no room for, and
  * its bottom edge went off a 390-pixel screen. A landscape screen is short
  * (CLAUDE.md §3), so this measures the card against the viewport rather

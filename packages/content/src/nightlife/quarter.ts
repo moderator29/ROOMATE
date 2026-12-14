@@ -45,6 +45,14 @@ export interface QuarterBuilding {
   readonly roof?: 'flat' | 'barrel';
   /** Share of upper windows lit at ten at night. */
   readonly lit: number;
+  /**
+   * What the ground floor's street face is: a row of shopfronts (the
+   * default), or a blank wall for a venue that is all door and no window
+   * (the baths, the theatre).
+   */
+  readonly groundFloor?: 'shops' | 'blank';
+  /** False where a face carries something big (the event screen): no balconies. */
+  readonly balconies?: boolean;
 }
 
 /** A venue's front: where its door, sign and light are. */
@@ -126,6 +134,7 @@ export const QUARTER_BUILDINGS: readonly QuarterBuilding[] = [
     street: ['east'],
     roof: 'barrel',
     lit: 0.2,
+    groundFloor: 'blank',
   },
   {
     id: 'the-theatre',
@@ -136,6 +145,7 @@ export const QUARTER_BUILDINGS: readonly QuarterBuilding[] = [
     wash: '#ff6a3d',
     street: ['west'],
     lit: 0.3,
+    groundFloor: 'blank',
   },
   {
     id: 'gable-tower',
@@ -146,6 +156,7 @@ export const QUARTER_BUILDINGS: readonly QuarterBuilding[] = [
     wash: '#ff2e93',
     street: ['south'],
     lit: 0.5,
+    balconies: false,
   },
   // South side of the Parade.
   {
@@ -201,7 +212,7 @@ export const QUARTER_BUILDINGS: readonly QuarterBuilding[] = [
 ];
 
 export const VENUE_FRONTS: readonly VenueFront[] = [
-  { venueId: SMALL_HOURS, buildingId: 'corner-house', face: 'south', door: -4, width: 9 },
+  { venueId: SMALL_HOURS, buildingId: 'corner-house', face: 'south', door: -8.5, width: 9 },
   { venueId: HALF_MEASURES, buildingId: 'corner-house', face: 'south', door: -18, width: 9 },
   {
     venueId: THIN_AIR,
@@ -274,7 +285,7 @@ export const QUARTER_PROPS = {
   /** Low bollard lights on the pavement edge. */
   bollards: [
     ...[-60, -50, -42, -34, -26, 22, 32, 44, 58].map((x) => ({ x, z: -6.6 })),
-    ...[-14, -24, -34, -50, -58].map((z) => ({ x: 5.4, z })),
+    ...[-14, -24, -34, -50, -58].map((z) => ({ x: 4.62, z })),
   ],
   /** The Deep End's queue: along the facade, a rope line beside it. */
   deepEndQueue: { x: 1.3, zFrom: -43.5, zTo: -31.5, ropeX: 2.5 },
@@ -303,7 +314,7 @@ export const QUARTER_PROPS = {
 
 /** Where the harness and the hand-back shots stand. */
 export const QUARTER_VIEWS = {
-  corner: { position: [-14, 1.75, 7.6], target: [4, 6.4, -24] },
+  corner: { position: [-21, 1.8, 3.6], target: [2, 6.0, -22] },
   lane: { position: [8.2, 1.75, -12], target: [4.5, 4.6, -56] },
   parade: { position: [44, 2.1, 4.6], target: [-12, 5.2, -9] },
   door: { position: [8.6, 1.7, -36], target: [0, 2.2, -46] },

@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-cactus-medium-a",
+  "file": "assets/gallery/candidates/kk-furn-cactus-medium-a/kk-furn-cactus-medium-a.glb",
+  "bytes": 25532,
+  "triangles": 448,
+  "vertices": 464,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.88, 0.827, 0.837],
+  "min": [-0.44, 0, -0.418],
+  "max": [0.44, 0.827, 0.418]
+}

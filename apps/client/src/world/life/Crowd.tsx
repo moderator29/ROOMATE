@@ -277,6 +277,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
           activity: 'standing',
           height: 1,
           girth: 1,
+          young: false,
           tint: new Color(),
         };
         slot.id = person.id;
@@ -289,6 +290,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
         slot.activity = person.activity;
         slot.height = height;
         slot.girth = girth;
+        slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
         near.slots[slotIndex] = slot;
       }

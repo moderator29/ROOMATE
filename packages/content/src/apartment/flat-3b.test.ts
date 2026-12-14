@@ -167,8 +167,15 @@ describe('Flat 3B', () => {
     }
   });
 
-  it('makes the north and west walls full height and the rest low', () => {
-    const exterior = FLAT_3B.walls.filter((w) => w.kind === 'exterior').map((w) => w.id);
-    expect(exterior).toEqual(['wall-north', 'wall-west']);
+  it('stands on the interior kit: every wall between rooms full height', () => {
+    expect(FLAT_3B.style).toBe('modern-home');
+    // The only low wall is the balcony's upstand under its glass rail.
+    const low = FLAT_3B.walls.filter((w) => w.kind === 'low').map((w) => w.id);
+    expect(low).toEqual(['wall-south-balcony']);
+  });
+
+  it('has a door from the corridor into both bedrooms and the balcony', () => {
+    const corridor = FLAT_3B.walls.find((w) => w.id === 'wall-corridor-south');
+    expect(corridor?.openings?.length).toBe(3);
   });
 });

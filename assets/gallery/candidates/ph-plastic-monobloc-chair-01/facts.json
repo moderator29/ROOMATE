@@ -1,0 +1,37 @@
+{
+  "id": "ph-plastic-monobloc-chair-01",
+  "file": "assets/gallery/candidates/ph-plastic-monobloc-chair-01/ph-plastic-monobloc-chair-01.glb",
+  "bytes": 358348,
+  "triangles": 3356,
+  "vertices": 3271,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "plastic_monobloc_chair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 77654
+    },
+    {
+      "name": "plastic_monobloc_chair_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71600
+    },
+    {
+      "name": "plastic_monobloc_chair_01_metal-plastic_monobloc_chair_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82282
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.642, 0.88, 0.628],
+  "min": [-0.321, 0, -0.336],
+  "max": [0.321, 0.88, 0.292]
+}

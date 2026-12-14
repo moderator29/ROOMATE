@@ -1,0 +1,37 @@
+{
+  "id": "ph-anthurium-botany-01",
+  "file": "assets/gallery/candidates/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
+  "bytes": 1906444,
+  "triangles": 67152,
+  "vertices": 41917,
+  "meshes": 6,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "anthurium_botany_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55774
+    },
+    {
+      "name": "anthurium_botany_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 43996
+    },
+    {
+      "name": "anthurium_botany_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56492
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.796, 0.5, 1.798],
+  "min": [-1.42, -0.01, -1.146],
+  "max": [1.376, 0.489, 0.652]
+}

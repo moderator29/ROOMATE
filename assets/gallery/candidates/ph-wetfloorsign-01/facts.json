@@ -1,0 +1,37 @@
+{
+  "id": "ph-wetfloorsign-01",
+  "file": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
+  "bytes": 111280,
+  "triangles": 228,
+  "vertices": 254,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "WetFloorSign_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33678
+    },
+    {
+      "name": "WetFloorSign_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13706
+    },
+    {
+      "name": "WetFloorSign_01_metallic-WetFloorSign_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52460
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.3, 0.63, 0.359],
+  "min": [-0.15, 0.002, -0.193],
+  "max": [0.15, 0.632, 0.165]
+}

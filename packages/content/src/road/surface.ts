@@ -104,3 +104,27 @@ export const ROAD_LIGHTS = {
   /** And on the low device tier. */
   maxLightsLow: 8,
 } as const;
+
+/**
+ * The approved CC0 texture sets, KTX2, streamed after first load
+ * (`apps/client/src/world/road/roadAssets.ts`). `metres` is the real-world
+ * size of one tile, from the source's own dimensions.
+ */
+export const ROAD_ASSETS = {
+  path: '/assets/road/',
+  transcoderPath: '/assets/basis/',
+  sets: {
+    asphalt: {
+      color: 'asphalt_color.ktx2',
+      rough: 'asphalt_rough.ktx2',
+      normal: 'asphalt_normal.ktx2',
+      metres: 2.1,
+    },
+    paving: {
+      color: 'paving_color.ktx2',
+      rough: 'paving_rough.ktx2',
+      normal: 'paving_normal.ktx2',
+      metres: 1.8,
+    },
+  },
+} as const;

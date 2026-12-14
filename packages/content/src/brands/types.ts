@@ -71,7 +71,11 @@ export type BrandCategory =
   | 'bank'
   | 'fuel'
   | 'car-dealer'
-  | 'hotel';
+  | 'hotel'
+  // Lane 13's own venues, entered in the bible (`night.ts`)
+  | 'lounge'
+  | 'live-music'
+  | 'late-food';
 
 /**
  * Where a brand's first branch stands. The seven Riverside districts of the
@@ -177,7 +181,9 @@ export type SignKind =
   /** The name painted on the edge of a fabric canopy. */
   | 'awning-print'
   /** A full-width canopy over a forecourt with the name on its fascia. */
-  | 'canopy';
+  | 'canopy'
+  /** A theatre marquee framed in chaser bulbs, the night's act in loose letters. */
+  | 'marquee';
 
 /** How the letters look. Described, never a named typeface. */
 export type Lettering =

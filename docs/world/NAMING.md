@@ -152,6 +152,9 @@ character may not reuse one for something else.
 | **Toe Room**         | The shoe shop.                                         |
 | **Pocket Stop**      | The street kiosk.                                      |
 | **The Overnight**    | The hotel in Tower Quay.                               |
+| **Thin Air**         | Lane 13's rooftop lounge in Lampside.                  |
+| **Loud Neighbours**  | Lane 13's live music hall in Lampside.                 |
+| **Small Hours**      | Lane 13's late-night noodle and grill counter.         |
 
 Places Lane 11 named on 14 December:
 

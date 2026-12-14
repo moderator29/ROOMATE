@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRANDS, brandShelfStock, type Brand } from '../../packages/content/src/brands/index.ts';
+import { NIGHT_BRANDS } from '../../packages/content/src/brands/night.ts';
 import { RIVAL_BRANDS } from '../../packages/content/src/brands/rivals.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -20,12 +21,14 @@ const MARKER =
   '<!-- Everything below is written by `pnpm brands:doc`. Edit the data, not this. -->';
 
 const RIVALS = new Set(RIVAL_BRANDS.map((brand) => brand.id));
+const NIGHT = new Set(NIGHT_BRANDS.map((brand) => brand.id));
 
 const SECTIONS = {
   food: 'Food',
   shop: 'Shops',
   leisure: 'Leisure and services',
   rivals: 'Rivals, and the categories the late-night brief added',
+  night: 'Lane 13’s own venues, entered in the bible',
   established: 'The Row’s own shops, on the standard',
 } as const;
 
@@ -46,6 +49,7 @@ function coins(minor: number): string {
 function section(brand: Brand): keyof typeof SECTIONS {
   if (brand.venueId !== undefined) return 'established';
   if (RIVALS.has(brand.id)) return 'rivals';
+  if (NIGHT.has(brand.id)) return 'night';
   return brand.sector;
 }
 

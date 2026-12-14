@@ -364,8 +364,9 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 - [x] Retail street fill plan: `docs/design/RETAIL-STREET.md` (Linden Walk, a working name; Lane 2 lays it out).
 - [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
 - [ ] Hand The Deep End and Half Measures to Lane 13 (identity only), and Quiet Please showings, Tilt Hall and Sweat Equity activities to Lane 18, through the coordinator.
-- [ ] Glasswharf data (`content/commerce/glasswharf.ts`) and tests; plaza ground and furniture; podium placeholder until Lane 10's kit.
-- [ ] Forkyard food court: 8 counters, kitchens, trays, seats; order flow through `buyAtVenue` with brand menus; receipt number and wait.
+- [x] Lane 13's three venues entered in the bible (Thin Air, Loud Neighbours, Small Hours; `brands/night.ts`), all five held equal to `nightlife/venues.ts` by test. The convenience store renamed Still Open.
+- [ ] Glasswharf: the plaza outside (ground, furniture, water jets) and the unit list as data (`content/commerce/glasswharf.ts`) with tests. The mall interior is Lane 20's since late night; Lane 11's brands fill its units.
+- [ ] Forkyard's 8 counters and kitchens in Lane 20's food court hall; order flow through `buyAtVenue` with brand menus; receipt number and wait.
 - [ ] Aisle Nine, then the L0 shops, then L1; Quiet Please with screen 1.
 - [ ] Brand venues in their districts: Proof Hour, Still Open, Well Kept, Short Back, The Lint Trap (Market Row); Ember Wing (Lampside); Hotplate (Larkhill); The Overnight (Tower Quay); Coalyard Grill, Dog-Ear Books (Old Lanes); Late Bloom (Larkhill); The Ninth Course (Hillcrest); Grindshift, Sweat Equity, Copperhold (Tower Quay); Nestwell, Plumb Line, Last Drop, Keyturn Motors (Ring Road).
 - [ ] Services wired to the wallet (haircut, wash, ticket, fuel, gym pass) with the sim clock advancing by `minutes`.

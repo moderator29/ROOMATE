@@ -1,5 +1,7 @@
 # Glasswharf: the plaza complex in Tower Quay
 
+**Since 14 December late night, the mall interior is Lane 20's** (`docs/LANES.md`, "Three machines and twenty-four lanes"): the atrium, floors, escalators, lifts, the food court hall, the cinema lobby and the services. Lane 11 keeps the plaza outside and the brands in their units: each shop, counter and restaurant fitted into Lane 20's unit slots, the way R-31 has it for Lane 10's shopfronts. Where this plan has Lane 11 building part of the mall's inside, read Lane 20. The unit list, the brand flows and the plaza stay this plan's.
+
 Lane 11, 14 December 2026, night. The plan written before building, as `docs/LANES.md` asks. The founder named a plaza complex and a fried-chicken counter as the kind of place he wants: "brand shops restaurants there should complex plaza … things loaded and characters as workers there … car park garage etc levels".
 
 **Name.** The complex is **Glasswharf**. The open square in front of it is **Glasswharf Plaza**. Both names are invented and global, and both are checked against `docs/world/NAMING.md`. Tower Quay is on the river, and the podium is mostly glass.
@@ -145,16 +147,17 @@ A soft atrium murmur, escalators, a ping at the lifts, the food court's trays an
 
 ## 8. Who builds what
 
-| Lane | Part                                                                                                                               |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 10   | Podium shell, car-park structure (B1, B2, ramps, cores), roof items, curtain wall                                                  |
-| 2    | Ground materials, the boulevard, the crossings, placing Glasswharf in Tower Quay                                                   |
-| 11   | Units, shopfronts, interiors, signage, the plaza layout and furniture, the water feature, the food court, tills through the wallet |
-| 18   | Cinema showings as an activity (seat, film, intermission). Lane 11 keeps the box office, the snack counter and the brand           |
-| 12   | Cars in the car park, barrier, bays in use, parking fee, drop-off lay-by, taxis                                                    |
-| 1    | People: staff on routines, queues, seats, the density cap                                                                          |
-| 7    | The interior kit pieces, uniforms on sockets                                                                                       |
-| 5    | Till and directory screens on design system v2, the map's place panel                                                              |
+| Lane | Part                                                                                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 10   | Podium shell, car-park structure (B1, B2, ramps, cores), roof items, curtain wall                                                                      |
+| 2    | Ground materials, the boulevard, the crossings, placing Glasswharf in Tower Quay                                                                       |
+| 11   | The brands in their units (shopfronts, unit interiors, counters, signage, tills through the wallet), the plaza layout and furniture, the water feature |
+| 20   | The mall interior: atrium, floors, escalators, lifts, the food court hall, the cinema lobby, services                                                  |
+| 18   | Cinema showings as an activity (seat, film, intermission). Lane 11 keeps the box office, the snack counter and the brand                               |
+| 12   | Cars in the car park, barrier, bays in use, parking fee, drop-off lay-by, taxis                                                                        |
+| 1    | People: staff on routines, queues, seats, the density cap                                                                                              |
+| 7    | The interior kit pieces, uniforms on sockets                                                                                                           |
+| 5    | Till and directory screens on design system v2, the map's place panel                                                                                  |
 
 ## 9. Build order
 

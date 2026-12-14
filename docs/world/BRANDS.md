@@ -2,7 +2,7 @@
 
 Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … complex plaza … things loaded and characters as workers there, many many many places more to add and make name". `docs/BUILD-FLOW.md` ruling 5: real chains are inspiration for the **category** only, and every brand is ours.
 
-Late night, the next-gen brief (`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, §2 and §12) adds three asks this bible now answers: **competing businesses in the major categories**, a **catalogue that records names, logos, colours and designs** so a brand looks the same in every place, and an identity that runs **from the map to the shopfront, the menu, the packaging and the phone**. There are 47 brands: 40 new ones and the Row's 7, on one standard.
+Late night, the next-gen brief (`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, §2 and §12) adds three asks this bible now answers: **competing businesses in the major categories**, a **catalogue that records names, logos, colours and designs** so a brand looks the same in every place, and an identity that runs **from the map to the shopfront, the menu, the packaging and the phone**. There are 50 brands on one standard: 40 new ones, Lane 13's 3 nightlife venues entered here (Thin Air, Loud Neighbours, Small Hours), and the Row's 7.
 
 **The data is `packages/content/src/brands/`.** This page explains it and lists what is in it. If the two disagree, the code is the source of truth: everything from "Every brand" down is written from it by `pnpm brands:doc`. Every brand passes `brands.test.ts`, so a hand edit that breaks a rule below fails the build. The review sheet of every mark and sign, by day and by night, is `pnpm brands:board`, which writes `docs/screens/commerce/brand-board-*.png`.
 
@@ -63,7 +63,8 @@ A brand's mark is one vector, the `shapes` list. Every other version of it is ma
 
 - **Shopfronts:** Lane 10's facade kit (`content/building/kit.ts`) owns a shopfront slot in each building. Lane 11 fills it: the sign from this pipeline, the front's dressing and the door. Neither lane edits the other's files.
 - **Interiors:** built on Lane 7's interior kit (`content/interior/`, `InteriorDef.style`, the `partition` wall). Each brand's `interior` line is the brief for which named style it uses. New styles are asked of Lane 7 through the coordinator.
-- **Clubs and bars** (The Deep End, Half Measures) are built and run by **Lane 13, nightlife**. Their name, mark, palette, sign and uniform stay here, and Lane 13 takes them through the coordinator.
+- **Clubs and bars** (The Deep End, Half Measures) are built and run by **Lane 13, nightlife**. Their name, mark, palette, sign and uniform stay here, and Lane 13 takes them through the coordinator. Lane 13's own three (Thin Air, Loud Neighbours, Small Hours) are entered here from its data. A test holds all five equal in both files: id, name, tagline, palette, mark, hours, lettering, every menu line id and price, and the entry and booking prices.
+- **The mall interior** (atrium, floors, escalators, lifts, food court hall, cinema lobby, services) is **Lane 20's**. Lane 11's brands fill its shop units, and Lane 11 keeps the plaza outside, the retail street and every restaurant and shop.
 - **The cinema's showings, the arcade and the gym's workouts** are Lane 18's activities. Quiet Please, Tilt Hall and Sweat Equity are the brands those activities happen in; the till and the shop floor stay Lane 11's.
 
 ## For the other lanes
@@ -123,6 +124,9 @@ A brand's mark is one vector, the `shapes` list. Every other version of it is ma
 | Toe Room         | shoes          | linden-walk      | Room for every toe. Even yours.                       | 10:00 to 20:00 |
 | Pocket Stop      | kiosk          | linden-walk      | Small hatch. Everything you forgot.                   | 07:00 to 22:00 |
 | The Overnight    | hotel          | tower-quay       | Clean sheets. Nobody else’s dishes.                   | open all hours |
+| Thin Air         | lounge         | lampside         | Nine floors up. Keep your voice down.                 | 17:00 to 01:00 |
+| Loud Neighbours  | live-music     | lampside         | Sorry about the noise. Not really.                    | 19:00 to 23:30 |
+| Small Hours      | late-food      | lampside         | Open when the night gets hungry.                      | 20:00 to 05:00 |
 | The Late Shelf   | convenience    | market-row       | Dearer than the market. Nearer than the market.       | 07:00 to 23:00 |
 | The Green Crate  | supermarket    | market-row       | Crates, shelves, and a grocer who never haggles.      | 08:00 to 20:00 |
 | Second Thread    | secondhand     | market-row       | Mornings only. Worn once by somebody, priced for you. | 08:00 to 13:00 |
@@ -671,6 +675,49 @@ _Clean sheets. Nobody else’s dishes._
 - **Uniform:** blazer, name-badge; primary with secondary trim. Plum blazer, brass badge.
 - **Menu (Coins):** Breakfast tray 24 · Pot of tea 8.
 - **Services (Coins, sim minutes):** One night 150, 720 min · Late checkout 25, 120 min · Bag hold 0, 0 min.
+
+## Lane 13’s own venues, entered in the bible
+
+### Thin Air
+
+_Nine floors up. Keep your voice down._
+
+- **Category:** lounge. **Format:** door-and-bar. **First branch:** lampside. **Hours:** 17:00 to 01:00.
+- **Mark:** A thin crescent over three rising rooflines. (6 shapes.)
+- **Packaging:** Heavy glasses, linen napkins, a brass table number. **Interior:** Low sofas, fire tables, a glass rail, a pergola of bulbs.
+- **Palette:** primary `#0f3d3e`, secondary `#e8b04b`, accent `#f3e3c3`, ink `#0a1f20`, paper `#f7f1e3`.
+- **Signage:** fascia-letters, high-contrast-serif lettering in title case, secondary letters, halo at night. A lit lift lobby at street level, a host with a list.
+- **Staff:** Lift host x1 (Checks the list, rides you up, says mind the gap); Bartender x2 (Builds the spritz, garnishes like it matters); Floor server x2 (Seats tables, lights the fire, clears glasses); Sunset selector x1 (Plays the sun down. Fridays and Saturdays).
+- **Uniform:** shirt, waistcoat, name-badge; primary with secondary trim. Deep teal shirt, gold-edged waistcoat.
+- **Menu (Coins):** Sunset spritz 22 · Rooftop lemonade 12 · Warm olives 9 · Sharing board 34.
+- **Services (Coins, sim minutes):** Table booking 30, 0 min.
+
+### Loud Neighbours
+
+_Sorry about the noise. Not really._
+
+- **Category:** live-music. **Format:** ticketed. **First branch:** lampside. **Hours:** 19:00 to 23:30.
+- **Mark:** Two house fronts side by side, sound rings coming off one. (4 shapes.)
+- **Packaging:** Paper wristbands, plastic cups, a ticket stub to keep. **Interior:** A standing floor, a horseshoe balcony, a stage, a merch desk.
+- **Palette:** primary `#7a0f1c`, secondary `#fff1d6`, accent `#ffb627`, ink `#1a0a0c`, paper `#fff8ec`.
+- **Signage:** marquee, condensed-caps lettering in upper case, secondary letters, face-lit at night. A marquee of chaser bulbs, tonight’s band in loose letters.
+- **Staff:** Box office x1 (Scans tickets, sells the last few on the door); Merch desk x1 (Sells the shirts. Only large left); Bar crew x3 (Cans and cups, fast, between songs); Steward x3 (Keeps the front safe and the balcony seated); Sound engineer x1 (Mixes from the desk, hates feedback).
+- **Uniform:** tee, lanyard; primary with accent trim. Red crew tee, amber lanyard, a torch for the steps.
+- **Menu (Coins):** Can of pale 12 · Cola 6 · Big pretzel 7.
+- **Services (Coins, sim minutes):** Entry 16, 240 min.
+
+### Small Hours
+
+_Open when the night gets hungry._
+
+- **Category:** late-food. **Format:** counter. **First branch:** lampside. **Hours:** 20:00 to 05:00.
+- **Mark:** A bowl with two chopsticks and a quarter moon of steam. (5 shapes.)
+- **Packaging:** Lidded paper bowls, skewers in a paper sleeve, a red bag. **Interior:** Steamed glass, a long counter of stools, an open grill.
+- **Palette:** primary `#c1121f`, secondary `#fff4e0`, accent `#ffb703`, ink `#1d0e0b`, paper `#fffaf0`.
+- **Signage:** awning-print, rounded-heavy lettering in upper case, secondary letters, spot-lit at night. Red awning, a lit menu board, steam on the window.
+- **Staff:** Grill cook x1 (Turns the skewers, shouts the numbers); Noodle cook x1 (Pulls, boils, ladles. Fast, every time); Counter x1 (Takes the order, pours the tea, calls you back).
+- **Uniform:** tee, apron, headband; primary with secondary trim. Red tee, cream apron, a headband against the steam.
+- **Menu (Coins):** Midnight noodles 16 · Grilled skewers 14 · Egg bun 9 · Hot tea 4 · After-club box 26.
 
 ## The Row’s own shops, on the standard
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buyable } from '../buyables.js';
-import { CATALOGUE, catalogueItem, type CatalogueCategory } from '../catalogue/index.js';
+import { CATALOGUE, catalogueItem } from '../catalogue/index.js';
 import { KEEPERS } from '../city/keepers.js';
 import { SEED_PLACES } from '../city/places.js';
 import { venueById, VENUES } from '../city/venues.js';
+import { NIGHT_VENUES } from '../nightlife/index.js';
 import { SHOP_ITEMS } from '../shop.js';
 import { VEHICLE_KINDS } from '../transit/vehicles.js';
 import {
@@ -170,6 +171,29 @@ describe('the brand bible', () => {
     }
   });
 
+  it('holds every one of Lane 13’s venues equal to its bible entry: one identity, not two', () => {
+    for (const venue of NIGHT_VENUES) {
+      const brand = brandById(venue.brandId ?? venue.id);
+      if (brand === undefined) throw new Error(`${venue.id} is not in the bible`);
+      expect(brand.id).toBe(venue.id);
+      expect(venue.name).toBe(brand.name);
+      expect(venue.tagline).toBe(brand.tagline);
+      expect(venue.palette).toEqual(brand.palette);
+      expect(venue.mark.shapes).toEqual(brand.mark.shapes);
+      expect(venue.hours.opens).toBe(brand.hours.opens);
+      expect(venue.hours.closes).toBe(brand.hours.closes);
+      expect(venue.sign.letters).toBe(brand.signage.letters);
+      expect(venue.sign.lettering).toBe(brand.signage.lettering);
+      const lines = (menu: readonly { id: string; priceMinor: number }[]): string[] =>
+        menu.map((line) => `${line.id}:${line.priceMinor}`).sort();
+      expect(lines(venue.menu)).toEqual(lines(brand.menu ?? []));
+      const door = brandServiceLine(`${brand.id}-entry`);
+      expect(door?.line.priceMinor ?? 0).toBe(venue.entry.doorMinor);
+      const booking = brandServiceLine(`${brand.id}-booking`);
+      expect(booking?.line.priceMinor).toBe(venue.entry.bookingMinor);
+    }
+  });
+
   it('keeps every sign readable: letters against the face at 3:1 or better', () => {
     for (const brand of BRANDS) {
       const face: PaletteSlot = brand.signage.letters === 'primary' ? 'secondary' : 'primary';
@@ -264,7 +288,7 @@ describe('what the brands sell', () => {
     for (const brand of BRANDS) {
       if (brand.shelves === undefined) continue;
       for (const rule of brand.shelves.rules) {
-        expect(SHELF_CATEGORIES.has(rule.category as CatalogueCategory), rule.category).toBe(true);
+        expect(SHELF_CATEGORIES.has(rule.category), rule.category).toBe(true);
       }
       for (const id of brand.shelves.staples ?? []) {
         expect(catalogueItem(id), `${brand.id} staple ${id}`).toBeDefined();

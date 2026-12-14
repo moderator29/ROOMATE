@@ -2199,4 +2199,4 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - Why: the eighteen-lane split. One brand catalogue keeps one identity.
 - **L11-12. The convenience store is Still Open, and Small Hours is Lane 13's late-food counter.**
   - What: Lane 13 had already merged a late-food venue called Small Hours in Lampside. The bible's 24-hour convenience store, not yet merged, takes the name Still Open (id `still-open`), with the same mark, palette and tagline.
-  - Why: one name, one place. Renaming the unmerged one moves nothing a player or another lane already holds. Lane 13's three new venues (Thin Air, Loud Neighbours, Small Hours) join the bible's clash check.
+  - Why: one name, one place. Renaming the unmerged one moves nothing a player or another lane already holds. Lane 13's three new venues (Thin Air, Loud Neighbours, Small Hours) are entered in the bible from its data (`brands/night.ts`), and a test holds all five of its venues equal to their bible entries.

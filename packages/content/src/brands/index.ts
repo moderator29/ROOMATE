@@ -11,6 +11,7 @@ import { shelfStock } from '../city/venues.js';
 import { FOOD_BRANDS } from './food.js';
 import { INDEPENDENT_BRANDS } from './independents.js';
 import { LEISURE_BRANDS } from './leisure.js';
+import { NIGHT_BRANDS } from './night.js';
 import { RIVAL_BRANDS } from './rivals.js';
 import { SHOP_BRANDS } from './shops.js';
 import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
@@ -40,6 +41,7 @@ export const NEW_BRANDS: readonly Brand[] = [
   ...SHOP_BRANDS,
   ...LEISURE_BRANDS,
   ...RIVAL_BRANDS,
+  ...NIGHT_BRANDS,
 ];
 
 /** Every brand, new and established. */

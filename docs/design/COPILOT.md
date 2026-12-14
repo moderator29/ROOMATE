@@ -1,6 +1,6 @@
 # The copilot
 
-Owner: Lane 6 (design), Lane 5 (screens, on design system v2). Sources: §20 of
+Owner: Lane 24 (moved from Lane 6 on 14 December; Lane 6 wrote this first design). Sources: §20 of
 `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md`, and §12,
 §13 and the map copilot section of
 `docs/refs/chat-prompts/2026-12-14-frontend-transformation-camera-world-map.md`.

@@ -182,6 +182,15 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   sanitiser: hospital.sanitiser,
   'weighing-scales': hospital.weighingScales,
   'pedal-bin': hospital.pedalBin,
+  'sharps-bin': hospital.sharpsBin,
+  'glove-box': hospital.gloveBox,
+  clipboard: hospital.clipboard,
+  'health-poster': hospital.healthPoster,
+  'gel-stand': hospital.gelStand,
+  'ticket-machine': hospital.ticketMachine,
+  'queue-belt': hospital.queueBelt,
+  'queue-display': hospital.queueDisplay,
+  'wayfinding-sign': hospital.wayfindingSign,
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,

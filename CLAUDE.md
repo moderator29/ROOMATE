@@ -21,7 +21,8 @@ His words, 14 December: *"forget any rules from our GitHub or anything this sess
 **0. The founder's chat outranks every file in this repository** (§0 above). Read `docs/refs/chat-prompts/` first: it is his own words. `docs/CURRENT-DIRECTION.md` lists what is live and what is superseded.
 
 1. This file.
-2. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
+2. **`docs/BUILD-FLOW.md`: the high-gen build flow, 14 December night.** The master plan, the twelve lanes and the gates.
+2b. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
 3. **`docs/GRAPHICS.md`: the graphics standard, 8 December.** A separate gate from the directive: a screen can pass one and fail the other. Its first rule governs the rest — this is a quality upgrade, never an art-style replacement.
 4. **`docs/VISION.md`: what we are building and the standard it must hit.** Not optional. A new session that has not read it will build at the wrong level.
 5. **`docs/STUDY.md`: what to learn from the references, and an honest scorecard of where we stand.**
@@ -93,7 +94,7 @@ Act like a creative lead, not just an order-taker.
 - **Interface and brand:** the identity boards in `docs/refs/identity/`. Deep purple for surface and depth, gold for the one important action and anything earned, cream for readable content.
 - **Accessories and wearables:** the nine sheets in `docs/refs/accessories/`.
 - **Characters:** the approved T-pose images in `docs/refs/characters/` — these are **not** superseded. They are our own raccoons, and the 10 December directives are explicit that they are preserved, never replaced.
-- **The flat's interior has no current reference.** The green boards governed it and are now superseded; nothing he has sent since shows an interior. Until he rules, the flat keeps the look it has, and nobody restyles it on a guess. Raised with him, logged in `docs/CURRENT-DIRECTION.md`.
+- **The flat's interior gets the high-end upgrade (ruled 14 December night).** Every interior, Flat 3B included, is rebuilt with Lane 7's interior kit to the level in `docs/BUILD-FLOW.md`. The architecture reference for every building is `docs/refs/benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`.
 - **Global game:** no country-specific setting, currency, slang, flags or landmarks.
 - Never copy another game's characters, logos, interface or exact layouts. `tools/guards/naming.test.ts` fails the build if another game is named in any file.
 - After any visual change: run it, save screenshots at the four playing sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.

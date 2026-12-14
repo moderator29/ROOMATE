@@ -21,6 +21,7 @@ import {
   type InteriorObjectDef,
   type InteriorRoomDef,
   type WallDef,
+  type WallFinish,
 } from '@roomate/content';
 import type { CharacterId } from '@roomate/shared';
 import { Scenery } from './props/Prop.tsx';
@@ -338,8 +339,17 @@ function slab(bounds: Bounds): Part[] {
   ];
 }
 
+/** The flat's own walls: green panelled wainscot to a rail, pale above. */
+const PANELLED: WallFinish = {
+  lower: PALETTE.wallGreen,
+  upper: PALETTE.wallUpper,
+  trim: PALETTE.trimWhite,
+  dado: RAIL_HEIGHT,
+  grooves: true,
+};
+
 /** One wall run, in its own space: length on X, height on Y. */
-function wallParts(run: WallRun): Part[] {
+function wallParts(run: WallRun, finish: WallFinish): Part[] {
   const { length: l, thickness: t, height: h } = run;
   // A cut wall is a plain pale lip, like a skirting at the edge of the floor.
   if (h <= CUT_HEIGHT + 0.001) {
@@ -352,22 +362,32 @@ function wallParts(run: WallRun): Part[] {
   }
 
   const full = h > LOW_HEIGHT + 0.001;
-  const rail = full ? RAIL_HEIGHT : h - WALL_TRIM.cornice - RAIL_THICKNESS;
+  const rail = full ? Math.min(finish.dado, h - 0.4) : h - WALL_TRIM.cornice - RAIL_THICKNESS;
   const [low, high] = run.band ?? [0, h];
   /*
    * Every layer of the wall as a span of height, each clipped to the band
    * this run draws: a stretch under a window keeps its skirting and its
-   * green, a stretch over one keeps its plaster and its cornice, and the
-   * rail lines up across the window because it is the same rail.
+   * lower finish, a stretch over one keeps its plaster and its cornice, and
+   * the rail lines up across the window because it is the same rail.
    */
-  const layers: readonly (readonly [string, number, number, number])[] = [
-    [PALETTE.wallGreen, 0, rail, t],
-    [PALETTE.trimWhite, rail, rail + RAIL_THICKNESS, t + 0.03],
+  const layers: (readonly [string, number, number, number])[] = [
+    [finish.lower, 0, rail, t],
+    [finish.trim, rail, rail + RAIL_THICKNESS, t + 0.03],
     // Skirting at the floor and a cornice band at the top.
-    [PALETTE.trimWhite, 0, WALL_TRIM.skirting, t + 0.035],
-    [PALETTE.trimWhite, h - WALL_TRIM.cornice, h, t + 0.045],
-    [PALETTE.wallUpper, rail + RAIL_THICKNESS, h - WALL_TRIM.cornice, t],
+    [finish.trim, 0, WALL_TRIM.skirting, t + 0.035],
+    [finish.trim, h - WALL_TRIM.cornice, h, t + 0.045],
+    [finish.upper, rail + RAIL_THICKNESS, h - WALL_TRIM.cornice, t],
   ];
+  // A bumper rail stands proud of both faces, where a trolley would hit.
+  if (finish.bumper !== undefined && finish.bumper.at < h - 0.1) {
+    const { at, colour } = finish.bumper;
+    layers.push([colour, at - 0.035, at + 0.035, t + 0.07]);
+  }
+  // The wayfinding stripe, only on a wall tall enough to carry it.
+  if (finish.stripe !== undefined && full) {
+    const { at, height, colour } = finish.stripe;
+    layers.push([colour, at - height / 2, at + height / 2, t + 0.012]);
+  }
   const parts: Part[] = [];
   for (const [colour, from, to, depth] of layers) {
     const bottom = Math.max(from, low);
@@ -376,6 +396,7 @@ function wallParts(run: WallRun): Part[] {
       parts.push(box(colour, [0, (bottom + top) / 2, 0], [l, top - bottom, depth]));
     }
   }
+  if (!finish.grooves) return parts;
   // Vertical panel grooves on the wainscot, as docs/VISUAL_TARGET.md asks:
   // a darker inset every half metre, cut through both faces.
   const grooveBottom = Math.max(WALL_TRIM.skirting, low);
@@ -465,7 +486,7 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
     for (const run of runs) {
       placed.push(
         ...placeParts(
-          wallParts(run),
+          wallParts(run, apartment.finish ?? PANELLED),
           new Matrix4().makeRotationY(run.angle).setPosition(run.centre[0], 0, run.centre[1]),
         ),
       );
@@ -507,7 +528,7 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
       );
     }
     return placed;
-  }, [bounds, visible, walls, holes]);
+  }, [apartment.finish, bounds, visible, walls, holes]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));

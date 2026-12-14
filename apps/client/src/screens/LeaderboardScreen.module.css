@@ -39,7 +39,7 @@
   font-family: var(--font-display);
   font-size: var(--t-title);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -78,7 +78,7 @@
 .dayIcon {
   display: grid;
   place-items: center;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .dayLabel {
@@ -89,7 +89,7 @@
 .dayGrade {
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .dayScore {
@@ -99,7 +99,7 @@
   text-align: right;
 }
 
-@media (min-width: 768px) {
+@container (min-width: 560px) {
   .days {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -111,7 +111,7 @@
  * holds half the frame, so the days go back to one unhurried column rather
  * than two cramped ones. The width is the ROOM_QUERY in ui/useMediaQuery.ts.
  */
-@media (min-width: 1000px) {
+@container (min-width: 760px) {
   .days {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -126,7 +126,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .criteria {
@@ -155,7 +155,7 @@
   grid-area: icon;
   display: grid;
   place-items: center;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .criterionLabel {
@@ -203,8 +203,8 @@
 }
 
 .rowYou {
-  border-color: var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
+  border-color: var(--c-earned);
+  background: color-mix(in srgb, var(--c-earned) 12%, transparent);
 }
 
 .place {
@@ -212,7 +212,7 @@
   place-items: center;
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
   font-variant-numeric: tabular-nums;
 }
 
@@ -253,14 +253,14 @@
 }
 
 .tierHere {
-  border-color: var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
+  border-color: var(--c-earned);
+  background: color-mix(in srgb, var(--c-earned) 12%, transparent);
 }
 
 .tierAt {
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -277,7 +277,7 @@
   color: var(--c-cream);
 }
 
-@media (min-width: 768px) {
+@container (min-width: 560px) {
   .criteria {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

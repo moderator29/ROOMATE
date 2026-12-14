@@ -4,27 +4,10 @@
   gap: var(--s-3);
 }
 
-.pot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-  margin-bottom: var(--s-4);
-}
-
-.potLabel {
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-cream-soft);
-}
-
 .moves {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
-  margin-top: var(--s-3);
 }
 
 .moves:has(> :only-child) {
@@ -32,7 +15,7 @@
 }
 
 .refusal {
-  margin: var(--s-2) 0 0;
+  margin: 0;
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-coral-text);
@@ -48,13 +31,11 @@
 }
 
 .goal {
+  composes: row from '../ui/surface.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   padding: var(--s-3);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  border: 1px solid var(--c-night-line);
 }
 
 .goalLine {
@@ -64,4 +45,29 @@
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream-soft);
+}
+
+.noGoal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.noGoalMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--key);
+  height: var(--key);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+}
+
+.noGoalTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-body);
+  color: var(--c-cream);
 }

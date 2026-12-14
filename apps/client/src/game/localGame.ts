@@ -25,6 +25,7 @@ import {
   GREET_MISSED,
   INTERACTIONS,
   getCharacter,
+  type Footwear,
   PAIR,
   isQuietHour,
   showsRing,
@@ -44,6 +45,7 @@ import {
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
+  feetOf,
   buildObstacles,
   addMess,
   createAgents,
@@ -134,7 +136,8 @@ import {
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
 import { usePlace } from '../world/place/placeStore.ts';
-import { carriedFrom, countsOf, useThings } from '../state/things.ts';
+import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
+import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts';
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { startingRoommates } from './household.ts';
@@ -184,6 +187,14 @@ const MEAL_VERB = 'eat';
  */
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 const PUSH_INTERVAL_MS = 125;
+
+/**
+ * How often the day is written to the save while it runs, in real
+ * milliseconds. A sim minute is 1.5 real seconds, so a reload loses about
+ * one; stopping the flat (a screen opening, the tab hiding) writes it at
+ * once.
+ */
+const SAVE_INTERVAL_MS = 2_000;
 /** The chance the director takes its shot at each phase change. */
 const EVENT_CHANCE_PER_PHASE = 0.45;
 
@@ -338,9 +349,20 @@ function objectNameOf(objectId: string): string | null {
  * district costs minutes before the flat is rebuilt — and starting over
  * would hand those minutes back. (Lane J.)
  */
-function startClock(): SimClock {
-  const held = useGameStore.getState().clock;
-  return held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+/**
+ * Where the flat's day picks up: the day already running in this tab if the
+ * flat is only being rebuilt (a screen closed), else the saved day if the
+ * page was reloaded, else a fresh one. The clock, the household and the
+ * needs go together; a reload used to restart all three, and a closed
+ * screen restarted the household and the needs.
+ */
+function resumeFlat(): FlatSave {
+  const held = useGameStore.getState();
+  const running = !(held.clock.day === 1 && held.clock.minuteOfDay === 0);
+  if (running) return { clock: held.clock, household: held.household, needs: held.needs };
+  return (
+    readFlatSave() ?? { clock: createClock(), household: createHousehold(), needs: createNeeds() }
+  );
 }
 
 /**
@@ -361,15 +383,16 @@ function cameFromAway(): boolean {
 export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
   const obstacles = buildObstacles(FLAT_3B);
-  const household = createHousehold();
+  const resumed = resumeFlat();
+  const household = resumed.household;
   const state: LocalState = {
-    clock: startClock(),
+    clock: resumed.clock,
     agents: createAgents(
       FLAT_3B,
       createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`)),
       options.playerId,
     ),
-    needs: createNeeds(),
+    needs: resumed.needs,
     household,
     director: createDirector(rng),
     quests: createQuestState(),
@@ -397,7 +420,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     itemUse: null,
     daysFed: 0,
     met: new Set<CharacterId>(),
-    lastPhase: clockPhase(startClock()),
+    lastPhase: clockPhase(resumed.clock),
     nextBubbleId: 1,
     reaction: null,
     answerGesture: null,
@@ -417,9 +440,18 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    */
   const gestureSeed = seedFromString(options.seed ?? FLAT_3B.id);
   const playerPersonality = personalityOf(options.playerId);
+  /** What his own art has on his feet; anything worn there is read fresh each time. */
+  const ownFeet: Footwear =
+    options.playerId === undefined ? 'none' : getCharacter(options.playerId).ownFootwear;
   let frame = 0;
   let lastFrameMs = 0;
   let lastPushMs = 0;
+  let lastSaveMs = 0;
+
+  /** The day as it stands, to the save a reload starts from. */
+  function save(): void {
+    writeFlatSave({ clock: state.clock, household: state.household, needs: state.needs });
+  }
   let running = false;
 
   function world(): InteractWorld {
@@ -434,6 +466,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           z: state.z,
           needs: state.needs,
           busy: state.action !== null,
+          feet: feetOf(ownFeet, outfitFrom(useThings.getState()).feet),
         },
       ],
     };
@@ -1209,6 +1242,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       lastPushMs = nowMs;
       push();
     }
+    if (nowMs - lastSaveMs >= SAVE_INTERVAL_MS) {
+      lastSaveMs = nowMs;
+      save();
+    }
   }
 
   const api: GameApi = {
@@ -1238,6 +1275,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       frame = requestAnimationFrame(loop);
     },
     stop: () => {
+      if (running) save();
       running = false;
       document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);

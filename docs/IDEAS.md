@@ -75,7 +75,7 @@ rewritten at the new standard, as the W item named.
 | R-18 | Characters near the camera dissolve            | **Routed as a bug**        | Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots                                                                  |
 | R-19 | One purse, said plainly                        | **Routed as a bug**        | Lane 6 check, Lane 5 labels                                                                                                     |
 | R-20 | The Mend needs a building                      | **Superseded**             | Lane 10 owns civic exteriors. The front is still a canopy (Gap 2)                                                               |
-| R-21 | One sim clock that survives a reload           | **Carried**                | W-09                                                                                                                            |
+| R-21 | One sim clock that survives a reload           | **Implemented**            | `state/flatSave.ts` (cloud-b-life merge d5ea829); W-09 keeps only its end-to-end test                                           |
 | R-22 | One "people in a place" component              | **Adopted**                | Lane 1 builds it first (`docs/LANES.md`)                                                                                        |
 | R-23 | Staff who lead you                             | **Archived**               | Inside Lane 1's scope                                                                                                           |
 | R-24 | A receipt in Papers                            | **Archived**               | Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet                                               |
@@ -355,6 +355,8 @@ the directive's "every interaction should have purpose".
 - **How tested:** a clip test per pose and a screenshot of each pose at its place.
 
 ### W-09. One sim clock that survives a reload — Tier B
+
+> **Implemented, found 14 December late night** (`docs/design/BACKEND-FRONTEND-PARITY.md` §6): `state/flatSave.ts` saves the clock, household and needs. What is left is the end-to-end test below (a booked hotel night survives a reload), once hotels exist.
 
 - **Why:** carried from R-21, which is still unbuilt. Hotel nights (Lane 27),
   timetables (Lane 14), rent, shifts and the dusk hour (W-05) all need one clock that a
@@ -1166,7 +1168,7 @@ under **Ranks**.
 
 #### R-21. One sim clock that survives a reload — high impact
 
-> **Status, 14 December late night:** **Carried**. W-09.
+> **Status, 14 December late night:** **Implemented**. `state/flatSave.ts` (cloud-b-life merge d5ea829).
 
 - **What:** the sim clock (day and minute) is saved with the game and restored on
   reload, so the day does not start again. A test reloads mid-stay and mid-shift and
@@ -2051,3 +2053,13 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

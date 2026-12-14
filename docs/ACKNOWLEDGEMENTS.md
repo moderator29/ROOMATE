@@ -3,6 +3,70 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
+section from the high-gen reorganisation on, Lane 21 whole), `docs/CLOUD-SESSIONS.md`,
+`docs/QUALITY-BAR.md`, the 14 December sections of `docs/DECISIONS.md`, the road
+parts of `2026-12-14-next-gen-research-links-more-agents.md` (§4, §5, street-level
+quality, wet roads) line by line, the other 14 December prompts,
+`docs/design/STREETS.md`, `DISTRICT-KITS.md`, `WEATHER.md`,
+`docs/research/library/roads-junctions.md` and R-43 and R-46 in `docs/IDEAS.md`.
+Looked at the downtown crossing, the street-level board, the plaza frames, the
+duplex street, the rainy taxi frame, the night corner cafe, the skyline boulevard
+and the new boulevard, curved-villa and stylised-street frames.
+
+What we match, in two lines: the ground built like the crossing and plaza
+frames (zebra bars along the road, granite kerb with a real step and bevel, buff
+tactile pads at dropped kerbs, slabs with joints, worn paint, patched asphalt),
+and the rainy frame's wet asphalt, where every lamp and signal lies on the road as
+a long reflection.
+
+- **Ownership:** `packages/content/src/road/`, `packages/sim/src/road/`,
+  `apps/client/src/world/road/` (kit, harness), `docs/design/ROADS.md`; estate
+  roads for the residential showcase.
+- **Deliverables:** road classes and construction as data; junctions to the
+  Global Street Design Guide's dimensions; kerbs, gutters, dropped kerbs,
+  tactile, footways, verges, medians; markings; PBR materials with a wet response
+  and light pools; drains, manholes, driveways, bays, loading zones; signals in
+  sync with Lane 12, signs, lamps, shelters and the rest of the furniture;
+  bridges and an elevated road on the shared deck generator (R-43, with Lane 14);
+  an adapter for Lane 2's districts.
+- **Dependencies:** Lane 2 (material sets, layout, weather's `wetness`), Lane 12
+  (traffic reads `signalAt`, driving side), Lane 14 (deck generator), Lane 28
+  (planting in the kit's slots), Lane 23 (budget harness, KTX2), Lane 33/34 and
+  the main coordinator (any third-party asset).
+- **Testing duty:** layout, textures and signals have vitests (dropped kerbs at
+  both ends of every crossing, kerb radii, mouths meeting, seeded wear, signal
+  safety); every view is shot by day, night and wet at the four sizes.
+- **Visual-quality duty:** the road is a hero asset. Nothing flat, nothing
+  floating, nothing worn evenly; shot beside the named references every time.
+- **First task now:** ROADS.md, then surfaces, markings, kerbs and pavements at a
+  signalled junction and a curved residential street.
+
+## Lane 19 — Vehicle design and the vehicle collection (14 December 2026, late night)
+
+- **Ownership:** the fictional makers (names, marks, design language, paints, price
+  tiers), every designed and sourced vehicle (cars, motorbikes, scooters, bicycles) with
+  its interior, LODs and anchors, the shared data contract
+  (`docs/design/VEHICLE-CONTRACT.md`), the sourced shortlist, the vehicle asset pipeline
+  runs, and the showroom harness `apps/client/vehicles.html`. Folders:
+  `packages/content/src/vehicle/`, `apps/client/src/world/vehicle/design/`,
+  `docs/world/VEHICLE-MAKERS.md`.
+- **Deliverables, in order:** the contract; the audit; the shortlist (nothing bought);
+  one car, one superbike and one scooter in the running game; the pipeline; the
+  collection category by category.
+- **Dependencies:** Lane 12 (driving, parking, ownership, traffic), Lane 3 (seated and
+  riding poses), Lane 25 (showroom and cards), Lane 23 (budgets and intake), Lane 11
+  (brand bible and dealerships).
+- **Testing duty:** vitest on every spec (proportions, anchors, names) and every build
+  (budgets per LOD, tyres on the road, outward faces, lamps present); showroom shots by
+  day, night and wet at the four sizes.
+- **Visual-quality duty:** each model beside `ref-rainy-downtown-taxi-sportscar.jpg`,
+  `ref-plaza-car.jpg` and the `2026-12-14-vehicles-residential/` vehicle images; no
+  boxes, no square or floating wheels, no real badge or grille.
+- **First task now:** the data contract, then the audit and shortlist.
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Read in full on 14 December: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md`
@@ -77,6 +141,110 @@ What I depend on: Lane 10's shopfront slot and podium shell, Lane 7's interior s
 How I prove it: data tests for every rule a brand keeps; the brand board at the four playing sizes; every in-world place shot at 844x390, 780x360, 1180x820 and 1440x900, outdoors by day and by night (R-32), beside its reference, and asked whether anyone could tell it is a life-sim. Heavy commands run through `tools/dev/heavy.sh`, and vite runs only to shoot.
 
 First now: the brand bible and the pipeline are done; next is Glasswharf's plaza and unit data, then the Forkyard counters working end to end inside Lane 20's hall.
+
+## Lane 6 — Bugs, help and admin (14 December 2026, night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
+(the master directive, the re-split and the twelve-lane section), and line by line
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` (§19 admin
+and support as mine; §20, the copilot, moved to Lane 24) and
+`docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. Looked at
+`docs/refs/founder-bugs/2026-12-14/` and the reference frames named in BUILD-FLOW.
+
+- **Ownership:** the founder's bugs (collision, the slippers option, the portrait
+  card, the two purses, the sim clock), help and support, the admin panel and its
+  database rules, and the repo-wide audit of old-look and
+  life-sim leftovers. I fix anywhere for a bug; I list, and do not fix, other lanes'
+  old-look leftovers.
+- **Deliverables:** each bug as cause, fix, test and commit; the support tables, five
+  staff roles (super administrator, administrator, moderator, support, community
+  manager), server-side checks and the audit log; Help and Report and the player's
+  ticket list; the admin screens on real data only; `docs/design/ADMIN.md` and
+  `docs/design/COPILOT.md`; the audit kept in `docs/TODO.md` with owners.
+- **Dependencies:** Lane 5's design system v2 for the help and admin screens; Lane 3
+  for the physical slippers swap and the speckle; Lane 7 for full-height walls; the
+  founder for applying the migration to the hosted database, the first super
+  administrator.
+- **Testing duty:** every fix has a test that fails on the old code; database rules are
+  tested against a real Postgres playing every role (`tools/db/test.sh`, CI job
+  "Database rules"); typecheck, lint, format and the whole suite green before each
+  hand-back; e2e for anything a player sees.
+- **Visual-quality duty:** every screen I touch is shot at 844x390, 780x360, 1180x820 and
+  1440x900 and looked at beside the reference before I call it done; no control above
+  the tokens, nothing over the middle of the screen, no fake success anywhere.
+- **First task now:** done in this hand-back — collision, the wardrobe, the slippers
+  option, the portrait card, the purses and the clock. Next: the old-look audit (listed
+  in `docs/TODO.md`), then Help and Report and the admin screens.
+
+## Lane 5: design system v2 and the reorganisation (14 December 2026, night)
+
+Read line by line: `docs/BUILD-FLOW.md` (the master plan, which wins over
+older plans), the "Additions to every lane" and Lane 5 sections of
+`docs/LANES.md`, `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`,
+and his photo `docs/refs/founder-bugs/2026-12-14/boss-standing-on-ward-bed.jpg`
+(the HUD too big, "Playing offline" taking a whole row).
+
+- **Ownership now:** design system v2 (tokens, the kit in `ui/`, `styles/`),
+  the HUD, the opening, and every other screen first page to last. The map
+  and the destination registry move to Lane 15, which builds on the v2 kit;
+  Lane 5 had no map work in progress to hand over.
+- **The ruling, applied:** keys 40 px to the eye (36 on a phone held
+  sideways) inside a 44 px touch area drawn as an invisible `reach` margin;
+  icons 18 px with one stroke; chips 28 px; text never under 14 px; the
+  neutral base with place colour as the accent; the HUD under 10% of
+  780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **Deliverables, in order:** (1) foundation: v2 tokens and kit, and the HUD
+  under 10%, published early for Lanes 4, 12 and 15; (2) the sweep, every
+  screen first page to last: opening, menu, creator, pause, settings, phone,
+  wallet, inventory, jobs, housing, travel, help, loading, empty and error
+  states, and the dealership screens for Lane 12.
+- **Testing and visual duty:** gates through `tools/dev/heavy.sh`; shots at
+  the four sizes for Lane 5 and the coordinator only; the founder sees the
+  finished sweep once.
+- **Doing now:** the foundation hand-back.
+
+## Lane 5: frontend transformation (14 December 2026, evening)
+
+Read: QUALITY-BAR.md including "Added 19:00", and both documents of the
+master directive, with the second document's §2 (visual direction), §7 (the
+world map), §8 (travel as one system), §9 (frontend product-wide) and §13
+(research library) read closely, and the first document's §9 (map and
+destination navigation) and §13 (complete frontend redesign).
+
+- **Ownership:** the design system (tokens, the container kit, the context
+  theme layer, icon and state rules), the in-play HUD, the opening and first
+  seconds, the map as a navigation product (its interface; Lane 1 owns the
+  journeys themselves), and every other screen including the vehicle
+  dealership and character creation.
+- **Deliverables, in order:** (1) the neutral design system, applied through
+  the tokens so every lane follows (done tonight, see below); (2) the compact
+  contextual HUD under 15% of 780x360, contextual actions only, hide toggle,
+  customisable layout with reset, opacity and size; (3) the first seconds:
+  live world camera, animated identity, returning and first-time flows,
+  skip; (4) the map per the directive's flow: opens on the player, search,
+  categories, zoom levels with clustering, district/landmark/business panels
+  with distance and time, Go here, a confirmation step, transport options
+  with fare and transfers for multi-stage routes, route line, arrival
+  reflected in world and map; (5) every other screen: character studio,
+  phone, wallet, messages, inventory, shopping, settings, notifications,
+  dealership with a rotating 3D preview, compare and specs.
+- **Dependencies:** Lane 1 for journeys, fares and the route graph the map
+  plans over; the world lanes for district and place ids (the theme layer
+  reads them); Lane 2 for weather and the hour the HUD shows.
+- **Testing duty:** `pnpm typecheck`, `lint`, `format:check`, `test` green
+  before each hand-back; `tests/e2e/hud-layout.spec.ts` holds the HUD's
+  coverage, overlap and touch-size rules at the four playing sizes; guards
+  for colour literals and hand-drawn containers.
+- **Visual-quality duty:** screenshots at 844x390, 780x360, 1180x820 and
+  1440x900 for every change, in `docs/screens/<area>/`, looked at beside the
+  reference frames before reporting.
+- **Doing now:** the neutral base. The surface tokens are charcoal and
+  near-black, type off-white and grey; the one important key is off-white on
+  charcoal instead of yellow; gold is `--c-earned` and used only for coins,
+  grades, milestones and the jar; purple is `--c-identity-*` and used only
+  by the wordmark and the boot screen; the context theme layer now tints the
+  accent only (choice marks and edge rules, place headers, markers). Then the
+  compact HUD hand-back, then the map flow as the directive describes it.
 
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
@@ -550,3 +718,40 @@ seams, not to edit it).
 - **Visual-quality duty.** No screen of its own. Every line it can show is content or a
   checked model line in Nosy's voice; the sheet's look stays Lane 24's.
 - **First task.** The engine end to end with a mocked provider. Done in this hand-back.
+
+## Lane 20 — The mall (14 December 2026, late night, cloud A)
+
+Read: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every section
+from the reorganisation on), `docs/QUALITY-BAR.md`, the 14 December decisions, the
+mall passages of every 14 December prompt, `2026-12-14-architecture-interiors-galleries.md`,
+`docs/design/DISTRICT-KITS.md` (Tower Quay), `docs/design/MAP.md`,
+`docs/research/commercial-district.md` and `docs/research/library/mall-interior.md`.
+
+- **Ownership.** The mall interior inside Lane 11's plaza complex: entrances,
+  atrium, floors, galleries, bridges, escalators, lifts, food court, cinema lobby,
+  services, mall staff and the car-park link. Folders: `world/mall/`,
+  `content/mall/`, `sim/mall/`.
+- **Deliverables.** `docs/design/MALL.md`; the shell with moving escalators and
+  working lifts; shop units for Lane 11's brands; food court and cinema lobby;
+  services down to bins and wet-floor signs; people; buying through the wallet.
+- **Dependencies.** Lane 11 (brands, plaza), Lane 10 (shell outside, car park),
+  Lane 7 (interior kit), Lane 1 (people in a place), Lane 15 (registry), Lane 25
+  (interface parts), Lane 28 (planting), Lane 16 (sound), Lane 23 (budgets).
+- **Testing duty.** Every rule unit-tested (layout, escalator path, lift machine,
+  plan edges); all checks green through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Every view at the four sizes, by day and night, beside
+  `ref-mall-atrium-skylight.jpg` and `ref-mall-gallery-boutiques.jpg`.
+- **First task now.** The shell, then shop units.
+
+## Lane 36 — Life screens and places (14 December 2026, night, Cloud E)
+
+- **Read:** CLAUDE.md, BUILD-FLOW.md, LANES.md (rules, the reorganisation onward, "Every building
+  works", "Deep queues"), QUALITY-BAR.md, DECISIONS.md 14 December, FRONTEND-INVENTORY.md,
+  DESIGN-SYSTEM.md (v2), Lane 25's IDENTITY.md (read only, not merged), the 14 December chat prompts.
+- **Owns:** inventory §6 and §7 plus the prompts in 3.22 and the Mend visit (3.23): how they look and
+  flow, never their data or journey logic.
+- **Builds on:** Lane 5's design system v2 (neutral base, `--key`, `--chip`, `--icon`; `--c-earned`
+  for coins only). Lane 25's families go on at one seam: every icon in the area comes through
+  `screens/lifekit/icons.ts`, every control is a kit `Button`, `Chip` or `IconButton`, no new
+  hand-styled buttons.
+- **Queue:** kept under "Lane 36" in `docs/TODO.md`, at least eight items, each with its proof.

@@ -52,7 +52,6 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 - [ ] Wardrobe, profile, stats, mileposts, ask: still v1 layout sizes (queue 1–5).
 - [ ] `ui/Wordmark.tsx` itself (gold bevel, wood banner): identity, kept; Lane 25 to rule if the mark is redrawn.
 
-
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

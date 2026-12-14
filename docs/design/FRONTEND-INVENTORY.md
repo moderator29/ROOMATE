@@ -39,27 +39,27 @@ all on Lane 5's kit. "Content" names the lane that owns what is in a surface.
 
 ## 1. Opening and shell
 
-| #    | Surface                               | File(s)                                                                            | Owner                       | Status                       | Reference           |
-| ---- | ------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- | ---------------------------- | ------------------- |
-| 1.1  | Boot / first load card                | `screens/BootScreen.tsx`                                                           | L35 on L5 kit               | v2 kit (L35)                 | ID-01               |
-| 1.2  | Scene loading                         | `app/SceneLoading.tsx`, `ui/LoadingState.tsx`, `ui/Spinner.tsx`, `ui/Skeleton.tsx` | L35 on L5 kit               | v2 kit (L35)                 | ID-01, BAR          |
-| 1.3  | Rotate card (portrait)                | `overlay/RotateCard.tsx`                                                           | L35 on L5 kit               | v2 kit (L35)                 | ID-01, CLAUDE.md §3 |
-| 1.4  | Title                                 | `screens/TitleScreen.tsx`, `ui/Wordmark.tsx`, `ui/NightCity.tsx`                   | L35 on L5 kit               | v2 kit (L35)                 | ID-02               |
-| 1.5  | Welcome / tour                        | `screens/WelcomeScreen.tsx`                                                        | L35 on L5 kit               | v2 kit (L35)                 | ID-01               |
-| 1.6  | Account panel, sign-in fields         | `auth/AccountPanel.tsx`, `auth/AccountCard.tsx`, `auth/AuthField.tsx`              | L35 on L5 kit (content: L4) | v2 kit (L35)                 | ID-02               |
-| 1.7  | Home (main menu)                      | `screens/HomeScreen.tsx`, `screens/navigation.tsx`                                 | L35 on L5 kit (content: L4) | v2 kit (L35)                 | ID-02               |
-| 1.8  | Join gate, connection overlay         | `net/JoinGate.tsx`, `net/ConnectionOverlay.tsx`                                    | L35 on L5 kit               | v2 kit (L35)                 | ID-01               |
-| 1.9  | Error screen, error boundary          | `screens/ErrorScreen.tsx`, `ui/ErrorBoundary.tsx`, `ui/FailureState.tsx`           | L35 on L5 kit               | v2 kit (L35)                 | ID-01               |
-| 1.10 | Sub-header (back key on every screen) | `screens/SubHeader.tsx`, `ui/TopBar.tsx`                                           | L35 on L5 kit               | v2 kit (L35)                 | ID-02               |
+| #    | Surface                               | File(s)                                                                            | Owner                       | Status       | Reference           |
+| ---- | ------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- | ------------ | ------------------- |
+| 1.1  | Boot / first load card                | `screens/BootScreen.tsx`                                                           | L35 on L5 kit               | v2 kit (L35) | ID-01               |
+| 1.2  | Scene loading                         | `app/SceneLoading.tsx`, `ui/LoadingState.tsx`, `ui/Spinner.tsx`, `ui/Skeleton.tsx` | L35 on L5 kit               | v2 kit (L35) | ID-01, BAR          |
+| 1.3  | Rotate card (portrait)                | `overlay/RotateCard.tsx`                                                           | L35 on L5 kit               | v2 kit (L35) | ID-01, CLAUDE.md §3 |
+| 1.4  | Title                                 | `screens/TitleScreen.tsx`, `ui/Wordmark.tsx`, `ui/NightCity.tsx`                   | L35 on L5 kit               | v2 kit (L35) | ID-02               |
+| 1.5  | Welcome / tour                        | `screens/WelcomeScreen.tsx`                                                        | L35 on L5 kit               | v2 kit (L35) | ID-01               |
+| 1.6  | Account panel, sign-in fields         | `auth/AccountPanel.tsx`, `auth/AccountCard.tsx`, `auth/AuthField.tsx`              | L35 on L5 kit (content: L4) | v2 kit (L35) | ID-02               |
+| 1.7  | Home (main menu)                      | `screens/HomeScreen.tsx`, `screens/navigation.tsx`                                 | L35 on L5 kit (content: L4) | v2 kit (L35) | ID-02               |
+| 1.8  | Join gate, connection overlay         | `net/JoinGate.tsx`, `net/ConnectionOverlay.tsx`                                    | L35 on L5 kit               | v2 kit (L35) | ID-01               |
+| 1.9  | Error screen, error boundary          | `screens/ErrorScreen.tsx`, `ui/ErrorBoundary.tsx`, `ui/FailureState.tsx`           | L35 on L5 kit               | v2 kit (L35) | ID-01               |
+| 1.10 | Sub-header (back key on every screen) | `screens/SubHeader.tsx`, `ui/TopBar.tsx`                                           | L35 on L5 kit               | v2 kit (L35) | ID-02               |
 
 ## 2. Character
 
-| #   | Surface                                                      | File(s)                                                                  | Owner                       | Status | Reference   |
-| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------- | ------ | ----------- |
+| #   | Surface                                                      | File(s)                                                                  | Owner                       | Status       | Reference   |
+| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------- | ------------ | ----------- |
 | 2.1 | Character creator (big preview, studio light, smooth camera) | `screens/CreateCharacterScreen.tsx`, `scene/studio/*`                    | L35 on L5 kit (content: L4) | v2 kit (L35) | ID-03, CHAR |
-| 2.2 | Raccoon preview card                                         | `screens/RaccoonPreview.tsx`, `ui/FlatRaccoon.tsx`, `ui/RaccoonMark.tsx` | L35 on L5 kit               | Old    | CHAR        |
-| 2.3 | Wardrobe, outfit rail                                        | `screens/WardrobeScreen.tsx`, `screens/wardrobe/OutfitRail.tsx`          | L35 on L5 kit (content: L4) | Old    | ACC, ID-03  |
-| 2.4 | Profile, stats                                               | `screens/ProfileScreen.tsx`, `screens/StatsScreen.tsx`                   | L35 on L5 kit (content: L4) | Old    | ID-01       |
+| 2.2 | Raccoon preview card                                         | `screens/RaccoonPreview.tsx`, `ui/FlatRaccoon.tsx`, `ui/RaccoonMark.tsx` | L35 on L5 kit               | Old          | CHAR        |
+| 2.3 | Wardrobe, outfit rail                                        | `screens/WardrobeScreen.tsx`, `screens/wardrobe/OutfitRail.tsx`          | L35 on L5 kit (content: L4) | Old          | ACC, ID-03  |
+| 2.4 | Profile, stats                                               | `screens/ProfileScreen.tsx`, `screens/StatsScreen.tsx`                   | L35 on L5 kit (content: L4) | Old          | ID-01       |
 
 ## 3. In-play HUD
 
@@ -103,14 +103,14 @@ all on Lane 5's kit. "Content" names the lane that owns what is in a surface.
 
 ## 5. Pause, settings, help
 
-| #   | Surface                                                                    | File(s)                                                                                   | Owner                       | Status | Reference |
-| --- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- | ------ | --------- |
+| #   | Surface                                                                    | File(s)                                                                                   | Owner                       | Status       | Reference |
+| --- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- | ------------ | --------- |
 | 5.1 | Pause sheet, cards, way map                                                | `screens/pause/*`                                                                         | L35 on L5 kit (content: L4) | v2 kit (L35) | ID-01     |
 | 5.2 | Settings (sound, display, camera; Ambience and Voices sliders pending L16) | `screens/SettingsScreen.tsx`, `ui/Slider.tsx`, `ui/Toggle.tsx`, `ui/SegmentedControl.tsx` | L35 on L5 kit               | v2 kit (L35) | ID-01     |
 | 5.3 | The Den (profile settings), handle and blurb sheets, Nosy rows             | `screens/den/*`                                                                           | L35 on L5 kit               | v2 kit (L35) | ID-01     |
-| 5.4 | Mileposts, Lights Out card                                                 | `screens/den/MilepostsScreen.tsx`, `screens/den/LightsOut.tsx`                            | L35 on L5 kit               | Old    | ID-01     |
-| 5.5 | Help, ask, report, safety                                                  | `screens/AskScreen.tsx`, `hud/chat/ChatSafety.tsx` (help screen itself: L6)               | L35 on L5 kit (content: L6) | Old    | ID-01     |
-| 5.6 | Day recap, week recap, last night, save notice                             | `screens/parts/*`                                                                         | L35 on L5 kit               | Old    | ID-01     |
+| 5.4 | Mileposts, Lights Out card                                                 | `screens/den/MilepostsScreen.tsx`, `screens/den/LightsOut.tsx`                            | L35 on L5 kit               | Old          | ID-01     |
+| 5.5 | Help, ask, report, safety                                                  | `screens/AskScreen.tsx`, `hud/chat/ChatSafety.tsx` (help screen itself: L6)               | L35 on L5 kit (content: L6) | Old          | ID-01     |
+| 5.6 | Day recap, week recap, last night, save notice                             | `screens/parts/*`                                                                         | L35 on L5 kit               | Old          | ID-01     |
 
 ## 6. Money, things, work, life
 

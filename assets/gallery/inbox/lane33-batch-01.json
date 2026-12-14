@@ -38,7 +38,7 @@
       },
       "intendedUse": "Main carriageway asphalt on mid and high device tiers",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Even, fine-grained fresh asphalt with no loud features, so it tiles over a whole street without a visible repeat. The calmest of the four asphalts tried; best base for painted markings and a wet-road pass. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Even, fine-grained fresh asphalt with no loud features, so it tiles over a whole street without a visible repeat. The calmest of the four asphalts tried; best base for painted markings and a wet-road pass. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/close.webp",
@@ -46,7 +46,7 @@
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/side.webp",
         "assets/gallery/candidates/ph-mat-clean-asphalt/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-clean-asphalt/ph-mat-clean-asphalt.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -87,7 +87,7 @@
       },
       "intendedUse": "Side streets, parking bays and car parks: a warmer, coarser asphalt to set them apart from the main road",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Coarse aggregate with a brown cast; reads as older tarmac. Good second asphalt for variety between districts. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Coarse aggregate with a brown cast; reads as older tarmac. Good second asphalt for variety between districts. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/close.webp",
@@ -95,7 +95,7 @@
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/side.webp",
         "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-pit-lane/ph-mat-asphalt-pit-lane.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -136,7 +136,7 @@
       },
       "intendedUse": "Worn back streets only",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Strong cracks: one long crack repeats every 3 m and would show as a pattern on a long road. Use only as a decal source or on small patches. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Strong cracks: one long crack repeats every 3 m and would show as a pattern on a long road. Use only as a decal source or on small patches. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/close.webp",
@@ -144,7 +144,7 @@
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/side.webp",
         "assets/gallery/candidates/ph-mat-asphalt-02/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-02/ph-mat-asphalt-02.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -185,7 +185,7 @@
       },
       "intendedUse": "Residential pavements and driveways",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Pale rectangular concrete pavers with fine joints; clean and modern, matches the driveway in ref-modern-duplex-street. Light value: check it does not blow out at noon. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Pale rectangular concrete pavers with fine joints; clean and modern, matches the driveway in ref-modern-duplex-street. Light value: check it does not blow out at noon. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/close.webp",
@@ -193,7 +193,7 @@
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/side.webp",
         "assets/gallery/candidates/ph-mat-concrete-pavement/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-concrete-pavement/ph-mat-concrete-pavement.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -234,7 +234,7 @@
       },
       "intendedUse": "Plazas, the mall forecourt and estate paths",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Small cream hexagonal pavers; crisp joints, reads designed. Pattern is fine-grained, so it may shimmer at a distance on low tiers: needs mipmaps and a low-tier flat colour. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Small cream hexagonal pavers; crisp joints, reads designed. Pattern is fine-grained, so it may shimmer at a distance on low tiers: needs mipmaps and a low-tier flat colour. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/close.webp",
@@ -242,7 +242,7 @@
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/side.webp",
         "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/ph-mat-hexagonal-concrete-paving.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -283,7 +283,7 @@
       },
       "intendedUse": "Commercial street pavements and crossings",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Running-bond block paving in mixed warm greys; lively without looking dirty. Strongest pavement of the set for a high street. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Running-bond block paving in mixed warm greys; lively without looking dirty. Strongest pavement of the set for a high street. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-pavement-03/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-pavement-03/preview/close.webp",
@@ -291,7 +291,7 @@
         "assets/gallery/candidates/ph-mat-pavement-03/preview/side.webp",
         "assets/gallery/candidates/ph-mat-pavement-03/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-pavement-03/ph-mat-pavement-03.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -332,7 +332,7 @@
       },
       "intendedUse": "Older squares and back courts",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Large concrete slabs with moss and weeds in the joints; reads neglected, which fights the clean high-gen look. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Large concrete slabs with moss and weeds in the joints; reads neglected, which fights the clean high-gen look. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/close.webp",
@@ -340,7 +340,7 @@
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/side.webp",
         "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-large-square-pattern-01/ph-mat-large-square-pattern-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -381,7 +381,7 @@
       },
       "intendedUse": "Car park decks, garage floors, kerbs and plinths",
       "replaces": null,
-      "qualityNotes": "Smooth grey cast concrete with light scuffs; a neutral that sits under anything. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Smooth grey cast concrete with light scuffs; a neutral that sits under anything. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/close.webp",
@@ -389,7 +389,7 @@
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/side.webp",
         "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/ph-mat-concrete-floor-worn-001.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -430,7 +430,7 @@
       },
       "intendedUse": "Cream render on the upper storey of the modern duplex family",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Near-white painted plaster with very soft relief. Exactly the upper-box finish in ref-modern-duplex-street; tint per home. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Near-white painted plaster with very soft relief. Exactly the upper-box finish in ref-modern-duplex-street; tint per home. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/close.webp",
@@ -438,7 +438,7 @@
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/side.webp",
         "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-painted-plaster-wall/ph-mat-painted-plaster-wall.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -479,7 +479,7 @@
       },
       "intendedUse": "Aged garden walls only",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Stained and peeling; reads derelict. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Stained and peeling; reads derelict. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/close.webp",
@@ -487,7 +487,7 @@
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/side.webp",
         "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-white-rough-plaster/ph-mat-white-rough-plaster.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -528,7 +528,7 @@
       },
       "intendedUse": "Vertical timber-look cladding panels and soffits on the duplex and villa family",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Narrow even battens in warm brown, clean and regular: the slatted screen in the residential references. Slightly orange; pull the saturation down a little. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Narrow even battens in warm brown, clean and regular: the slatted screen in the residential references. Slightly orange; pull the saturation down a little. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/close.webp",
@@ -536,7 +536,7 @@
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/side.webp",
         "assets/gallery/candidates/ph-mat-synthetic-wood/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-synthetic-wood/ph-mat-synthetic-wood.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -577,7 +577,7 @@
       },
       "intendedUse": "Older apartment blocks and boundary walls",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Weathered red brick with heavy mortar variation; a period look, not the modern family. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Weathered red brick with heavy mortar variation; a period look, not the modern family. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/close.webp",
@@ -585,7 +585,7 @@
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/side.webp",
         "assets/gallery/candidates/ph-mat-brick-wall-006/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-brick-wall-006/ph-mat-brick-wall-006.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -626,7 +626,7 @@
       },
       "intendedUse": "Pale oak-look floor for studios and mid-tier homes",
       "replaces": "Flat-colour floors in Flat 3B and the interior kit (quality gap 5)",
-      "qualityNotes": "Light, even laminate planks; calm and modern, matches the oak in ref-interior-kitchen-dining-oak. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Light, even laminate planks; calm and modern, matches the oak in ref-interior-kitchen-dining-oak. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/close.webp",
@@ -634,7 +634,7 @@
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/side.webp",
         "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-laminate-floor-02/ph-mat-laminate-floor-02.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -675,7 +675,7 @@
       },
       "intendedUse": "Balcony and pool decking",
       "replaces": null,
-      "qualityNotes": "Glossy red-brown varnished deck; too red and too shiny for the references. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Glossy red-brown varnished deck; too red and too shiny for the references. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/close.webp",
@@ -683,7 +683,7 @@
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/side.webp",
         "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-wood-floor-deck/ph-mat-wood-floor-deck.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -724,7 +724,7 @@
       },
       "intendedUse": "Lobby and penthouse floors, bathroom walls",
       "replaces": "Flat-colour floors in Flat 3B and the interior kit (quality gap 5)",
-      "qualityNotes": "Cream marble tiles with faint veining; quiet luxury, useful for the upper home tiers and the mall. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Cream marble tiles with faint veining; quiet luxury, useful for the upper home tiers and the mall. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-marble-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-marble-01/preview/close.webp",
@@ -732,7 +732,7 @@
         "assets/gallery/candidates/ph-mat-marble-01/preview/side.webp",
         "assets/gallery/candidates/ph-mat-marble-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -773,7 +773,7 @@
       },
       "intendedUse": "Park lawns",
       "replaces": null,
-      "qualityNotes": "Yellow-green grass with dead leaves; reads dry and autumnal. ambientCG Grass 004 (acg-grass004) is the better lawn. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "qualityNotes": "Yellow-green grass with dead leaves; reads dry and autumnal. ambientCG Grass 004 (acg-grass004) is the better lawn. Not shortlisted. Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays.",
       "previews": [
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/close.webp",
@@ -781,7 +781,7 @@
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/side.webp",
         "assets/gallery/candidates/ph-mat-leafy-grass/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-mat-leafy-grass/ph-mat-leafy-grass.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
     },
@@ -822,8 +822,8 @@
       },
       "intendedUse": "Curtain-wall cladding for tower stand-ins and the skyline band, with lit windows at night",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Glass tower facade behind pale vertical fins, and it ships an emission map, so windows light at night with no extra geometry. The single biggest cheap win for the skyline and the night look. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-facade021a/preview/source-render.webp"],
+      "qualityNotes": "Glass tower facade behind pale vertical fins, and it ships an emission map, so windows light at night with no extra geometry. The single biggest cheap win for the skyline and the night look.",
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -865,8 +865,8 @@
       },
       "intendedUse": "Alternative dark asphalt for new roads and night streets",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Dark, smooth, slightly mottled asphalt: the surface that takes a wet sheen and reflected signs best. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-road012a/preview/source-render.webp"],
+      "qualityNotes": "Dark, smooth, slightly mottled asphalt: the surface that takes a wet sheen and reflected signs best.",
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -908,8 +908,8 @@
       },
       "intendedUse": "Scanned asphalt for hero road sections close to the camera",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Photogrammetry asphalt with real aggregate depth; more convincing close up than the procedural ones. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-asphalt033/preview/source-render.webp"],
+      "qualityNotes": "Photogrammetry asphalt with real aggregate depth; more convincing close up than the procedural ones.",
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -951,8 +951,8 @@
       },
       "intendedUse": "Garden paths and old-town corners",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-pavingstones138/preview/source-render.webp"],
+      "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted.",
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -994,8 +994,8 @@
       },
       "intendedUse": "Horizontal timber cladding and screens on villas and the estate clubhouse",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Pale weathered horizontal boards with visible fixings; pairs with the cream render and dark base of the ruled family. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-planks040/preview/source-render.webp"],
+      "qualityNotes": "Pale weathered horizontal boards with visible fixings; pairs with the cream render and dark base of the ruled family.",
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -1037,8 +1037,8 @@
       },
       "intendedUse": "Lawns in gardens, parks and verges",
       "replaces": null,
-      "qualityNotes": "Dense, even, healthy green lawn; tiles cleanly. The lawn to use. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
-      "previews": ["assets/gallery/candidates/acg-grass004/preview/source-render.webp"],
+      "qualityNotes": "Dense, even, healthy green lawn; tiles cleanly. The lawn to use.",
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -1294,7 +1294,7 @@
       },
       "intendedUse": "Benches on high streets, plazas and the mall forecourt",
       "replaces": "Box benches in the street and park prop kinds (apps/client/src/scene/props/kinds/park.ts)",
-      "qualityNotes": "Modern slatted timber bench kit on steel legs: straight run, corner pieces and arm rests, so it composes into long runs. Clean and contemporary, the right family for the modern street. 25,156 triangles for the whole kit; split per piece at intake.",
+      "qualityNotes": "Modern slatted timber bench kit on steel legs: straight run, corner pieces and arm rests, so it composes into long runs. Clean and contemporary, the right family for the modern street. 25,156 triangles for the whole kit; split per piece at intake. Scan grime: low.",
       "previews": [
         "assets/gallery/candidates/ph-modular-street-seating/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-modular-street-seating/preview/close.webp",
@@ -1302,7 +1302,7 @@
         "assets/gallery/candidates/ph-modular-street-seating/preview/side.webp",
         "assets/gallery/candidates/ph-modular-street-seating/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-modular-street-seating/ph-modular-street-seating.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -1428,7 +1428,7 @@
       },
       "intendedUse": "Rooftop and balcony air-conditioner units: the small detail that makes a facade read as lived in",
       "replaces": null,
-      "qualityNotes": "Two wall-mounted condenser units, one clean and one rust-streaked. Very convincing. Use the clean one; 9,493 triangles each is heavy for a repeated prop, so it needs a low LOD.",
+      "qualityNotes": "Two wall-mounted condenser units, one clean and one rust-streaked. Very convincing. Use the clean one; 9,493 triangles each is heavy for a repeated prop, so it needs a low LOD. Scan grime: one unit clean, the other high (rust streaks): use the clean one.",
       "previews": [
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/close.webp",
@@ -1436,7 +1436,7 @@
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/side.webp",
         "assets/gallery/candidates/ph-exterior-aircon-unit/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-exterior-aircon-unit/ph-exterior-aircon-unit.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -1501,7 +1501,7 @@
       "replaces": null,
       "qualityNotes": "Good cast-iron cover, but the word WATER is cast into it in English, which breaks the no-country rule; it would need a new normal map. 6,301 triangles is far too many for a flat disc: bake to a decal. Not shortlisted as is.",
       "previews": ["assets/gallery/candidates/ph-water-manhole-cover/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-water-manhole-cover/ph-water-manhole-cover.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1566,7 +1566,7 @@
       "replaces": null,
       "qualityNotes": "Believable galvanised cabinet, but it carries English DANGER stickers and stencilled numbers. Needs a clean retexture before it could be used. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-utility-box-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-utility-box-01/ph-utility-box-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1629,15 +1629,9 @@
       },
       "intendedUse": "Heritage lamp for an old-town square or a park",
       "replaces": "The primitive lamp posts in the street scene",
-      "qualityNotes": "Beautiful Victorian cast-iron gas lamp, but it is the wrong period for the modern street family and 30,610 triangles per lamp. Keep for a heritage corner only. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-street-lamp-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/close.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/front.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/side.webp",
-        "assets/gallery/candidates/ph-street-lamp-01/preview/top.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
+      "qualityNotes": "Beautiful Victorian cast-iron gas lamp, but it is the wrong period for the modern street family and 30,610 triangles per lamp. Keep for a heritage corner only. Not shortlisted. Decimation trial: 30,610 to 1,256 triangles, against the 1,200 that Lane 23 sets for a small prop at LOD0 (docs/design/ASSET-INTAKE.md); the silhouette and lantern hold. The intake script loosens its tolerance until the budget is met. Before and after, with crops: docs/screens/lane33-assets/lod/ph-street-lamp-01.webp.",
+      "previews": ["assets/gallery/candidates/ph-street-lamp-01/preview/three-quarter.webp"],
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1700,15 +1694,9 @@
       },
       "intendedUse": "Wall-bracket lamp for old shopfronts",
       "replaces": null,
-      "qualityNotes": "Wall-mounted version of the same Victorian lantern; same period mismatch. 20,338 triangles. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-street-lamp-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/close.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/front.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/side.webp",
-        "assets/gallery/candidates/ph-street-lamp-02/preview/top.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
+      "qualityNotes": "Wall-mounted version of the same Victorian lantern; same period mismatch. 20,338 triangles. Not shortlisted. Decimation trial: 20,338 to 1,246 triangles, against Lane 23's 1,200 for a small prop at LOD0; the silhouette holds. Before and after, with crops: docs/screens/lane33-assets/lod/ph-street-lamp-02.webp.",
+      "previews": ["assets/gallery/candidates/ph-street-lamp-02/preview/three-quarter.webp"],
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1794,7 +1782,7 @@
       "replaces": null,
       "qualityNotes": "Two dented galvanised bins, one heavily rusted. Reads as an alley in decline, which is not the look. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-metal-trash-can/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-metal-trash-can/ph-metal-trash-can.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1861,7 +1849,7 @@
       "previews": [
         "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-concrete-road-barrier-02/ph-concrete-road-barrier-02.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1926,7 +1914,7 @@
       "replaces": null,
       "qualityNotes": "Ornate wrought-iron double gate, well made, 38,140 triangles. Traditional rather than the modern estate gate of W-12. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-large-iron-gate/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-large-iron-gate/ph-large-iron-gate.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1998,7 +1986,7 @@
       "replaces": null,
       "qualityNotes": "Two roller shutters, 552 triangles each, very cheap. One carries graffiti lettering; the plain one is usable, the graffiti one is not (text). Low detail close up. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-rollershutter-door/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-rollershutter-door/ph-rollershutter-door.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -2063,7 +2051,7 @@
       "replaces": null,
       "qualityNotes": "Clean white bullet camera on a bracket; fine, but 13,571 triangles for a detail the size of a shoe. Worth it only with a low LOD. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-security-camera-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-security-camera-01/ph-security-camera-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },

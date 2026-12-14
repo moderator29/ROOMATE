@@ -81,7 +81,7 @@
       },
       "intendedUse": "For Lane 20's mall. Indoor tree in a planter beside seating and at atrium corners",
       "replaces": null,
-      "qualityNotes": "A small leafy tree in a terracotta urn, 1.35 m tall, with real leaf geometry. Elegant and exactly the indoor-tree read. 176,226 triangles as downloaded (the site quotes 96,030 polygons): it must be rebuilt with leaf cards to about 6,000 before use. For a taller atrium tree, scale to 2 to 2.5 m and replace the pot with a mall planter.",
+      "qualityNotes": "A small leafy tree in a terracotta urn, 1.35 m tall, with real leaf geometry. Elegant and exactly the indoor-tree read. 176,226 triangles as downloaded (the site quotes 96,030 polygons): it must be rebuilt with leaf cards to about 6,000 before use. For a taller atrium tree, scale to 2 to 2.5 m and replace the pot with a mall planter. Scan grime: medium on the pot. Decimation trial: 176,226 to 7,878 triangles FAILS close up (the small leaves become shards); it holds at 19,863. Under 8,000 needs its leaf clusters re-authored as cards by hand. Before and after, with crops: docs/screens/lane33-assets/lod/ph-potted-plant-01.webp.",
       "previews": [
         "assets/gallery/candidates/ph-potted-plant-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-potted-plant-01/preview/close.webp",
@@ -89,7 +89,7 @@
         "assets/gallery/candidates/ph-potted-plant-01/preview/side.webp",
         "assets/gallery/candidates/ph-potted-plant-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-potted-plant-01/ph-potted-plant-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -173,7 +173,7 @@
       },
       "intendedUse": "For Lane 20's mall. Indoor shrubs for planters: four sizes of one species",
       "replaces": "Any primitive mall planting",
-      "qualityNotes": "Four money-tree plants from sapling to bush, leaves on alpha cards already. 76,914 triangles for all four (about 19,000 each): still needs a low LOD. No pots: they go into the mall's own planters.",
+      "qualityNotes": "Four money-tree plants from sapling to bush, leaves on alpha cards already. 76,914 triangles for all four (about 19,000 each): still needs a low LOD. No pots: they go into the mall's own planters. Scan grime: none. Decimation trial: 76,914 to 11,649 triangles for the four plants (about 2,900 each), and it passes. Before and after, with crops: docs/screens/lane33-assets/lod/ph-pachira-aquatica-01.webp.",
       "previews": [
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/close.webp",
@@ -181,7 +181,7 @@
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/side.webp",
         "assets/gallery/candidates/ph-pachira-aquatica-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -244,7 +244,7 @@
       },
       "intendedUse": "For Lane 20's mall. Low broad-leaf under-planting in planters",
       "replaces": null,
-      "qualityNotes": "Six calathea plants with striped round leaves, on leaf cards. 16,688 triangles for six (about 2,800 each): usable nearly as is.",
+      "qualityNotes": "Six calathea plants with striped round leaves, on leaf cards. 16,688 triangles for six (about 2,800 each): usable nearly as is. Scan grime: none.",
       "previews": [
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/close.webp",
@@ -252,7 +252,7 @@
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/side.webp",
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -315,7 +315,7 @@
       },
       "intendedUse": "For Lane 20's mall. Glossy strap-leaf planting; trailing over planter edges when placed at the rim",
       "replaces": null,
-      "qualityNotes": "Seven anthurium plants, long glossy leaves that arch outward, so at a planter edge they give the trailing look. 67,152 triangles for seven: simplify.",
+      "qualityNotes": "Seven anthurium plants, long glossy leaves that arch outward, so at a planter edge they give the trailing look. 67,152 triangles for seven: simplify. Scan grime: none. Decimation trial: 67,152 to 7,699 triangles for the seven plants, and it passes close up. Before and after, with crops: docs/screens/lane33-assets/lod/ph-anthurium-botany-01.webp.",
       "previews": [
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/close.webp",
@@ -323,7 +323,7 @@
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/side.webp",
         "assets/gallery/candidates/ph-anthurium-botany-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -386,7 +386,7 @@
       },
       "intendedUse": "For Lane 20's mall. Ferns for planter edges and hanging baskets",
       "replaces": null,
-      "qualityNotes": "Four ferns on alpha cards, 6,232 triangles for four (about 1,560 each): game-ready weight. Hung in a basket, the arching fronds are the closest free thing to a trailing planter.",
+      "qualityNotes": "Four ferns on alpha cards, 6,232 triangles for four (about 1,560 each): game-ready weight. Hung in a basket, the arching fronds are the closest free thing to a trailing planter. Scan grime: none.",
       "previews": [
         "assets/gallery/candidates/ph-fern-02/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-fern-02/preview/close.webp",
@@ -394,7 +394,7 @@
         "assets/gallery/candidates/ph-fern-02/preview/side.webp",
         "assets/gallery/candidates/ph-fern-02/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-fern-02/ph-fern-02.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -457,7 +457,7 @@
       },
       "intendedUse": "For Lane 20's mall. Wet-floor sign near cleaners and spills",
       "replaces": null,
-      "qualityNotes": "Yellow folding caution sign, 228 triangles, perfect silhouette. It carries the English words CAUTION and WET FLOOR: the texture must be repainted to the pictogram alone before use (global rule). Shortlisted on that condition.",
+      "qualityNotes": "Yellow folding caution sign, 228 triangles, perfect silhouette. It carries the English words CAUTION and WET FLOOR: the texture must be repainted to the pictogram alone before use (global rule). Shortlisted on that condition. Scan grime: low; light scuffs on the yellow plastic.",
       "previews": [
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/close.webp",
@@ -465,74 +465,9 @@
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/side.webp",
         "assets/gallery/candidates/ph-wetfloorsign-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
-    },
-    {
-      "id": "ph-painted-wooden-bench",
-      "name": "Painted Wooden Bench",
-      "category": "Commercial environments",
-      "subcategory": "Shopping malls",
-      "source": {
-        "site": "Poly Haven",
-        "url": "https://polyhaven.com/a/painted_wooden_bench",
-        "creator": "Kirill Sannikov",
-        "needsAccount": false,
-        "paid": false,
-        "price": null
-      },
-      "licence": {
-        "name": "CC0 1.0",
-        "commercialUse": true,
-        "modification": true,
-        "redistribution": true,
-        "attribution": null,
-        "url": "https://polyhaven.com/license"
-      },
-      "technical": {
-        "formats": ["gltf", "blend", "fbx", "usd"],
-        "triangles": 630,
-        "vertices": 677,
-        "materials": 1,
-        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
-        "textureFiles": [
-          {
-            "name": "painted_wooden_bench_nor_gl",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 148106
-          },
-          {
-            "name": "painted_wooden_bench_diff",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 51610
-          },
-          {
-            "name": "painted_wooden_bench_rough",
-            "mimeType": "image/webp",
-            "width": 1024,
-            "height": 1024,
-            "bytes": 49158
-          }
-        ],
-        "scale": "real-world metres, Y up",
-        "sizeMetres": [1.165, 0.889, 0.497],
-        "rigged": false,
-        "animated": false,
-        "animations": [],
-        "downloadBytes": 1989639
-      },
-      "intendedUse": "For Lane 20's mall. Bench with a back",
-      "replaces": null,
-      "qualityNotes": "A red painted farmhouse settle with a shelf under the seat, 630 triangles. It has a back, but it is rustic kitchen furniture, not a mall bench. Not shortlisted. ph-modular-street-seating (batch 1) is the better base: modern slats and steel, with arm rests; a back would have to be added.",
-      "previews": ["assets/gallery/candidates/ph-painted-wooden-bench/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-bench/ph-painted-wooden-bench.glb",
-      "status": "discovered",
-      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
     {
       "id": "ph-plastic-monobloc-chair-01",
@@ -597,7 +532,7 @@
       "previews": [
         "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-plastic-monobloc-chair-01/ph-plastic-monobloc-chair-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -662,7 +597,7 @@
       "replaces": null,
       "qualityNotes": "Dark mahogany pedestal table with a turned column. Traditional dining room, not food court. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-round-wooden-table-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-01/ph-round-wooden-table-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -727,7 +662,7 @@
       "replaces": null,
       "qualityNotes": "Rough timber trough, empty; rustic. A mall planter is smooth stone or steel and is quicker to build than to source. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-planter-box-02/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-planter-box-02/ph-planter-box-02.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -792,7 +727,7 @@
       "replaces": null,
       "qualityNotes": "Rough timber raised bed on legs; allotment, not mall. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-planter-box-03/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-planter-box-03/ph-planter-box-03.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },

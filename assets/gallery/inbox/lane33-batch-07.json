@@ -60,7 +60,7 @@
       },
       "intendedUse": "For Lane 26's homes. Bedroom storage: open shelves over drawers, the nearest free thing to a modern wardrobe",
       "replaces": null,
-      "qualityNotes": "Black steel frame with pale timber shelves and four drawers; the same family as ph-steel-frame-shelves-01, so a room can be furnished as a set. 26,406 triangles: simplify to about 5,000. It is an open unit, not a wardrobe with doors; no free modern wardrobe was found.",
+      "qualityNotes": "Black steel frame with pale timber shelves and four drawers; the same family as ph-steel-frame-shelves-01, so a room can be furnished as a set. 26,406 triangles: simplify to about 5,000. It is an open unit, not a wardrobe with doors; no free modern wardrobe was found. Scan grime: none.",
       "previews": [
         "assets/gallery/candidates/ph-drawer-cabinet/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-drawer-cabinet/preview/close.webp",
@@ -68,7 +68,7 @@
         "assets/gallery/candidates/ph-drawer-cabinet/preview/side.webp",
         "assets/gallery/candidates/ph-drawer-cabinet/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-drawer-cabinet/ph-drawer-cabinet.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -131,7 +131,7 @@
       },
       "intendedUse": "For Lane 26's homes. Cube shelving for living rooms, children's rooms and studies",
       "replaces": null,
-      "qualityNotes": "Pale birch cube unit, three by four, with white back panels in the lower row. Clean flat-pack modern, 3,174 triangles. Empty: it wants books and boxes from set dressing.",
+      "qualityNotes": "Pale birch cube unit, three by four, with white back panels in the lower row. Clean flat-pack modern, 3,174 triangles. Empty: it wants books and boxes from set dressing. Scan grime: none.",
       "previews": [
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/close.webp",
@@ -139,7 +139,7 @@
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/side.webp",
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -202,7 +202,7 @@
       },
       "intendedUse": "For Lane 26's homes. Free-standing cooker (hob and oven) for studios and affordable homes",
       "replaces": "The primitive cooker in apps/client/src/scene/props/kinds/kitchen.ts",
-      "qualityNotes": "White four-ring electric cooker with an oven door and knobs. Plain and believable; right for a starter flat, too modest for a luxury kitchen. 13,914 triangles: simplify. There is a small maker's label by the knobs that must be painted out.",
+      "qualityNotes": "White four-ring electric cooker with an oven door and knobs. Plain and believable; right for a starter flat, too modest for a luxury kitchen. 13,914 triangles: simplify. There is a small maker's label by the knobs that must be painted out. Scan grime: low; faint marks round the rings.",
       "previews": [
         "assets/gallery/candidates/ph-electric-stove/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-electric-stove/preview/close.webp",
@@ -210,7 +210,7 @@
         "assets/gallery/candidates/ph-electric-stove/preview/side.webp",
         "assets/gallery/candidates/ph-electric-stove/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-electric-stove/ph-electric-stove.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -273,7 +273,7 @@
       },
       "intendedUse": "For Lane 26's homes. Desk or console table for studies and hallways",
       "replaces": null,
-      "qualityNotes": "Simple pale timber table with a slatted lower shelf. Quiet, modern enough, 3,410 triangles.",
+      "qualityNotes": "Simple pale timber table with a slatted lower shelf. Quiet, modern enough, 3,410 triangles. Scan grime: none.",
       "previews": [
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/close.webp",
@@ -281,7 +281,7 @@
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/side.webp",
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/top.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
+      "candidateFile": null,
       "status": "shortlisted",
       "note": "Shortlisted by Lane 33 after looking at five rendered views."
     },
@@ -348,7 +348,7 @@
       "previews": [
         "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-vintage-wooden-drawer-01/ph-vintage-wooden-drawer-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -413,7 +413,7 @@
       "replaces": null,
       "qualityNotes": "Carved Gothic four-poster with white bedding. The only detailed bed on Poly Haven, 18,745 triangles, and wholly wrong for a modern home. A themed hotel room at most. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-gothicbed-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-gothicbed-01/ph-gothicbed-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -478,7 +478,7 @@
       "replaces": null,
       "qualityNotes": "Shabby painted day bed with a floral buttoned back. Dated and worn. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-vintage-day-bed/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-vintage-day-bed/ph-vintage-day-bed.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -543,7 +543,7 @@
       "replaces": null,
       "qualityNotes": "Dark carved nightstand on cabriole legs. Antique. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-classicnightstand-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-classicnightstand-01/ph-classicnightstand-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -610,7 +610,7 @@
       "previews": [
         "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-nightstand/ph-painted-wooden-nightstand.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -675,7 +675,7 @@
       "replaces": null,
       "qualityNotes": "Tall round mahogany stand with a drawer. Traditional. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-side-table-tall-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-side-table-tall-01/ph-side-table-tall-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -742,7 +742,7 @@
       "previews": [
         "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-cabinet-02/ph-painted-wooden-cabinet-02.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -807,7 +807,7 @@
       "replaces": null,
       "qualityNotes": "Carved Gothic cupboard. Antique. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-gothiccabinet-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-gothiccabinet-01/ph-gothiccabinet-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -872,7 +872,7 @@
       "replaces": null,
       "qualityNotes": "Timber table under a checked cloth, 1,048 triangles. Homely country kitchen; the cloth is nicely draped. Farmhouse only. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-dining-table/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-dining-table/ph-dining-table.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -937,7 +937,7 @@
       "replaces": null,
       "qualityNotes": "Blue painted trestle table, 600 triangles. Farmhouse only. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-painted-wooden-table/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-table/ph-painted-wooden-table.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1002,7 +1002,7 @@
       "replaces": null,
       "qualityNotes": "Black carved coffee table on ball-and-claw feet. Antique. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-coffeetable-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-coffeetable-01/ph-coffeetable-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1067,7 +1067,7 @@
       "replaces": null,
       "qualityNotes": "Long rough-sawn bench table, 952 triangles. Rustic. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-woodentable-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-woodentable-01/ph-woodentable-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1132,7 +1132,7 @@
       "replaces": null,
       "qualityNotes": "Louis-style carved armchair in faded green. Antique. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-greenchair-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-greenchair-01/ph-greenchair-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1197,7 +1197,7 @@
       "replaces": null,
       "qualityNotes": "Dark carved box-seat armchair. Heavy colonial piece, not a balcony chair. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-gallinera-chair/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-gallinera-chair/ph-gallinera-chair.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1262,7 +1262,7 @@
       "replaces": null,
       "qualityNotes": "Dark carved chest table. Matches the chair above; same verdict. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-gallinera-table/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-gallinera-table/ph-gallinera-table.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1329,7 +1329,7 @@
       "previews": [
         "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/three-quarter.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-chair-01/ph-painted-wooden-chair-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1394,7 +1394,7 @@
       "replaces": null,
       "qualityNotes": "1970s wood-cased CRT television. A fun retro prop, but it shows a maker's name on the front that must be removed, and it is not the wall TV the homes need. No free flat-screen television was found. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-television-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-television-01/ph-television-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1459,7 +1459,7 @@
       "replaces": null,
       "qualityNotes": "Black baroque carved console. Antique. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-classicconsole-01/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-classicconsole-01/ph-classicconsole-01.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     },
@@ -1524,7 +1524,7 @@
       "replaces": null,
       "qualityNotes": "Whitewashed worn bookcase, empty. Shabby. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/three-quarter.webp"],
-      "candidateFile": "assets/gallery/candidates/ph-wooden-bookshelf-worn/ph-wooden-bookshelf-worn.glb",
+      "candidateFile": null,
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
     }

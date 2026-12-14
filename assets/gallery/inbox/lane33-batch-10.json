@@ -38,7 +38,7 @@
       },
       "intendedUse": "For Lane 14 (rail). Platform and concourse floor",
       "replaces": null,
-      "qualityNotes": "Warm peach terrazzo in large tiles with fine chips and thin joints. Clean, civic, and hides wear. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The preview file is a review ball on a 3 m slab at real tiling, not a game mesh. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "qualityNotes": "Warm peach terrazzo in large tiles with fine chips and thin joints. Clean, civic, and hides wear. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
         "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/close.webp",
@@ -87,7 +87,7 @@
       },
       "intendedUse": "For Lane 14 (rail). Platform paving and station forecourt",
       "replaces": null,
-      "qualityNotes": "Mid-grey concrete flags in a stretcher pattern with clean joints. The plain modern platform surface. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The preview file is a review ball on a 3 m slab at real tiling, not a game mesh. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "qualityNotes": "Mid-grey concrete flags in a stretcher pattern with clean joints. The plain modern platform surface. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/close.webp",

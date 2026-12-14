@@ -38,7 +38,7 @@
       },
       "intendedUse": "For Lane 21. Older carriageways and side streets",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Dark brown-black asphalt with fine exposed aggregate, even, no cracks, so it tiles cleanly. Scan grime: low; a slight brown cast to pull towards neutral. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The preview file is a review ball on a 3 m slab at real tiling, not a game mesh. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "qualityNotes": "Dark brown-black asphalt with fine exposed aggregate, even, no cracks, so it tiles cleanly. Scan grime: low; a slight brown cast to pull towards neutral. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
         "assets/gallery/candidates/ph-mat-worn-asphalt/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-worn-asphalt/preview/close.webp",
@@ -87,7 +87,7 @@
       },
       "intendedUse": "For Lane 21. Pavements and plazas",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Pale square and oblong concrete pavers in warm cream, crisp joints. Scan grime: low, a few darker stones. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The preview file is a review ball on a 3 m slab at real tiling, not a game mesh. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "qualityNotes": "Pale square and oblong concrete pavers in warm cream, crisp joints. Scan grime: low, a few darker stones. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
         "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/close.webp",
@@ -136,7 +136,7 @@
       },
       "intendedUse": "For Lane 21. Kerbs, steps, plaza bands and platform edges",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Warm pink-orange polished granite in small tiles. Scan grime: none. The colour is strong: it needs the palette shift more than any other surface here. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The preview file is a review ball on a 3 m slab at real tiling, not a game mesh. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "qualityNotes": "Warm pink-orange polished granite in small tiles. Scan grime: none. The colour is strong: it needs the palette shift more than any other surface here. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
       "previews": [
         "assets/gallery/candidates/ph-mat-granite-tile/preview/three-quarter.webp",
         "assets/gallery/candidates/ph-mat-granite-tile/preview/close.webp",

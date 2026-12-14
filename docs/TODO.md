@@ -524,15 +524,28 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
     `sim/activity/station.ts`. Evidence: `station.test.ts` (6) and the content test
     that every beat is at least half exercise. Activities attach to Lane 27's places
     by `placeRef` and anchors (`venueAnchors`), per the coordinator's ruling.
-- [ ] 3. Sports centre gym and pool on Lane 27's anchors (In progress, Lane 18). Built
+- [x] 3. Sports centre gym and pool on Lane 27's anchors (Implemented, Lane 18; the scene, not yet the player screens, which are item 4). Built
       against the stand-in layout `content/activity/standIn.ts` (marked stand-in; Lane
       27's place replaces it as a data change): `world/activity/` shell, merged kit,
       people on the station machine (`gymGoer.ts`), the `/activity.html` harness.
       Evidence: `anchors.test.ts`, `gymGoer.test.ts`, screens in `docs/screens/activities/`.
+      Render cost (software renderer, `/activity.html`): hall view 78 draw calls by
+      day with shadows, about 300,000 triangles (13 raccoons are most of it), 40
+      textures. Shell merged by material (`MergeStatic`), trees instanced.
+      Needs improvement (owners): close raccoons dissolve into dots within 5.2 m
+      of the camera (`NEAR_FADE`, Lane 3); lying still stands up (Lane 3's sleep
+      fix), so benches use a seated stand-in and swimmers wade; the gym clips are
+      W-08 (Lane 32); equipment is primitive-built stand-in kit until Lane 27's
+      fit-out or CC0 models through Lane 23's intake.
 
 **Queue, in order (founder, 14 Dec: every backend feature ends in a finished player
 surface in normal play, on the new look):**
 
+- [ ] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`): the activity card in
+      normal play, on `state/activity.ts` (book with price, pay, under way, collect),
+      a skill line in the Profile, and one activity station in the world, the
+      parachute jump first (desk, briefing, plane, jump scene and camera on the pure
+      phase machine, landing, certificate) (Not started).
 - [ ] 4. Gym and pool reachable from the world: a door portal from the street into the
       sports centre, the booking sheet (price, hours, seats, effect), the in-progress
       HUD chip (beat, time left, leave), the result card (grade, practice, prize), all

@@ -10,9 +10,18 @@
  * pool.
  */
 
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MeshStandardMaterial, Color, type Material } from 'three';
+import {
+  Color,
+  Euler,
+  Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  Vector3,
+  type InstancedMesh,
+  type Material,
+} from 'three';
 import type { StandInLayout } from '@roomate/content';
 import {
   CENTRE_COLOURS,
@@ -31,6 +40,7 @@ import {
   waterMaterial,
 } from './materials.ts';
 import { facade } from './surfaces.ts';
+import { MergeStatic } from './MergeStatic.tsx';
 
 interface ShellProps {
   readonly layout: StandInLayout;
@@ -373,6 +383,76 @@ const CROWN_LOBES: readonly (readonly [number, number, number, number])[] = [
   [-0.3, 2.7, 0.7, 0.8],
 ];
 
+/**
+ * Every tree as instances: one draw for the trunks and one per foliage
+ * shade, however many trees line the park. Placed once, never per frame.
+ */
+function Trees({
+  trees,
+  trunk,
+  foliage,
+}: {
+  readonly trees: readonly { x: number; z: number; s: number; turn: number }[];
+  readonly trunk: Material;
+  readonly foliage: readonly Material[];
+}): React.JSX.Element {
+  const trunks = useRef<InstancedMesh>(null);
+  const lobes = useRef<(InstancedMesh | null)[]>([]);
+  useLayoutEffect(() => {
+    const m = new Matrix4();
+    const q = new Quaternion();
+    const counts = foliage.map(() => 0);
+    trees.forEach((t, i) => {
+      const base = new Matrix4().compose(
+        new Vector3(t.x, 0, t.z),
+        q.setFromEuler(new Euler(0, t.turn, 0)),
+        new Vector3(t.s, t.s, t.s),
+      );
+      trunks.current?.setMatrixAt(
+        i,
+        m.copy(base).multiply(new Matrix4().makeTranslation(0, 1.3, 0)),
+      );
+      CROWN_LOBES.forEach(([x, y, z, r], k) => {
+        const shade = (i + k) % foliage.length;
+        const lobe = new Matrix4().compose(
+          new Vector3(x, y, z),
+          new Quaternion(),
+          new Vector3(r, r, r),
+        );
+        const slot = counts[shade] ?? 0;
+        lobes.current[shade]?.setMatrixAt(slot, m.copy(base).multiply(lobe));
+        counts[shade] = slot + 1;
+      });
+    });
+    if (trunks.current !== null) trunks.current.instanceMatrix.needsUpdate = true;
+    lobes.current.forEach((mesh, shade) => {
+      if (mesh === null) return;
+      mesh.count = counts[shade] ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  }, [trees, foliage]);
+  const perShade = trees.length * CROWN_LOBES.length;
+  return (
+    <group>
+      <instancedMesh ref={trunks} args={[undefined, trunk, trees.length]} castShadow>
+        <cylinderGeometry args={[0.1, 0.17, 2.6, 8]} />
+      </instancedMesh>
+      {foliage.map((material, shade) => (
+        <instancedMesh
+          key={`shade-${String(shade)}`}
+          ref={(mesh) => {
+            lobes.current[shade] = mesh;
+          }}
+          args={[undefined, material, perShade]}
+          castShadow
+        >
+          <icosahedronGeometry args={[1, 2]} />
+        </instancedMesh>
+      ))}
+    </group>
+  );
+}
+
 /** The park outside the glass: lawn, a path, a hedge, trees and the towers beyond. */
 function Outside({ layout, night }: ShellProps): React.JSX.Element {
   const front = layout.hall.depth / 2;
@@ -432,28 +512,7 @@ function Outside({ layout, night }: ShellProps): React.JSX.Element {
       />
       <Slab from={[-60, 0, front + 4.4]} to={[-4, 0.9, front + 5.3]} material={hedge} />
       <Slab from={[4, 0, front + 4.4]} to={[60, 0.9, front + 5.3]} material={hedge} />
-      {trees.map((t, i) => (
-        <group
-          key={`t-${String(i)}`}
-          position={[t.x, 0, t.z]}
-          scale={t.s}
-          rotation={[0, t.turn, 0]}
-        >
-          <mesh position={[0, 1.3, 0]} material={trunk} castShadow>
-            <cylinderGeometry args={[0.1, 0.17, 2.6, 8]} />
-          </mesh>
-          {CROWN_LOBES.map(([x, y, z, r], k) => (
-            <mesh
-              key={`l-${String(k)}`}
-              position={[x, y, z]}
-              material={foliage[(i + k) % foliage.length] ?? hedge}
-              castShadow
-            >
-              <icosahedronGeometry args={[r, 2]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <Trees trees={trees} trunk={trunk} foliage={foliage} />
       {towers.map((t, i) => (
         <mesh
           key={`tw-${String(i)}`}
@@ -472,7 +531,7 @@ export function SportsCentreShell({ layout, night }: ShellProps): React.JSX.Elem
   const halfW = hall.width / 2;
   const halfD = hall.depth / 2;
   return (
-    <group>
+    <MergeStatic>
       <mesh
         position={[(-halfW + partitionX) / 2, 0.001, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -494,6 +553,6 @@ export function SportsCentreShell({ layout, night }: ShellProps): React.JSX.Elem
       <Glazing layout={layout} />
       <Ceiling layout={layout} night={night} />
       <Outside layout={layout} night={night} />
-    </group>
+    </MergeStatic>
   );
 }

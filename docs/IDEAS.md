@@ -1228,3 +1228,14 @@ wording below.
 - **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
+
+## Lane 18 — the sports centre (14 December 2026, late night)
+
+- **Set counter on the treadmill console.** The console screen shows the goer's own
+  time and distance from the station machine, readable in a close shot. Small.
+- **Spotting.** A second raccoon stands behind a bench presser and helps the bar back
+  onto the hooks: a pair interaction on the existing pair system. Medium.
+- **Queue manners.** When every treadmill is taken, the waiting goer leans on the
+  water cooler instead of standing in the aisle. Small; one anchor kind.
+- **Pool lane etiquette.** Slow, medium and fast lane signs at the shallow end, and
+  the swimmers sorted by pace. Small; data on the lane anchors.

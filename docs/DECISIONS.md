@@ -2280,3 +2280,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: Lane 18, the sports centre on a stand-in
+
+- **Activities run on a marked stand-in until Lane 27's place lands.** What:
+  `content/activity/standIn.ts` lays the gym and pool anchors out in a plain hall in
+  the exact shape Lane 27 provides (approach spot, use spot and facing, seat height).
+  Swapping in the real place is a data change. Why: the coordinator's ruling that
+  leisure places are Lane 27's, and a stand-in lets the stations be judged now.
+- **A citizen's set is timed on the equipment, not on the walk.** What: harness
+  gym-goers advance their beat clock only while exercising, so no station is skipped
+  for being far away. The player's own session keeps the sim's rule (a beat that ran
+  out on the walk is skipped). Why: citizens should look like people training.
+- **Until Lane 3's lie fix, nobody lies down in the gym or pool.** What: benches use
+  a seated stand-in and swimmers wade shoulder-deep. Why: the rig's lie pose still
+  stands upright on a bed; a raccoon standing on a weight bench fails the gate.

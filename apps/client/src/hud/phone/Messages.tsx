@@ -1,50 +1,67 @@
 /**
- * The flat's thread, as a conversation.
- *
- * One thread, because one thread is what is real. Every bubble in it is the
- * flat telling the truth about itself — rent, the state of the place, the
- * job that is open, the chores that got done — and the hour on it is the
- * hour a flatmate would have sent it, not the moment the phone was opened.
+ * The Messages app: the list, a conversation, starting one, and the flat's
+ * own news. Which of them is open lives in the phone store (`chat`), so a
+ * notice tapped elsewhere can open the phone straight onto a conversation.
  */
 
-import { MessageSquare } from 'lucide-react';
-import { getCharacter, t } from '@roomate/content';
-import { formatClock } from '@roomate/sim';
-import { EmptyState } from '../../ui/index.ts';
+import { useEffect, useState } from 'react';
+import { usePhone } from '../../state/phone.ts';
+import { usePhoneBook } from '../../state/phoneBook.ts';
 import type { FlatMessage } from './flatThread.ts';
-import styles from './phone.module.css';
+import type { Contact } from './contacts.ts';
+import { Conversation } from './Conversation.tsx';
+import { FlatNews } from './FlatNews.tsx';
+import { GroupInvite } from './GroupInvite.tsx';
+import { NewChat } from './NewChat.tsx';
+import { NewGroup } from './NewGroup.tsx';
+import { ThreadList } from './ThreadList.tsx';
 
 export interface MessagesProps {
-  readonly thread: readonly FlatMessage[];
+  readonly flat: readonly FlatMessage[];
+  readonly flatUnread: number;
+  readonly contacts: readonly Contact[];
 }
 
-export function Messages({ thread }: MessagesProps): React.JSX.Element {
-  if (thread.length === 0) {
-    return (
-      <EmptyState
-        icon={<MessageSquare size={40} strokeWidth={2.2} />}
-        title={t('phone.thread.flat')}
-        line={t('phone.thread.empty')}
-        testId="phone-thread-empty"
-      />
-    );
-  }
+/**
+ * The device's time, ticking once a second while a typing mark is live, so
+ * the mark goes away when it lapses rather than at the next message.
+ */
+function useNow(): number {
+  const typing = usePhoneBook((s) => s.typing);
+  const [now, setNow] = useState(() => Date.now());
+  const live = Object.values(typing).some((until) => until > now);
+  useEffect(() => {
+    if (!live) return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [live]);
+  useEffect(() => setNow(Date.now()), [typing]);
+  return now;
+}
 
-  return (
-    <div className={styles.thread} data-testid="phone-thread">
-      <p className={styles.threadLine}>{t('phone.thread.flat.line')}</p>
-      {thread.map((message) => {
-        const who = getCharacter(message.from);
-        return (
-          <article key={message.id} className={styles.message} data-testid="phone-message">
-            <span className={styles.who}>{who.name}</span>
-            <p className={styles.bubble}>{message.text}</p>
-            <span className={styles.when}>
-              {formatClock({ day: message.day, minuteOfDay: message.minute })}
-            </span>
-          </article>
-        );
-      })}
-    </div>
-  );
+export function Messages({ flat, flatUnread, contacts }: MessagesProps): React.JSX.Element {
+  const chat = usePhone((s) => s.chat);
+  const now = useNow();
+
+  switch (chat.kind) {
+    case 'thread':
+      return <Conversation threadId={chat.id} contacts={contacts} now={now} />;
+    case 'new':
+      return <NewChat contacts={contacts} />;
+    case 'group':
+      return <NewGroup contacts={contacts} />;
+    case 'invite':
+      return <GroupInvite threadId={chat.id} contacts={contacts} />;
+    case 'flat':
+      return <FlatNews thread={flat} />;
+    case 'list':
+      return (
+        <ThreadList
+          contacts={contacts}
+          flatUnread={flatUnread}
+          flatLatest={flat[flat.length - 1]?.text ?? null}
+          now={now}
+        />
+      );
+  }
 }

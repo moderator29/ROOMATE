@@ -513,8 +513,8 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       stamped on it too, no longer day 0. Evidence:
       `packages/sim/src/clock/calendar.test.ts`, `apps/server/src/rooms/nightTickets.test.ts`
       ("the flat room's calendar"). Lane 6.
-- [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
-      `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
+- [x] The phone's "Tonight" card and the venue sheet send `buyTicket` — **Implemented**;
+      the card buys through Lane 13's `ticketStore.ts` (one store, one wire).
 - [x] The quarter exterior by night and by day — **Implemented** (Lane 13), harness
       `apps/client/nightlife.html` (dev server only, not in `build:web`), code in
       `apps/client/src/world/nightlife/`: one-draw facade shader (true storey heights,
@@ -691,10 +691,11 @@ Found in the survey (each "Needs improvement"):
       Lane 6.
 - [x] **Implemented** — `coins.earn.where` now says "Coins come from chores, work shifts,
       missions and selling things." Lane 6.
-- [ ] **Needs improvement** — no shared keyboard map: bindings live in
-      `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
-      `content/copilot/controls.ts` copies them by hand. One bindings table in content
-      would let help, Nosy and the Den read the same keys. Owner: Lane 5.
+- [x] **Implemented** — one shared bindings table:
+      `packages/content/src/controls/bindings.ts` (`CONTROL_BINDINGS`,
+      `controlBinding`, `matchesControl`), test `bindings.test.ts`. The hide key reads
+      it; `useInput.ts`, `useZoomGesture.ts`, the dismiss stack and Nosy's
+      `content/copilot/controls.ts` still to move onto it, each by its owner. Lane 5.
 
 ## Lane 24b — Nosy's engine on the Anthropic API (cloud B, 14 December, late night)
 
@@ -1039,7 +1040,68 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
 - [ ] The dog and the cat as real four-legged animals (CC0 pack, licence per
       file), animated: walk, run, sit, sleep, bark, steal food.
 
-**Lane 4 — Frontend I: home, creator, wardrobe, pause hub.**
+**Lane 4 — Phone, social and creator.** (Brief: `docs/design/PHONE-AND-STREAKS.md`.)
+
+- [x] Phone inbox — **Tested** (Lane 4). Every conversation with avatar, last
+      line, time, unread count and presence; the Flat pinned; New chat and New
+      group. Evidence: `tests/e2e/phone.spec.ts` (cast DM, read, reply,
+      persists across reload; group with the flat), `docs/screens/phone/`.
+- [x] Direct messages between players — **Implemented**, server tested
+      (`apps/server/src/rooms/phoneRoom.test.ts`, 7 tests: delivery, read and
+      typing marks, link refusal, mute, cooldown, groups). Delivered is the
+      server's ack; read is the other phone's mark, and an answer counts as read.
+- [x] Player groups with invite, join, decline, leave, members sending —
+      **Implemented**, server tested. The two-player browser run
+      (`tests/e2e/phone-together.spec.ts`) got through the DM read mark once
+      and then failed to connect the second player under machine load
+      (seat reservation expired, load average 20+ on 4 cores). **Needs a
+      rerun on a quiet machine.**
+- [x] Phone on the neutral base and design system v2 sizes (38 px controls
+      in 44 px touch areas, 18 px icons) — **Implemented**; built on Lane 5's
+      tokens because v2 components have not landed. Moves to them when they do.
+- [ ] Groups last only as long as the room; player threads are keyed by
+      session id. Cross-flat friends need Supabase — **Blocked** on the
+      coordinator's word.
+- [x] Tonight card on the phone's home — **Tested** (Lane 4). Buys through
+      Lane 13's `useTickets` (night id and request id, never a price; offline
+      the sim sells against the profile wallet); a ticket shows only after the
+      sale; a refusal shows the box office's line. My duplicate client store
+      was removed at the 3ebac1ed merge. Evidence: `tests/e2e/phone-together.spec.ts`
+      ("a ticket for tonight"), `docs/screens/phone/tonight-844x390.jpg` (the
+      server answered "Sold out" on day 1: Lane 13 to check the share).
+- [x] Event sounds — **Tested** (Lane 4). A message or group invite landing plays
+      `playEvent('message-arrives')` from `useArrivalNotice` (real arrivals only);
+      `hud/phone/silentControls.test.ts` fails if any other phone file plays a sound.
+- [ ] `playEvent('call-arrives')` — **Blocked**: the game has no incoming phone call
+      yet (live voice is open-mic proximity, not a ringing call). Wired the day a
+      phone call exists, at the moment the server says one is coming in.
+- [x] Nosy app on the phone — **Tested** (Lane 4), on `sim/copilot`: chips,
+      answers, cards from cited records, looking actions open screens, "Go
+      here" asks first and hands to the map. Evidence: `phone.spec.ts`
+      ("Nosy answers"), `docs/screens/phone/nosy-844x390.jpg`. Moves into
+      Lane 24's sheet when it lands.
+- [x] Every home private like Flat 3B (`isPublicPlace`, venue kind `home`)
+      — **Tested**, `packages/content/src/net/multiplayer.test.ts`.
+- [ ] **Daily streak** — **Not started**, top of the queue: real-day streak
+      decided by the server, banner and reminder, milestones 3/7/14/30/60/100
+      paid once through the wallet and announced only after the server
+      confirms; Supabase table and migration written, **not applied**
+      (founder's word); display on Lane 25's chip (IDENTITY.md §7).
+- [ ] Notifications from real events only (messages, invites, tickets,
+      streak, rent) — **Not started**.
+- [ ] Every phone app on the new look (contacts, wallet and bank, map link,
+      jobs, camera and photos, settings) on Lane 25's parts — **Not started**.
+- [ ] Friend invites and the two-player flow rerun on a quiet machine —
+      **Needs improvement**.
+- [ ] Character studio, premium (large lit preview, rotate, zoom,
+      categories, saved looks, wearables on sockets) — **Not started**.
+- [ ] Main menu and pause content, compact — **Not started**.
+- [ ] Parity (`docs/design/BACKEND-FRONTEND-PARITY.md` §7), after the streak —
+      **Not started**: households online (invite, accept, leave); real
+      friendships on Friends; achievements written to `profile_achievements`;
+      live events from the events table; what memories is for (with Lane 8).
+- [ ] Move the phone from Lane 4's base tokens to Lane 25's icon, button and
+      motion parts as they land — **Blocked** on Lane 25.
 
 - [ ] The main menu to the identity board (`docs/refs/identity/`): living
       world behind, player card, ranked actions, today's event, slogan.
@@ -1088,8 +1150,20 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       raccoons kept (content by Lane 4 on Lane 5's system). **Not started.**
 - [ ] Restyle every screen with Lane 25's icon and button families as they
       land; never a second set. **Blocked** on Lane 25.
-- [ ] Settings: two volume sliders, Ambience and Voices, laid out now; wired
-      to Lane 16's store keys when the coordinator sends them. **Not started.**
+- [ ] Settings: two volume sliders, Ambience and Voices, bound to Lane 16's
+      `ambienceVolume` (0.8) and `voiceVolume` (1) (merged at d5ea829); the sound
+      switch cuts them; a sample plays on release only, never while dragging.
+      **In progress.**
+- [x] Nosy's key: a HUD slot (`hud/hudSlots.ts`, `<HudSlot id="nosy" />`) in
+      the top-right cluster, left of pause, hidden while the HUD is put away or
+      somebody is at the door; Lane 24 fills it with `registerHudSlot`.
+      **Implemented**; untested on screen until Lane 24 registers a key.
+- [x] Nosy's privacy switches in the Den (COPILOT.md §8): a `nosy` section in
+      `content/profile/den.ts`, settings `nosyHints`, `nosyPlace`, `nosyMoney`,
+      `nosyWork`, `nosySmarter`, `nosyHistory` in the profile with that
+      document's defaults. Drawn only while the `nosy` slot is filled.
+      Smarter answers and Clear history wait in `NOT_YET` (no model key; the
+      history lives in Lane 24's sheet). **Implemented.**
 - [ ] Menus still in v1 kit corners/edges where screens draw their own:
       audit and list each. **Needs improvement.**
 - [ ] HUD settings: move, size and opacity, with reset. **Not started.**
@@ -1103,6 +1177,41 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       inventory, shopping, settings, notifications, dealership with a
       rotating 3D preview, compare and specs. **Not started.**
 - [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
+- [ ] **Deep queue (founder ruling b493cc6), Lane 5, in order:**
+  - [ ] HUD under 10% at 780x360 after the StoryCardSlot merge. **In progress.**
+  - [x] The shared kit documented: `DESIGN-SYSTEM.md` §3 "The kit: what to reach
+        for", HUD slots and bindings in §7. **Implemented.**
+  - [ ] Every HUD row (inventory §3) to New once Lane 25's families land on
+        integration. **Blocked** on Lane 25.
+  - [ ] The interaction list off the middle of the screen (Lane 6 flagged it over
+        the raccoon): dock it at an edge like the pair choices. **Not started.**
+  - [ ] "Play upright instead": decide whether it lasts one session only, record it
+        in DECISIONS. **Not started.**
+  - [ ] Weather in the interface (with Lane 2's weather state): a quiet mark by the
+        clock, wet-screen touches, nothing over the middle. **Not started.**
+  - [ ] The night interface: every HUD row and kit part shot at night beside day.
+        **Not started.**
+  - [ ] System states everywhere: loading, empty, error, offline, each from the kit
+        with a retry, listed against the inventory. **Not started.**
+  - [ ] Inventory completeness: every row assigned, status kept current.
+        **In progress.**
+  - [x] CoinPill shows the player's own purse, "Yours" at every size, the crown
+        coin mark, no gold edge; `hud/coinPill.test.ts` holds it to the Jar's
+        "yours". The rent card names the house purse "House jar". The Jar screen
+        itself still shows only "yours": a house line there is Lane 36's (§6).
+        **Implemented.**
+  - [x] `Slider` `compact` (one 44 px row) and `onRelease` for samples.
+        **Implemented**; Lane 35 adopts it in Settings.
+  - [ ] Promote Lane 36's `screens/lifekit` (LifeLayout, LifeSection, Figure,
+        icons) into `ui/`, owned by Lane 5, API kept (integration acaafcd0+).
+        **Not started.**
+  - [ ] Lighten SubHeader's back disc and `Field` beside v2: the visible disc and
+        field smaller, the touch area stays 44. **Not started.**
+  - [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md`): date and day on the
+        clock sheet and the phone, from `state.calendar` online and the flat save
+        offline. **Not started.**
+  - [ ] Parity §7: confirm the unread `*/copy.ts` sets are read, or remove them.
+        **Not started.**
 
 **Lane 6 — Bugs.**
 

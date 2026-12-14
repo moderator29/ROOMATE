@@ -32,6 +32,22 @@ import {
   type VoiceNote,
   iceServersSchema,
   rtcSignalSchema,
+  dmSchema,
+  dmAckSchema,
+  dmReadSchema,
+  dmTypingSchema,
+  groupAckSchema,
+  groupGoneSchema,
+  groupInvitedSchema,
+  groupMessageSchema,
+  groupViewSchema,
+  type GroupInvited,
+  type GroupMessage,
+  type GroupView,
+  type Dm,
+  type DmAck,
+  type DmRead,
+  type DmTyping,
   type IceServers,
   type RtcSignal,
   type RtcSignalIntent,
@@ -122,6 +138,17 @@ export interface ConnectionHandlers {
   readonly onCoinResult?: (result: CoinResult) => void;
   /** Somebody sent this player Coin. */
   readonly onCoinReceived?: (received: CoinReceived) => void;
+  /** A phone message from another player, and what became of this player's own. */
+  readonly onDm: (message: Dm) => void;
+  readonly onDmAck: (ack: DmAck) => void;
+  readonly onDmRead: (read: DmRead) => void;
+  readonly onDmTyping: (typing: DmTyping) => void;
+  /** Phone groups: how one stands, an invite, one closed, a message, an answer. */
+  readonly onGroupView: (view: GroupView) => void;
+  readonly onGroupInvited: (invite: GroupInvited) => void;
+  readonly onGroupGone: (id: string) => void;
+  readonly onGroupMessage: (message: GroupMessage) => void;
+  readonly onGroupAck: (ack: DmAck) => void;
   /** The box office sold this player a ticket (Lane 13). */
   readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
   /** The box office would not sell it, with the line to show (Lane 13). */
@@ -556,6 +583,51 @@ export class HouseConnection {
       if (parsed.success) this.#handlers.onRtcSignal(parsed.data);
     });
 
+    room.onMessage(SERVER_MESSAGE.dm, (payload: unknown) => {
+      const parsed = dmSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDm(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.dmAck, (payload: unknown) => {
+      const parsed = dmAckSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDmAck(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.dmRead, (payload: unknown) => {
+      const parsed = dmReadSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDmRead(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.dmTyping, (payload: unknown) => {
+      const parsed = dmTypingSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDmTyping(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.groupView, (payload: unknown) => {
+      const parsed = groupViewSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onGroupView(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.groupInvited, (payload: unknown) => {
+      const parsed = groupInvitedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onGroupInvited(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.groupGone, (payload: unknown) => {
+      const parsed = groupGoneSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onGroupGone(parsed.data.id);
+    });
+
+    room.onMessage(SERVER_MESSAGE.groupMessage, (payload: unknown) => {
+      const parsed = groupMessageSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onGroupMessage(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.groupAck, (payload: unknown) => {
+      const parsed = groupAckSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onGroupAck(parsed.data);
+    });
+
     room.onMessage(SERVER_MESSAGE.iceServers, (payload: unknown) => {
       const parsed = iceServersSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onIceServers(parsed.data);
@@ -716,6 +788,46 @@ export class HouseConnection {
   /** Mute somebody and say why. The mute is the server's to enforce. */
   sendReport(about: string, reasonId: ReportReasonId): void {
     this.#room?.send(CLIENT_MESSAGE.report, { about, reasonId });
+  }
+
+  /** A phone message to one player. The server judges it and answers with an acknowledgement. */
+  sendDm(intent: { to: string; text: string; ref: string }): boolean {
+    if (this.#room === null) return false;
+    this.#room.send(CLIENT_MESSAGE.dm, intent);
+    return true;
+  }
+
+  /** Phone groups. Each one is judged by the server, which answers with the group as it stands. */
+  sendGroup(intent: { group: string; text: string; ref: string }): boolean {
+    if (this.#room === null) return false;
+    this.#room.send(CLIENT_MESSAGE.groupSend, intent);
+    return true;
+  }
+
+  createGroup(intent: { ref: string; name: string; invite: string[] }): boolean {
+    if (this.#room === null) return false;
+    this.#room.send(CLIENT_MESSAGE.groupCreate, intent);
+    return true;
+  }
+
+  inviteToGroup(group: string, to: string): void {
+    this.#room?.send(CLIENT_MESSAGE.groupInvite, { group, to });
+  }
+
+  answerGroup(group: string, join: boolean): void {
+    this.#room?.send(CLIENT_MESSAGE.groupAnswer, { group, join });
+  }
+
+  leaveGroup(group: string): void {
+    this.#room?.send(CLIENT_MESSAGE.groupLeave, { group });
+  }
+
+  sendDmRead(to: string, upTo: string): void {
+    this.#room?.send(CLIENT_MESSAGE.dmRead, { to, upTo });
+  }
+
+  sendDmTyping(to: string): void {
+    this.#room?.send(CLIENT_MESSAGE.dmTyping, { to });
   }
 
   /** A typed line. The server tidies and judges it; what comes back is what is shown. */

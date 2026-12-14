@@ -1,5 +1,11 @@
 /**
- * The money chip, top right.
+ * The money chip, top right: the player's own purse, "Yours".
+ *
+ * It shows what the player can spend, the same figure the Jar calls theirs
+ * and the desks charge (DECISIONS, 14 December late night: which purse the
+ * top bar shows). The house purse is the Jar's and the rent screens', where
+ * it is labelled "house". The mark is the one coin, the crown coin in the
+ * gold disc (`/brand/coin.svg`).
  *
  * A balance that swaps one number for another is a label. Coins arriving
  * should feel like coins arriving, so the figure counts up, the chip takes a
@@ -7,19 +13,19 @@
  * in reverse, in coral, with no chime: paying rent is not a reward.
  */
 
-import { Coins } from 'lucide-react';
 import { formatCoins, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp } from '../ui/index.ts';
-import { useGameStore } from '../game/store.ts';
+import { yoursMinor } from '../state/jar.ts';
+import { useProfile } from '../state/profile.ts';
 import styles from './hud.module.css';
 
 /** How long the bump and the floating figure stay up. */
 const FLASH_MS = 700;
 
 export function CoinPill(): React.JSX.Element {
-  const balance = useGameStore((s) => s.household.balance);
+  const balance = useProfile(yoursMinor);
   const shown = useCountUp(balance, 520);
   const previous = useRef(balance);
   // The change and its direction have to be held together in one piece of
@@ -63,15 +69,17 @@ export function CoinPill(): React.JSX.Element {
        */
       data-testid="flat-coins"
     >
-      <Coins size={16} aria-hidden color="var(--c-earned)" />
+      <img className={styles.coinMark} src="/brand/coin.svg" alt="" width={18} height={18} />
       {/*
         The figure is one thing to a screen reader, not a label stuck on a
         plain span: `aria-label` on a span with no role is ignored by most of
         them. `role="img"` gives it one, and the name is built from the same
         `shown` the eye reads, so the two can never disagree mid count-up.
       */}
-      <span className={styles.purseName}>{t('money.purse.house')}</span>
-      <span role="img" aria-label={t('money.purse.house.balance', { coins: formatCoins(shown) })}>
+      <span className={styles.purseName} aria-hidden="true">
+        {t('money.purse.yours.label')}
+      </span>
+      <span role="img" aria-label={t('money.purse.yours.balance', { coins: formatCoins(shown) })}>
         {formatCoins(shown)}
       </span>
       {direction === null ? null : (

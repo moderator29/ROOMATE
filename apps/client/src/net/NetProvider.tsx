@@ -29,6 +29,7 @@ import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
 import { rememberRoomInUrl } from './config.ts';
 import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
+import { usePhoneBook } from '../state/phoneBook.ts';
 import { liveSignals } from '../hud/chat/liveSignals.ts';
 import { ticketWire } from '../world/nightlife/tickets/ticketWire.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
@@ -52,6 +53,15 @@ export interface NetSender {
   readonly sendReach: (openTo: Reach) => void;
   readonly sendReport: (about: string, reasonId: ReportReasonId) => void;
   readonly sendChat: (text: string) => void;
+  /** A phone message to one player; false when there is no connection to carry it. */
+  readonly sendDm: (intent: { to: string; text: string; ref: string }) => boolean;
+  readonly sendDmRead: (to: string, upTo: string) => void;
+  readonly sendDmTyping: (to: string) => void;
+  readonly sendGroup: (intent: { group: string; text: string; ref: string }) => boolean;
+  readonly createGroup: (intent: { ref: string; name: string; invite: string[] }) => boolean;
+  readonly inviteToGroup: (group: string, to: string) => void;
+  readonly answerGroup: (group: string, join: boolean) => void;
+  readonly leaveGroup: (group: string) => void;
   readonly sendVoice: (clip: { mime: VoiceMime; durationMs: number; data: Uint8Array }) => void;
   readonly sendChatPrefs: (prefs: { text: boolean; voice: boolean; live: boolean }) => void;
   readonly sendMute: (about: string, on: boolean) => void;
@@ -303,6 +313,43 @@ export function NetProvider({
         if (live.current !== connection) return;
         useTickets.getState().receiveRefused(refused);
       },
+      onDm: (message) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().dmArrived(message);
+      },
+      onDmAck: (ack) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().dmAcknowledged(ack);
+      },
+      onDmRead: (read) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().dmSeen(read);
+      },
+      onDmTyping: (typing) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().dmTyping(typing.by);
+      },
+      onGroupView: (view) => {
+        if (live.current !== connection) return;
+        const { code, selfId } = useNetStore.getState();
+        usePhoneBook.getState().groupView(view, code, selfId);
+      },
+      onGroupInvited: (invite) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().groupInvited(invite, useNetStore.getState().code);
+      },
+      onGroupGone: (id) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().groupGone(id, useNetStore.getState().code);
+      },
+      onGroupMessage: (message) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().groupMessage(message, useNetStore.getState().code);
+      },
+      onGroupAck: (ack) => {
+        if (live.current !== connection) return;
+        usePhoneBook.getState().dmAcknowledged(ack);
+      },
     });
     /* Only a flat has a purse: a shared place sells no tickets (Lane 13). */
     if (area === undefined) {
@@ -376,6 +423,14 @@ export function NetProvider({
         sendReach: (openTo) => live.current?.sendReach(openTo),
         sendReport: (about, reasonId) => live.current?.sendReport(about, reasonId),
         sendChat: (text) => live.current?.sendChat(text),
+        sendDm: (intent) => live.current?.sendDm(intent) ?? false,
+        sendDmRead: (to, upTo) => live.current?.sendDmRead(to, upTo),
+        sendDmTyping: (to) => live.current?.sendDmTyping(to),
+        sendGroup: (intent) => live.current?.sendGroup(intent) ?? false,
+        createGroup: (intent) => live.current?.createGroup(intent) ?? false,
+        inviteToGroup: (group, to) => live.current?.inviteToGroup(group, to),
+        answerGroup: (group, join) => live.current?.answerGroup(group, join),
+        leaveGroup: (group) => live.current?.leaveGroup(group),
         sendVoice: (clip) => live.current?.sendVoice(clip),
         sendChatPrefs: (prefs) => live.current?.sendChatPrefs(prefs),
         sendMute: (about, on) => live.current?.sendMute(about, on),

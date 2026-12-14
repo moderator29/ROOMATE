@@ -71,28 +71,43 @@ export const PLAY_BAR = {
   nearMs: 250,
 } as const;
 
+/** The fields of a place this list reads. */
+interface ListedPlace {
+  readonly id: string;
+  readonly status: string;
+  readonly venue?: { readonly kind: string };
+}
+
 /**
  * Every place a shared room may be opened for.
  *
  * The street and everything a portal or the map can put a player in, less
- * the flats: a flat is private, reached only by its code. The neighbours'
- * flats are shut anyway, and listed here so a client cannot name one.
+ * the homes: every home is private like the player's own flat, reached
+ * only by its code, never opened as a shared room (a `home` venue is a
+ * home whoever's it is). The neighbours' flats are shut anyway, and listed
+ * here so a client cannot name one. Exported for the test.
  */
-function publicPlaces(): ReadonlySet<string> {
+export function publicPlacesOf(
+  places: readonly ListedPlace[],
+  portals: readonly { readonly from: string; readonly to: string | null }[],
+): ReadonlySet<string> {
   const ids = new Set<string>([SEED_DISTRICT]);
-  for (const portal of PORTALS) {
+  for (const portal of portals) {
     ids.add(portal.from);
     if (portal.to !== null) ids.add(portal.to);
   }
-  for (const place of SEED_PLACES) {
+  for (const place of places) {
     if (place.status === 'open') ids.add(place.id);
+  }
+  for (const place of places) {
+    if (place.venue?.kind === 'home') ids.delete(place.id);
   }
   ids.delete(HOME_UNIT);
   for (const shut of SHUT_NEIGHBOURS) ids.delete(shut);
   return ids;
 }
 
-const PUBLIC_PLACES = publicPlaces();
+const PUBLIC_PLACES = publicPlacesOf(SEED_PLACES, PORTALS);
 
 /** True for a place everybody in it shares: the street, a shop, a landing. */
 export function isPublicPlace(id: string): boolean {

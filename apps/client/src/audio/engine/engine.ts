@@ -712,12 +712,15 @@ function updateScatters(context: AudioContext, now: number, mix: MixContext): vo
       const due = group.due.get(key);
       if (due === undefined) {
         group.due.set(key, now + openingWait(scatter.gap, Math.random));
+        // Fetched now, so the first one is not lost to a file still on its way.
+        prefetch([scatter.sound]);
         continue;
       }
       if (now < due) continue;
       const shape = shapeScatterIn(scatter, mix.weather, Math.random);
-      group.due.set(key, now + shape.wait);
-      playScatter(context, group, scatter.sound, shape);
+      const result = playScatter(context, group, scatter.sound, shape);
+      // A file not here yet is tried again in a second, not a whole gap later.
+      group.due.set(key, now + (result === 'not-loaded' ? 1 : shape.wait));
     }
   }
 }
@@ -727,18 +730,18 @@ function playScatter(
   group: Group,
   sound: AudioLevelName,
   shape: { readonly gain: number; readonly rate: number; readonly pan: number },
-): void {
-  if (bank === null) return;
+): 'played' | 'dropped' | 'not-loaded' {
+  if (bank === null) return 'not-loaded';
   if (
     bedVoices() + music.size + playingWorld() + ambienceShots + centreShots >=
     VOICE_CAPS.total[tier]
   ) {
     counts.dropped += 1;
-    return;
+    return 'dropped';
   }
   const url = urlOf(sound, randomTake(sound));
   const buffer = bank.get(url, context.currentTime);
-  if (buffer === null) return;
+  if (buffer === null) return 'not-loaded';
   const gain = context.createGain();
   gain.gain.value = SOUNDS[sound].volume * shape.gain;
   const pan = context.createStereoPanner();
@@ -760,6 +763,7 @@ function playScatter(
   };
   source.start();
   counts.played += 1;
+  return 'played';
 }
 
 /* ---------------------------------------------------------------- music */

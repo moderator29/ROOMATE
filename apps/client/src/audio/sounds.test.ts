@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  ENGINE_SETS,
   AUDIO_LEVELS,
   AUDIO_PITCH_SPREAD,
   BUILDING_SOUND,
@@ -73,6 +74,8 @@ describe('the sound set', () => {
       ...CLUB_SOUNDS.flatMap((club) => Object.values(club.stems)),
       BUILDING_SOUND.escalator.sound,
       ...Object.values(VEHICLE_SOUND).map((engine) => engine.sound),
+      // The driven car's own engine set rides the car (`EngineTone`).
+      ...Object.values(ENGINE_SETS).flatMap((set) => [set.idle, set.drive]),
       ...Object.values(RAIL_ENGINES).map((engine) => engine.sound),
       ...SOUND_ZONE_IDS.flatMap((zone) =>
         (SOUND_ZONES[zone].emitters ?? []).filter((e) => e.loop === true).map((e) => e.sound),

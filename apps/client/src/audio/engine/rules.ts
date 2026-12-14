@@ -105,14 +105,16 @@ export function zoneOf(place: string): SoundZoneId {
 }
 
 /**
- * A district beyond the Row (Lane 29): `riverside/lampside` and anything
- * inside it out of doors sounds like Lampside. A place of the city that is
- * not one of the sounded districts answers null.
+ * A district beyond the Row (Lane 29): `riverside/lampside` out of doors
+ * sounds like Lampside. A building inside a district, or a place of the
+ * city that is not one of the sounded districts, answers null.
  */
 export function districtZoneOf(place: string): SoundZoneId | null {
   const prefix = `${SEED_CITY}/`;
   if (!place.startsWith(prefix)) return null;
-  const slug = place.slice(prefix.length).split('/')[0] ?? '';
+  const slug = place.slice(prefix.length);
+  // The district's own street, not a building or room inside it.
+  if (slug.includes('/')) return null;
   if (slug === 'market-row') return null;
   return (SOUND_ZONE_IDS as readonly string[]).includes(slug) &&
     SOUND_ZONES[slug as SoundZoneId].kind === 'district'

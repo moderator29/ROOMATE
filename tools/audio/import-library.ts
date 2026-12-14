@@ -438,6 +438,85 @@ const JOBS: readonly Job[] = [
     seconds: 22,
   },
 
+  // --- The rest of the city: the shore, the airport, the ring road, after rain.
+  {
+    out: 'tone-waves',
+    type: 'loop',
+    source: OC('WATRWave_OceanWaves_LOOP_01'),
+    start: 5,
+    seconds: 16,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-lapping',
+    type: 'loop',
+    source: OC('WATRLap_WaterLapping_LOOP_01'),
+    start: 5,
+    seconds: 14,
+    crossfade: 2,
+  },
+  { out: 'gulls', type: 'shot', source: FS('Snapper4298', 166703), seconds: 7 },
+  {
+    out: 'tone-runway',
+    type: 'loop',
+    source: FS('clif_creates', 251977),
+    start: 5,
+    seconds: 16,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-ring-road',
+    type: 'loop',
+    source: FS('brunoboselli', 871591),
+    start: 61,
+    seconds: 16,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-drips',
+    type: 'loop',
+    source: FS('xkeril', 628404),
+    start: 102,
+    seconds: 14,
+    crossfade: 2,
+  },
+  // --- District day beds: each district's day its own recording, as its night is.
+  {
+    out: 'tone-larkhill-day',
+    type: 'loop',
+    source: FS('mshahen', 614273),
+    start: 2,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-hillcrest-day',
+    type: 'loop',
+    source: FS('Matmorfus', 204711),
+    start: 105,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-lampside-day',
+    type: 'loop',
+    source: FS('khenshom', 481079),
+    start: 75,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+
+  // --- Getting into a car and out of it.
+  { out: 'car-door-open', type: 'shot', source: OC('VEHDoor_CarDoorOpen_OS_01') },
+  { out: 'car-start', type: 'shot', source: OC('VEHCar_CarStartRunStop_OS_01'), seconds: 3.2 },
+  {
+    out: 'car-stop',
+    type: 'shot',
+    source: OC('VEHCar_CarStartRunStop_OS_01'),
+    start: 8,
+    seconds: 2.6,
+  },
+
   // --- Fairlight Square: the trees and the fountain.
   {
     out: 'tone-garden',

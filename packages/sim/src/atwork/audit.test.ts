@@ -94,12 +94,18 @@ describe('the audit catches', () => {
 
   it('a shift that runs past midnight into the next one', () => {
     const night = line(20, 2, { postId: 'till' });
-    const issues = kinds([worker('a', [line(9, 17)]), worker('b', [night, line(1, 3)], { model: 'cook' })]);
+    const issues = kinds([
+      worker('a', [line(9, 17)]),
+      worker('b', [night, line(1, 3)], { model: 'cook' }),
+    ]);
     expect(issues).toContain('worker-overlap');
   });
 
   it('a worker at a post long after it shuts', () => {
-    const issues = kinds([worker('a', [line(9, 17)]), worker('b', [line(18, 22)], { model: 'cook' })]);
+    const issues = kinds([
+      worker('a', [line(9, 17)]),
+      worker('b', [line(18, 22)], { model: 'cook' }),
+    ]);
     expect(issues).toEqual(['outside-hours']);
   });
 
@@ -108,7 +114,10 @@ describe('the audit catches', () => {
   });
 
   it('more people on a post than it has room for', () => {
-    const issues = kinds([worker('a', [line(9, 17)]), worker('b', [line(9, 17)], { model: 'cook' })]);
+    const issues = kinds([
+      worker('a', [line(9, 17)]),
+      worker('b', [line(9, 17)], { model: 'cook' }),
+    ]);
     expect(issues).toEqual(['over-capacity']);
   });
 

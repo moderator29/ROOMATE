@@ -180,9 +180,7 @@ export function auditRota(
     /* Who is where, this minute: workplace -> post -> workers. */
     const at = new Map<string, Map<string, WorkerDef[]>>();
     for (const worker of workers) {
-      const running = worker.rota.filter(
-        (shift) => occurrenceAt(shift, minute) !== undefined,
-      );
+      const running = worker.rota.filter((shift) => occurrenceAt(shift, minute) !== undefined);
       if (running.length > 1) {
         report(`overlap:${worker.id}`, { kind: 'worker-overlap', workerId: worker.id, minute });
       }
@@ -224,7 +222,11 @@ export function auditRota(
             minute,
           });
         }
-        if (post.cover === true && here.length === 0 && openAtMinute(postHours(workplace, post.id), minute)) {
+        if (
+          post.cover === true &&
+          here.length === 0 &&
+          openAtMinute(postHours(workplace, post.id), minute)
+        ) {
           report(`cover:${workplace.id}:${post.id}`, {
             kind: 'uncovered',
             workplaceId: workplace.id,

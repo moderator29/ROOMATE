@@ -59,7 +59,10 @@ describe('workplaces', () => {
   it('name a break post that exists, when they name one', () => {
     for (const place of WORKPLACES) {
       if (place.breakPostId === undefined) continue;
-      expect(place.posts.map((post) => post.id), place.id).toContain(place.breakPostId);
+      expect(
+        place.posts.map((post) => post.id),
+        place.id,
+      ).toContain(place.breakPostId);
     }
   });
 
@@ -96,7 +99,10 @@ describe('workplaces', () => {
     }
     const hall = WORKPLACES.find((entry) => entry.id === 'market-hall');
     for (const stall of MARKET_ROW_MARKET.stalls) {
-      expect(hall?.posts.some((post) => post.id === stall.id), stall.id).toBe(true);
+      expect(
+        hall?.posts.some((post) => post.id === stall.id),
+        stall.id,
+      ).toBe(true);
     }
   });
 });
@@ -175,7 +181,10 @@ describe('workers', () => {
 
   it('put every keeper behind a counter, in the crowd’s own casting', () => {
     for (const id of Object.keys(KEEPERS)) {
-      expect(WORKERS.some((worker) => worker.id === `keeper-${id}`), id).toBe(true);
+      expect(
+        WORKERS.some((worker) => worker.id === `keeper-${id}`),
+        id,
+      ).toBe(true);
     }
     for (const [id, body] of Object.entries(KEEPER_BODIES)) {
       expect(CROWD_CASTING_KEEPERS[id], id).toBe(body.model);

@@ -224,7 +224,14 @@ const STALL_KEEPERS: readonly WorkerDef[] =
   MARKET_SPAN === undefined
     ? []
     : MARKET_ROW_MARKET.stalls.flatMap((stall) =>
-        keeper(KEEPERS[stall.keeperId], 'Stall keeper', 'market-hall', stall.id, MARKET_SPAN.from, MARKET_SPAN.to),
+        keeper(
+          KEEPERS[stall.keeperId],
+          'Stall keeper',
+          'market-hall',
+          stall.id,
+          MARKET_SPAN.from,
+          MARKET_SPAN.to,
+        ),
       );
 
 const COUNTER_KEEPERS: readonly WorkerDef[] = VENUES.filter(
@@ -293,9 +300,14 @@ const MEND_WORKERS: readonly WorkerDef[] = [
   staff('mend-hale', 'Dr Hale', 'Doctor on the ward', 'banker', build(0.98, 1.04), [
     shift('the-mend', 'ward-doctor', FRI_TO_SUN, 8, 20, 'mend-day'),
   ]),
-  staff('mend-odo', MEND_STAFF.pharmacist.name, MEND_STAFF.pharmacist.role, 'student', build(1.05, 1.05), [
-    shift('the-mend', 'pharmacy', MON_TO_FRI, 8, 15, 'mend-day'),
-  ]),
+  staff(
+    'mend-odo',
+    MEND_STAFF.pharmacist.name,
+    MEND_STAFF.pharmacist.role,
+    'student',
+    build(1.05, 1.05),
+    [shift('the-mend', 'pharmacy', MON_TO_FRI, 8, 15, 'mend-day')],
+  ),
   staff('mend-ivy', 'Ivy', 'Pharmacy counter', 'shopkeeper', build(0.96, 1), [
     shift('the-mend', 'pharmacy', MON_TO_FRI, 15, 22, 'mend-day'),
   ]),
@@ -323,7 +335,14 @@ function siteWeek(postId: string, costume: CostumeId, weekdayTo = 17): RotaShift
 }
 
 const SITE_CREW: readonly WorkerDef[] = [
-  staff('site-hollis', 'Hollis', 'Site foreman', 'caretaker', build(1.05, 1.1), siteWeek('cabin', 'site-foreman')),
+  staff(
+    'site-hollis',
+    'Hollis',
+    'Site foreman',
+    'caretaker',
+    build(1.05, 1.1),
+    siteWeek('cabin', 'site-foreman'),
+  ),
   /* The gate never stops for tea: Teo eats at the gate. */
   staff('site-teo', 'Teo', 'Gateman', 'rider', build(1, 1), [
     shift(PLOT_SEVEN_ID, 'gate', MON_TO_FRI, 7, 17, 'site-crew'),

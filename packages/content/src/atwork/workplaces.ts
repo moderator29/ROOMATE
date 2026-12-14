@@ -231,16 +231,14 @@ const MARKET_HALL: WorkplaceDef = {
   built: true,
   hours: marketHours(),
   posts: [
-    ...MARKET_ROW_MARKET.stalls.map(
-      (stall): WorkPostDef => ({
-        id: stall.id,
-        label: 'Stall',
-        posture: 'stand',
-        anchor: { kind: 'market-stall', stallId: stall.id },
-        duty: 'stall',
-        cover: true,
-      }),
-    ),
+    ...MARKET_ROW_MARKET.stalls.map((stall): WorkPostDef => ({
+      id: stall.id,
+      label: 'Stall',
+      posture: 'stand',
+      anchor: { kind: 'market-stall', stallId: stall.id },
+      duty: 'stall',
+      cover: true,
+    })),
     {
       id: 'odd-jobs-board',
       label: 'Odd-jobs board',
@@ -427,7 +425,10 @@ const PLOT_SEVEN: WorkplaceDef = {
       id: 'visitor',
       label: 'Site walk',
       posture: 'walk',
-      anchor: { kind: 'planned', needs: 'a walk on the boards past the frame, never under the crane' },
+      anchor: {
+        kind: 'planned',
+        needs: 'a walk on the boards past the frame, never under the crane',
+      },
       duty: 'plans',
       capacity: 4,
     },
@@ -703,7 +704,15 @@ const CAST_WORKPLACES: readonly WorkplaceDef[] = [
     `${LAMPSIDE}/${THIN_AIR}`,
     { structure: 10, interior: 13 },
     nightHours(THIN_AIR),
-    [post('host', 'Host spot', 'stand', 'shoot', 'a spot by the rooftop rail, out of the bar queue')],
+    [
+      post(
+        'host',
+        'Host spot',
+        'stand',
+        'shoot',
+        'a spot by the rooftop rail, out of the bar queue',
+      ),
+    ],
     ['a ring light in hand'],
   ),
   planned(

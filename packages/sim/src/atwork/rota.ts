@@ -49,12 +49,12 @@ function onDay(days: readonly number[], day: number): boolean {
 }
 
 /** Minutes since midnight at the start of day 1: one number for a moment in the game. */
-export function absoluteMinute(clock: SimClock): number {
+export function rotaMinute(clock: SimClock): number {
   return (clock.day - 1) * DAY + clock.minuteOfDay;
 }
 
-/** The clock at an absolute minute. The inverse of `absoluteMinute`. */
-export function clockAtMinute(minute: number): SimClock {
+/** The clock at an absolute minute. The inverse of `rotaMinute`. */
+export function clockAtRotaMinute(minute: number): SimClock {
   const dayIndex = Math.floor(minute / DAY);
   return { day: dayIndex + 1, minuteOfDay: minute - dayIndex * DAY };
 }
@@ -110,7 +110,7 @@ export function openAtMinute(hours: WorkHours, minute: number): boolean {
 
 /** Whether something with these hours is open on this clock. */
 export function isOpenAt(hours: WorkHours, clock: SimClock): boolean {
-  return openAtMinute(hours, absoluteMinute(clock));
+  return openAtMinute(hours, rotaMinute(clock));
 }
 
 /** A post's own hours, or its workplace's when it keeps the same ones. */
@@ -192,10 +192,7 @@ export type AtWorkState =
       readonly side: boolean;
     };
 
-function findWorkplace(
-  workplaces: readonly WorkplaceDef[],
-  id: string,
-): WorkplaceDef | undefined {
+function findWorkplace(workplaces: readonly WorkplaceDef[], id: string): WorkplaceDef | undefined {
   return workplaces.find((place) => place.id === id);
 }
 
@@ -246,7 +243,7 @@ export function atWorkState(
   clock: SimClock,
   workplaces: readonly WorkplaceDef[] = WORKPLACES,
 ): AtWorkState {
-  return stateAtMinute(worker, absoluteMinute(clock), workplaces);
+  return stateAtMinute(worker, rotaMinute(clock), workplaces);
 }
 
 /** Somebody at a workplace right now, and what they are doing there. */
@@ -265,7 +262,10 @@ export function presentAtMinute(
   const present: PresentWorker[] = [];
   for (const worker of workers) {
     const state = stateAtMinute(worker, minute, workplaces);
-    if ((state.kind === 'on-post' || state.kind === 'on-break') && state.workplaceId === workplaceId) {
+    if (
+      (state.kind === 'on-post' || state.kind === 'on-break') &&
+      state.workplaceId === workplaceId
+    ) {
       present.push({ worker, state });
     }
   }
@@ -279,7 +279,7 @@ export function staffAt(
   workers: readonly WorkerDef[] = WORKERS,
   workplaces: readonly WorkplaceDef[] = WORKPLACES,
 ): readonly PresentWorker[] {
-  return presentAtMinute(workplaceId, absoluteMinute(clock), workers, workplaces);
+  return presentAtMinute(workplaceId, rotaMinute(clock), workers, workplaces);
 }
 
 /** Who is working one post on this clock: not those on a break from it. */

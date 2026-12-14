@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 import { ROOMMATES, WORKERS, WORK_WEEK, workerById, type WorkerDef } from '@roomate/content';
 import { bandAt } from '../ai/schedule.js';
 import {
-  absoluteMinute,
+  rotaMinute,
   atWorkState,
-  clockAtMinute,
+  clockAtRotaMinute,
   dressForShift,
   nextShiftAfter,
   onPostAt,
@@ -56,7 +56,7 @@ describe('the week', () => {
 
   it('turns a clock into one number and back', () => {
     const clock = at(FRIDAY, 3, 15);
-    expect(clockAtMinute(absoluteMinute(clock))).toEqual(clock);
+    expect(clockAtRotaMinute(rotaMinute(clock))).toEqual(clock);
   });
 });
 
@@ -138,9 +138,9 @@ describe('costumes', () => {
   it('are on for the shift and off after it', () => {
     const crypto = need('cryptodegen');
     const own = { neck: 'gold-chain' };
-    const onSite = outfitAtMinute(crypto, own, absoluteMinute(at(MONDAY, 7, 30)));
+    const onSite = outfitAtMinute(crypto, own, rotaMinute(at(MONDAY, 7, 30)));
     expect(onSite.head).toBe('kit-hard-hat');
-    expect(outfitAtMinute(crypto, own, absoluteMinute(at(MONDAY, 16)))).toBe(own);
+    expect(outfitAtMinute(crypto, own, rotaMinute(at(MONDAY, 16)))).toBe(own);
   });
 });
 
@@ -175,7 +175,7 @@ describe('keepers', () => {
 describe('the next shift', () => {
   it('is found across a weekend', () => {
     const boss = need('boss');
-    const next = nextShiftAfter(boss, absoluteMinute(at(SUNDAY, 9)));
+    const next = nextShiftAfter(boss, rotaMinute(at(SUNDAY, 9)));
     expect(next?.day).toBe(MONDAY);
     expect(next?.shift.workplaceId).toBe('developer-office');
   });
@@ -189,13 +189,14 @@ describe('the flatmates', () => {
       expect(worker, roommate.id).toBeDefined();
       if (worker === undefined) continue;
       for (let minute = 0; minute < 7 * 1440; minute += 5) {
-        const clock = clockAtMinute(minute);
+        const clock = clockAtRotaMinute(minute);
         const state = atWorkState(worker, clock);
         if (state.kind !== 'on-post' && state.kind !== 'on-break') continue;
         const sleep = bandAt(roommate, clock)?.bias.sleep ?? 1;
-        expect(sleep, `${roommate.id} at day ${clock.day} minute ${clock.minuteOfDay}`).toBeLessThan(
-          SLEEPY,
-        );
+        expect(
+          sleep,
+          `${roommate.id} at day ${clock.day} minute ${clock.minuteOfDay}`,
+        ).toBeLessThan(SLEEPY);
       }
     }
   });

@@ -63,7 +63,7 @@ export function TitleScreen({
           >
             {t('title.action.play')}
           </Button>
-          <Button variant="secondary" block onClick={onCreate} testId="create-button">
+          <Button variant="ghost" block onClick={onCreate} testId="create-button">
             {t('title.action.create')}
           </Button>
         </div>

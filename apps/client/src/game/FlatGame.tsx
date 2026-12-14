@@ -53,6 +53,7 @@ import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -72,7 +73,6 @@ import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
-import { WardTone } from '../world/hospital/WardTone.tsx';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -523,12 +523,11 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
+            {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+            <SoundListener motion={motion} />
             {inMend ? (
-              <>
-                {/* The Mend has its own people and its own sound. */}
-                <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
-                <WardTone motion={motion} />
-              </>
+              /* The Mend has its own people; its sound is its zone's, in the engine. */
+              <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
             ) : (
               <>
                 {inAirport ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}

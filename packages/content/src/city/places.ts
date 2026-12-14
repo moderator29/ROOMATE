@@ -13,6 +13,7 @@
  */
 
 import { FLAT_3B } from '../apartment/flat-3b.js';
+import { HOME_PLACES } from '../homes/places.js';
 
 export interface SeedArrival {
   readonly x: number;
@@ -584,4 +585,6 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
     venue: { kind: 'dealer', ref: 'market-row-dealer' },
   },
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_PLACES,
 ];

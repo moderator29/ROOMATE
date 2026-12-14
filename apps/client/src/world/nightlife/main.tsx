@@ -2,6 +2,7 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '../../styles/global.css';
 import { NightlifeHarness } from './NightlifeHarness.tsx';
 
 const host = document.getElementById('root');

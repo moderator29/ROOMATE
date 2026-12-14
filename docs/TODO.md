@@ -553,11 +553,25 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
        `world/nightlife/tickets/tickets.test.ts`. Screens:
        `docs/screens/nightlife/box-office-{list,sheet,bought}-{phone,phone-small,tablet,desktop}.jpg`.
        Lane 36 (Cloud E) builds its sheet parts to `tonight.ts`.
-2. [ ] The ticket in the player's Papers after `ticketBought` — **Not started**.
-3. [ ] The door check at the venue (`checkEntry`, `admitGuest`), the door's line shown, the
-       door price charged once — **Not started**.
-4. [ ] The bar menu (`events/night/bar.ts` `orderAtBar`) ordered through the wallet, with
-       its screen — **Not started**.
+2. [x] The ticket in the player's Papers — **Tested** (Lane 13): Papers → "Tickets"
+       (`world/nightlife/tickets/TicketsPanel.tsx`, one mount in `screens/PapersScreen.tsx`):
+       venue mark, act, night and doors, paid, coming up / on now / been and gone
+       (`ticketState`). Screens `docs/screens/nightlife/papers-tickets-*.jpg`.
+3. [x] The door check at the venue — **Tested** (Lane 13): `tickets/DoorSheet.tsx` and
+       `nightOutStore.ts`: the queue chip from `queueWait`, "Step up to the door" runs
+       `admitGuest` (door rules, then the door price through the purse, once a night), the
+       host's line shown, "Change and come back" on a no. Reached at The Deep End's door in
+       the quarter (harness `?view=door`) until the Lampside mount puts it in the city.
+       Tests `tickets/nightOut.test.ts`. Screens `door-queue-*.jpg`, `door-bar-*.jpg`.
+4. [x] The bar menu through the wallet — **Tested** (Lane 13): inside, the venue's menu
+       orders with `orderAtBar` on the purse; "Neon cooler in hand. 262 left." or the bar's
+       refusal. Online door and bar intents on the server are next (item 4b).
+       4b. [ ] `enterVenue` and `orderDrink` intents (zod) and server handlers, so the door and the
+       bar defer to the room online as the box office does — **Not started** (Lane 13).
+       4c. [x] Review notes (main coordinator): the gable screen hangs on a lit steel frame with
+       brackets; The Deep End's doorway shows a lit room with figures; prices keep no
+       currency sign. Trees and palms stay as slots for Lane 28's `plantSlot` (Cloud C):
+       `layout.ts` `TREES` and `PALMS` are the slot positions — **Blocked** on `plantSlot`.
 5. [ ] The Lampside mount at Lane 2's footprint (380, −260; 220 by 160) — **Blocked** on
        Lane 2's layout reaching `origin/claude/cloud-a-city`.
 6. [ ] Sound wiring: `useSoundZone('lampside' | 'deep-end' | 'thin-air')`,
@@ -828,8 +842,23 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       benches, people — **In progress** (Lane 14; item 3 above is its first pass).
       Next: close detail crops, approved models through Lane 33 for the train,
       machines and benches, signage on Lane 25's identity.
-- [ ] P1. Parity (coordinator, 14 Dec; `docs/design/BACKEND-FRONTEND-PARITY.md`), top
-      after Q1: the station board in the real game — **Not started** (Lane 14).
+- [x] P1. Parity (coordinator, 14 Dec; `docs/design/BACKEND-FRONTEND-PARITY.md`): the
+      Tailway board in the real game — **Tested** (Lane 14, 14 Dec). Every Loop kerb on
+      Market Row has a stop pole with the route flag and a lit two-sided panel reading
+      `tailwayDeparturesAt` on the game's clock (`world/rail/KerbBoards.tsx`, drawn in
+      `StreetScene`). The four kerbs that stood in the road or a block now stand on
+      pavements (test `rail.test.ts`). Evidence: `tests/e2e/lane14-kerb-board.spec.ts`,
+      `docs/screens/rail/street-kerb-{day,night}-*.jpg`. Riverside Central's own board
+      reaches the real game when Lane 2 places the station.
+- [x] P1b. Interfaces for Lane 37's seafront station and level crossing (TRAIN.md
+      §11.5c): `tailwayCallsAt`, `tailwayTrackDistanceAt`, `tailwayCrossingWindows`,
+      `tailwayCrossingAt`, `tailwayNetworkProblems`, `CROSSING_TUNING` — **Tested**
+      (Lane 14, 14 Dec; `network.test.ts`). Also `TAILWAY_STOP_WAITS` for Lane 17
+      (§11.5b) and `planJourneys` taking the map's walk measure (Lane 15).
+- [ ] P1c. Station sound: hook `station-concourse` and `station-platform` with
+      `useSoundZone`; trains, board flaps, gates and ticket printers as emitters —
+      **Blocked** until Lane 16's zones reach `claude/cloud-a-city` (not on it at
+      4201b725).
 - [ ] P2. The ticket machine sheet: quote, buy through the wallet, the ticket held in
       Papers (sheet components by Cloud E's Lane 36; data, intents and wiring Lane 14)
       — **Not started**.
@@ -857,8 +886,9 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       Airport Terminal at Lane 1's `AIRPORT_RAIL_DOOR` — **Not started**.
 - [ ] Q6. Night service: last trains, the night bus, the lit station, boards that say
       when service resumes — **Not started** (sim side done).
-- [ ] Q7. Bus stops, shelters with live panels and the bus station on the network
-      (Lane 12's bus models or a clean stand-in) — **Not started**.
+- [ ] Q7. Bus stops: shelters, seats and the coach pulling in at the Loop's kerbs (the
+      poles and live panels are in, P1), and the bus station on the network (Lane 12's
+      bus models or a clean stand-in) — **Not started**.
 - [ ] Q8. The pier and the two ferries — **Not started**.
 - [ ] Q9. The station lift and the subway stairs work: call, doors, panel, moving
       car, chime; stairs the player walks down to the platforms (founder ruling

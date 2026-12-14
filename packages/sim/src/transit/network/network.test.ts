@@ -9,6 +9,7 @@
 import {
   LOOP_ROUTE,
   PLATFORM_SHOW,
+  TAILWAY_DISTRICTS,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   TAILWAY_LINES,
   TAILWAY_STOPS,
@@ -18,6 +19,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import { departuresFrom } from '../timetable.js';
 import { tailwayDeparturesAt } from './board.js';
+import { tailwayCallsAt } from './calls.js';
+import { tailwayCrossingAt, tailwayCrossingWindows, tailwayTrackDistanceAt } from './crossing.js';
+import { tailwayNetworkProblems } from './problems.js';
 import { tailwayNearestOnTrack, tailwayTrack } from './geometry.js';
 import { tailwayPlatformShow } from './show.js';
 import {
@@ -237,5 +241,61 @@ describe('the board', () => {
         tailwayDeparturesAt(stop.id, at(17, 33)),
       );
     }
+  });
+});
+
+describe('the interfaces a new station uses (Lane 37)', () => {
+  it('finds nothing wrong with the network as it ships, and says what is wrong when it is', () => {
+    expect(tailwayNetworkProblems(TAILWAY_STOPS, TAILWAY_LINES, TAILWAY_DISTRICTS)).toEqual([]);
+    const stray = {
+      ...TAILWAY_STOPS[0],
+      id: 'nowhere-halt',
+      at: { x: 9000, z: 9000 },
+    } as (typeof TAILWAY_STOPS)[number];
+    const problems = tailwayNetworkProblems(
+      [...TAILWAY_STOPS, stray],
+      TAILWAY_LINES,
+      TAILWAY_DISTRICTS,
+    );
+    expect(problems.some((p) => p.includes('nowhere-halt'))).toBe(true);
+  });
+
+  it('lists every call at a stop, arrivals and departures, in time order', () => {
+    const calls = tailwayCallsAt('tower-quay', at(8), at(9));
+    expect(calls.length).toBeGreaterThan(6);
+    expect(calls.some((c) => c.lineId === 'moss') && calls.some((c) => c.lineId === 'glide')).toBe(
+      true,
+    );
+    for (let i = 1; i < calls.length; i += 1) {
+      expect(calls[i]?.arrives ?? 0).toBeGreaterThanOrEqual(calls[i - 1]?.arrives ?? 0);
+    }
+    const terminus = tailwayCallsAt('airport-terminal', at(8), at(9));
+    expect(terminus.some((c) => c.terminus) && terminus.some((c) => c.origin)).toBe(true);
+  });
+
+  it('brings a crossing barrier down before every train and lifts it after', () => {
+    const express = line('express');
+    const crossing = tailwayTrackDistanceAt(express, { x: 2000, z: 160 });
+    const windows = tailwayCrossingWindows(express, crossing.distance, at(6), at(12));
+    expect(windows.length).toBeGreaterThan(0);
+    for (const window of windows) {
+      expect(window.up).toBeGreaterThan(window.down);
+      expect(window.trips.length).toBeGreaterThan(0);
+    }
+    const first = windows[0];
+    if (first === undefined) return;
+    expect(tailwayCrossingAt(express, crossing.distance, (first.down + first.up) / 2).down).toBe(
+      true,
+    );
+    expect(tailwayCrossingAt(express, crossing.distance, first.down - 0.5)).toEqual({
+      down: false,
+      changesAt: first.down,
+    });
+    /* A train is on the crossing at the middle of its window. */
+    const mid = (first.down + first.up) / 2;
+    const onIt = tailwayVehiclesOn(express, mid).some(
+      (v) => Math.abs(v.distance - crossing.distance) < 200,
+    );
+    expect(onIt).toBe(true);
   });
 });

@@ -19,6 +19,7 @@ import {
 } from '@roomate/content';
 import {
   checkEntry,
+  nightEventById,
   nightEventWindow,
   occupancyAt,
   programmeFor,
@@ -169,4 +170,16 @@ export function nightSheet(
     doorOk: check.ok,
     menu: venue.menu.map((line) => ({ line, price: formatCoins(line.priceMinor) })),
   };
+}
+
+/** Whether a held ticket's night is coming up, on now, or over. */
+export type TicketState = 'upcoming' | 'on' | 'gone';
+
+export function ticketState(ticket: NightTicket, clock: SimClock, seed: number): TicketState {
+  const event = nightEventById(ticket.eventId, seed);
+  if (event === undefined) return 'gone';
+  const window = nightEventWindow(event);
+  const now = clock.day * 1440 + clock.minuteOfDay;
+  if (now >= window.end) return 'gone';
+  return now >= window.start ? 'on' : 'upcoming';
 }

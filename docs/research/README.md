@@ -16,6 +16,13 @@ the roomate architecture should look". The plan these studies serve is
 | Nightlife and restaurants            | [nightlife.md](nightlife.md)                         | 11, 2, 7   |
 | Residential architecture             | [residential.md](residential.md)                     | 10, 2, 7   |
 
+**Added 14 December, late night:**
+
+- [founder-links.md](founder-links.md): the founder's eight links, each answered
+  against the seven questions of his §13, with what we can and cannot use.
+- [library/](library/README.md): the reference library, one file per district type
+  (twelve types, from modern residential to car parks).
+
 Every study has the same five parts: **what makes the reference read as high end and
 not as a life-sim**, **the techniques that get there in three.js on a phone, by
 tier**, **CC0 sources with their licences**, **which lane uses it**, and **a "never do"

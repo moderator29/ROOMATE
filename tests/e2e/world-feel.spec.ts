@@ -19,13 +19,11 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
+import { drawCallBudget } from './helpers/budget';
 import { walkTo, where, type Where } from './helpers/walk';
 import { inReach, takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/world';
-
-/** `docs/FEEL.md` §6. The living layer is 4 to 6 of them. */
-const DRAW_CALL_BUDGET = 40;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -214,9 +212,11 @@ test.describe('the world, as he would see it', () => {
       `${JSON.stringify({ size, resting, row, pulled }, null, 2)}\n`,
     );
 
-    expect(resting.drawCalls, `draw calls on ${size}`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(resting.drawCalls, `draw calls on ${size}`).toBeLessThanOrEqual(
+      await drawCallBudget(page),
+    );
     expect(row.drawCalls, `draw calls out on the Row on ${size}`).toBeLessThanOrEqual(
-      DRAW_CALL_BUDGET,
+      await drawCallBudget(page),
     );
     /* §7: however hard the player pulls, the camera stops while he is still
        on screen and still readable. */

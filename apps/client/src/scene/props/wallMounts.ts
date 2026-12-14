@@ -43,6 +43,10 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'door',
   'mirror',
   'postbox',
+  'ac-split',
+  'tv-wall',
+  'curtains',
+  'garage-door',
 ]);
 
 /** The small things that sit on a surface and would be left behind by one. */

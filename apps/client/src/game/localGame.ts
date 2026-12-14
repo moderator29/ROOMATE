@@ -44,6 +44,9 @@ import {
   type PairApproachId,
   type PersonalityId,
   type SpeechTone,
+  HOME_COMFORT,
+  HOME_COPY,
+  INSULATION,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -135,6 +138,14 @@ import {
   type ConfrontContext,
   type RngState,
   type SimClock,
+  type HomeState,
+  chargeElectricity,
+  comfortBand,
+  createHomeState,
+  feltC,
+  isRentDay,
+  setDevice,
+  stepHome,
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
 import { usePlace } from '../world/place/placeStore.ts';
@@ -202,6 +213,8 @@ const EVENT_CHANCE_PER_PHASE = 0.45;
 
 interface LocalState {
   clock: SimClock;
+  /** The flat's devices, its rooms' air and the meter. */
+  home: HomeState;
   agents: AgentsState;
   needs: Needs;
   household: HouseholdState;
@@ -403,6 +416,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const household = resumed.household;
   const state: LocalState = {
     clock: resumed.clock,
+    home: createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5),
     agents: createAgents(
       home,
       createRng(seedFromString(`${options.seed ?? home.id}-flat`)),
@@ -834,6 +848,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       needs: state.needs,
       meters: hudMeters(state.needs),
       household: state.household,
+      devices: state.home.devices,
+      climate: state.home.climate.map((air) => {
+        const occupants =
+          (room?.id === air.room ? 1 : 0) +
+          state.agents.agents.filter((a) => roomAt(FLAT_3B, a.mover.x, a.mover.z)?.id === air.room)
+            .length;
+        const felt = feltC(state.home, air.room, occupants);
+        return { room: air.room, tempC: air.tempC, feltC: felt, band: comfortBand(felt) };
+      }),
+      roomId: room?.id ?? null,
       roomName: room?.name ?? null,
       nearby: reachable,
       /*
@@ -1177,6 +1201,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.household = house.household;
     for (const event of house.events) {
       say(event.text, nowMs);
+    }
+
+    /*
+     * The rooms and the meter. Outside is a warm placeholder until the
+     * region's weather is wired in (Lane 5 owns it); the electricity is
+     * settled on rent day, after the rent, and never below an empty jar.
+     */
+    state.home = stepHome(state.home, HOME_COMFORT.placeholderOutsideC, dtHours * 60);
+    if (nextClock.day > previous.day && isRentDay(nextClock.day)) {
+      const charge = chargeElectricity(state.household, state.home, FLAT_3B);
+      state.household = charge.household;
+      state.home = charge.home;
+      if (charge.text !== null) say(charge.text, nowMs);
     }
 
     /*
@@ -1534,6 +1571,20 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.needs = result.effects.needs;
       state.itemUse = { itemId, ok: true, reason: '', at: nowMs };
       say(result.effects.line, nowMs);
+      push();
+    },
+    setDevice: (objectId: string, setting: number, targetC?: number) => {
+      // The remote works anywhere in the room the device is in, nowhere else.
+      const device = state.home.devices.find((d) => d.objectId === objectId);
+      if (device === undefined) return;
+      if (roomAt(FLAT_3B, state.x, state.z)?.id !== device.room) {
+        say(HOME_COPY.tooFar, performance.now());
+        push();
+        return;
+      }
+      const result = setDevice(state.home, objectId, setting, targetC);
+      if (!result.ok) return;
+      state.home = result.home;
       push();
     },
     mendTreat: (stay: MendStay, fromMinute: number, toMinute: number) => {

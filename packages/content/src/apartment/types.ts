@@ -400,6 +400,34 @@ export type ObjectKind =
    */
   | 'mess'
   /**
+   * Homes by character (`packages/content/src/homes/`), 14 December. The
+   * appliances the founder asked for by name — ceiling and standing fans
+   * whose blades turn, a split air conditioner, a television on the wall as
+   * well as on a stand, a desktop computer — and what a lived-in home has
+   * that a shared flat did not: curtains, a dressing table, a ring light, a
+   * soundbar, a pool and its loungers, a car in the garage.
+   */
+  | 'standing-fan'
+  | 'ac-split'
+  | 'ac-outdoor'
+  | 'tv-wall'
+  | 'desktop-computer'
+  | 'office-chair'
+  | 'dressing-table'
+  | 'ring-light'
+  | 'soundbar'
+  | 'shoe-rack'
+  | 'pool'
+  | 'lounger'
+  | 'parasol'
+  | 'outdoor-shower'
+  | 'parked-car'
+  | 'garage-door'
+  | 'weights-bench'
+  | 'easel'
+  | 'guitar'
+  | 'kitchen-island'
+  /**
    * The interior kit (`interior/kit.ts`): a big black-framed window with real
    * glass, a ceiling fan, a wall-hung air conditioner and a flush ceiling
    * light. The fan and the air conditioner cool a room when `powered`.
@@ -535,6 +563,32 @@ export interface InteriorDef {
   readonly walls: readonly WallDef[];
   readonly objects: readonly InteriorObjectDef[];
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
+  /**
+   * How the walls and floors are finished. Left out, the flat's own green
+   * panelling and warm boards, which is what every interior had before homes
+   * were furnished to a style (`homes/styles.ts`).
+   */
+  readonly surfaces?: InteriorFinish;
+}
+
+/**
+ * The surfaces of an interior: what makes a luxury duplex and a box room
+ * read as two different homes before a single piece of furniture does.
+ */
+export interface InteriorFinish {
+  /** Below the rail on a panelled wall, or the whole wall on a plain one. */
+  readonly wallLower: string;
+  /** Above the rail. A plain wall ignores it. */
+  readonly wallUpper: string;
+  /** Panelled: a rail and grooves. Plain: one painted face, skirting and cornice. */
+  readonly panelled: boolean;
+  /** The colour of the grooves, on a panelled wall. */
+  readonly groove: string;
+  readonly trim: string;
+  readonly board: string;
+  readonly boardJoint: string;
+  readonly tile: string;
+  readonly tileJoint: string;
 }
 
 export interface ApartmentDef {

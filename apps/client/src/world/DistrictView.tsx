@@ -11,7 +11,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color } from 'three';
-import { CLOCK, DISTRICT_ROAD_LIGHT, DISTRICT_SURROUND, SURFACE_DETAIL } from '@roomate/content';
+import {
+  CITY_SKYLINE,
+  CLOCK,
+  DISTRICT_ROAD_LIGHT,
+  DISTRICT_SURROUND,
+  SURFACE_DETAIL,
+} from '@roomate/content';
 import {
   blockGround,
   groupBy,
@@ -56,6 +62,8 @@ interface DistrictViewProps {
    * and a second instanced mesh for them is a second draw call for nothing.
    */
   readonly extra?: readonly KitInstance[];
+  /** 0 dry to 1 soaked: the road kit's surfaces, from the weather. */
+  readonly wetness?: number;
 }
 
 export function DistrictView({
@@ -67,6 +75,7 @@ export function DistrictView({
   hour = 0,
   onPlan,
   extra,
+  wetness = 0,
 }: DistrictViewProps): React.JSX.Element {
   /*
    * The ground and everything standing on it that does not stream: the
@@ -152,8 +161,10 @@ export function DistrictView({
    * in `packages/content` holds both numbers.
    */
   const ground = useMemo(() => {
-    const width = (layout.bounds.maxX - layout.bounds.minX) * 3;
-    const depth = (layout.bounds.maxZ - layout.bounds.minZ) * 3;
+    /* Out past the skyline's last tower, so the far city stands on ground. */
+    const margin = CITY_SKYLINE.outer * 2 + CITY_SKYLINE.maxWidth * 2;
+    const width = layout.bounds.maxX - layout.bounds.minX + margin;
+    const depth = layout.bounds.maxZ - layout.bounds.minZ + margin;
     const across = Math.max(width, depth);
     return {
       width,
@@ -178,11 +189,11 @@ export function DistrictView({
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow={false}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
         <planeGeometry args={[ground.width, ground.depth]} />
-        <meshLambertMaterial color={ground.colour} map={ground.map} />
+        <meshStandardMaterial color={ground.colour} map={ground.map} roughness={0.95} />
       </mesh>
-      <RoadKit layout={roads} />
+      <RoadKit layout={roads} wetness={wetness} />
       <RoadFixtures fixtures={roads.fixtures} />
       <TrafficSignals
         poles={poles}

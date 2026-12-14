@@ -145,6 +145,11 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   toneVenue: { file: 'tone-venue', channel: 'ambience', loop: true },
   toneNight: { file: 'tone-night', channel: 'ambience', loop: true },
   fridgeHum: { file: 'fridge-hum', channel: 'ambience', loop: true },
+  /* The home's devices: `audio/DeviceSounds.tsx` places and balances them. */
+  /* The fridge bed is a recorded fan loop; a fan in the room is the same motor, heard as itself. */
+  fanWhirr: { file: 'fridge-hum', channel: 'ambience', loop: true },
+  acHum: { file: 'ac-hum', channel: 'ambience', loop: true },
+  acBeep: { file: 'ac-beep', channel: 'sfx' },
   kettle: { file: 'kettle', channel: 'ambience', loop: true },
   waterRun: { file: 'water-run', channel: 'ambience', loop: true },
   tv: { file: 'tv', channel: 'ambience', loop: true },

@@ -79,6 +79,11 @@ export interface GameApi {
    */
   readonly useItem: (itemId: string, held: number) => void;
   /**
+   * Set a device in the room the player is standing in: a fan's speed, the
+   * AC on or off and its degrees. Refused, it changes nothing and says why.
+   */
+  readonly setDevice: (objectId: string, setting: number, targetC?: number) => void;
+  /**
    * A stretch of time in a bed at the Mend, between two sim minutes. The
    * flat works out what the bed put back from the stay's own treatment
    * window, so nothing on this side ever names a need or an amount.

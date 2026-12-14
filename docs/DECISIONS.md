@@ -2643,8 +2643,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
 
 ## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
 
@@ -2688,6 +2686,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **One taxi fare**: `taxiFareMinor(distanceM, minute?)` in `packages/sim/src/transit/fare.ts`. The Kerb's Flag and the map's cab (`packages/world/src/travel.ts`) both call it; `TRAVEL_MODES` cab's own fare numbers are zero.
 - **One signal clock**: traffic asks Lane 21's `signalAt` what the heads show (`sim/transit/signals.ts` only finds the junctions and names them `junction:x:z`), with `signalSeconds(day, minute)` of the sim clock, so a car stops on the red a pole shows. A slow nose just over its line on a light that is not green holds there, short of the other street's lanes.
 - **Neat streets** (founder, 14 December): moving traffic peaks at 24 vehicles on the Row, not 40; parked cars 8 per 100 m of kerb, on an even pitch with no nudge, each facing the way the traffic beside it runs.
+- **14 Dec evening · The street's render pipeline, as built (Lane 2).** Tiers `low`/`mid`/`high` live in `packages/content/src/graphics.ts`; Settings' graphics choice picks one, and `auto` draws a small touch screen at `mid` and anything else at `high`. Out of doors the district batches are `MeshStandardMaterial`, lit by a fitted soft shadow map that follows the player (mid, high), a CC0 Poly Haven sky through PMREM at low strength (the sky image carries its own sun and at half strength flattened every shadow), AgX tone mapping, and height fog patched into three's exponential fog chunks. The post stack (`postprocessing` 6.39.6, `n8ao` 2.1.1, both pinned) runs on mid (bloom, grade, vignette, SMAA) and high (plus N8AO at half resolution). Surfaces are three CC0 ambientCG sets baked to 512 px KTX2 by `tools/textures/bake-surfaces.ts` with **`ktx2-encoder` 0.6.0 (MIT), a dev dependency only** — the KTX-Software binaries are not reachable from this machine — and streamed 1.2 s after the street mounts (about 1.3 MB; the 1.4 MB sky likewise). Ground wetness is one shared uniform: a little by day, damp at night, soaked in rain. Night adds 4 (mid) or 8 (high) real point lights that ride to the lamps nearest the player. The skyline is one instanced mesh of seeded towers round every district edge. Draw calls now count every pass when the post stack runs.
 
 ## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
 
@@ -2833,3 +2832,6 @@ The founder's words: "stop all other session … push all works to working branc
 - **The check-in desk stays on the kit's `Sheet`, not `ScreenSheet`.**
   - What: `Sheet` is already a right-edge side sheet from 768 px up, so every landscape size gets one, over the live world.
   - Why: `ScreenSheet` is the page frame for screens below Home, and it draws its own world backdrop. A desk you walk up to in play must keep the real scene, its people and the clock running behind it.
+    \
+
+- **14 Dec late night · Districts on Cloud A's road kit wiring; four more crowd stops (Lane 2).** Cloud A's `DistrictView.tsx` (road kit from `road/districtNetwork.ts`, signals, `DISTRICT_ROAD_LIGHT` pools) is kept as the one path; Lane 2's parallel `RoadGround.tsx` and `world/district/roadNetwork.ts` are deleted, and its duplicate CC0 relief pass on the road materials is removed because `road/roadAssets.ts` streams the approved sets. Lane 2 adds back only the weather's `wetness` into `RoadKit` (without it the kit reset the road to dry on mount) and the surround plane out past the skyline. For Lane 17, `StopKind` gains `cafe`, `transport`, `browse` and `photo`, found by `crowdGround.ts` in real things (terrace stools, open Tailway stops, shop windows, the fountain, halls and towers), each with a capacity in `CROWD.posts.capacity`. Why: one road path, one crowd cap system, no second texture copy.

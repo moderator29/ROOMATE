@@ -1,0 +1,185 @@
+/**
+ * The graphics pipeline, by device tier.
+ *
+ * `docs/QUALITY-BAR.md` (14 December): a sun with soft shadows, image-based
+ * light from a sky, tone mapping and height fog for depth, then ambient
+ * occlusion, bloom, a grade and anti-aliasing on top — scaled by what the
+ * device can carry. Every number the renderer works to is here, so a tier
+ * is tuned in one place and the client only reads it.
+ *
+ * Three tiers. `low` is the phone that is already struggling: no shadow map,
+ * no post pass, the sky's light only. `mid` is the ordinary phone held
+ * sideways: a fitted shadow map, the cheap half of the post stack. `high`
+ * is a recent phone, a tablet or a desktop: everything.
+ */
+
+export type GraphicsTier = 'low' | 'mid' | 'high';
+
+export interface TierSettings {
+  /** Whether the sun casts a shadow map at all. */
+  readonly shadows: boolean;
+  /** Shadow map edge, in texels. */
+  readonly shadowMapSize: number;
+  /**
+   * Half the side of the square the sun's shadow camera covers, in metres,
+   * centred on the player. Fitted rather than district-wide: a phone cannot
+   * afford a 236-metre shadow map at a resolution that reads.
+   */
+  readonly shadowReach: number;
+  /** The post-processing stack. Off on `low`. */
+  readonly post: boolean;
+  /** Screen-space ambient occlusion in corners and under things. */
+  readonly ambientOcclusion: boolean;
+  /** Glow on lamps, lit signs and tail lights. */
+  readonly bloom: boolean;
+  /** Surface maps (normal, roughness, grain) streamed after first load. */
+  readonly surfaceMaps: boolean;
+}
+
+export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
+  low: {
+    shadows: false,
+    shadowMapSize: 512,
+    shadowReach: 18,
+    post: false,
+    ambientOcclusion: false,
+    bloom: false,
+    surfaceMaps: false,
+  },
+  mid: {
+    shadows: true,
+    shadowMapSize: 1024,
+    shadowReach: 24,
+    post: true,
+    ambientOcclusion: false,
+    bloom: true,
+    surfaceMaps: true,
+  },
+  high: {
+    shadows: true,
+    shadowMapSize: 2048,
+    shadowReach: 34,
+    post: true,
+    ambientOcclusion: true,
+    bloom: true,
+    surfaceMaps: true,
+  },
+};
+
+/** The light out of doors: how hard the sky's image lights the street. */
+export const CITY_LIGHT = {
+  /** Tone mapping exposure under AgX. Measured by eye against the flat's. */
+  exposure: 1.05,
+  /**
+   * How much the sky image lights and reflects in the street, by day.
+   * Low on purpose: the sky image carries its own sun, and at half strength
+   * it lit every face of every box evenly and washed the real sun's shadows
+   * out of the frame (measured at 844x390, 14 December).
+   */
+  environmentByDay: 0.12,
+  /** And at night, when the lamps and windows are doing the work. */
+  environmentByNight: 0.03,
+  /**
+   * The balance between the sun and the fills, once the sky's image lights
+   * the street. The flat's key is soft and even; a street in the reference
+   * has a hard sun and shade that is a cooler, darker place.
+   */
+  sunScale: 2.1,
+  hemisphereScale: 0.4,
+  ambientScale: 0.5,
+  /**
+   * The share of the hemisphere and ambient fill kept at full night. At full
+   * strength lawns glowed under a dark sky; much lower and building fronts
+   * went black (Lane 9's road critique). The lamps light the street.
+   */
+  fillKeptAtNight: 0.7,
+  /**
+   * Real lamp light at night: this many point lights ride to the lamps and
+   * lit shopfronts nearest the player, so the pavement under a lamp is lit
+   * and a wet road shows the lamp in it. A fixed number, so nothing
+   * recompiles as he walks. Never more than four in a street view: forward
+   * lighting pays per light per pixel (`docs/research/street-level.md`).
+   */
+  nightLightsByTier: { low: 0, mid: 2, high: 4 },
+  nightLightReach: 14,
+  nightLightIntensity: 4,
+  /** How wet the street is: always a little, more at night, soaked in rain. */
+  wetByDay: 0.12,
+  wetByNight: 0.75,
+  wetInRain: 1,
+  /** The sun's soft-shadow blur radius (PCF soft). */
+  shadowRadius: 4,
+  /** Shadow bias, against acne on the big flat road planes. */
+  shadowBias: -0.0004,
+  shadowNormalBias: 0.04,
+} as const;
+
+/**
+ * Height fog: thick near the ground and thinning with height, so the far
+ * end of a street goes into haze while the tower tops stay clear of it.
+ */
+export const HEIGHT_FOG = {
+  /** Fog density at street level, per metre. */
+  density: 0.0035,
+  /** How quickly the fog thins going up, per metre. */
+  falloff: 0.045,
+  /** The most fog a pixel may carry, so the far skyline is haze, not a wall. */
+  maxAmount: 0.82,
+} as const;
+
+/** The post stack's numbers, for the tiers that draw it. */
+export const POST_FX = {
+  /** N8AO: radius in metres, intensity, and how far it fades. */
+  aoRadius: 1.4,
+  aoIntensity: 2.2,
+  aoDistanceFalloff: 1,
+  /** Occlusion is a cool deep shade, never black. */
+  aoColour: '#1a1a2a',
+  /** Bloom only on what is really bright: lamps, lit signs, tail lights. */
+  bloomThreshold: 0.92,
+  bloomIntensity: 0.55,
+  bloomSmoothing: 0.3,
+  /** The grade: a touch of contrast and warmth, never a filter. */
+  contrast: 0.08,
+  saturation: 0.06,
+  /** Vignette at the edges, so the eye goes to the middle of the street. */
+  vignetteDarkness: 0.32,
+  vignetteOffset: 0.35,
+} as const;
+
+/**
+ * The surfaces the street is made of, as CC0 PBR sets baked to KTX2 by
+ * `tools/textures/bake-surfaces.ts`. Each is a greyscale grain multiplied
+ * into the instance's own colour (so the palette is kept), a normal map and
+ * a roughness map. `metresPerTile` is how much ground one repeat covers.
+ */
+export const SURFACES = {
+  asphalt: { metresPerTile: 4, roughness: 0.92, normalScale: 0.9 },
+  paving: { metresPerTile: 2.4, roughness: 0.85, normalScale: 1 },
+  plaster: { metresPerTile: 3, roughness: 0.9, normalScale: 0.6 },
+} as const;
+
+export type SurfaceId = keyof typeof SURFACES;
+
+/**
+ * The skyline beyond the district: low towers in haze on every side, so no
+ * view ends in the clear colour. Seeded, so every device sees the same city.
+ */
+export const CITY_SKYLINE = {
+  /** How far past the district's edge the ring starts and ends, metres. */
+  inner: 60,
+  outer: 230,
+  /** Towers in the ring. One instanced mesh, so this is matrices, not calls. */
+  count: 220,
+  minHeight: 18,
+  maxHeight: 95,
+  minWidth: 14,
+  maxWidth: 34,
+  /** The towers are tinted towards the haze by this much. */
+  haze: 0.45,
+  /** Stone, steel, sand and slate: the far city's four facade tones. */
+  tints: ['#b9b2a6', '#9aa3ab', '#c7b9a2', '#8f96a0'],
+  /** How bright the lit panes burn at full night. */
+  nightGlow: 1.6,
+  seed: 0x5ca1e,
+} as const;

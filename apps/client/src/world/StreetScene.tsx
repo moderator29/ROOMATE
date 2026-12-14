@@ -20,8 +20,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { NeutralToneMapping } from 'three';
-import { CAMERA, LIGHTING, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
+import { AgXToneMapping, PCFShadowMap } from 'three';
+import { CAMERA, CITY_LIGHT, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
 import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
@@ -33,6 +33,7 @@ import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
+import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
@@ -42,7 +43,16 @@ import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
 import { marketStallInstances } from './MarketStalls.tsx';
-import { OutdoorLight } from './OutdoorLight.tsx';
+import { OutdoorLight, outdoorSky } from './OutdoorLight.tsx';
+import { Skyline } from './Skyline.tsx';
+import { installHeightFog } from '../render/heightFog.ts';
+import { useGraphicsTier } from '../render/graphicsTier.ts';
+import { SkyLight } from '../render/SkyLight.tsx';
+import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
+import { PostStack } from '../render/PostStack.tsx';
+import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
+import { NightLights } from '../render/NightLights.tsx';
+import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
@@ -59,6 +69,9 @@ import { mendFrontInstances } from './hospital/mendFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
+
+/* The street's fog lies on the ground: installed before anything compiles. */
+installHeightFog();
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -191,6 +204,32 @@ export function StreetScene({
    * crowd agree about the weather and so does every other device.
    */
   const weather = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
+  /*
+   * The graphics pipeline for this device (`docs/QUALITY-BAR.md`): which of
+   * shadows, the post stack and the streamed surfaces it draws.
+   */
+  const { tier, settings } = useGraphicsTier();
+  const streetLevel = useMemo(() => streetLevelAsked(), []);
+  useEffect(() => {
+    perfStats.tier = tier;
+    return () => {
+      perfStats.tier = 'none';
+    };
+  }, [tier]);
+  const city = useMemo(() => ({ settings, viewerRef: viewer }), [settings]);
+  const haze = useMemo(() => outdoorSky(sky.hour, weather.id).behind, [sky.hour, weather.id]);
+  /*
+   * How wet the ground is: a little by day, damp after dark — the night
+   * reference is a street after rain — and soaked when it is raining. One
+   * uniform every ground material shares, so this is not a recompile.
+   */
+  const wetness =
+    weather.id === 'rain'
+      ? CITY_LIGHT.wetInRain
+      : CITY_LIGHT.wetByDay + (CITY_LIGHT.wetByNight - CITY_LIGHT.wetByDay) * sky.night;
+  useEffect(() => {
+    STREET_WET.value = wetness;
+  }, [wetness]);
 
   /*
    * The ceiling, while the street is on screen. Dropped again on unmount, so
@@ -350,13 +389,15 @@ export function StreetScene({
   return (
     <>
       <Canvas
-        shadows={false}
+        shadows={{ enabled: settings.shadows, type: PCFShadowMap }}
         dpr={[1, 2]}
         gl={{
-          antialias: true,
+          /* With the post stack on, SMAA does the edges and the buffer's
+             own multisampling would be paid for twice. */
+          antialias: !settings.post,
           powerPreference: 'high-performance',
-          toneMapping: NeutralToneMapping,
-          toneMappingExposure: LIGHTING.exposure,
+          toneMapping: AgXToneMapping,
+          toneMappingExposure: CITY_LIGHT.exposure,
         }}
         camera={{
           fov: CAMERA.fov,
@@ -365,13 +406,21 @@ export function StreetScene({
           position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
         }}
       >
-        <OutdoorLight hours={sky.hour} weather={weather.id} />
-        <CameraRig
-          target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
-          targetRef={focusRef}
-          zoom="wide"
-          blockers={blockers}
-        />
+        <OutdoorLight hours={sky.hour} weather={weather.id} city={city} night={sky.night} />
+        <SkyLight night={sky.night} />
+        <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
+        <SurfaceStreamer enabled={settings.surfaceMaps} />
+        <Skyline bounds={MARKET_ROW_LAYOUT.bounds} haze={haze} night={sky.night} />
+        {streetLevel ? (
+          <StreetLevelView motionRef={motionRef} />
+        ) : (
+          <CameraRig
+            target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
+            targetRef={focusRef}
+            zoom="wide"
+            blockers={blockers}
+          />
+        )}
         <DistrictView
           layout={MARKET_ROW_LAYOUT}
           viewer={viewer.current}
@@ -379,6 +428,7 @@ export function StreetScene({
           night={sky.night}
           hour={sky.hour}
           extra={kit}
+          wetness={wetness}
         />
         <Traffic
           drivenRef={driven}
@@ -412,7 +462,7 @@ export function StreetScene({
         `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
-        <GroundShadow atRef={viewer} />
+        {settings.shadows ? null : <GroundShadow atRef={viewer} />}
         {/*
         The one sound a player makes themselves. The sound engine on the
         shell has played the street's bed and its rain for a while, so out of
@@ -452,6 +502,8 @@ export function StreetScene({
           />
         )}
         <AdaptiveQuality />
+        <StreetCostProbe />
+        {settings.post ? <PostStack settings={settings} /> : null}
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

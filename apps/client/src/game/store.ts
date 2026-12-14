@@ -19,6 +19,7 @@ import type {
   InteractionVerb,
   QuestDef,
   ConfrontationDef,
+  ComfortBand,
 } from '@roomate/content';
 import type {
   ChoiceOffer,
@@ -31,6 +32,7 @@ import type {
   Needs,
   RestFrame,
   SimClock,
+  DeviceState,
 } from '@roomate/sim';
 
 /** A line somebody in the flat is saying right now. */
@@ -185,12 +187,25 @@ export interface ItemUse {
   readonly at: number;
 }
 
+export interface RoomAir {
+  readonly room: string;
+  readonly tempC: number;
+  readonly feltC: number;
+  readonly band: ComfortBand;
+}
+
 export interface GameState {
   readonly clock: SimClock;
   readonly phase: DayPhase;
   readonly needs: Needs;
   readonly meters: Readonly<Record<HudMeterKey, number>>;
   readonly household: HouseholdState;
+  /** Every device in the home and what it is set to. */
+  readonly devices: readonly DeviceState[];
+  /** Each room's air, how it feels with the people and the fans in it, and the word. */
+  readonly climate: readonly RoomAir[];
+  /** The room the player is standing in, by id, or null in a doorway. */
+  readonly roomId: string | null;
   /** The room the player is standing in, or null in a doorway. */
   readonly roomName: string | null;
   readonly nearby: readonly Interactable[];
@@ -276,6 +291,9 @@ const INITIAL_GAME_STATE: GameState = {
   needs: EMPTY_NEEDS,
   meters: { health: 0, hunger: 0, sanity: 0 },
   household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0, lateFeesMinor: 0 },
+  devices: [],
+  climate: [],
+  roomId: null,
   roomName: null,
   nearby: [],
   within: [],

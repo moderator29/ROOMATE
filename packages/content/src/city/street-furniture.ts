@@ -51,6 +51,8 @@ export const STREET_PAINT = {
   metal: PROPS.steel,
   /** The kerb's own edge, a touch warmer and lighter than the pavement. */
   kerb: PROPS.applianceShade,
+  /** Tactile paving where a crossing meets the kerb: the signal's amber. */
+  tactile: PALETTE.accent,
 } as const;
 
 /**
@@ -188,6 +190,30 @@ export const ROAD_DRAIN = {
  * is the one line in `sheet-05-road.png` that separates what you walk on
  * from what you drive on before any paint is laid at all.
  */
+/**
+ * The built ground at a crossing and down a carriageway
+ * (`docs/QUALITY-BAR.md`, "Added 19:00": the ground is the hero).
+ *
+ * A stop line a stride back from the crossing on the side away from the
+ * junction; a strip of tactile paving at each kerb where the crossing lands;
+ * lane edge lines a little in from the gutters; a manhole cover in the lane.
+ * All flat, all batched with the road paint.
+ */
+export const ROAD_GROUND = {
+  stopLineWidth: 0.4,
+  /** Gap between the crossing's last bar and the stop line, in metres. */
+  stopLineBack: 1.2,
+  tactileDepth: 0.8,
+  /** Raised a hair above the pavement's top face, so it never flickers. */
+  tactileProud: 0.012,
+  edgeLineWidth: 0.14,
+  /** How far in from the kerb the lane edge line runs. */
+  edgeLineFromKerb: 0.9,
+  manholeSize: 0.78,
+  manholeRim: 0.08,
+  manholeY: 0.046,
+} as const;
+
 export const KERB_EDGE = {
   width: 0.16,
   /** Height of the band above the pavement's own top face. */
@@ -268,6 +294,10 @@ export const STREET_FURNITURE_PLACEMENT = {
   bollardAlongFromCrossingM: 1.9,
   /** A drain every so many metres down each gutter. */
   drainSpacingM: 18,
+  /** A manhole every so many metres down the middle of each lane. */
+  manholeSpacingM: 26,
+  /** How far off the centre line a manhole sits, so it is in a lane. */
+  manholeOffCentreM: 2.1,
   /** How far in from the kerb the gutter's drain sits. */
   drainFromKerbM: 0.75,
   /** A bump on every nth street, at its middle. */

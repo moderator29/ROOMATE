@@ -85,6 +85,8 @@ import { useToasts } from '../state/toasts.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
+import { DeviceAnimator } from './devices/DeviceAnimator.tsx';
+import { DevicePanel } from './devices/DevicePanel.tsx';
 import { VerbSounds } from '../audio/VerbSounds.tsx';
 import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
@@ -528,6 +530,7 @@ export function FlatGame({
             {inFlat ? (
               <>
                 <Roommates />
+                <DeviceAnimator objects={interior.objects} motion={motion} />
                 <TagProjector />
                 <PropAnimator />
                 <FocusRing />
@@ -585,6 +588,7 @@ export function FlatGame({
         {inFlat ? (
           <>
             <ActionFeedback />
+            <DevicePanel game={game} />
             {/* The object's own voice, under the interface's. */}
             <VerbSounds />
             <WorldTagLayer game={game} />

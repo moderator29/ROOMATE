@@ -18,13 +18,11 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
+import { drawCallBudget } from './helpers/budget';
 import { walkTo, where } from './helpers/walk';
 import { takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/driving';
-
-/** The street's whole budget, from `docs/FEEL.md` §6. */
-const DRAW_CALL_BUDGET = 40;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -260,7 +258,7 @@ test.describe('the car at your own kerb', () => {
     /* A drive costs no draw call: the budget holds at the wheel as it does
        on foot, and the fleet is the same eight meshes either way. */
     expect(rolling.drawCalls, `draw calls while driving on ${size}`).toBeLessThanOrEqual(
-      DRAW_CALL_BUDGET,
+      await drawCallBudget(page),
     );
     expect(rolling.drawCalls).toBeLessThanOrEqual(onFoot.drawCalls + 1);
     expect(errors).toEqual([]);

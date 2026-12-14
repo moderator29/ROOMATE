@@ -535,10 +535,11 @@ function dressBlocks(
          * sideways off the kerb and into the road.
          */
         const alongX = point.axis === 'x';
-        /* Parked cars stand on an even pitch, one to a bay, never nudged:
-           a neat row is the founder's 14 December ruling ("organized neat
-           street"). The roll is still taken, so nothing after it moves. */
-        const nudge = entry.kind === 'car' ? 0 : jitter.value;
+        /* Nothing is nudged: parked cars stand one to a bay on an even pitch,
+           and trees, planters, lamps, benches and bins keep the block's even
+           rhythm. A neat street is the founder's 14 December ruling. The roll
+           is still taken above, so nothing after it moves. */
+        const nudge = 0;
         out.push({
           id: `${block.id}-${entry.kind}-${i}`,
           kind: entry.kind,

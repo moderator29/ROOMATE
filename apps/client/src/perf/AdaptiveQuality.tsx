@@ -109,6 +109,8 @@ export function AdaptiveQuality(): null {
     perfStats.fps = Math.round(fps);
     perfStats.drawCalls = gl.info.render.calls;
     perfStats.triangles = gl.info.render.triangles;
+    perfStats.textures = gl.info.memory.textures;
+    perfStats.geometries = gl.info.memory.geometries;
 
     // A player who picked a step wants that step. Only `auto` is allowed to
     // move the ratio under their feet.

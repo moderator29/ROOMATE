@@ -11,18 +11,16 @@
  * No frame rate is reported anywhere in here. This machine renders in
  * software and has no GPU, so a frame rate measured on it would be a lie.
  * Draw calls and triangles are what a device is actually asked for, and
- * they are what the street's budget is written in: 40 draw calls.
+ * they are what the street's budget is written in, per graphics tier.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk';
 import { takeWay } from './helpers/go';
+import { SCENE_BUDGETS } from '../../packages/content/dist/index.js';
 
 const OUT = 'docs/screens/lane2';
-
-/** The street's whole budget, from `docs/FEEL.md` §6. */
-const DRAW_CALL_BUDGET = 40;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -55,6 +53,7 @@ const WHERE = {
 } as const;
 
 interface Cost {
+  readonly tier: 'low' | 'mid' | 'high';
   readonly drawCalls: number;
   readonly triangles: number;
   readonly cameraDistance: number;
@@ -64,11 +63,17 @@ async function costOf(page: Page): Promise<Cost> {
   return page.evaluate(() => {
     /* `walk.ts` declares this window field with the two fields it reads;
        the renderer's record has more on it, and this is the narrowing. */
-    const stats = window.__roomatePerf as unknown as Record<string, number> | undefined;
+    const stats = window.__roomatePerf as unknown as Record<string, number | string> | undefined;
+    const count = (key: string): number => {
+      const value = stats?.[key];
+      return typeof value === 'number' ? value : 0;
+    };
+    const tier = stats?.['tier'];
     return {
-      drawCalls: stats?.drawCalls ?? 0,
-      triangles: stats?.triangles ?? 0,
-      cameraDistance: stats?.cameraDistance ?? 0,
+      tier: tier === 'mid' || tier === 'high' ? tier : 'low',
+      drawCalls: count('drawCalls'),
+      triangles: count('triangles'),
+      cameraDistance: count('cameraDistance'),
     };
   });
 }
@@ -118,7 +123,7 @@ test.describe('Market Row, as a player reaches it', () => {
     await toTheStreet(page);
 
     /* The street as he stands on it, with the traffic running. */
-    await page.screenshot({ path: `${OUT}/street-${size}.png` });
+    await page.screenshot({ path: `${OUT}/street-${size}.jpg` });
     const resting = await costOf(page);
 
     /*
@@ -136,7 +141,7 @@ test.describe('Market Row, as a player reaches it', () => {
       }
     }
     await page.waitForTimeout(2500);
-    await page.screenshot({ path: `${OUT}/street-pulled-out-${size}.png` });
+    await page.screenshot({ path: `${OUT}/street-pulled-out-${size}.jpg` });
     const pulled = await costOf(page);
 
     await writeFile(
@@ -145,7 +150,9 @@ test.describe('Market Row, as a player reaches it', () => {
     );
 
     /* The budget is the claim, so it is asserted rather than admired. */
-    expect(resting.drawCalls, `draw calls on ${size}`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(resting.drawCalls, `draw calls on ${size}`).toBeLessThanOrEqual(
+      SCENE_BUDGETS[resting.tier].outdoor.drawCalls,
+    );
     /* The clamp: however hard the player pulls, the camera stops. */
     expect(pulled.cameraDistance).toBeLessThan(140);
     expect(errors).toEqual([]);

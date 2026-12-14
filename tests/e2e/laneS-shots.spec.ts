@@ -16,10 +16,10 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
+import { drawCallBudget } from './helpers/budget';
 import { walkTo, where } from './helpers/walk';
 
 const OUT = 'docs/screens/laneS';
-const DRAW_CALL_BUDGET = 40;
 const ROW = 'mainland/riverside/market-row';
 
 const PROFILE = JSON.stringify({
@@ -108,7 +108,9 @@ test('the crowd at three in the morning and one in the afternoon', async ({ page
   await writeFile(`${OUT}/cost-${size}.json`, `${JSON.stringify({ size, ...costs }, null, 2)}\n`);
 
   for (const [what, cost] of Object.entries(costs)) {
-    expect(cost.drawCalls, `draw calls, ${what}, ${size}`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(cost.drawCalls, `draw calls, ${what}, ${size}`).toBeLessThanOrEqual(
+      await drawCallBudget(page),
+    );
     expect(cost.drawCalls, `something was drawn, ${what}, ${size}`).toBeGreaterThan(0);
   }
   expect(errors).toEqual([]);

@@ -17,20 +17,17 @@
  * because the hour says so.
  *
  * No frame rate is claimed. This machine renders in software and has no
- * GPU, so what is measured is draw calls and triangles, and the budget is
- * forty calls (`docs/FEEL.md` §6).
+ * GPU, so what is measured is draw calls and triangles, against the budget
+ * of the graphics tier the frame was drawn at (`content/perf/budgets.ts`).
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { MARKET_ROW } from '../../packages/content/dist/index.js';
+import { MARKET_ROW, SCENE_BUDGETS } from '../../packages/content/dist/index.js';
 import { generateDistrict } from '../../packages/world/dist/index.js';
 import { walkTo, where, type Where } from './helpers/walk';
 
 const OUT = 'docs/screens/street';
-
-/** `docs/FEEL.md` §6. The living layer is 4 to 6 of them. */
-const DRAW_CALL_BUDGET = 40;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',
@@ -116,15 +113,31 @@ const HOURS = [
 ] as const;
 
 interface Cost {
+  readonly tier: string;
   readonly drawCalls: number;
   readonly triangles: number;
 }
 
 async function costOf(page: Page): Promise<Cost> {
   return page.evaluate(() => {
-    const stats = window.__roomatePerf as unknown as Record<string, number> | undefined;
-    return { drawCalls: stats?.drawCalls ?? 0, triangles: stats?.triangles ?? 0 };
+    const stats = window.__roomatePerf as unknown as Record<string, number | string> | undefined;
+    const count = (key: string): number => {
+      const value = stats?.[key];
+      return typeof value === 'number' ? value : 0;
+    };
+    const tier = stats?.['tier'];
+    return {
+      tier: typeof tier === 'string' ? tier : 'low',
+      drawCalls: count('drawCalls'),
+      triangles: count('triangles'),
+    };
   });
+}
+
+/** The budget for the tier the frame was drawn at: `content/perf/budgets.ts`. */
+function budgetOf(cost: Cost): number {
+  const tier = cost.tier === 'mid' || cost.tier === 'high' ? cost.tier : 'low';
+  return SCENE_BUDGETS[tier].outdoor.drawCalls;
 }
 
 test('Market Row, by day and by night', async ({ page }, info) => {
@@ -172,7 +185,7 @@ test('Market Row, by day and by night', async ({ page }, info) => {
       await page.waitForTimeout(5000);
 
       const name = `${when.name}-${vantage}-${size}`;
-      await page.screenshot({ path: `${OUT}/${name}.png` });
+      await page.screenshot({ path: `${OUT}/${name}.jpg` });
       costs[`${when.name}-${vantage}`] = await costOf(page);
     }
   }
@@ -180,7 +193,9 @@ test('Market Row, by day and by night', async ({ page }, info) => {
   await writeFile(`${OUT}/cost-${size}.json`, `${JSON.stringify({ size, ...costs }, null, 2)}\n`);
 
   for (const [what, cost] of Object.entries(costs)) {
-    expect(cost.drawCalls, `draw calls, ${what}, ${size}`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(cost.drawCalls, `draw calls, ${what}, ${size}, ${cost.tier}`).toBeLessThanOrEqual(
+      budgetOf(cost),
+    );
     expect(cost.drawCalls, `something was drawn, ${what}, ${size}`).toBeGreaterThan(0);
   }
   expect(errors).toEqual([]);

@@ -14,11 +14,9 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { drawCallBudget } from './helpers/budget';
 
 const OUT = 'docs/screens/laneI';
-
-/** The street's whole budget, from CLAUDE.md by way of the district lane. */
-const DRAW_CALL_BUDGET = 40;
 
 const SHOTS = [
   { file: 'traffic-morning', query: 'hours=8&panel=off' },
@@ -105,7 +103,7 @@ test('the traffic actually moves, and costs few draw calls', async ({ page }) =>
 
   const calls = await readNumber(page, 'harness-calls');
   expect(calls).toBeGreaterThan(0);
-  expect(calls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+  expect(calls).toBeLessThanOrEqual(await drawCallBudget(page));
   expect(errors).toEqual([]);
 });
 

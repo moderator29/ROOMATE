@@ -36,6 +36,7 @@ import {
   KERB_EDGE,
   ROAD_BARRIER,
   ROAD_DRAIN,
+  ROAD_GROUND,
   ROAD_SIGN,
   SPEED_BUMP,
   STREET_FURNITURE_PLACEMENT as PLACE,
@@ -380,6 +381,27 @@ function drain(x: number, z: number): KitInstance[] {
   return out;
 }
 
+/** A manhole cover in the lane: a dark rim and a metal lid. */
+function manhole(x: number, z: number): KitInstance[] {
+  const g = ROAD_GROUND;
+  const flat = (y: number, size: number, colour: string): KitInstance => ({
+    part: 'marking',
+    x,
+    y,
+    z,
+    rotationY: 0,
+    tiltX: 0,
+    sx: size,
+    sy: 0.02,
+    sz: size,
+    colour,
+  });
+  return [
+    flat(g.manholeY, g.manholeSize, STREET_PAINT.dark),
+    flat(g.manholeY + 0.004, g.manholeSize - g.manholeRim * 2, STREET_PAINT.metal),
+  ];
+}
+
 /** A postbox: a pillar, a domed cap, a slot with a hood and a door. */
 function postbox(anchor: Anchor): KitInstance[] {
   const p = STREET_POSTBOX;
@@ -673,6 +695,15 @@ export function streetFurniture(
         const at = onStreet(street, (i + 0.5) * gap, side * (half - PLACE.drainFromKerbM));
         out.push(...drain(at.x, at.z));
       }
+    }
+
+    /* Manholes down the lanes, alternating sides so they do not line up. */
+    const covers = Math.max(1, Math.floor(axes.length / PLACE.manholeSpacingM));
+    const coverGap = axes.length / covers;
+    for (let i = 0; i < covers; i += 1) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const at = onStreet(street, (i + 0.3) * coverGap, side * PLACE.manholeOffCentreM);
+      out.push(...manhole(at.x, at.z));
     }
 
     /* A bump across the middle of every other street. */

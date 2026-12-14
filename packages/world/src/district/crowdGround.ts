@@ -17,6 +17,10 @@ import {
   BUILD_SCALE,
   MARKET_STALL_BUILT,
   PARKED_CAR_KEEP_OUT,
+  SQUARE_SURFACE_Y,
+  TAILWAY_DISTRICTS,
+  TAILWAY_STOPS,
+  squareObjects,
   stopKindForVenue,
   venueAt,
   type KeeperId,
@@ -298,6 +302,176 @@ function stallKeeper(
   };
 }
 
+/** How far along the frontage from a door somebody looks in its window. */
+const WINDOW_ALONG = 2.2;
+/** How far back from a building somebody stands to fit it in a photograph. */
+const PHOTO_BACK = 1.4;
+/** How far from the fountain's rim somebody stands to photograph it. */
+const FOUNTAIN_BACK = 2.2;
+
+/**
+ * Shop windows, a window's width either side of every door that trades.
+ *
+ * `browse` is looking without buying: the people who came for a counter
+ * already have one (`market`, `errand`), and Lane 17's cap sends the
+ * overflow along the frontage. A window is a reason of its own to stop,
+ * facing the glass, and it is never the doorway, so a browser does not
+ * stand in the way of the queue.
+ */
+function windowStations(
+  layout: DistrictLayout,
+  ways: readonly CrowdWay[],
+): readonly CrowdStation[] {
+  const out: CrowdStation[] = [];
+  for (const building of layout.buildings) {
+    const kind = kindOfDoor(building);
+    if (kind !== 'market' && kind !== 'errand') continue;
+    const inward = facingRadians(building.entrance.facing);
+    const outward = { x: -Math.sin(inward), z: -Math.cos(inward) };
+    const along = { x: Math.cos(inward), z: -Math.sin(inward) };
+    const halfFront = building.width / 2 - 0.6;
+    if (halfFront < WINDOW_ALONG) continue;
+    for (const side of [-1, 1] as const) {
+      const x = building.entrance.x + outward.x * 0.9 + along.x * WINDOW_ALONG * side;
+      const z = building.entrance.z + outward.z * 0.9 + along.z * WINDOW_ALONG * side;
+      out.push({
+        id: `window-${building.id}-${side < 0 ? 'left' : 'right'}`,
+        kind: 'browse',
+        x,
+        z,
+        facing: inward,
+        ...anchor(ways, x, z),
+        ...hoursOf(building.place),
+      });
+    }
+  }
+  return out;
+}
+
+/** The one of `points` nearest a position, if there is one. */
+function nearest<T extends { readonly x: number; readonly z: number }>(
+  points: readonly T[],
+  x: number,
+  z: number,
+): T | undefined {
+  let best: T | undefined;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const point of points) {
+    const d = Math.hypot(point.x - x, point.z - z);
+    if (d < distance) {
+      distance = d;
+      best = point;
+    }
+  }
+  return best;
+}
+
+/**
+ * The terrace of the square's venue, and the fountain on its axis.
+ *
+ * `cafe` is a seat with a cup at a table that is really there: the bar
+ * stools of the square's terrace (`squareObjects` in `packages/content`),
+ * at the height the square is laid. `photo` is the fountain, from a couple
+ * of paces off its rim, facing the water.
+ */
+function squareStations(
+  layout: DistrictLayout,
+  ways: readonly CrowdWay[],
+): readonly CrowdStation[] {
+  if (layout.square === null) return [];
+  const out: CrowdStation[] = [];
+  const objects = squareObjects(layout.square);
+  const tables = objects.filter((object) => object.kind === 'cafe-table');
+  for (const object of objects) {
+    if (object.kind === 'bar-stool') {
+      const table = nearest(tables, object.x, object.z);
+      out.push({
+        id: `cafe-${object.id}`,
+        kind: 'cafe',
+        x: object.x,
+        z: object.z,
+        /* Facing the table the stool was set at. */
+        facing: table === undefined ? 0 : Math.atan2(table.x - object.x, table.z - object.z),
+        seatY: SQUARE_SURFACE_Y + object.height,
+        ...anchor(ways, object.x, object.z),
+      });
+    }
+    if (object.kind === 'fountain') {
+      const x = object.x + object.width / 2 + FOUNTAIN_BACK;
+      out.push({
+        id: `photo-${object.id}`,
+        kind: 'photo',
+        x,
+        z: object.z,
+        /* Looking west, back at the water. */
+        facing: -Math.PI / 2,
+        ...anchor(ways, x, object.z),
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * The front of every hall and tower, from the kerb side of its pavement.
+ *
+ * A building is worth a photograph when it is the reason the street is
+ * known: the market hall, a tower. Whoever takes it stands as far back as
+ * the pavement lets them, facing the facade.
+ */
+function frontageStations(
+  layout: DistrictLayout,
+  ways: readonly CrowdWay[],
+): readonly CrowdStation[] {
+  const out: CrowdStation[] = [];
+  const back = Math.max(PHOTO_BACK, layout.def.grid.pavement - 0.6);
+  for (const building of layout.buildings) {
+    if (building.archetype !== 'hall' && building.archetype !== 'tower') continue;
+    const inward = facingRadians(building.entrance.facing);
+    const x = building.entrance.x - Math.sin(inward) * back;
+    const z = building.entrance.z - Math.cos(inward) * back;
+    out.push({
+      id: `photo-${building.id}`,
+      kind: 'photo',
+      x,
+      z,
+      facing: inward,
+      ...anchor(ways, x, z),
+    });
+  }
+  return out;
+}
+
+/**
+ * The district's Tailway stops: bus kerbs, station entrances and piers.
+ *
+ * `TAILWAY_STOPS` is in city metres; a district is laid out about its own
+ * centre, which `TAILWAY_DISTRICTS` names. Somebody waiting faces out from
+ * the pavement, the way the bus comes.
+ */
+function transportStations(
+  layout: DistrictLayout,
+  ways: readonly CrowdWay[],
+): readonly CrowdStation[] {
+  const district = TAILWAY_DISTRICTS.find(
+    (one) => one.place === layout.def.id || one.id === layout.def.id,
+  );
+  if (district === undefined) return [];
+  const { bounds } = layout;
+  const out: CrowdStation[] = [];
+  for (const stop of TAILWAY_STOPS) {
+    if (stop.district !== district.id || stop.status !== 'open') continue;
+    const x = stop.at.x - district.centre.x;
+    const z = stop.at.z - district.centre.z;
+    if (x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ) continue;
+    const near = anchor(ways, x, z);
+    const ring = ways[near.way]?.points[near.at];
+    const facing = ring === undefined ? 0 : Math.atan2(x - ring.x, z - ring.z);
+    out.push({ id: `stop-${stop.id}`, kind: 'transport', x, z, facing, ...near });
+  }
+  return out;
+}
+
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const ways =
     market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
@@ -437,6 +611,13 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       }
     }
   }
+
+  stations.push(
+    ...windowStations(layout, ways),
+    ...squareStations(layout, ways),
+    ...frontageStations(layout, ways),
+    ...transportStations(layout, ways),
+  );
 
   return { ways, stations, blocks };
 }

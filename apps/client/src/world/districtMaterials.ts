@@ -1,12 +1,11 @@
 /**
- * Three materials and two shapes for a whole district — and one more of each
- * once the sun is down.
+ * A handful of materials and shapes for a whole district.
  *
  * The colour of a building comes from the instance, not from the material
  * (`InstancedMesh.setColorAt`), so a hundred different facades still cost one
- * material. Everything is Lambert and matte, because the apartment
- * references have no gloss, no metal and no reflections and the street has to
- * look like it belongs to the same game as the flat.
+ * material. Since `docs/QUALITY-BAR.md` (14 December) the materials are
+ * physically based: tarmac, slabs, plaster and road paint each have their
+ * own grain, normal and roughness, and glass reflects the sky.
  *
  * **Batches, not parts.** Until today a street was one `InstancedMesh` per
  * kit part, which is nineteen draw calls for something made of three
@@ -26,20 +25,32 @@ import {
   IcosahedronGeometry,
   type Material,
   MeshBasicMaterial,
-  MeshLambertMaterial,
+  MeshStandardMaterial,
 } from 'three';
+import { SURFACE_DETAIL, type SurfaceId } from '@roomate/content';
 import type { KitPart } from '@roomate/world';
-import { detailShaderPatch, surfaceDetailMap } from './detailMap.ts';
+import {
+  detailShaderPatch,
+  groundShaderPatch,
+  surfaceDetailMap,
+  type TileUniform,
+} from './detailMap.ts';
+import { dressIfLoaded } from '../render/surfaceMaps.ts';
 
 /** One shape and one material: one `InstancedMesh`, one draw call. */
-export type Batch = 'box' | 'chunk' | 'glass' | 'blob' | 'glow' | 'roof';
+export type Batch =
+  'box' | 'asphalt' | 'paving' | 'paint' | 'chunk' | 'glass' | 'blob' | 'glow' | 'roof';
 
 /** Which batch each kit part goes up in. */
 const BATCH_OF: Readonly<Record<KitPart, Batch>> = {
-  /* Flat in life, and flat here: a carriageway, a kerb, a painted line. */
-  road: 'box',
-  pavement: 'box',
-  marking: 'box',
+  /*
+   * Flat in life, and flat here: a carriageway, a kerb, a painted line —
+   * each in its own surface now (`docs/QUALITY-BAR.md`): tarmac, slabs and
+   * road paint are three materials in the reference, not one grey.
+   */
+  road: 'asphalt',
+  pavement: 'paving',
+  marking: 'paint',
   /* Everything with a body to it, chamfered. One draw call for all of it. */
   base: 'chunk',
   band: 'chunk',
@@ -344,31 +355,62 @@ export function geometryForBatch(batch: Batch): BufferGeometry {
   return UNIT_BOX;
 }
 
+/** Which streamed surface set dresses each batch, once it has arrived. */
+export const SURFACE_OF_BATCH: Readonly<Partial<Record<Batch, SurfaceId>>> = {
+  asphalt: 'asphalt',
+  paving: 'paving',
+  chunk: 'plaster',
+};
+
 const cache = new Map<Batch, Material>();
 
 /**
- * The grain, on every opaque surface in the street.
+ * The grain on every opaque surface in the street, until the real surface
+ * maps arrive.
  *
- * `docs/GRAPHICS.md` §5, and the cheapest half of it: one generated tiling
- * map multiplied into the instance's own colour, so concrete has a tooth
- * and tarmac is rough without a single extra draw call — the material is
- * the same material, so the batch is the same batch. Glass is left clean,
- * because glass is clean, and the glow batch is light coming out of
- * something rather than a surface at all.
+ * `docs/GRAPHICS.md` §5: one generated tiling map multiplied into the
+ * instance's own colour, so concrete has a tooth and tarmac is rough from
+ * the first frame. `surfaceMaps.ts` swaps the CC0 sets in after first load;
+ * the tile uniform travels with the material so that swap is not a
+ * recompile.
+ *
+ * Standard rather than Lambert since the quality bar: the sky's image now
+ * lights the street, and only a physically based material takes it — a
+ * matte facade a little, a wet road and a shop window a lot.
  */
-function grained(material: MeshLambertMaterial): MeshLambertMaterial {
+function grained(
+  material: MeshStandardMaterial,
+  ground?: 'asphalt' | 'paint' | 'paving',
+): MeshStandardMaterial {
+  const tiles: TileUniform = { value: SURFACE_DETAIL.tilesPerMetre };
   material.map = surfaceDetailMap();
-  material.onBeforeCompile = detailShaderPatch;
+  material.userData.roomateTiles = tiles;
+  material.onBeforeCompile = (shader) => {
+    detailShaderPatch(shader, tiles);
+    if (ground !== undefined) groundShaderPatch(shader, ground);
+  };
+  /* The patch differs by surface while its source text does not, and three
+     keys its program cache on that text: without this, the asphalt's
+     program would be reused for a facade. */
+  material.customProgramCacheKey = () => `roomate-${ground ?? 'grain'}`;
   return material;
 }
 
 function make(batch: Batch): Material {
   switch (batch) {
     case 'glass':
-      // A pane is the sky seen through a hole: flat, slightly dark, no shine.
-      return new MeshLambertMaterial({ transparent: true, opacity: 0.85 });
+      /* A pane: dark, smooth and reflecting the sky, which is what makes a
+         shopfront read as glass rather than as a grey card. */
+      return new MeshStandardMaterial({
+        transparent: true,
+        opacity: 0.88,
+        roughness: 0.08,
+        metalness: 0.2,
+      });
     case 'blob':
-      return grained(new MeshLambertMaterial({ side: DoubleSide, flatShading: true }));
+      return grained(
+        new MeshStandardMaterial({ side: DoubleSide, flatShading: true, roughness: 0.95 }),
+      );
     case 'glow':
       /*
        * Light coming out of something, which is the one thing on a street
@@ -377,8 +419,15 @@ function make(batch: Batch): Material {
        * faded in over the dusk hour by the same strength the lamps use.
        */
       return new MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false });
+    case 'paint':
+      /* Road paint is smoother than the tarmac under it, and catches the sky. */
+      return grained(new MeshStandardMaterial({ roughness: 0.55 }), 'paint');
+    case 'asphalt':
+      return grained(new MeshStandardMaterial({ roughness: 0.9 }), 'asphalt');
+    case 'paving':
+      return grained(new MeshStandardMaterial({ roughness: 0.85 }), 'paving');
     default:
-      return grained(new MeshLambertMaterial({ flatShading: true }));
+      return grained(new MeshStandardMaterial({ flatShading: true, roughness: 0.9 }));
   }
 }
 
@@ -386,6 +435,12 @@ export function materialForBatch(batch: Batch): Material {
   const found = cache.get(batch);
   if (found !== undefined) return found;
   const made = make(batch);
+  dressIfLoaded(made, SURFACE_OF_BATCH[batch]);
   cache.set(batch, made);
   return made;
+}
+
+/** The materials made so far, for the surface maps to dress when they land. */
+export function madeMaterials(): ReadonlyMap<Batch, Material> {
+  return cache;
 }

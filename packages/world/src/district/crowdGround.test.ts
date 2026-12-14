@@ -218,3 +218,37 @@ describe('the crowd ground', () => {
     }
   });
 });
+
+describe('the street’s other reasons to stop', () => {
+  const kinds = ['cafe', 'transport', 'browse', 'photo'] as const;
+
+  it('finds each of the four on Market Row, with a cap of its own', () => {
+    for (const kind of kinds) {
+      const found = ground.stations.filter((one) => one.kind === kind);
+      expect(found.length, kind).toBeGreaterThan(0);
+      expect(CROWD.posts.capacity[kind], kind).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps every new station on open ground, inside the district', () => {
+    for (const one of ground.stations.filter((s) =>
+      (kinds as readonly string[]).includes(s.kind),
+    )) {
+      expect(Number.isFinite(one.facing), one.id).toBe(true);
+      expect(one.x, one.id).toBeGreaterThanOrEqual(layout.bounds.minX);
+      expect(one.x, one.id).toBeLessThanOrEqual(layout.bounds.maxX);
+      expect(one.z, one.id).toBeGreaterThanOrEqual(layout.bounds.minZ);
+      expect(one.z, one.id).toBeLessThanOrEqual(layout.bounds.maxZ);
+      const inside = layout.buildings.some(
+        (b) =>
+          Math.abs(one.x - b.x) < b.width / 2 - 0.2 && Math.abs(one.z - b.z) < b.depth / 2 - 0.2,
+      );
+      expect(inside, one.id).toBe(false);
+    }
+  });
+
+  it('gives every station a unique id', () => {
+    const ids = ground.stations.map((one) => one.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

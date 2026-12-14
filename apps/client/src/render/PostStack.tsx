@@ -1,0 +1,111 @@
+/**
+ * The post-processing stack, by tier (`docs/QUALITY-BAR.md`).
+ *
+ * Ambient occlusion in corners and under things (N8AO, high tier only),
+ * bloom on what is truly bright — lamps, lit signs, tail lights — a gentle
+ * grade, a vignette, AgX tone mapping and SMAA. The renderer's own tone
+ * mapping is switched off while this runs, so the image is tone mapped
+ * exactly once; when the stack unmounts it is put back.
+ *
+ * Renders at priority 1, which tells react-three-fiber the stack owns the
+ * frame.
+ */
+
+import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { AgXToneMapping, Color, HalfFloatType, NoToneMapping } from 'three';
+import {
+  BloomEffect,
+  BrightnessContrastEffect,
+  EffectComposer,
+  EffectPass,
+  HueSaturationEffect,
+  RenderPass,
+  SMAAEffect,
+  SMAAPreset,
+  ToneMappingEffect,
+  ToneMappingMode,
+  VignetteEffect,
+} from 'postprocessing';
+import { N8AOPostPass } from 'n8ao';
+import { POST_FX, type TierSettings } from '@roomate/content';
+import { perfStats } from '../perf/stats.ts';
+
+export function PostStack({ settings }: { readonly settings: TierSettings }): null {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+
+  const composer = useMemo(() => {
+    const made = new EffectComposer(gl, { frameBufferType: HalfFloatType });
+    made.addPass(new RenderPass(scene, camera));
+    if (settings.ambientOcclusion) {
+      const ao = new N8AOPostPass(scene, camera);
+      ao.configuration.aoRadius = POST_FX.aoRadius;
+      ao.configuration.intensity = POST_FX.aoIntensity;
+      ao.configuration.distanceFalloff = POST_FX.aoDistanceFalloff;
+      ao.configuration.color = new Color(POST_FX.aoColour);
+      ao.configuration.halfRes = true;
+      ao.configuration.gammaCorrection = false;
+      ao.setQualityMode('Low');
+      made.addPass(ao);
+    }
+    const effects = [
+      ...(settings.bloom
+        ? [
+            new BloomEffect({
+              luminanceThreshold: POST_FX.bloomThreshold,
+              luminanceSmoothing: POST_FX.bloomSmoothing,
+              intensity: POST_FX.bloomIntensity,
+              mipmapBlur: true,
+            }),
+          ]
+        : []),
+      new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
+      new BrightnessContrastEffect({ contrast: POST_FX.contrast }),
+      new HueSaturationEffect({ saturation: POST_FX.saturation }),
+      new VignetteEffect({
+        darkness: POST_FX.vignetteDarkness,
+        offset: POST_FX.vignetteOffset,
+      }),
+      new SMAAEffect({ preset: SMAAPreset.MEDIUM }),
+    ];
+    made.addPass(new EffectPass(camera, ...effects));
+    return made;
+  }, [gl, scene, camera, settings]);
+
+  /* The stack is sized here, not when it is built: a resize resizes it
+     rather than rebuilding every pass. */
+  useEffect(() => {
+    composer.setSize(size.width, size.height);
+  }, [composer, size]);
+
+  useEffect(() => {
+    const before = gl.toneMapping;
+    gl.toneMapping = NoToneMapping;
+    return () => {
+      gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
+      gl.info.autoReset = true;
+      perfStats.postPasses = 0;
+      composer.dispose();
+    };
+  }, [gl, composer]);
+
+  /*
+   * The whole frame's cost, every pass of it. Three resets its counters on
+   * each render call, so with a stack the last pass — one full-screen
+   * triangle — was all `AdaptiveQuality` ever saw. Counting is held open
+   * across the stack and read off once it is done.
+   */
+  useFrame((_, delta) => {
+    gl.info.autoReset = false;
+    gl.info.reset();
+    composer.render(delta);
+    perfStats.drawCalls = gl.info.render.calls;
+    perfStats.triangles = gl.info.render.triangles;
+    perfStats.postPasses = composer.passes.length;
+  }, 1);
+
+  return null;
+}

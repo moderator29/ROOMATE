@@ -115,6 +115,16 @@ export interface PerfStats {
   characterLods: [number, number, number];
   /** Where each way out of the current place is used, by portal id, for the same walk. */
   portals: Record<string, { readonly x: number; readonly z: number }>;
+  /**
+   * The cost of the frame by graphics tier (`docs/QUALITY-BAR.md`), for the
+   * cost harness: which tier is drawing, how many render passes the post
+   * stack adds, and the textures and geometries resident on the GPU. Draw
+   * calls and triangles above count every pass, shadow map included.
+   */
+  tier: string;
+  postPasses: number;
+  textures: number;
+  geometries: number;
 }
 
 export const perfStats: PerfStats = {
@@ -149,6 +159,10 @@ export const perfStats: PerfStats = {
   counters: {},
   portals: {},
   characterLods: [0, 0, 0],
+  tier: 'none',
+  postPasses: 0,
+  textures: 0,
+  geometries: 0,
 };
 
 /**

@@ -1,0 +1,20 @@
+{
+  "size": "1440x900",
+  "measured": "software renderer, no frame rate claimed",
+  "costs": {
+    "day": {
+      "tier": "high",
+      "drawCalls": 64,
+      "triangles": 582990,
+      "textures": 52,
+      "textureBytes": 14155774
+    },
+    "night": {
+      "tier": "high",
+      "drawCalls": 68,
+      "triangles": 599962,
+      "textures": 52,
+      "textureBytes": 14155774
+    }
+  }
+}

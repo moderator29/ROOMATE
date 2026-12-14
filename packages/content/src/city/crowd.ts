@@ -13,8 +13,17 @@
 import type { VenueKind } from './venues.js';
 import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
 
-/** Where a person can be, in a routine. `home` and `work` are indoors. */
-export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
+/**
+ * Where a person can be, in a routine. `home` and `work` are indoors.
+ *
+ * `cafe`, `transport`, `browse` and `photo` (Lane 2 for Lane 17, 14
+ * December) are the street's other reasons to stop: a seat on a terrace, a
+ * stop the bus comes to, a shop window and a view worth a photograph.
+ * `packages/world`'s `crowdGround.ts` finds them in a district; each has its
+ * own capacity in `CROWD.posts.capacity`.
+ */
+export type StopKind =
+  'home' | 'work' | 'market' | 'green' | 'errand' | 'cafe' | 'transport' | 'browse' | 'photo';
 
 /**
  * What a venue's own door is, as a place in a citizen's day.
@@ -474,10 +483,20 @@ export const CROWD = {
      */
     waitSpacingMetres: 1.6,
     waitLine: 3,
-    capacity: { home: 0, work: 0, market: 2, green: 2, errand: 1 } satisfies Record<
-      StopKind,
-      number
-    >,
+    capacity: {
+      home: 0,
+      work: 0,
+      market: 2,
+      green: 2,
+      errand: 1,
+      /* One to a terrace stool. */
+      cafe: 1,
+      /* A stop holds a handful; the shelter is the reason to wait. */
+      transport: 3,
+      /* A window each side of a door: one looking in at each. */
+      browse: 1,
+      photo: 1,
+    } satisfies Record<StopKind, number>,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
@@ -537,6 +556,8 @@ export interface WeatherDef {
   readonly lampHoursEarly: number;
   /** How far the fog starts and ends, as a share of the bright-day distance. */
   readonly fogScale: number;
+  /** Wind at street level, metres a second: trees, hedges and awnings read it. */
+  readonly windMps: number;
 }
 
 export const WEATHERS: readonly WeatherDef[] = [
@@ -552,6 +573,7 @@ export const WEATHERS: readonly WeatherDef[] = [
     pace: 1,
     lampHoursEarly: 0,
     fogScale: 1,
+    windMps: 2.5,
   },
   {
     id: 'overcast',
@@ -565,6 +587,7 @@ export const WEATHERS: readonly WeatherDef[] = [
     pace: 1.05,
     lampHoursEarly: 0.8,
     fogScale: 0.78,
+    windMps: 4.5,
   },
   {
     id: 'rain',
@@ -578,6 +601,7 @@ export const WEATHERS: readonly WeatherDef[] = [
     pace: 1.28,
     lampHoursEarly: 2.2,
     fogScale: 0.56,
+    windMps: 7.5,
   },
 ] as const;
 
@@ -593,6 +617,22 @@ export const WEATHERS: readonly WeatherDef[] = [
  * bag: day one is bright, and the dice take over on day two.
  */
 export const FIRST_DAY_WEATHER: WeatherId = 'bright';
+
+/**
+ * Where the wind comes from, as a compass bearing in degrees (0 north, 90
+ * east), and how far it swings either side through the day. One prevailing
+ * wind for the whole city, so every tree on a street leans the same way.
+ */
+export const WIND = { prevailingBearingDeg: 240, swingDeg: 25 } as const;
+
+/** The wind for a weather at an hour: speed in m/s, bearing in degrees. */
+export function windAt(
+  id: WeatherId,
+  hour: number,
+): { readonly speedMps: number; readonly bearingDeg: number } {
+  const swing = Math.sin((hour / 24) * Math.PI * 2) * WIND.swingDeg;
+  return { speedMps: getWeather(id).windMps, bearingDeg: WIND.prevailingBearingDeg + swing };
+}
 
 export function getWeather(id: WeatherId): WeatherDef {
   const found = WEATHERS.find((w) => w.id === id);
@@ -618,6 +658,14 @@ export const LAMPS = {
    */
   radiusMetres: 4.6,
   poolOpacity: 0.62,
+  /**
+   * The share of that pool still painted, now that the road kit lights the
+   * carriageway and footways from every lamp (`world/DistrictView.tsx`).
+   * Painted at full strength on top of that light, the pavement went flat
+   * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
+   * wash keeps the block ground behind the footway from reading as dark.
+   */
+  poolShareWithRealLight: 0.3,
 } as const;
 
 /**

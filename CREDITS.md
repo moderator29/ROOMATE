@@ -47,3 +47,18 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
 Nothing is ripped from another game, film or brand, and nothing carries a
 logo. No sound in the set is a voice saying words in any language: the game
 ships globally, and a background that speaks has to speak somewhere.
+
+## The city's surfaces and light
+
+- **ambientCG** by Lennart Demes — CC0 1.0, no credit required —
+  https://ambientcg.com — the asphalt (`Asphalt031`), slab paving (`Tiles038`)
+  and plaster (`Plaster001`) the street's surfaces are baked from.
+- **Poly Haven** by Greg Zaal and contributors — CC0 1.0, no credit required —
+  https://polyhaven.com — the daylight sky (`kloofendal_48d_partly_cloudy_puresky`)
+  that lights and reflects in the street.
+- **Basis Universal transcoder** by Binomial LLC — Apache License 2.0 —
+  https://github.com/BinomialLLC/basis_universal — shipped with three.js and
+  served from `apps/client/public/assets/basis/` to decode the KTX2 textures.
+- **postprocessing** by Raoul van Rüschen — Zlib — and **n8ao** by N8python —
+  ISC (its repository also carries a CC0 dedication) — the post-processing
+  stack and its ambient occlusion.

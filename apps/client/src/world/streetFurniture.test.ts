@@ -90,16 +90,15 @@ describe('the street furniture from the road sheet', () => {
      * two `InstancedMesh`es for a batch both of them use, and two meshes
      * are two draw calls however much they have in common.
      *
-     * The ground was one mesh, `box`, and nothing but paint and tarmac was
-     * ever in it. The furniture puts a post, a sign plate, a dome and a
-     * wedge in there too, so the ground is four meshes now. Three calls,
-     * paid out of the fourteen the street had spare. They are affordable
-     * and they are not free, and a comment saying otherwise is how a
-     * budget stops meaning anything.
+     * The ground is three meshes, one per surface: asphalt, paving and
+     * paint, each with its own maps. The furniture puts a post, a sign
+     * plate, a dome and a wedge in there too, which adds three more. They
+     * are affordable and they are not free, and a comment saying otherwise
+     * is how a budget stops meaning anything.
      */
     const ground = new Set(streetParts(LAYOUT).map((part) => batchOf(part.part)));
     const withFurniture = new Set([...ground, ...FURNITURE.map((p) => batchOf(p.part))]);
-    expect(ground.size).toBe(1);
+    expect(ground.size).toBe(3);
     expect(withFurniture.size - ground.size).toBe(3);
   });
 

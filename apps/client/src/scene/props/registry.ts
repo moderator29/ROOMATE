@@ -23,9 +23,9 @@ import * as lounge from './kinds/lounge.ts';
 import * as cafe from './kinds/cafe.ts';
 import * as recreation from './kinds/recreation.ts';
 import * as hospital from './kinds/hospital.ts';
+import * as home from './kinds/home.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
-import * as home from './kinds/home.ts';
 import * as modern from './kinds/modern.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
@@ -240,6 +240,26 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,
+  'standing-fan': home.standingFan,
+  'ac-split': home.acSplit,
+  'ac-outdoor': home.acOutdoor,
+  'tv-wall': home.tvWall,
+  'desktop-computer': home.desktopComputer,
+  'office-chair': home.officeChair,
+  'dressing-table': home.dressingTable,
+  'ring-light': home.ringLight,
+  soundbar: home.soundbar,
+  'shoe-rack': home.shoeRack,
+  pool: home.pool,
+  lounger: home.lounger,
+  parasol: home.parasol,
+  'outdoor-shower': home.outdoorShower,
+  'parked-car': home.parkedCar,
+  'garage-door': home.garageDoor,
+  'weights-bench': home.weightsBench,
+  easel: home.easel,
+  guitar: home.guitar,
+  'kitchen-island': home.kitchenIsland,
 
   /** The interior kit: `packages/content/src/interior/kit.ts`. */
   glazing: kit.glazing,

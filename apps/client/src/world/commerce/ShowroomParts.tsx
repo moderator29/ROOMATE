@@ -11,8 +11,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { plinthSize, type Brand, type Showroom } from '@roomate/content';
-import { FleetParts, useFleetHandle } from '../transit/FleetParts.tsx';
-import { writeFleet } from '../transit/fleet.ts';
+import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 import { markTexture } from './brandTextures.ts';
 import { finishOf, yaw } from './finish.ts';
 import { SignFace } from './SignFace.tsx';
@@ -42,8 +41,7 @@ export function ShowroomParts({ showroom, brand, night }: ShowroomPartsProps): R
   ];
 
   const write = (degrees: number): void => {
-    writeFleet(
-      fleet.current,
+    fleet.current?.write(
       showroom.bays.map((bay, i) => ({
         x: bay.x,
         z: bay.z,
@@ -122,7 +120,11 @@ export function ShowroomParts({ showroom, brand, night }: ShowroomPartsProps): R
         );
       })}
       <group position={[0, 0.12, 0]}>
-        <FleetParts capacity={showroom.bays.length} handle={fleet} />
+        <VehicleFleetMesh
+          capacity={showroom.bays.length}
+          handle={fleet}
+          prepare={showroom.bays.flatMap((bay) => bay.kinds.slice(0, 1))}
+        />
       </group>
     </group>
   );

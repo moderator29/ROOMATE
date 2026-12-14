@@ -102,7 +102,17 @@ export interface Citizen {
   readonly rank: number;
 }
 
-const STOP_KINDS: readonly StopKind[] = ['home', 'work', 'market', 'green', 'errand'];
+const STOP_KINDS: readonly StopKind[] = [
+  'home',
+  'work',
+  'market',
+  'green',
+  'errand',
+  'cafe',
+  'transport',
+  'browse',
+  'photo',
+];
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;

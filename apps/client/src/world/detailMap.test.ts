@@ -49,7 +49,7 @@ describe('the shared surface detail map', () => {
     const shader = { vertexShader: 'void main() {\n#include <uv_vertex>\n}' };
     detailShaderPatch(shader);
     expect(shader.vertexShader).toContain('instanceMatrix');
-    expect(shader.vertexShader).toContain('vMapUv *=');
+    expect(shader.vertexShader).toContain('roomateUv = uv * roomateSpan');
     /* And by the face's own two sides, never by the longest of the three:
        scaling both coordinates by the long one squeezed a hundred metres
        of grain across a twelve-metre carriageway and striped the road. */

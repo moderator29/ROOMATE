@@ -13,7 +13,13 @@
 
 import { useEffect, useMemo } from 'react';
 
-import { PALETTE, swapColour, type InteriorObjectDef, type MaterialSwap } from '@roomate/content';
+import {
+  DEVICE_OF_KIND,
+  PALETTE,
+  swapColour,
+  type InteriorObjectDef,
+  type MaterialSwap,
+} from '@roomate/content';
 import {
   composeMatrix,
   decal,
@@ -152,7 +158,8 @@ export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): R
 
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
-      const animatable = (object.verbs?.length ?? 0) > 0;
+      const animatable =
+        (object.verbs?.length ?? 0) > 0 || DEVICE_OF_KIND[object.kind] !== undefined;
       for (const part of parts) {
         if (!part.node || !animatable) {
           placed.push({

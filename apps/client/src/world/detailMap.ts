@@ -160,11 +160,22 @@ export function tiledDetailMap(repeats: number): Texture {
  * face a vertex belongs to is the axis its normal points down, and the two
  * sides of that face are the two scales left over.
  */
-export function detailShaderPatch(shader: { vertexShader: string }): void {
+export function detailShaderPatch(shader: ShaderParts, tiles?: TileUniform): void {
+  const perMetre =
+    tiles === undefined ? SURFACE_DETAIL.tilesPerMetre.toFixed(4) : 'roomateTilesPerMetre';
+  if (tiles !== undefined) {
+    if (shader.uniforms !== undefined) shader.uniforms.roomateTilesPerMetre = tiles;
+    shader.vertexShader = `uniform float roomateTilesPerMetre;\n${shader.vertexShader}`;
+  }
+  /*
+   * Every map the material carries reads the same scaled coordinate: the
+   * grain, and once the surface sets land, the normal and roughness maps
+   * too. Three's own defines name the attribute each map reads, so they are
+   * pointed at the scaled one rather than each varying being fixed up after.
+   */
   shader.vertexShader = shader.vertexShader.replace(
     '#include <uv_vertex>',
-    `#include <uv_vertex>
-#if defined( USE_MAP ) && defined( USE_INSTANCING )
+    `#if defined( USE_MAP ) && defined( USE_INSTANCING )
   vec3 roomateSize = vec3(
     length( instanceMatrix[ 0 ].xyz ),
     length( instanceMatrix[ 1 ].xyz ),
@@ -175,7 +186,107 @@ export function detailShaderPatch(shader: { vertexShader: string }): void {
     : roomateFace.y > roomateFace.z
       ? vec2( roomateSize.x, roomateSize.z )
       : vec2( roomateSize.x, roomateSize.y );
-  vMapUv *= roomateSpan * ${SURFACE_DETAIL.tilesPerMetre.toFixed(4)};
+  vec2 roomateUv = uv * roomateSpan * ${perMetre};
+  #undef MAP_UV
+  #define MAP_UV roomateUv
+  #ifdef USE_NORMALMAP
+    #undef NORMALMAP_UV
+    #define NORMALMAP_UV roomateUv
+  #endif
+  #ifdef USE_ROUGHNESSMAP
+    #undef ROUGHNESSMAP_UV
+    #define ROUGHNESSMAP_UV roomateUv
+  #endif
+#endif
+#include <uv_vertex>`,
+  );
+  /* A streamed grain is stored about mid-grey, so it is brought back up to
+     average one and the instance's own colour comes through unchanged. */
+  if (shader.fragmentShader !== undefined) {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+#ifdef ROOMATE_GRAIN
+  diffuseColor.rgb *= 2.0;
 #endif`,
+    );
+  }
+}
+
+/** The shader pieces the patch touches. */
+export interface ShaderParts {
+  vertexShader: string;
+  fragmentShader?: string;
+  uniforms?: Record<string, { value: unknown }>;
+}
+
+/** How many grain tiles per metre, shared with the shader so it can change. */
+export interface TileUniform {
+  value: number;
+}
+
+/** How wet the street is, 0 to 1, shared by every ground material. */
+export const STREET_WET: TileUniform = { value: 0 };
+
+/**
+ * The ground's own life: patched tarmac, wet patches and worn paint.
+ *
+ * `docs/QUALITY-BAR.md`, "Added 19:00": the ground is the hero. Asphalt
+ * has repairs darker than the road around them and damp patches that go
+ * smooth and dark and take the sky's reflection; road paint is worn
+ * through at the edges. Both come from a value noise on the world's own
+ * metres, so a patch stays put on the road whatever the instance is.
+ */
+export function groundShaderPatch(shader: ShaderParts, kind: 'asphalt' | 'paint' | 'paving'): void {
+  if (shader.uniforms !== undefined) shader.uniforms.roomateWet = STREET_WET;
+  shader.vertexShader = `varying vec2 vRoomateMetres;\n${shader.vertexShader}`.replace(
+    '#include <uv_vertex>',
+    `#include <uv_vertex>
+#ifdef USE_INSTANCING
+  vRoomateMetres = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xz;
+#else
+  vRoomateMetres = ( modelMatrix * vec4( position, 1.0 ) ).xz;
+#endif`,
+  );
+  if (shader.fragmentShader === undefined) return;
+  const noise = `
+varying vec2 vRoomateMetres;
+uniform float roomateWet;
+float roomateHash( vec2 p ) {
+  return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
+}
+float roomateNoise( vec2 p ) {
+  vec2 i = floor( p );
+  vec2 f = fract( p );
+  vec2 u = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( roomateHash( i ), roomateHash( i + vec2( 1.0, 0.0 ) ), u.x ),
+              mix( roomateHash( i + vec2( 0.0, 1.0 ) ), roomateHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
+}
+float roomateFbm( vec2 p ) {
+  return roomateNoise( p ) * 0.55 + roomateNoise( p * 2.3 ) * 0.3 + roomateNoise( p * 5.1 ) * 0.15;
+}
+`;
+  const body =
+    kind === 'paint'
+      ? `
+  float roomateWear = smoothstep( 0.45, 0.8, roomateFbm( vRoomateMetres * 1.7 ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.16 ), roomateWear * 0.65 );
+  roughnessFactor = mix( roughnessFactor, 0.9, roomateWear );`
+      : kind === 'asphalt'
+        ? `
+  float roomatePatch = step( 0.68, roomateFbm( vRoomateMetres * 0.09 + 3.1 ) );
+  diffuseColor.rgb *= 1.0 - roomatePatch * 0.22;
+  float roomateDamp = smoothstep( 0.52, 0.62, roomateFbm( vRoomateMetres * 0.06 ) + roomateWet * 0.35 );
+  roomateDamp *= roomateWet;
+  diffuseColor.rgb *= 1.0 - roomateDamp * 0.45;
+  roughnessFactor = mix( roughnessFactor, 0.06, roomateDamp );`
+        : `
+  float roomateStain = smoothstep( 0.55, 0.85, roomateFbm( vRoomateMetres * 0.25 + 7.7 ) );
+  diffuseColor.rgb *= 1.0 - roomateStain * 0.12;
+  float roomateDamp = smoothstep( 0.6, 0.7, roomateFbm( vRoomateMetres * 0.08 + 1.3 ) + roomateWet * 0.3 ) * roomateWet;
+  roughnessFactor = mix( roughnessFactor, 0.12, roomateDamp );`;
+  shader.fragmentShader = `${noise}${shader.fragmentShader}`.replace(
+    '#include <roughnessmap_fragment>',
+    `#include <roughnessmap_fragment>${body}`,
   );
 }

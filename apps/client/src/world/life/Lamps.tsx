@@ -78,7 +78,7 @@ export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | nul
       }),
     [],
   );
-  spill.opacity = LAMPS.poolOpacity * Math.min(1, strength);
+  spill.opacity = LAMPS.poolOpacity * LAMPS.poolShareWithRealLight * Math.min(1, strength);
 
   const lit = strength > 0.01;
 

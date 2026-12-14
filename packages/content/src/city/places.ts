@@ -13,6 +13,12 @@
  */
 
 import { FLAT_3B } from '../apartment/flat-3b.js';
+import {
+  RIVERSIDE_BOUNDS,
+  RIVERSIDE_DISTRICTS,
+  districtPlot,
+  type DistrictPlot,
+} from './riverside-layout.js';
 
 export interface SeedArrival {
   readonly x: number;
@@ -257,6 +263,32 @@ export const LAMPSIDE = `${SEED_CITY}/lampside`;
 export const THE_GREEN = `${SEED_CITY}/the-green`;
 export const SECOND_CITY = `${SEED_COUNTRY}/saltmere`;
 
+/**
+ * Every district of Riverside that is laid out and not yet built, straight
+ * from the layout (`city/riverside-layout.ts`), so the map and the city
+ * cannot disagree about where a district is or how big.
+ */
+function listedDistrict(plot: DistrictPlot): SeedPlace {
+  return {
+    id: `${SEED_CITY}/${plot.id}`,
+    name: plot.name,
+    line: plot.line,
+    position: { x: plot.centre.x, y: 0, z: plot.centre.z },
+    size: { width: plot.size.width, depth: plot.size.depth },
+    arrival: { x: 0, z: 0, facing: SOUTH },
+    status: 'listed',
+  };
+}
+
+const LISTED_DISTRICTS: readonly SeedPlace[] = RIVERSIDE_DISTRICTS.filter(
+  (plot) => plot.status === 'listed',
+).map(listedDistrict);
+
+/** Market Row's own plot: its size on the map is the layout's. */
+const MARKET_ROW_PLOT = districtPlot('market-row');
+/** Airport Edge's plot, for Lane 1's terminal district. */
+const AIRPORT_PLOT = districtPlot('airport-edge');
+
 const FLOOR_HEIGHT = 3.1;
 
 /** The flat's own rooms, straight off the apartment the game already walks in. */
@@ -294,7 +326,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     name: 'Riverside',
     line: 'Where the raccoons live, work and argue.',
     position: { x: 0, y: 0, z: 0 },
-    size: { width: 2400, depth: 2400 },
+    size: { width: RIVERSIDE_BOUNDS.width, depth: RIVERSIDE_BOUNDS.depth },
     arrival: { x: 0, z: 0, facing: SOUTH },
     status: 'open',
   },
@@ -302,9 +334,11 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: SEED_DISTRICT,
     name: 'Market Row',
     line: 'Shops below, flats above, stalls at the end.',
-    position: { x: 0, y: 0, z: 0 },
-    size: { width: 236, depth: 150 },
-    arrival: { x: MARKET_ROW_ANCHORS.home.x, z: MARKET_ROW_ANCHORS.home.z + 12, facing: NORTH },
+    position: { x: MARKET_ROW_PLOT?.centre.x ?? 0, y: 0, z: MARKET_ROW_PLOT?.centre.z ?? 0 },
+    size: { width: MARKET_ROW_PLOT?.size.width ?? 236, depth: MARKET_ROW_PLOT?.size.depth ?? 150 },
+    /* On the pavement outside Number 14's street door, where its block's own
+       arrival is: the district is arrived at home. */
+    arrival: { x: HOME_LOT.x, z: HOME_LOT.z + 7, facing: NORTH },
     status: 'open',
     districtRef: 'market-row',
   },
@@ -441,24 +475,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
    * world larger than the built part can appear on a map at all. They are
    * `listed`, so the map draws them dimmed and travel never offers them.
    */
-  {
-    id: LAMPSIDE,
-    name: 'Lampside',
-    line: 'Clubs, bars, live music and late food. Being built.',
-    position: { x: 380, y: 0, z: -260 },
-    size: { width: 220, depth: 160 },
-    arrival: { x: 0, z: 0, facing: SOUTH },
-    status: 'listed',
-  },
-  {
-    id: THE_GREEN,
-    name: 'The Green',
-    line: 'Parks, water and benches. Opens after Lampside.',
-    position: { x: -420, y: 0, z: 300 },
-    size: { width: 300, depth: 200 },
-    arrival: { x: 0, z: 0, facing: SOUTH },
-    status: 'listed',
-  },
+  ...LISTED_DISTRICTS,
   {
     id: GLASSWHARF_DISTRICT,
     name: 'Glasswharf',
@@ -681,7 +698,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: AIRPORT_DISTRICT,
     name: 'Airport Edge',
     line: 'Runways, hangars and the long glass terminal.',
-    position: { x: 820, y: 0, z: -640 },
+    /* Where the layout puts it: the end of the Glide. */
+    position: { x: AIRPORT_PLOT?.centre.x ?? 1400, y: 0, z: AIRPORT_PLOT?.centre.z ?? 150 },
     size: { width: 320, depth: 220 },
     arrival: { x: 0, z: 0, facing: NORTH },
     status: 'open',

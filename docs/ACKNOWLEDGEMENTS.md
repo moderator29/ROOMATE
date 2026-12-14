@@ -983,3 +983,37 @@ mall passages of every 14 December prompt, `2026-12-14-architecture-interiors-ga
   `screens/lifekit/icons.ts`, every control is a kit `Button`, `Chip` or `IconButton`, no new
   hand-styled buttons.
 - **Queue:** kept under "Lane 36" in `docs/TODO.md`, at least eight items, each with its proof.
+
+## Lane 2 — World look and city layout (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the "High-gen reorganisation" section of
+`docs/LANES.md`, `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`
+line by line, `docs/QUALITY-BAR.md` (17:00 and "Added 19:00"),
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md`, and the
+reference frames in `docs/refs/benchmark/2026-12-14-quality-bar/` and
+`docs/refs/benchmark/2026-12-14-high-gen/` (`ref-modern-duplex-street.jpg`,
+`ref-six-category-board.jpg`).
+
+What Lane 2 owns from tonight: the render pipeline (ground, sky, HDRI, light, PBR
+materials, post by tier, night lighting), the city layout and its seven districts
+plus the Ring Road, roads, pavements, crossings and street furniture, landscaping,
+parks, forest and weather. Lane 2 places Lane 10's buildings. Building outsides go
+to Lane 10, every shop and restaurant to Lane 11, fans, AC and comfort to Lane 7.
+
+What Lane 2 commits to:
+
+- **Nothing reads as a life-sim.** Every frame is judged beside its reference with
+  one question: would anyone tell this is a sim from this frame?
+- **The ground is the hero.** Asphalt with grain, patches and wet; paving with
+  joints and edge stones; kerbs with height; drains, manholes, tactile paving and
+  worn paint. No flat untextured surface anywhere I own.
+- **The image-2 street is the residential standard for the ground and the
+  planting:** a curved grey road, a stone kerb with a dropped edge, concrete
+  driveways, trimmed hedges, lawns and young trees, laid out so Lane 10's
+  duplexes drop onto plots with real setbacks.
+- **No void.** Every edge ends in buildings, skyline, planting or terrain.
+- **Real light, honestly measured.** Soft sun shadows, CC0 sky light, height fog,
+  a post stack by tier, wet roads and lit signs at night. Every tier's cost is
+  measured by the harness, never assumed; no frame rate is claimed without a device.
+- **Stays ours:** three.js, CC0 or credited assets, no real brands, no copied
+  layouts, the approved raccoons untouched.

@@ -48,6 +48,7 @@ import {
   SQUARE_BLOCK,
   THE_GREEN,
 } from './city/places.js';
+import { RIVERSIDE_DISTRICTS, type DistrictCharacter } from './city/riverside-layout.js';
 
 /**
  * Which zoom level a destination first shows at.
@@ -102,6 +103,39 @@ export interface DestinationEntry {
   readonly stage?: 'locked';
 }
 
+/** What a player might type to find each kind of district. */
+const DISTRICT_KEYWORDS: Readonly<Record<DistrictCharacter, readonly string[]>> = {
+  'high-street': ['shops', 'high street'],
+  'transport-hub': ['station', 'trains', 'buses', 'central'],
+  'towers-and-plazas': ['towers', 'offices', 'plaza', 'quay'],
+  nightlife: ['nightlife', 'clubs', 'bars'],
+  'pedestrian-retail': ['shopping', 'cafes', 'walk'],
+  'old-town': ['old town', 'lanes', 'river'],
+  'park-and-lake': ['park', 'lake'],
+  waterfront: ['harbour', 'beach', 'ferry', 'pier'],
+  'family-homes': ['houses', 'homes', 'family'],
+  'hillside-homes': ['homes', 'hill', 'views'],
+  'gated-villas': ['villas', 'estate', 'pools'],
+  airport: ['airport', 'flights', 'planes'],
+};
+
+/**
+ * Every district the layout lists and nobody has built yet: named on the map,
+ * never offered. Built districts (Market Row, Airport Edge) have their own
+ * entries below.
+ */
+const LAID_OUT_DISTRICTS: readonly DestinationEntry[] = RIVERSIDE_DISTRICTS.filter(
+  (plot) => plot.status === 'listed' && ![LAMPSIDE, THE_GREEN].includes(`${SEED_CITY}/${plot.id}`),
+).map((plot) => ({
+  place: `${SEED_CITY}/${plot.id}`,
+  purpose: 'area',
+  mark: 'district',
+  prominence: 'landmark',
+  hours: 'always',
+  activities: [],
+  keywords: ['district', ...DISTRICT_KEYWORDS[plot.character]],
+}));
+
 export const DESTINATIONS: readonly DestinationEntry[] = [
   /* Areas: the city, its districts and the next city. Opened, not visited. */
   {
@@ -140,6 +174,7 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     activities: [],
     keywords: ['district', 'park', 'lake'],
   },
+  ...LAID_OUT_DISTRICTS,
   /* The airport district (Lane 1): the terminal is a place inside it. */
   {
     place: AIRPORT_DISTRICT,

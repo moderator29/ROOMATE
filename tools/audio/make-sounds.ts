@@ -139,6 +139,30 @@ interface Recipe {
 
 const RECIPES: readonly Recipe[] = [
   {
+    /*
+     * A split AC unit: a steady low hum with its harmonic and a broad wash of
+     * air through the flap. Every partial divides into 4 s.
+     */
+    id: 'ac-hum',
+    seconds: 4,
+    seed: 302,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const air = lowPass(900);
+      return (t: number, random: () => number) =>
+        sine(t, 120) * 0.18 + sine(t, 240) * 0.07 + air(random() * 2 - 1) * 0.6;
+    })(),
+  },
+  {
+    /* The AC answering its remote: one short, high, polite beep from the unit. */
+    id: 'ac-beep',
+    seconds: 0.16,
+    seed: 303,
+    bitrate: '56k',
+    shape: (t) => sine(t, 2350) * (t < 0.11 ? 1 : decay(t - 0.11, 90)) * 0.6,
+  },
+  {
     id: 'tap',
     seconds: 0.09,
     seed: 11,

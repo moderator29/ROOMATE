@@ -118,6 +118,10 @@ export const AUDIO_LEVELS = {
   toneVenue: 0.3,
   toneNight: 0.26,
   fridgeHum: 0.22,
+  /* The home's devices, balanced again by distance in `DeviceAnimator`. */
+  fanWhirr: 0.5,
+  acHum: 0.45,
+  acBeep: 0.35,
   kettle: 0.3,
   waterRun: 0.26,
   tv: 0.26,

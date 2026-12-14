@@ -25,6 +25,9 @@ import { groupBy, paneGlow, type KitInstance } from '@roomate/world';
 import { LAMPS, NIGHT_WINDOWS } from '@roomate/content';
 import { batchOf, geometryForBatch, materialForBatch, type Batch } from './districtMaterials.ts';
 
+/** The batches with a body to them, which throw a shadow on the street. */
+const CASTS: ReadonlySet<Batch> = new Set<Batch>(['chunk', 'roof', 'blob', 'box']);
+
 /** Which `InstancedMesh` an instance belongs in: its shape and its material. */
 export const batchKeyOf = (instance: KitInstance): string => batchOf(instance.part);
 
@@ -152,6 +155,10 @@ export function InstancedParts({
        * the city stayed grey at midnight.
        */
       renderOrder={batch === 'glow' ? 2 : 0}
+      /* The sun's shadow: bodies cast it, the ground and the paint catch
+         it, and light and glass do neither. */
+      castShadow={CASTS.has(batch)}
+      receiveShadow={batch !== 'glow' && batch !== 'glass'}
       frustumCulled
     />
   );

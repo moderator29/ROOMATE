@@ -6,10 +6,11 @@ describe('the shapes a district is made of', () => {
     expect(batchOf('base')).toBe('chunk');
     expect(batchOf('bench')).toBe('chunk');
     expect(batchOf('roof')).toBe('roof');
-    /* A carriageway, a kerb and a painted line are flat in life. */
-    expect(batchOf('road')).toBe('box');
-    expect(batchOf('pavement')).toBe('box');
-    expect(batchOf('marking')).toBe('box');
+    /* A carriageway, a kerb and a painted line are flat in life, and each
+       is its own surface with its own maps. */
+    expect(batchOf('road')).toBe('asphalt');
+    expect(batchOf('pavement')).toBe('paving');
+    expect(batchOf('marking')).toBe('paint');
   });
 
   it('keeps the chamfered box inside the unit it replaces', () => {

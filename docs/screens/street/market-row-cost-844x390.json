@@ -1,0 +1,168 @@
+{
+  "size": "844x390",
+  "measured": "software renderer, no frame rate claimed",
+  "costs": {
+    "day": {
+      "heaviest": [
+        {
+          "name": "Mesh:BufferGeometry:MeshStandardMaterial",
+          "triangles": 149242,
+          "meshes": 8,
+          "casters": 108924
+        },
+        {
+          "name": "geometry_0",
+          "triangles": 72854,
+          "meshes": 7,
+          "casters": 10463
+        },
+        {
+          "name": "Mesh:BufferGeometry:MeshLambertMaterial",
+          "triangles": 61838,
+          "meshes": 9,
+          "casters": 19272
+        },
+        {
+          "name": "Mesh:LatheGeometry:MeshLambertMaterial",
+          "triangles": 55680,
+          "meshes": 1,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshStandardMaterial",
+          "triangles": 34692,
+          "meshes": 7,
+          "casters": 192
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshLambertMaterial",
+          "triangles": 11904,
+          "meshes": 2,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:IcosahedronGeometry:MeshStandardMaterial",
+          "triangles": 9860,
+          "meshes": 1,
+          "casters": 9860
+        },
+        {
+          "name": "Mesh:CylinderGeometry:MeshStandardMaterial",
+          "triangles": 4352,
+          "meshes": 2,
+          "casters": 320
+        },
+        {
+          "name": "Mesh:CylinderGeometry:MeshBasicMaterial",
+          "triangles": 1536,
+          "meshes": 1,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BufferGeometry:MeshBasicMaterial",
+          "triangles": 988,
+          "meshes": 3,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshBasicMaterial",
+          "triangles": 192,
+          "meshes": 2,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:PlaneGeometry:MeshStandardMaterial",
+          "triangles": 2,
+          "meshes": 1,
+          "casters": 0
+        }
+      ],
+      "tier": "mid",
+      "drawCalls": 3,
+      "triangles": 30231,
+      "textures": 40,
+      "textureBytes": 36394530
+    },
+    "night": {
+      "heaviest": [
+        {
+          "name": "Mesh:BufferGeometry:MeshStandardMaterial",
+          "triangles": 149242,
+          "meshes": 8,
+          "casters": 108924
+        },
+        {
+          "name": "Mesh:LatheGeometry:MeshLambertMaterial",
+          "triangles": 55680,
+          "meshes": 1,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BufferGeometry:MeshLambertMaterial",
+          "triangles": 49738,
+          "meshes": 9,
+          "casters": 19272
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshStandardMaterial",
+          "triangles": 34692,
+          "meshes": 7,
+          "casters": 192
+        },
+        {
+          "name": "geometry_0",
+          "triangles": 31069,
+          "meshes": 3,
+          "casters": 10463
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshBasicMaterial",
+          "triangles": 16080,
+          "meshes": 3,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BoxGeometry:MeshLambertMaterial",
+          "triangles": 11904,
+          "meshes": 2,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:IcosahedronGeometry:MeshStandardMaterial",
+          "triangles": 9860,
+          "meshes": 1,
+          "casters": 9860
+        },
+        {
+          "name": "Mesh:CircleGeometry:MeshBasicMaterial",
+          "triangles": 4872,
+          "meshes": 1,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:CylinderGeometry:MeshStandardMaterial",
+          "triangles": 4352,
+          "meshes": 2,
+          "casters": 320
+        },
+        {
+          "name": "Mesh:CylinderGeometry:MeshBasicMaterial",
+          "triangles": 1536,
+          "meshes": 1,
+          "casters": 0
+        },
+        {
+          "name": "Mesh:BufferGeometry:MeshBasicMaterial",
+          "triangles": 268,
+          "meshes": 3,
+          "casters": 0
+        }
+      ],
+      "tier": "mid",
+      "drawCalls": 1,
+      "triangles": 10498,
+      "textures": 36,
+      "textureBytes": 30802126
+    }
+  }
+}

@@ -772,6 +772,118 @@ Owner: Lane 24b. Branch `lane24b-copilot-engine`. In order; each with its eviden
         (Supabase JWT, `staff_can('copilot.read')`) for this instance's in-memory counts,
         if Lane 6 wants them beside the daily table.
 
+## Lane 2 — World look and city layout (14 December 2026, night)
+
+Scope from `docs/BUILD-FLOW.md`: render pipeline, city layout and districts,
+roads, pavements, crossings, street furniture, landscaping, parks, forest,
+weather, night lighting; places Lane 10's buildings.
+
+### Foundation (Phase 1)
+
+- [x] Tiers low/mid/high (`content/graphics.ts`), picked by Settings or `auto`.
+- [x] PBR district materials, fitted soft sun shadows (mid, high), CC0 sky light
+      through PMREM, AgX, height fog, post stack (bloom, grade, vignette, SMAA;
+      N8AO on high), CC0 surfaces baked to KTX2 and streamed after first load.
+- [x] Ground pass 1: asphalt patches and damp, paving stains, worn paint, stop
+      lines, tactile strips, lane edge lines, manholes; shared wetness uniform.
+- [x] Seeded skyline ring round every district; ground runs out past it (no void).
+- [x] Per-tier cost harness `tests/e2e/lane2-render-cost.spec.ts`
+      (mid on a phone measured once: 51 calls, 566,761 triangles, 2 passes).
+- [x] Four-size Market Row shots, day and night, with cost files:
+      `docs/screens/street/market-row-{day,night}-<size>.jpg`, `market-row-cost-<size>.json`.
+- [x] Four crowd station kinds for Lane 17 (`world/district/crowdGround.ts`):
+      `cafe` (the square's terrace stools), `transport` (open Tailway stops in
+      the district), `browse` (shop windows either side of a trading door),
+      `photo` (the fountain, halls and towers); caps in `CROWD.stationCap`.
+- [x] Road kit owns its CC0 textures (`road/roadAssets.ts`, Lane 21): Lane 2's
+      duplicate relief pass removed.
+- [ ] Corner shop view over the mid triangle budget (Lane 9: about 430k at
+      844x390, budget 300k): `?debug=1` `__roomateStreetCost()` names the
+      heaviest groups; cut them.
+- [ ] The image-2 street: curved road, granite kerb with dropped edge, concrete
+      driveways, trimmed hedges, lawns, young trees, plots with setbacks ready
+      for Lane 10's duplexes. Larkhill first.
+- [ ] Typed `districtKit` table from `docs/design/DISTRICT-KITS.md`, seven
+      districts and the Ring Road.
+
+### Lane 2 queue, in order (14 Dec night, after the deep-queues ruling)
+
+1. [~] Render foundation onto the integration branch: tiers, PBR district
+   materials, soft sun shadows, sky light, AgX, height fog, post by tier,
+   KTX2 surfaces (built on `lane2-homes-b`, handed back for merge).
+2. [ ] Time-of-day rig: one table of sun, sky, fog, exposure and emissive
+       strength per hour, so day, dusk and night agree (R-38).
+3. [ ] Window lights by the hour on towers and the skyline: offices bright
+       by day and dimming at night, homes lighting up at dusk, per-window
+       variation, never a uniform lit box; smaller, cooler night windows.
+4. [ ] Street lighting at night: fix the flat orange pavement (isolate pools,
+       point lights or the grade), light falling off with distance.
+5. [ ] Lit-sign material for Lane 11: emissive by night, readable by day,
+       bloom-safe.
+6. [ ] Weather looks: rain wetness with patchy reflections and light streaks,
+       overcast and fog states, per `docs/design/WEATHER.md`; outside temperature.
+7. [ ] Night scene switch made official for Lane 25 (today:
+       `/?at=corner-shop&hour=22#play`), and the hour reachable in normal play.
+8. [ ] Skyline fourth LOD band 260 to 1,500 m (R-30), with Lane 10's stand-ins.
+9. [ ] Typed `districtKit` table from `docs/design/DISTRICT-KITS.md` and a look
+       pass per district, Larkhill (image 2) first, then Tower Quay.
+10. [ ] Review Lane 1's `riverside-intl` setting in `content/building/surround.ts`.
+11. [ ] For Lane 16, once its `STEPS` surfaces land on integration: in
+        `world/streetSurface.ts` map pavement to `'paving'` (now `'tile'`) and other
+        ground to `'grass'` (now `'rug'`), and update `streetSurface.test.ts`.
+        Blocked today: `audio/surface.ts` has only board, tile and rug.
+12. [ ] Cheaper character shadows (Lane 23): characters are drawn twice for the
+        sun's shadow pass (14 raccoons within 9 m at the Mend desk). A blob
+        contact shadow past a few metres, a simplified caster close in.
+13. [ ] Scenes over the mid triangle budget (300k outdoor, 220k interior, Lane 23,
+        a4aaa20d): street by day 336k, Market Hall 405k, Mend desk 306k, Mend
+        ward 271k. Name the heaviest groups with `__roomateStreetCost()` and cut
+        casters first. Watch the draw calls Lane 23's 60 m tiles add.
+
+### Needs improvement: old-look leftovers in Lane 2's area (found 14 Dec night)
+
+- [ ] Trees are a box trunk and a twenty-faced blob crown (`kit.ts` `trunk`,
+      `crown`). Needs real CC0 tree models or layered card crowns, with LOD. Lane 2.
+- [ ] No hedges, lawns or verges exist as parts. Lane 2.
+- [ ] Kerbs are one straight box; no dropped kerbs at crossings or driveways,
+      no curve at corners (`packages/world/src/district/kerb.ts`). Lane 2.
+- [ ] Every district is a rectangular grid (`generate.ts`); no curved
+      residential road, no plaza, no boulevard median. Lane 2.
+- [ ] Night lamp pools are painted orange discs (`world/life/Lamps.tsx`); they
+      should be light, not paint, and fade with distance. Lane 2. Painted share
+      cut to 0.3 where real lights run and real lights cut to 2 (mid) and 4
+      (high) at intensity 4, but the pavement in
+      `docs/screens/street/market-row-night-844x390.jpg` is still flat orange:
+      the source is not yet isolated (pools, point lights or the bloom/AgX grade).
+- [ ] Night skyline windows are too large and too cream (`world/Skyline.tsx`). Lane 2.
+- [ ] Wet roads show no reflections yet: roughness only. Needs a reflection
+      on high (env probe or planar on the road) and on mid a cheaper sheen. Lane 2.
+- [ ] Street furniture (bench, bin, planter, post, bollard) is boxes. Needs
+      modelled CC0 pieces. Lane 2.
+- [ ] Low tier falls back to blob shadows and flat colour
+      (`world/life/GroundShadow.tsx`): acceptable as a floor, but low must still
+      show the surface textures. Lane 2.
+- [ ] Market stalls (`world/MarketStalls.tsx`) are boxes and stripes: Lane 11
+      (commerce) per the re-split.
+- [ ] Building outsides in the district kit (`base`, `band`, `window`, `door`,
+      `shopfront`, `awning`, `sign`, `balcony`, `roof`) are flat boxes at low
+      height: Lane 10 replaces them; Lane 2 keeps the placement.
+- [ ] The street camera is Lane 3's; the street-level view is a debug view only
+      (`?debug=1&view=street`).
+- [ ] Weather: outside temperature is still a placeholder; `docs/design/WEATHER.md`
+      not built. Lane 2.
+
+### Handed on in the re-split
+
+- Fans, AC and comfort (built and committed on `lane2-homes-b`: content
+  `homes/devices.ts`, sim `homes/devices.ts`, `game/devices/*`, Flat 3B fan and
+  AC, `tests/e2e/lane2-devices.spec.ts` not yet run at four sizes; server
+  `home.device` intent not written): **Lane 7**.
+- Homes by character, home styles and the house shells (`content/homes/*`):
+  **Lane 10** (outsides) and **Lane 7** (insides).
+
+---
+
 ## RESET — the main session, 14 December 2026 (read this first)
 
 The founder reset how the project runs. His words are in

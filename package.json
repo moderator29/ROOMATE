@@ -34,6 +34,7 @@
     "meshy:extend": "tsx tools/meshy/extend-clips.ts",
     "meshy:cat": "tsx tools/meshy/make-cat.ts",
     "roster:crop": "tsx tools/roster/crop-roster.ts",
+    "textures:surfaces": "tsx tools/textures/bake-surfaces.ts",
     "textures:building": "tsx tools/textures/bake-building.ts",
     "perf:budgets": "tsx tools/perf/budgets.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",

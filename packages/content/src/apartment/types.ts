@@ -414,7 +414,11 @@ export type ObjectKind =
   | 'floor-lamp'
   | 'floating-stair'
   | 'pool-edge'
-  | 'glass-balustrade';
+  | 'glass-balustrade'
+  | 'towel-rail';
+
+/** The interior kit's builds of an existing kind (`ObjectDef.look`). */
+export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath';
 
 export interface ObjectDef {
   readonly id: string;
@@ -445,6 +449,13 @@ export interface ObjectDef {
    * conditioning running. Left out, off. Only appliances read it.
    */
   readonly powered?: boolean;
+  /**
+   * Which of a kind's builds to draw: the house build when absent, or the
+   * interior kit's modern one (`interior/kit.ts`). The look changes the art
+   * only; the kind, its verbs and its anchors stay the same. `corner` is an
+   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower.
+   */
+  readonly look?: ObjectLook;
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
   /**

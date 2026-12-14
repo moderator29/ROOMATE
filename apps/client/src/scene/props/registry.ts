@@ -26,14 +26,21 @@ import * as hospital from './kinds/hospital.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as home from './kinds/home.ts';
+import * as modern from './kinds/modern.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
+/** The house build, or the kit's modern one when the object asks for a `look`. */
+const withLook =
+  (house: PropBuilder, kit: PropBuilder): PropBuilder =>
+  (object) =>
+    object.look === undefined ? house(object) : kit(object);
+
 export const BUILDERS: Record<ObjectKind, PropBuilder> = {
-  fridge: kitchen.fridge,
-  cooker: kitchen.cooker,
-  sink: kitchen.sink,
-  counter: kitchen.counter,
+  fridge: withLook(kitchen.fridge, modern.fridge),
+  cooker: withLook(kitchen.cooker, modern.cooker),
+  sink: withLook(kitchen.sink, modern.sink),
+  counter: withLook(kitchen.counter, modern.counter),
   cupboard: kitchen.cupboard,
   kettle: kitchen.kettle,
   washer: kitchen.washer,
@@ -43,7 +50,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   table: living.table,
   chair: living.chair,
   stool: living.stool,
-  sofa: living.sofa,
+  sofa: withLook(living.sofa, modern.sofa),
   tv: living.tv,
   'tv-stand': living.tvStand,
   'coffee-table': living.coffeeTable,
@@ -52,12 +59,12 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lamp: living.lamp,
   sideboard: living.sideboard,
 
-  bed: rooms.bed,
+  bed: withLook(rooms.bed, modern.bed),
   wardrobe: rooms.wardrobe,
   desk: rooms.desk,
-  toilet: rooms.toilet,
-  shower: rooms.shower,
-  basin: rooms.basin,
+  toilet: withLook(rooms.toilet, modern.toilet),
+  shower: withLook(rooms.shower, modern.shower),
+  basin: withLook(rooms.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -245,4 +252,5 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'floating-stair': home.floatingStair,
   'pool-edge': home.poolEdge,
   'glass-balustrade': home.glassBalustrade,
+  'towel-rail': modern.towelRail,
 };

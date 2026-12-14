@@ -127,6 +127,29 @@ the AC also cool the room for the sim (see below).
 | `pool-edge`        | Stone coping, the water's surface, tiled walls under it.                    | `width` x `depth` is the water. Where there is no floor slab under it.           |
 | `glass-balustrade` | A frameless sheet in a black shoe with a black cap.                         | `width` along the edge, about 1.0 tall. Mark it `solid: true`.                   |
 
+### Modern furniture: `look` (`apps/client/src/scene/props/kinds/modern.ts`)
+
+A `look` on an existing kind draws the kit's modern build of it, at the level of the interior
+references: pale oak, black handleless joinery, cream textiles, a pale stone worktop, brushed
+chrome. The kind is unchanged, so the verbs, `interactAt`, `restAt` and animated nodes all
+still work: a modern sofa is sat on, a modern bed slept in, a modern fridge door swings.
+
+| Kind      | `look`            | What it draws                                                                    |
+| --------- | ----------------- | -------------------------------------------------------------------------------- |
+| `sofa`    | `modern`          | Low, slim arms, two seats under 1.7 m wide and three over, scatter cushions.     |
+| `sofa`    | `corner`          | An L: the run along minus z, the return along plus x to the front.               |
+| `bed`     | `modern`          | Oak base, tall upholstered headboard, duvet turned down, four pillows, a throw.  |
+| `counter` | `modern`          | Black handleless base units, recessed plinth, stone worktop at 0.9 m.            |
+| `counter` | `island`          | Doors on minus z, oak slats on the seating side, 0.3 m overhang, waterfall ends. |
+| `cooker`  | `modern`          | Induction hob flush in the stone, a built-in black glass oven.                   |
+| `sink`    | `modern`          | Undermount bowl, tall chrome tap.                                                |
+| `fridge`  | `modern`          | Tall, built in, black, with the `door` node.                                     |
+| `basin`   | `modern`          | Floating oak vanity, stone basin, wall tap.                                      |
+| `toilet`  | `modern`          | Wall-hung on a concealed cistern.                                                |
+| `shower`  | `modern` / `bath` | A walk-in with one glass screen and a rain head, or a stone-panelled bath.       |
+
+Plus a new kind, `towel-rail` (wall-hung, chrome, a towel over it).
+
 ## Material swap: a home in its own colours
 
 Every builder paints in one house palette. `Scenery` draws every part, walls and slab

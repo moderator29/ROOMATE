@@ -70,4 +70,16 @@ export const KIT_COLOURS = {
   /** The stone or tile round a pool's edge. */
   coping: '#d9d4ca',
   water: '#7fb9c6',
+  /**
+   * The modern furniture (`look` on a sofa, bed, kitchen or bathroom piece),
+   * from the interior references: pale oak, black joinery, cream textiles,
+   * a pale stone worktop and brushed chrome.
+   */
+  oak: '#b48a60',
+  joinery: '#2b2a29',
+  cream: '#e9e2d4',
+  creamShade: '#d3c8b5',
+  stone: '#e2ded6',
+  chrome: '#c8cbcc',
+  ink: '#4a4d50',
 } as const;

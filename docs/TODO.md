@@ -1564,6 +1564,10 @@ Owner: Lane 7. Order: no void, colliders, then the interior upgrade.
       `ThresholdDef`/`thresholdOnWall`, `PoolDef`/`poolFromRect`,
       `RoofDeckDef`/`roofDeckFromRect`, `EstateGateDef`/`gatePortal`
       (docs/design/recs/W-03, 06, 11, 12). _Waits for Cloud D's merge._
+      Apply Lane 31's `docs/design/recs/adoption.patch` (HouseScene mount, one
+      call in `buildObstacles`, an example threshold on Flat 3B's window wall),
+      with shots; the four kinds (glass-threshold, pool, roof-deck,
+      estate-gate) go into `BUILDERS` through `adopt.ts`'s `*FromObject`.
 - [ ] **In-house furniture at reference level (no free source found):** sofas
       (2 and 3 seat, corner), beds with headboards and bedding, kitchen units
       with island, fridge, hob, oven, sink and tap, bathroom (basin, WC,

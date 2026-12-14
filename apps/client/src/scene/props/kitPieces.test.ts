@@ -6,6 +6,7 @@ import {
   swapColour,
   type InteriorObjectDef,
   type ObjectKind,
+  type ObjectLook,
 } from '@roomate/content';
 import { BUILDERS } from './registry.ts';
 import { interiorSwap } from './swap.ts';
@@ -14,8 +15,9 @@ const piece = (
   kind: ObjectKind,
   size: readonly [number, number, number],
   elevation = 0,
+  look?: ObjectLook,
 ): InteriorObjectDef => ({
-  id: `${kind}-${String(elevation)}`,
+  id: `${kind}-${look ?? String(elevation)}`,
   kind,
   room: 'living',
   x: 0,
@@ -26,6 +28,7 @@ const piece = (
   elevation,
   rotation: 0,
   solid: true,
+  ...(look === undefined ? {} : { look }),
 });
 
 /** Every kit piece a home lane can place, at a size it would. */
@@ -40,6 +43,20 @@ const PIECES: readonly InteriorObjectDef[] = [
   piece('floating-stair', [0.95, 3.6, 2.9]),
   piece('pool-edge', [3, 7, 0.04]),
   piece('glass-balustrade', [3, 0.08, 1.05]),
+  piece('towel-rail', [0.5, 0.08, 0.9], 0.3),
+  piece('sofa', [1.6, 0.95, 0.8], 0, 'modern'),
+  piece('sofa', [2.3, 0.95, 0.8], 0, 'modern'),
+  piece('sofa', [2.8, 1.9, 0.8], 0, 'corner'),
+  piece('bed', [1.6, 2.1, 0.6], 0, 'modern'),
+  piece('counter', [2.4, 0.62, 0.9], 0, 'modern'),
+  piece('counter', [2.2, 1.0, 0.9], 0, 'island'),
+  piece('cooker', [0.6, 0.62, 0.9], 0, 'modern'),
+  piece('sink', [0.9, 0.62, 0.9], 0, 'modern'),
+  piece('fridge', [0.6, 0.65, 2.0], 0, 'modern'),
+  piece('basin', [0.8, 0.46, 0.9], 0, 'modern'),
+  piece('toilet', [0.4, 0.56, 0.5], 0, 'modern'),
+  piece('shower', [1.2, 0.9, 2.1], 0, 'modern'),
+  piece('shower', [1.7, 0.75, 0.56], 0, 'bath'),
 ];
 
 const KIT = new Set<string>(Object.values(KIT_COLOURS));
@@ -57,6 +74,20 @@ describe('the kit pieces', () => {
       }
     });
   }
+
+  it('keeps the modern fridge door on its hinge for the animator', () => {
+    const fridge = PIECES.find((o) => o.id === 'fridge-modern');
+    if (!fridge) throw new Error('no modern fridge');
+    const door = BUILDERS.fridge(fridge).filter((p) => p.node === 'door');
+    expect(door.length).toBeGreaterThan(0);
+    expect(door[0]?.pivot?.[0]).toBeCloseTo(-fridge.width / 2, 5);
+  });
+
+  it('draws the house build when no look is asked for', () => {
+    const house = piece('sofa', [2.3, 0.95, 0.8]);
+    const modern = piece('sofa', [2.3, 0.95, 0.8], 0, 'modern');
+    expect(BUILDERS.sofa(house)).not.toEqual(BUILDERS.sofa(modern));
+  });
 });
 
 describe('the material swap', () => {

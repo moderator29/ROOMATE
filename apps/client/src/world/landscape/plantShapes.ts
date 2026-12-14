@@ -28,8 +28,21 @@ export interface BuiltSpecies {
 
 const mid = (range: readonly [number, number]): number => (range[0] + range[1]) / 2;
 
+/**
+ * One cluster's leaf colour: the species' palette entry, moved a little in
+ * value and hue per cluster, so a crown has the light and dark masses of
+ * real foliage instead of one flat green.
+ */
 function leafColour(species: SpeciesDef, index: number): Color {
-  return new Color(species.leaf[index % species.leaf.length] ?? '#5f8a3c');
+  const base = new Color(species.leaf[index % species.leaf.length] ?? '#5f8a3c');
+  const vary = sequence(`${species.id}:leaf:${index}`);
+  const hsl = { h: 0, s: 0, l: 0 };
+  base.getHSL(hsl);
+  return base.setHSL(
+    hsl.h + (vary() - 0.5) * 0.035,
+    Math.min(1, hsl.s * (0.9 + vary() * 0.2)),
+    Math.min(1, hsl.l * (0.86 + vary() * 0.26)),
+  );
 }
 
 const norm = (v: Vec3): Vec3 => {
@@ -145,7 +158,7 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       leafColour(species, i),
       normal,
     );
-    if (species.flower !== undefined && i % 3 === 0) {
+    if (species.flower !== undefined && i % 6 === 0) {
       b.card(
         [
           at[0] + dir[0] * 0.15 - upVec[0] * 0.35,
@@ -434,7 +447,17 @@ function shrub(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const core = new Color(species.leaf[0] ?? '#4f7838').multiplyScalar(0.5);
   /* A small dark heart, well inside the leaves, so the ball never shows a
      square edge and never shows the sky through its middle. */
-  b.box([-spread * 0.17, 0, -spread * 0.17], [spread * 0.17, height * 0.6, spread * 0.17], core);
+  b.tube(
+    [
+      [0, 0, 0],
+      [0, height * 0.2, 0],
+      [0, height * 0.45, 0],
+      [0, height * 0.68, 0],
+    ],
+    [spread * 0.12, spread * 0.3, spread * 0.28, spread * 0.06],
+    near ? 8 : 6,
+    core,
+  );
   const count = near ? 30 : 12;
   for (let i = 0; i < count; i += 1) {
     const a = next() * Math.PI * 2;
@@ -456,7 +479,7 @@ function shrub(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
       leafColour(species, i),
       norm([dir[0], dir[1] + 0.4, dir[2]]),
     );
-    if (species.flower !== undefined && up > 0.45 && i % 2 === 0) {
+    if (species.flower !== undefined && up > 0.5 && i % 4 === 0) {
       b.card(
         [at[0], at[1] - s * 0.2, at[2]],
         scale(upVec, 0.6),

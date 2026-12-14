@@ -165,7 +165,10 @@ describe('a plant, placed', () => {
   it('lays lawns as flat quads at their level', () => {
     const g = lawnGeometry([{ id: 'a', bounds: { minX: 0, maxX: 4, minZ: 0, maxZ: 3 }, y: 3 }]);
     const p = g.getAttribute('position');
-    expect(p.count).toBe(4);
+    expect(p.count).toBe(20);
     for (let i = 0; i < 4; i += 1) expect(p.getY(i)).toBeCloseTo(3.015, 5);
+    /* And its edging, a hair proud of the grass, darker. */
+    expect(p.getY(4)).toBeGreaterThan(3.015);
+    expect(g.getAttribute('color').getX(4)).toBeLessThan(0.6);
   });
 });

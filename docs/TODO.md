@@ -43,9 +43,12 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
        Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
 4. [ ] Parks with benches, paths and lawns (Fairlight Square first, then The Green) —
        **Not started** (Lane 28).
-5. [ ] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
-       lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
-       (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31).
+5. [~] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
+   lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
+   (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31). **In progress**: the
+   seam with Lane 10's kit (`keepoutsOfBuilding`, `plantBuilding`, lobbies and lift landings
+   kept clear) is **Tested** in `buildingSeam.test.ts`; wiring it to Tern House waits on the
+   kit (a8fc0abd) reaching this branch.
 6. [ ] Pool planting for Lanes 26 and 27 — **Implemented** as `poolPlanting`; placed in
        their homes and resorts when they land (Lane 28).
 7. [ ] Seasonal variants: autumn colour, winter snow on conifers and bare crowns, the warm
@@ -58,8 +61,14 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
       forest brief — **Not started** (Lane 28, with Lane 18).
 - [ ] Seasons: autumn colour, bare winter crowns, snow on conifers — **Not started** (Lane 28,
       with Lane 2's weather export).
-- [ ] Tree trunks as sim obstacles (today only buildings collide) — **Not started** (Lane 28
-      provides `solid` and the clearance; Lane 6 or Lane 3 wires the collider).
+- [x] Trunks, hedges and planters block the player through the existing obstacle path
+      (`plantObstacles`, Market Row) — **Tested** (Lane 28). The crowd's ground
+      (`crowdGroundFor`) does not read them yet — **Needs improvement**, owner Lane 17.
+- [x] Gate notes: blossom as accents, softer and varied leaf clusters, mown lawns with
+      edging, canopy in the game's own camera (street trees slide off doors), round shrubs,
+      container-sized plants — **Implemented** (Lane 28).
+- [ ] **Needs improvement** — long deck planters read thin: denser underplanting and
+      trailing plants over the edge. Owner: Lane 28.
 - [ ] Wind from Lane 2's `windMps` and bearing when the weather sim exports them — **Blocked**
       on Lane 2 (`windFromSpeed` and the `wind`/`windBearing` props are ready).
 - [ ] **Needs improvement** — Fairlight Square's `park-tree` and the `potted-tree` prop

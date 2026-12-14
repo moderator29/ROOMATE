@@ -8,8 +8,14 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
-import { MARKET_ROW, squareObjects } from '@roomate/content';
-import { facingRadians, generateDistrict, type Bounds } from '@roomate/world';
+import { MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
+import {
+  districtPlanting,
+  facingRadians,
+  generateDistrict,
+  plantObstacles,
+  type Bounds,
+} from '@roomate/world';
 
 export const MARKET_ROW_LAYOUT = generateDistrict(MARKET_ROW);
 
@@ -42,9 +48,23 @@ const SQUARE_BOXES: readonly Bounds[] =
           };
         });
 
-/** The district's obstacles, with the square's own furniture in them. */
+/**
+ * Market Row's planting (Lane 28): the layout's street trees and planters
+ * grown as library species for Riverside's band, plus the courtyards'
+ * hedges and beds. Worked out once, like the layout itself.
+ */
+export const MARKET_ROW_PLANTING = districtPlanting(
+  MARKET_ROW_LAYOUT,
+  REGION_CLIMATE['riverside'] ?? 'temperate',
+);
+
+/** The district's obstacles, with the square's furniture and the trunks, hedges and planters in them. */
 export const MARKET_ROW_OBSTACLES = {
-  boxes: [...MARKET_ROW_LAYOUT.obstacles.boxes, ...SQUARE_BOXES],
+  boxes: [
+    ...MARKET_ROW_LAYOUT.obstacles.boxes,
+    ...SQUARE_BOXES,
+    ...plantObstacles(MARKET_ROW_PLANTING.plants),
+  ],
   arena: MARKET_ROW_LAYOUT.obstacles.arena,
 };
 

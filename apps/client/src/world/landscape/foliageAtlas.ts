@@ -143,7 +143,8 @@ class Painter {
         const half = (width / 2) * Math.pow(Math.sin(Math.PI * t), fullness);
         const edge = half - Math.abs(across);
         if (edge <= -0.5) continue;
-        const coverage = Math.min(1, edge + 0.5);
+        /* A texel and a half of feather: soft leaf edges under alpha to coverage. */
+        const coverage = Math.min(1, (edge + 0.5) / 1.5);
         const side = half > 0 ? Math.abs(across) / half : 1;
         let grey = shade * (0.8 + 0.2 * side);
         if (options.rib === true && Math.abs(across) < 0.7) grey *= 0.78;

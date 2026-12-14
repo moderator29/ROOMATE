@@ -120,6 +120,10 @@ Strength: `WIND_BY_WEATHER` (bright 0.3, overcast 0.55, rain 0.85), eased over a
 
 Lane 2's generator still decides _where_ street furniture goes: `dressing` rolls trees and planters per 100 m of pavement and keeps them off corners, crossings and hand-dressed fronts. The kit no longer draws a tree (`kit.ts` `case 'tree'` returns nothing) or a planter's shrub blob (the tub stays, sized by `STREET_PLANTER`). `districtPlanting(layout, band)` grows a library species at each rolled point, fits it to the walls, drops it if it would stand in the road, on a door or in a building, and adds a clipped hedge and a bed round each courtyard. In the game, `StreetScene` draws `<Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />`.
 
+## 7b. Seam with Lane 10's building kit
+
+`keepoutsOfBuilding(building, level)` reads an assembled building's own records (`packages/world/src/landscape/buildingSeam.ts`, structurally typed on Lane 10's `AssembledBuilding`): on the ground its colliders, its doors and a 3 m clear zone each way from every drive and path mouth; at every level its lobbies and a 1.8 m landing apron in front of each lift that stops there. `plantBuilding(building, band, streetKeepouts)` fills the kit's planting slots (`tree`, `hedge`, `bed`, `planter`), each against its own level's keepouts, so a roof bed never covers a lift landing and a front hedge breaks for the path. `mergeKeepouts` joins a street's keepouts to a building's.
+
 ## 8. The residential showcase (Lane 26's five homes)
 
 What each home's surroundings get from the API, in the order Lane 10 and Lane 26 call it:
@@ -132,12 +136,17 @@ What each home's surroundings get from the API, in the order Lane 10 and Lane 26
 | High-rise development   | Avenue trees at the podium (`plantAlong`), raised planters on the plaza (`plantSlot('planter')`), a roof park (`plantSlot('roof-park')`), balcony boxes (`plantersAt` with `balcony`)                                                                                                                                    |
 | Luxury penthouse        | Roof-terrace planters with multi-stem trees and grasses, pool planting on the deck, paddle plants against the glass                                                                                                                                                                                                      |
 
-`/landscape.html` is the harness that proves these calls on a street in the image-2 language, in each band, by day and night (`?band=`, `?hour=`, `?weather=`, `?cam=street|garden|pool|high`).
+**In code: `showcasePlanting(site)`** (`packages/world/src/landscape/showcase.ts`). Lane 10 or Lane 26 describes a `ShowcaseSite`: `id` (a `ShowcaseId` from `content/homes`), `band`, street-level `keepouts`, `kerbs` and `verges`, `plots` (each with `footprint`, `door`, `garden`, `boundary`, `sides`, `bed`, `terraces` with `y` and `kind: 'balcony' | 'deck'`, `pool` with its planted `sides` and `y`, `greenWall`), an optional podium `plaza` (planter points) and an optional `roof` (`bounds`, `y`, and the `lobby` kept clear). It returns `{ plants, lawns }`. One recipe per home, so the five read differently (tested): bungalows get residential trees at 9.5 m, a low box hedge, a lawn, one young tree per garden and a pot by the door; the duplex estate gets street trees at 12 m, tall laurel between neighbours, a pair of pots and terrace boxes; the compound gets tall laurel inside its wall, estate trees that may scatter, pool planting with palms and a green wall, and no street trees; the high-rise gets avenue trees in pits, long plaza planters, balcony boxes and a roof park round the lift lobby; the penthouse gets long deck planters in an exact rhythm and planting round the plunge pool, sixty metres up.
+
+**Shared planters.** A long planter (`plantSlot('planter')` of 2 m² or more, a roof park's edge) is one box drawn once (`planterBox` on its first plant); the plants in it stand on its soil. A plant in a planter or pot never spreads wider than its container (`fitContainer`).
+
+**Colliders.** `plantObstacles(plants)` turns planting into boxes for the existing collision path: a tree blocks at its trunk (a player walks under the canopy), a hedge along its run, a planter or pot as its box; low plants, tree pits and anything above the ground block nothing. Market Row's obstacles include them (`apps/client/src/world/marketRow.ts`).
+
+`/landscape.html` is the harness that proves these calls on a street in the image-2 language, in each band, by day and night (`?scene=larkhill|compound|high-rise|penthouse`, `?band=`, `?hour=`, `?weather=`, `?cam=`).
 
 ## 9. What is next
 
 - EZ-Tree (MIT) offline pass for hero broadleaf trees at the near tier, committed as meshopt glTF through Lane 23's intake; the procedural shapes stay as mid and as the fallback. Needs a dated DECISIONS line and a devDependency when it is done.
 - Forest kit for the founder's forest brief: ferns, fallen branches, rocks, roots, clearings, paths (Lane 18's forest destination).
 - Seasons: autumn colour and bare winter crowns for temperate broadleaf (a per-species season tint and a crown-density uniform), settled snow on conifers in Whitepine.
-- Tree collision: trunks as small obstacles for the sim (today only buildings are).
 - Device tiers: a planting density factor and a near-distance factor per tier, read from Lane 23's budget harness.

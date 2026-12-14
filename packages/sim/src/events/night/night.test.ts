@@ -270,6 +270,14 @@ describe('buyTicket', () => {
     expect(ticketsLeft(plain, at(NEW_NOISE_DAY, 19), 0)).toBeGreaterThan(0);
   });
 
+  it('sells a headline night out only in the last three sim hours', () => {
+    const doors = event.starts;
+    const fourBefore = at(HEADLINER_DAY, Math.floor((doors - 240) / 60), (doors - 240) % 60);
+    const twoBefore = at(HEADLINER_DAY, Math.floor((doors - 120) / 60), (doors - 120) % 60);
+    expect(ticketsLeft(event, fourBefore, 0)).toBeGreaterThan(0);
+    expect(ticketsLeft(event, twoBefore, 0)).toBe(0);
+  });
+
   it('sells faster nearer the night', () => {
     const weekOut = ticketsSoldToCity(event, at(HEADLINER_DAY - 7, 23));
     const dayOut = ticketsSoldToCity(event, at(HEADLINER_DAY - 1, 23));

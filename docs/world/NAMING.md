@@ -112,6 +112,13 @@ The makers are Lane 11's (`packages/content/src/brands/makers.ts`, listed below)
 | ------------ | ----------------------------------- |
 | **Nocturne** | Halcyra's luxury saloon             |
 | **Ledger**   | Halcyra's executive four-door coupe |
+| **Dot**      | Pebble's city car                   |
+| **Common**   | Wrenmoor's family estate            |
+| **Ridge**    | Ironvale's four-by-four             |
+| **Furrow**   | Ironvale's pickup                   |
+| **Fare**     | Everyway's taxi saloon              |
+| **Hauler**   | Everyway's panel van                |
+| **Fletch**   | Arrowmere's sports coupe            |
 
 Retired on 14 December, late night, before any player saw them: Solenne, Torvane,
 Ironbark, Oriel, Ostler and Kavra (Lane 19's first maker names, folded into Lane 11's

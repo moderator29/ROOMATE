@@ -18,7 +18,13 @@
 import { COPILOT_ENGINE_TUNING } from '@roomate/content';
 import { z } from 'zod';
 import type { PlayerLimits, PlayerVerdict } from './limits.js';
-import type { CopilotUsageEntry, FlagSource, UsageRecorder } from './route.js';
+import type {
+  CopilotUsageEntry,
+  FlagSource,
+  StaffCheck,
+  StaffVerdict,
+  UsageRecorder,
+} from './route.js';
 
 export type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
@@ -136,5 +142,40 @@ export function supabasePlayerLimits(
     },
     /* Tokens reach the shared row through the usage recorder; this copy keeps its own tally too. */
     spend: (player, tokens) => fallback.spend(player, tokens),
+    /* The shared row is the whole picture (`staff_copilot_usage`); this copy only counts when the database is down. */
+    live: () => fallback.live(),
+  };
+}
+
+/**
+ * The live counters' role check: asks the database, as the caller, whether
+ * they may read the copilot (`staff_can('copilot.read')`, administrator and
+ * above). The caller's own session token goes in `Authorization`, so the
+ * database verifies who they are; this route never decides a role itself.
+ * Any doubt (no token, a refused or unreachable database) is a refusal.
+ */
+export function supabaseStaffCheck(target: SupabaseTarget): StaffCheck {
+  return {
+    async canReadCopilot(token: string | null): Promise<StaffVerdict> {
+      if (token === null) return 'unauthorized';
+      try {
+        const response = await target.fetch(`${target.url}/rest/v1/rpc/staff_can`, {
+          method: 'POST',
+          headers: {
+            apikey: target.anonKey,
+            authorization: `Bearer ${token}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ p_permission: 'copilot.read' }),
+          signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+        });
+        if (response.status === 401) return 'unauthorized';
+        if (!response.ok) return 'forbidden';
+        const allowed: unknown = await response.json();
+        return allowed === true ? 'allowed' : 'forbidden';
+      } catch {
+        return 'forbidden';
+      }
+    },
   };
 }

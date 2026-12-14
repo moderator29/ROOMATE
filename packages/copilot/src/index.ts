@@ -7,3 +7,4 @@ export * from './anthropic.js';
 export * from './limits.js';
 export * from './route.js';
 export * from './supabase.js';
+export * from './counters.js';

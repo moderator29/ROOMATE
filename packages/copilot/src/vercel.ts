@@ -10,7 +10,9 @@
  * - `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `COPILOT_USAGE_SECRET`: when all
  *   three are set, the admin panel's switch (`copilot_config`) is read too,
  *   each question's counts are written for its usage view, and each
- *   player's allowance is counted in that shared row. The secret
+ *   player's allowance is counted in that shared row, and staff can read
+ *   this copy's live counters (`GET /api/copilot?view=counters`, their own
+ *   session token, `staff_can('copilot.read')`). The secret
  *   is the one whose SHA-256 the project owner stored in
  *   `copilot_server_secret` (`docs/DEPLOY.md`, "Nosy").
  *
@@ -32,6 +34,7 @@ import {
   anyFlagOff,
   supabaseFlagSource,
   supabasePlayerLimits,
+  supabaseStaffCheck,
   supabaseUsageRecorder,
   type SupabaseTarget,
 } from './supabase.js';
@@ -96,4 +99,5 @@ export const copilotFetch = createCopilotRoute({
   now,
   metric: writeMetric,
   ...(usage === undefined ? {} : { usage }),
+  ...(admin === null ? {} : { staff: supabaseStaffCheck(admin.target), sharedLimits: true }),
 });

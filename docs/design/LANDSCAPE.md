@@ -120,6 +120,10 @@ Strength: `WIND_BY_WEATHER` (bright 0.3, overcast 0.55, rain 0.85), eased over a
 
 Lane 2's generator still decides _where_ street furniture goes: `dressing` rolls trees and planters per 100 m of pavement and keeps them off corners, crossings and hand-dressed fronts. The kit no longer draws a tree (`kit.ts` `case 'tree'` returns nothing) or a planter's shrub blob (the tub stays, sized by `STREET_PLANTER`). `districtPlanting(layout, band)` grows a library species at each rolled point, fits it to the walls, drops it if it would stand in the road, on a door or in a building, and adds a clipped hedge and a bed round each courtyard. In the game, `StreetScene` draws `<Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />`.
 
+## 7b. Seam with Lane 10's building kit
+
+`keepoutsOfBuilding(building, level)` reads an assembled building's own records (`packages/world/src/landscape/buildingSeam.ts`, structurally typed on Lane 10's `AssembledBuilding`): on the ground its colliders, its doors and a 3 m clear zone each way from every drive and path mouth; at every level its lobbies and a 1.8 m landing apron in front of each lift that stops there. `plantBuilding(building, band, streetKeepouts)` fills the kit's planting slots (`tree`, `hedge`, `bed`, `planter`), each against its own level's keepouts, so a roof bed never covers a lift landing and a front hedge breaks for the path. `mergeKeepouts` joins a street's keepouts to a building's.
+
 ## 8. The residential showcase (Lane 26's five homes)
 
 What each home's surroundings get from the API, in the order Lane 10 and Lane 26 call it:

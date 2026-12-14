@@ -43,9 +43,12 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
        Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
 4. [ ] Parks with benches, paths and lawns (Fairlight Square first, then The Green) —
        **Not started** (Lane 28).
-5. [ ] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
-       lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
-       (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31).
+5. [~] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
+   lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
+   (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31). **In progress**: the
+   seam with Lane 10's kit (`keepoutsOfBuilding`, `plantBuilding`, lobbies and lift landings
+   kept clear) is **Tested** in `buildingSeam.test.ts`; wiring it to Tern House waits on the
+   kit (a8fc0abd) reaching this branch.
 6. [ ] Pool planting for Lanes 26 and 27 — **Implemented** as `poolPlanting`; placed in
        their homes and resorts when they land (Lane 28).
 7. [ ] Seasonal variants: autumn colour, winter snow on conifers and bare crowns, the warm

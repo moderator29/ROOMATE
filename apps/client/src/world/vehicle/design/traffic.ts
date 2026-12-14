@@ -1,6 +1,6 @@
 /**
  * Traffic at distance: every designed vehicle at its middle and far levels,
- * instanced, so a street of fifty cars costs a few draw calls per model.
+ * batched, so a street of fifty cars of every model costs seven draw calls.
  *
  * Each model is built once per level and baked: its wheels, lamps and trim
  * are frozen into a handful of merged surfaces — the paint (one colour per
@@ -13,6 +13,7 @@
  */
 
 import {
+  BatchedMesh,
   type BufferGeometry,
   Color,
   Float32BufferAttribute,
@@ -35,6 +36,9 @@ import { vehicleTextures } from './textures.ts';
 /** One car in the field. */
 export interface TrafficCar {
   readonly design: VehicleDesign;
+  /** How far the wheels have turned and the front pair is over, for a car drawn whole. */
+  readonly spin?: number;
+  readonly steer?: number;
   readonly x: number;
   readonly z: number;
   /** Radians about Y; 0 faces +Z. */
@@ -115,19 +119,34 @@ function bake(design: VehicleDesign, detail: Detail): Map<Surface, BufferGeometr
   return out;
 }
 
-interface Batch {
-  readonly cars: TrafficCar[];
-  readonly levels: Record<'mid' | 'far', InstancedMesh[]>;
-}
-
 export interface TrafficLamps {
   readonly lights: boolean;
   readonly brake: boolean;
 }
 
+type Level = 'mid' | 'far';
+
+/** One surface of the whole street: every model's shape for it, in one draw. */
+interface Layer {
+  readonly mesh: BatchedMesh;
+  /** The geometry id of each model at each level, where it has this surface. */
+  readonly ids: Map<VehicleDesign, Partial<Record<Level, number>>>;
+  /** Instances made so far, reused frame to frame. */
+  readonly instances: number[];
+  used: number;
+}
+
+/**
+ * The street's traffic at the middle and far distance, in seven draw calls
+ * whatever the street holds: one `BatchedMesh` per surface carries every
+ * model at both levels, and one instanced card carries every shadow. Made
+ * once for the models a street can show and room for `capacity` cars;
+ * handed where every car is, each frame, by `update`.
+ */
 export class TrafficField {
   readonly group = new Group();
-  private readonly batches: Batch[] = [];
+  private readonly layers = new Map<Surface, Layer>();
+  private readonly designs: ReadonlySet<VehicleDesign>;
   private readonly shadow: InstancedMesh;
   private readonly materials = fieldMaterials();
   private readonly matrix = new Matrix4();
@@ -135,6 +154,7 @@ export class TrafficField {
   private readonly up = new Vector3(0, 1, 0);
   private readonly one = new Vector3(1, 1, 1);
   private readonly where = new Vector3();
+  private readonly size = new Vector3();
   private readonly colour = new Color();
   /** Triangles per car at each level, for the budget harness. */
   readonly trianglesPerCar = new Map<string, { mid: number; far: number }>();
@@ -143,36 +163,49 @@ export class TrafficField {
   readonly near: TrafficCar[] = [];
 
   constructor(
-    cars: readonly TrafficCar[],
+    designs: readonly VehicleDesign[],
+    private readonly capacity: number,
     private readonly nearFromM = 14,
     private readonly farFromM = 45,
+    private readonly cullFromM = 140,
   ) {
-    const byDesign = new Map<VehicleDesign, TrafficCar[]>();
-    for (const car of cars) {
-      const list = byDesign.get(car.design);
-      if (list === undefined) byDesign.set(car.design, [car]);
-      else list.push(car);
+    this.designs = new Set(designs);
+    const baked = new Map<VehicleDesign, Record<Level, Map<Surface, BufferGeometry>>>();
+    for (const design of designs) {
+      const levels = { mid: bake(design, 'mid'), far: bake(design, 'far') };
+      baked.set(design, levels);
+      const count = (level: Level): number =>
+        [...levels[level].values()].reduce((n, g) => n + g.getAttribute('position').count / 3, 0);
+      this.trianglesPerCar.set(design.id, { mid: count('mid'), far: count('far') });
     }
-    for (const [design, list] of byDesign) {
-      const levels = { mid: [] as InstancedMesh[], far: [] as InstancedMesh[] };
-      const counts = { mid: 0, far: 0 };
-      for (const detail of ['mid', 'far'] as const) {
-        const baked = bake(design, detail);
-        for (const surface of SURFACES) {
-          const geometry = baked.get(surface);
-          if (geometry === undefined) continue;
-          counts[detail] += geometry.getAttribute('position').count / 3;
-          const mesh = new InstancedMesh(geometry, this.materials[surface], list.length);
-          mesh.name = `${design.id}:${detail}:${surface}`;
-          mesh.castShadow = surface === 'paint' && detail === 'mid';
-          mesh.frustumCulled = false;
-          mesh.count = 0;
-          levels[detail].push(mesh);
-          this.group.add(mesh);
+    for (const surface of SURFACES) {
+      let vertices = 0;
+      for (const levels of baked.values()) {
+        for (const level of ['mid', 'far'] as const) {
+          vertices += levels[level].get(surface)?.getAttribute('position').count ?? 0;
         }
       }
-      this.trianglesPerCar.set(design.id, counts);
-      this.batches.push({ cars: list, levels });
+      if (vertices === 0) continue;
+      const mesh = new BatchedMesh(capacity, vertices, vertices, this.materials[surface]);
+      mesh.name = `traffic:${surface}`;
+      mesh.castShadow = surface === 'paint';
+      mesh.perObjectFrustumCulled = true;
+      mesh.sortObjects = surface === 'glass';
+      const ids = new Map<VehicleDesign, Partial<Record<Level, number>>>();
+      for (const [design, levels] of baked) {
+        const entry: Partial<Record<Level, number>> = {};
+        for (const level of ['mid', 'far'] as const) {
+          const geometry = levels[level].get(surface);
+          if (geometry !== undefined) entry[level] = mesh.addGeometry(geometry);
+        }
+        ids.set(design, entry);
+      }
+      this.layers.set(surface, { mesh, ids, instances: [], used: 0 });
+      this.group.add(mesh);
+    }
+    for (const levels of baked.values()) {
+      for (const level of ['mid', 'far'] as const)
+        for (const g of levels[level].values()) g.dispose();
     }
     // One soft shadow card per car, all in one draw.
     const card = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -186,56 +219,77 @@ export class TrafficField {
         alphaMap: vehicleTextures().shadow,
         opacity: 0.85,
       }),
-      cars.length,
+      capacity,
     );
     this.shadow.renderOrder = -1;
     this.shadow.frustumCulled = false;
-    let i = 0;
-    for (const car of cars) {
-      this.turn.setFromAxisAngle(this.up, car.yaw);
-      this.where.set(car.x, 0, car.z);
-      const size = new Vector3(car.design.dims.widthM * 1.25, 1, car.design.dims.lengthM * 1.12);
-      this.shadow.setMatrixAt(i, this.matrix.compose(this.where, this.turn, size));
-      i += 1;
-    }
+    this.shadow.count = 0;
     this.group.add(this.shadow);
   }
 
+  /** The next free instance of a layer, showing `geometry`. */
+  private claim(layer: Layer, geometry: number): number {
+    let instance = layer.instances[layer.used];
+    if (instance === undefined) {
+      instance = layer.mesh.addInstance(geometry);
+      layer.instances.push(instance);
+    } else {
+      layer.mesh.setGeometryIdAt(instance, geometry);
+      layer.mesh.setVisibleAt(instance, true);
+    }
+    layer.used += 1;
+    return instance;
+  }
+
   /**
-   * Sort every car into its level by distance from `eye`, and place it. A car
-   * inside `nearFromM` leaves the field for `near`, to be drawn whole.
+   * Place every car, by distance from `eye`: a car inside `nearFromM` whose
+   * whole model `nearReady` says is built leaves the field for `near`; the
+   * rest are drawn at the middle level to `farFromM`, as silhouettes to
+   * `cullFromM`, and not at all beyond. A car of a model the field was not
+   * made for is skipped, and so is any car past the field's capacity.
    */
-  update(eye: Vector3): void {
+  update(
+    eye: Vector3,
+    cars: readonly TrafficCar[],
+    nearReady: (design: VehicleDesign) => boolean = () => true,
+  ): void {
     this.near.length = 0;
-    for (const batch of this.batches) {
-      const index = { mid: 0, far: 0 };
-      for (const car of batch.cars) {
-        const distance = Math.hypot(car.x - eye.x, car.z - eye.z);
-        if (distance < this.nearFromM) {
-          this.near.push(car);
-          continue;
-        }
-        const level = distance < this.farFromM ? 'mid' : 'far';
-        this.turn.setFromAxisAngle(this.up, car.yaw);
-        this.where.set(car.x, 0, car.z);
-        this.matrix.compose(this.where, this.turn, this.one);
-        const look = makerLook(car.design.maker);
-        const paint = look.paints[car.paint % look.paints.length];
-        this.colour.set(paint?.hex ?? '#888888');
-        for (const mesh of batch.levels[level]) {
-          mesh.setMatrixAt(index[level], this.matrix);
-          if (mesh.material === this.materials.paint) mesh.setColorAt(index[level], this.colour);
-        }
-        index[level] += 1;
+    for (const layer of this.layers.values()) layer.used = 0;
+    let placed = 0;
+    for (const car of cars) {
+      if (!this.designs.has(car.design) || placed >= this.capacity) continue;
+      // Measured from the eye itself, so a camera pulled up and back sees the
+      // street drop to silhouettes as it should; past `cullFromM`, nothing.
+      const distance = Math.hypot(car.x - eye.x, car.z - eye.z, eye.y - 0.7);
+      if (distance > this.cullFromM) continue;
+      this.turn.setFromAxisAngle(this.up, car.yaw);
+      this.where.set(car.x, 0, car.z);
+      this.size.set(car.design.dims.widthM * 1.25, 1, car.design.dims.lengthM * 1.12);
+      this.shadow.setMatrixAt(placed, this.matrix.compose(this.where, this.turn, this.size));
+      placed += 1;
+      if (distance < this.nearFromM && nearReady(car.design)) {
+        this.near.push(car);
+        continue;
       }
-      for (const level of ['mid', 'far'] as const) {
-        for (const mesh of batch.levels[level]) {
-          mesh.count = index[level];
-          mesh.instanceMatrix.needsUpdate = true;
-          if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-        }
+      const level: Level = distance < this.farFromM ? 'mid' : 'far';
+      this.matrix.compose(this.where, this.turn, this.one);
+      const look = makerLook(car.design.maker);
+      this.colour.set(look.paints[car.paint % look.paints.length]?.hex ?? '#888888');
+      for (const [surface, layer] of this.layers) {
+        const geometry = layer.ids.get(car.design)?.[level];
+        if (geometry === undefined) continue;
+        const instance = this.claim(layer, geometry);
+        layer.mesh.setMatrixAt(instance, this.matrix);
+        if (surface === 'paint') layer.mesh.setColorAt(instance, this.colour);
       }
     }
+    for (const layer of this.layers.values()) {
+      for (let i = layer.used; i < layer.instances.length; i += 1) {
+        const instance = layer.instances[i];
+        if (instance !== undefined) layer.mesh.setVisibleAt(instance, false);
+      }
+    }
+    this.shadow.count = placed;
     this.shadow.instanceMatrix.needsUpdate = true;
   }
 
@@ -251,21 +305,16 @@ export class TrafficField {
         : LAMP_GLOW.tail.off;
   }
 
-  /** Draw calls this field costs now: one per non-empty instanced surface, plus shadows. */
+  /** Draw calls this field costs now: one per surface with a car in it, plus the shadows. */
   drawCalls(): number {
     let calls = 1;
-    for (const batch of this.batches) {
-      for (const level of ['mid', 'far'] as const) {
-        for (const mesh of batch.levels[level]) if (mesh.count > 0) calls += 1;
-      }
-    }
+    for (const layer of this.layers.values()) if (layer.used > 0) calls += 1;
     return calls;
   }
 
   dispose(): void {
-    this.group.traverse((o) => {
-      if (o instanceof InstancedMesh) (o.geometry as BufferGeometry).dispose();
-    });
+    for (const layer of this.layers.values()) layer.mesh.dispose();
+    this.shadow.geometry.dispose();
     for (const material of Object.values(this.materials)) material.dispose();
     this.group.removeFromParent();
   }

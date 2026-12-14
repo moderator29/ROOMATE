@@ -51,7 +51,7 @@ import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
 import type { DrawnVehicle } from './transit/fleet.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
-import { Traffic } from './transit/Traffic.tsx';
+import { DesignedTraffic as Traffic } from './vehicle/design/DesignedTraffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';

@@ -39,7 +39,7 @@ import { CityLife, type CityLifeSample } from '../life/CityLife.tsx';
 import { Measure, type RenderCost } from './Measure.tsx';
 import { lanesOfDistrict } from '../transit/lanes.ts';
 import { parkedVehiclesOf } from '../transit/parked.ts';
-import { Traffic } from '../transit/Traffic.tsx';
+import { DesignedTraffic as Traffic } from '../vehicle/design/DesignedTraffic.tsx';
 import { SquareView } from '../SquareView.tsx';
 import './preview.css';
 

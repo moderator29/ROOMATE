@@ -162,6 +162,40 @@ field costs about 77 draw calls; the kerb crop with two cars drawn whole is abou
 calls and 128,000 triangles in frame. Per car: up to 4,000 triangles at mid (3,200 to
 3,920 today), up to 800 at far.
 
+## In the running game: `DesignedTraffic`, a drop-in for Lane 12's `Traffic`
+
+`apps/client/src/world/vehicle/design/DesignedTraffic.tsx` takes exactly `Traffic`'s
+props (`TrafficProps`) and steps Lane 12's sim exactly as `Traffic` does: lanes, gaps,
+junctions, stopping for a raccoon, the player's own car, the parked rows. Only the
+drawing changes:
+
+- Each sim vehicle kind with a designed model is drawn by it: compact and hatchback as
+  the Pebble Dot, sedan as the Halcyra Ledger, family as the Wrenmoor Common, both
+  four-by-fours as the Ironvale Ridge, pickup as the Ironvale Furrow, van and delivery
+  as the Everyway Hauler, the hire car as the Everyway Fare. The paint comes from the
+  maker's range, chosen from the sim's colour so a car is the same paint on every
+  device.
+- Middle and far: the batched `TrafficField` (seven draw calls for the whole street).
+- Inside 14 m: the `NearPool`, each model's whole near car built once in idle time and
+  cloned per car with its own paint and lamps; wheels turn and steer from the sim's
+  spin and steer. Until a model is built its cars stay in the field.
+- Lamps come on after dark by the sim hour.
+- Kinds not designed yet (the coach, the bicycle, the scooter, the motorcycle) keep the
+  old fleet meshes until Lane 19 builds them.
+
+**The switch** (Lane 12's sign-off, through the main coordinator), one line in each
+scene that draws traffic:
+
+```ts
+// apps/client/src/world/StreetScene.tsx
+import { DesignedTraffic as Traffic } from './vehicle/design/DesignedTraffic.tsx';
+// apps/client/src/world/preview/DistrictPreview.tsx
+import { DesignedTraffic as Traffic } from '../vehicle/design/DesignedTraffic.tsx';
+```
+
+replacing `import { Traffic } from './transit/Traffic.tsx'` (and `'../transit/…'`).
+The switch is applied on Lane 19's branch so it can be seen in the game.
+
 ## Never
 
 - A real maker's name, model name, badge, grille shape or light signature.

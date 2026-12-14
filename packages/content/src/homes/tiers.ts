@@ -138,6 +138,11 @@ export const SHOWCASE: readonly ShowcaseHome[] = [
   { id: 'high-rise', district: 'Tower Quay', tier: 'studio', interiorId: 'tern-house-12a' },
   { id: 'penthouse', district: 'Tower Quay', tier: 'penthouse', interiorId: null },
   { id: 'bungalow', district: 'Larkhill', tier: 'family-house', interiorId: 'glasshouse' },
-  { id: 'duplex-estate', district: 'Larkhill', tier: 'duplex', interiorId: null },
+  {
+    id: 'duplex-estate',
+    district: 'Larkhill',
+    tier: 'duplex',
+    interiorId: 'larkhill-duplex-ground',
+  },
   { id: 'luxury-compound', district: 'Hillcrest', tier: 'luxury-villa', interiorId: null },
 ];

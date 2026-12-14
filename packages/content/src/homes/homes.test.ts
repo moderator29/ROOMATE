@@ -5,7 +5,7 @@ import { INTERIORS, PORTALS } from '../building/index.js';
 import { INTERIOR_SETTINGS } from '../building/surround.js';
 import { SEED_CITY, SEED_PLACES } from '../city/places.js';
 import type { InteriorDef } from '../apartment/types.js';
-import { HOME_INTERIORS, TERN_12A } from './places.js';
+import { HOME_INTERIORS, SHOWCASE_HOMES, TERN_12A } from './places.js';
 import { HOME_STYLES, SHOWCASE_STYLES } from './styles.js';
 import { HOME_TIERS, SHOWCASE } from './tiers.js';
 
@@ -32,6 +32,10 @@ const FURNITURE = new Set([
   'shower',
   'toilet',
   'basin',
+  'floor-lamp',
+  'waiting-bench',
+  'stair',
+  'floating-stair',
 ]);
 
 describe('the price ladder', () => {
@@ -75,10 +79,14 @@ describe('the homes in the world', () => {
   });
 
   it('stands every home at an open place that is a home, with an interior and a setting', () => {
+    for (const home of SHOWCASE_HOMES) {
+      expect(SEED_PLACES.find((candidate) => candidate.id === home.entry)?.venue?.kind).toBe(
+        'home',
+      );
+    }
     for (const [place, interior] of Object.entries(HOME_INTERIORS)) {
       const row = SEED_PLACES.find((candidate) => candidate.id === place);
       expect(row?.status).toBe('open');
-      expect(row?.venue?.kind).toBe('home');
       expect(INTERIORS[place]).toBe(interior);
       expect(INTERIOR_SETTINGS[interior.id], `${interior.id} has no setting`).toBeDefined();
     }
@@ -107,42 +115,28 @@ describe('every home is furnished', () => {
       }
     });
 
-    it(`${home.id}: has the things a home needs to be lived in`, () => {
-      const kinds = new Set(home.objects.map((object) => object.kind));
-      for (const needed of [
-        'bed',
-        'sofa',
-        'fridge',
-        'cooker',
-        'sink',
-        'kettle',
-        'bowl',
-        'toilet',
-        'shower',
-        'basin',
-        'wardrobe',
-        'window',
-        'door',
-        'tv',
-        'mug',
-        'books',
-        'slippers',
-      ] as const) {
-        expect(kinds.has(needed), `${home.id} has no ${needed}`).toBe(true);
+    it(`${home.id}: is on the kit, with a light in every room`, () => {
+      expect(home.style).toBe('modern-home');
+      for (const room of home.rooms) {
+        expect(
+          home.objects.some((object) => object.room === room.id && object.kind === 'ceiling-light'),
+          `${room.id} has no light`,
+        ).toBe(true);
+      }
+      for (const wall of home.walls) {
+        if (wall.kind === 'low') continue;
+        const onEdge =
+          (wall.from[0] === 0 && wall.to[0] === 0) ||
+          (wall.from[1] === 0 && wall.to[1] === 0) ||
+          (wall.from[0] === home.width && wall.to[0] === home.width) ||
+          (wall.from[1] === home.depth && wall.to[1] === home.depth);
+        expect(wall.kind, `${wall.id}`).toBe(onEdge ? 'exterior' : 'partition');
       }
     });
 
-    it(`${home.id}: has a seat, a bed and a cooker a raccoon can use`, () => {
-      const rests = home.objects.flatMap((object) => object.restAt ?? []);
-      expect(rests.some((rest) => rest.pose === 'sit')).toBe(true);
-      expect(rests.some((rest) => rest.pose === 'lie')).toBe(true);
-      const cooker = home.objects.find((object) => object.kind === 'cooker');
-      expect(cooker?.interactAt).toBeDefined();
-    });
-
     it(`${home.id}: every window on the facade looks out through a full-height wall`, () => {
-      const facade = home.walls.filter((wall) => wall.kind === 'exterior');
-      const windows = home.objects.filter((object) => object.kind === 'window');
+      const facade = home.walls.filter((wall) => wall.kind !== 'low');
+      const windows = home.objects.filter((object) => object.kind === 'glazing');
       for (const window of windows) {
         const onWall = facade.some((wall) => {
           const alongX = Math.abs(wall.from[1] - wall.to[1]) < 0.01;
@@ -194,6 +188,7 @@ describe('every showcase home has its own materials', () => {
     PROPS.linenBlue,
     PROPS.linenDeep,
     PROPS.rug,
+    PROPS.rugStripe,
     PROPS.pot,
     PROPS.potDark,
     PROPS.tilePale,
@@ -216,4 +211,47 @@ describe('every showcase home has its own materials', () => {
       expect(new Set(values).size, token).toBe(values.length);
     }
   });
+});
+
+describe('every home has what a home needs, across its floors', () => {
+  for (const home of SHOWCASE_HOMES) {
+    it(`${home.entry}: has the things a home needs to be lived in`, () => {
+      const objects = home.floors.flatMap((floor) => floor.objects);
+      const kinds = new Set(objects.map((object) => object.kind));
+      for (const needed of [
+        'bed',
+        'sofa',
+        'fridge',
+        'cooker',
+        'sink',
+        'kettle',
+        'bowl',
+        'toilet',
+        'shower',
+        'basin',
+        'wardrobe',
+        'glazing',
+        'ceiling-light',
+        'curtains',
+        'charger',
+        'towel',
+        'door',
+        'tv',
+        'mug',
+        'books',
+        'slippers',
+      ] as const) {
+        expect(kinds.has(needed), `${home.entry} has no ${needed}`).toBe(true);
+      }
+    });
+
+    it(`${home.entry}: has a seat, a bed and a cooker a raccoon can use`, () => {
+      const objects = home.floors.flatMap((floor) => floor.objects);
+      const rests = objects.flatMap((object) => object.restAt ?? []);
+      expect(rests.some((rest) => rest.pose === 'sit')).toBe(true);
+      expect(rests.some((rest) => rest.pose === 'lie')).toBe(true);
+      const cooker = objects.find((object) => object.kind === 'cooker');
+      expect(cooker?.interactAt).toBeDefined();
+    });
+  }
 });

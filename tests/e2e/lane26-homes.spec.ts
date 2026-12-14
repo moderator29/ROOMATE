@@ -3,12 +3,13 @@
  * night, and held to the no-void rule (`docs/QUALITY-BAR.md` rule four):
  * opened with `?void`, the sky is taken away and the clear colour is
  * magenta, so a magenta pixel below the horizon is a home floating in
- * nothing. Shots go to `docs/screens/lane26/`, beside the references named
- * in `docs/design/HOMES.md`.
+ * nothing. Shots go to `docs/screens/lane26/` as JPEG, beside the
+ * references named in `docs/design/HOMES.md`.
  */
 
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { asJpeg } from './helpers/jpeg';
 
 const OUT = 'docs/screens/lane26';
 
@@ -24,6 +25,18 @@ const HOMES = [
     place: 'mainland/riverside/larkhill/fern-close/glasshouse',
     /* The living room by the glass, where a player spends the evening. */
     focus: '&focus=5.2,2.6',
+  },
+  {
+    tag: 'duplex-ground',
+    place: 'mainland/riverside/larkhill/fern-close/number-4/f0',
+    /* The living room and the kitchen island, the open side of the plan. */
+    focus: '&focus=6.4,2.4',
+  },
+  {
+    tag: 'duplex-upper',
+    place: 'mainland/riverside/larkhill/fern-close/number-4/f1',
+    /* The children's room and the upstairs hall. */
+    focus: '&focus=9.4,2.6',
   },
 ] as const;
 
@@ -75,10 +88,10 @@ for (const { tag, place, focus } of HOMES) {
       await page.goto(`/?room&place=${place}${view.query}${focus}`);
       await page.waitForSelector('[data-testid="house-scene"] canvas');
       await page.waitForTimeout(6000);
-      await page.screenshot({
-        path: `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.jpg`,
-        quality: 82,
-      });
+      await writeFile(
+        `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.jpg`,
+        await asJpeg(page, await page.screenshot()),
+      );
       expect(errors).toEqual([]);
     });
   }

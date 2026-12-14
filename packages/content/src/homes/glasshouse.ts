@@ -21,7 +21,8 @@
  * the camera looks down into them.
  */
 
-import type { InteriorDef, InteriorObjectDef, WallFinish } from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
+import { ceilingLights } from './fittings.js';
 
 const WIDTH = 14;
 const DEPTH = 10;
@@ -44,15 +45,6 @@ const MOUNT = {
 /** The front door, on the west wall, and where a raccoon comes in. */
 export const GLASSHOUSE_DOOR = { x: 0.9, z: 7.6 } as const;
 
-/** Cool white plaster, a pale ash skirting, no wainscot. */
-export const GLASSHOUSE_FINISH: WallFinish = {
-  lower: '#f1efea',
-  upper: '#f4f2ee',
-  trim: '#ddd6ca',
-  dado: 2.4,
-  grooves: false,
-};
-
 /** Something small on a surface: a mug, books, a bowl, a plant on a shelf. */
 function onTop(
   id: string,
@@ -68,22 +60,61 @@ function onTop(
   return { id, kind, room, x, z, width, depth, height, elevation, rotation, solid: false };
 }
 
+/** The six rooms, laid out before the furniture so every one gets its light. */
+const ROOMS: readonly InteriorRoomDef[] = [
+  {
+    id: 'living',
+    name: 'Living room',
+    x: [0, 6.5],
+    z: [0, 5.6],
+    floor: 'board',
+    surface: 'concrete',
+  },
+  {
+    id: 'kitchen',
+    name: 'Kitchen and dining',
+    x: [6.5, WIDTH],
+    z: [0, 5.6],
+    floor: 'board',
+    surface: 'concrete',
+  },
+  { id: 'hall', name: 'Hall', x: [0, 3], z: [5.6, DEPTH], floor: 'board', surface: 'concrete' },
+  {
+    id: 'bathroom',
+    name: 'Bathroom',
+    x: [3, 6],
+    z: [5.6, DEPTH],
+    floor: 'tile',
+    surface: 'terrazzo',
+    warmth: 'cool',
+  },
+  {
+    id: 'bedroom',
+    name: 'Main bedroom',
+    x: [6, 10.2],
+    z: [5.6, DEPTH],
+    floor: 'board',
+    surface: 'oak',
+  },
+  {
+    id: 'study',
+    name: 'Study bedroom',
+    x: [10.2, WIDTH],
+    z: [5.6, DEPTH],
+    floor: 'board',
+    surface: 'oak',
+  },
+];
+
 export const GLASSHOUSE: InteriorDef = {
   id: 'glasshouse',
   name: 'Glasshouse',
-  finish: GLASSHOUSE_FINISH,
+  style: 'modern-home',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
 
-  rooms: [
-    { id: 'living', name: 'Living room', x: [0, 6.5], z: [0, 5.6], floor: 'board' },
-    { id: 'kitchen', name: 'Kitchen and dining', x: [6.5, WIDTH], z: [0, 5.6], floor: 'board' },
-    { id: 'hall', name: 'Hall', x: [0, 3], z: [5.6, DEPTH], floor: 'board' },
-    { id: 'bathroom', name: 'Bathroom', x: [3, 6], z: [5.6, DEPTH], floor: 'tile', warmth: 'cool' },
-    { id: 'bedroom', name: 'Main bedroom', x: [6, 10.2], z: [5.6, DEPTH], floor: 'board' },
-    { id: 'study', name: 'Study bedroom', x: [10.2, WIDTH], z: [5.6, DEPTH], floor: 'board' },
-  ],
+  rooms: ROOMS,
 
   walls: [
     { id: 'north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.22 },
@@ -102,7 +133,7 @@ export const GLASSHOUSE: InteriorDef = {
       id: 'bedrooms-north',
       from: [3, 5.6],
       to: [WIDTH, 5.6],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.14,
       openings: [
         { at: 4.6, width: 0.9 },
@@ -113,16 +144,16 @@ export const GLASSHOUSE: InteriorDef = {
       id: 'hall-bath',
       from: [3, 5.6],
       to: [3, DEPTH],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.14,
       openings: [{ at: 2.9, width: 0.85 }],
     },
-    { id: 'bath-bedroom', from: [6, 5.6], to: [6, DEPTH], kind: 'exterior', thickness: 0.14 },
+    { id: 'bath-bedroom', from: [6, 5.6], to: [6, DEPTH], kind: 'partition', thickness: 0.14 },
     {
       id: 'bedroom-study',
       from: [10.2, 5.6],
       to: [10.2, DEPTH],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.14,
     },
   ],
@@ -133,12 +164,12 @@ export const GLASSHOUSE: InteriorDef = {
     // ------------------------------------------------------------------ //
     {
       id: 'glass-north-west',
-      kind: 'window',
+      kind: 'glazing',
       room: 'living',
       x: 2.2,
-      z: 0.11,
+      z: 0,
       width: 2.4,
-      depth: 0.12,
+      depth: 0.22,
       height: 2.35,
       elevation: MOUNT.glazing,
       rotation: 0,
@@ -146,12 +177,12 @@ export const GLASSHOUSE: InteriorDef = {
     },
     {
       id: 'glass-north-east',
-      kind: 'window',
+      kind: 'glazing',
       room: 'living',
       x: 4.9,
-      z: 0.11,
+      z: 0,
       width: 2.0,
-      depth: 0.12,
+      depth: 0.22,
       height: 2.35,
       elevation: MOUNT.glazing,
       rotation: 0,
@@ -184,12 +215,12 @@ export const GLASSHOUSE: InteriorDef = {
     },
     {
       id: 'glass-west',
-      kind: 'window',
+      kind: 'glazing',
       room: 'living',
-      x: 0.11,
+      x: 0,
       z: 1.3,
       width: 1.6,
-      depth: 0.12,
+      depth: 0.22,
       height: 2.35,
       elevation: MOUNT.glazing,
       rotation: 90,
@@ -373,12 +404,12 @@ export const GLASSHOUSE: InteriorDef = {
     // ------------------------------------------------------------------ //
     {
       id: 'glass-dining',
-      kind: 'window',
+      kind: 'glazing',
       room: 'kitchen',
       x: 8.0,
-      z: 0.11,
+      z: 0,
       width: 2.0,
-      depth: 0.12,
+      depth: 0.22,
       height: 2.35,
       elevation: MOUNT.glazing,
       rotation: 0,
@@ -918,6 +949,98 @@ export const GLASSHOUSE: InteriorDef = {
       rotation: 0,
       solid: true,
     },
+    // The kit's soft and small things.
+    {
+      id: 'curtains-west',
+      kind: 'curtains',
+      room: 'living',
+      x: 0.15,
+      z: 1.3,
+      width: 2.0,
+      depth: 0.1,
+      height: 2.6,
+      elevation: 0.05,
+      rotation: 90,
+      solid: false,
+    },
+    {
+      id: 'curtains-north',
+      kind: 'curtains',
+      room: 'living',
+      x: 2.2,
+      z: 0.15,
+      width: 2.8,
+      depth: 0.1,
+      height: 2.6,
+      elevation: 0.05,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'throw-sofa',
+      kind: 'throw',
+      room: 'living',
+      x: 2.65,
+      z: 4.55,
+      width: 0.5,
+      depth: 0.9,
+      height: 0.4,
+      elevation: 0.6,
+      rotation: 180,
+      solid: false,
+    },
+    {
+      id: 'charger-bed',
+      kind: 'charger',
+      room: 'bedroom',
+      x: 8.75,
+      z: 9.7,
+      width: 0.2,
+      depth: 0.15,
+      height: 0.02,
+      elevation: MOUNT.bedside,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'cable-desk',
+      kind: 'cable',
+      room: 'study',
+      x: 10.55,
+      z: 7.45,
+      width: 0.4,
+      depth: 0.05,
+      height: 0.01,
+      elevation: MOUNT.desk,
+      rotation: 90,
+      solid: false,
+    },
+    {
+      id: 'towel-bath',
+      kind: 'towel',
+      room: 'bathroom',
+      x: 5.88,
+      z: 7.6,
+      width: 0.5,
+      depth: 0.05,
+      height: 0.5,
+      elevation: 1.0,
+      rotation: 270,
+      solid: false,
+    },
+    {
+      id: 'floor-lamp',
+      kind: 'floor-lamp',
+      room: 'living',
+      x: 0.6,
+      z: 5.0,
+      width: 0.4,
+      depth: 0.4,
+      height: 1.5,
+      rotation: 0,
+      solid: true,
+    },
+    ...ceilingLights(ROOMS),
   ],
 
   spawnPoints: [

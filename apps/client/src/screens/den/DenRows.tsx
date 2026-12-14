@@ -11,9 +11,10 @@
  */
 
 import { useState } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from '../../shell/icons.ts';
 import { t, type DenRow } from '@roomate/content';
 import { Button, Modal, Sheet, Toggle, cx, feedback } from '../../ui/index.ts';
+import { Press } from '../../shell/Press.tsx';
 import styles from './rows.module.css';
 
 export interface SwitchRowProps {
@@ -69,14 +70,13 @@ export function ChoiceRow({ row, value, onChange }: ChoiceRowProps): React.JSX.E
 
   return (
     <li>
-      <button
-        type="button"
+      <Press
         className={styles.row}
         onClick={() => {
           feedback('tap');
           setOpen(true);
         }}
-        data-testid={`den-choice-${row.id}`}
+        testId={`den-choice-${row.id}`}
       >
         <span className={styles.text}>
           <span className={styles.label}>{row.label}</span>
@@ -86,7 +86,7 @@ export function ChoiceRow({ row, value, onChange }: ChoiceRowProps): React.JSX.E
           {current?.label ?? ''}
         </span>
         <ChevronRight className={styles.chevron} size={20} strokeWidth={2.6} aria-hidden="true" />
-      </button>
+      </Press>
 
       <Sheet
         open={open}
@@ -101,22 +101,21 @@ export function ChoiceRow({ row, value, onChange }: ChoiceRowProps): React.JSX.E
             const picked = option.id === value;
             return (
               <li key={option.id}>
-                <button
-                  type="button"
+                <Press
                   className={cx(styles.option, picked && styles.picked)}
-                  aria-pressed={picked}
+                  pressed={picked}
                   onClick={() => {
                     feedback('select');
                     onChange(option.id);
                     setOpen(false);
                   }}
-                  data-testid={`den-option-${row.id}-${option.id}`}
+                  testId={`den-option-${row.id}-${option.id}`}
                 >
                   {option.label}
                   {picked ? (
                     <Check className={styles.tick} size={20} strokeWidth={3} aria-hidden="true" />
                   ) : null}
-                </button>
+                </Press>
               </li>
             );
           })}
@@ -137,14 +136,13 @@ export interface OpenRowProps {
 export function OpenRow({ row, onOpen, value }: OpenRowProps): React.JSX.Element {
   return (
     <li>
-      <button
-        type="button"
+      <Press
         className={styles.row}
         onClick={() => {
           feedback('tap');
           onOpen();
         }}
-        data-testid={`den-open-${row.id}`}
+        testId={`den-open-${row.id}`}
       >
         <span className={styles.text}>
           <span className={styles.label}>{row.label}</span>
@@ -152,7 +150,7 @@ export function OpenRow({ row, onOpen, value }: OpenRowProps): React.JSX.Element
         </span>
         {value === undefined ? null : <span className={styles.value}>{value}</span>}
         <ChevronRight className={styles.chevron} size={20} strokeWidth={2.6} aria-hidden="true" />
-      </button>
+      </Press>
     </li>
   );
 }
@@ -187,21 +185,20 @@ export function DoRow({ row, onDo, ask, askAgain }: DoRowProps): React.JSX.Eleme
 
   return (
     <li>
-      <button
-        type="button"
+      <Press
         className={cx(styles.row, grave && styles.grave, row.weight === 'asks' && styles.asks)}
         onClick={() => {
           feedback(grave ? 'open' : 'tap');
           if (needsAsking) setAsking(true);
           else onDo();
         }}
-        data-testid={`den-do-${row.id}`}
+        testId={`den-do-${row.id}`}
       >
         <span className={styles.text}>
           <span className={styles.label}>{row.label}</span>
           {row.hint === undefined ? null : <span className={styles.hint}>{row.hint}</span>}
         </span>
-      </button>
+      </Press>
 
       {ask === undefined ? null : (
         <Modal

@@ -44,6 +44,8 @@ export const ROUTES = [
   'forecourt',
   'raccoon',
   'help',
+  'spin',
+  'cast',
   'play',
 ] as const;
 

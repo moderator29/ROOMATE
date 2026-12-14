@@ -1,0 +1,87 @@
+/*
+ * The well an item's art sits in: a small lit stage. A render stands on a
+ * soft floor light so it reads as an object on a shelf, not a sticker; an
+ * icon sits in the plain well it always had.
+ */
+
+.well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  color: var(--c-cream);
+}
+
+.shot {
+  background:
+    radial-gradient(
+      ellipse 70% 30% at 50% 88%,
+      color-mix(in srgb, var(--c-cream) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(in srgb, var(--theme-accent) 10%, var(--c-night-lift)),
+      var(--c-night) 75%
+    );
+}
+
+.large {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-l);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: arrive var(--dur-base) var(--ease) both;
+}
+
+.shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--c-cream) 8%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer var(--dur-shimmer) linear infinite;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (max-height: 460px) {
+  .well:not(.large) {
+    width: 48px;
+    height: 48px;
+  }
+}

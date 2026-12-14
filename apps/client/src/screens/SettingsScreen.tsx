@@ -11,7 +11,7 @@ import {
   SunMedium,
   Trees,
   Volume2,
-} from 'lucide-react';
+} from '../shell/icons.ts';
 import {
   Button,
   Modal,
@@ -35,6 +35,7 @@ import {
 } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
+import { Press } from '../shell/Press.tsx';
 import styles from './SettingsScreen.module.css';
 
 const QUALITY_LABEL: Record<GraphicsQuality, string> = {
@@ -129,15 +130,14 @@ export function SettingsScreen(): React.JSX.Element {
   const vibration = hapticsSupported();
 
   /**
-   * A slider is only believable if you can hear what it did.
-   *
-   * A game sound rather than an interface one: since 9 December the
-   * interface makes no sound of its own, so the preview borrows the coin —
-   * short, friendly, and on the effects channel the slider is setting.
+   * A volume is only believable if you can hear what it did, so letting go
+   * of the master or effects slider plays one knock at the new level. Never
+   * while dragging, and there is no test button: the controls make no sound
+   * of their own (the coordinator's ruling, 14 December night).
    */
-  const preview = (): void => {
+  const knock = (): void => {
     void unlockAudio().then(() => {
-      playSound('coin');
+      playSound('knock');
     });
   };
 
@@ -159,19 +159,18 @@ export function SettingsScreen(): React.JSX.Element {
          */}
         <nav className={styles.nav} aria-label={t('settings.title')}>
           {SECTIONS.map((item) => (
-            <button
+            <Press
               key={item.id}
-              type="button"
               className={styles.tab}
-              aria-current={section === item.id ? 'page' : undefined}
+              current={section === item.id}
               onClick={() => {
                 setSection(item.id);
               }}
-              data-testid={`settings-tab-${item.id}`}
+              testId={`settings-tab-${item.id}`}
             >
               {item.icon}
               <span className={styles.tabLabel}>{item.label}</span>
-            </button>
+            </Press>
           ))}
         </nav>
         <div className={styles.pane}>
@@ -237,7 +236,7 @@ export function SettingsScreen(): React.JSX.Element {
                     onChange={(value) => {
                       setSetting('masterVolume', value);
                     }}
-                    onRelease={preview}
+                    onRelease={knock}
                     testId="master-volume"
                   />
                   <Slider
@@ -248,7 +247,7 @@ export function SettingsScreen(): React.JSX.Element {
                     onChange={(value) => {
                       setSetting('soundVolume', value);
                     }}
-                    onRelease={preview}
+                    onRelease={knock}
                     testId="sound-volume"
                   />
                   <Slider
@@ -296,18 +295,6 @@ export function SettingsScreen(): React.JSX.Element {
                     }}
                     testId="mute-toggle"
                   />
-                  <div className={styles.row}>
-                    <Button
-                      variant="secondary"
-                      size="s"
-                      feedback="none"
-                      disabled={settings.muted}
-                      onClick={preview}
-                      testId="sound-preview"
-                    >
-                      {t('settings.audio.preview')}
-                    </Button>
-                  </div>
                   <p className={styles.note}>{t('settings.audio.note')}</p>
                 </div>
               </Panel>

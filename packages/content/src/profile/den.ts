@@ -94,6 +94,13 @@ export const DEN: readonly DenSection[] = [
         goes: 'wardrobe',
       },
       {
+        id: 'spin',
+        label: 'Who you were dealt',
+        hint: 'Your spin, the odds, and the whole cast.',
+        kind: 'open',
+        goes: 'spin',
+      },
+      {
         id: 'about',
         label: 'A line about you',
         hint: 'Twelve words. Everyone sees it.',

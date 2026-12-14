@@ -57,18 +57,13 @@
   flex-direction: column;
   gap: var(--s-1);
   padding: var(--s-2) var(--s-3);
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 40ms);
+  animation: enter var(--motion-enter) var(--ease-enter) backwards;
+  animation-delay: calc(var(--i) * var(--motion-stagger));
 }
 
 .art {
   display: grid;
   place-items: center;
-  width: var(--key);
-  height: var(--key);
-  border-radius: var(--radius-m);
-  background: var(--c-night);
-  color: var(--c-cream);
 }
 
 .name {
@@ -135,10 +130,31 @@
   color: var(--c-cream);
 }
 
+/* Filters are one row that scrolls, never a block that wraps (critique A-9). */
 .shelves {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+  margin-inline: calc(var(--s-1) * -1);
+  padding-inline: var(--s-1);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--s-2),
+    black calc(100% - var(--s-5)),
+    transparent
+  );
+}
+
+.shelves::-webkit-scrollbar {
+  display: none;
+}
+
+.shelves > * {
+  flex: none;
 }
 
 .centre {
@@ -218,11 +234,6 @@
     padding: var(--s-2);
   }
 
-  .art {
-    width: 34px;
-    height: 34px;
-  }
-
   .line {
     display: -webkit-box;
     overflow: hidden;
@@ -250,11 +261,6 @@
     padding: var(--s-1) var(--s-2);
   }
 
-  .art {
-    width: 28px;
-    height: 28px;
-  }
-
   .shelfLine {
     margin-bottom: var(--s-1);
   }
@@ -280,10 +286,10 @@
 
 /* The shelf's own line, under the panel heading. */
 .shelfLine {
+  margin: 0;
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   line-height: var(--lh-body);
-  margin-bottom: var(--s-3);
 }
 
 /*
@@ -416,4 +422,40 @@
 
 .foot > :last-child:not(:first-child) {
   margin-left: auto;
+}
+
+/*
+ * A phone held sideways has 390 pixels of height: the try-on raccoon stands
+ * beside the words instead of above them, so the confirm and its keys fit
+ * without scrolling a dialog.
+ */
+@media (max-height: 560px) {
+  .confirm:has(.tryOn) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
+    column-gap: var(--s-4);
+  }
+
+  .confirm:has(.tryOn) > :not(.tryOn) {
+    grid-column: 2;
+  }
+
+  .confirm:has(.tryOn) > .tryOn {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin-bottom: 0;
+  }
+
+  .confirm:has(.tryOn) > .art {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) {
+  .confirm:has(.tryOn) > .tryOn {
+    width: auto;
+    max-width: 180px;
+  }
 }

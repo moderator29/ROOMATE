@@ -15,14 +15,14 @@
 import { useMemo, useState } from 'react';
 import { coins, t } from '@roomate/content';
 import { canSend, contacts, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
-import { Button, Chip, Field, Panel, Screen, Sheet } from '../ui/index.ts';
+import { Button, Chip, Field, Panel, Sheet } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeQuiet, LifeSection } from './lifekit/LifeSection.tsx';
 import { Send as SendIcon, ShieldAlert, UserRound } from './lifekit/icons.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './SendScreen.module.css';
 
@@ -126,16 +126,13 @@ export function SendScreen(): React.JSX.Element {
 
   if (receipt !== null) {
     return (
-      <Screen
+      <ScreenSheet
+        title={t('send.title')}
+        onBack={() => {
+          back();
+        }}
+        size="wide"
         testId="send-screen"
-        header={
-          <SubHeader
-            title={t('send.title')}
-            onBack={() => {
-              back();
-            }}
-          />
-        }
       >
         <Panel tone="gold" testId="send-receipt">
           <div className={styles.receipt}>
@@ -167,7 +164,7 @@ export function SendScreen(): React.JSX.Element {
             </Button>
           </div>
         </Panel>
-      </Screen>
+      </ScreenSheet>
     );
   }
 
@@ -175,17 +172,13 @@ export function SendScreen(): React.JSX.Element {
   const afterMinor = wallet.balanceMinor - amountMinor;
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('send.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="send-screen"
-      header={
-        <SubHeader
-          title={t('send.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         side="end"
@@ -357,7 +350,7 @@ export function SendScreen(): React.JSX.Element {
           </Button>
         </div>
       </Sheet>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

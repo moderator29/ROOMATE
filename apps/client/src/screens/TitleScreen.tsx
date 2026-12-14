@@ -8,6 +8,8 @@ import styles from './TitleScreen.module.css';
 export interface TitleScreenProps {
   /** Whose raccoon stands on the title. The player's, once they have one. */
   readonly characterId?: CharacterId;
+  /** A player who already has a raccoon is offered their look, not the creator. */
+  readonly created?: boolean;
   readonly onPlay: () => void;
   readonly onCreate: () => void;
   readonly onSettings: () => void;
@@ -22,6 +24,7 @@ export interface TitleScreenProps {
  */
 export function TitleScreen({
   characterId = DEFAULT_CHARACTER_ID,
+  created = false,
   onPlay,
   onCreate,
   onSettings,
@@ -64,7 +67,7 @@ export function TitleScreen({
             {t('title.action.play')}
           </Button>
           <Button variant="secondary" block onClick={onCreate} testId="create-button">
-            {t('title.action.create')}
+            {created ? t('home.row.look.title') : t('title.action.create')}
           </Button>
         </div>
 

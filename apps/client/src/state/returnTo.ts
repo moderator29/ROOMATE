@@ -35,6 +35,9 @@ import type { Route } from './router.ts';
 export const RETURN_TO: Readonly<Partial<Record<Route, Route>>> = {
   /* Off Home. */
   friends: 'home',
+  /* The spin and its cast hang off the Den, where who you are lives. */
+  spin: 'den',
+  cast: 'spin',
   stats: 'home',
   shop: 'home',
   leaderboard: 'home',

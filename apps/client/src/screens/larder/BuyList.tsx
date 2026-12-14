@@ -11,6 +11,7 @@ import { catalogueItem, foodTagPhrase, formatList, larderText, recipe } from '@r
 import type { ShoppingList } from '@roomate/sim';
 import { Button, CoinChip, EmptyState, Panel } from '../../ui/index.ts';
 import { kitchenName } from './larderStore.ts';
+import { ItemThumb } from '../../thumbs/index.ts';
 import styles from './larder.module.css';
 
 export interface BuyListProps {
@@ -51,6 +52,7 @@ export function BuyList({ list, onBuy }: BuyListProps): React.JSX.Element {
             <ul className={styles.picks}>
               {entry.picks.map((itemId) => (
                 <li key={itemId} className={styles.pick}>
+                  <ItemThumb kind="prop" id={itemId} fallback={<ShoppingBasket size={18} />} />
                   <span className={styles.pickName}>{kitchenName(itemId)}</span>
                   <CoinChip amountMinor={catalogueItem(itemId)?.price ?? 0} />
                   <Button

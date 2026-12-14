@@ -3,6 +3,7 @@ import { cx } from '../ui/index.ts';
 import { SubHeader } from '../screens/SubHeader.tsx';
 import { WorldBackdrop } from './WorldBackdrop.tsx';
 import { useWorldPhase } from './useWorldPhase.ts';
+import { Press } from './Press.tsx';
 import styles from './ScreenSheet.module.css';
 
 export interface ScreenSheetProps {
@@ -54,14 +55,7 @@ export function ScreenSheet({
     <div className={styles.frame} data-testid={testId} data-phase={phase}>
       <WorldBackdrop phase={phase} />
       {/* The world itself is the way back: a tap on it closes the sheet. */}
-      <button
-        type="button"
-        className={styles.scrim}
-        onClick={onBack}
-        tabIndex={-1}
-        aria-hidden="true"
-        data-testid="sheet-scrim"
-      />
+      <Press className={styles.scrim} onClick={onBack} decorative testId="sheet-scrim" />
       {rail === undefined ? null : <nav className={styles.rail}>{rail}</nav>}
       <section className={cx(styles.sheet, size === 'wide' && styles.wide)} aria-label={title}>
         <SubHeader title={title} onBack={onBack} right={right} />

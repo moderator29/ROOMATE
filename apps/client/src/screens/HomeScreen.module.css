@@ -183,6 +183,11 @@
   display: none;
 }
 
+/* Carries the row's stagger index; draws nothing of its own. */
+.rowSlot {
+  display: contents;
+}
+
 .row {
   composes: row from '../ui/surface.module.css';
   display: grid;

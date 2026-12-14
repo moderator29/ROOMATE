@@ -34,6 +34,7 @@ import { LarderScreen } from '../screens/larder/index.ts';
 import { HelpScreen } from '../screens/help/HelpScreen.tsx';
 import { rememberLastAction } from '../support/context.ts';
 import { listenForWorldNotices } from '../audio/worldNotices.ts';
+import { CastScreen, SpinScreen } from '../screens/spin/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
@@ -73,6 +74,7 @@ const KerbScreen = lazy(async () => {
 function Page({ route }: { readonly route: Route }): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const characterId = useProfile((s) => s.characterId);
+  const created = useProfile((s) => s.created);
   const startRoute = useStartRoute();
 
   const start = useCallback((): void => {
@@ -92,9 +94,10 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return (
         <TitleScreen
           characterId={characterId}
+          created={created}
           onPlay={start}
           onCreate={() => {
-            go('create');
+            go(created ? 'wardrobe' : 'create');
           }}
           onSettings={() => {
             go('settings');
@@ -162,6 +165,10 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
           <KerbScreen />
         </Suspense>
       );
+    case 'spin':
+      return <SpinScreen />;
+    case 'cast':
+      return <CastScreen />;
     case 'raccoon':
       return <CharacterTestScreen />;
     case 'help':

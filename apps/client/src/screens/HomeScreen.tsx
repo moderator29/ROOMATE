@@ -1,4 +1,4 @@
-import { ChevronRight, Play, Settings, Shirt, Trophy } from 'lucide-react';
+import { ChevronRight, Play, Settings, Shirt, Trophy } from '../shell/icons.ts';
 import { formatNumber, t } from '@roomate/content';
 import {
   HotKey,
@@ -19,6 +19,7 @@ import { QUICK_LINKS, RAIL_DOORS } from './navigation.tsx';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
+import { Press } from '../shell/Press.tsx';
 import styles from './HomeScreen.module.css';
 
 interface HomeRow {
@@ -124,13 +125,12 @@ export function HomeScreen(): React.JSX.Element {
           raccoon in it and the one light key. The whole card is the press,
           so a thumb anywhere on the flat starts the game.
         */}
-        <button
-          type="button"
+        <Press
           className={styles.hero}
           onClick={() => {
             go(startRoute);
           }}
-          data-testid="menu-play"
+          testId="menu-play"
         >
           <span className={styles.heroBackdrop} aria-hidden="true">
             <NightCity />
@@ -153,7 +153,7 @@ export function HomeScreen(): React.JSX.Element {
             </span>
             <span className={styles.slogan}>{t('home.slogan')}</span>
           </span>
-        </button>
+        </Press>
 
         <div className={styles.side}>
           <div className={styles.lastNight}>
@@ -164,23 +164,26 @@ export function HomeScreen(): React.JSX.Element {
             />
           </div>
           {rows.map((row, index) => (
-            <button
+            <div
               key={row.route}
-              type="button"
-              className={styles.row}
+              className={styles.rowSlot}
               style={vars({ '--i': String(index + 1) })}
-              onClick={() => {
-                go(row.route);
-              }}
-              data-testid={`menu-${row.route}`}
             >
-              <span className={styles.rowIcon}>{row.icon}</span>
-              <span className={styles.rowText}>
-                <span className={styles.rowTitle}>{row.title}</span>
-                <span className={styles.rowSub}>{row.subtitle}</span>
-              </span>
-              <ChevronRight className={styles.rowChevron} size={18} aria-hidden="true" />
-            </button>
+              <Press
+                className={styles.row}
+                onClick={() => {
+                  go(row.route);
+                }}
+                testId={`menu-${row.route}`}
+              >
+                <span className={styles.rowIcon}>{row.icon}</span>
+                <span className={styles.rowText}>
+                  <span className={styles.rowTitle}>{row.title}</span>
+                  <span className={styles.rowSub}>{row.subtitle}</span>
+                </span>
+                <ChevronRight className={styles.rowChevron} size={18} aria-hidden="true" />
+              </Press>
+            </div>
           ))}
         </div>
 

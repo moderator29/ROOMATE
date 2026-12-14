@@ -1,0 +1,218 @@
+/*
+ * The cast, inside the one page frame. The chosen raccoon stands large and
+ * turnable at the top of the sheet; the whole cast runs below as one
+ * horizontal strip of heads, so the pick is always a thumb away.
+ */
+/*
+ * Tall screens stack the viewer over a sideways strip of heads. A phone
+ * held sideways has no room for both, so the strip becomes a rail of heads
+ * beside the viewer, scrolling down.
+ */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 150px;
+  border-radius: var(--radius-l);
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 70%,
+    color-mix(in srgb, var(--c-cream) 10%, transparent),
+    transparent 70%
+  );
+}
+
+.turn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--s-1);
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  pointer-events: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.yours {
+  composes: tag chip from '../../ui/surface.module.css';
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.line,
+.harder {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.harder strong {
+  color: var(--c-cream);
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.later {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+/* One row of heads, scrolling sideways, with the edge fading out. */
+.strip {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  list-style: none;
+  padding: var(--s-1) var(--s-1) var(--s-2);
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(90deg, var(--c-ink) calc(100% - 32px), transparent);
+}
+
+.strip > li {
+  scroll-snap-align: start;
+}
+
+.tile {
+  composes: row from '../../ui/surface.module.css';
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  width: 96px;
+  padding: var(--s-1);
+  cursor: pointer;
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    border-color var(--motion-state) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.tile:active {
+  transform: scale(0.96);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--c-cream);
+  outline-offset: 2px;
+}
+
+.on {
+  border-color: var(--c-cream);
+  box-shadow: inset 0 0 0 1px var(--c-cream);
+}
+
+.tileName {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.4em;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Tall screens give the raccoon more room. */
+@media (min-height: 700px) {
+  .stage {
+    min-height: 240px;
+  }
+}
+
+.mark {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--c-cream);
+  color: var(--c-ink);
+}
+
+@container sheet (max-width: 420px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 560px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-3);
+  }
+
+  .detail {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .strip {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: calc(100dvh - 92px);
+    padding: var(--s-1);
+    scroll-snap-type: y proximity;
+    mask-image: linear-gradient(180deg, var(--c-ink) calc(100% - 32px), transparent);
+  }
+}

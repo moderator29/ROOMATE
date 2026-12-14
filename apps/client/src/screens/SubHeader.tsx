@@ -1,6 +1,6 @@
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '../shell/icons.ts';
 import styles from './SubHeader.module.css';
 
 export interface SubHeaderProps {

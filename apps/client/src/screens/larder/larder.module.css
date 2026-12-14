@@ -113,17 +113,6 @@
   border-color: var(--c-coral);
 }
 
-.rowIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--key);
-  height: var(--key);
-  border-radius: var(--radius-s);
-  background: var(--c-night);
-  color: var(--c-cream);
-}
-
 .rowBody {
   display: flex;
   flex-direction: column;

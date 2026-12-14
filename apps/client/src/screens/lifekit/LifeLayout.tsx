@@ -15,6 +15,7 @@
  */
 
 import type { ReactNode } from 'react';
+import './motion.css';
 import { cx } from '../../ui/index.ts';
 import styles from './lifekit.module.css';
 

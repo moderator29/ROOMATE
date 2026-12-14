@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from 'react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
-import { HandCoins, Inbox, Send } from 'lucide-react';
+import { HandCoins, Inbox, Send } from '../shell/icons.ts';
 import { formatCoins, t } from '@roomate/content';
 import { isUsername, requestsAwaiting, requestsToPay } from '@roomate/sim';
 import { Badge, Button, EmptyState, Field, Panel } from '../ui/index.ts';

@@ -19,36 +19,17 @@
 
 /* The last key of the top-right row, in the corner. */
 .pause {
+  composes: iconKey from '../ui/family.module.css';
   position: absolute;
   z-index: 3;
   top: calc(var(--safe-top) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
-  width: var(--key);
-  height: var(--key);
   /* The HUD's quiet plate: `--hud-glass` in tokens.css. */
-  border-radius: var(--hud-radius);
-  background: var(--hud-glass);
-  border: 1px solid var(--hud-edge);
-  box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
-  color: var(--hud-ink);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
 }
 
 /* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .pause:hover {
-    background: var(--hud-glass-press);
-  }
-}
-
-.pause:active {
-  transform: scale(0.95);
-}
 
 /* Drawn at `--key`, pressed at 44 (design system v2). */
 .pause::before {

@@ -1,4 +1,4 @@
-import { Coins, ShoppingBag } from 'lucide-react';
+import { Coins, ShoppingBag } from './icons/index.ts';
 import { formatCoins, SHELL_COPY } from '@roomate/content';
 import { feedback } from './feedback.ts';
 import { useCountUp } from './useCountUp.ts';

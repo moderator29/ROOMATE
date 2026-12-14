@@ -1938,6 +1938,22 @@ wording below.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
 
+## Lane 25 — identity, iconography and motion (14 December, late night)
+
+1. **A shared-element hand-over for places.** When the player taps a place on the map, its card grows into the destination screen's header instead of a page slide, so the eye follows one object across the change. Medium: a small FLIP helper on top of the motion tokens.
+2. **Press haptics tuned per family member.** Primary gets a firmer tick than secondary, the skip a soft double; still no sound. Small: a table in `ui/haptics.ts`.
+3. **An in-game identity sheet at `#gallery`** that renders every icon at every step and every control in every state, day and night, so Lane 5 and the founder can review the whole family on one phone screen. Small: the gallery route already exists.
+4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
+5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.
+
+### 14 December — Lane 29, sound library
+
+- **A listening page in the dev tools.** `?debug=1` lists every catalogue entry with a play button, its level, source and licence, so the founder can audition the set on his phone. Small; reads `SOUND_CATALOGUE`.
+- **Rain on what you stand under.** Under an awning, a bus shelter or the square's bandstand, the rain bed switches to drumming on a roof. Small with Lane 21's cover volumes; one CC0 loop.
+- **Raccoon vocal barks.** Three or four non-word chitters per character (pleased, annoyed, startled) under emotes and story lines. Medium; CC0 animal vocals pitched per character, no words.
+- **Night birds by district.** An owl over the square, a fox in Larkhill, gulls going quiet on the waterfront at dusk, each a night scatter in its district's timetable. Small once each night bed lands.
+- **A day-one walla recording session.** One clean CC0 crowd murmur per density (light, busy, packed) checked for no intelligible words, so every crowded place shares a cleared base. Small; unblocks Lane 17's density hook.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers

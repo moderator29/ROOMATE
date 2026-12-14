@@ -8,7 +8,7 @@
  * explanation.
  */
 
-import { DoorOpen, DoorClosed, MoveVertical, Footprints } from 'lucide-react';
+import { DoorOpen, DoorClosed, MoveVertical, Footprints } from '../../ui/icons/index.ts';
 import type { PortalKind } from '@roomate/content';
 import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';

@@ -193,22 +193,10 @@
 }
 
 .skip {
-  min-height: var(--touch-min);
+  composes: skip from '../ui/family.module.css';
   width: 100%;
   font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--c-cream-soft);
   text-decoration: underline;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .skip:hover {
-    color: var(--c-cream);
-  }
 }
 
 @media (min-width: 768px) {

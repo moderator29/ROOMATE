@@ -70,26 +70,11 @@
 }
 
 .close {
+  composes: iconKey from '../../ui/family.module.css';
   composes: row from '../../ui/surface.module.css';
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  color: var(--c-cream-soft);
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
-}
-
-.close:hover {
-  background: var(--c-night-rise);
-  color: var(--c-cream);
-}
-
-.close:active {
-  transform: translateY(1px);
 }
 
 /* -------------------------------------------------------------- the card */

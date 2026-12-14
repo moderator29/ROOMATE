@@ -7,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic, MicOff } from '../../ui/icons/index.ts';
 import { tc } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { useNetStore } from '../../net/store.ts';

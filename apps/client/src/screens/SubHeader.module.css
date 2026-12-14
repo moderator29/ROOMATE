@@ -11,26 +11,14 @@
 }
 
 .back {
+  composes: iconKey from '../ui/family.module.css';
   composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
   flex: none;
-  color: var(--c-cream);
-  transition: transform var(--dur-fast) var(--ease);
 }
 
 /* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .back:hover {
-    border-color: var(--c-gold);
-  }
-}
-
-.back:active {
-  transform: scale(0.92);
-}
 
 .title {
   font-family: var(--font-display);

@@ -25,60 +25,19 @@
 }
 
 .segment {
+  composes: chip chipPressable from './family.module.css';
   flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   min-width: 0;
-  min-height: var(--touch-min);
   padding: 0 var(--s-3);
-  border: var(--outline-w) solid transparent;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--c-cream-soft);
-  font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 700;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .segment:hover:not(:disabled):not(.selected) {
-    background: color-mix(in srgb, var(--c-cream) 9%, transparent);
-    color: var(--c-cream);
-  }
-}
-
-.segment:active:not(:disabled):not(.selected) {
-  transform: translateY(1px);
-}
-
-.segment:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.segment:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .selected {
-  background: var(--c-gold);
-  border-color: var(--c-ink);
-  color: var(--c-ink);
-  box-shadow: 0 var(--lip-h) 0 var(--c-gold-deep);
-  cursor: default;
-}
-
-.selected:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-gold-deep),
-    var(--focus-ring);
+  composes: chipSelected from './family.module.css';
 }
 
 .icon {

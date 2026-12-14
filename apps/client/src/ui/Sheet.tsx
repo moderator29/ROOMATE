@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { feedback, useOpenCloseFeedback } from './feedback.ts';
 import { useDismissable } from './useDismissable.ts';

@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Route } from 'lucide-react';
+import { ChevronDown, Route } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
 import { Avatar, haptic, needLevel, useFlashOnChange, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';

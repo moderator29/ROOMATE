@@ -510,6 +510,7 @@
  * without opening anything.
  */
 .band {
+  composes: row from '../../ui/family.module.css';
   composes: row from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -519,28 +520,8 @@
   align-items: center;
   gap: 0 var(--s-3);
   width: 100%;
-  min-height: 56px;
   padding: var(--s-2) var(--s-3);
   text-align: left;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-instant) var(--ease);
-}
-
-@media (hover: hover) {
-  .band:hover {
-    background: var(--c-night-rise);
-  }
-}
-
-.band:active {
-  transform: translateY(2px);
-}
-
-.band:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .bandName {

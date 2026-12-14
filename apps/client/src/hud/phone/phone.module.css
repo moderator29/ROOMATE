@@ -15,11 +15,13 @@
   inset: 0;
   z-index: 40;
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
+/* Motion from IDENTITY.md §4, flow "game to phone": the world dims as the
+   device slides in from its edge; leaving is shorter and accelerates away. */
 .scrimOut {
-  animation: fade var(--dur-fast) var(--ease) reverse forwards;
+  animation: fade var(--motion-exit) var(--ease-exit) reverse forwards;
 }
 
 .phone {
@@ -32,12 +34,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-xl);
-  background: var(--c-night);
+  background: var(--id-glass);
   box-shadow: var(--shadow-lift);
   outline: none;
-  animation: phoneIn var(--dur-base) var(--ease-back);
+  animation: phoneIn var(--motion-enter) var(--ease-enter);
 }
 
 /* Left-handed: the stick is on the right, so the phone comes in on the left. */
@@ -47,7 +49,7 @@
 }
 
 .leaving {
-  animation: phoneOut var(--dur-fast) var(--ease) forwards;
+  animation: phoneOut var(--motion-exit) var(--ease-exit) forwards;
 }
 
 /* --- the device's own status row ---------------------------------------- */
@@ -60,7 +62,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 .statusCoins {
@@ -82,7 +84,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 800;
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .back,
@@ -95,35 +97,14 @@
   border: 0;
   border-radius: var(--radius-m);
   background: transparent;
-  color: var(--c-cream);
+  color: var(--id-text);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);
 }
 
 .close {
-  min-width: var(--touch-min);
+  composes: iconKey from '../../ui/family.module.css';
   justify-content: center;
-}
-
-@media (hover: hover) {
-  .back:hover,
-  .close:hover {
-    background: var(--c-night-lift);
-  }
-}
-
-.back:active,
-.close:active {
-  background: var(--c-night-lift);
-  transform: translateY(1px);
-}
-
-.back:focus-visible,
-.close:focus-visible,
-.tile:focus-visible,
-.walletRow:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: -2px;
 }
 
 .screen {
@@ -153,7 +134,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   opacity: 0.72;
   padding-left: var(--s-1);
 }
@@ -165,33 +146,14 @@
 }
 
 .tile {
+  composes: row from '../../ui/family.module.css';
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
   padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
   text-align: left;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .tile:hover {
-    background: var(--c-night-edge);
-  }
-}
-
-.tile:active {
-  transform: translateY(1px);
-  background: var(--c-night-edge);
 }
 
 .tileIcon {
@@ -200,7 +162,7 @@
   width: 30px;
   height: 30px;
   border-radius: var(--radius-s);
-  background: var(--c-night);
+  background: var(--id-glass);
   color: var(--c-gold);
 }
 
@@ -254,7 +216,7 @@
 .threadLine {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   padding: 0 var(--s-1) var(--s-1);
 }
 
@@ -275,10 +237,10 @@
 .bubble {
   max-width: 92%;
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  background: var(--id-glass);
+  color: var(--id-text);
   font-family: var(--font-text);
   font-size: var(--t-small);
   line-height: var(--lh-body);
@@ -288,7 +250,7 @@
 .when {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   opacity: 0.7;
   padding-left: var(--s-2);
 }
@@ -307,7 +269,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   opacity: 0.72;
 }
 
@@ -324,7 +286,7 @@
 .rent {
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 .rent[data-rent='soon'] {
@@ -334,31 +296,14 @@
 }
 
 .walletRow {
+  composes: row from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  min-height: var(--touch-min);
   margin-top: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
   text-align: left;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .walletRow:hover {
-    background: var(--c-night-edge);
-  }
-}
-
-.walletRow:active {
-  background: var(--c-night-edge);
-  transform: translateY(1px);
 }
 
 .rowTitle {
@@ -372,14 +317,14 @@
   display: block;
   font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 /* --- motion -------------------------------------------------------------- */
 
 @keyframes phoneIn {
   from {
-    transform: translateX(12%) scale(0.97);
+    transform: translateX(18%) scale(0.98);
     opacity: 0;
   }
 
@@ -476,4 +421,8 @@
   .bar {
     padding: 0 var(--s-2) var(--s-1) var(--s-3);
   }
+}
+
+.back {
+  composes: control ghost from '../../ui/family.module.css';
 }

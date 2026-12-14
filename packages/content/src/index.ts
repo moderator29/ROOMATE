@@ -69,6 +69,7 @@ export * from './pause/index.js';
 export * from './social/index.js';
 export * from './containers.js';
 export * from './audio.js';
+export * from './sound/index.js';
 export * from './journey/index.js';
 export * from './character/index.js';
 export * from './net/index.js';

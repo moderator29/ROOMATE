@@ -34,11 +34,12 @@ import {
   Trophy,
   Users,
   X,
-} from 'lucide-react';
+} from '../../ui/icons/index.ts';
 import { formatCoins, t, tt } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';
 import { feedback, tap } from '../../ui/index.ts';
+import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -49,9 +50,6 @@ import { useFlatThread } from './useFlatThread.ts';
 import { Messages } from './Messages.tsx';
 import { Wallet } from './Wallet.tsx';
 import styles from './phone.module.css';
-
-/** Must match the exit animation in the stylesheet. */
-const EXIT_MS = 220;
 
 /** An app that lives on the phone, or one that hands over to a screen. */
 interface AppDef {
@@ -161,7 +159,7 @@ export function Phone(): React.JSX.Element | null {
   /* The phone's own OS look, while it is out. */
   useActivityTheme('phone', open);
   const panel = useDismissable(open, hide);
-  const { mounted, state } = usePresence(open, EXIT_MS);
+  const { mounted, state } = usePresence(open, motionMs('--motion-exit'));
 
   /* Opening the thread is reading it. Done here rather than in the list so
      the mark happens once per visit, not once per render of a bubble. */

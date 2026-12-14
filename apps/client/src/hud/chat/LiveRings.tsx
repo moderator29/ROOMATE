@@ -8,7 +8,7 @@
  */
 
 import { useCallback } from 'react';
-import { Mic } from 'lucide-react';
+import { Mic } from '../../ui/icons/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../../game/anchors.ts';
 import { useNetStore } from '../../net/store.ts';

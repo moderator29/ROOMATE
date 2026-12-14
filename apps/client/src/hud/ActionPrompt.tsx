@@ -23,7 +23,7 @@
  */
 
 import { Fragment, useState } from 'react';
-import { Footprints, Hand, UserRound } from 'lucide-react';
+import { Footprints, Hand, UserRound } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
   VERB_LABEL,

@@ -2267,6 +2267,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 29, the sound catalogue (`docs/design/SOUND-CATALOGUE.md`)
+
+- **14 Dec · The catalogue is content data keyed by the sound names.**
+  - What: `SOUND_CATALOGUE` in `packages/content/src/sound/` has one entry per name in `AUDIO_LEVELS` (kind, bus, when, where, how often, source, `reward`). Tests hold it to the files on disk and to the licence in each `ASSETS.csv` row.
+  - Why: a list in a document drifts the day after it is written; a typed table that fails the build cannot.
+- **14 Dec · Every district gets a distinct night bed; the day bed hands over rather than turning down.**
+  - What: Market Row's night is its own recording (`toneRowNight`), Fairlight Square's too (`toneSquareNight`). Across 20:00–22:30 the night bed rises and the day bed drops to 35 % of itself (`NIGHT_BED`), and the reverse at dawn.
+  - Why: the ruling of 14 December, "not the day bed played quieter". The floor keeps far traffic alive so the city never goes dead silent.
+- **14 Dec · Barefoot pads are the default footstep; shoes only when worn.**
+  - What: `FOOTSTEP_SOUND.barefoot` for six surfaces (board, rug, tile, stone, tarmac, grass), cut from CC0 barefoot recordings. The shoe recordings stay for when Lane 3 / Lane 6 hand over the footwear state.
+  - Why: barefoot by default is the founder's rule; the old steps were shoes on every floor.
+- **14 Dec · The Settings volume preview: silent while dragging, one world sample on release (Cloud C coordinator ruling).**
+  - What: the master and effects sliders play nothing while the thumb moves. When the slider is let go (pointer up, or an arrow key released), one knock at the door plays at the level it settled on. The separate "Test sound" button is removed. `Slider` gains an optional `onRelease`.
+  - Why: a control must stay silent (the founder, 9 December), and a coin means money moved, so the preview is a world sound and never the coin. Ruled by the Cloud C coordinator on 14 December, to be passed to the main coordinator.
+- **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
@@ -2274,6 +2290,17 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
+
+## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
+
+- **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
+- **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
+- **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
+- **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
+- **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
+  \
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2319,6 +2346,19 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
+
+## 14 December 2026, late night: Lane 29, district nights and crowd walla
+
+- **14 Dec · Walla follows the crowd's own share, three tiers, outdoors and in.**
+  - What: sparse, busy and packed walla beds, each a separate CC0 recording, cross-faded on the crowd share the crowd on screen is drawn from (`WALLA_TIERS`); rooms take three quarters of the street's share. Lane 17 can report its real count with `reportCrowdShare`.
+  - Why: the ear should hear what the eye sees, and one murmur at every density gives the loop away. Sparse recordings are low-passed hard so no word is understood (global game, D-S4's spirit).
+- **14 Dec · District nights are keyed by district id, not by scene.**
+  - What: `DISTRICT_NIGHT_BED` maps each district's slug to its own night recording; the hook plays the one under the player.
+  - Why: only Market Row is a scene today. Keyed this way, Larkhill or Lampside are heard at night the day Lane 2 opens them, with no further wiring.
+- **14 Dec · Footsteps take Lane 6's five footwear kinds.**
+  - What: `FOOTSTEP_SOUND` is keyed by `StepFootwear` ('none', 'socks', 'slippers', 'sandals', 'shoes'), the same literals as Lane 6's `Footwear`, named apart so both live in `@roomate/content`.
+  - Why: one model of the feet, owned by Lane 6; the sound follows it rather than keeping its own.

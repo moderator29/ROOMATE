@@ -13,7 +13,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ShieldAlert, Send as SendIcon, UserRound } from 'lucide-react';
+import { ShieldAlert, Send as SendIcon, UserRound } from '../ui/icons/index.ts';
 import { coins, t } from '@roomate/content';
 import { canSend, contacts, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
 import { Button, Chip, Field, Panel, Screen, Sheet } from '../ui/index.ts';

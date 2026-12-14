@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
 import { SaveNotice } from '../screens/parts/SaveNotice.tsx';
 import {
@@ -33,9 +33,12 @@ import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
+import { GameReveal } from './GameReveal.tsx';
+import { motionMs } from '../ui/motion.ts';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useCityTone } from '../audio/useCityTone.ts';
+import { useOutdoorTone } from '../audio/useOutdoorTone.ts';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useAmbientLife } from '../audio/useAmbientLife.ts';
 import { useProfile } from '../state/profile.ts';
@@ -149,34 +152,45 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'play':
       return (
         <Suspense fallback={<SceneLoading />}>
-          <FlatScreen
-            characterId={characterId}
-            onSettings={() => {
-              go('settings');
-            }}
-            onLeave={() => {
-              go('home');
-            }}
-          />
+          <GameReveal>
+            <FlatScreen
+              characterId={characterId}
+              onSettings={() => {
+                go('settings');
+              }}
+              onLeave={() => {
+                go('home');
+              }}
+            />
+          </GameReveal>
         </Suspense>
       );
   }
 }
 
 /**
- * How long a screen change takes, start to finish. Matches `--dur-slow` in
- * tokens.css, which the stylesheet uses for the same animation: the timer
- * only decides when the outgoing screen is thrown away.
- */
-const TRANSITION_MS = 380;
-
-/**
- * Screens too heavy to keep alive for the length of a transition. The flat
- * is a WebGL scene with the whole apartment in it; crossing it with another
- * screen would mean two contexts and a stutter exactly where the game is
- * meant to feel smooth. These cut instead, and the incoming screen fades.
+ * Screens too heavy to slide. The flat is a WebGL scene with the whole
+ * apartment in it; sliding it across another screen would mean compositing a
+ * full 3D frame in motion exactly where the game is meant to feel smooth. A
+ * change to or from one of these is a flow hand-over instead (IDENTITY.md
+ * §5): a veil fades over the screen being left, the screens swap under it,
+ * and the veil lifts off the one arriving. Only one heavy screen is ever
+ * mounted, so there is never a second WebGL context.
  */
 const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
+
+/** How a screen change moves: a page sliding over, or a hand-over under a veil. */
+type Crossing = 'slide' | 'veil';
+
+interface Leaving {
+  readonly route: Route;
+  readonly kind: Crossing;
+  readonly ms: number;
+}
+
+function crossingMs(kind: Crossing): number {
+  return motionMs(kind === 'veil' ? '--motion-flow' : '--motion-enter');
+}
 
 /**
  * The shell. Owns the route, the transition between screens, the toast host
@@ -184,8 +198,9 @@ const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
  *
  * A screen change is a crossing, not a swap: the screen being left slides
  * and fades out under the one arriving, the way a phone moves between
- * pages. Both are on screen for one step, so nothing pops. Reduced motion
- * and the heavy routes above skip the crossing entirely.
+ * pages. Both are on screen for one step, so nothing pops. A change to or
+ * from a heavy route hands over under a veil instead. Reduced motion skips
+ * the crossing entirely.
  */
 export function Router(): React.JSX.Element {
   const route = useRouter((s) => s.route);
@@ -207,6 +222,11 @@ export function Router(): React.JSX.Element {
    */
   useCityTone();
   /*
+   * And the open air over it: the wind by weather, the Row's own night bed
+   * handing over from its day (Lane 29).
+   */
+  useOutdoorTone();
+  /*
    * And the music: a bright bed over the menus, a calm one under play. On
    * the shell for the same reason as the street's, and because the bed has
    * to survive a screen change rather than restart on it.
@@ -223,8 +243,23 @@ export function Router(): React.JSX.Element {
    * shell so every screen has it and none of them has to ask.
    */
   useEscapeBack();
-  const [leaving, setLeaving] = useState<Route | null>(null);
-  const shown = useRef(route);
+  /*
+   * The crossing is decided in render, not in an effect: the screen being
+   * left has to be on the very first frame of the change, or the frame
+   * between the two shows the shell's bare background.
+   */
+  const [shown, setShown] = useState(route);
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  /* How the current screen arrived. It outlives the crossing, so the screen
+     keeps its entrance class and never replays a different one. */
+  const [arrival, setArrival] = useState<Crossing>('slide');
+  if (shown !== route) {
+    setShown(route);
+    const kind: Crossing = HEAVY.has(shown) || HEAVY.has(route) ? 'veil' : 'slide';
+    setArrival(kind);
+    const ms = reducedMotion ? 0 : crossingMs(kind);
+    setLeaving(ms === 0 ? null : { route: shown, kind, ms });
+  }
   const orientation = useProfile((s) => s.settings.orientation);
 
   /*
@@ -254,37 +289,46 @@ export function Router(): React.JSX.Element {
     if (asked !== null) useRouter.setState({ route: asked, direction: 'forward' });
   }, []);
 
+  /* The timer only decides when the outgoing screen is thrown away; the
+     stylesheet runs the motion, and both read the same identity token. */
   useEffect(() => {
-    const previous = shown.current;
-    shown.current = route;
-    if (previous === route) return;
-    if (reducedMotion || HEAVY.has(previous) || HEAVY.has(route)) return;
-    setLeaving(previous);
+    if (leaving === null) return;
     const timer = window.setTimeout(() => {
       setLeaving(null);
-    }, TRANSITION_MS);
+    }, leaving.ms);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [route, reducedMotion]);
+  }, [leaving]);
 
   const back = direction === 'back';
+  const veil = leaving?.kind === 'veil';
+  const outClass = veil ? styles.flowOut : back ? styles.outBack : styles.outForward;
+  const inClass = arrival === 'veil' ? styles.flowIn : back ? styles.inBack : styles.inForward;
 
   return (
     <div className={styles.host}>
       {leaving === null ? null : (
         <div
-          key={`leaving-${leaving}`}
-          className={cx(styles.page, styles.under, back ? styles.outBack : styles.outForward)}
+          key={`leaving-${leaving.route}`}
+          className={cx(styles.page, styles.under, outClass)}
           aria-hidden="true"
           inert
         >
-          <Page route={leaving} />
+          <Page route={leaving.route} />
         </div>
       )}
-      <div key={route} className={cx(styles.page, back ? styles.inBack : styles.inForward)}>
+      <div key={route} className={cx(styles.page, inClass)}>
         <Page route={route} />
       </div>
+      {veil ? (
+        <div
+          key={`veil-${route}`}
+          className={styles.veil}
+          aria-hidden="true"
+          data-testid="flow-veil"
+        />
+      ) : null}
       {/* Over every screen: a phone held upright is asked to turn, unless
           its owner has said they would rather play that way. */}
       <RotateCard />

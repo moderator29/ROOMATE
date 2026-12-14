@@ -15,7 +15,7 @@
  */
 
 import { useState } from 'react';
-import { Flame, ShieldCheck } from 'lucide-react';
+import { Flame, ShieldCheck } from '../../ui/icons/index.ts';
 import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
 import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
 import { Button, Meter, Panel, Screen, Sheet, cx } from '../../ui/index.ts';

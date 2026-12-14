@@ -16,7 +16,7 @@
  * always drawn, rather than here, which is only drawn while it is open.
  */
 
-import { Heart, Smile, Soup } from 'lucide-react';
+import { Heart, Smile, Soup } from '../ui/icons/index.ts';
 import { HUD_METERS, type HudMeterKey } from '@roomate/content';
 import { NeedBar, useCountUp, useFlashOnChange } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';

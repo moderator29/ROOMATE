@@ -11,7 +11,7 @@
  */
 
 import { useState } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from '../../ui/icons/index.ts';
 import { t, type DenRow } from '@roomate/content';
 import { Button, Modal, Sheet, Toggle, cx, feedback } from '../../ui/index.ts';
 import styles from './rows.module.css';

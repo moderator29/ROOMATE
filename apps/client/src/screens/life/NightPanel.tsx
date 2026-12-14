@@ -8,7 +8,7 @@
  * so the total on the button is never a number the player has to trust.
  */
 
-import { Martini, TriangleAlert } from 'lucide-react';
+import { Martini, TriangleAlert } from '../../ui/icons/index.ts';
 import { tl, type CharacterId, type LifeCopyId } from '@roomate/content';
 import { canAffordNight, quoteNight, type NightLine } from '@roomate/sim';
 import { Button, Panel, SegmentedControl } from '../../ui/index.ts';

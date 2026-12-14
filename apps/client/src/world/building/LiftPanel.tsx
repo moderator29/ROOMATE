@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, MoveVertical } from 'lucide-react';
+import { ChevronDown, ChevronUp, MoveVertical } from '../../ui/icons/index.ts';
 import { LIFT_COPY, type PortalDef } from '@roomate/content';
 import { Sheet, cx, tap } from '../../ui/index.ts';
 import { liftRows, type LiftRow } from './liftCar.ts';

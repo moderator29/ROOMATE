@@ -6,6 +6,58 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Owner: Lane 25. Spec: `docs/design/IDENTITY.md`. Folders: `ui/icons/`, `ui/family.module.css`,
+`ui/motion.ts`, `ui/useInterfaceHour.ts`, `styles/identity.css`, `app/GameReveal`, `app/FlowMark`,
+`app/SceneLoading`, the crossing in `app/Router`.
+
+- [x] `docs/design/IDENTITY.md`: principles, icon family, control family, motion language, flows,
+      night, streak display, story skip, guards — **Implemented** (Lane 25).
+- [x] Icon family: every icon in the client through `ui/icons/` (snap to the size scale, one optical
+      stroke, `data-icon="family"`); 120 files moved off `lucide-react`; `ChipIcon` on the same stroke —
+      **Tested** (Lane 25): `tools/guards/identity.test.ts` "one icon family"; e2e "every icon on the
+      game screen belongs to the family".
+- [x] Control family `ui/family.module.css` (primary gold, secondary, ghost, danger, calm, icon key,
+      chip, skip; all states; 44 px touch); `Button`, `IconButton`, `Chip` compose it, APIs unchanged —
+      **Tested** (Lane 25): guard "one control family, every state drawn"; shots `docs/screens/lane25/`.
+- [x] Motion tokens and `motionMs`; the phone and the page crossing on them — **Tested** (Lane 25):
+      e2e `identity-flow.spec.ts` "game to phone eases in and out on the motion tokens".
+- [x] Flow: first page to game (flow veil, then the game-reveal veil lifting off the world) —
+      **Tested** (Lane 25): e2e "first page to game hands over under the veil", four sizes.
+- [x] Flow: game to any screen and back (phone app to shop, map, work) under the veil, never a cut —
+      **Implemented** (Lane 25), seen in `docs/screens/lane25/` flow frames.
+- [x] Story skip as a family member, composed by both story skips — **Tested** (Lane 25): guard
+      "story mode is skippable with the family skip".
+- [x] Night interface tokens via `html[data-hour]` from the HUDs — **Implemented** (Lane 25); night
+      shots wait on a night scene to shoot against (Lane 2).
+- [x] Reconciled with Lane 5's design system v2: family composes v2's `glass`, `row`, `reach`,
+      `reachChip`; primary is v2's off-white key; gold is `--c-earned`; choices in IDENTITY.md §0 —
+      **Tested** (Lane 25): guards, typecheck, lint, tests; `docs/screens/lane25/v2-game-844x390.png`,
+      `v2-phone-844x390.png`.
+- [x] Raw buttons composed onto the family in their own sheets (layout untouched): 8 left outside —
+      **Tested** (Lane 25): guard "buttons outside the family only go down" (baseline 8).
+
+Queue (deep-queue rule, ordered):
+
+1. [ ] Every [25] audit item closed with a guard each: icon sizes and strokes, home-drawn icon sets and
+       inline SVG, nine button families into one, durations off the scale, `--stagger`, one shared
+       enter/exit keyframe set, one flow veil (Curtain and PlaceTransition), reduced motion one way —
+       **In progress** (`--motion-quick` fixed).
+2. [ ] Every control onto the family: the last 8 (StatusChip, PlayNetBar, PlayerListPanel, ActionTag,
+       Avatar, the speech bubble) and the shared parts' inner wells — **In progress**.
+3. [ ] Night interface shot against Lane 2's night scene — **Blocked** on a night scene.
+4. [ ] Streak chip to IDENTITY.md §7, with Lane 4 — **Not started**.
+5. [ ] Empty, error and offline state art on the family — **Not started**.
+6. [ ] Transitions between every screen: map place panel, shop purchase card, story stage through the
+       veil with letterbox — **Not started**.
+7. [ ] Story screens on the family with skip (card, stage, decision shots) — **In progress**: skip and
+       options composed; shots in `tests/e2e/identity-flow.spec.ts`.
+8. [ ] Vehicle showroom (360°, views, interior, paint, compare, specs, price class) and premium purchase
+       card, models from Lane 30 — **Not started**.
+
+---
+
 ## Lane 26 — Homes by price tier (Cloud C, owner: Lane 26; 14 December 2026, late night)
 
 | Item                                                                                                                                                                                            | Status                                 | Evidence                                                                                                                                |
@@ -6574,3 +6626,68 @@ record — nothing underneath was rebuilt.
 - [ ] **Nothing counts the places found.** The record holds every place a
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
+
+## Lane 29 — Sound library and placement (14 December 2026, late night, cloud C)
+
+Owner: Lane 29. Catalogue: `docs/design/SOUND-CATALOGUE.md`; data
+`packages/content/src/sound/`; build `tools/audio/import-library.ts`.
+Lane 16 keeps the engine and the mix; until it lands, hooks are thin and go
+through `apps/client/src/audio/bus.ts`.
+
+- [x] **The catalogue** — **Implemented** (Lane 29): every category (district
+      beds day and night, venues, weather, vehicles, footsteps by surface,
+      doors, appliances, phone, story, rewards, crowds by density), live and
+      planned, with level, frequency and licence. Tests: `audio/catalogue.test.ts`.
+- [x] **First sourced set, 37 files** — **Tested**: barefoot pads on six
+      surfaces, door hardware, lift doors and bell, fan and AC, wind light and
+      strong, thunder in and out, the square's garden, fountain and night, the
+      Row's night. Licence read on each page; `ASSETS.csv` and `CREDITS.md`.
+- [x] **Wired in the running game** — **Implemented**: footsteps by surface
+      (barefoot default, lawns are grass), crossing cues on every portal (no
+      more fridge on doors), wind and Market Row's night bed (`useOutdoorTone`),
+      Fairlight Square (`SquareTone`), appliances by distance (`ApplianceTone`,
+      the Mend's vending machine), thunder and street AC in the timetable.
+- [x] **Rule tests** — **Tested**: no control sound, reward sounds only on a
+      guarded success path (`audio/rules.test.ts`); six synthesised files that
+      had no `ASSETS.csv` row now have one (SOUND.md leftover 13).
+- [x] **Night beds for every other district** — **Tested** (Lane 29): Larkhill,
+      the Old Lanes, Hillcrest, Tower Quay, Lampside, The Green, each its own
+      CC0 recording (a test fails on a shared one), keyed by district id in
+      `DISTRICT_NIGHT_BED` and played by `useOutdoorTone` in whichever district
+      the player stands. Heard today on Market Row; the others the day Lane 2
+      opens them.
+- [x] **Walla crowd beds by density** — **Tested**: sparse, busy, packed,
+      outdoors and in (six recordings, low-passed so no word is clear), on the
+      crowd share; `reportCrowdShare` for Lane 17's real count. Live on Market
+      Row, The Long Night, the grocer, the corner shop and the market hall.
+      A human listen for stray words is still owed.
+- [x] **Settings volume preview** — **Implemented**: silent while dragging,
+      one knock on release (`Slider.onRelease`); the Test sound button removed.
+      Coordinator ruling in `docs/DECISIONS.md`; guarded in `rules.test.ts`.
+      Queue, in the coordinator's order (deep queue rule, `docs/LANES.md`):
+
+1. [x] Night bed for every district — Tested (above).
+2. [x] Crowd walla by density — Tested (above).
+3. [ ] **Brand-category beds sourced** (food first: fried chicken, burgers,
+       pizza; coffee; supermarket; pharmacy), into `BRAND_CATEGORY_BED` — Next.
+4. [ ] **Shoe footsteps from the feet model** — In progress: the table is
+       keyed by Lane 6's five kinds (`StepFootwear`) and `Footsteps` takes
+       `feet`; passing `feetOf(...)` waits for
+       `packages/sim/src/interact/feet.ts` to reach Cloud C.
+5. [ ] **Vehicle engine sets** (car, motorbike, bus: idle, pull-away,
+       pass-by), catalogued for Lane 12 and Lane 30 — Not started.
+6. [ ] **Story cue per district** (D-S2, `STORY-SOUND.md`) — Not started.
+7. [ ] **Every catalogue sound placed**: no "Planned" row left — Not started.
+8. [ ] **Intake with Lane 16** (Opus and loudness per class) and first-pack
+       sizing with Lane 23 — Not started.
+
+- [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
+      loops are in the pack).
+- [ ] **Fan and AC switch sounds** need a device state (Lane 7) — Blocked.
+- Needs improvement (found in the survey):
+  - [ ] `PlaceTransition` crossings now sound right, but the stairwell has no
+        bed of its own (it plays the flat's pipes). Owner Lane 16.
+  - [ ] Whether the Settings volume preview may make a sound at all is a
+        founder question (it is a control). Now a knock, never a coin.
+  - [ ] All beds are still MP3 only; Opus and loudness normalisation wait for
+        Lane 16's intake (D-S5). Lane 29 files are peak-normalised meanwhile.

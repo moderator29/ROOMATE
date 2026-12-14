@@ -18,7 +18,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Coins, Link2, RotateCw, Users, WifiOff } from 'lucide-react';
+import { Coins, Link2, RotateCw, Users, WifiOff } from '../../ui/icons/index.ts';
 import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';

@@ -15,7 +15,7 @@
 
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, ChevronsRight, Coins } from 'lucide-react';
+import { ChevronRight, ChevronsRight, Coins } from '../../ui/icons/index.ts';
 import {
   CHAPTERS,
   formatCoinsFull,

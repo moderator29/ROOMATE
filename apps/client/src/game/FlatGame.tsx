@@ -51,6 +51,7 @@ import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
+import { ApplianceTone } from '../audio/ApplianceTone.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
@@ -523,6 +524,8 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
+            {/* The room's machines, by distance: a fan, a vending machine. */}
+            <ApplianceTone motion={motion} objects={interior.objects} />
             {inMend ? (
               <>
                 {/* The Mend has its own people and its own sound. */}

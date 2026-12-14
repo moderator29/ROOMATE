@@ -66,7 +66,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -122,6 +122,6 @@
 
   .condition {
     font-family: var(--font-display);
-    color: var(--c-cream);
+    color: var(--id-text);
   }
 }

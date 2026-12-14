@@ -7,7 +7,7 @@
  * in reverse, in coral, with no chime: paying rent is not a reward.
  */
 
-import { Coins } from 'lucide-react';
+import { Coins } from '../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';

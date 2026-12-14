@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from 'lucide-react';
+import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,

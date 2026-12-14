@@ -12,7 +12,7 @@ import {
   Store,
   Trophy,
   Users,
-} from 'lucide-react';
+} from '../shell/icons.ts';
 import type { TabItem } from '../ui/index.ts';
 import type { Route } from '../state/router.ts';
 

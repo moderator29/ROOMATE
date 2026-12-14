@@ -28,7 +28,7 @@ import {
   Tag,
   TrendingDown,
   Users,
-} from 'lucide-react';
+} from '../../shell/icons.ts';
 import {
   LIGHTS_OUT_NOTE,
   LIGHTS_OUT_TITLE,

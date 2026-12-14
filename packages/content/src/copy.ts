@@ -94,7 +94,7 @@ export const SHELL_COPY = {
   'spin.reveal.unchecked': 'This draw did not check out. Tell us in Help.',
   'spin.action.movein': 'Move in',
   'spin.action.cast': 'Meet the cast',
-  'spin.action.respin': 'Ask for a re-spin',
+  'spin.action.respin': 'Re-spin',
   'spin.respin.title': 'Start again as someone else?',
   'spin.respin.body': 'Your standing with this flat stays with this raccoon.',
   'spin.respin.go': 'Re-spin',

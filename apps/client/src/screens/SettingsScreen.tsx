@@ -11,7 +11,7 @@ import {
   SunMedium,
   Trees,
   Volume2,
-} from 'lucide-react';
+} from '../shell/icons.ts';
 import {
   Button,
   Modal,

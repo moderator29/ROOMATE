@@ -1,0 +1,37 @@
+{
+  "id": "ph-desk-lamp-arm-01",
+  "file": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
+  "bytes": 1082580,
+  "triangles": 24102,
+  "vertices": 18506,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "desk_lamp_arm_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 111090
+    },
+    {
+      "name": "desk_lamp_arm_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 121620
+    },
+    {
+      "name": "desk_lamp_arm_01_metal-desk_lamp_arm_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 110234
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.202, 0.893, 0.614],
+  "min": [-0.118, -0.088, -0.297],
+  "max": [0.083, 0.805, 0.317]
+}

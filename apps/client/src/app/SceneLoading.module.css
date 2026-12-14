@@ -15,7 +15,7 @@
     ),
     var(--c-identity-night-deep);
   color: var(--c-cream-soft);
-  animation: fade var(--dur-slow) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
 .stack {

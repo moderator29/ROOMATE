@@ -21,9 +21,6 @@ const GROCER = `${DISTRICT}/block-d/green-crate`;
 const SHOWROOM = `${DISTRICT}/block-g/long-room`;
 const LAMPSIDE = 'mainland/riverside/lampside';
 
-/** The cab across Market Row: twenty Coins, and four minutes of waiting. */
-const CAB_MINOR = 2000;
-
 const PROFILE = {
   name: 'Scrapper',
   characterId: 'boss',
@@ -168,20 +165,28 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(page.getByTestId('map-screen')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId(`row-${MARKET_HALL}`).click();
   await expect(page.getByTestId(`new-${MARKET_HALL}`)).toContainText('First visit pays');
+  const panelWalk = await page.getByTestId('panel-walk').innerText();
   await page.getByTestId('panel-go').click();
 
   /* The confirmation: the ways there, priced and timed, nothing charged yet. */
   const go = page.getByTestId('go-panel');
   await expect(go).toBeVisible();
   await expect(page.getByTestId('travel-walk')).toBeVisible();
-  await expect(page.getByTestId('travel-cab')).toBeVisible();
+  await expect(page.getByTestId('travel-taxi')).toBeVisible();
   await expect(go).toContainText('Nothing is charged until you set off.');
   await settle(page);
   await shoot(page, `go-confirm-${size}`);
   expect(await purseOf(page)).toBe(54_000);
 
-  await page.getByTestId('travel-cab').click();
-  await expect(page.getByTestId('travel-cab')).toHaveAttribute('aria-checked', 'true');
+  /* The confirm step and the panel agree: one walk, measured once. */
+  const walkMinutes = Number(await page.getByTestId('travel-walk').getAttribute('data-minutes'));
+  expect(walkMinutes).toBeGreaterThan(0);
+  await expect(page.getByTestId('travel-walk')).toContainText(panelWalk);
+  const taxi = page.getByTestId('travel-taxi');
+  const fare = Number(await taxi.getAttribute('data-fare-minor'));
+  expect(fare).toBeGreaterThan(0);
+  await taxi.click();
+  await expect(taxi).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('go-confirm').click();
   const card = page.getByTestId('journey-card');
   await expect(card).toBeVisible();
@@ -202,7 +207,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(paid).toBeVisible();
   const reward = Number(await paid.getAttribute('data-discovery-minor'));
   expect(reward).toBeGreaterThan(0);
-  expect(await purseOf(page)).toBe(54_000 - CAB_MINOR + reward);
+  expect(await purseOf(page)).toBe(54_000 - fare + reward);
 
   /* Landed on the street, at the hall's door. */
   await expect(page.locator('[data-arrival-place]')).toHaveAttribute(
@@ -223,7 +228,7 @@ test('a fare the purse cannot take is refused, walking stays free', async ({ pag
   await expect(page.getByTestId('map-screen')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId(`row-${MARKET_HALL}`).click();
   await page.getByTestId('panel-go').click();
-  await expect(page.getByTestId('travel-cab')).toBeDisabled();
+  await expect(page.getByTestId('travel-taxi')).toBeDisabled();
   await expect(page.getByTestId('travel-walk')).toBeEnabled();
   await expect(page.getByTestId('travel-walk')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('go-back').click();

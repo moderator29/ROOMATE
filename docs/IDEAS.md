@@ -2303,6 +2303,14 @@ wording below.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
 
+## Lane 17 — city life (14 December 2026, late night)
+
+- **Stop at the back of the line.** A walker who will pause at a busy kerb stops where the line ends rather than walking to the kerb and stepping back: plan the pause point from the post office before the walk arrives. Removes the last visible correction in the crowd. Small to medium.
+- **Pairs walk shoulder to shoulder.** Groups with a 0.6 m in-group gap (CITY-LIFE §3) are the single biggest difference between our street and the retail reference. Medium.
+- **A crowd heat strip in the debug harness.** Colour each pavement ring by people per metre at the current hour, so tuning `CROWD.posts` and the hour curve is looking, not guessing. Small.
+- **Pigeons that scatter.** A seeded flock on each plaza that lifts when anybody walks through it: cheap, instantly reads as a real city, and gives the player something to run at. Small to medium.
+- **Doors that people use.** The 0.4 s turn-and-fade at shop doors, with a bag on the way out, makes shops look trading from the street. Medium.
+
 - **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
   queue outside sways and a few heads turn to the door. Small: the rig already
   knows the bar; one event out of the engine.

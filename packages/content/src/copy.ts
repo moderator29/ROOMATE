@@ -75,6 +75,9 @@ export const SHELL_COPY = {
   'home.slogan': 'Slow is smooth. Smooth is fast.',
   'home.banner.line': 'Flat 3B is still standing.',
   'home.banner.sub': 'Four raccoons, one kitchen, rent every week.',
+  'home.xp': '{into} / {span} XP',
+  'home.row.look.title': 'Change your look',
+  'home.row.look.subtitle': 'Fur, face and what you wear',
   'home.player.unnamed': 'New roommate',
 
   // Tabs
@@ -396,6 +399,7 @@ export const SHELL_COPY = {
   'rotate.art': 'A phone turning on its side',
 
   // Settings: how you hold it, and what the camera does
+  'settings.view.heading': 'View',
   'settings.screen.heading': 'Screen',
   'settings.orientation.label': 'How you hold it',
   'settings.orientation.sideways': 'Sideways',
@@ -891,6 +895,14 @@ export const SHELL_COPY = {
   'nav.zoom.in': 'Zoom in',
   'nav.zoom.out': 'Zoom out',
   'nav.locate': 'Show where you are',
+  'nav.taxi.near': 'Too close for a taxi. It is a short walk.',
+  'nav.taxi.hours': 'No taxis at this hour.',
+  'nav.taxi.here': 'You are already here.',
+  'nav.taxi.nowhere': 'No taxi goes there.',
+  'nav.way.taxi': '{wait} min wait',
+  'nav.way.ride': '{lines}, leaves {time}',
+  'nav.way.best': 'Best',
+  'nav.paid.note': '{way} to {place}',
   'nav.group': '{name} and {count} more here. Tap to look closer.',
   'map.none.here': 'Nothing of that kind here. Try another filter.',
 

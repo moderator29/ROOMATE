@@ -2134,3 +2134,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **D-S5. Sounds ship as Opus in WebM with an MP3 fallback, normalised to a loudness target per class.**
   - What: ffmpeg in the intake tool, howler in the client. No new dependency.
   - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
+
+## 14 December 2026, late night: Lane 13, nightlife
+
+- **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
+  Late Lane (the club street) meet at a chamfered corner. Why: Lampside is already
+  listed as the district of "clubs, bars and late buses" and has a district card in
+  `docs/design/DISTRICT-KITS.md`; a second nightlife district would split the night.
+- **Five venues, two of them from the brand bible.** What: The Deep End and Half
+  Measures keep Lane 11's data; Thin Air (rooftop), Loud Neighbours (live music) and
+  Small Hours (late food) are new, written in Lane 11's `Brand` shape and offered to
+  the bible. Why: one source per brand.
+- **The Deep End is a club in old public baths.** What: the drained pool is the dance
+  floor, the DJ plays from the high-board platform. Why: one memorable identity per
+  venue, and nothing a real club owns.
+- **Entry rules are checkable and fair.** What: door price or ticket, capacity, group
+  cap, last entry, a dress rule (`any`, `no-sleepwear`, `smart`) read from worn tags,
+  and "too wobbly" from needs. No age gate: the game has none. Barefoot is never a
+  reason to refuse (barefoot by default).
+- **Tickets are a server intent like buying a vehicle.** What: `buyTicket` sends an
+  event id and a request id only; the server builds tonight's programme, reads the
+  price from content and debits through the wallet; a repeated request id moves no
+  money. Why: the client never sends a price, and a ticket is announced only after the
+  transaction succeeded.
+- **A scoped bloom, with no new dependency.** What: the quarter uses three's own
+  `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
+  the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
+  absorbs this when theirs lands.

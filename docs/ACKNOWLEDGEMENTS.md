@@ -50,6 +50,38 @@ and VEHICLES.
     and a recorded listen.
 - **First task now:** the map is done. Next is the engine (queue item 2).
 
+## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
+
+Read in full on 14 December: `CLAUDE.md`, `docs/BUILD-FLOW.md` (team tables, new
+districts, machine rule), `docs/LANES.md` (rules and the last three sections),
+`docs/QUALITY-BAR.md`, `docs/research/nightlife.md`, `docs/design/DISTRICT-KITS.md`
+(Lampside), and the founder's prompt
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, its §6
+and §8 line by line. Frames studied: `ref-nightlife-boulevard-neon-facades.jpg`,
+`ref-nightclub-district-signage.jpg`, `ref-board-nightlife.jpg`,
+`ref-night-corner-cafe.jpg`.
+
+- **Ownership:** the nightlife quarter in Lampside (Lantern Parade and Late Lane), its
+  venues, clubs and bars (moved from Lane 11), the events system. Folders
+  `world/nightlife/`, `content/nightlife/`, `sim/events/`.
+- **Deliverables:** `docs/design/NIGHTLIFE.md`; the events system (programme, tickets
+  through the real wallet, capacity, entry rules) with a zod-validated intent; the
+  quarter exterior by night and by day; The Deep End's full interior; the other four
+  venues.
+- **Dependencies:** Lane 2 (placement and the render pipeline), Lane 10 (building kit
+  swap-in), Lane 11 (brand bible), Lane 3 (dance clips), Lane 16 (music), Lane 17
+  (night crowds), Lane 4 (phone card), Lane 15 (map pins and journeys), Lanes 12 and
+  14 (taxis, night bus).
+- **Testing duty:** pure rules tested in vitest (programme determinism, exact debits,
+  refusals, idempotent request ids, entry rules); server handler tested; every heavy
+  command through `tools/dev/heavy.sh`.
+- **Visual-quality duty:** every frame shot at 844x390, 780x360, 1180x820 and 1440x900,
+  by night and by day, beside its reference, asking whether anyone could tell it is a
+  life-sim; night is a lighting model of its own, never a dark overlay; one accent per
+  venue; no real brand, venue, artist or game.
+- **First task now:** the design brief, then the events system, because the poster
+  wall, the door and the phone all read it.
+
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
 Read in full on 14 December: QUALITY-BAR.md with the 19:00 addition, the master directive

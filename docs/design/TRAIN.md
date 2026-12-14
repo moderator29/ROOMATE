@@ -34,14 +34,14 @@ never offers a train where no rail runs.
 
 ## 2. What exists, and what this replaces
 
-| Existing                                                                          | Status                                                                                                                                  |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `content/transit/routes.ts`, `sim/transit/timetable.ts`: **the Loop**, Market Row | Kept as the Row's own bus. It stays a ring of seven kerbs; the network treats it as bus route `L` and plans across it.                  |
-| `content/transit/fares.ts`, `sim/transit/fare.ts`: the Flag (taxi) and the Loop   | Kept. Taxis stay Lane 12's. The Tailway's fares are a separate table (`content/rail/fares.ts`).                                         |
-| `content/city/travel.ts`, `packages/world/src/travel.ts`: `train` and `bus` kinds | Generic modes priced by distance. **Superseded for rail, bus and ferry** by the network planner; Lane 15 swaps the call (§11).          |
-| `sim/travel/journey.ts`: a journey priced and timed before a coin moves           | Kept. A Tailway journey is a `JourneyPlan` whose `minutes` and `coins` come from the planner.                                           |
-| `docs/design/VEHICLES.md` §7 buses; `AIRPORT.md` "shuttle" and "train"            | Buses as a network and the airport rail link move here. Bus vehicles, their models and their driving in traffic stay Lane 12's.        |
-| Lane 1's people-in-a-place (`content/city/people.ts`, `world/people/`)            | Used for every station's waiting people, queues at the machines and staff, once merged. Until then the station seats its own people.   |
+| Existing                                                                          | Status                                                                                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `content/transit/routes.ts`, `sim/transit/timetable.ts`: **the Loop**, Market Row | Kept as the Row's own bus. It stays a ring of seven kerbs; the network treats it as bus route `L` and plans across it.               |
+| `content/transit/fares.ts`, `sim/transit/fare.ts`: the Flag (taxi) and the Loop   | Kept. Taxis stay Lane 12's. The Tailway's fares are a separate table (`content/rail/fares.ts`).                                      |
+| `content/city/travel.ts`, `packages/world/src/travel.ts`: `train` and `bus` kinds | Generic modes priced by distance. **Superseded for rail, bus and ferry** by the network planner; Lane 15 swaps the call (§11).       |
+| `sim/travel/journey.ts`: a journey priced and timed before a coin moves           | Kept. A Tailway journey is a `JourneyPlan` whose `minutes` and `coins` come from the planner.                                        |
+| `docs/design/VEHICLES.md` §7 buses; `AIRPORT.md` "shuttle" and "train"            | Buses as a network and the airport rail link move here. Bus vehicles, their models and their driving in traffic stay Lane 12's.      |
+| Lane 1's people-in-a-place (`content/city/people.ts`, `world/people/`)            | Used for every station's waiting people, queues at the machines and staff, once merged. Until then the station seats its own people. |
 
 ## 3. Why go
 
@@ -68,38 +68,38 @@ inside its district.
 
 ### 4.1 Stations and stops
 
-| Id                 | Name               | District (proposed centre)        | Served by                                  | Kind                                  |
-| ------------------ | ------------------ | --------------------------------- | ------------------------------------------ | ------------------------------------- |
-| `central`          | Riverside Central  | Ring Road seam, (180, 0)          | Copper, Moss, Glide, Express, buses 1 4 7 N | Hub: glass hall, 6 platforms, bus station |
-| `tower-quay`       | Tower Quay         | Tower Quay (440, 40)              | Moss, Glide, bus 1 7, river ferry steps    | Elevated, two levels                  |
-| `lampside`         | Lampside           | Lampside (380, -260)              | Copper, bus 1 N                            | Cut-and-cover, street hall            |
-| `hillcrest`        | Hillcrest          | Hillcrest (60, -440)              | Copper, bus 1 4                            | Surface, stone and glass              |
-| `larkhill`         | Larkhill           | Larkhill (-360, -160)             | Copper (terminus), bus 1 N                 | Surface, timber canopy                |
-| `old-lanes`        | Old Lanes          | Old Lanes (-60, 330)              | Moss, bus 1, river ferry landing           | Older brick hall, kept at full detail |
-| `the-green`        | The Green          | The Green (-420, 300)             | Moss (terminus), bus 1, river ferry        | Park station, timber and glass        |
-| `harbour`          | Harbour            | Waterfront (380, 420)             | Moss (terminus), Express, bus 1, ferries   | Waterfront interchange with the pier  |
-| `airport-parkway`  | Airport Parkway    | Airport district, car parks       | Glide, bus 7                               | Elevated, beside the multi-storey     |
-| `airport-terminal` | Airport Terminal   | Airport district, terminal kerb   | Glide (terminus), bus 7                    | Elevated, bridge into departures      |
-| `saltmere`         | Saltmere Central   | Saltmere (5200, -1800), listed    | Express (terminus)                         | The other city's station, listed      |
-| `villa-gate`       | Villa Gate         | Villa estate gate, bus only       | bus 4 (terminus)                           | Bus stop with shelter                 |
-| `central-bus`      | Central Bus Station | Beside Riverside Central (200, 60) | buses 1 4 7 N                             | Bus terminal: 8 bays, a hall          |
+| Id                 | Name                | District (proposed centre)         | Served by                                   | Kind                                      |
+| ------------------ | ------------------- | ---------------------------------- | ------------------------------------------- | ----------------------------------------- |
+| `central`          | Riverside Central   | Ring Road seam, (180, 0)           | Copper, Moss, Glide, Express, buses 1 4 7 N | Hub: glass hall, 6 platforms, bus station |
+| `tower-quay`       | Tower Quay          | Tower Quay (440, 40)               | Moss, Glide, bus 1 7, river ferry steps     | Elevated, two levels                      |
+| `lampside`         | Lampside            | Lampside (380, -260)               | Copper, bus 1 N                             | Cut-and-cover, street hall                |
+| `hillcrest`        | Hillcrest           | Hillcrest (60, -440)               | Copper, bus 1 4                             | Surface, stone and glass                  |
+| `larkhill`         | Larkhill            | Larkhill (-360, -160)              | Copper (terminus), bus 1 N                  | Surface, timber canopy                    |
+| `old-lanes`        | Old Lanes           | Old Lanes (-60, 330)               | Moss, bus 1, river ferry landing            | Older brick hall, kept at full detail     |
+| `the-green`        | The Green           | The Green (-420, 300)              | Moss (terminus), bus 1, river ferry         | Park station, timber and glass            |
+| `harbour`          | Harbour             | Waterfront (380, 420)              | Moss (terminus), Express, bus 1, ferries    | Waterfront interchange with the pier      |
+| `airport-parkway`  | Airport Parkway     | Airport district, car parks        | Glide, bus 7                                | Elevated, beside the multi-storey         |
+| `airport-terminal` | Airport Terminal    | Airport district, terminal kerb    | Glide (terminus), bus 7                     | Elevated, bridge into departures          |
+| `saltmere`         | Saltmere Central    | Saltmere (5200, -1800), listed     | Express (terminus)                          | The other city's station, listed          |
+| `villa-gate`       | Villa Gate          | Villa estate gate, bus only        | bus 4 (terminus)                            | Bus stop with shelter                     |
+| `central-bus`      | Central Bus Station | Beside Riverside Central (200, 60) | buses 1 4 7 N                               | Bus terminal: 8 bays, a hall              |
 
 Plus the seven kerbs of the Loop in Market Row (`content/transit/routes.ts`).
 
 ### 4.2 Lines
 
-| Id        | Name               | Kind                                        | Stations, in order                                                   | Service                  | Headway (sim min) | Speed  |
-| --------- | ------------------ | ------------------------------------------- | -------------------------------------------------------------------- | ------------------------ | ----------------- | ------ |
-| `copper`  | Copper Line        | Metro, 4 cars, surface and cut              | Larkhill, Hillcrest, Lampside, Riverside Central                     | 05:30 to 00:30           | 20                | 55 kph |
-| `moss`    | Moss Line          | Metro, 4 cars, surface and viaduct          | The Green, Old Lanes, Riverside Central, Tower Quay, Harbour         | 05:30 to 00:30           | 20                | 55 kph |
-| `glide`   | the Glide          | Automated, 3 cars, beam on a viaduct        | Riverside Central, Tower Quay, Airport Parkway, Airport Terminal     | 04:30 to 01:00           | 20                | 70 kph |
-| `express` | Saltmere Express   | Intercity, 6 cars, two classes              | Riverside Central, Harbour, Saltmere Central                         | 06:00 to 22:00           | 120               | 140 kph on the coast |
-| `bus-1`   | 1 Ring Road        | Bus, orbital                                | Central Bus Station, Tower Quay, Lampside, Hillcrest, Larkhill, The Green, Old Lanes, Harbour, back | 05:00 to 00:00 | 15 | 26 kph |
-| `bus-4`   | 4 The Hills        | Bus                                         | Central Bus Station, Hillcrest, Villa Gate                           | 06:00 to 23:00           | 20                | 28 kph |
-| `bus-7`   | 7 Airport          | Bus, luggage racks                          | Central Bus Station, Tower Quay, Airport Parkway, Airport Terminal   | 04:00 to 01:00           | 30                | 40 kph |
-| `bus-n`   | N Night bus        | Bus, night only                             | Lampside, Central Bus Station, Block Gate (Market Row), Larkhill     | 23:00 to 05:00           | 30                | 30 kph |
-| `ferry-river` | River Ferry    | River boat, 60 seats                        | Harbour Pier, Tower Quay Steps, Old Lanes Landing, The Green Landing | 07:00 to 22:00           | 30                | 18 kph |
-| `ferry-coast` | Saltmere Ferry | Coastal ferry, decks and a café             | Harbour Pier, Saltmere Pier                                          | 08:00, 13:00, 18:00      | fixed             | 150 min crossing |
+| Id            | Name             | Kind                                 | Stations, in order                                                                                  | Service             | Headway (sim min) | Speed                |
+| ------------- | ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------- | ----------------- | -------------------- |
+| `copper`      | Copper Line      | Metro, 4 cars, surface and cut       | Larkhill, Hillcrest, Lampside, Riverside Central                                                    | 05:30 to 00:30      | 20                | 55 kph               |
+| `moss`        | Moss Line        | Metro, 4 cars, surface and viaduct   | The Green, Old Lanes, Riverside Central, Tower Quay, Harbour                                        | 05:30 to 00:30      | 20                | 55 kph               |
+| `glide`       | the Glide        | Automated, 3 cars, beam on a viaduct | Riverside Central, Tower Quay, Airport Parkway, Airport Terminal                                    | 04:30 to 01:00      | 20                | 70 kph               |
+| `express`     | Saltmere Express | Intercity, 6 cars, two classes       | Riverside Central, Harbour, Saltmere Central                                                        | 06:00 to 22:00      | 120               | 140 kph on the coast |
+| `bus-1`       | 1 Ring Road      | Bus, orbital                         | Central Bus Station, Tower Quay, Lampside, Hillcrest, Larkhill, The Green, Old Lanes, Harbour, back | 05:00 to 00:00      | 15                | 26 kph               |
+| `bus-4`       | 4 The Hills      | Bus                                  | Central Bus Station, Hillcrest, Villa Gate                                                          | 06:00 to 23:00      | 20                | 28 kph               |
+| `bus-7`       | 7 Airport        | Bus, luggage racks                   | Central Bus Station, Tower Quay, Airport Parkway, Airport Terminal                                  | 04:00 to 01:00      | 30                | 40 kph               |
+| `bus-n`       | N Night bus      | Bus, night only                      | Lampside, Central Bus Station, Block Gate (Market Row), Larkhill                                    | 23:00 to 05:00      | 30                | 30 kph               |
+| `ferry-river` | River Ferry      | River boat, 60 seats                 | Harbour Pier, Tower Quay Steps, Old Lanes Landing, The Green Landing                                | 07:00 to 22:00      | 30                | 18 kph               |
+| `ferry-coast` | Saltmere Ferry   | Coastal ferry, decks and a café      | Harbour Pier, Saltmere Pier                                                                         | 08:00, 13:00, 18:00 | fixed             | 150 min crossing     |
 
 Every line runs **both ways** (the ring bus and the Loop run one way, as rings do). A
 line's first and last times are departures from its first stop; the reverse direction
@@ -170,12 +170,12 @@ mullions, real glass with a visible inside.
 
 ### 5.2 Every other station (one kit, four sizes)
 
-| Size            | Example                      | Hall                                     | Platforms             |
-| --------------- | ---------------------------- | ---------------------------------------- | --------------------- |
-| Hub             | Riverside Central            | Tall glass hall and canopy, two levels   | 8                     |
-| Interchange     | Tower Quay, Harbour          | Elevated glass box over the street, lifts and stairs | 2 to 4 (+ pier at Harbour) |
-| Local           | Hillcrest, Larkhill, Old Lanes, The Green, Lampside | A street hall the size of a shop, a canopy | 2, side platforms |
-| Elevated halt   | Airport Parkway, Airport Terminal | Glass box on the viaduct, a bridge to the car park or the terminal | 2 on the beam |
+| Size          | Example                                             | Hall                                                               | Platforms                  |
+| ------------- | --------------------------------------------------- | ------------------------------------------------------------------ | -------------------------- |
+| Hub           | Riverside Central                                   | Tall glass hall and canopy, two levels                             | 8                          |
+| Interchange   | Tower Quay, Harbour                                 | Elevated glass box over the street, lifts and stairs               | 2 to 4 (+ pier at Harbour) |
+| Local         | Hillcrest, Larkhill, Old Lanes, The Green, Lampside | A street hall the size of a shop, a canopy                         | 2, side platforms          |
+| Elevated halt | Airport Parkway, Airport Terminal                   | Glass box on the viaduct, a bridge to the car park or the terminal | 2 on the beam              |
 
 Bus stops: a **shelter** (glass, a bench, a lit timetable panel showing the real next
 buses, the route numbers, a bin), the kerb marked with a bus bay and the word BUS. The
@@ -240,19 +240,19 @@ announced until the debit has succeeded.
 
 ### 7.1 Fares
 
-| Ticket                        | Price (coins)                    | Valid for                                                        |
-| ----------------------------- | -------------------------------- | ---------------------------------------------------------------- |
-| Metro single, one zone        | 5                                | Copper and Moss inside zone 1, 120 sim minutes                   |
-| Metro single, two zones       | 7                                | Copper and Moss across zones 1 and 2, 120 sim minutes            |
-| The Glide, to or from the airport | 12                           | The Glide plus one metro connection, 150 sim minutes             |
-| Bus, any route                | 4                                | Any number of buses for 60 sim minutes (one tap)                 |
-| Night bus                     | 6                                | As a bus ticket, 23:00 to 05:00                                  |
-| The Loop (Market Row)         | 6 (unchanged)                    | One ride, as today                                               |
-| River Ferry                   | 5                                | One crossing to any landing                                      |
-| Saltmere Express, Standard    | 48                               | One journey, seat reserved                                       |
-| Saltmere Express, First       | 85                               | One journey, a wider seat and a hot drink                        |
-| Saltmere Ferry                | 30                               | One crossing                                                     |
-| **Day cap**                   | 16                               | Once metro, Glide, bus and River Ferry fares in one sim day reach 16, the rest of that day is free. Shown on the receipt as "Day cap reached". |
+| Ticket                            | Price (coins) | Valid for                                                                                                                                      |
+| --------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metro single, one zone            | 5             | Copper and Moss inside zone 1, 120 sim minutes                                                                                                 |
+| Metro single, two zones           | 7             | Copper and Moss across zones 1 and 2, 120 sim minutes                                                                                          |
+| The Glide, to or from the airport | 12            | The Glide plus one metro connection, 150 sim minutes                                                                                           |
+| Bus, any route                    | 4             | Any number of buses for 60 sim minutes (one tap)                                                                                               |
+| Night bus                         | 6             | As a bus ticket, 23:00 to 05:00                                                                                                                |
+| The Loop (Market Row)             | 6 (unchanged) | One ride, as today                                                                                                                             |
+| River Ferry                       | 5             | One crossing to any landing                                                                                                                    |
+| Saltmere Express, Standard        | 48            | One journey, seat reserved                                                                                                                     |
+| Saltmere Express, First           | 85            | One journey, a wider seat and a hot drink                                                                                                      |
+| Saltmere Ferry                    | 30            | One crossing                                                                                                                                   |
+| **Day cap**                       | 16            | Once metro, Glide, bus and River Ferry fares in one sim day reach 16, the rest of that day is free. Shown on the receipt as "Day cap reached". |
 
 Zones: **zone 1** is Riverside Central, Tower Quay, Lampside, Old Lanes and Harbour;
 **zone 2** is Larkhill, Hillcrest and The Green; the airport stations are the Glide's
@@ -361,7 +361,10 @@ Never a joke about a fare amount: the amount is always plain.
 ```ts
 export type TailwayMode = 'metro' | 'glide' | 'intercity' | 'bus' | 'ferry';
 export type TailwayStopKind = 'station' | 'bus-stop' | 'bus-station' | 'pier';
-export interface CityPoint { readonly x: number; readonly z: number }
+export interface CityPoint {
+  readonly x: number;
+  readonly z: number;
+}
 
 export interface TailwayStop {
   readonly id: string;
@@ -401,24 +404,39 @@ walking to be offered) and the copy (`RAIL_COPY`) are all in the same folder.
 
 ### 11.2 Sim (`packages/sim/src/transit/network/`, pure)
 
-| Function                                          | Returns                                                                          |
-| ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `tripsOf(line, direction)`                        | Every trip of the day: its number and the minute it leaves the first stop        |
-| `stopTimes(line, direction, trip)`                | Arrive and depart minute at every stop                                           |
-| `vehiclesOn(line, minute)`                        | Every vehicle in service: distance along the track, point, heading, stop, doors  |
-| `platformShow(line, stop, direction, minute)`     | The platform's phase, the trip, the train's offset from its stop mark, doors 0-1 |
-| `departuresAt(stop, minute, count)`               | The board's rows                                                                 |
-| `quoteTicket(fromStop, toStop, minute, cls?)`     | A ticket quote in minor units, or the refusal                                    |
-| `buyTicket(wallet, quote, rng, clock)`            | The debited wallet and the ticket, or the refusal; uses the Jar's `debit`        |
-| `gateCheck(ticket, stop, minute)`                 | Open, or why not                                                                 |
-| `planJourneys(from, to, minute, options?)`        | **Lane 15's call**: the journey options (below)                                  |
+| Function                                      | Returns                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `tripsOf(line, direction)`                    | Every trip of the day: its number and the minute it leaves the first stop        |
+| `stopTimes(line, direction, trip)`            | Arrive and depart minute at every stop                                           |
+| `vehiclesOn(line, minute)`                    | Every vehicle in service: distance along the track, point, heading, stop, doors  |
+| `platformShow(line, stop, direction, minute)` | The platform's phase, the trip, the train's offset from its stop mark, doors 0-1 |
+| `departuresAt(stop, minute, count)`           | The board's rows                                                                 |
+| `quoteTicket(fromStop, toStop, minute, cls?)` | A ticket quote in minor units, or the refusal                                    |
+| `buyTicket(wallet, quote, rng, clock)`        | The debited wallet and the ticket, or the refusal; uses the Jar's `debit`        |
+| `gateCheck(ticket, stop, minute)`             | Open, or why not                                                                 |
+| `planJourneys(from, to, minute, options?)`    | **Lane 15's call**: the journey options (below)                                  |
 
 ```ts
 export type JourneyLeg =
-  | { readonly kind: 'walk'; readonly from: CityPoint; readonly to: CityPoint; readonly metres: number; readonly minutes: number }
-  | { readonly kind: 'ride'; readonly lineId: string; readonly mode: TailwayMode; readonly fromStop: string;
-      readonly toStop: string; readonly departs: number; readonly arrives: number; readonly stops: number;
-      readonly platform: string | null; readonly direction: 0 | 1 };
+  | {
+      readonly kind: 'walk';
+      readonly from: CityPoint;
+      readonly to: CityPoint;
+      readonly metres: number;
+      readonly minutes: number;
+    }
+  | {
+      readonly kind: 'ride';
+      readonly lineId: string;
+      readonly mode: TailwayMode;
+      readonly fromStop: string;
+      readonly toStop: string;
+      readonly departs: number;
+      readonly arrives: number;
+      readonly stops: number;
+      readonly platform: string | null;
+      readonly direction: 0 | 1;
+    };
 
 export interface JourneyOption {
   readonly mode: 'walk' | 'metro' | 'glide' | 'intercity' | 'bus' | 'ferry'; // the main mode
@@ -476,29 +494,29 @@ model lands, the Tailway draws a placeholder bus of the right size at stops only
 Intents, each zod-validated, decided on the server from the player's position and the
 sim clock, never from a price or a time sent by the client:
 
-| Intent           | Payload                     | Server decides                                                |
-| ---------------- | --------------------------- | ------------------------------------------------------------- |
-| `rail.quote`     | from, to, class?            | Price from the fare table and today's spend                   |
-| `rail.buy`       | from, to, class?            | Must be at a machine, office or in the map; debit; the ticket |
-| `rail.gate`      | ticket code, stop           | Must be at the gate line of that stop; open or refuse         |
-| `rail.board`     | line, stop, direction       | Must be on that platform with the doors open                  |
-| `rail.alight`    | —                           | Only at a stop the train is standing at                       |
-| `bus.tap`        | route, stop                 | Bus at the stop, doors open; debit the bus fare               |
+| Intent        | Payload               | Server decides                                                |
+| ------------- | --------------------- | ------------------------------------------------------------- |
+| `rail.quote`  | from, to, class?      | Price from the fare table and today's spend                   |
+| `rail.buy`    | from, to, class?      | Must be at a machine, office or in the map; debit; the ticket |
+| `rail.gate`   | ticket code, stop     | Must be at the gate line of that stop; open or refuse         |
+| `rail.board`  | line, stop, direction | Must be on that platform with the doors open                  |
+| `rail.alight` | —                     | Only at a stop the train is standing at                       |
+| `bus.tap`     | route, stop           | Bus at the stop, doors open; debit the bus fare               |
 
 ## 12. Who builds what
 
-| Lane   | Work                                                                                                                                                 |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lane   | Work                                                                                                                                                                                                                                                                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **14** | The network data and sim; Riverside Central complete (hall, canopy, forecourt, concourse, machines, boards, gates, platforms, track, trains with interiors, people); the Glide's viaduct to the airport; every other station on the kit; bus stops, shelters, the bus station; the pier and the two ferries; the ride; the intents |
-| **15** | The map: stations and lines drawn, the planner's options shown, the route line, buying from the map                                                   |
-| **1**  | The airport's rail door and bus bay; the people-in-a-place system Lane 14 uses at stations                                                            |
-| **12** | Bus models and buses in traffic, using Lane 14's timetable                                                                                            |
-| **2**  | Placing the stations in the city layout; roads and crossings to their entrances                                                                      |
-| **10** | Station shells that match the building kit where a station shares a block                                                                             |
-| **3**  | Sit in a train seat, hold a pole standing, tap a card, step over the gap; the camera inside a narrow car                                             |
-| **5**  | The machine and office screens on design system v2; the platform chip; the announcement subtitle chip                                                |
-| **16** | Every sound in §9                                                                                                                                    |
-| **17** | People walking to stations, waiting at stops, getting on buses                                                                                       |
+| **15** | The map: stations and lines drawn, the planner's options shown, the route line, buying from the map                                                                                                                                                                                                                                |
+| **1**  | The airport's rail door and bus bay; the people-in-a-place system Lane 14 uses at stations                                                                                                                                                                                                                                         |
+| **12** | Bus models and buses in traffic, using Lane 14's timetable                                                                                                                                                                                                                                                                         |
+| **2**  | Placing the stations in the city layout; roads and crossings to their entrances                                                                                                                                                                                                                                                    |
+| **10** | Station shells that match the building kit where a station shares a block                                                                                                                                                                                                                                                          |
+| **3**  | Sit in a train seat, hold a pole standing, tap a card, step over the gap; the camera inside a narrow car                                                                                                                                                                                                                           |
+| **5**  | The machine and office screens on design system v2; the platform chip; the announcement subtitle chip                                                                                                                                                                                                                              |
+| **16** | Every sound in §9                                                                                                                                                                                                                                                                                                                  |
+| **17** | People walking to stations, waiting at stops, getting on buses                                                                                                                                                                                                                                                                     |
 
 ## 13. Acceptance tests
 

@@ -383,7 +383,7 @@ Survey done; no code changed yet. Statuses use the founder's words.
 ## Lane 18 — Recreation and activities (14 December 2026, late night)
 
 Owner: Lane 18. Folders: `world/activity/`, `sim/activity`, `content/activity/`.
-Status: survey done. Nothing built yet. The lane moves to a cloud session.
+Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 next.
 
 ### What the survey found
 
@@ -417,19 +417,32 @@ Status: survey done. Nothing built yet. The lane moves to a cloud session.
 
 ### Queue (from the coordinator's brief)
 
-- [ ] 1. `docs/design/ACTIVITIES.md`: every activity (sports centre, football, basketball,
-      tennis, gym, pool, beach and water, bowling, arcade, cinema showings with Lane
-      11, park picnic, jogging and frisbee, rooftop events, parachuting as a full
-      flow). Each one gets why go, steps, people, costs, needs, skills, multiplayer,
-      props, Lane 3 animations, Lane 16 sounds and tests.
-- [ ] 2. Framework: `content/activity` (defs, sessions, capacity, prices, skills,
-      parachute tuning) and `sim/activity` (slots from the sim clock, booking, the
-      seeded outcome, needs and skill changes, a settle step the caller pays through
-      the wallet, and the parachute phase machine). Then a client store like
-      `state/mend.ts`, a `GameApi` hook, and zod join and leave messages on `PlaceRoom`.
-- [ ] 3. Build, in order: a sports centre with a gym and a pool; the courts in a park;
-      parachuting; bowling and the arcade; the beach. Placement goes to Lane 2 and
-      buildings to Lane 10, both through hand-backs.
+- [x] 1. `docs/design/ACTIVITIES.md` (Implemented, Lane 18). Thirteen activities, each
+      with why go, steps, people, costs, needs, props, sounds, lines; the shared
+      flow; ranked build order; data shapes; who builds what; Lane 3 animation list;
+      acceptance tests.
+- [x] 2. Framework (Tested, Lane 18).
+  - `packages/content/src/activity/` (venues, 15 activities as beats, `ACTIVITY`
+    grades and skills, `PARACHUTE` tuning, `ACTIVITY_COPY`). Evidence:
+    `packages/content/src/activity/activity.test.ts` (9 tests).
+  - `packages/sim/src/activity/` (`bookActivity` refusals, `markPaid`, stages,
+    beats, `activityGain`, seeded `settleActivity`, `leaveActivity` with refunds,
+    `rebaseSession`, skills; the jump phase machine `createJump`/`stepJump` in
+    fixed ticks). Evidence: `activity.test.ts` (22), `parachute.test.ts` (11).
+  - Client store `apps/client/src/state/activity.ts` (debit before `markPaid`,
+    repeat press charges once, prize and refund credited before announced, zod
+    save). Evidence: `apps/client/src/state/activity.test.ts` (10).
+  - `GameApi.activityTick` and `GameApi.activityReward` in `game/localGame.ts`.
+- [ ] 3. Build, in the ranked order of ACTIVITIES.md §2 (Not started): the sports
+      centre gym and pool; the courts and pitch on The Green; jog and picnic; the
+      jump; bowling and the arcade; the cinema; the beach; rooftop events.
+      Placement goes to Lane 2 and buildings to Lane 10, through hand-backs.
+  - [ ] 3a. Multiplayer roster (Not started): `joinActivity` and `leaveActivity`
+        intents in `packages/shared/src/protocol.ts`, zod-checked on `PlaceRoom`,
+        the server debiting from content prices and broadcasting seats taken.
+        Deferred from item 2 so the server path lands with the first built venue.
+  - [ ] 3b. The activity side sheet and progress chip on Lane 5's design system v2
+        (Not started; v2 is not merged yet).
 
 ### Note for the cloud session
 

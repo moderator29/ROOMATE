@@ -2161,3 +2161,29 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
+
+## 14 December 2026, late night: Lane 18, recreation (`docs/design/ACTIVITIES.md`)
+
+- **Activities are paid at the door, before the first beat.** What: the price is read
+  from content, the wallet debits it, and only then is the session marked paid; an
+  unpaid session never starts, never moves a need, never pays a prize. Why: a venue
+  charges on the way in, unlike the Mend's bill, and the money rule says nothing is
+  announced before the transaction succeeds.
+- **Nothing completes at once: every activity is a run of beats.** What: each beat is
+  sim minutes at one prop with one Lane 3 clip; needs move across the beats, and
+  leaving early keeps what was earned and forfeits the finish bonus. Why: the
+  founder's "do not use an instant-complete action".
+- **Grades are seeded, and skill helps.** What: rough, decent or great from the save's
+  seeded generator plus 0.08 per skill level; five skills (fitness, ball, bowling,
+  reflex, sky). A house prize never exceeds what the door took. Why: deterministic
+  for the server later, and never a money machine.
+- **The jump is its own pure phase machine, tandem first.** What: briefing, kit-up,
+  board, climb, door, freefall, canopy, landed, stepped in fixed 0.05 s ticks so any
+  frame rate lands in the same place; the automatic opener always fires; a flare in
+  the window lands soft; distance from the target grades it. A tandem's practice
+  opens the solo jump. Why: the founder's "an actual experience ... not a button".
+- **Lane 18's rooftop events are community events, never a bar.** Thin Air stays Lane
+  13's. Why: one owner per venue.
+- **Free things stay free.** The Green and the beach cost nothing; five-a-side is a
+  share of the pitch hire. Why: The Green's card, "free things to do when the jar is
+  empty".

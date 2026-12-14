@@ -63,21 +63,21 @@ Ranked by the founder's own rule: what integrates with the architecture we have 
 Each ranks on what it reuses (the Mend's session pattern, interiors as data, props
 already built, the crowd) and on how much of the city it brings to life.
 
-| Rank | Activity                           | Where                                | Why this rank                                                                                                               |
-| ---- | ---------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Gym workout                        | Sports centre (Tower Quay)           | A session at props, like the Mend. Needs, skill, staff. Lane 11 lists a gym as a brand category. The Gym Bro lives for it. |
-| 2    | Lane swim                          | Sports centre pool                   | Same building and desk as the gym; changing room, shower and lifeguard are interior-kit pieces.                            |
-| 3    | Basketball shootaround             | The Green courts                     | Free, outdoor, no booking: the cheapest real activity; floodlights at night.                                               |
-| 4    | Five-a-side football               | The Green pitch                      | Group play on the roster; ball physics is a simple kinematic ball, no physics engine.                                      |
-| 5    | Tennis court hire                  | The Green courts                     | Booked slot, two to four players, split hire.                                                                               |
-| 6    | Jog loop and outdoor gym           | The Green                            | Reuses `outdoor-gym`, `drinking-fountain`, `park-bench`. Free.                                                             |
-| 7    | Picnic                             | The Green lawn                       | Reuses `picnic-table`; food from the larder. Social, free.                                                                 |
-| 8    | Parachuting, tandem then solo      | Drop zone at the airport district    | Its own full experience (§4.10). Needs Lane 1's airfield and a plane.                                                       |
-| 9    | Bowling                            | Plaza complex (with Lane 20)         | Booked lane, scoring, shoes. Reuses `queue-belt`, `reception-desk`.                                                         |
-| 10   | Arcade                             | Plaza complex                        | Reuses `arcade-cabinet`, `pool-table`, `foosball`. Prize tickets.                                                          |
-| 11   | Cinema showing                     | Mall cinema (Lane 20 lobby, Lane 11 brand) | Fixed showtimes on the sim clock; seats; the auditorium is ours.                                                     |
-| 12   | Beach day and paddleboard hire     | Saltmere waterfront                  | Needs the waterfront district and water rendering from Lane 2.                                                              |
-| 13   | Rooftop events                     | Tower Quay rooftops (Lane 10)        | Weekly programme: rooftop cinema, sunset yoga, a barbecue. Lane 13's Thin Air lounge stays Lane 13's.                       |
+| Rank | Activity                       | Where                                      | Why this rank                                                                                                              |
+| ---- | ------------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Gym workout                    | Sports centre (Tower Quay)                 | A session at props, like the Mend. Needs, skill, staff. Lane 11 lists a gym as a brand category. The Gym Bro lives for it. |
+| 2    | Lane swim                      | Sports centre pool                         | Same building and desk as the gym; changing room, shower and lifeguard are interior-kit pieces.                            |
+| 3    | Basketball shootaround         | The Green courts                           | Free, outdoor, no booking: the cheapest real activity; floodlights at night.                                               |
+| 4    | Five-a-side football           | The Green pitch                            | Group play on the roster; ball physics is a simple kinematic ball, no physics engine.                                      |
+| 5    | Tennis court hire              | The Green courts                           | Booked slot, two to four players, split hire.                                                                              |
+| 6    | Jog loop and outdoor gym       | The Green                                  | Reuses `outdoor-gym`, `drinking-fountain`, `park-bench`. Free.                                                             |
+| 7    | Picnic                         | The Green lawn                             | Reuses `picnic-table`; food from the larder. Social, free.                                                                 |
+| 8    | Parachuting, tandem then solo  | Drop zone at the airport district          | Its own full experience (§4.10). Needs Lane 1's airfield and a plane.                                                      |
+| 9    | Bowling                        | Plaza complex (with Lane 20)               | Booked lane, scoring, shoes. Reuses `queue-belt`, `reception-desk`.                                                        |
+| 10   | Arcade                         | Plaza complex                              | Reuses `arcade-cabinet`, `pool-table`, `foosball`. Prize tickets.                                                          |
+| 11   | Cinema showing                 | Mall cinema (Lane 20 lobby, Lane 11 brand) | Fixed showtimes on the sim clock; seats; the auditorium is ours.                                                           |
+| 12   | Beach day and paddleboard hire | Saltmere waterfront                        | Needs the waterfront district and water rendering from Lane 2.                                                             |
+| 13   | Rooftop events                 | Tower Quay rooftops (Lane 10)              | Weekly programme: rooftop cinema, sunset yoga, a barbecue. Lane 13's Thin Air lounge stays Lane 13's.                      |
 
 The framework (§6) is built first and every activity above is data on it. Parachuting
 adds one pure phase machine of its own.
@@ -173,7 +173,7 @@ the truth.
   handshake line.
 - **Who:** up to ten on the pitch; citizens fill empty places so a lone player still
   gets a game; a park keeper.
-- **Cost:** pitch hire 30, split across those who book the slot; walk-up kickabout is
+- **Cost:** 6 each, a fifth of the 30 pitch hire for a side of five; walk-up kickabout is
   free when the pitch is not booked. Effect: energy -14, hunger -6, social +12,
   sanity +6. Practice: ball.
 - **Props:** goals with nets, an artificial pitch with markings, corner flags, a
@@ -184,7 +184,7 @@ the truth.
 
 - **Why go:** a booked match with a friend; ball skill.
 - **What you do:** rackets from the hut, a knock-up, a short set, collect the balls.
-- **Cost:** 20 per court per slot. Effect: energy -12, social +8, sanity +8.
+- **Cost:** 10 a player, two to a court, per half-hour slot. Effect: energy -12, social +8, sanity +8.
 - **Props:** net and posts, court with lines, a court hut, a ball basket, a bench, a
   scoreboard flip card, a fence with a gate, floodlights.
 - **Lines:** "Love means nothing here. Neither does your serve."
@@ -306,21 +306,21 @@ the work.
 
 ## 5. Who builds what
 
-| Piece                                                                                       | Lane |
-| ------------------------------------------------------------------------------------------- | ---- |
-| Activity data, the session and parachute rules, the store, the panels, every activity scene | 18   |
-| Sports centre shell, rooftop terraces                                                       | 10   |
-| Sports centre interior (changing rooms, the pool hall shell) with the interior kit          | 7    |
-| Placement of The Green's pitch, courts, lake and paths; water material; weather           | 2    |
-| Staff on routines: desk, instructor, lifeguard, keeper, pilot, usher                        | 22   |
+| Piece                                                                                       | Lane     |
+| ------------------------------------------------------------------------------------------- | -------- |
+| Activity data, the session and parachute rules, the store, the panels, every activity scene | 18       |
+| Sports centre shell, rooftop terraces                                                       | 10       |
+| Sports centre interior (changing rooms, the pool hall shell) with the interior kit          | 7        |
+| Placement of The Green's pitch, courts, lake and paths; water material; weather             | 2        |
+| Staff on routines: desk, instructor, lifeguard, keeper, pilot, usher                        | 22       |
 | Citizens using the place                                                                    | 17 and 1 |
-| The jump plane (built to Lane 12's data shape)                                              | 19   |
-| The airfield and drop zone placement                                                        | 1    |
-| Mall cinema lobby and bowling unit                                                          | 20   |
-| Cinema brand, snack counter                                                                 | 11   |
-| Sounds                                                                                      | 16   |
-| Map entries and filters                                                                     | 15   |
-| Animations (§8)                                                                             | 3    |
+| The jump plane (built to Lane 12's data shape)                                              | 19       |
+| The airfield and drop zone placement                                                        | 1        |
+| Mall cinema lobby and bowling unit                                                          | 20       |
+| Cinema brand, snack counter                                                                 | 11       |
+| Sounds                                                                                      | 16       |
+| Map entries and filters                                                                     | 15       |
+| Animations (§8)                                                                             | 3        |
 
 ## 6. Data shapes
 
@@ -328,24 +328,48 @@ All in `packages/content/src/activity/` (types, activities, tuning, copy) and
 `packages/sim/src/activity/` (session, skill, parachute).
 
 ```ts
-type ActivityId = 'gym-workout' | 'lane-swim' | 'basketball' | 'football' | 'tennis'
-  | 'jog-loop' | 'picnic' | 'parachute-tandem' | 'parachute-solo' | 'bowling'
-  | 'arcade' | 'cinema' | 'beach-day' | 'paddleboard' | 'rooftop-event';
+type ActivityId =
+  | 'gym-workout'
+  | 'lane-swim'
+  | 'basketball'
+  | 'football'
+  | 'tennis'
+  | 'jog-loop'
+  | 'picnic'
+  | 'parachute-tandem'
+  | 'parachute-solo'
+  | 'bowling'
+  | 'arcade'
+  | 'cinema'
+  | 'beach-day'
+  | 'paddleboard'
+  | 'rooftop-event';
 type SkillId = 'fitness' | 'ball' | 'bowling' | 'reflex' | 'sky';
 type Grade = 'rough' | 'decent' | 'great';
 
-interface ActivityBeat { id; label; minutes; prop; clip }   // performed, never skipped
+interface ActivityBeat {
+  id;
+  label;
+  minutes;
+  prop;
+  clip;
+} // performed, never skipped
 interface ActivityDef {
-  id; name; line; venue; outdoor: boolean;
-  priceMinor: number;                 // 0 is free
-  hours: { opens; closes } | null;    // minute of day, null is always open
+  id;
+  name;
+  line;
+  venue;
+  outdoor: boolean;
+  priceMinor: number; // 0 is free
+  hours: { opens; closes } | null; // minute of day, null is always open
   slot: { kind: 'walk-up' } | { kind: 'every'; minutes; from; until };
-  seats: number;                      // per slot
-  beats: readonly ActivityBeat[];     // minutes sum to the session length
-  needs: Partial<Record<NeedKey, number>>;   // over the whole session
+  seats: number; // per slot
+  beats: readonly ActivityBeat[]; // minutes sum to the session length
+  needs: Partial<Record<NeedKey, number>>; // over the whole session
   finishBonus: Partial<Record<NeedKey, number>>;
-  skill: SkillId; practice: number;
-  minEnergy: number;                  // too tired below this
+  skill: SkillId;
+  practice: number;
+  minEnergy: number; // too tired below this
   refundBeforeStart: boolean;
   prize: { minor: number; on: Grade } | null;
   requires: { skill: SkillId; level: number } | null;
@@ -353,11 +377,14 @@ interface ActivityDef {
 }
 
 interface ActivitySession {
-  activityId; requestId;
-  bookedAt; startsAt; endsAt;         // whole sim minutes
-  endedAt: number | null;             // left early, or landed
+  activityId;
+  requestId;
+  bookedAt;
+  startsAt;
+  endsAt; // whole sim minutes
+  endedAt: number | null; // left early, or landed
   priceMinor: number;
-  paid: boolean;                      // set only after the wallet took the money
+  paid: boolean; // set only after the wallet took the money
   settled: boolean;
 }
 type SessionStage = 'unpaid' | 'booked' | 'active' | 'finished' | 'settled';
@@ -375,7 +402,7 @@ terminal speed, canopy sink and forward speed, flare window, grading distances) 
 - A session is joined per place: `PlaceRoom` is keyed by place id, so players at the
   same court are already in one room.
 - Two client intents, zod-checked on the server: `joinActivity { activityId,
-  requestId }` and `leaveActivity { requestId }`. The server reads the price from
+requestId }` and `leaveActivity { requestId }`. The server reads the price from
   content, debits, and broadcasts the roster for the slot. The client never sends a
   price. A repeated request id moves no money (the vehicle and ticket rule).
 - Until the server path lands, the local game runs the same pure rules, exactly as

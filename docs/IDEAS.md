@@ -780,3 +780,19 @@ wording below.
   that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
+
+## Lane 18 — recreation (14 December 2026, late night)
+
+- **A jump video in the phone.** Record the jump's state every half second (it is
+  already pure data) and replay it as a short clip with the chase camera in the
+  phone's gallery. Shareable, costs almost nothing. Small to medium.
+- **Weekly league nights.** Bowling on Tuesdays, five-a-side on Thursdays, with a
+  table on the venue's board built from settled grades. Gives a reason to return on
+  a day. Medium; data plus a board prop.
+- **Personal bests per skill.** The settled grade and a few numbers (landing
+  distance, lengths swum) kept per activity, shown on the Den's profile. Small.
+- **Roommates come along.** A roommate with a high social or a fitness habit (the Gym
+  Bro) books the same session and is on the court with the player, through the AI
+  schedule. Medium; touches Lane 17's schedules.
+- **Weather-aware suggestions.** In rain the phone's activity card leads with the
+  indoor ones (pool, bowling, cinema). Small, reads the weather Lane 2 owns.

@@ -15,12 +15,12 @@
  */
 
 import { useEffect } from 'react';
-import { MARKET_ROW } from '@roomate/content';
+import { MARKET_ROW, SOUND_ZONE_IDS, type SoundZoneId } from '@roomate/content';
 import { clockHour, weatherOnDay } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { CROSSING_SOUNDS } from './crossing.ts';
-import { startSoundscape, type SceneSample } from './engine/engine.ts';
+import { setSubZone, startSoundscape, type SceneSample } from './engine/engine.ts';
 import { weatherFromSky } from './engine/rules.ts';
 
 function sample(): SceneSample {
@@ -36,6 +36,24 @@ function sample(): SceneSample {
   };
 }
 
+/**
+ * `?soundZone=<id>` puts the ear in that zone, wherever the body is.
+ *
+ * A developer instrument, in the family of `?at=`: it exists so the probe
+ * end-to-end test (`tests/e2e/sound-zones.spec.ts`) can stand in every zone,
+ * including ones whose scenes other lanes have not built yet. Gated on
+ * `import.meta.env.DEV` like the others, so it never ships.
+ */
+function askedZone(): SoundZoneId | null {
+  if (!import.meta.env.DEV) return null;
+  const asked = new URLSearchParams(window.location.search).get('soundZone');
+  return SOUND_ZONE_IDS.find((id) => id === asked) ?? null;
+}
+
 export function useSoundscape(): void {
-  useEffect(() => startSoundscape(sample, CROSSING_SOUNDS), []);
+  useEffect(() => {
+    const zone = askedZone();
+    if (zone !== null) setSubZone(zone);
+    return startSoundscape(sample, CROSSING_SOUNDS);
+  }, []);
 }

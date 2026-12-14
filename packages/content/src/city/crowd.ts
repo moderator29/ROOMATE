@@ -603,7 +603,7 @@ export const SURFACE_DETAIL = {
  * palette's pale floor colour flat — within a few percent of the colour
  * the sky is painted behind it, so from any wide framing the Row sat on a
  * slab that dissolved into the backdrop and the world had no horizon line
- * at all (`docs/screens/audit/district-before/district-day-844x390.png`).
+ * at all (`docs/screens/audit/district-before/district-day-844x390.jpg`).
  *
  * The fix is not a new colour: it is the same ground colour taken down a
  * notch, so the land reads as land under the light and the fog still

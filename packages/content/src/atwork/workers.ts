@@ -399,6 +399,189 @@ const COURT_STAFF: readonly WorkerDef[] = [
   ]),
 ];
 
+/* --------------------------------------------- Ledger House and the mall */
+
+/** Office hours on the floors, with lunch in the canteen. */
+const DESK_DAY = (from: number, to: number): RotaShift =>
+  shift('ledger-house', 'desk', MON_TO_FRI, from, to, 'staff-pass', { breaks: OFFICE_LUNCH });
+
+/**
+ * The tower's own people: two at reception, four on the gates in twelve-hour
+ * shifts so the lobby is never unguarded, and the office floors filling from
+ * half past seven and emptying by seven.
+ */
+const TOWER_STAFF: readonly WorkerDef[] = [
+  staff('tower-ines', 'Ines', 'Receptionist', 'influencer', build(0.97, 0.94), [
+    shift('ledger-house', 'reception', MON_TO_FRI, 7.5, 13, 'staff-pass'),
+  ]),
+  staff('tower-paz', 'Paz', 'Receptionist', 'student', build(1.03, 0.98), [
+    shift('ledger-house', 'reception', MON_TO_FRI, 13, 18.5, 'staff-pass'),
+  ]),
+  staff('tower-grant', 'Grant', 'Lobby security', 'gymbro', build(1.06, 1.1), [
+    shift('ledger-house', 'gates', MON_TO_THU, 7, 19, 'door-security'),
+  ]),
+  staff('tower-ola', 'Ola', 'Lobby security', 'rider', build(1.04, 1.06), [
+    shift('ledger-house', 'gates', FRI_TO_SUN, 7, 19, 'door-security'),
+  ]),
+  staff('tower-vik', 'Vik', 'Night security', 'nightowl', build(1.05, 1.08), [
+    shift('ledger-house', 'gates', MON_TO_THU, 19, 7, 'door-security'),
+  ]),
+  staff('tower-hart', 'Hart', 'Night security', 'meterreader', build(0.96, 1.04), [
+    shift('ledger-house', 'gates', FRI_TO_SUN, 19, 7, 'door-security'),
+  ]),
+  staff('tower-ada', 'Ada', 'Analyst', 'techbro', build(0.95, 0.96), [DESK_DAY(8, 16.5)]),
+  staff('tower-bo', 'Bo', 'Account manager', 'banker', build(1.02, 1.02), [DESK_DAY(9, 17.5)]),
+  staff('tower-cy', 'Cy', 'Office junior', 'student', build(0.92, 0.92), [DESK_DAY(9.5, 18)]),
+  staff('tower-dee', 'Dee', 'Payroll clerk', 'cook', build(0.97, 1.08), [DESK_DAY(7.5, 16)]),
+  staff('tower-eli', 'Eli', 'Designer', 'musician', build(1.04, 0.95), [DESK_DAY(10, 18.5)]),
+  staff('tower-fay', 'Fay', 'Team lead', 'landlord', build(0.98, 0.98), [DESK_DAY(8.5, 17)]),
+];
+
+/**
+ * The mall's people: security on two shifts, two on at a time, cleaners
+ * the same, an information desk split morning and evening, and a porter in
+ * the loading bay. Everybody's week is five days, so a second pair covers
+ * the other two.
+ */
+const MALL_EARLY: readonly [number, number] = [9, 16];
+const MALL_LATE: readonly [number, number] = [16, 23];
+
+function mallPair(
+  ids: readonly [string, string],
+  names: readonly [string, string],
+  role: string,
+  postId: string,
+  costume: CostumeId,
+  bodies: readonly [readonly [CharacterId, CharacterBuild], readonly [CharacterId, CharacterBuild]],
+  days: readonly Weekday[],
+  window: readonly [number, number],
+): WorkerDef[] {
+  return [0, 1].map((i) => {
+    const [model, body] = bodies[i === 0 ? 0 : 1];
+    return staff(ids[i === 0 ? 0 : 1], names[i === 0 ? 0 : 1], role, model, body, [
+      shift('the-mall', postId, days, window[0], window[1], costume),
+    ]);
+  });
+}
+
+const WEEKDAY_SPLIT: readonly Weekday[] = [0, 1, 2, 3];
+
+const MALL_STAFF: readonly WorkerDef[] = [
+  ...mallPair(
+    ['mall-reza', 'mall-tova'],
+    ['Reza', 'Tova'],
+    'Mall security',
+    'security-round',
+    'door-security',
+    [
+      ['gymbro', build(1, 1.04)],
+      ['caretaker', build(1.06, 1)],
+    ],
+    WEEKDAY_SPLIT,
+    MALL_EARLY,
+  ),
+  ...mallPair(
+    ['mall-sam', 'mall-una'],
+    ['Sam', 'Una'],
+    'Mall security',
+    'security-round',
+    'door-security',
+    [
+      ['rider', build(0.98, 1.02)],
+      ['banker', build(1.04, 1.06)],
+    ],
+    WEEKDAY_SPLIT,
+    MALL_LATE,
+  ),
+  ...mallPair(
+    ['mall-wim', 'mall-xan'],
+    ['Wim', 'Xan'],
+    'Mall security',
+    'security-round',
+    'door-security',
+    [
+      ['nightowl', build(0.98, 0.96)],
+      ['meterreader', build(1.06, 1.06)],
+    ],
+    FRI_TO_SUN,
+    MALL_EARLY,
+  ),
+  ...mallPair(
+    ['mall-yara', 'mall-zed'],
+    ['Yara', 'Zed'],
+    'Mall security',
+    'security-round',
+    'door-security',
+    [
+      ['techbro', build(1.02, 1.04)],
+      ['cook', build(1.04, 1.08)],
+    ],
+    FRI_TO_SUN,
+    MALL_LATE,
+  ),
+  ...mallPair(
+    ['mall-anu', 'mall-bea'],
+    ['Anu', 'Bea'],
+    'Cleaner',
+    'cleaning-round',
+    'porter-tabard',
+    [
+      ['shopkeeper', build(0.96, 1.04)],
+      ['server', build(0.98, 0.96)],
+    ],
+    WEEKDAY_SPLIT,
+    MALL_EARLY,
+  ),
+  ...mallPair(
+    ['mall-cal', 'mall-dov'],
+    ['Cal', 'Dov'],
+    'Cleaner',
+    'cleaning-round',
+    'porter-tabard',
+    [
+      ['freeloader', build(1.02, 1.02)],
+      ['student', build(1.04, 1.02)],
+    ],
+    WEEKDAY_SPLIT,
+    MALL_LATE,
+  ),
+  ...mallPair(
+    ['mall-eve', 'mall-fox'],
+    ['Eve', 'Fox'],
+    'Cleaner',
+    'cleaning-round',
+    'porter-tabard',
+    [
+      ['nurse', build(0.95, 1.06)],
+      ['musician', build(1.02, 1.06)],
+    ],
+    FRI_TO_SUN,
+    MALL_EARLY,
+  ),
+  ...mallPair(
+    ['mall-gus', 'mall-hana'],
+    ['Gus', 'Hana'],
+    'Cleaner',
+    'cleaning-round',
+    'porter-tabard',
+    [
+      ['caretaker', build(0.94, 0.98)],
+      ['influencer', build(1.02, 1.02)],
+    ],
+    FRI_TO_SUN,
+    MALL_LATE,
+  ),
+  staff('mall-iris', 'Iris', 'Information desk', 'server', build(1.04, 1.04), [
+    shift('the-mall', 'info-desk', EVERY_DAY, 10, 16, 'staff-pass'),
+  ]),
+  staff('mall-jun', 'Jun', 'Information desk', 'shopkeeper', build(1.06, 0.96), [
+    shift('the-mall', 'info-desk', EVERY_DAY, 16, 22, 'staff-pass'),
+  ]),
+  staff('mall-kai', 'Kai', 'Loading-bay porter', 'rider', build(0.94, 0.94), [
+    shift('the-mall', 'loading-bay', MON_TO_SAT, 7, 13, 'porter-tabard'),
+  ]),
+];
+
 /** Everybody at work in ROOMATE. */
 export const WORKERS: readonly WorkerDef[] = [
   ...CAST_AT_WORK,
@@ -407,6 +590,8 @@ export const WORKERS: readonly WorkerDef[] = [
   ...MEND_WORKERS,
   ...SITE_CREW,
   ...COURT_STAFF,
+  ...TOWER_STAFF,
+  ...MALL_STAFF,
 ];
 
 export function workerById(id: string): WorkerDef | undefined {

@@ -18,7 +18,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Vector3, type Group, type Object3D } from 'three';
-import { GARMENT_FIT, workKitFor } from '@roomate/content';
+import { workKitFor } from '@roomate/content';
 import {
   KIT_SOCKET,
   characterFit,
@@ -29,41 +29,9 @@ import {
   type KitPart,
   type SocketMount,
 } from './wearSockets.ts';
+import { kitStretch } from './kitStretch.ts';
 import { garmentGeometry } from './garmentShapes.ts';
 import { matte } from './wornMaterials.ts';
-
-const B = GARMENT_FIT.body;
-const K = GARMENT_FIT.kit;
-
-/**
- * The body part each piece was drawn round at scale 1, in metres: across,
- * up, front to back. A raccoon's own measurement over this is the stretch.
- * The waist has no height of its own, so a belt keeps its proportions by
- * taking the stretch across.
- */
-const DRAWN_FOR: Readonly<Record<KitPart, readonly [number, number | null, number]>> = {
-  trunk: [B.halfWidth * 2, B.halfHeight * 2, B.halfDepth * 2],
-  waist: [K.waist.width, null, K.waist.depth],
-  'foot-left': [K.foot.width, K.foot.height, K.foot.length],
-  'foot-right': [K.foot.width, K.foot.height, K.foot.length],
-};
-
-/** No stretch past these, so a measurement taken mid-load cannot blow a coat up. */
-const STRETCH_MIN = 0.45;
-const STRETCH_MAX = 2.6;
-
-function stretch(measured: number, drawn: number): number {
-  const ratio = measured / drawn;
-  if (!Number.isFinite(ratio) || ratio <= 0) return 1;
-  return Math.min(STRETCH_MAX, Math.max(STRETCH_MIN, ratio));
-}
-
-/** The stretch for one measured part, written into `into`. */
-export function kitStretch(part: KitPart, size: KitFit['size'], into: Vector3): Vector3 {
-  const [w, h, d] = DRAWN_FOR[part];
-  const across = stretch(size[0], w);
-  return into.set(across, h === null ? across : stretch(size[1], h), stretch(size[2], d));
-}
 
 export interface KitPieceProps {
   readonly itemId: string;

@@ -23,6 +23,7 @@ import { createRng } from '../core/rng.js';
 import { isWalkable } from '../world/collision.js';
 import { buildObstacles } from '../world/obstacles.js';
 import {
+  approachFor,
   claimPoint,
   freePoints,
   kindRestAnchors,
@@ -170,6 +171,8 @@ describe('sharing points', () => {
     const first = seats[0];
     if (first === undefined) throw new Error('a sofa seats two');
     expect(nearestFreePoint(points, {}, first.approach, 'seat')?.id).toBe(first.id);
+    expect(first.approaches[0]).toEqual(first.approach);
+    expect(first.approaches).toHaveLength(4);
     expect(nearestFreePoint(points, {}, { x: first.x + 20, z: first.z }, 'seat')).toBeUndefined();
   });
 });
@@ -215,11 +218,16 @@ function reachableFrom(interior: InteriorDef, from: { x: number; z: number }): S
   for (let head = 0; head < queue.length; head += 1) {
     const at = queue[head];
     if (at === undefined) break;
+    /* Eight ways: a body walks a diagonal, and a doorway is often one cell wide. */
     for (const [dc, dr] of [
       [1, 0],
       [-1, 0],
       [0, 1],
       [0, -1],
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
     ] as const) {
       const c = at[0] + dc;
       const r = at[1] + dr;
@@ -267,14 +275,13 @@ function walkInAndSit(
    */
   const fromDoor = reachableFrom(interior, doorOf(interior));
   expect(fromDoor.size, `${interior.id} cannot be walked at all`).toBeGreaterThan(20);
-  const reachable =
-    walkGap(fromDoor, picked.approach) < STRIDE
-      ? fromDoor
-      : reachableFrom(interior, picked.approach);
+  const obstacles = buildObstacles(interior);
+  const spot = approachFor(picked, (x, z) => isWalkable(x, z, MOVEMENT.radius, obstacles));
+  const reachable = walkGap(fromDoor, spot) < STRIDE ? fromDoor : reachableFrom(interior, spot);
   expect(reachable.size * CELL * CELL, `${interior.id} ${picked.id} is sealed in`).toBeGreaterThan(
     ROOM_SIZED,
   );
-  expect(walkGap(reachable, picked.approach), `${interior.id} ${picked.id}`).toBeLessThan(STRIDE);
+  expect(walkGap(reachable, spot), `${interior.id} ${picked.id}`).toBeLessThan(STRIDE);
   const held = claimPoint({}, picked.id, 'player');
   expect(held).toEqual({ [picked.id]: 'player' });
   const anchor = restAnchorOf(picked);

@@ -2,3 +2,4 @@ export * from './interaction.js';
 export * from './protocol.js';
 export * from './roomCode.js';
 export * from './presence.js';
+export * from './simClock.js';

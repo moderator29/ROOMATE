@@ -83,7 +83,7 @@ export const FOOTSTEP_SOUND: Readonly<Record<StepFootwear, SurfaceSteps>> = {
  * the wet-tile recording, on the surfaces it replaces. Shod feet keep their
  * own steps (the rain bed carries the wet under them).
  */
-export const WET_PAD: Readonly<Partial<Record<FloorSurface, AudioLevelName>>> = {
+export const WET_PAD: Readonly<Partial<Record<StepSurface, AudioLevelName>>> = {
   stone: 'padTile',
   tarmac: 'padTile',
 };

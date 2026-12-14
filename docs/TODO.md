@@ -749,6 +749,11 @@ under the same id, through SOUND.md §14b):
        play their own beds and hear their district through the walls,
        `tests/e2e/sound-zones.spec.ts` (12 passed, phone 844x390), with the
        dev-only `?soundZone=` instrument; `tests/e2e/sound.spec.ts` 5 passed.
+       1b. [x] Neat streets sound calm (founder, 14 Dec) — **Tested**: walla, other
+       feet and stall calls follow the people counted within 25 m
+       (`audio/CrowdEar.tsx`, mounted beside Lane 17's crowd in `CityLife`);
+       nobody about means no feet and no calls (`rules.test.ts` "a neat street
+       sounds calm").
 2. [x] Night beds per district (above).
 3. [x] Club music for Lane 13 (above). Lane 13 to call `registerClubRig`.
 4. [x] Lift, escalator and atrium sounds on the shared lift system (above).

@@ -38,6 +38,7 @@ import {
   inScoringRange,
   loopOffset,
   openingWait,
+  peopleShare,
   resolveZone,
   scattersNow,
   setAtBar,
@@ -525,5 +526,34 @@ describe('buildings that go up', () => {
     for (const part of Object.values(BUILDING_SOUND)) {
       expect((SOUND_IDS as readonly string[]).includes(part.sound), part.sound).toBe(true);
     }
+  });
+});
+
+describe('a neat street sounds calm', () => {
+  const row = SOUND_ZONES['market-row'];
+  const withPeople = (count: number) => ({ ...at(12), people: peopleShare(count) });
+
+  it('drives the walla from the people near the ear, not a fixed busy bed', () => {
+    const few = bedTargets(row, withPeople(3)).get('toneMarket') ?? 0;
+    const full = bedTargets(row, withPeople(20)).get('toneMarket') ?? 0;
+    expect(few).toBeLessThan(0.05);
+    expect(full).toBeCloseTo(1, 6);
+    expect(few).toBeLessThan(bedTargets(row, at(12)).get('toneMarket') ?? 0);
+  });
+
+  it('stops other feet and stall calls when nobody is about', () => {
+    const empty = scattersNow(row, withPeople(0)).map((s) => s.sound);
+    expect(empty).not.toContain('stallCall1');
+    expect(scattersNow(row, withPeople(8)).map((s) => s.sound)).toContain('stallCall1');
+  });
+
+  it('spaces voices out and quietens them on a quiet street', () => {
+    const call = row.scatters.find((s) => s.sound === 'stallCall1');
+    expect(call?.drive).toBe('people');
+    if (!call) return;
+    const quiet = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(2));
+    const busy = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(20));
+    expect(quiet.gain).toBeLessThan(busy.gain);
+    expect(quiet.wait).toBeGreaterThan(busy.wait);
   });
 });

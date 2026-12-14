@@ -13,6 +13,7 @@
 
 import {
   CROWD_DENSITY_BY_HOUR,
+  CROWD_HEARING,
   EMITTER_CLASSES,
   HOME_BUILDING,
   HOME_UNIT,
@@ -69,6 +70,11 @@ export interface MixContext {
   readonly weather: WeatherAudio;
   /** Live numbers a scene hands in (the flat's room blend, the bathroom's tile). */
   readonly inputs: ReadonlyMap<string, number>;
+  /**
+   * The share of a busy street's people actually near the ear, 0 to 1, when
+   * a scene counts them; null where nobody counts (indoors, a story).
+   */
+  readonly people?: number | null;
 }
 
 /* ---------------------------------------------------------------- zones */
@@ -232,8 +238,11 @@ export function driveLevel(drive: BedDrive, context: MixContext): number {
       return 1;
     case 'crowd':
       return STREET_QUIET + (1 - STREET_QUIET) * share;
-    case 'stalls':
-      return share * share;
+    case 'stalls': {
+      // The voices of the people who are actually here, when they are counted.
+      const people = context.people ?? share;
+      return clamp01(people) ** 2;
+    }
     case 'rain': {
       const night = inWindow(WEATHER_AUDIO.nightHours, context.hour) ? WEATHER_AUDIO.nightRain : 1;
       return clamp01(context.weather.rain) * night;
@@ -295,8 +304,12 @@ export function bedTargets(
 /** The scattered life a zone may play now. */
 export function scattersNow(zone: SoundZone, context: MixContext): readonly ZoneScatter[] {
   const wet = isWet(context.weather);
+  const nobody = context.people === 0;
   return zone.scatters.filter(
-    (scatter) => inWindow(scatter.hours, context.hour) && weatherAllows(scatter.weather, wet),
+    (scatter) =>
+      inWindow(scatter.hours, context.hour) &&
+      weatherAllows(scatter.weather, wet) &&
+      !(nobody && scatter.drive === 'people'),
   );
 }
 
@@ -379,6 +392,11 @@ export function stealFor(
   return { kind: 'drop' };
 }
 
+/** The share of a busy street that `count` people within the radius make. */
+export function peopleShare(count: number): number {
+  return clamp01(count / CROWD_HEARING.busyCount);
+}
+
 /** The voices a tier may hold at once. */
 export function tierOf(width: number, height: number, coarsePointer: boolean): SoundTier {
   const short = Math.min(width, height);
@@ -431,11 +449,18 @@ export function shapeScatterIn(
   scatter: ZoneScatter,
   weather: WeatherAudio,
   random: () => number,
+  people: number | null = null,
 ): { readonly gain: number; readonly rate: number; readonly wait: number; readonly pan: number } {
-  const wind = scatter.drive === 'wind' ? windLevel(weather) : null;
-  const gain = between(scatter.gain, random()) * (wind === null ? 1 : 0.6 + wind * 0.8);
+  // How much the driver turns this up: wind for gusts, people for feet and voices.
+  const level =
+    scatter.drive === 'wind'
+      ? windLevel(weather)
+      : scatter.drive === 'people' && people !== null
+        ? clamp01(people)
+        : null;
+  const gain = between(scatter.gain, random()) * (level === null ? 1 : 0.6 + level * 0.8);
   const rate = between(scatter.rate, random());
-  const wait = between(scatter.gap, random()) * (wind === null ? 1 : 1.4 - wind * 0.8);
+  const wait = between(scatter.gap, random()) * (level === null ? 1 : 1.4 - level * 0.8);
   // Somewhere to one side or the other, never dead centre every time.
   const pan = (random() * 2 - 1) * 0.6;
   return { gain, rate, wait, pan };

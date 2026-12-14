@@ -56,6 +56,7 @@ import {
   loopOffset,
   nearestInBox,
   openingWait,
+  peopleShare,
   setAtBar,
   throughWalls,
   resolveZone,
@@ -227,6 +228,8 @@ let lastLevels: readonly ZoneLevel[] = [];
 let lastScatterAt = -Infinity;
 let lastContext: MixContext | null = null;
 let weatherOverride: WeatherAudio | null = null;
+/** People near the ear as a share of a busy street, when a scene counts them. */
+let people: number | null = null;
 
 const groups = new Map<SoundZoneId, Group>();
 const emitters = new Map<number, Emitter>();
@@ -472,6 +475,7 @@ function tick(): void {
     hour: sample.hour,
     weather: weatherOverride ?? sample.weather,
     inputs,
+    people,
   };
   lastContext = mix;
   lastLevels = zoneLevels(zone, listener, [...portals.values()]);
@@ -802,7 +806,7 @@ function updateScatters(context: AudioContext, now: number, mix: MixContext): vo
         continue;
       }
       if (now < due) continue;
-      const shape = shapeScatterIn(scatter, mix.weather, Math.random);
+      const shape = shapeScatterIn(scatter, mix.weather, Math.random, mix.people ?? null);
       const result = playScatter(context, group, scatter.sound, shape);
       // A file not here yet is tried again in a second, not a whole gap later.
       group.due.set(key, now + (result === 'not-loaded' ? 1 : shape.wait));
@@ -1000,6 +1004,15 @@ export function setSubZone(zone: SoundZoneId | null): void {
 export function setSoundInput(key: string, value: number | null): void {
   if (value === null) inputs.delete(key);
   else inputs.set(key, value);
+}
+
+/**
+ * How many people are near the ear, counted by the scene that draws them
+ * (`CrowdEar`); null hands back to the hour's crowd curve. A neat street
+ * with a few people sounds calm.
+ */
+export function setNearbyPeople(count: number | null): void {
+  people = count === null ? null : peopleShare(count);
 }
 
 /** Lane 2's weather, once `WeatherNow` exists. Null hands back to today's sky. */
@@ -1331,6 +1344,7 @@ export interface SoundProbe {
   readonly contextState: string | null;
   readonly hour: number | null;
   readonly weather: WeatherAudio | null;
+  readonly people: number | null;
   readonly listener: {
     readonly x: number;
     readonly z: number;
@@ -1382,6 +1396,7 @@ export function soundProbe(): SoundProbe {
     contextState: graph?.context.state ?? null,
     hour: lastContext?.hour ?? null,
     weather: lastContext?.weather ?? null,
+    people,
     listener: { x: listener.x, z: listener.z, fx: listener.fx, fz: listener.fz },
     zones: [...groups.values()].map((group) => ({
       zone: group.zone,

@@ -21,6 +21,7 @@ import {
   type InteriorObjectDef,
   type InteriorRoomDef,
   type WallDef,
+  type WallFinish,
 } from '@roomate/content';
 import type { CharacterId } from '@roomate/shared';
 import { Scenery } from './props/Prop.tsx';
@@ -225,8 +226,17 @@ function slab(bounds: Bounds): Part[] {
   ];
 }
 
+/** The flat's own walls: green panelled wainscot to a rail, pale above. */
+const PANELLED: WallFinish = {
+  lower: PALETTE.wallGreen,
+  upper: PALETTE.wallUpper,
+  trim: PALETTE.trimWhite,
+  dado: RAIL_HEIGHT,
+  grooves: true,
+};
+
 /** One wall run, in its own space: length on X, height on Y. */
-function wallParts(run: WallRun): Part[] {
+function wallParts(run: WallRun, finish: WallFinish): Part[] {
   const { length: l, thickness: t, height: h } = run;
   // A cut wall is a plain pale lip, like a skirting at the edge of the floor.
   if (h <= CUT_HEIGHT + 0.001) {
@@ -239,18 +249,28 @@ function wallParts(run: WallRun): Part[] {
   }
 
   const full = h > LOW_HEIGHT + 0.001;
-  const rail = full ? RAIL_HEIGHT : h - WALL_TRIM.cornice - RAIL_THICKNESS;
+  const rail = full ? Math.min(finish.dado, h - 0.4) : h - WALL_TRIM.cornice - RAIL_THICKNESS;
   const upper = h - rail - RAIL_THICKNESS - WALL_TRIM.cornice;
   const parts: Part[] = [
-    box(PALETTE.wallGreen, [0, rail / 2, 0], [l, rail, t]),
-    box(PALETTE.trimWhite, [0, rail + RAIL_THICKNESS / 2, 0], [l, RAIL_THICKNESS, t + 0.03]),
+    box(finish.lower, [0, rail / 2, 0], [l, rail, t]),
+    box(finish.trim, [0, rail + RAIL_THICKNESS / 2, 0], [l, RAIL_THICKNESS, t + 0.03]),
     // Skirting at the floor and a cornice band at the top.
-    box(PALETTE.trimWhite, [0, WALL_TRIM.skirting / 2, 0], [l, WALL_TRIM.skirting, t + 0.035]),
-    box(PALETTE.trimWhite, [0, h - WALL_TRIM.cornice / 2, 0], [l, WALL_TRIM.cornice, t + 0.045]),
+    box(finish.trim, [0, WALL_TRIM.skirting / 2, 0], [l, WALL_TRIM.skirting, t + 0.035]),
+    box(finish.trim, [0, h - WALL_TRIM.cornice / 2, 0], [l, WALL_TRIM.cornice, t + 0.045]),
   ];
   if (upper > 0.01) {
-    parts.push(box(PALETTE.wallUpper, [0, rail + RAIL_THICKNESS + upper / 2, 0], [l, upper, t]));
+    parts.push(box(finish.upper, [0, rail + RAIL_THICKNESS + upper / 2, 0], [l, upper, t]));
   }
+  // A bumper rail stands proud of both faces, where a trolley would hit.
+  if (finish.bumper !== undefined && finish.bumper.at < h - 0.1) {
+    parts.push(box(finish.bumper.colour, [0, finish.bumper.at, 0], [l, 0.07, t + 0.07]));
+  }
+  // The wayfinding stripe, only on a wall tall enough to carry it.
+  if (finish.stripe !== undefined && full) {
+    const { at, height, colour } = finish.stripe;
+    parts.push(box(colour, [0, at, 0], [l, height, t + 0.012]));
+  }
+  if (!finish.grooves) return parts;
   // Vertical panel grooves on the wainscot, as docs/VISUAL_TARGET.md asks:
   // a darker inset every half metre, cut through both faces.
   const grooveTop = rail - WALL_TRIM.skirting;
@@ -333,13 +353,13 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
     for (const run of runs) {
       placed.push(
         ...placeParts(
-          wallParts(run),
+          wallParts(run, apartment.finish ?? PANELLED),
           new Matrix4().makeRotationY(run.angle).setPosition(run.centre[0], 0, run.centre[1]),
         ),
       );
     }
     return placed;
-  }, [bounds, visible, walls]);
+  }, [apartment.finish, bounds, visible, walls]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));

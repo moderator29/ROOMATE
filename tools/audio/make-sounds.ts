@@ -678,14 +678,71 @@ const RECIPES: readonly Recipe[] = [
       return (root * 0.5 + fifth * 0.42 + over) * 0.78;
     },
   },
+  {
+    /*
+     * The ward's room tone: the air handling a hospital never turns off, a
+     * low mains hum under it, and the hush of a big tiled room. Every
+     * partial divides into eight seconds, so the loop has no seam.
+     */
+    id: 'tone-ward',
+    seconds: 8,
+    seed: 401,
+    bitrate: '64k',
+    seamless: true,
+    shape: (() => {
+      const air = lowPass(420);
+      const hiss = lowPass(2600);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const body = air(noise) * 1.6;
+        const top = (hiss(noise) - air(noise)) * 0.18;
+        const hum = sine(t, 60) * 0.05 + sine(t, 120) * 0.035;
+        const swell = 0.85 + 0.15 * sine(t, 0.25);
+        return (body * swell + top + hum) * 0.5;
+      };
+    })(),
+  },
+  {
+    /* A bedside monitor: one soft, round bip, nothing alarming about it. */
+    id: 'monitor-beep',
+    seconds: 0.16,
+    seed: 402,
+    bitrate: '56k',
+    shape: (t) => {
+      const open = 1 - Math.exp(-t * 400);
+      return (sine(t, 988) + sine(t, 1976) * 0.12) * open * decay(t, 24) * 0.5;
+    },
+  },
+  {
+    /*
+     * The waiting room's call: two bell notes falling a third, the board
+     * moving on to the next number. Bell partials, so it reads as a chime
+     * and not as an interface sound.
+     */
+    id: 'call-chime',
+    seconds: 1.3,
+    seed: 403,
+    bitrate: '64k',
+    shape: (t) => {
+      const bell = (start: number, hz: number): number => {
+        if (t < start) return 0;
+        const u = t - start;
+        return (sine(u, hz) + sine(u, hz * 2.76) * 0.22 + sine(u, hz * 5.4) * 0.06) * decay(u, 3.2);
+      };
+      return (bell(0, 659.25) * 0.5 + bell(0.42, 523.25) * 0.5) * 0.7;
+    },
+  },
 ];
+
+/** Names given on the command line render only those sounds; none renders all of them. */
+const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
 function main(): void {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(TEMP, { recursive: true });
 
   const report: string[] = [];
-  for (const recipe of RECIPES) {
+  for (const recipe of RECIPES.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
     const overlap = 0.6;
     const samples =
       recipe.seamless === true

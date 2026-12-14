@@ -26,6 +26,7 @@ import {
   APPROACH,
   FLAT_3B,
   HOME_UNIT,
+  HOSPITAL,
   SEED_DISTRICT,
   interiorAt,
   levelOf,
@@ -36,7 +37,7 @@ import {
   type PortalDef,
   type VenueDef,
 } from '@roomate/content';
-import { buildObstacles, type MoverState } from '@roomate/sim';
+import { buildObstacles, simMinute, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -62,6 +63,12 @@ import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
+import { MendPeople } from '../world/hospital/MendPeople.tsx';
+import { MendVisit } from '../world/hospital/MendVisit.tsx';
+import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
+import { useMend } from '../state/mend.ts';
+import { useToasts } from '../state/toasts.ts';
+import { WardTone } from '../world/hospital/WardTone.tsx';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -125,6 +132,7 @@ export function FlatGame({
   const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
+  const inMend = place === HOSPITAL;
   const interior = interiorAt(place) ?? FLAT_3B;
 
   /*
@@ -201,6 +209,10 @@ export function FlatGame({
     () => ({
       read: () => {
         const own = input.read();
+        /* In a bed at the Mend nobody walks anywhere until it is done. */
+        if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
+          return { ...own, x: 0, z: 0 };
+        }
         if (!inFlat) return own;
         const auto = game.autoWalk();
         if (auto === null) return own;
@@ -212,7 +224,7 @@ export function FlatGame({
       },
       setStick: input.setStick,
     }),
-    [input, game, inFlat],
+    [input, game, inFlat, inMend],
   );
 
   // The camera and the world tags read this every frame; it must not go
@@ -229,9 +241,15 @@ export function FlatGame({
    * the hint alone keeps this to one re-render when an action starts and one
    * when it ends, rather than one per progress tick.
    */
-  const playerAction = useGameStore((s) => s.action?.anim ?? null);
+  const flatAction = useGameStore((s) => s.action?.anim ?? null);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
-  const playerRest = useGameStore((s) => s.action?.rest ?? null);
+  const flatRest = useGameStore((s) => s.action?.rest ?? null);
+  /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
+  const mendStay = useMend((s) => s.stay);
+  const bedClock = useGameStore((s) => s.clock);
+  const inBed = inMend && MEND_BED_REST !== null && mendLying(mendStay, bedClock);
+  const playerAction = inBed ? 'lie' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
   const onMove = useCallback(
     (state: MoverState): void => {
@@ -312,6 +330,8 @@ export function FlatGame({
   );
   const clock = useGameStore((s) => s.clock);
   const coinsMinor = useProfile((s) => s.coinsMinor);
+  const needs = useGameStore((s) => s.needs);
+  const pushToast = useToasts((s) => s.push);
   const buyAt = useThings((s) => s.buyAt);
 
   useEffect(() => {
@@ -345,6 +365,18 @@ export function FlatGame({
   /** Taking a portal: the sound, then the store, which mounts the far side. */
   const onTake = useCallback(
     (portal: PortalDef): void => {
+      /*
+       * The Mend's door asks the stay first: an unpaid bill holds it, and a
+       * place in the queue is given up on the way out, out loud.
+       */
+      if (inMend) {
+        const leaving = useMend.getState().leave(simMinute(clock));
+        if (!leaving.ok) {
+          refuse(leaving.line);
+          return;
+        }
+        if (leaving.line !== '') pushToast(leaving.line, 'warning');
+      }
       if (portal.to === null) {
         /*
          * A neighbour's door is a knock, not a locked door.
@@ -376,7 +408,7 @@ export function FlatGame({
        */
       take(portal, performance.now(), landingFor(portal));
     },
-    [take, refuse, clock.minuteOfDay],
+    [take, refuse, clock, inMend, pushToast],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */
@@ -459,7 +491,15 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
-            <RoomTone motion={motion} />
+            {inMend ? (
+              <>
+                {/* The Mend has its own people and its own sound. */}
+                <MendPeople />
+                <WardTone motion={motion} />
+              </>
+            ) : (
+              <RoomTone motion={motion} />
+            )}
             <PlayPresence motion={motion} projector={!inFlat} />
           </HouseScene>
         )}
@@ -507,6 +547,9 @@ export function FlatGame({
         />
         {atCounter === null && !driving ? (
           <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
+        ) : null}
+        {inMend && !driving ? (
+          <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
         ) : null}
         <CounterPanel
           venue={atCounter}

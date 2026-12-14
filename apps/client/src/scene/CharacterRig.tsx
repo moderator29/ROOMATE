@@ -12,6 +12,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
+  LoopOnce,
   MathUtils,
   Mesh,
   Vector3,
@@ -342,7 +343,14 @@ function GlbRig({
        * round, which is precisely what a seated raccoon did — he rotated on
        * the chair and never stopped.
        */
-      const spineWanted = speed < BODY_FEEL.gaitStart ? 1 : 0;
+      /*
+       * Except lying down. The stabiliser pulls the hips back towards the
+       * authored standing rest, and the `lie` clip's whole job is to turn
+       * the hips through ninety degrees: held, a raccoon put to bed stood
+       * bolt upright on the mattress (found in the Mend's ward, 14 December).
+       */
+      const lying = motion.current.action === 'lie';
+      const spineWanted = speed < BODY_FEEL.gaitStart && !lying ? 1 : 0;
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
@@ -366,6 +374,16 @@ function GlbRig({
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
       if (to) {
+        /*
+         * `lie` is a lie-down, not a loop: its first frame is the raccoon on
+         * his feet and its last is him flat out. Looped, he stood up on the
+         * mattress every 1.7 seconds. Played once and held on the last frame,
+         * he lies down and stays down.
+         */
+        if (want === 'lie') {
+          to.setLoop(LoopOnce, 1);
+          to.clampWhenFinished = true;
+        }
         to.reset().play();
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }

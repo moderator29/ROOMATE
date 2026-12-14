@@ -181,6 +181,11 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   stallCall1: { file: 'stall-call-1', channel: 'ambience' },
   stallCall2: { file: 'stall-call-2', channel: 'ambience' },
   keys: { file: 'keys', channel: 'ambience' },
+
+  // --- The Mend: synthesised in `tools/audio/make-sounds.ts`, ours.
+  toneWard: { file: 'tone-ward', channel: 'ambience', loop: true },
+  monitorBeep: { file: 'monitor-beep', channel: 'ambience' },
+  callChime: { file: 'call-chime', channel: 'ambience' },
 };
 
 function define(id: SoundId): SoundDef {

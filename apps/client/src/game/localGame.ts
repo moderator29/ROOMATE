@@ -38,6 +38,7 @@ import {
   type InteractionVerb,
   type GoalId,
   type ObjectDef,
+  medicineById,
   type PairApproachId,
   type PersonalityId,
   type SpeechTone,
@@ -54,6 +55,8 @@ import {
   activeQuest,
   applyInteractionToHousehold,
   applyNeedDeltas,
+  treatmentGain,
+  type MendStay,
   clockPhase,
   createClock,
   createDirector,
@@ -1455,6 +1458,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.needs = result.effects.needs;
       state.itemUse = { itemId, ok: true, reason: '', at: nowMs };
       say(result.effects.line, nowMs);
+      push();
+    },
+    mendTreat: (stay: MendStay, fromMinute: number, toMinute: number) => {
+      const gain = treatmentGain(stay, fromMinute, toMinute);
+      if (Object.keys(gain).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, gain);
+      push();
+    },
+    mendDose: (medicineId: string) => {
+      const medicine = medicineById(medicineId);
+      if (medicine === undefined) return;
+      state.needs = applyNeedDeltas(state.needs, medicine.needDeltas);
+      say(medicine.line, performance.now());
       push();
     },
     cancelAction: () => {

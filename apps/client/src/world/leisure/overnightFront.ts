@@ -187,3 +187,21 @@ export function overnightFrontStand(
     facing: angle + Math.PI,
   };
 }
+
+/**
+ * Across the road from the Overnight, looking back at it: the spot the
+ * whole tower, the canopy and the planters can be framed from.
+ */
+export function overnightAcrossStand(
+  layout: DistrictLayout,
+): { readonly x: number; readonly z: number; readonly facing: number } | null {
+  const hotel = overnight(layout);
+  if (hotel === undefined) return null;
+  const angle = rotationOf(hotel.facing);
+  const v = hotel.depth / 2 + F.acrossOut;
+  return {
+    x: hotel.x + v * Math.sin(angle),
+    z: hotel.z + v * Math.cos(angle),
+    facing: angle + Math.PI,
+  };
+}

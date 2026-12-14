@@ -1,0 +1,84 @@
+/*
+ * Colour that follows the place, as an accent (the founder, 14 December;
+ * ruled again at 19:00 in QUALITY-BAR.md and the master directive §2).
+ *
+ * The interface itself is neutral in every place: charcoal plates,
+ * off-white type, quiet greys, few borders. "The interface remains
+ * consistent. The world supplies the variety." What the place changes is
+ * the accent: the mark on a choice, a place header, a district marker, the
+ * selected destination, a category chip. Each place names its accent here.
+ * Which theme is live is `html[data-theme]`, written by
+ * `theme/ContextTheme.tsx`; which theme belongs where is
+ * `packages/content/src/themes.ts`.
+ *
+ * Gold is not a theme colour: it is `--c-earned`, for things earned.
+ *
+ * The accent is registered, so a change of place is a blend rather than a
+ * cut: `--theme-blend` long, set from `THEME_BLEND_MS`.
+ */
+
+@property --theme-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2f0eb;
+}
+
+:root {
+  --theme-blend: 900ms;
+
+  /* The place's accent. Off-white where nothing names one. */
+  --theme-accent: #f2f0eb;
+
+  transition: --theme-accent var(--theme-blend) ease;
+}
+
+/* Home: a soft, welcoming clay. */
+:root[data-theme='home'] {
+  --theme-accent: #e0a982;
+}
+
+/* Hospital: clinical teal. */
+:root[data-theme='hospital'] {
+  --theme-accent: #3fc4b5;
+}
+
+/* Airport: signal yellow, as the signs are. */
+:root[data-theme='airport'] {
+  --theme-accent: #f4c430;
+}
+
+/* A night out: controlled neon. */
+:root[data-theme='night'] {
+  --theme-accent: #ff4fb8;
+}
+
+/* Market: terracotta. */
+:root[data-theme='market'] {
+  --theme-accent: #e0703f;
+}
+
+/* Forest and parks: leaf green. */
+:root[data-theme='forest'] {
+  --theme-accent: #8fc46a;
+}
+
+/* Beach and waterfront: sea blue. */
+:root[data-theme='beach'] {
+  --theme-accent: #4fb6d8;
+}
+
+/* Snow region: ice blue. */
+:root[data-theme='snow'] {
+  --theme-accent: #9fd6ff;
+}
+
+/* The phone: a system blue while it is out. */
+:root[data-theme='phone'] {
+  --theme-accent: #5b8cff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-blend: 0ms;
+  }
+}

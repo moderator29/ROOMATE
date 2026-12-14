@@ -13,15 +13,20 @@ import {
   EMPTY_GARAGE,
   buildObstacles,
   buyVehicle,
+  calendarAt,
   emptyInventory,
   normaliseUsername,
+  openCalendar,
   openWallet,
   seedFromString,
   stepMovement,
   isWalkable,
+  wholeMinute,
+  type Calendar,
   type Garage,
   type NightTicket,
   type Obstacles,
+  type SimClock,
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
@@ -71,7 +76,7 @@ import {
 import { HouseState, PlayerState } from './schema.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
-import { roomSimClock, sellTicket } from './nightTickets.js';
+import { sellTicket } from './nightTickets.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
@@ -237,8 +242,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * paid for them. The price and the night are resolved in `nightTickets.ts`.
    */
   readonly #tickets = new Map<string, readonly NightTicket[]>();
-  /** When the room opened, for its own sim calendar (`roomSimClock`). */
-  readonly #openedAt = Date.now();
+  /**
+   * The room's sim calendar, opened on move-in day when the room opens.
+   * Everything the server judges by date reads it: the box office and the
+   * ledger. The room publishes it in `state.calendar`.
+   */
+  readonly #calendar: Calendar = openCalendar(Date.now());
   readonly #social = new Map<string, SocialState>();
   /**
    * Reports filed in this room, newest last and bounded.
@@ -633,6 +642,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     });
 
     this.#wirePresence();
+    this.#publishCalendar();
 
     this.setSimulationInterval(() => {
       this.#tick(TICK_MS / 1000);
@@ -1346,7 +1356,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       roomTickets: [...this.#tickets.values()].flat(),
       eventId,
       requestId,
-      clock: roomSimClock(this.#openedAt, Date.now()),
+      clock: this.#today(),
       seed: seedFromString(this.#code),
     });
     if (!answer.ok) {
@@ -1359,17 +1369,23 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     client.send(SERVER_MESSAGE.ticketBought, answer.message);
   }
 
-  /**
-   * The sim clock, for a ledger line.
-   *
-   * The room has no day of its own yet — the day and the hour belong to the
-   * client's world clock — so a purchase is stamped with day zero and the
-   * minute the server is on. Stated rather than hidden: when the server
-   * owns the calendar, this is the one place to change.
-   */
+  /** The sim time now, on the room's own calendar. */
+  #today(): SimClock {
+    return calendarAt(this.#calendar, Date.now());
+  }
+
+  /** The sim minute, for a ledger line. */
   #walletClock(): WalletClock {
-    const now = new Date();
-    return { day: 0, minuteOfDay: now.getUTCHours() * 60 + now.getUTCMinutes() };
+    return wholeMinute(this.#today());
+  }
+
+  /** Writes the calendar into the room state when its whole minute moves. */
+  #publishCalendar(): void {
+    const now = wholeMinute(this.#today());
+    const shown = this.state.calendar;
+    if (shown.day === now.day && shown.minuteOfDay === now.minuteOfDay) return;
+    shown.day = now.day;
+    shown.minuteOfDay = now.minuteOfDay;
   }
 
   #tick(dt: number): void {
@@ -1405,5 +1421,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
 
     this.#dropFarCalls();
+    this.#publishCalendar();
   }
 }

@@ -10,6 +10,7 @@
 import { FLAT_3B } from '../apartment/flat-3b.js';
 import type { InteriorDef } from '../apartment/types.js';
 import {
+  AIRPORT,
   GROCER,
   HOSPITAL,
   SOCIAL_VENUE,
@@ -25,6 +26,11 @@ import {
 import { GREEN_CRATE } from '../city/grocer.js';
 import { THE_LONG_NIGHT } from '../city/social-venue.js';
 import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
+/*
+ * No portal out: an airport is left the way it is reached, by cab from the
+ * map's Go, never through a door onto a street it is not on.
+ */
+import { RIVERSIDE_INTL } from '../flight/terminal.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
 
@@ -46,7 +52,16 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
+  /* Riverside International, reached by cab. */
+  [AIRPORT]: RIVERSIDE_INTL,
 };
+
+/**
+ * Places that are left the way they are reached: by a journey from the map,
+ * priced and confirmed, never by a door. An airport stands at the edge of
+ * the city; a door from its hall onto Market Row would be a free cab.
+ */
+export const LEFT_BY_JOURNEY: readonly string[] = [AIRPORT];
 
 export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;

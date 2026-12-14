@@ -57,13 +57,11 @@
 }
 
 .doingRow {
+  composes: row from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--s-1) var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
 }
 
 .doingName {
@@ -169,13 +167,11 @@
 }
 
 .notice {
+  composes: row from '../ui/surface.module.css';
   margin-bottom: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-m);
   font-size: var(--t-small);
   color: var(--c-cream);
-  background: var(--c-night-lift);
 }
 
 /*

@@ -1,0 +1,238 @@
+/**
+ * A builder that collects boxes and cylinders by material and merges each
+ * material's pieces into one geometry, so the whole mall shell costs one
+ * draw call per material however many parts it has.
+ *
+ * Every piece carries UVs in metres of its own surface, so a tiled texture
+ * (`mallTextures.ts`) lines up at the same scale on a floor, a column and a
+ * slab edge, and a long piece does not stretch its picture.
+ */
+
+import {
+  BufferGeometry,
+  CylinderGeometry,
+  Euler,
+  IcosahedronGeometry,
+  Float32BufferAttribute,
+  Matrix4,
+  Quaternion,
+  TorusGeometry,
+  Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export interface PieceOptions {
+  /** Turn about the vertical, radians. */
+  readonly rotY?: number;
+  /** Tilt about the piece's own z axis (after the turn), radians: for slopes. */
+  readonly rotZ?: number;
+  /** Shift the U coordinate, metres: to run a pattern on along a path. */
+  readonly uOffset?: number;
+}
+
+/**
+ * A box of the given size with UVs in metres. Faces across x take (z, y);
+ * faces across y take (x, z); faces across z take (x, y).
+ */
+export function meteredBox(sx: number, sy: number, sz: number, uOffset: number): BufferGeometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const hx = sx / 2;
+  const hy = sy / 2;
+  const hz = sz / 2;
+  /* Each face: normal, then two in-plane axes as (axis index, half size). */
+  const faces: readonly (readonly [number, number, number, number, number, number])[] = [
+    [1, 0, 0, 2, 1, -1],
+    [-1, 0, 0, 2, 1, 1],
+    [0, 1, 0, 0, 2, -1],
+    [0, -1, 0, 0, 2, 1],
+    [0, 0, 1, 0, 1, 1],
+    [0, 0, -1, 0, 1, -1],
+  ];
+  const half = [hx, hy, hz];
+  for (const [nx, ny, nz, ua, va, flip] of faces) {
+    const base = positions.length / 3;
+    const normal = [nx, ny, nz];
+    for (const [su, sv] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      const p = [nx * hx, ny * hy, nz * hz];
+      p[ua] = su * (half[ua] ?? 0) * flip;
+      p[va] = sv * (half[va] ?? 0);
+      positions.push(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+      normals.push(normal[0] ?? 0, normal[1] ?? 0, normal[2] ?? 0);
+      uvs.push((p[ua] ?? 0) + (ua === 0 ? uOffset : 0), p[va] ?? 0);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  return geometry;
+}
+
+const matrix = new Matrix4();
+const rotation = new Quaternion();
+const euler = new Euler(0, 0, 0, 'YZX');
+const scale = new Vector3(1, 1, 1);
+
+export class MallBuilder<Key extends string> {
+  private readonly pieces = new Map<Key, BufferGeometry[]>();
+
+  private add(
+    key: Key,
+    geometry: BufferGeometry,
+    x: number,
+    y: number,
+    z: number,
+    options?: PieceOptions,
+  ): void {
+    euler.set(0, options?.rotY ?? 0, options?.rotZ ?? 0, 'YZX');
+    rotation.setFromEuler(euler);
+    matrix.compose(new Vector3(x, y, z), rotation, scale);
+    geometry.applyMatrix4(matrix);
+    const list = this.pieces.get(key);
+    if (list === undefined) this.pieces.set(key, [geometry]);
+    else list.push(geometry);
+  }
+
+  /** A box by its centre and size. */
+  box(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    options?: PieceOptions,
+  ): void {
+    if (sx <= 0 || sy <= 0 || sz <= 0) return;
+    this.add(key, meteredBox(sx, sy, sz, options?.uOffset ?? 0), x, y, z, options);
+  }
+
+  /** A box by its corners: the plain way to lay a slab or a wall. */
+  span(key: Key, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
+    this.box(
+      key,
+      (x0 + x1) / 2,
+      (y0 + y1) / 2,
+      (z0 + z1) / 2,
+      Math.abs(x1 - x0),
+      Math.abs(y1 - y0),
+      Math.abs(z1 - z0),
+    );
+  }
+
+  /** An upright cylinder by its base centre, with UVs in metres round and up. */
+  cylinder(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    height: number,
+    segments = 20,
+  ): void {
+    const geometry = new CylinderGeometry(radius, radius, height, segments, 1, false);
+    const uv = geometry.getAttribute('uv');
+    for (let i = 0; i < uv.count; i += 1)
+      uv.setXY(i, uv.getX(i) * Math.PI * 2 * radius, uv.getY(i) * height);
+    this.add(key, geometry, x, y + height / 2, z);
+  }
+
+  /** A level ring by its centre: a band of a pendant light, a rim. */
+  ring(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    tube: number,
+    flatten = 1,
+    tilt = 0,
+  ): void {
+    const geometry = new TorusGeometry(radius, tube, 6, Math.max(24, Math.round(radius * 28)));
+    geometry.scale(1, 1, flatten);
+    geometry.rotateX(Math.PI / 2);
+    this.add(key, geometry, x, y, z, { rotZ: tilt });
+  }
+
+  /** A rounded lump, squashed by `squash` on the vertical: a crown of leaves, a shrub. */
+  blob(key: Key, x: number, y: number, z: number, radius: number, squash = 1, turn = 0): void {
+    const geometry = new IcosahedronGeometry(radius, 1);
+    geometry.scale(1, squash, 1);
+    this.add(key, geometry, x, y, z, { rotY: turn });
+  }
+
+  /**
+   * A bar of constant section swept along a path in the x-y plane, turned
+   * about the vertical by `rotY` and stood at `z`. Each leg is one box, and
+   * the U coordinate runs on from leg to leg so a pattern is continuous.
+   */
+  sweep(
+    key: Key,
+    path: readonly (readonly [number, number])[],
+    section: { readonly height: number; readonly depth: number },
+    origin: { readonly x: number; readonly z: number; readonly rotY: number },
+  ): void {
+    let travelled = 0;
+    const cos = Math.cos(origin.rotY);
+    const sin = Math.sin(origin.rotY);
+    for (let i = 1; i < path.length; i += 1) {
+      const a = path[i - 1];
+      const b = path[i];
+      if (a === undefined || b === undefined) continue;
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const length = Math.hypot(dx, dy);
+      if (length < 1e-6) continue;
+      const mx = (a[0] + b[0]) / 2;
+      const my = (a[1] + b[1]) / 2;
+      /* Overlap the legs a touch so the joints close at the bends. */
+      this.box(
+        key,
+        origin.x + mx * cos,
+        my,
+        origin.z - mx * sin,
+        length + section.height * 0.5,
+        section.height,
+        section.depth,
+        {
+          rotY: origin.rotY,
+          rotZ: Math.atan2(dy, dx),
+          uOffset: travelled + length / 2,
+        },
+      );
+      travelled += length;
+    }
+  }
+
+  /** One merged geometry per material. The builder is spent afterwards. */
+  build(): Map<Key, BufferGeometry> {
+    const out = new Map<Key, BufferGeometry>();
+    for (const [key, list] of this.pieces) {
+      /* Lumps come unindexed; mix them with boxes only after dropping every index. */
+      const mixed = list.some((piece) => piece.index === null);
+      const ready = mixed
+        ? list.map((piece) => (piece.index === null ? piece : piece.toNonIndexed()))
+        : list;
+      const merged = mergeGeometries(ready, false);
+      for (const piece of ready) piece.dispose();
+      for (const piece of list) piece.dispose();
+      if (merged !== null) {
+        merged.computeBoundingSphere();
+        out.set(key, merged);
+      }
+    }
+    this.pieces.clear();
+    return out;
+  }
+}

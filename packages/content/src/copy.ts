@@ -174,6 +174,7 @@ export const SHELL_COPY = {
   'friends.empty.action': 'Into the flat',
   'shop.title': 'Shop',
   'shop.heading': 'Stock',
+  'shop.purse': 'To spend',
   'shop.empty.title': 'The shelves are bare',
   'shop.empty.line':
     'Furniture, outfits and snacks arrive with Season 1. Your coins keep until then.',
@@ -267,7 +268,7 @@ export const SHELL_COPY = {
   'settings.coach.toast': 'The tips are back in the flat.',
   'flat.help.move': 'Drag the stick to walk. Lean it further to run.',
   'flat.help.interact': 'Stand close to something, then tap the action button.',
-  'flat.help.needs': 'Watch the three bars, top right. Empty is bad.',
+  'flat.help.needs': 'Health, Hunger and Sanity sit top left. Keep them off empty.',
   'flat.help.rent': 'Rent is due on Day 7. Chores and work pay for it.',
   'flat.help.back': 'Back to the menu',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
@@ -456,8 +457,9 @@ export const SHELL_COPY = {
   /*
    * The trailing button on the coin chip. It used to be a plus labelled
    * "Get more coins", which was a lie twice over: it leads to the shop, and
-   * the shop only spends coins. Coins are earned in the flat, by finishing
-   * chores and finishing days, so the chip now says where it actually goes.
+   * the shop only spends coins. Coins are earned by chores and finished days,
+   * work shifts, story missions, first visits to a place and selling things,
+   * so the chip now says where it actually goes.
    */
   'coins.shop.open': 'Open the shop',
   /*
@@ -467,7 +469,7 @@ export const SHELL_COPY = {
    */
   'need.low': 'low',
   'need.empty': 'empty',
-  'coins.earn.where': 'Coins come from chores in the flat',
+  'coins.earn.where': 'Coins come from chores, work shifts, missions and selling things.',
   'shop.balance': 'Your purse',
   'shop.owned': 'Owned',
   'shop.buy': 'Buy',
@@ -493,10 +495,14 @@ export const SHELL_COPY = {
   // Inventory
   'inventory.count': 'Items',
   'inventory.carried.n': '{count} carried',
+  'inventory.stack': '×{count}',
   'inventory.keep': 'Keep',
   'inventory.use': 'Used in the flat',
   'inventory.empty.action': 'Go to the shop',
   'inventory.worth': 'Worth',
+  'inventory.shelf.all': 'Everything',
+  'inventory.shelf.label': 'Which shelf',
+  'inventory.worth.line': 'Worth {coins} new',
   'inventory.open.n': 'Look at {name}',
   'inventory.sheet.fills': 'Fills {needs}',
   'inventory.sheet.use': 'Use it in the flat',
@@ -662,6 +668,11 @@ export const SHELL_COPY = {
   'hud.tabs.menu': 'Menu',
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
+  // The folded status chip and the key that clears the screen (D-001).
+  'hud.status.open': 'How you are',
+  'hud.status.close': 'Fold it away',
+  'hud.hide': 'Hide buttons',
+  'hud.show': 'Show buttons',
   'hud.emote': 'Emote',
   'hud.emote.close': 'Close emotes',
   // The wheel over the right thumb. Five verbs, and every one of them sends
@@ -689,7 +700,15 @@ export const SHELL_COPY = {
   'hud.roommates.mark.zzz': '{name} is out cold.',
   'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
-  'hud.coins.balance': '{coins} coins',
+  /*
+   * The two purses, named wherever a balance shows (Lane 9's R-19): the
+   * household's shared jar, which the HUD shows and rent comes out of, and
+   * the player's own coins, which a bill at a counter is paid from.
+   */
+  'money.purse.house': 'House jar',
+  'money.purse.house.balance': 'House jar: {coins} coins',
+  'money.purse.yours': 'Your coins',
+  'money.paidFrom.yours': 'Paid from your coins',
   /** The odds under an event choice, and the name of a timed action's ring. */
   'hud.event.chance': '{chance} it goes your way.',
   'hud.action.progress': 'Progress',
@@ -899,6 +918,10 @@ export const SHELL_COPY = {
   'send.note.label': 'What it is for',
   'send.note.placeholder': 'the pizza',
   'send.action': 'Send it',
+  'send.preview.label': 'You send',
+  'send.preview.to': 'to {name}',
+  'send.preview.nobody': 'Pick who gets it',
+  'send.preview.after': 'Left after',
   'send.working': 'Sending',
   'send.guard.confirm': 'I have read it. Send.',
   'send.guard.back': 'Not now',
@@ -997,6 +1020,11 @@ export const SHELL_COPY = {
   // Papers: the documents a life needs, and what each one unlocks.
   'papers.title': 'Papers',
   'papers.held.heading': 'What you hold',
+  'papers.summary.label': 'On file',
+  'papers.summary.lapsed': '{count} lapsed. The office can renew it.',
+  'papers.summary.soon': '{count} lapsing soon',
+  'papers.summary.ok': 'Everything is in order',
+  'papers.summary.missing': '{count} more you could get',
   'papers.missing.heading': 'What you could get',
   'papers.office': 'From the {office}',
   'papers.unlocks': 'Lets you {what}',

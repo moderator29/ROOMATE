@@ -33,6 +33,12 @@ export interface CopilotPlace {
   readonly hours?: { readonly opens: number; readonly closes: number };
   /** The brand trading here, from the brand bible, when one does. */
   readonly brandId?: string;
+  /**
+   * Other words a player uses for it ("airport" for Riverside International),
+   * from the registry's own keywords. Matched only when a question asks for
+   * one place by a name that is not a name.
+   */
+  readonly keywords?: readonly string[];
 }
 
 /** The venue's hours and its brand, for a place. */
@@ -103,6 +109,7 @@ export function placeSourceFromRegistry(registry: Registry): PlaceSource {
             record.purpose === 'transport' ? purposeOfPlace({ id: record.place }) : record.purpose,
           ...(parentId === undefined ? {} : { parentId }),
           ...tradeAt(record.place),
+          ...(record.keywords.length === 0 ? {} : { keywords: record.keywords }),
         };
       }),
   );

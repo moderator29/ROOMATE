@@ -218,8 +218,8 @@ describe('Nosy never names a place outside the registry', () => {
 
   it('answers a missing place honestly, without echoing its name', () => {
     for (const [question, word] of [
-      ['Where is the airport?', 'airport'],
-      ['take me to the beach', 'beach'],
+      ['Where is the bowling alley?', 'bowling'],
+      ['take me to the volcano', 'volcano'],
       ['is there a casino', 'casino'],
       ['Where is the Grand Palace Hotel?', 'palace'],
     ] as const) {
@@ -253,6 +253,20 @@ describe('Nosy never names a place outside the registry', () => {
     expect(answerQuestion('where is the hall of mirrors', NOTHING_SHARED, tiny).kind).toBe(
       'not-found',
     );
+  });
+
+  it('knows a place by the words the registry keeps for it', () => {
+    const answer = answerQuestion('where is the airport', NOTHING_SHARED, registryPlaceSource);
+    expect(answer.kind).toBe('answer');
+    const card = answer.cards[0];
+    const place = card?.kind === 'place' ? registryPlaceSource.byId(card.placeId) : undefined;
+    expect(place?.keywords ?? []).toContain('airport');
+    expect(place?.purpose).not.toBe('area');
+  });
+
+  it('reads "how do I pick things up" as the use-things control', () => {
+    const answer = answerQuestion('how do i pick things up', NOTHING_SHARED, registryPlaceSource);
+    expect(answer.cards).toEqual([{ kind: 'control', controlId: 'act' }]);
   });
 
   it('finds a named place, and says when it is listed but not open', () => {

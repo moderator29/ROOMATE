@@ -83,9 +83,7 @@ export function NosyCard({
             <PlaceTag place={place} here={card.here} />
           </header>
           <p className={styles.cardLine}>{place.line}</p>
-          {place.brandId === undefined ? null : (
-            <p className={styles.brandLine}>{brandById(place.brandId)?.tagline}</p>
-          )}
+          <BrandLine brandId={place.brandId} placeLine={place.line} />
           <ActionRow proposals={mine} onAction={onAction} />
         </article>
       );
@@ -183,6 +181,19 @@ export function NosyCard({
       );
     }
   }
+}
+
+/** The brand's own tagline, when one trades here and it says something new. */
+function BrandLine({
+  brandId,
+  placeLine,
+}: {
+  readonly brandId: string | undefined;
+  readonly placeLine: string;
+}): React.JSX.Element | null {
+  const tagline = brandId === undefined ? undefined : brandById(brandId)?.tagline;
+  if (tagline === undefined || tagline === placeLine) return null;
+  return <p className={styles.brandLine}>{tagline}</p>;
 }
 
 /**

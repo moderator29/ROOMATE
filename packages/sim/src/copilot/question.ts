@@ -76,6 +76,28 @@ export function namedPlace(clean: string, source: PlaceSource): CopilotPlace | u
   return best;
 }
 
+/**
+ * The place a player means by a word the registry keeps for it ("airport"),
+ * for a question that asked for one place. Whole phrases only; a place you
+ * go to beats the district it stands in; open beats listed. Undefined when
+ * no keyword matches.
+ */
+export function placeByKeyword(asked: string, source: PlaceSource): CopilotPlace | undefined {
+  const matches = source
+    .all()
+    .filter(
+      (place) =>
+        place.status !== 'closed' &&
+        (place.keywords ?? []).some((word) => hasPhrase(asked, cleanQuestion(word))),
+    );
+  const rank = (place: CopilotPlace): number =>
+    (place.purpose === 'area' ? 0 : 2) + (place.status === 'open' ? 1 : 0);
+  return matches.reduce<CopilotPlace | undefined>(
+    (best, place) => (best === undefined || rank(place) > rank(best) ? place : best),
+    undefined,
+  );
+}
+
 /** Shortest word worth matching on for "did you mean". */
 const CLOSE_WORD_MIN = 4;
 

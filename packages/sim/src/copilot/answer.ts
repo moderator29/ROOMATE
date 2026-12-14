@@ -45,6 +45,7 @@ import {
   closestPlace,
   hasPhrase,
   namedPlace,
+  placeByKeyword,
   topicOf,
 } from './question.js';
 import type {
@@ -517,7 +518,12 @@ export function answerQuestion(
    */
   const asked = askedPlaceName(clean);
   const askedTopic = asked === undefined ? null : topicOf(asked);
-  if (asked !== undefined && askedTopic === null) return answerNotFound(asked, source, context);
+  if (asked !== undefined && askedTopic === null) {
+    /* "Where is the airport": a word the registry keeps for a real place. */
+    const meant = placeByKeyword(asked, source);
+    if (meant !== undefined) return answerNamedPlace(meant, context, 'places');
+    return answerNotFound(asked, source, context);
+  }
   const topic = askedTopic ?? topicOf(clean);
 
   if (topic === null) return answerDunno();

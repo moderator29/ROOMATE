@@ -83,8 +83,20 @@ test.describe('Nosy, the copilot', () => {
     const key = await box(page, 'nosy-key');
     expect(key, 'the Nosy key is drawn').not.toBeNull();
     if (key === null) return;
-    expect(key.width).toBeGreaterThanOrEqual(44);
-    expect(key.height).toBeGreaterThanOrEqual(44);
+    // Design system v2: 36 to 40 to the eye, 44 to the thumb through its reach margin.
+    expect(key.width).toBeGreaterThanOrEqual(36);
+    const reach = (44 - key.width) / 2;
+    for (const [x, y] of [
+      [key.x - reach + 0.5, key.y + key.height / 2],
+      [key.x + key.width / 2, key.y + key.height + reach - 0.5],
+    ] as const) {
+      const hit = await page.evaluate(
+        ([px, py]) =>
+          document.elementFromPoint(px, py)?.closest('[data-testid="nosy-key"]') != null,
+        [x, y] as const,
+      );
+      expect(hit, `the key answers at ${String(x)}, ${String(y)}`).toBe(true);
+    }
     for (const other of [
       'pause-button',
       'hud-corner',
@@ -177,10 +189,10 @@ test.describe('Nosy, the copilot', () => {
     await page.waitForTimeout(300);
     await shoot(page, `${info.project.name}-answer-rent`);
 
-    await input.fill('where is the airport');
+    await input.fill('where is the bowling alley');
     await input.press('Enter');
     await expect(page.getByTestId('nosy-answer').last()).toHaveAttribute('data-kind', 'not-found');
-    await expect(page.getByTestId('nosy-answer').last()).not.toContainText('airport');
+    await expect(page.getByTestId('nosy-answer').last()).not.toContainText('bowling');
 
     await page.getByTestId('nosy-privacy-open').click();
     await expect(page.getByTestId('nosy-privacy')).toBeVisible();

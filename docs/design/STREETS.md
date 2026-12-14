@@ -385,14 +385,14 @@ with the neighbour rule applied as it goes. Starting homes are landmarks
 
 ## 14. Who builds what
 
-| Lane  | Work                                                                                                                                                                                                                         |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **2** | The residential archetypes and design families, variant parts, the neighbour and wear rules, the four new district defs, the Ring Road and roundabout, vendors, happenings, bin day, night windows; the starting homes' lots |
-| **1** | Traffic on the new road kinds, the roundabout, buses and stops, the taxi rank, parked cars by district (Hillcrest: premium; Old Lanes: older and smaller), the bin lorry, delivery vans, builders' vehicles                  |
-| **3** | The pavement activities as animations (wait, chat, wheel a bin, wash a car, water pots, jog, play), crowd caps                                                                                                               |
-| **5** | The map with five districts and their pins, the district name on entry, wet and hot streets                                                                                                                                  |
-| **8** | Story scenes on these streets                                                                                                                                                                                                |
-| **6** | The tests below                                                                                                                                                                                                              |
+| Lane  | Work                                                                                                                                                                                                                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **2** | The residential archetypes and design families, variant parts, the neighbour and wear rules, the four new district defs, the Ring Road and roundabout, vendors, happenings, bin day, night windows; the starting homes' lots                                                                  |
+| **1** | Traffic on the new road kinds, the roundabout, buses in traffic (Lane 12; routes, stops, shelters and the bus station are Lane 14's, `TRAIN.md`), the taxi rank, parked cars by district (Hillcrest: premium; Old Lanes: older and smaller), the bin lorry, delivery vans, builders' vehicles |
+| **3** | The pavement activities as animations (wait, chat, wheel a bin, wash a car, water pots, jog, play), crowd caps                                                                                                                                                                                |
+| **5** | The map with five districts and their pins, the district name on entry, wet and hot streets                                                                                                                                                                                                   |
+| **8** | Story scenes on these streets                                                                                                                                                                                                                                                                 |
+| **6** | The tests below                                                                                                                                                                                                                                                                               |
 
 **Order inside Lane 2:** the Old Lanes first (Number 9, most characters,
 most variety per metre), then Larkhill, then Hillcrest, then Tower Quay, the

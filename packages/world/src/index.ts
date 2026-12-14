@@ -14,3 +14,4 @@ export * from './venue.js';
 export * from './travel.js';
 export * from './portal.js';
 export * from './landscape/index.js';
+export * from './navigation.js';

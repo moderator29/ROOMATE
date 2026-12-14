@@ -14,9 +14,17 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 - [x] Design brief `docs/design/NIGHTLIFE.md` — **Implemented** (Lane 13): the quarter
       (Lantern Parade and Late Lane in Lampside), five venues, the events system, the
       thirteen-step player flow, lighting by tier, data shapes, who builds what, tests.
-- [~] Events system: venues, series, acts and tuning in `content/nightlife/`; pure
-  programme, tickets, entry, queue and occupancy in `sim/events/`; `buyTicket`
-  intent validated with zod, handled on the server — **In progress** (Lane 13).
+- [x] Nightlife content exported from `@roomate/content` (no name clashes) —
+      **Implemented** (Lane 13): `packages/content/src/index.ts`.
+- [x] Pure night-events sim in `packages/sim/src/events/night/`: programme
+      (`programmeFor`, `nightEventById`, `venueNightAt`), tickets through the wallet
+      debit (`buyTicket`, idempotent request ids, city sales curve), the door
+      (`checkEntry`, `admitGuest` charging once a night), `occupancyAt`, `queueWait`,
+      bar orders (`orderAtBar`) — **Tested** (Lane 13):
+      `packages/sim/src/events/night/night.test.ts`, 38 cases including short, sold out,
+      past, not on sale, door-only, shut, last entry, over capacity, group, dress, wobbly.
+- [~] `buyTicket` intent: zod schema in `packages/shared`, server handler in
+  `apps/server` — **In progress** (Lane 13).
 - [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
       wet road, string-lit trees, queue and security, taxis, terrace, groups; bloom on
       mid and high tiers — **Not started** (Lane 13).
@@ -30,7 +38,7 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 - [ ] **Blocked on Lane 3:** dance clips (three styles), bar lean, cheer.
 - [ ] **Blocked on Lane 16:** club music and muffled bass, original or licensed only.
 - [ ] **Blocked on Lane 11:** Thin Air, Loud Neighbours and Small Hours entered in the
-      brand bible (data offered in `content/nightlife/brands.ts`).
+      brand bible (data offered in `content/nightlife/venues.ts`).
 
 ### Needs improvement (old-look leftovers in the nightlife area, found 14 December)
 

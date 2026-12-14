@@ -81,6 +81,13 @@ and §8 line by line. Frames studied: `ref-nightlife-boulevard-neon-facades.jpg`
   venue; no real brand, venue, artist or game.
 - **First task now:** the design brief, then the events system, because the poster
   wall, the door and the phone all read it.
+- **Cloud A, 14 December, late night (branch `cloud-a/lane13-nightlife`):** brief
+  re-read with the common Cloud A brief, the four reference frames looked at again.
+  Matching: the boulevard frame's one-colour-per-building rhythm, lit trees and kerb of
+  cars for Lantern Parade, the signage frame's layered density for Late Lane; the
+  corner frame's lit base under a dark mass, wet road doubling every light and
+  string-lit trees for every venue front. First task now: the content export and the
+  pure night-events sim (programme, tickets, door, queue, occupancy, bar).
 
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 

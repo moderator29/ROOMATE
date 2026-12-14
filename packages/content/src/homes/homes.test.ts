@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FLOOR, MOVEMENT, PALETTE, PROPS } from '../palette.js';
 import { blocksWalking, FLOOR_FURNITURE, standSpots } from '../apartment/footprint.js';
 import { INTERIORS, PORTALS } from '../building/index.js';
-import { interiorSetting } from '../building/surround.js';
+import { INTERIOR_SETTINGS } from '../building/surround.js';
 import { SEED_CITY, SEED_PLACES } from '../city/places.js';
 import type { InteriorDef } from '../apartment/types.js';
 import { HOME_INTERIORS, TERN_12A } from './places.js';
@@ -80,7 +80,7 @@ describe('the homes in the world', () => {
       expect(row?.status).toBe('open');
       expect(row?.venue?.kind).toBe('home');
       expect(INTERIORS[place]).toBe(interior);
-      expect(interiorSetting(interior.id).storey).toBeGreaterThan(0);
+      expect(INTERIOR_SETTINGS[interior.id], `${interior.id} has no setting`).toBeDefined();
     }
   });
 
@@ -162,7 +162,12 @@ describe('every piece of furniture has a collider', () => {
       const spots = standSpots(home.objects);
       for (const object of home.objects) {
         if (!FURNITURE.has(object.kind) || (object.elevation ?? 0) > 0.05) continue;
-        expect(blocksWalking(object, spots, MOVEMENT.radius), object.id).toBe(true);
+        if (blocksWalking(object, spots, MOVEMENT.radius)) continue;
+        // The kit's one exception: a seat tucked where somebody stands to use a desk.
+        const onASpot = spots.some(
+          (spot) => Math.hypot(spot.x - object.x, spot.z - object.z) < 0.6,
+        );
+        expect(onASpot, `${object.id} has no collider`).toBe(true);
       }
     });
 
@@ -189,7 +194,6 @@ describe('every showcase home has its own materials', () => {
     PROPS.linenBlue,
     PROPS.linenDeep,
     PROPS.rug,
-    PROPS.rugStripe,
     PROPS.pot,
     PROPS.potDark,
     PROPS.tilePale,

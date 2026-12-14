@@ -14,6 +14,7 @@ import type { InteriorDef } from '../apartment/types.js';
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
+import { GLASSHOUSE, GLASSHOUSE_DOOR } from './glasshouse.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
 
 /** Facing north, in the radians the simulation uses: 0 is +Z. */
@@ -29,6 +30,14 @@ export const TERN_HOUSE = `${TERN_BLOCK}/tern-house`;
 export const TERN_TWELFTH = `${TERN_HOUSE}/f12`;
 export const TERN_12A = `${TERN_TWELFTH}/12a`;
 
+/** Larkhill: quiet, modern, new (`STREETS.md`); centre as the rail plan has it. */
+export const LARKHILL = `${CITY}/larkhill`;
+export const LARKHILL_CLOSE = `${LARKHILL}/fern-close`;
+/** A bungalow is one building and one home, so the home is the building. */
+export const GLASSHOUSE_PLACE = `${LARKHILL_CLOSE}/glasshouse`;
+/** East, in the radians the simulation uses. */
+const EAST = Math.PI / 2;
+
 /**
  * The rows the world graph reads, in the shape `SeedPlace` declares.
  *
@@ -42,7 +51,7 @@ export const HOME_PLACES = [
     id: TOWER_QUAY,
     name: 'Tower Quay',
     line: 'Tall glass, river light, and lifts that talk.',
-    position: { x: 420, y: 0, z: -60 },
+    position: { x: 450, y: 0, z: 60 },
     size: { width: 220, depth: 160 },
     arrival: { x: 0, z: 0, facing: NORTH },
     status: 'listed',
@@ -85,11 +94,41 @@ export const HOME_PLACES = [
     status: 'open',
     venue: { kind: 'home', ref: TERN_HOUSE_12A.id },
   },
+  {
+    id: LARKHILL,
+    name: 'Larkhill',
+    line: 'Curved streets, low glass houses, a park.',
+    position: { x: -360, y: 0, z: -160 },
+    size: { width: 300, depth: 300 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'listed',
+  },
+  {
+    id: LARKHILL_CLOSE,
+    name: 'Fern Close',
+    line: 'A cul-de-sac of bungalows round a green.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 70, depth: 50 },
+    arrival: { x: 0, z: 18, facing: NORTH },
+    status: 'listed',
+  },
+  {
+    id: GLASSHOUSE_PLACE,
+    name: 'Glasshouse, Fern Close',
+    line: 'Glass on the garden, a fire, a long table.',
+    position: { x: -GLASSHOUSE.width / 2, y: 0, z: -GLASSHOUSE.depth / 2 },
+    size: { width: GLASSHOUSE.width, depth: GLASSHOUSE.depth },
+    /* Just inside the front door, looking down the hall. */
+    arrival: { x: GLASSHOUSE_DOOR.x, z: GLASSHOUSE_DOOR.z, facing: EAST },
+    status: 'open',
+    venue: { kind: 'home', ref: GLASSHOUSE.id },
+  },
 ] as const;
 
 /** The interiors standing at those places. */
 export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [TERN_12A]: TERN_HOUSE_12A,
+  [GLASSHOUSE_PLACE]: GLASSHOUSE,
 };
 
 /**
@@ -107,6 +146,16 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     shutLine: 'The lift lobby is being tiled. Go takes you out.',
     seconds: 0,
   },
+  {
+    id: 'glasshouse-out',
+    from: GLASSHOUSE_PLACE,
+    objectId: 'door-front',
+    kind: 'door',
+    to: null,
+    label: 'Out to the garden',
+    shutLine: 'The garden is still being planted. Go takes you out.',
+    seconds: 0,
+  },
 ];
 
 /**
@@ -116,6 +165,8 @@ export const HOME_PORTALS: readonly PortalDef[] = [
  */
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north' },
+  /* On the ground, street to the front. Lane 10's bungalow shell replaces the Row's terrace. */
+  [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south' },
 };
 
 /**
@@ -140,5 +191,22 @@ export const HOME_DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'always',
     activities: ['Look round', 'Balcony over the river'],
     keywords: ['home', 'studio', 'apartment', 'tower', 'balcony'],
+  },
+  {
+    place: LARKHILL,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'bungalows', 'houses', 'quiet'],
+  },
+  {
+    place: GLASSHOUSE_PLACE,
+    purpose: 'home',
+    prominence: 'local',
+    hours: 'always',
+    activities: ['Look round', 'Fire and garden glass'],
+    keywords: ['home', 'bungalow', 'house', 'garden', 'glass'],
   },
 ];

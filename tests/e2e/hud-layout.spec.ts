@@ -211,13 +211,14 @@ const HUD_PARTS: readonly string[] = [
 const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 'counter-prompt'];
 
 /**
- * The founder's "about 15%". A tablet and a desktop hold it with room to
- * spare. A phone held sideways is given 19%: at 780x360 the keys alone are
- * a 44px floor each, and six of them plus two cards is that share however
- * they are packed. Measured on 9 December: 844x390 16.4%, 780x360 18.6%,
- * 1180x820 11.6%, 1440x900 8.9%; the old full-width bar was over 30%.
+ * The founder's "about 15%", now held at every size (D-001, 14 December).
+ *
+ * The short-screen allowance of 19% is gone: the status card folded into a
+ * key-high chip, the quest became one slim line with Play together at its
+ * end, the journey moved into the status card and the keys came down to
+ * 44. Measured 14 December: 780x360 alone about 14%.
  */
-const MOST_COVER = { short: 0.19, tall: 0.15 } as const;
+const MOST_COVER = { short: 0.1, tall: 0.1 } as const;
 
 /**
  * The same ruling once the online row is on screen, which the 9 December
@@ -241,22 +242,12 @@ const MOST_COVER = { short: 0.19, tall: 0.15 } as const;
 const MOST_COVER_ONLINE = { short: 0.235, tall: 0.17 } as const;
 
 /**
- * The cases that are over the founder's ruling today, named so that no
- * budget has to be widened to hide them.
- *
- * Measured 10 December with the online detection fixed. The main target is
- * fine on both counts — 844x390 covers 18.1% alone and 20.7% connected. The
- * small phone is not: 20.5% alone against the 19% ruling, though its
- * connected 23.0% is inside the online budget. Upright is not measured at
- * all: CLAUDE.md §3 makes it the rotate card's size, never a layout.
- *
- * So the breach is the small phone standing alone. Which control comes off
- * is D-001 in `docs/HANDOFF.md` §7, and it is his call, not ours.
- *
- * A case here that comes back under the ruling fails the suite, so this
- * list cannot outlive the problem it records.
+ * Cases over the founder's ruling, named so no budget is widened to hide
+ * one. Empty since the compact HUD of 14 December. A case listed here that
+ * comes back under the ruling fails the suite, so the list cannot outlive
+ * the problem it records.
  */
-const OVER_THE_RULING: readonly string[] = ['780x360 alone'];
+const OVER_THE_RULING: readonly string[] = [];
 
 /**
  * The measurement of 10 December per case, plus half a point for the font
@@ -555,9 +546,27 @@ test.describe('HUD layout', () => {
           if (hidden) continue;
           const r = el.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) continue;
-          if (r.width < 44 || r.height < 44) {
+          /*
+           * Design system v2 draws a key at 36 to 40 and lets an invisible
+           * pseudo-element round it take the rest of the 44 px touch (the
+           * 'reach' rule in ui/surface.module.css). The target is the key
+           * plus that margin, read from the stylesheet as the browser
+           * resolved it.
+           */
+          let grow = { x: 0, y: 0 };
+          for (const part of ['::before', '::after']) {
+            const p = getComputedStyle(el, part);
+            if (p.content === 'none' || p.position !== 'absolute') continue;
+            const px = (v) => Math.min(0, parseFloat(v) || 0);
+            const x = -(px(p.left) + px(p.right));
+            const y = -(px(p.top) + px(p.bottom));
+            grow = { x: Math.max(grow.x, x), y: Math.max(grow.y, y) };
+          }
+          const w = r.width + grow.x;
+          const h = r.height + grow.y;
+          if (w < 43.5 || h < 43.5) {
             const name = el.getAttribute('data-testid') ?? el.getAttribute('aria-label') ?? el.tagName;
-            out.push(name + ' is ' + Math.round(r.width) + 'x' + Math.round(r.height));
+            out.push(name + ' is ' + Math.round(w) + 'x' + Math.round(h));
           }
         }
         return out;
@@ -716,6 +725,8 @@ async function cornerRuling(
      *
      * Ours is the harder one: whatever today's number is, it does not grow.
      */
+    // The reading itself, on the report, so a run says where the HUD stands.
+    test.info().annotations.push({ type: 'coverage', description: reading });
     const known = OVER_THE_RULING.includes(where);
     if (share >= allowed) {
       expect(

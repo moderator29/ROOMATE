@@ -102,16 +102,13 @@
 
 /* The one line a shut door answers with. Sits above the pills, not over them. */
 .refusal {
+  composes: float from '../../ui/surface.module.css';
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4));
   bottom: calc(var(--safe-bottom) + 238px);
   z-index: 4;
   max-width: min(280px, 72vw);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night);
-  box-shadow: var(--shadow-ambient);
   color: var(--c-cream);
   font-family: var(--font-text);
   font-size: var(--t-small);

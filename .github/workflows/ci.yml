@@ -43,6 +43,33 @@ jobs:
       - name: Build
         run: pnpm build
 
+  database:
+    name: Database rules
+    runs-on: ubuntu-latest
+    # Every migration applied to a fresh Postgres, then the row level
+    # security and staff permissions exercised as real players and staff
+    # (tools/db/support.test.sql). Plain Postgres stands in for Supabase
+    # through tools/db/supabase-stub.sql.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Migrations and database tests
+        run: tools/db/test.sh
+
   e2e:
     name: End-to-end
     runs-on: ubuntu-latest
@@ -86,3 +113,49 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  # Lane 23's budget harness (`tools/perf/`, `docs/perf/BUDGETS.md`). The
+  # first load is a gate: over 8 MB as served fails the job. The two CI
+  # scenes are measured and uploaded on every push but do not fail the job
+  # yet, because Market Row was already over its triangle budget the day the
+  # harness landed (see docs/TODO.md, Lane 23); the step turns into a gate
+  # once the street's LOD work brings it under. Draw calls and triangles are
+  # exact on a software renderer; no frame rate is measured.
+  perf:
+    name: Performance budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build the client
+        run: pnpm build:client
+
+      - name: First load under 8 MB
+        run: pnpm perf:first-load --out perf-out
+
+      - name: Scene budgets (reported)
+        continue-on-error: true
+        run: pnpm perf:budgets --ci --out perf-out
+
+      - name: Keep the numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-budgets
+          path: perf-out
+          retention-days: 14

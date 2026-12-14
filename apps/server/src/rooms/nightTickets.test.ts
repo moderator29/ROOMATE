@@ -14,7 +14,13 @@ import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
 import { CLOCK, NIGHT_LINES, PURSE, coins } from '@roomate/content';
-import { nightWeekdayOf, openWallet, type NightTicket } from '@roomate/sim';
+import {
+  calendarAt,
+  nightWeekdayOf,
+  openCalendar,
+  openWallet,
+  type NightTicket,
+} from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
   SERVER_MESSAGE,
@@ -26,25 +32,14 @@ import {
 } from '@roomate/shared';
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
-import { roomSimClock, sellTicket } from './nightTickets.js';
+import { sellTicket } from './nightTickets.js';
 
 const SEED = 77;
 const OPENED = 1_000_000;
-
-describe('roomSimClock', () => {
-  it('starts on move-in day at the start hour and runs at the content rate', () => {
-    expect(roomSimClock(OPENED, OPENED)).toEqual({
-      day: CLOCK.startDay,
-      minuteOfDay: CLOCK.startHour * 60,
-    });
-    const anHour = roomSimClock(OPENED, OPENED + CLOCK.secondsPerSimHour * 1000);
-    expect(anHour.minuteOfDay).toBeCloseTo((CLOCK.startHour + 1) * 60);
-    expect(roomSimClock(OPENED, OPENED - 5000)).toEqual(roomSimClock(OPENED, OPENED));
-  });
-});
+const CALENDAR = openCalendar(OPENED);
 
 describe('sellTicket', () => {
-  const clock = roomSimClock(OPENED, OPENED);
+  const clock = calendarAt(CALENDAR, OPENED);
   /* Saturday's Brass Night at Loud Neighbours, ticketed at 28. */
   const eventId = `brass-night:${String(CLOCK.startDay + 1)}`;
 
@@ -93,7 +88,7 @@ describe('sellTicket', () => {
       roomTickets: [],
       eventId: `big-room:${String(CLOCK.startDay)}`,
       requestId: 'r',
-      clock: roomSimClock(OPENED, OPENED + 5 * CLOCK.secondsPerSimHour * 1000),
+      clock: calendarAt(CALENDAR, OPENED + 5 * CLOCK.secondsPerSimHour * 1000),
       seed: SEED,
     });
     expect(answer).toMatchObject({ ok: false, message: { code: 'sold-out' } });
@@ -199,6 +194,20 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await server.gracefullyShutdown(false);
+});
+
+describe('the flat room’s calendar', () => {
+  it('is published in the room state from the first patch: move-in day, the start hour', async () => {
+    const box = await walkIntoFlat();
+    await settle();
+    const calendar = (box.room.state as { calendar?: { day: number; minuteOfDay: number } })
+      .calendar;
+    expect(calendar?.day).toBe(CLOCK.startDay);
+    // A sim minute is 1.5 real seconds, so the join and the settle are a minute at most.
+    expect(calendar?.minuteOfDay).toBeGreaterThanOrEqual(CLOCK.startHour * 60);
+    expect(calendar?.minuteOfDay).toBeLessThanOrEqual(CLOCK.startHour * 60 + 1);
+    await box.room.leave();
+  });
 });
 
 describe('buyTicket through a real flat', () => {

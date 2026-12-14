@@ -27,7 +27,7 @@ export function QuestCard({
   return (
     <article className={styles.card} data-testid={testId}>
       <span className={styles.icon} aria-hidden="true">
-        <CircleAlert size={19} strokeWidth={2.8} />
+        <CircleAlert size={18} />
       </span>
       <span className={styles.words}>
         <h3 className={styles.name}>{name}</h3>

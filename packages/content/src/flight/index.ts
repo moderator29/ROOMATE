@@ -1,0 +1,6 @@
+/**
+ * Flying: routes, prices and the terminal. `docs/design/AIRPORT.md`.
+ */
+
+export * from './routes.js';
+export * from './terminal.js';

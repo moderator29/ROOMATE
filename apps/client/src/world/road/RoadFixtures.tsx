@@ -2,8 +2,8 @@
  * What is set into the road and what stands across it: gully grates in the
  * gutter, manhole covers in the lanes, and the barrier of a gated entry.
  *
- * Two instanced meshes for every grate and cover in a network, two more for
- * every barrier. The covers sit a few millimetres proud of the asphalt and
+ * Grates and covers are merged into the street kit (`fixtureParts`); the
+ * barriers are two instanced meshes. The covers sit a few millimetres proud of the asphalt and
  * take the same wet response as the road, so after rain they shine like the
  * iron they are. The guardhouse beside a barrier is Lane 10's building; the
  * kit only reserves its slot (`GateRecord.house`).
@@ -23,6 +23,7 @@ import {
 } from 'three';
 import { DRAINAGE, GATE } from '@roomate/content';
 import type { GateRecord, RoadFixture } from './layout.ts';
+import type { Part } from './StreetFurniture.tsx';
 import { roadMaterials } from './roadMaterials.ts';
 
 const GRATE = new BoxGeometry(1, 1, 1);
@@ -35,63 +36,36 @@ function place(mesh: InstancedMesh | null, matrices: readonly Matrix4[]): void {
   mesh.computeBoundingSphere();
 }
 
-export function RoadFixtures({
-  fixtures,
-}: {
-  readonly fixtures: readonly RoadFixture[];
-}): React.JSX.Element {
-  const grates = useRef<InstancedMesh>(null);
-  const covers = useRef<InstancedMesh>(null);
-  const materials = roadMaterials();
-  const { gullies, manholes } = useMemo(() => {
-    const up = new Vector3(0, 1, 0);
-    const lift = DRAINAGE.coverLift;
-    const g = fixtures
-      .filter((f) => f.kind === 'gully')
-      .map((f) =>
-        new Matrix4().compose(
-          new Vector3(f.x, 0.003 + lift / 2, f.z),
-          new Quaternion().setFromAxisAngle(up, f.rot),
-          new Vector3(DRAINAGE.gully.length, lift + 0.004, DRAINAGE.gully.width),
-        ),
-      );
-    const r = DRAINAGE.manholeRadius;
-    const m = fixtures
-      .filter((f) => f.kind === 'manhole')
-      .map((f) =>
-        new Matrix4().compose(
-          new Vector3(f.x, lift / 2, f.z),
-          new Quaternion().setFromAxisAngle(up, f.x * 0.37),
-          new Vector3(r, lift + 0.004, r),
-        ),
-      );
-    return { gullies: g, manholes: m };
-  }, [fixtures]);
-
-  useLayoutEffect(() => {
-    place(grates.current, gullies);
-    place(covers.current, manholes);
-  }, [gullies, manholes]);
-
-  return (
-    <group>
-      {gullies.length > 0 ? (
-        <instancedMesh
-          key={`g${gullies.length}`}
-          ref={grates}
-          args={[GRATE, materials.grate, gullies.length]}
-          receiveShadow
-        />
-      ) : null}
-      {manholes.length > 0 ? (
-        <instancedMesh
-          key={`m${manholes.length}`}
-          ref={covers}
-          args={[COVER, materials.cover, manholes.length]}
-          receiveShadow
-        />
-      ) : null}
-    </group>
+/**
+ * Gully grates and manhole covers in world space, for the street kit to
+ * merge: the grates share the tree pits' iron, so drains cost at most two
+ * draw calls in a whole district.
+ */
+export function fixtureParts(fixtures: readonly RoadFixture[]): readonly Part[] {
+  const up = new Vector3(0, 1, 0);
+  const lift = DRAINAGE.coverLift;
+  const m = roadMaterials();
+  const r = DRAINAGE.manholeRadius;
+  return fixtures.map((f): Part =>
+    f.kind === 'gully'
+      ? {
+          geometry: GRATE,
+          material: m.grate,
+          local: new Matrix4().compose(
+            new Vector3(f.x, 0.003 + lift / 2, f.z),
+            new Quaternion().setFromAxisAngle(up, f.rot),
+            new Vector3(DRAINAGE.gully.length, lift + 0.004, DRAINAGE.gully.width),
+          ),
+        }
+      : {
+          geometry: COVER,
+          material: m.cover,
+          local: new Matrix4().compose(
+            new Vector3(f.x, lift / 2, f.z),
+            new Quaternion().setFromAxisAngle(up, f.x * 0.37),
+            new Vector3(r, lift + 0.004, r),
+          ),
+        },
   );
 }
 

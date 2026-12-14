@@ -61,13 +61,15 @@ describe('the furniture line', () => {
     expect(after).toHaveLength(0);
   });
 
-  it('puts lamps only in slots, every other one', () => {
+  it('puts lamps only in lamp slots, and lights every stretch', () => {
     const layout = layoutRoads(harnessScene('junction').network);
     const slots = furnitureSlots(layout);
     for (const lamp of streetlightSpots(layout)) {
       const slot = slots.find((s) => `${s.id}-lamp` === lamp.id);
       expect(slot?.kind).toBe('lamp');
-      expect((slot?.index ?? 1) % 2).toBe(0);
+    }
+    for (const seg of layout.segments) {
+      expect(slots.some((s) => s.segmentId === seg.id && s.kind === 'lamp')).toBe(true);
     }
   });
 });

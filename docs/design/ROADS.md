@@ -327,10 +327,17 @@ the owned-car kerb spots and the traffic lanes stand where they did. Shots:
 `tests/e2e/lane2-street.spec.ts` (29 draw calls resting, under the 40 budget;
 33 before).
 
-Still from the old pass: the district's lamps (their pools light the kit's
-road through `DISTRICT_ROAD_LIGHT`), `life/Lamps.tsx`'s pool discs, and the
-furniture above. They move onto the furniture line with group 3 and Lane 2's
-ground pass (queue item 1).
+**Furniture (§5b) since the same day:** Market Row's generated lamps, trees,
+benches, bins and planters are left out of `MARKET_ROW_LAYOUT`, and the old
+pass's signs, hydrants, postboxes, drains and signals are no longer drawn.
+Everything on the street is the kit's, placed by rule (`furnish.ts`): lamps
+on the line (a lamp whose slot is kept clear takes the next free one, so no
+stretch goes dark), then per class a fixed pattern of tree pit, bench with
+bin, cycle hoops, cabinet or hydrant, a speed sign at the first open slot of
+each kerb, bollards either side of every dropped kerb and a bin at every
+crossing. Pieces, lamps, signal bodies and drains are merged per material
+(`StreetFurniture.tsx`): Market Row rests at 37 draw calls on a phone (34 on
+tablet and desktop), inside the 40 budget.
 
 ## 13. Work in order
 

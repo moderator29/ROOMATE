@@ -11,7 +11,18 @@
 import { MARKET_ROW, squareObjects } from '@roomate/content';
 import { facingRadians, generateDistrict, type Bounds } from '@roomate/world';
 
-export const MARKET_ROW_LAYOUT = generateDistrict(MARKET_ROW);
+const GENERATED = generateDistrict(MARKET_ROW);
+
+/**
+ * Market Row as the game draws it. Its street furniture (lamps, trees,
+ * benches, bins, planters) is the road kit's now, on the furniture line
+ * (`world/road/furnish.ts`, ROADS.md §5b), so the generator's scattered
+ * pieces are left out; its parked cars and market stalls stay.
+ */
+export const MARKET_ROW_LAYOUT = {
+  ...GENERATED,
+  dressing: GENERATED.dressing.filter((item) => item.kind === 'car' || item.kind === 'stall'),
+};
 
 /**
  * What a raccoon walking the Row is stopped by.

@@ -19,7 +19,7 @@ import {
   type InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  type BufferGeometry,
   Quaternion,
   SRGBColorSpace,
   Vector3,
@@ -27,6 +27,7 @@ import {
 import { SIGNAL_HARDWARE as HW } from '@roomate/content';
 import { signalAt, type Aspect, type WalkAspect } from '@roomate/sim';
 import type { RoadLight } from './RoadKit.tsx';
+import { KIT_PAINTED, KIT_STEEL, type Part } from './StreetFurniture.tsx';
 import type { SignalPole } from './signalPoles.ts';
 
 const POLE = new CylinderGeometry(1, 1, 1, 10);
@@ -34,8 +35,6 @@ POLE.translate(0, 0.5, 0);
 const BOX = new BoxGeometry(1, 1, 1);
 const LENS = new CylinderGeometry(1, 1, 1, 16);
 LENS.rotateX(Math.PI / 2);
-const STEEL = new MeshStandardMaterial({ color: '#3c4044', roughness: 0.45, metalness: 0.6 });
-const HOUSING = new MeshStandardMaterial({ color: '#17191b', roughness: 0.6, metalness: 0.2 });
 
 /** A walking or standing figure, white on clear, for the pedestrian lenses. */
 function figure(walking: boolean): CanvasTexture {
@@ -160,6 +159,67 @@ export function signalRoadLights(
   return out;
 }
 
+/**
+ * The signals' bodies (poles, mast arms, housings, back plates) in world
+ * space, for the street kit to merge with its own steel and paint: they never
+ * change, so they cost no draw calls of their own.
+ */
+export function signalBodyParts(poles: readonly SignalPole[]): readonly Part[] {
+  const out: Part[] = [];
+  const steelPart = (matrix: Matrix4, geometry: BufferGeometry): void => {
+    out.push({ geometry, material: KIT_STEEL, local: matrix.clone() });
+  };
+  const housing = (matrix: Matrix4): void => {
+    out.push({ geometry: BOX, material: KIT_PAINTED, colour: '#17191b', local: matrix.clone() });
+  };
+  const m = new Matrix4();
+  const one = new Quaternion();
+  for (const pole of poles) {
+    const height = pole.mastReach > 0 ? HW.mast.height : HW.poleHeight;
+    steelPart(
+      m.compose(
+        new Vector3(pole.at.x, 0.14, pole.at.z),
+        one,
+        new Vector3(HW.poleRadius, height, HW.poleRadius),
+      ),
+      POLE,
+    );
+    const head = headAt(pole);
+    const q = turn(pole.faces);
+    housing(m.compose(head, q, new Vector3(HW.head.depth, HW.head.height, HW.head.width)));
+    housing(
+      m.compose(
+        onFace(head, pole.faces, -HW.head.depth / 2 - 0.01, 0),
+        q,
+        new Vector3(0.02, HW.backplate.height, HW.backplate.width),
+      ),
+    );
+    const walkCentre = new Vector3(pole.at.x, 0.14 + HW.walkY, pole.at.z);
+    housing(
+      m.compose(
+        onFace(walkCentre, pole.across, 0.12, 0),
+        turn(pole.across),
+        new Vector3(HW.walkHead.depth, HW.walkHead.height, HW.walkHead.width),
+      ),
+    );
+    if (pole.mastReach > 0) {
+      steelPart(
+        m.compose(
+          new Vector3(
+            pole.at.x + (Math.cos(pole.across) * pole.mastReach) / 2,
+            0.14 + HW.mast.height - 0.05,
+            pole.at.z + (Math.sin(pole.across) * pole.mastReach) / 2,
+          ),
+          turn(pole.across),
+          new Vector3(pole.mastReach + 0.2, 0.09, 0.09),
+        ),
+        BOX,
+      );
+    }
+  }
+  return out;
+}
+
 export function TrafficSignals({
   poles,
   seconds,
@@ -171,10 +231,6 @@ export function TrafficSignals({
   /** Filled each frame with the lit lenses, for `useRoadLights`. */
   readonly lightsOut?: { current: readonly RoadLight[] };
 }): React.JSX.Element {
-  const poleMesh = useRef<InstancedMesh>(null);
-  const armMesh = useRef<InstancedMesh>(null);
-  const headMesh = useRef<InstancedMesh>(null);
-  const plateMesh = useRef<InstancedMesh>(null);
   const lensMesh = useRef<InstancedMesh>(null);
   const walkMesh = useRef<InstancedMesh>(null);
   const waitMesh = useRef<InstancedMesh>(null);
@@ -187,37 +243,14 @@ export function TrafficSignals({
     () => new MeshBasicMaterial({ map: figure(false), toneMapped: false }),
     [],
   );
-  const masts = useMemo(() => poles.filter((p) => p.mastReach > 0), [poles]);
   const nodes = useMemo(() => [...new Set(poles.map((p) => p.nodeId))], [poles]);
   const last = useRef('');
 
   useLayoutEffect(() => {
     const m = new Matrix4();
-    const one = new Quaternion();
+    /* The bodies are merged with the street kit (`signalBodyParts`); only the lenses are here. */
     poles.forEach((pole, i) => {
-      const height = pole.mastReach > 0 ? HW.mast.height : HW.poleHeight;
-      poleMesh.current?.setMatrixAt(
-        i,
-        m.compose(
-          new Vector3(pole.at.x, 0.14, pole.at.z),
-          one,
-          new Vector3(HW.poleRadius, height, HW.poleRadius),
-        ),
-      );
       const head = headAt(pole);
-      const q = turn(pole.faces);
-      headMesh.current?.setMatrixAt(
-        i,
-        m.compose(head, q, new Vector3(HW.head.depth, HW.head.height, HW.head.width)),
-      );
-      plateMesh.current?.setMatrixAt(
-        i,
-        m.compose(
-          onFace(head, pole.faces, -HW.head.depth / 2 - 0.01, 0),
-          q,
-          new Vector3(0.02, HW.backplate.height, HW.backplate.width),
-        ),
-      );
       ORDER.forEach((_, k) => {
         const lens = onFace(head, pole.faces, HW.head.depth / 2 + 0.01, (1 - k) * HW.lens.step);
         lensMesh.current?.setMatrixAt(
@@ -231,42 +264,19 @@ export function TrafficSignals({
       });
       /* The walking-figure head faces across the crossing, below the traffic head. */
       const walkCentre = new Vector3(pole.at.x, 0.14 + HW.walkY, pole.at.z);
-      const wq = turn(pole.across);
-      headMesh.current?.setMatrixAt(
-        poles.length + i,
-        m.compose(
-          onFace(walkCentre, pole.across, 0.12, 0),
-          wq,
-          new Vector3(HW.walkHead.depth, HW.walkHead.height, HW.walkHead.width),
-        ),
-      );
       const face = (rise: number): Vector3 =>
         onFace(walkCentre, pole.across, 0.12 + HW.walkHead.depth / 2 + 0.005, rise);
       const flat = new Quaternion().setFromAxisAngle(up, -pole.across + Math.PI / 2);
       waitMesh.current?.setMatrixAt(i, m.compose(face(0.11), flat, new Vector3(0.2, 0.2, 0.01)));
       walkMesh.current?.setMatrixAt(i, m.compose(face(-0.11), flat, new Vector3(0.2, 0.2, 0.01)));
     });
-    masts.forEach((pole, i) => {
-      armMesh.current?.setMatrixAt(
-        i,
-        m.compose(
-          new Vector3(
-            pole.at.x + (Math.cos(pole.across) * pole.mastReach) / 2,
-            0.14 + HW.mast.height - 0.05,
-            pole.at.z + (Math.sin(pole.across) * pole.mastReach) / 2,
-          ),
-          turn(pole.across),
-          new Vector3(pole.mastReach + 0.2, 0.09, 0.09),
-        ),
-      );
-    });
-    for (const mesh of [poleMesh, armMesh, headMesh, plateMesh, lensMesh, walkMesh, waitMesh]) {
+    for (const mesh of [lensMesh, walkMesh, waitMesh]) {
       if (!mesh.current) continue;
       mesh.current.instanceMatrix.needsUpdate = true;
       mesh.current.computeBoundingSphere();
     }
     last.current = '';
-  }, [poles, masts]);
+  }, [poles]);
 
   const lit = useMemo(
     () => ({
@@ -316,12 +326,6 @@ export function TrafficSignals({
   const n = poles.length;
   return (
     <group>
-      <instancedMesh ref={poleMesh} args={[POLE, STEEL, n]} castShadow />
-      {masts.length > 0 ? (
-        <instancedMesh ref={armMesh} args={[BOX, STEEL, masts.length]} castShadow />
-      ) : null}
-      <instancedMesh ref={headMesh} args={[BOX, HOUSING, n * 2]} castShadow />
-      <instancedMesh ref={plateMesh} args={[BOX, HOUSING, n]} />
       <instancedMesh ref={lensMesh} args={[LENS, lensMaterial, n * 3]} />
       <instancedMesh ref={waitMesh} args={[BOX, waitMaterial, n]} />
       <instancedMesh ref={walkMesh} args={[BOX, walkMaterial, n]} />

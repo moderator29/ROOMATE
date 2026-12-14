@@ -28,6 +28,7 @@ import {
   MALL_FRONT,
   MALL_PUBLIC_LEVELS,
   MALL_UNITS,
+  signAtlas,
   brandById,
   unitContract,
   type Brand,
@@ -40,7 +41,7 @@ import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
 import { hoardingTexture } from './mallTextures.ts';
 import { fitOut, fitter, rgb } from './shopFit.ts';
-import { mallSigns } from './signTextures.ts';
+import { paintSigns } from './signTextures.ts';
 
 const FINISH: Readonly<Record<FrontFinish, MallMaterialKey>> = {
   timber: 'timber',
@@ -151,17 +152,14 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
     );
     return BRANDS.filter((brand) => ids.has(brand.id));
   }, []);
-  const signs = useMemo(() => mallSigns(tenants), [tenants]);
+  const atlas = useMemo(() => signAtlas(tenants), [tenants]);
+  const signTexture = useMemo(
+    () => paintSigns(tenants, atlas, night ? 'night' : 'day'),
+    [tenants, atlas, night],
+  );
   const signMaterial = useMemo(
-    () =>
-      new MeshStandardMaterial({
-        map: signs.day,
-        emissiveMap: signs.day,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.35,
-        roughness: 0.4,
-      }),
-    [signs],
+    () => new MeshStandardMaterial({ emissive: 0xffffff, roughness: 0.4 }),
+    [],
   );
   const hoarding = useMemo(() => {
     const texture = hoardingTexture();
@@ -173,12 +171,12 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
   );
 
   useEffect(() => {
-    const texture = night ? signs.night : signs.day;
-    signMaterial.map = texture;
-    signMaterial.emissiveMap = texture;
+    signMaterial.map = signTexture;
+    signMaterial.emissiveMap = signTexture;
     signMaterial.emissiveIntensity = night ? 1.1 : 0.35;
     signMaterial.needsUpdate = true;
-  }, [night, signs, signMaterial]);
+    return () => signTexture.dispose();
+  }, [night, signTexture, signMaterial]);
 
   const levels = useMemo<LevelParts[]>(
     () =>
@@ -207,9 +205,9 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
         });
         const shutters = shutterQuads.length === 0 ? null : mergeGeometries(shutterQuads, false);
         for (const quad of shutterQuads) quad.dispose();
-        return { level, parts: b.build(), shutters, signs: signQuads(lets, signs.atlas) };
+        return { level, parts: b.build(), shutters, signs: signQuads(lets, atlas) };
       }),
-    [signs],
+    [atlas],
   );
 
   const doorways = useMemo(
@@ -241,14 +239,12 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
         level.shutters?.dispose();
         level.signs?.dispose();
       }
-      signs.day.dispose();
-      signs.night.dispose();
       signMaterial.dispose();
       hoarding.map?.dispose();
       hoarding.dispose();
       target.dispose();
     },
-    [levels, signs, signMaterial, hoarding, target],
+    [levels, signMaterial, hoarding, target],
   );
 
   const materialOf = (key: MallMaterialKey): Material => materials.byKey[key];

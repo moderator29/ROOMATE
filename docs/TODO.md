@@ -6,6 +6,51 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
+
+Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
+`content/nightlife/`, `sim/events/`.
+
+- [x] Design brief `docs/design/NIGHTLIFE.md` — **Implemented** (Lane 13): the quarter
+      (Lantern Parade and Late Lane in Lampside), five venues, the events system, the
+      thirteen-step player flow, lighting by tier, data shapes, who builds what, tests.
+- [~] Events system: venues, series, acts and tuning in `content/nightlife/`; pure
+      programme, tickets, entry, queue and occupancy in `sim/events/`; `buyTicket`
+      intent validated with zod, handled on the server — **In progress** (Lane 13).
+- [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
+      wet road, string-lit trees, queue and security, taxis, terrace, groups; bloom on
+      mid and high tiers — **Not started** (Lane 13).
+- [ ] The Deep End interior: reception, cloakroom, pool dance floor, high-board DJ
+      booth, stage, bar, booths, VIP balcony, screens, speakers, light show,
+      restrooms, staff corridor — **Not started** (Lane 13).
+- [ ] The other four venues (Thin Air, Loud Neighbours, Half Measures, Small
+      Hours) — **Not started** (Lane 13).
+- [ ] **Blocked on Lane 2:** Lampside placed in the city layout (it is `listed` in
+      `content/city/places.ts` and refused by the Kerb in `content/transit/routes.ts`).
+- [ ] **Blocked on Lane 3:** dance clips (three styles), bar lean, cheer.
+- [ ] **Blocked on Lane 16:** club music and muffled bass, original or licensed only.
+- [ ] **Blocked on Lane 11:** Thin Air, Loud Neighbours and Small Hours entered in the
+      brand bible (data offered in `content/nightlife/brands.ts`).
+
+### Needs improvement (old-look leftovers in the nightlife area, found 14 December)
+
+- [ ] **Needs improvement** — `content/city/social-venue.ts` and The Long Night on
+      Fairlight Square: built to the superseded "apartment reference 04" flat-matte
+      kit, low walls cut to a lip for the old fixed camera, no light show, no door,
+      no staff flow. Owner: Lane 13 (rebuild to the club standard once Lane 7's
+      interior kit lands; keep the name).
+- [ ] **Needs improvement** — `content/destinations.ts` still offers a locked
+      "Nightlife strip" with "Opens after the flat". Owner: Lane 15 (destination
+      registry), fed from `content/nightlife/`.
+- [ ] **Needs improvement** — Lampside's map line "Clubs, bars and late buses. Opens
+      after Market Row." and the Kerb's "Nothing runs there yet." Owners: Lane 15 and
+      Lane 14 once Lane 2 places the quarter.
+- [ ] **Needs improvement** — no post-processing anywhere: night signs and lamps do
+      not bloom (`world/OutdoorLight.tsx` is lights only). Lane 13 ships a scoped bloom
+      for the quarter; owner of the pipeline-wide version: Lane 2.
+- [ ] **Needs improvement** — `ui/NightCity.tsx` strip is still the drawn cartoon
+      skyline. Owner: Lane 5.
+
 ## RESET — the main session, 14 December 2026 (read this first)
 
 The founder reset how the project runs. His words are in

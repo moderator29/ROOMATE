@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterBuild, CharacterId, Outfit } from '@roomate/content';
 import { cx, ErrorBoundary, RaccoonMark } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from '../scene/studio/RaccoonStage.tsx';
@@ -66,6 +66,32 @@ export function RaccoonPreview({
   testId,
 }: RaccoonPreviewProps): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: 0, dragging: false });
+  /*
+   * The model can land seconds after the stage's chunk, and the canvas is
+   * empty until it does. The drawn raccoon stays under the canvas until the
+   * stage reports the model in (its stats), so a slow phone never shows an
+   * empty pool of light.
+   */
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(false);
+  }, [characterId]);
+  const stats = useCallback(
+    (value: StageStats) => {
+      onStats?.(value);
+      /*
+       * The model is in, but its first frame is drawn on the next frames
+       * (shaders compile on the first draw). Two frames later the canvas
+       * has painted him, and only then does the drawn raccoon step aside.
+       */
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setReady(true);
+        });
+      });
+    },
+    [onStats],
+  );
   const origin = useRef(0);
   const startYaw = useRef(0);
 
@@ -106,6 +132,11 @@ export function RaccoonPreview({
           }
         : {})}
     >
+      {ready ? null : (
+        <div className={cx(styles.layer, styles.under)} aria-hidden="true">
+          {fallback}
+        </div>
+      )}
       <div className={styles.layer}>
         <ErrorBoundary fallback={fallback} resetKey={characterId}>
           {/*
@@ -133,7 +164,7 @@ export function RaccoonPreview({
                 rock={rock}
                 {...(build === undefined ? {} : { build })}
                 {...(worn === undefined ? {} : { worn })}
-                onStats={onStats}
+                onStats={stats}
               />
             </div>
           </Suspense>

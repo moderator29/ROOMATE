@@ -248,3 +248,13 @@
   mix-blend-mode: overlay;
   pointer-events: none;
 }
+
+/*
+ * Depth of field: the room behind him falls out of focus, so the raccoon,
+ * sharp and lit, is the one thing the eye lands on. The still is the
+ * shared backdrop's first child; only the title deepens its blur.
+ */
+.title > :first-child img {
+  filter: blur(5px) saturate(0.95);
+  transform: scale(1.06);
+}

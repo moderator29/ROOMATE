@@ -49,6 +49,6 @@ export function wipeSave(): void {
   useOutfits.getState().reset();
   useStorySave.getState().reset();
   useMend.getState().reset();
-  useActivity.getState().reset();
   useFlatSave.getState().reset();
+  useActivity.getState().reset();
 }

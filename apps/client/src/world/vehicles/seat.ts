@@ -31,8 +31,10 @@ export function worldOf(point: ModelPoint, pose: PlanarPose): ModelPoint {
 /** The rest frame the rig takes to sit in the driver's seat. */
 export function seatFrameOf(model: CollectionModel, pose: PlanarPose): RestFrame {
   const hip = worldOf(model.anchors.seatDriver, pose);
+  const under =
+    model.form === 'car' ? COLLECTION_DRAW.rigUnderSeatCarM : COLLECTION_DRAW.rigUnderSeatM;
   return {
-    origin: { x: hip.x, y: hip.y - COLLECTION_DRAW.rigUnderSeatM, z: hip.z },
+    origin: { x: hip.x, y: hip.y - under, z: hip.z },
     head: { x: hip.x, z: hip.z },
     facing: pose.facing,
     pose: 'sit',

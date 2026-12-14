@@ -101,6 +101,11 @@ function keysFor(dx: number, dz: number): readonly string[] {
 
 test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
 
+/* One pixel per pixel, as `driving.spec.ts` does: this drives a street in
+   software, and at tablet size a doubled frame leaves too few frames a
+   second for a ride to cover any ground. */
+test.use({ deviceScaleFactor: 1 });
+
 for (const proof of PROOF) {
   test(`${proof.model}: bought, found at the kerb, ridden, parked`, async ({ page }) => {
     test.setTimeout(900_000);

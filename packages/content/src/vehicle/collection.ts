@@ -125,6 +125,16 @@ export const COLLECTION_DRAW = {
    * frames in `docs/screens/lane30-vehicles/`.
    */
   rigUnderSeatM: 0.05,
+  /**
+   * The same, in a car.
+   *
+   * A raccoon is as tall seated as a saloon's cabin is high, and with his
+   * hips on the cushion his head stands through the roof
+   * (`docs/screens/lane30-vehicles/` first run). Until Lane 3's seated
+   * driving pose exists he is set down into the seat well, where the doors
+   * hide it, so the head is under the roof and seen through the glass.
+   */
+  rigUnderSeatCarM: 0.42,
 } as const;
 
 /**

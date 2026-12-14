@@ -1595,9 +1595,9 @@
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-3.jpg",
         "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-4.jpg"
       ],
-      "candidateFile": "assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/free_low_poly_vehicles_pack_by_rgsdev.zip",
+      "candidateFile": null,
       "status": "discovered",
-      "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE-NOTE.txt). Downloaded for preview only.",
+      "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE.md). The archive was opened for preview and is not kept in the repository.",
       "licenceVerifiedBy": "lane-30"
     },
     {

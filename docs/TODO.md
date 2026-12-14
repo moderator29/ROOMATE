@@ -20,6 +20,90 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 | Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                           |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                              |
 
+## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
+
+Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,
+`sim/road/`, `world/road/`. Harness: `/roads.html?view=junction|crossing|residential&hour=&wet=1`.
+Screens: `docs/screens/roads/`.
+
+**Group 1: surfaces, markings, kerbs and pavements**
+
+- [x] `docs/design/ROADS.md` (classes, construction, junction rule, markings,
+      materials hook, wet, light pools, signal contract, deck generator, planting
+      slots, per-district sections, adapter). Implemented.
+- [x] Road classes and construction as data (`content/road/`). Tested
+      (`layout.test.ts` "road classes").
+- [x] Signal phases as a pure function of time, shared with Lane 12
+      (`sim/road/signal.ts`). Tested (`signal.test.ts`).
+- [x] Layout: junction footprints from kerb arcs, kerb runs, crossings, paint
+      (centre, lane, edge, stop, give-way, zebra, arrows, cycle lanes, medians).
+      Tested (`layout.test.ts`), shot (`docs/screens/roads/junction-*.jpg`).
+- [x] Kerb profile with bevel, gutter, dropped kerbs with ramps, tactile
+      paving, footway slabs following the kerb, verges, planted medians. Tested,
+      shot (`junction-day-*`, `residential-day-*`).
+- [x] Generated PBR materials (asphalt with patches, tracks and stains; slabs;
+      granite; tactile; grass) behind `setRoadMaterialSet`. Tested
+      (`roadTextures.test.ts`), shot.
+- [x] Wet response (darker, smoother, puddles, sky in the wet) and lamp pools
+      with long wet reflections. Shot (`*-wet-*`, `*-night-*`).
+- [x] Streetlights by class, placed by rule. Shot.
+- [ ] Needs improvement: streetlights are simple primitives; an approved CC0
+      lamp mesh (via the coordinator and Lane 33) or a finer model of our own.
+- [ ] Needs improvement: generated textures stand in for Lane 2's CC0 sets
+      (KTX2, Lane 23). Hook ready.
+
+**Group 2: drains, edges and estate roads (next)**
+
+- [ ] Gullies every 20 to 30 m on the low side, manholes, inset plaza drains.
+- [ ] Driveways and dropped kerbs; parking bays and loading zones; box hatching.
+- [ ] Estate roads for the residential showcase: curved roads, cul-de-sac
+      turning heads, gated entries with a guardhouse slot, driveways.
+
+**Group 3: furniture and signals**
+
+- [ ] Signal poles and mast arms showing `signalAt`; push buttons; signs
+      (pictograms and numerals); bus shelters; bollards; benches; bins;
+      utility cabinets; bike racks; planters and tree-pit slots (Lane 28);
+      railings. Cars on the road with wheels down (Lane 12's set).
+
+**Group 4: bridges and the elevated road** on the deck generator shared with
+Lane 14 (R-43). **Group 5: roundabouts.**
+
+**Old-look leftovers in the street (owner Lane 21 unless named)**
+
+- [ ] Needs improvement: `packages/world/src/district/kit.ts` `streetParts`
+      draws each carriageway as one flat box, paint as boxes, pavements as one
+      kerbed slab per block. Replace with `<RoadKit>` through the adapter in
+      ROADS.md §12. Owner: Lane 21 (adapter), Lane 2 (layout files).
+- [ ] Needs improvement: `world/DistrictView.tsx` and `StreetScene.tsx` draw the
+      ground with `meshLambertMaterial` and the shared grain map; no PBR, no wet.
+      Owner: Lane 2 (pipeline), Lane 21 (road part).
+- [ ] Needs improvement: `content/city/street-furniture.ts` sizes furniture to
+      the old 1.31 m townsperson scale (`BUILD_SCALE`), not true metres; blank
+      sign faces. Owner: Lane 21 (furniture group), with Lane 3's scale table.
+- [ ] Needs improvement: `world/streetSurface.ts` maps footsteps by the old
+      district surface test; it should read the road kit's footway and
+      carriageway. Owner: Lane 21 with Lane 16.
+- [ ] Needs improvement: `world/InstancedParts.tsx` lamp heads and light pools
+      (`lightPools` in `packages/world`) are flat discs; the kit's road lights
+      replace them. Owner: Lane 21.
+- [ ] Needs improvement: `world/transit/lanes.ts` sets traffic lanes from the
+      old street width; it should read the kit's band offsets. Owner: Lane 12.
+
+| Item                                                                                            | Status                     | Evidence                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Maker looks keyed by Lane 11's makers (`content/vehicle/makerLooks.ts`)                         | Tested                     | `packages/content/src/vehicle/makerLooks.test.ts` (one look per bible maker; no real maker or model name) |
+| Data contract `docs/design/VEHICLE-CONTRACT.md`                                                 | Draft, handed to Lane 30   | the file                                                                                                  |
+| Car specs and anchors (`content/vehicle/models/`)                                               | Tested                     | `models/models.test.ts`                                                                                   |
+| Procedural builder, three LODs (`world/vehicle/design/`)                                        | Tested                     | `design/build.test.ts` (budgets, tyres on road, outward faces)                                            |
+| Halcyra Nocturne (luxury saloon), Halcyra Ledger (executive), procedural hero-distance          | Needs improvement          | showroom shots in `docs/screens/vehicles/`; surfaces still soft, greenhouse to refine                     |
+| Showroom harness `vehicles.html`                                                                | Implemented                | `?model=&view=&light=&angle=`                                                                             |
+| Maker identity kit: `dressVehicle`, badges, signatures, masks, paint coats, plates, upholstery  | Tested                     | `identity/dress.test.ts`; `docs/screens/vehicles/lane19-identity-*.jpg`                                   |
+| Traffic models: mid/far LODs, instanced stand-ins, a street of 20+ cars by day, night and wet   | Not started                | next item                                                                                                 |
+| Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                                       |
+| Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                                               |
+| Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                                                  |
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

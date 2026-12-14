@@ -19,8 +19,6 @@
  * bonnet never grows a bump between two points.
  */
 
-import type { MakerId } from '../makers.js';
-
 /**
  * The categories the founder listed, in his order (`docs/LANES.md`), with
  * bicycles after the motorbikes (his "no box-shaped motorcycles" note).
@@ -177,7 +175,8 @@ export interface DoorLayout {
 export interface VehicleDesign {
   /** Unique and stable: `<maker>-<model>`. */
   readonly id: string;
-  readonly maker: MakerId;
+  /** A vehicle maker id from the brand bible (`content/brands/makers.ts`). */
+  readonly maker: string;
   /** The model's own name, ours. */
   readonly name: string;
   readonly category: DesignCategory;

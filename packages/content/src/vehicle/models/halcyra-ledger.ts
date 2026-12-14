@@ -1,5 +1,5 @@
 /**
- * Solenne Ledger: the executive car (Lane 19).
+ * Halcyra Ledger: the executive car (Lane 19).
  *
  * Shorter and lower than the Nocturne, with a fast windscreen, a roof that
  * runs into a long sloping rear screen and a short tail: a four-door coupe
@@ -9,9 +9,9 @@
 
 import type { VehicleDesign } from './types.js';
 
-export const SOLENNE_LEDGER: VehicleDesign = {
-  id: 'solenne-ledger',
-  maker: 'solenne',
+export const HALCYRA_LEDGER: VehicleDesign = {
+  id: 'halcyra-ledger',
+  maker: 'halcyra',
   name: 'Ledger',
   category: 'executive',
   blurb: 'Balances the books at ninety. Quietly.',

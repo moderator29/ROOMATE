@@ -105,16 +105,19 @@ invented, reads international, and is named for what it does.
 
 ### Vehicle makers (Lane 19)
 
-| Our name     | What it is                              |
-| ------------ | --------------------------------------- |
-| **Solenne**  | Luxury saloons and executive cars       |
-| **Torvane**  | Sports cars and supercars               |
-| **Ironbark** | Four-by-fours and pickups               |
-| **Oriel**    | Family cars, compacts and hatchbacks    |
-| **Ostler**   | Vans, lorries, buses and service fleets |
-| **Kavra**    | Motorbikes and scooters                 |
-| **Nocturne** | Solenne's luxury saloon                 |
-| **Ledger**   | Solenne's executive car                 |
+### Vehicle models (Lane 19)
+
+The makers are Lane 11's (`packages/content/src/brands/makers.ts`, listed below). Lane
+19's own model names:
+
+| Our name     | What it is                          |
+| ------------ | ----------------------------------- |
+| **Nocturne** | Halcyra's luxury saloon             |
+| **Ledger**   | Halcyra's executive four-door coupe |
+
+Retired on 14 December, late night, before any player saw them: Solenne, Torvane,
+Ironbark, Oriel, Ostler and Kavra (Lane 19's first maker names, folded into Lane 11's
+makers). Do not reuse them.
 
 ### Brands (14 December, Lane 11)
 

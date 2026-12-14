@@ -2019,3 +2019,43 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec 19:00 · Neutral interface base.** The master directive asks for a black, charcoal and white UI with the world supplying the colour. This supersedes the purple-surface and gold-accent rule. Place colour from the 17:25 theme layer stays as the accent layer only. Gold is kept for things earned; purple is kept in the logo and loading identity only. The identity boards in `docs/refs/identity/` are superseded for UI surfaces.
 - **14 Dec 19:00 · The ground is a hero asset.** Asphalt, paving, kerbs, drains, road paint and plazas are built and textured first, as part of Lane 2's pipeline work.
 - **14 Dec 19:00 · A recommendations agent again.** The directive asks for a recommendations agent whose active queue is reset to the new standard. Lane 7 stays on people at work and interiors, so a ninth lane, **Lane 9 (recommendations and research)**, is started. It writes docs only: it archives superseded ideas, reviews the research library in the prompt, and keeps a ranked queue. Lanes 1–8 keep their roles; the directive's "seven agents" maps onto them.
+- **14 Dec 19:40 · Render foundation approved** (Lane 9 R-01, `docs/RESEARCH.md`). The founder's quality bar requires these, so:
+  - The 5 December "no HDRI" ruling is reversed for the world: CC0 HDRIs from Poly Haven, for day, overcast, sunset and night.
+  - KTX2 is adopted for world textures, streamed after first load.
+  - `postprocessing` and `n8ao` may be added by Lane 2, pinned and with a bundle-size note, used only on mid and high tiers.
+  - The draw-call budget is re-measured per tier by a cost harness, not assumed.
+  - Quaternius assets are used only from packs whose own page says CC0. The paid tier waits for the founder.
+  - Hero cars may use Meshy (Lane 3 spends, within the +500 allowance, logged first).
+- **14 Dec 20:00 · Riverside has seven districts.** The five from STREETS.md (Market Row, Larkhill, the Old Lanes, Hillcrest, Tower Quay) plus Lampside (nightlife) and The Green (park, lake and courts), joined by the Ring Road. Lampside and The Green are established names and are kept; nothing is renamed. `docs/design/DISTRICT-KITS.md` is the per-district visual spec, and Lane 2 turns it into a typed `districtKit` table. Health signs never use a cross: the red cross is a protected emblem.
+
+## 14 December 2026, night: high-gen architecture, brands, twelve lanes
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. The full plan: `docs/BUILD-FLOW.md`.
+
+- **The ROOMATE architecture is modern, as in his image 2.**
+  - What: flat roofs with parapets; cream or timber-look cladding over a charcoal stone base; large black-framed glazing; glass balconies; hedges, lawns, driveways and garages.
+  - Why: he named the image "how the roomate architecture should look". A pitched-roof cosy house is the strongest life-sim signal we have.
+- **Real heights.**
+  - What: storeys of 3.0, 3.5 and 4.5 m; houses of 2 to 3 storeys; blocks of 4 to 12; towers of 20 to 60. A skyline from every street, with cheap stand-ins far away.
+  - Why: he asked for buildings and roofs to "look high". Short buildings read as toy-like.
+- **Characters read smaller through the camera and true scale, never by squashing the approved models.**
+  - What: the default follow camera holds the player at about a fifth of the screen height on a phone in landscape. One scale table, `content/world/scale.ts`.
+  - Why: the T-poses are preserved. The look he wants is a figure in a large world.
+- **The interface: design system v2, smaller.**
+  - What: controls are 36 to 40 px to the eye in 44 px touch areas; icons are 18 px; text stays 14 px or larger; the HUD takes under 10% of 780x360.
+  - Why: he said containers, buttons and icons should be smaller. The touch and text floors in `CLAUDE.md` still hold.
+- **Brands are original.**
+  - What: real chains are inspiration for the category only. Each brand gets its own name, a mark we draw, colours, a menu with honest prices, staff and a uniform.
+  - Why: he asked for brand shops and restaurants "and make name". No real logo or trade dress, the same rule as always.
+- **No screenshots to the founder until the new frontend system is done, first page to last.**
+  - What: the lanes and the coordinator keep shooting and reviewing internally.
+  - Why: his order, so that he sees the finished level, not steps on the way.
+- **Flat 3B gets the interior upgrade.**
+  - What: the earlier hold on its look ends.
+  - Why: he asked for every inside to be upgraded to high end.
+- **Twelve lanes.**
+  - What: Lane 10 architecture, Lane 11 commerce and brands, Lane 12 vehicles, traffic and parking. Vehicles leave Lane 1, building exteriors and shops leave Lane 2, and fans and AC go to Lane 7.
+  - Why: he asked for more agents, organised deeply. These three are the largest bodies of work. Each is now a lane of its own, with its own folders, so no two lanes edit the same files.
+- **Sleep and the speckle come before anything new in Lane 3.**
+  - What: Lane 3 fixes these two first.
+  - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.

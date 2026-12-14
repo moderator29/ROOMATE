@@ -3,6 +3,38 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 9 — Recommendations and research (14 December 2026, evening)
+
+Read in full: `CLAUDE.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` ("Master
+directive" and "Re-split"), and
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` line by
+line, with the follow-up directive's §1 (the recommendations reset), §13 (the
+research library) and §14 (research and asset rules) as Lane 9's own sections.
+Looked at the frames in `docs/refs/benchmark/2026-12-14-quality-bar/` (the
+residential street, the night corner café, the plaza frames and the recordings) and
+at the newest merged street shots beside them.
+
+- **Ownership:** `docs/IDEAS.md` (the live, ranked queue), `docs/RESEARCH.md` (the
+  research library) and `docs/ideas/` (the archive). Docs only, never game code.
+- **Deliverables:** the archive of every pre-reset idea, kept word for word
+  (`docs/ideas/ARCHIVE-2026-12-14.md`); the research library with licences as read on
+  each source's own page and three.js costs measured against today's renderer; a
+  ranked queue in which every item states impact, system, owning lane, dependencies,
+  effort and player benefit; then, each round, a review of the merged game's
+  screenshots against the reference frames with fixes proposed into the queue.
+- **Dependencies:** the lanes' merged screenshots in `docs/screens/`; the coordinator
+  for rulings; the founder only for money (a paid kit tier, a Meshy spend) and
+  accounts (Adobe for Mixamo).
+- **Testing duty:** `pnpm format` and the guards (`tools/guards`) green before every
+  commit; every claim that something is or is not built is checked in the code
+  first, and every licence read on the source's own page, not remembered.
+- **Visual-quality duty:** recommend nothing that only looks good in one frame;
+  every item is tied to what a player does, and judged against the reference frames
+  at the 844x390 player-height view, not against our older screens.
+- **First task now:** the reset is done (archive, research library, ranked queue
+  R-01 to R-17 and carried-forward C-1 to C-7). Next: write the district kit cards
+  (R-09), which Lane 2 needs before the ground and Tower Quay work spreads.
+
 ## Lane 1 — Travel and vehicles (14 December 2026, evening)
 
 Read in full: `docs/QUALITY-BAR.md`, the frames in

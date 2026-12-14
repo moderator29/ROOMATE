@@ -1,6 +1,8 @@
 # What we are building to, right now
 
-**Last set by the founder: 10 December 2026.**
+**Last set by the founder: 14 December 2026, night.** The master plan is `docs/BUILD-FLOW.md`; the architecture reference is `docs/refs/benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`; the starting board is `ref-six-category-board.jpg` in the same folder. The life-sim look is retired everywhere, Flat 3B's interior included.
+
+(Previously set: 10 December 2026.)
 
 This page exists because he ruled, that day, that the repository had gone
 stale against him:

@@ -64,12 +64,13 @@
   gap: var(--s-3);
 }
 
+/* v2: 40 px to the eye, 44 px to the thumb through `reach`. */
 .steerKey {
-  composes: glass from '../../ui/surface.module.css';
+  composes: glass reach from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
+  width: var(--key);
+  height: var(--key);
   border: none;
   border-radius: 50%;
   color: var(--c-cream);
@@ -89,8 +90,8 @@
   display: inline-flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: var(--touch-min);
-  padding: var(--s-2) var(--s-4);
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-4);
   border: var(--outline-w) solid var(--c-gold-deep);
   border-radius: var(--radius-pill);
   background-color: var(--c-gold);
@@ -102,6 +103,14 @@
   cursor: pointer;
   animation: pulse 1.2s var(--ease) infinite;
   transition: transform var(--dur-fast) var(--ease);
+}
+
+/* The 44 px answer round a 40 px key, as `reach` gives every other control. */
+.action::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
+  border-radius: inherit;
 }
 
 .action:active {

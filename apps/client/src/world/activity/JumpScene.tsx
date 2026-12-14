@@ -485,7 +485,11 @@ function JumpCamera({ jumpRef }: { readonly jumpRef: { readonly current: JumpSta
       case 'canopy':
         /* Behind and above the canopy, so the wing, the jumper and the ring ahead share the frame. */
         camWant.set(body.x - Math.sin(h) * 13, body.y + 7, body.z - Math.cos(h) * 13);
-        camTarget.set(body.x + Math.sin(h) * 10, Math.max(0, body.y - 4), body.z + Math.cos(h) * 10);
+        camTarget.set(
+          body.x + Math.sin(h) * 10,
+          Math.max(0, body.y - 4),
+          body.z + Math.cos(h) * 10,
+        );
         break;
       case 'landed':
         camWant.set(body.x + 6, 1.8, body.z + 6);

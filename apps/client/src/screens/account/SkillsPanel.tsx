@@ -9,6 +9,7 @@ import { ACTIVITY_COPY, SKILL_IDS } from '@roomate/content';
 import { levelProgress, skillLevel } from '@roomate/sim';
 import { Meter, Panel } from '../../ui/index.ts';
 import { useActivity } from '../../state/activity.ts';
+import styles from './SkillsPanel.module.css';
 
 export function SkillsPanel(): React.JSX.Element {
   const skills = useActivity((s) => s.skills);
@@ -18,7 +19,7 @@ export function SkillsPanel(): React.JSX.Element {
       {practised.length === 0 ? (
         <p data-testid="skills-none">{ACTIVITY_COPY.skills.none}</p>
       ) : (
-        <div data-testid="skills">
+        <div className={styles.list} data-testid="skills">
           {practised.map((id) => {
             const practice = skills[id] ?? 0;
             return (

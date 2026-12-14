@@ -70,7 +70,7 @@ function speckle(
 
 /** Pale warm terrazzo in 1.2 m tiles, two by two per picture, with hairline joints. */
 export function terrazzoTexture(): Texture {
-  const size = 1024;
+  const size = 512;
   const [element, context] = canvas(size);
   const random = seeded(11);
   const tile = size / 2;
@@ -96,7 +96,7 @@ export function terrazzoTexture(): Texture {
     [0.6, 2.2],
     random,
   );
-  speckle(context, size, 900, ['#5d5a57', '#7f776c', '#efe9df', '#9a8d7a'], [2, 4.5], random);
+  speckle(context, size, 260, ['#5d5a57', '#7f776c', '#efe9df', '#9a8d7a'], [2, 4.5], random);
   context.fillStyle = 'rgba(58, 52, 46, 0.8)';
   for (let k = 0; k <= 2; k += 1) {
     context.fillRect(k * tile - 1.5, 0, 3, size);
@@ -107,12 +107,12 @@ export function terrazzoTexture(): Texture {
 
 /** A dark honed stone for the inlay bands and the edges of the void. */
 export function darkStoneTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(23);
   context.fillStyle = '#3b3a3a';
   context.fillRect(0, 0, size, size);
-  speckle(context, size, 5000, ['#2a2a2b', '#4c4b4a', '#575553', '#302f2f'], [0.6, 1.8], random);
+  speckle(context, size, 1300, ['#2a2a2b', '#4c4b4a', '#575553', '#302f2f'], [0.6, 1.8], random);
   speckle(context, size, 300, ['#6b6966', '#1f1f20'], [1.5, 3], random);
   context.fillStyle = 'rgba(20, 20, 20, 0.6)';
   context.fillRect(0, 0, size, 2);
@@ -122,7 +122,7 @@ export function darkStoneTexture(): Texture {
 
 /** Limestone cladding in 1.2 x 0.6 m panels with shadow joints. */
 export function limestoneTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(37);
   const w = size / 2;
@@ -159,7 +159,7 @@ export function limestoneTexture(): Texture {
 
 /** Warm oak slats, 100 mm on a 120 mm pitch, with dark shadow gaps between. */
 export function timberSlatTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(53);
   context.fillStyle = '#1b1612';
@@ -220,7 +220,7 @@ export function brushedTexture(): Texture {
 
 /** A glass curtain wall seen from across the plaza: 1.5 m panes, 3.5 m floors, some offices lit. */
 export function curtainWallTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(97);
   const cols = 8;
@@ -257,7 +257,7 @@ export function curtainWallTexture(): Texture {
  * a ball. Alpha-tested, never blended, so it costs no sorting.
  */
 export function leafSprayTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(131);
   context.clearRect(0, 0, size, size);
@@ -265,7 +265,7 @@ export function leafSprayTexture(): Texture {
   for (let i = 0; i < 70; i += 1) {
     const cx = size * (0.12 + random() * 0.76);
     const cy = size * (0.12 + random() * 0.76);
-    const length = 42 + random() * 46;
+    const length = 21 + random() * 23;
     const width = length * (0.34 + random() * 0.12);
     const angle = random() * Math.PI * 2;
     context.save();
@@ -312,12 +312,14 @@ export function hoardingTexture(): Texture {
   const width = 1024;
   const height = 512;
   const element = document.createElement('canvas');
-  element.width = width;
-  element.height = height;
+  /* Drawn at half size: a hoarding is read from the gallery, never up close. */
+  element.width = width / 2;
+  element.height = height / 2;
   const context = element.getContext('2d');
   const texture = new CanvasTexture(element);
   texture.colorSpace = SRGBColorSpace;
   if (context === null) return texture;
+  context.scale(0.5, 0.5);
   const ground = context.createLinearGradient(0, 0, 0, height);
   ground.addColorStop(0, '#2e2a26');
   ground.addColorStop(1, '#221f1c');

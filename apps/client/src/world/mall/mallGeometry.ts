@@ -151,7 +151,16 @@ export class MallBuilder<Key extends string> {
   }
 
   /** A box by its corners: the plain way to lay a slab or a wall. */
-  span(key: Key, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
+  span(
+    key: Key,
+    x0: number,
+    y0: number,
+    z0: number,
+    x1: number,
+    y1: number,
+    z1: number,
+    options?: PieceOptions,
+  ): void {
     this.box(
       key,
       (x0 + x1) / 2,
@@ -160,6 +169,7 @@ export class MallBuilder<Key extends string> {
       Math.abs(x1 - x0),
       Math.abs(y1 - y0),
       Math.abs(z1 - z0),
+      options,
     );
   }
 

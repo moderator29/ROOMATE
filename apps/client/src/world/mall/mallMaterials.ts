@@ -51,7 +51,11 @@ export type MallMaterialKey =
   | 'goods'
   | 'goodsGlow'
   | 'brick'
-  | 'tile';
+  | 'tile'
+  | 'concrete'
+  | 'deck'
+  | 'paint'
+  | 'paintYellow';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -127,6 +131,10 @@ export function mallMaterials(): MallMaterials {
     goods: standard({ vertexColors: true, roughness: 0.55 }),
     goodsGlow: new MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
     brick: standard({ color: new Color('#7a4a38'), roughness: 0.8 }),
+    concrete: standard({ map: limestone, color: new Color('#9a9894'), roughness: 0.9 }),
+    deck: standard({ map: dark, color: new Color('#8d8e8f'), roughness: 0.75 }),
+    paint: standard({ color: new Color('#ece8dc'), roughness: 0.55 }),
+    paintYellow: standard({ color: new Color('#e2b43c'), roughness: 0.55 }),
     tile: standard({ color: new Color('#e9e4da'), roughness: 0.25 }),
     brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
   };

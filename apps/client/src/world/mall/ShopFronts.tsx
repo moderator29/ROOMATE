@@ -132,7 +132,7 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
  * static builder (`MallShell.tsx`), so the shops add no draw call of their
  * own: they share the shell's meshes, one per material.
  */
-export function buildShopFronts(b: MallBuilder<MallMaterialKey>): void {
+export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): void {
   MALL_UNITS.forEach((unit, index) => {
     const contract = unitContract(unit);
     const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
@@ -142,7 +142,15 @@ export function buildShopFronts(b: MallBuilder<MallMaterialKey>): void {
     }
     frame(b, contract, brand);
     fitOut(b, contract, brand, index * 7);
+    /* Shut outside the brand's own hours: the shutter comes down behind the glass. */
+    if (!openAt(brand, hour * 60)) shutter(b, contract);
   });
+}
+
+/** Whether a brand trades at this minute of the day; hours past midnight wrap. */
+export function openAt(brand: Brand, minute: number): boolean {
+  const { opens, closes } = brand.hours;
+  return opens <= closes ? minute >= opens && minute < closes : minute >= opens || minute < closes;
 }
 
 /** The hoarding panels of every shuttered unit, one geometry. */

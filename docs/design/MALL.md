@@ -319,3 +319,19 @@ coordinator), where §1 of the complex plan gives 4.5 m and 5.0 m.
 - **Sound**: the lifts chime (`liftDing`, Lane 16's) at the doors as a car comes
   level. Mall sound zones and the escalator's building sound wait for Lane 16's
   zone table and `BUILDING_SOUND`.
+
+## 11. Lane 9's critique, answered (P1s before 2a)
+
+| Send-back                                 | What changed                                                                                                                                                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blank shopfronts                          | Every unit is let (signs, brand-coloured walls, stocked fit-outs) or shuttered with Glasswharf's hoarding; shops outside their `hours` drop a shutter behind the glass                                                                              |
+| The nearest unit reads as an empty box    | Brand dressing on every let unit: primary feature wall, secondary side walls, a floor field, a lit cove; Velvet Hour moved into the gallery's near bay                                                                                              |
+| Flat escalator slab in the entrance frame | Side cladding is satin white with dark joints every 1.2 m and a brushed deck edge; a light line runs down the soffit; steps, comb plates and glass balustrades as before                                                                            |
+| Night looks like day                      | After dark the skylight glass turns deep blue, the fill light and the reflections drop, the light lines and lit signs carry the space, and shut shops are shuttered                                                                                 |
+| Empty parking                             | P1 is a car park (`carParkModel.ts`): deck, painted bays, one-way aisle and arrows, banded columns with level plates, strip lights under a 2.6 m soffit, a pay machine, a trolley bay, parked cars from Lane 19, glazed lobby doors                 |
+| 10.7 MB of textures against 8 MB          | Canvas textures halved; one half-size sign atlas for the time of day: **6.3 MB** for the whole mall. They are drawn at load, never downloaded (no first-load bytes, so not KTX2), and the mall loads as its own place after the first screen        |
+| Draw calls                                | Shell, planting, shop fronts and the car park are one static batch, one mesh per material. Target 150: atrium about 145, gallery about 128; parking about 165 with its cars (each car is Lane 19's, drawn at the far detail beyond the two nearest) |
+| Wide lens leaning the columns             | Review cameras at a 50 degree field of view                                                                                                                                                                                                         |
+| Nobody in the mall                        | Item 9, with Lane 1's people-in-a-place and Lane 22's staff, at the neat-street caps                                                                                                                                                                |
+
+The atrium is the sound zone `mall-atrium` (`useSoundZone` in `Mall.tsx`).

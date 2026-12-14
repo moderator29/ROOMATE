@@ -59,7 +59,10 @@ export function MallOutside({ hour }: MallOutsideProps): React.JSX.Element {
   }, []);
   useEffect(() => {
     glass.emissiveIntensity = night ? 0.6 : 0.05;
-  }, [glass, night]);
+    /* After dark the forecourt is a dark, wet-looking stone under the towers' light, not a pale day slab. */
+    ground.color.set(night ? '#3a3b3f' : '#d8d4cc');
+    ground.roughness = night ? 0.35 : 0.7;
+  }, [glass, ground, night]);
   useEffect(
     () => () => {
       ground.map?.dispose();

@@ -115,6 +115,7 @@ export function MallHarness(): React.JSX.Element {
           sensed={readSensed}
           ambient
           night={night}
+          hour={hour}
           onEnterUnit={setUnitId}
         />
         <MallOutside hour={hour} />

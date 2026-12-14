@@ -1788,11 +1788,15 @@ Queue, in order:
       toys; lift chime — Tested (`packages/sim/src/mall/browse.test.ts`; a scripted
       purchase in the harness; `docs/screens/mall/gallery-*`, `shopfront-*`,
       `shop-bought-844x390.jpg`).
+- [x] **2c. Lane 9's mall P1s** (shopfronts, nearest unit dressed, escalator
+      cladding, night, P1 car park, textures 6.3 MB, static batch under ~150 draw
+      calls, 50 degree review lens, `mall-atrium` sound zone) — Tested (`docs/screens/mall/*`,
+      MALL.md §11).
 - [ ] **2a. The mall in normal play**: a door from Glasswharf's plaza, or until the
       plaza is placed a travel destination through Lane 15's registry, and the shops'
       buy flow working in the real game on the player's own wallet — Not started; next.
-- [ ] **2b. Mall sound zones and escalator sound** — Blocked on Lane 16 (zone ids for
-      the mall in `soundscape/zones.ts`, `BUILDING_SOUND.escalator`).
+- [ ] **2b. Escalator sound** — Blocked on `BUILDING_SOUND.escalator` reaching the branch
+      (the `mall-atrium` zone is hooked up).
 - [ ] **3. Rideable lifts and escalators on the one shared lift system** (Lane 10's
       kit plus `world/building/liftCar.ts`, `content/building/lift.ts`): call, doors,
       panel, moving car, chime, the right floor, NPCs riding; the player rides the
@@ -1807,8 +1811,8 @@ Queue, in order:
       (with LODs) and wet-floor sign from `assets/gallery/register.json`, logged in
       `ASSETS.csv`, replacing the toy trees; in-house bench with a back and
       waste and recycling bins — Not started; waiting for the register to merge.
-- [ ] **8. P1 car-park link** with Lane 10's car park — In progress (lobby and lifts
-      built).
+- [ ] **8. P1 car-park link** with Lane 10's car park — In progress (lobby, lifts and a
+      stand-in P1 deck with bays and parked cars built; swaps to Lane 10's kit).
 - [ ] **9. People**: security, cleaners, desk host, shop staff, shoppers (Lane 1's
       people-in-a-place) — Not started; blocked on Lane 1.
 - [ ] **10. Placed in Tower Quay and registered** in Lane 15's registry — Blocked on

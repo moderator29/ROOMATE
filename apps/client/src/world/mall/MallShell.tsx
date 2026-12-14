@@ -10,6 +10,7 @@ import { MALL_ESCALATORS } from '@roomate/content';
 import { buildEscalator, type HandrailKey } from './escalatorModel.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
+import { buildCarPark } from './carParkModel.ts';
 import { buildMallPlanting } from './plantingModel.ts';
 import { buildMallShell } from './shellModel.ts';
 import { buildShopFronts } from './ShopFronts.tsx';
@@ -24,17 +25,23 @@ const NO_SHADOW: ReadonlySet<MallMaterialKey> = new Set([
   'goodsGlow',
 ]);
 
-export function MallShell(): React.JSX.Element {
+interface MallShellProps {
+  /** The hour of day: shops outside their hours are shuttered. */
+  readonly hour: number;
+}
+
+export function MallShell({ hour }: MallShellProps): React.JSX.Element {
   const materials = mallMaterials();
   const { shell, rails } = useMemo(() => {
     const shellBuilder = new MallBuilder<MallMaterialKey>();
     const railBuilder = new MallBuilder<HandrailKey>();
     buildMallShell(shellBuilder);
     buildMallPlanting(shellBuilder);
-    buildShopFronts(shellBuilder);
+    buildShopFronts(shellBuilder, Math.floor(hour));
+    buildCarPark(shellBuilder);
     for (const escalator of MALL_ESCALATORS) buildEscalator(shellBuilder, railBuilder, escalator);
     return { shell: shellBuilder.build(), rails: railBuilder.build() };
-  }, []);
+  }, [hour]);
   useEffect(
     () => () => {
       for (const geometry of shell.values()) geometry.dispose();

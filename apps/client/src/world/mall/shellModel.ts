@@ -576,8 +576,8 @@ function parkingLobby(b: Builder): void {
   b.span('stone', r.x0, y, r.z0 - 0.3, 27, top, r.z0);
   b.span('stone', 32, y, r.z0 - 0.3, r.x1, top, r.z0);
   b.span('stone', 27, y + 2.6, r.z0 - 0.3, 32, top, r.z0);
-  /* Frosted doors to the car park. */
-  b.span('shopGlow', 27, y, r.z0 - 0.4, 32, y + 2.6, r.z0 - 0.3);
+  /* Glazed doors to the car park, so the bays and the cars are in view. */
+  b.span('glass', 27, y, r.z0 - 0.36, 32, y + 2.6, r.z0 - 0.34);
   for (const x of [27, 29.5, 32])
     b.span('darkMetal', x - 0.05, y, r.z0 - 0.35, x + 0.05, y + 2.6, r.z0 - 0.15);
   const ceiling = y + 3.2;

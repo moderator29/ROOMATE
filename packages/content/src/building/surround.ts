@@ -39,6 +39,11 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
   'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
   'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
+  /* The Lantern faces south onto the north street, like the Mend. */
+  'lantern-lobby': { storey: 0, landmark: 'the-lantern', street: 'south' },
+  'lantern-floor-9': { storey: 9, landmark: 'the-lantern', street: 'south' },
+  'lantern-room-904': { storey: 9, landmark: 'the-lantern', street: 'south' },
+  'lantern-roof': { storey: 12, landmark: 'the-lantern', street: 'south' },
 };
 
 /** A room nobody has placed yet still stands on a street, never in void. */

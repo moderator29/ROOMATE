@@ -60,3 +60,4 @@ export * from './spin/index.js';
 export * from './wardrobe/outfit.js';
 export * from './story/missions.js';
 export * from './copilot/index.js';
+export * from './stay/index.js';

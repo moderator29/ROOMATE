@@ -19,6 +19,8 @@ import {
   HOSPITAL,
   HOSPITAL_ANCHOR,
   HOME_BUILDING,
+  LANTERN,
+  LANTERN_ANCHOR,
   MARKET_BUILDING,
   MARKET_ROW_ANCHORS,
   SEED_DISTRICT,
@@ -30,6 +32,7 @@ import {
 } from './places.js';
 import { SQUARE_PAVILION } from './square.js';
 import { MEND_COLOURS, MEND_FRONT } from './hospital.js';
+import { LANTERN_COLOURS, LANTERN_FRONT } from '../leisure/colours.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -266,6 +269,25 @@ export const MARKET_ROW = {
       place: HOSPITAL,
       minWidth: 16,
       ownFront: MEND_FRONT.clear,
+    },
+    {
+      /*
+       * The Lantern, the city hotel (`docs/design/LEISURE.md`): a twelve-
+       * storey tower in cream stone on the north street, two lots wide, its
+       * canopy, doors and lantern blade dressed on in
+       * `apps/client/src/world/leisure/lanternFront.ts`. After the Mend, so
+       * it widens last and moves nothing that was placed before it.
+       */
+      id: 'the-lantern',
+      name: 'The Lantern',
+      archetype: 'tower' as const,
+      anchor: LANTERN_ANCHOR,
+      floors: 12,
+      facade: LANTERN_COLOURS.stone,
+      roof: '#4e6470',
+      place: LANTERN,
+      minWidth: 18,
+      ownFront: LANTERN_FRONT.clear,
     },
   ],
   /**

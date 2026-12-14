@@ -16,6 +16,10 @@ import {
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
+  LANTERN_FLOOR_9,
+  LANTERN_LOBBY,
+  LANTERN_ROOF,
+  LANTERN_ROOM_904,
   NEIGHBOUR_3A,
   NEIGHBOUR_3C,
   NEIGHBOUR_5C,
@@ -27,8 +31,17 @@ import { THE_LONG_NIGHT } from '../city/social-venue.js';
 import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
+import { PORTAL_TIMING, flights, liftRide } from './timing.js';
+import {
+  LANTERN_FLOOR_9_INTERIOR,
+  LANTERN_LOBBY_INTERIOR,
+  LANTERN_PORTALS,
+  LANTERN_ROOF_INTERIOR,
+  LANTERN_ROOM_904_INTERIOR,
+} from '../leisure/index.js';
 
 export * from './types.js';
+export * from './timing.js';
 export * from './lift.js';
 export * from './neighbours.js';
 export * from './block.js';
@@ -46,36 +59,21 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
+  /* The Lantern, the city hotel: `docs/design/LEISURE.md`. Lane 27. */
+  [LANTERN_LOBBY]: LANTERN_LOBBY_INTERIOR,
+  [LANTERN_FLOOR_9]: LANTERN_FLOOR_9_INTERIOR,
+  [LANTERN_ROOM_904]: LANTERN_ROOM_904_INTERIOR,
+  [LANTERN_ROOF]: LANTERN_ROOF_INTERIOR,
 };
 
 export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;
 }
 
-/**
- * How long a crossing takes, in seconds. These are the tuning numbers
- * CLAUDE.md §8 keeps out of system code: the transition reads them, nothing
- * else decides them.
- */
-export const PORTAL_TIMING = {
-  /** A door is a step through. Long enough to hide the swap, no longer. */
-  door: 0.55,
-  /** The street door, which also swaps a whole district in. */
-  street: 1.1,
-  /** Per flight of stairs. Quick and noisy, as a stair should be. */
-  stairPerFlight: 0.42,
-  /** The lift's own delay before it moves at all: the doors, the wait. */
-  liftWait: 0.9,
-  /** Plus this per floor it travels. The lift is never the fast option. */
-  liftPerFloor: 0.3,
-} as const;
-
 /** How close the raccoon has to stand before a portal offers itself, in metres. */
 export const PORTAL_REACH = 2.1;
 
-const flights = (n: number): number => Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
-const lift = (n: number): number =>
-  Number((PORTAL_TIMING.liftWait + PORTAL_TIMING.liftPerFloor * n).toFixed(2));
+const lift = liftRide;
 
 /**
  * Every way out of every place that has one.
@@ -348,6 +346,9 @@ export const PORTALS: readonly PortalDef[] = [
     note: 'The Green Crate',
     seconds: PORTAL_TIMING.street,
   },
+
+  // ---- The Lantern, the city hotel ----
+  ...LANTERN_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

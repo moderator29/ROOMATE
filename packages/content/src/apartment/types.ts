@@ -325,6 +325,37 @@ export type ObjectKind =
   | 'queue-display'
   | 'wayfinding-sign'
   /**
+   * Hotels, pools and leisure (`docs/design/LEISURE.md`, Lane 27): the
+   * water and its edge, the loungers and parasols round it, the towel cart,
+   * the stepped deck people sit on, planted beds and a lawn on a roof, the
+   * pergola over a bar, a glass rail on a parapet, the changing-room
+   * lockers, and the hotel's own small things — the key-card encoder and
+   * the reader on every door, the luggage and housekeeping trolleys, a
+   * suitcase, a do-not-disturb hanger, a chandelier, and the hotel's mark.
+   */
+  | 'pool'
+  | 'pool-ladder'
+  | 'pool-shower'
+  | 'pool-sign'
+  | 'lounger'
+  | 'parasol'
+  | 'towel-stack'
+  | 'deck-steps'
+  | 'planter-bed'
+  | 'lawn'
+  | 'pergola'
+  | 'glass-rail'
+  | 'locker'
+  | 'card-encoder'
+  | 'card-reader'
+  | 'luggage-trolley'
+  | 'housekeeping-trolley'
+  | 'suitcase'
+  | 'door-hanger'
+  | 'chandelier'
+  | 'hotel-emblem'
+  | 'carpet'
+  /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it
    * spoils. Which state an object is is carried in its id, because fifteen

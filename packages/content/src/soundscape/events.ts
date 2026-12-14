@@ -29,6 +29,7 @@ export const GAME_EVENTS = [
   'need-low',
   'need-critical',
   'world-notice',
+  'ticket-printed',
   'connection-lost',
 ] as const;
 
@@ -56,6 +57,8 @@ export const GAME_EVENT_SOUNDS: Readonly<Record<GameEvent, GameEventSound>> = {
   'need-critical': { sound: 'alarm', gain: 0.8 },
   /** Something in the world worth a glance: rent due, the shop closing. */
   'world-notice': { sound: 'noticeChime', gain: 1 },
+  /** A ticket coming out of the machine: the machine's doing, not the button's. */
+  'ticket-printed': { sound: 'ticketPrint', gain: 1 },
   /** The one thing a player must know without looking. */
   'connection-lost': { sound: 'error', gain: 1 },
 };

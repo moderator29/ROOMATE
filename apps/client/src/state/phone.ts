@@ -15,7 +15,24 @@
 import { create } from 'zustand';
 import { z } from 'zod';
 
-export type PhoneApp = 'home' | 'messages' | 'wallet';
+export type PhoneApp = 'home' | 'messages' | 'wallet' | 'nosy';
+
+/** Where the Messages app is: the list, one conversation, or starting one. */
+export type ChatView =
+  | { readonly kind: 'list' }
+  | { readonly kind: 'thread'; readonly id: string }
+  | { readonly kind: 'flat' }
+  | { readonly kind: 'new' }
+  | { readonly kind: 'group' }
+  | { readonly kind: 'invite'; readonly id: string };
+
+/**
+ * What the player's hands are doing with the phone, for the raccoon to act
+ * out (Lane 3's phone-in-hand animation reads `usePhoneInHand`).
+ */
+export type PhoneInHand = 'none' | 'reading' | 'typing';
+
+const LIST: ChatView = { kind: 'list' };
 
 const STORAGE_KEY = 'roomate.phone.v1';
 
@@ -61,7 +78,13 @@ export interface PhoneStore {
   readonly app: PhoneApp;
   /** Ids of messages already seen, oldest first. */
   readonly read: readonly string[];
+  readonly chat: ChatView;
+  /** True while the player's thumb is in the message field. */
+  readonly composing: boolean;
   readonly show: (app?: PhoneApp) => void;
+  /** Opens the phone straight onto a Messages view. */
+  readonly openChat: (view: ChatView) => void;
+  readonly setComposing: (composing: boolean) => void;
   readonly hide: () => void;
   readonly goTo: (app: PhoneApp) => void;
   /** Mark everything in the open thread as seen. */
@@ -79,17 +102,27 @@ export const usePhone = create<PhoneStore>((set, get) => ({
   open: false,
   app: 'home',
   read: read(),
+  chat: LIST,
+  composing: false,
 
   show: (app = 'home') => {
-    set({ open: true, app });
+    set({ open: true, app, chat: LIST });
+  },
+
+  openChat: (view) => {
+    set({ open: true, app: 'messages', chat: view });
+  },
+
+  setComposing: (composing) => {
+    if (get().composing !== composing) set({ composing });
   },
 
   hide: () => {
-    set({ open: false });
+    set({ open: false, composing: false });
   },
 
   goTo: (app) => {
-    set({ app });
+    set({ app, chat: LIST, composing: false });
   },
 
   reset: () => {
@@ -98,7 +131,7 @@ export const usePhone = create<PhoneStore>((set, get) => ({
     } catch {
       /* Storage refused. The in-memory state below is still cleared. */
     }
-    set({ open: false, app: 'home', read: [] });
+    set({ open: false, app: 'home', read: [], chat: LIST, composing: false });
   },
 
   markRead: (ids) => {
@@ -115,4 +148,13 @@ export const usePhone = create<PhoneStore>((set, get) => ({
 export function unreadCount(ids: readonly string[], seen: readonly string[]): number {
   const known = new Set(seen);
   return ids.filter((id) => !known.has(id)).length;
+}
+
+/**
+ * The hook for the raccoon's hands: `none` with the phone away, `reading`
+ * while it is out, `typing` while the thumb is in a message field. A
+ * selector, so a scene reading it re-renders only when the answer changes.
+ */
+export function usePhoneInHand(): PhoneInHand {
+  return usePhone((s) => (!s.open ? 'none' : s.composing ? 'typing' : 'reading'));
 }

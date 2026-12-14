@@ -24,6 +24,9 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Backpack,
+  Bell,
+  BellOff,
+  UserPlus,
   CalendarDays,
   Car,
   Coins,
@@ -34,9 +37,9 @@ import {
   Trophy,
   Users,
   X,
+  Ear,
 } from 'lucide-react';
 import { formatCoins, t, tt } from '@roomate/content';
-import { formatClock } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';
 import { feedback, tap } from '../../ui/index.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
@@ -44,9 +47,19 @@ import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useRouter, type Route } from '../../state/router.ts';
 import { usePhone, unreadCount, type PhoneApp } from '../../state/phone.ts';
+import { roomGroupId, usePhoneBook } from '../../state/phoneBook.ts';
+import { findThread, formatClock, hasEnded, unreadTotal } from '@roomate/sim';
 import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useFlatThread } from './useFlatThread.ts';
 import { Messages } from './Messages.tsx';
+import { Nosy } from './Nosy.tsx';
+import { Tonight } from './Tonight.tsx';
+import { useContacts } from './useContacts.ts';
+import { useCastReplies } from './useCastReplies.ts';
+import { useArrivalNotice } from './useArrivalNotice.ts';
+import { useKeyboardInset } from './useKeyboardInset.ts';
+import { ContactAvatar, presenceLabel } from './ContactAvatar.tsx';
+import msg from './messages.module.css';
 import { Wallet } from './Wallet.tsx';
 import styles from './phone.module.css';
 
@@ -58,94 +71,80 @@ interface AppDef {
   readonly id: string;
   readonly label: string;
   readonly icon: React.JSX.Element;
-  readonly group: 'social' | 'money' | 'out' | 'you';
   /** Where it goes: a screen of the phone's own, or a route of the game's. */
   readonly target: { readonly app: PhoneApp } | { readonly route: Route };
 }
 
-const ICON = { size: 22, strokeWidth: 2.4 } as const;
+const ICON = { size: 18, strokeWidth: 2 } as const;
 
 const APPS: readonly AppDef[] = [
   {
     id: 'messages',
     label: t('phone.app.messages'),
     icon: <MessageSquare {...ICON} aria-hidden />,
-    group: 'social',
     target: { app: 'messages' },
   },
   {
     id: 'friends',
     label: t('phone.app.friends'),
     icon: <Users {...ICON} aria-hidden />,
-    group: 'social',
     target: { route: 'friends' },
   },
   {
     id: 'wallet',
     label: t('phone.app.wallet'),
     icon: <Coins {...ICON} aria-hidden />,
-    group: 'money',
     target: { app: 'wallet' },
   },
   {
     id: 'work',
     label: t('phone.app.work'),
     icon: <Hammer {...ICON} aria-hidden />,
-    group: 'money',
     target: { route: 'work' },
   },
   {
     id: 'shop',
     label: t('phone.app.shop'),
     icon: <Store {...ICON} aria-hidden />,
-    group: 'out',
     target: { route: 'shop' },
   },
   {
     id: 'yard',
     label: tt('yard.title'),
     icon: <Car {...ICON} aria-hidden />,
-    group: 'out',
     target: { route: 'forecourt' },
   },
   {
     id: 'map',
     label: t('phone.app.map'),
     icon: <MapIcon {...ICON} aria-hidden />,
-    group: 'out',
     target: { route: 'map' },
   },
   {
     id: 'bag',
     label: t('phone.app.bag'),
     icon: <Backpack {...ICON} aria-hidden />,
-    group: 'you',
     target: { route: 'inventory' },
   },
   {
     id: 'ranks',
     label: t('tab.leaderboard'),
     icon: <Trophy {...ICON} aria-hidden />,
-    group: 'you',
     target: { route: 'leaderboard' },
   },
   {
     id: 'events',
     label: t('phone.app.events'),
     icon: <CalendarDays {...ICON} aria-hidden />,
-    group: 'you',
     target: { route: 'events' },
   },
+  {
+    id: 'nosy',
+    label: t('phone.app.nosy'),
+    icon: <Ear {...ICON} aria-hidden />,
+    target: { app: 'nosy' },
+  },
 ];
-
-const GROUP_LABEL = {
-  social: t('phone.group.social'),
-  money: t('phone.group.money'),
-  out: t('phone.group.out'),
-  you: t('phone.group.you'),
-} as const;
-
-const GROUPS = ['social', 'money', 'out', 'you'] as const;
 
 export function Phone(): React.JSX.Element | null {
   const open = usePhone((s) => s.open);
@@ -154,6 +153,11 @@ export function Phone(): React.JSX.Element | null {
   const goTo = usePhone((s) => s.goTo);
   const hide = usePhone((s) => s.hide);
   const markRead = usePhone((s) => s.markRead);
+  const chat = usePhone((s) => s.chat);
+  const openChat = usePhone((s) => s.openChat);
+  const book = usePhoneBook((s) => s.book);
+  const setMuted = usePhoneBook((s) => s.setMuted);
+  const contacts = useContacts();
   const go = useRouter((s) => s.go);
   const clock = useGameStore((s) => s.clock);
   const balance = useGameStore((s) => s.household.balance);
@@ -162,20 +166,31 @@ export function Phone(): React.JSX.Element | null {
   useActivityTheme('phone', open);
   const panel = useDismissable(open, hide);
   const { mounted, state } = usePresence(open, EXIT_MS);
+  const inset = useKeyboardInset(open);
+  useCastReplies();
+  useArrivalNotice();
 
-  /* Opening the thread is reading it. Done here rather than in the list so
+  /* Opening the flat's news is reading it. Done here rather than in the list so
      the mark happens once per visit, not once per render of a bubble. */
   useEffect(() => {
-    if (!open || app !== 'messages') return;
+    if (!open || app !== 'messages' || chat.kind !== 'flat') return;
     markRead(thread.map((message) => message.id));
-  }, [open, app, thread, markRead]);
+  }, [open, app, chat.kind, thread, markRead]);
 
   if (!mounted) return null;
   const leaving = state === 'leaving';
-  const unread = unreadCount(
+  const flatUnread = unreadCount(
     thread.map((message) => message.id),
     seen,
   );
+  const unread = flatUnread + unreadTotal(book);
+  const inChat = app === 'messages' && chat.kind !== 'list';
+  const openThread =
+    app === 'messages' && chat.kind === 'thread' ? findThread(book, chat.id) : undefined;
+  const openContact =
+    openThread?.kind === 'direct'
+      ? (contacts.find((contact) => contact.key === openThread.members[0]) ?? null)
+      : null;
 
   const leave = (route: Route): void => {
     tap();
@@ -183,7 +198,18 @@ export function Phone(): React.JSX.Element | null {
     go(route);
   };
 
-  const title = app === 'home' ? t('phone.home') : t(`phone.app.${app}`);
+  const title =
+    app === 'home'
+      ? t('phone.home')
+      : app === 'messages' && chat.kind === 'flat'
+        ? t('phone.thread.flat')
+        : app === 'messages' && chat.kind === 'new'
+          ? t('phone.contacts.title')
+          : app === 'messages' && chat.kind === 'invite'
+            ? t('phone.invite.title')
+            : app === 'messages' && chat.kind === 'group'
+              ? t('phone.msgs.group')
+              : t(`phone.app.${app}`);
 
   return createPortal(
     <>
@@ -200,12 +226,13 @@ export function Phone(): React.JSX.Element | null {
         inert={leaving}
         tabIndex={-1}
         ref={panel}
+        style={inset > 0 ? { bottom: `${String(inset + 8)}px` } : undefined}
         data-testid="phone"
       >
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
           <span className={styles.statusCoins}>
-            <Coins size={14} strokeWidth={2.6} aria-hidden />
+            <Coins size={14} strokeWidth={2} aria-hidden />
             {formatCoins(balance)}
           </span>
         </div>
@@ -219,12 +246,67 @@ export function Phone(): React.JSX.Element | null {
               className={styles.back}
               onClick={() => {
                 feedback('close');
-                goTo('home');
+                if (inChat) openChat({ kind: 'list' });
+                else goTo('home');
               }}
+              aria-label={t('phone.back')}
               data-testid="phone-back"
             >
-              <ArrowLeft size={18} strokeWidth={2.6} aria-hidden />
-              <span className={styles.heading}>{title}</span>
+              <ArrowLeft size={18} strokeWidth={2} aria-hidden />
+              {openThread === undefined ? (
+                <span className={styles.heading}>{title}</span>
+              ) : (
+                <span className={msg.who} data-testid="phone-chat-who">
+                  <ContactAvatar contact={openContact} group={openThread.kind === 'group'} />
+                  <span className={msg.whoText}>
+                    <span className={msg.name}>{openContact?.name ?? openThread.name}</span>
+                    <span className={msg.line} data-testid="phone-chat-presence">
+                      {openContact === null
+                        ? hasEnded(openThread)
+                          ? t('phone.group.left')
+                          : openThread.members.length === 0
+                            ? t('phone.group.waiting')
+                            : t('phone.presence.members', { count: openThread.members.length + 1 })
+                        : presenceLabel(openContact)}
+                    </span>
+                  </span>
+                </span>
+              )}
+            </button>
+          )}
+          {openThread !== undefined &&
+          roomGroupId(openThread.id) !== null &&
+          !hasEnded(openThread) ? (
+            <button
+              type="button"
+              className={styles.close}
+              onClick={() => {
+                feedback('open');
+                openChat({ kind: 'invite', id: openThread.id });
+              }}
+              aria-label={t('phone.invite.title')}
+              data-testid="phone-group-add"
+            >
+              <UserPlus size={18} strokeWidth={2} aria-hidden />
+            </button>
+          ) : null}
+          {openThread === undefined ? null : (
+            <button
+              type="button"
+              className={styles.close}
+              onClick={() => {
+                feedback('select');
+                setMuted(openThread.id, !openThread.muted);
+              }}
+              aria-label={openThread.muted ? t('phone.thread.unmute') : t('phone.thread.mute')}
+              aria-pressed={openThread.muted}
+              data-testid="phone-mute"
+            >
+              {openThread.muted ? (
+                <BellOff size={18} strokeWidth={2} aria-hidden />
+              ) : (
+                <Bell size={18} strokeWidth={2} aria-hidden />
+              )}
             </button>
           )}
           <button
@@ -237,52 +319,63 @@ export function Phone(): React.JSX.Element | null {
             aria-label={t('phone.close')}
             data-testid="phone-close"
           >
-            <X size={18} strokeWidth={2.6} aria-hidden />
+            <X size={18} strokeWidth={2} aria-hidden />
           </button>
         </header>
 
-        <div className={styles.screen}>
+        <div
+          className={cx(
+            styles.screen,
+            (app === 'messages' || app === 'nosy') && styles.screenFlush,
+          )}
+        >
           {app === 'home' ? (
-            <div className={styles.apps} data-testid="phone-apps">
-              {GROUPS.map((group) => (
-                <section key={group} className={styles.group}>
-                  <h3 className={styles.groupName}>{GROUP_LABEL[group]}</h3>
-                  <div className={styles.tiles}>
-                    {APPS.filter((item) => item.group === group).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={styles.tile}
-                        data-testid={`phone-app-${item.id}`}
-                        onClick={() => {
-                          if ('route' in item.target) {
-                            leave(item.target.route);
-                            return;
-                          }
-                          tap();
-                          goTo(item.target.app);
-                        }}
+            <>
+              <Tonight />
+              <div className={styles.apps} data-testid="phone-apps">
+                {APPS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.tile}
+                    data-testid={`phone-app-${item.id}`}
+                    onClick={() => {
+                      if ('route' in item.target) {
+                        leave(item.target.route);
+                        return;
+                      }
+                      tap();
+                      goTo(item.target.app);
+                    }}
+                  >
+                    <span className={styles.tileIcon}>{item.icon}</span>
+                    <span className={styles.tileLabel}>{item.label}</span>
+                    {item.id === 'messages' && unread > 0 ? (
+                      <span
+                        className={styles.badge}
+                        data-testid="phone-unread"
+                        aria-label={t('phone.unread', { count: unread })}
                       >
-                        <span className={styles.tileIcon}>{item.icon}</span>
-                        <span className={styles.tileLabel}>{item.label}</span>
-                        {item.id === 'messages' && unread > 0 ? (
-                          <span
-                            className={styles.badge}
-                            data-testid="phone-unread"
-                            aria-label={t('phone.unread', { count: unread })}
-                          >
-                            {unread}
-                          </span>
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+                        {unread}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            </>
           ) : null}
 
-          {app === 'messages' ? <Messages thread={thread} /> : null}
+          {app === 'messages' ? (
+            <Messages flat={thread} flatUnread={flatUnread} contacts={contacts} />
+          ) : null}
+          {app === 'nosy' ? (
+            <Nosy
+              onRoute={leave}
+              onWallet={() => {
+                goTo('wallet');
+              }}
+            />
+          ) : null}
           {app === 'wallet' ? (
             <Wallet
               onOpenJar={() => {

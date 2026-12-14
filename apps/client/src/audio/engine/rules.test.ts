@@ -12,6 +12,8 @@ import {
   CROWD_DENSITY_BY_HOUR,
   BUILDING_SOUND,
   CLUB_SOUNDS,
+  RAIL_ENGINES,
+  RAIL_SOUND,
   EMITTER_CLASSES,
   HOME_BLOCK,
   HOME_FLOOR,
@@ -32,6 +34,8 @@ import {
 import { SOUND_IDS } from '../sounds.ts';
 import {
   allocateVoices,
+  bandLevel,
+  bedGain,
   bedTargets,
   crowdShareAt,
   distanceGain,
@@ -624,5 +628,65 @@ describe('stations', () => {
     const platform = bedTargets(SOUND_ZONES['station-platform'], at(13));
     expect(hall.get('toneAtrium') ?? 0).toBeGreaterThan(0);
     expect(platform.get('toneWind') ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('the Tailway', () => {
+  it('names only sounds the set has, for every train moment and engine', () => {
+    for (const sound of [
+      ...Object.values(RAIL_SOUND),
+      ...Object.values(RAIL_ENGINES).map((e) => e.sound),
+    ]) {
+      expect((SOUND_IDS as readonly string[]).includes(sound), sound).toBe(true);
+    }
+  });
+
+  it('rolls faster with speed, and the Glide never sounds like wheels', () => {
+    const slow = engineVoice(RAIL_ENGINES.train, 5, 0.3);
+    const fast = engineVoice(RAIL_ENGINES.train, 22, 0.3);
+    expect(fast.rate).toBeGreaterThan(slow.rate);
+    expect(RAIL_ENGINES.glide.sound).not.toBe(RAIL_ENGINES.train.sound);
+  });
+
+  it('follows the speed of the train inside the carriage', () => {
+    const cabin = SOUND_ZONES['train-cabin'];
+    const still = bedTargets(cabin, { ...at(12), inputs: new Map([['train.speed', 0]]) });
+    const moving = bedTargets(cabin, { ...at(12), inputs: new Map([['train.speed', 1]]) });
+    expect(still.get('trainRun') ?? 0).toBe(0);
+    expect(moving.get('trainRun') ?? 0).toBeGreaterThan(0);
+    expect(still.get('trainCabin') ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('wind bands', () => {
+  it('cross-fades a light-wind bed into a strong-wind bed as the wind rises', () => {
+    const light = {
+      sound: 'toneWind' as const,
+      gain: 1,
+      drive: 'wind' as const,
+      windBand: [0, 9] as const,
+    };
+    const strong = {
+      sound: 'toneWind' as const,
+      gain: 1,
+      drive: 'wind' as const,
+      windBand: [7, 40] as const,
+    };
+    const breeze = at(13, { ...DRY, windMps: 5 });
+    const gale = at(13, { ...DRY, windMps: 15 });
+    expect(bedGain(light, breeze)).toBeGreaterThan(0);
+    expect(bedGain(strong, breeze)).toBe(0);
+    expect(bedGain(light, gale)).toBe(0);
+    expect(bedGain(strong, gale)).toBeGreaterThan(0);
+    const between = at(13, { ...DRY, windMps: 8 });
+    expect(bedGain(light, between)).toBeGreaterThan(0);
+    expect(bedGain(strong, between)).toBeGreaterThan(0);
+  });
+
+  it('is full inside the band and fades at its edges', () => {
+    expect(bandLevel(5, [2, 9], 2)).toBe(1);
+    expect(bandLevel(3, [2, 9], 2)).toBeCloseTo(0.5, 6);
+    expect(bandLevel(1, [0, 9], 2)).toBe(1);
+    expect(bandLevel(10, [2, 9], 2)).toBe(0);
   });
 });

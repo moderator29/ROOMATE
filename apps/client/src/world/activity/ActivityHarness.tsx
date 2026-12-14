@@ -80,7 +80,7 @@ function Camera({ view }: { readonly view: View }): null {
 }
 
 /** The room environment for reflections: chrome, glass and water need something to show. */
-function Reflections(): null {
+function Reflections({ night }: { readonly night: boolean }): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   useEffect(() => {
@@ -88,13 +88,13 @@ function Reflections(): null {
     const env: Texture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
     /* The room is a reflection, not a second sun: walls and deck stay their own colour. */
-    scene.environmentIntensity = 0.35;
+    scene.environmentIntensity = night ? 0.06 : 0.35;
     return () => {
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, night]);
   return null;
 }
 
@@ -183,7 +183,7 @@ export function ActivityHarness(): React.JSX.Element {
       >
         <fog attach="fog" args={[background, 60, 160]} />
         <Camera view={view} />
-        <Reflections />
+        <Reflections night={night} />
         <Lights night={night} />
         <SportsCentreShell layout={layout} night={night} />
         <EquipmentSet anchors={layout.anchors} />

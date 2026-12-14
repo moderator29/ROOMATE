@@ -127,9 +127,9 @@
   position: absolute;
   top: calc(var(--safe-top) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
-  bottom: calc(var(--safe-bottom) + var(--s-3));
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  align-content: start;
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-3));
   gap: var(--s-2);
   width: min(300px, 46vw);
   padding: var(--s-4);

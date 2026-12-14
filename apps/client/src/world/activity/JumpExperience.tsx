@@ -180,6 +180,8 @@ export function JumpExperience({
           antialias: true,
           toneMapping: NeutralToneMapping,
           toneMappingExposure: LIGHTING.exposure,
+          /* From two kilometres up, a field and a lake a few centimetres apart must not flicker. */
+          logarithmicDepthBuffer: true,
         }}
         camera={{ fov: 55, near: 0.3, far: 9000, position: [-40, 4, 50] }}
       >

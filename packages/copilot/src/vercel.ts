@@ -9,7 +9,8 @@
  *   read on every request.
  * - `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `COPILOT_USAGE_SECRET`: when all
  *   three are set, the admin panel's switch (`copilot_config`) is read too,
- *   and each question's counts are written for its usage view. The secret
+ *   each question's counts are written for its usage view, and each
+ *   player's allowance is counted in that shared row. The secret
  *   is the one whose SHA-256 the project owner stored in
  *   `copilot_server_secret` (`docs/DEPLOY.md`, "Nosy").
  *
@@ -82,7 +83,13 @@ const usage: UsageRecorder | undefined =
 export const copilotFetch = createCopilotRoute({
   provider: providerFromEnv(),
   flags,
-  limits: createCopilotLimits(now),
+  limits:
+    admin === null
+      ? createCopilotLimits(now)
+      : createCopilotLimits(
+          now,
+          supabasePlayerLimits(admin.target, admin.secret, createCopilotLimits(now).player),
+        ),
   places: seedPlaceSource,
   registry: buildRegistry(defaultRegistryInput()),
   now,

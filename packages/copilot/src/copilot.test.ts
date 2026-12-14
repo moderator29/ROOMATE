@@ -7,6 +7,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import {
   COPILOT_ENGINE_TUNING,
   COPILOT_ENGINE_VOICE,
+  COPILOT_TUNING,
   VENUES,
   brandForVenue,
   formatCoinsFull,
@@ -31,7 +32,13 @@ import {
   type FlagSource,
   type RouteDeps,
 } from './route.js';
-import { anyFlagOff, supabaseFlagSource, supabaseUsageRecorder } from './supabase.js';
+import {
+  anyFlagOff,
+  supabaseFlagSource,
+  supabasePlayerLimits,
+  supabaseUsageRecorder,
+} from './supabase.js';
+import { memoryPlayerLimits } from './limits.js';
 import { COPILOT_TOOL_NAMES, COPILOT_TOOLS, groundAnswer, runCopilotTool } from './tools.js';
 import { checkReply } from './validate.js';
 
@@ -216,6 +223,8 @@ async function answerOf(response: Response) {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+const fail = (): Promise<Response> => Promise.reject(new Error('no route'));
 
 /* ---------------------------------------------------------------- tests */
 
@@ -536,6 +545,13 @@ describe('the checker', () => {
     expect(checked.ok && checked.answer.proposals[0]).toEqual({ ...go, confirm: 'required' });
   });
 
+  it('fits everything the knowledge layer can offer in one reply', () => {
+    expect(T.maxReplyCards).toBeGreaterThanOrEqual(
+      COPILOT_TUNING.maxPlaceCards + COPILOT_TUNING.maxJobCards,
+    );
+    expect(T.maxReplyActions).toBeGreaterThanOrEqual(COPILOT_TUNING.maxPlaceCards * 2);
+  });
+
   it('refuses markup, links, emoji and long lines', () => {
     for (const line of [
       '**Bold** move.',
@@ -633,6 +649,65 @@ describe('the admin panel’s controls', () => {
     expect(await anyFlagOff([{ modelOff: () => false }, { modelOff: () => true }]).modelOff()).toBe(
       true,
     );
+  });
+
+  it('takes a model question from the shared row, every copy alike', async () => {
+    const fetch = vi.fn<(input: string, init: RequestInit) => Promise<Response>>(() =>
+      Promise.resolve(Response.json({ verdict: 'rate-limited', retryAfter: 20 })),
+    );
+    const never = memoryPlayerLimits(
+      { perMinute: 1, perDay: 1, tokensPerPlayer: 1, tokensForAll: 1 },
+      () => 0,
+    );
+    const shared = supabasePlayerLimits(target(fetch), 'server-secret', never);
+    expect(await shared.take('device_test_0001')).toBe('rate-limited');
+    expect(fetch.mock.calls[0]?.[0]).toBe('https://db.test/rest/v1/rpc/copilot_take_question');
+    const sentBody = fetch.mock.calls[0]?.[1].body;
+    const sent: unknown = JSON.parse(typeof sentBody === 'string' ? sentBody : 'null');
+    expect(sent).toMatchObject({
+      p_secret: 'server-secret',
+      p_player: 'device_test_0001',
+      p_per_minute: T.playerPerMinute,
+      p_per_day: T.playerPerDay,
+      p_tokens_per_day: T.playerTokensPerDay,
+      p_all_tokens_per_day: T.allTokensPerDay,
+    });
+
+    /* Two route copies share the one allowance: the second is refused by the row. */
+    const row = { taken: 0 };
+    const db = vi.fn<(input: string, init: RequestInit) => Promise<Response>>(() => {
+      row.taken += 1;
+      return Promise.resolve(Response.json({ verdict: row.taken <= 1 ? 'ok' : 'rate-limited' }));
+    });
+    const copies = [0, 1].map(() =>
+      harness({
+        model: fakeModel([
+          message([toolUse('reply', { lines: ['Here is how.'], cards: [], actions: [] })]),
+        ]),
+        limits: createCopilotLimits(Date.now, supabasePlayerLimits(target(db), 's', never)),
+      }),
+    );
+    const first = await answerOf(
+      await (copies[0]?.route ?? fail)(post(body({ question: 'How do I move?' }))),
+    );
+    const second = await answerOf(
+      await (copies[1]?.route ?? fail)(post(body({ question: 'How do I move?' }))),
+    );
+    expect(first.answer.source).toBe('model');
+    expect(second.answer.fallback).toBe('rate-limited');
+  });
+
+  it('an unreachable database counts in memory, so the limits never lift', async () => {
+    const down = vi.fn<(input: string, init: RequestInit) => Promise<Response>>(() =>
+      Promise.reject(new Error('down')),
+    );
+    const memory = memoryPlayerLimits(
+      { perMinute: 1, perDay: 5, tokensPerPlayer: 1000, tokensForAll: 1000 },
+      () => 0,
+    );
+    const shared = supabasePlayerLimits(target(down), 's', memory);
+    expect(await shared.take('device_test_0001')).toBe('ok');
+    expect(await shared.take('device_test_0001')).toBe('rate-limited');
   });
 
   it('writes usage with the server secret and swallows a failure', async () => {

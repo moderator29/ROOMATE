@@ -9,8 +9,15 @@
  * - Usage: `copilot_record_usage(...)`, one call per question with the
  *   server secret, counts and tokens only. A failed write never changes the
  *   player's answer.
+ * - Shared limits: `copilot_take_question(...)`, one call before each model
+ *   question, so a player's allowance holds across every running copy of
+ *   the route. If the database cannot be asked, this copy's own memory
+ *   counts instead, so an outage never lifts the limits.
  */
 
+import { COPILOT_ENGINE_TUNING } from '@roomate/content';
+import { z } from 'zod';
+import type { PlayerLimits, PlayerVerdict } from './limits.js';
 import type { CopilotUsageEntry, FlagSource, UsageRecorder } from './route.js';
 
 export type Fetch = (input: string, init: RequestInit) => Promise<Response>;
@@ -94,5 +101,40 @@ export function supabaseUsageRecorder(target: SupabaseTarget, secret: string): U
         /* Usage is for the admin view; a missed row never costs the player an answer. */
       }
     },
+  };
+}
+
+const takeSchema = z.object({ verdict: z.enum(['ok', 'rate-limited', 'budget']) }).loose();
+
+/** A player's allowance counted in the shared usage row, with this copy's memory as the fallback. */
+export function supabasePlayerLimits(
+  target: SupabaseTarget,
+  secret: string,
+  fallback: PlayerLimits,
+): PlayerLimits {
+  const T = COPILOT_ENGINE_TUNING;
+  return {
+    async take(player: string): Promise<PlayerVerdict> {
+      try {
+        const response = await rpc(target, 'copilot_take_question', {
+          p_secret: secret,
+          p_player: player,
+          p_per_minute: T.playerPerMinute,
+          p_per_day: T.playerPerDay,
+          p_tokens_per_day: T.playerTokensPerDay,
+          p_all_tokens_per_day: T.allTokensPerDay,
+        });
+        if (response.ok) {
+          const body: unknown = await response.json();
+          const parsed = takeSchema.safeParse(body);
+          if (parsed.success) return parsed.data.verdict;
+        }
+      } catch {
+        /* Unreachable: count here instead. */
+      }
+      return fallback.take(player);
+    },
+    /* Tokens reach the shared row through the usage recorder; this copy keeps its own tally too. */
+    spend: (player, tokens) => fallback.spend(player, tokens),
   };
 }

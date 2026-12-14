@@ -27,8 +27,8 @@ const T = COPILOT_ENGINE_TUNING;
 const replySchema = z
   .object({
     lines: z.array(z.string()).min(1).max(T.maxLines),
-    cards: z.array(z.string().max(200)).max(6),
-    actions: z.array(z.string().max(240)).max(6),
+    cards: z.array(z.string().max(200)).max(T.maxReplyCards),
+    actions: z.array(z.string().max(240)).max(T.maxReplyActions),
   })
   .strict();
 
@@ -121,6 +121,21 @@ export function checkReply(raw: unknown, grounding: Grounding, base: CopilotAnsw
   for (const line of lines) {
     const problem = lineProblem(line, grounding);
     if (problem !== null) return { ok: false, reason: problem };
+  }
+
+  /*
+   * Citations that back the knowledge answer's lines rather than a card or an
+   * action (the travel modes, the late fee) stay: the lines are a rephrasing
+   * of the same facts.
+   */
+  const attached = new Set<string>();
+  for (const card of base.cards) {
+    for (const c of grounding.card(cardRef(card))?.citations ?? [])
+      attached.add(`${c.source}:${c.id}`);
+  }
+  for (const p of base.proposals) attached.add(`${p.target.source}:${p.target.id}`);
+  for (const c of base.citations) {
+    if (!attached.has(`${c.source}:${c.id}`)) addCitation(citations, c);
   }
 
   return {

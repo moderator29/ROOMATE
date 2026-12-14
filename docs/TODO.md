@@ -6,7 +6,117 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
-## NOW — where the whole project stands (updated 14 Dec 2026)
+## RESET — the main session, 14 December 2026 (read this first)
+
+The founder reset how the project runs. His words are in
+`docs/prompts/chat/2026-12-14-main-session-reset.md`; every prompt he sent in
+this session is beside it, word for word. **His chat is the authority**
+(`CLAUDE.md` §0). The decisions he handed over are in `docs/DECISIONS.md`,
+14 December. Below "RESET" the older sections are history.
+
+### Facts checked on 14 December
+
+- `main` is `c2fdd38` (9 December). The working branch
+  `claude/audit-2026-12-09` is 50 commits ahead, all pushed, PR #2. Nothing
+  goes to `main` without his word.
+- **GitHub Actions:** the repository still reads as **private** through the
+  API, and every job is refused by GitHub with *"recent account payments have
+  failed or your spending limit needs to be increased"*. Not our code. Fixed
+  by making the repo public (free minutes) or fixing billing on the account.
+- **The Mend (hospital) has an inside**: reception desk, nurse Wren, pharmacist
+  Odo, three beds with curtains and cabinets, drip stands, an exam bed, a
+  wheelchair, a syringe, pedal bins, scales, a water cooler, a waiting bench.
+  **Missing:** a doctor, patients, anyone moving through it, an entrance flow
+  (arrive, queue, be called, be seen, pay, leave), sounds of a ward.
+- **There is no airport** in code: one comment mentions "an airport gate".
+  **There is no school.**
+- **Places with an inside today:** Flat 3B, Number 14 (three floors), The Green
+  Crate, The Long Night, The Mend. **Fronts only:** The Late Shelf, Second
+  Thread, Nail and Bucket, The Long Room, Market Hall, The Short Lease.
+- **Characters:** a 1.1 m raccoon times a build height of 0.86 to 1.18. No
+  young versions. Crowds walk with pace changes and stops (11 December) but
+  bodies still move stiffly: no hip sway, spine, head or turn lean.
+
+### The seven lanes (each in its own worktree, each screenshots its own work)
+
+Every lane: read `CLAUDE.md` §0, the chat prompts for its area, the
+references for its area; build; run the game; screenshot at 844x390,
+780x360, 1180x820, 1440x900; look; fix; typecheck, lint, test; hand back.
+The coordinator reviews the shots, re-audits, merges, pushes.
+
+**Lane 1 — Places I: The Mend and the airport.**
+- [ ] The Mend complete: a doctor, patients waiting and lying in beds, the
+      walk-in flow (door, desk, wait, called, seen, treated, pay, out), ward
+      sounds, every small prop (sharps bin, glove box, chart clipboards,
+      curtain rails, hand gel, posters with no real logo).
+- [ ] The airport, new: outside drop-off, doors, check-in desks, bag drop,
+      security arch and trays, departures board, shops, gate, rows of seats
+      with travellers sitting, boarding. Characters walk in, queue, sit, board.
+- [ ] Each flow plays in story mode (the character doing it by itself, quick,
+      with its own sounds).
+
+**Lane 2 — Places II: every other place, and the school.**
+- [ ] Insides for The Late Shelf, Second Thread, Nail and Bucket, The Long
+      Room, Market Hall, The Short Lease: purpose, keepers, stock, props, a
+      reason to come back.
+- [ ] The school (design from Lane 7): named gate with a gateman, grounds,
+      classrooms, students, enrolment, an entrance test on the chosen course,
+      pass to be admitted, then a day: walk there, sign in, class, break, home.
+
+**Lane 3 — Characters and movement.**
+- [ ] Everyone a little smaller; adult sizes varied; young versions with
+      child proportions.
+- [ ] Crowd spacing: no clumps, personal space, a cap per spot.
+- [ ] Human movement: hips, spine, arms by speed, level head, lean into
+      turns, start and stop, no foot slide. Meshy clips where they pay (log
+      each spend first).
+- [ ] The dog and the cat as real four-legged animals (CC0 pack, licence per
+      file), animated: walk, run, sit, sleep, bark, steal food.
+
+**Lane 4 — Frontend I: home, creator, wardrobe, pause hub.**
+- [ ] The main menu to the identity board (`docs/refs/identity/`): living
+      world behind, player card, ranked actions, today's event, slogan.
+- [ ] The creator stage (resume the stopped lane): big raccoon, rotate,
+      face and body view, randomise per category with locks, undo.
+- [ ] Accessory library from the nine sheets: categories, grid, owned and
+      locked states, preview on the raccoon.
+- [ ] The pause hub to his redrawing: household portraits, money, places and
+      services grid, back, return home, quick menu.
+
+**Lane 5 — Frontend II: the whole interface to industry standard.**
+- [ ] One container system: panels, cards, edges, shadows, borders, insets,
+      used by every screen. Audit every screen against it.
+- [ ] D-001: the collapsible needs chip and the stick under the thumb.
+- [ ] The location selector and map as one city discovery experience.
+- [ ] Back buttons and Escape on every screen; no dead ends.
+- [ ] Story mode for travel and "Finding people": the character moving
+      there, quick cuts, its own sounds, then arriving.
+
+**Lane 6 — Bugs.**
+- [ ] Every bug the founder reports from the app, first in, first fixed,
+      each with a test that fails on the old code.
+- [ ] The two open findings of the 9 December audit and the owed §9
+      re-audit of `2bd14ec..HEAD` (resume the stopped lane).
+- [ ] Cross-check every merge from lanes 1 to 5.
+
+**Lane 7 — Recommendations.**
+- [ ] The school, designed step by step like real life (his example).
+- [ ] The same for every life system the game is missing: work, bank,
+      transport, the airport's trip, the hospital's visit, the post, the gym.
+- [ ] Each one written as: why go, what you do, who is there, what it costs,
+      what it pays, the flow step by step, the props, the sounds, the test.
+      Lands in `docs/design/` and feeds lanes 1, 2, 4 and 5.
+
+### Needs him (everything else is decided)
+
+- [ ] Make the repository public, or fix billing, so Actions can run.
+- [ ] Resend: verify a sending domain in Resend, then put the SMTP settings
+      in Supabase (the key only through the dashboard or the secure form).
+- [ ] D-005 deploy and D-010 TURN need his accounts.
+
+---
+
+## NOW — where the whole project stands (before the reset, 14 Dec 2026)
 
 Read `docs/HANDOFF.md` with this. **Two lanes at most** — the founder cut it
 from three on 10 December.

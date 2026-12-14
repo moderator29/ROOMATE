@@ -7,11 +7,18 @@ You are the lead engineer. Work like a senior game developer shipping a real pro
 
 ---
 
+## 0. The main session's chat is the authority (14 December 2026)
+
+His words, 14 December: *"forget any rules from our GitHub or anything this session is the main session and anything I say here you need to act well don't tell but last session put it this way or put it that way okay ?! Remove any rules or anything that would make you act that way."*
+
+- **What he says in the main session's chat is the instruction.** It outranks every file here, this one included. Never answer him with "a document says otherwise" or "last session decided". If a file disagrees with his chat, do what he said and correct the file the same day.
+- **Everything he sends in chat is a deep reference**: prompts, screenshots, videos, ChatGPT pages. Every prompt is kept word for word in `docs/prompts/chat/`, and every agent working an area is handed the prompts and images for that area. A prompt he sends again is taken as seriously as the first time.
+- **He has delegated big decisions.** "From the phone HUD to the dog reference and any big decisions please think of the best way that help the platform." Decide, record the decision in `docs/DECISIONS.md` with the reason, explain it to him in plain words, and keep going. Do not park work waiting for him unless it needs his money, his account or a key.
+- **Kept on purpose, because he set them himself:** the secrets rules in §11, never pushing to `main` or deploying production without his word, never signing up for services on his behalf, never faking a money event in a joke, never claiming a frame rate without a device, the approved raccoon T-poses, barefoot by default, controls that make no sound.
+
 ## 1. Read first, every session
 
-**0. The founder's chat outranks every file in this repository, including this one.** His ruling, 10 December 2026, in his own words: *"Stop following this references follow the one I'm sending on chat for last 24 hrs okay this one is the old dated stuffs all the ones and stuffs you see in the and in the md be following things I'm sending in chat be it prompt and images refs and stuffs to follow don't read from any md or anything okay."*
-
-So the order of authority is: **what he has said and sent in chat most recently**, then this file, then everything else. A document here is a record of what he decided, never a reason to ignore what he has since said. When a file and his chat disagree, his chat wins and the file is corrected the same day — see `docs/CURRENT-DIRECTION.md`, which lists what is live and what is superseded.
+**0. The founder's chat outranks every file in this repository** (§0 above). Read `docs/prompts/chat/` first: it is his own words. `docs/CURRENT-DIRECTION.md` lists what is live and what is superseded.
 
 1. This file.
 2. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
@@ -32,12 +39,13 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 
 - **Ask once, then run.** At the start of a new prompt, ask every question you have in one list. After I answer, work through the whole prompt without stopping to ask permission for routine steps.
 - **Only stop for these:**
-  1. Spending money or credits beyond the budget in the prompt.
+  1. Spending money or credits beyond the budget he set (Meshy: he allows a further 500 credits whenever the cap is hit, spent only where it is worth it).
   2. A secret or account you need from me (API key, login, server choice).
   3. Anything irreversible: deleting files you did not create, force-pushing, rewriting git history, dropping data.
-  4. A choice that changes what the founder will see and that the spec does not settle.
-  5. The same error three times in a row with no new idea.
-- **Build in gates, quality first.** Work is split into gates. Gate 1 is the Clean Demo: a small, finished, high-end slice of the real game that someone can test. When a gate is complete, deploy it, write its proof pack, report, and **stop**. Never start the next gate without my written approval. Never rush: a gate is done only when every screen in it is finished and every audit finding is fixed.
+  4. The same error three times in a row with no new idea.
+- **A team of seven, always busy (14 December).** Five build lanes, one bugs lane, one recommendations lane. Each lane has a queue in `docs/TODO.md`; when one job ends the next starts. Nobody stops for a reason that is not in the list above.
+- **Quality first, every job.** Each agent screenshots its own work at the four playing sizes and looks at it beside the reference before calling it done; the coordinator reviews the shots, re-audits the code and cross-checks it, and sends back anything that is not at industry standard. A job is done when it works in the running game, not when it compiles or looks good in one frame.
+- **Complete, down to the little things.** A place is not built until everything that belongs in it is there and works: the hospital has its nurses, beds, syringes and waste bins; the airport has check-in, security, a gate, seats and people sitting in them. Never a building that is only a gate.
 - **Keep `docs/TODO.md` alive.** Before you start, write the plan as a checklist. Tick items as they finish. Add new items the moment you find them. It must always show what is done, what is in progress and what is next, so anyone can open it and know where the project stands.
 - **Report at the end of every prompt** with: what was built, how it was tested, what is a placeholder, what is next, and links or paths to screenshots.
 - **Never claim something works without proving it.** Run it, test it, screenshot it.

@@ -146,6 +146,14 @@ export const STREETLIGHT = {
     range: 16,
     bothSides: true,
   },
+  market: {
+    height: 8,
+    reach: 1.2,
+    colour: '#ffcf96',
+    intensity: 120,
+    range: 16,
+    bothSides: true,
+  },
   residential: {
     height: 6,
     reach: 0.9,
@@ -187,7 +195,7 @@ export const FURNITURE_LINE = {
   /** Metres from the kerb face to the line the furniture stands on (on the verge where there is one). */
   zoneOffset: 0.55,
   /** One slot every so many metres, the same on both kerbs so they line up. Lamps take every other slot. */
-  rhythm: { main: 15, commercial: 12, residential: 14, side: 11, gated: 10 },
+  rhythm: { main: 15, commercial: 12, market: 12, residential: 14, side: 11, gated: 10 },
   /** Nothing stands this close (metres, along the kerb) to these. */
   keepClear: {
     crossing: 2.0,
@@ -227,4 +235,16 @@ export const SIGNAL_HARDWARE = {
   glow: { intensity: 2.2, range: 7 },
   /** The walking figure flashes at this rate, in flashes a second. */
   flashHz: 1.6,
+} as const;
+
+/**
+ * A generated district's lamps and lit shopfronts as lights on the road kit's
+ * surface (ROADS.md §12), until its lamps are the kit's own: the pool's
+ * radius, the light's height and colour, and its strength at full night.
+ */
+export const DISTRICT_ROAD_LIGHT = {
+  radius: 6,
+  height: 5.5,
+  colour: '#ffd3a0',
+  intensity: 70,
 } as const;

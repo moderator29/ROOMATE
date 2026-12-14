@@ -70,8 +70,13 @@ Screens: `docs/screens/roads/`.
        lenses as lights on the road (red in the wet). Tested
        (`signalPoles.test.ts`), shot (`junction-signals-*`). Push buttons on
        mid-block crossings: still to do (with `crossingSignalAt`).
-       3b. [ ] The kit in the running game on Market Row through the §12 adapter
-       (parity ruling), with Lane 2's agreement.
+       3b. [x] The kit in the running game on Market Row through the §12 adapter
+       (parity ruling): carriageways, kerbs, footways, crossings, paint,
+       drains and working signals. Tested (`districtNetwork.test.ts`), walked
+       to and shot (`docs/screens/roads/marketrow-game-*`). Needs Lane 2's
+       agreement, routed by the coordinator.
+       3c. [ ] Needs improvement: Market Row by night and in the rain in the game
+       (the street spec has no hour or weather switch; ask Lane 2 or add one).
 4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
        Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
        railings; furniture placed by rule.

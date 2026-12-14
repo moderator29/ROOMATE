@@ -129,7 +129,7 @@ export function furnitureSlots(
   const out: FurnitureSlot[] = [];
   for (const seg of layout.segments) {
     const rhythm = FURNITURE_LINE.rhythm[seg.cls.id];
-    const lit = seg.cls.id === 'main' || seg.cls.id === 'commercial';
+    const lit = seg.cls.id === 'main' || seg.cls.id === 'commercial' || seg.cls.id === 'market';
     for (let index = 0, at = rhythm / 2; at < seg.length; index += 1, at += rhythm) {
       const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
       const centre = points[0] ?? p2(0, 0);

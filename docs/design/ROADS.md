@@ -214,14 +214,18 @@ Whole frame, including the harness's stand-in buildings, sky and lamps; the
 road itself is always **seven** draw calls and streetlights four (five at night
 with their glow sprites).
 
-| Scene                                                              | Draw calls (day / night) | Triangles (day / night) | Road textures (GPU, with mips) |
-| ------------------------------------------------------------------ | ------------------------ | ----------------------- | ------------------------------ |
-| Signalled crossroads, main road and shopping street, 340 m x 300 m | 24 / 18                  | 61,544 / 43,076         | 11.3 MB                        |
-| Curved residential street, 240 m, with lots                        | 23 / 17                  | 19,118 / 13,894         | 11.3 MB                        |
+| Scene                                                      | Draw calls (day / night) | Triangles (day / night) |
+| ---------------------------------------------------------- | ------------------------ | ----------------------- |
+| Signalled crossroads with box, bays, drains, 340 m x 300 m | 28 / 21                  | 64,350 / 46,138         |
+| Curved residential street, 240 m, with lots                | 28 / 21                  | 19,786 / 14,618         |
+| Gated estate road with driveways and a turning head        | 33 / 24                  | 14,073 / 10,215         |
+
+Road textures on the GPU: 9.3 MB with the approved KTX2 asphalt and paving
+streamed in (11.3 MB on the generated maps alone). The KTX2 files are 1.3 MB
+plus a 0.6 MB transcoder, fetched only when a road is drawn.
 
 Day counts include the sun's shadow pass.
-First-load cost of the road's textures: 0
-bytes (generated at load).
+First-load cost: 0 bytes (generated maps draw first).
 
 ## 7. The signal contract (with Lane 12)
 

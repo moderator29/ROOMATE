@@ -8,7 +8,12 @@ import { copilotLiveCountersSchema, type CopilotRequestInput } from '@roomate/sh
 import { buildRegistry, defaultRegistryInput, registryPlaceSource } from '@roomate/sim';
 import { describe, expect, it, vi } from 'vitest';
 import { createAnthropicProvider, type ModelClient } from './anthropic.js';
-import { createCopilotLimits, createCopilotRoute, type StaffCheck, type StaffVerdict } from './route.js';
+import {
+  createCopilotLimits,
+  createCopilotRoute,
+  type StaffCheck,
+  type StaffVerdict,
+} from './route.js';
 import { supabaseStaffCheck } from './supabase.js';
 
 const T = COPILOT_ENGINE_TUNING;
@@ -118,7 +123,10 @@ describe('live counters', () => {
   it('answer 503 when the admin database is not set up', async () => {
     const response = await build().route(counters(TOKEN));
     expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ error: 'not-configured', message: COPILOT_ENGINE_VOICE.adminNotSetUp });
+    expect(await response.json()).toMatchObject({
+      error: 'not-configured',
+      message: COPILOT_ENGINE_VOICE.adminNotSetUp,
+    });
   });
 
   it('refuse a caller with no session, and one whose role may not read them', async () => {
@@ -143,9 +151,16 @@ describe('live counters', () => {
     const body = copilotLiveCountersSchema.parse(JSON.parse(raw));
     expect(check.tokens).toEqual([TOKEN]);
     expect(body.scope).toBe('instance');
-    expect(body.totals).toMatchObject({ questions: 2, modelAnswered: 1, inputTokens: 300, outputTokens: 20 });
+    expect(body.totals).toMatchObject({
+      questions: 2,
+      modelAnswered: 1,
+      inputTokens: 300,
+      outputTokens: 20,
+    });
     expect(body.totals.fallbacks).toEqual({ 'not-asked': 1 });
-    expect(body.players).toEqual([{ playerKey: 'device_count_01', thisMinute: 1, today: 1, tokensToday: 320 }]);
+    expect(body.players).toEqual([
+      { playerKey: 'device_count_01', thisMinute: 1, today: 1, tokensToday: 320 },
+    ]);
     expect(body.limits.playerPerMinute).toBe(T.playerPerMinute);
     expect(body.latencyMs.samples).toBe(2);
     expect(raw).not.toContain('sandwich');

@@ -14,7 +14,6 @@ export * from './apartment/mess.js';
 export * from './apartment/footprint.js';
 export * from './palette.js';
 export * from './clock.js';
-export * from './clockSave.js';
 export * from './clips/slots.js';
 export * from './points/index.js';
 export * from './needs.js';

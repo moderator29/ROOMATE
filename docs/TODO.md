@@ -12,12 +12,11 @@ Owner: Lane 32. Branch `cloud-d/lane32-recs-b`. Each item is a new module with a
 adoption note in `docs/design/recs/W-NN.md`; owner files are touched only at the seams
 named there. Screens in `docs/screens/lane32-recs/`. Eight items are always queued.
 
-- [x] **W-09 The sim clock survives a reload** — **Tested** (Lane 32): pure save,
-      restore and the capped offline rule (`sim/src/clock/saved.ts`), bookings on the
-      clock (`ClockHold`), the client store working with Lane 6's `flatSave.ts`.
-      Evidence: `sim/src/clock/saved.test.ts` ("A SAVE AND A RELOAD KEEP THE MINUTE",
-      "A BOOKED NIGHT IS STILL BOOKED AFTER A RELOAD"), `client/src/state/simClock.test.ts`,
-      `tests/e2e/lane32-clock.spec.ts`, `docs/screens/lane32-recs/w09-clock/`.
+- [x] **W-09 The sim clock survives a reload** — **Superseded** by Lane 6's
+      `client/src/state/flatSave.ts` (R-21); Lane 32's module was removed on the main
+      coordinator's ruling. Kept: `tests/e2e/lane32-clock.spec.ts`, the hotel-night test,
+      skipped until Lane 27's desk exists. What `flatSave.ts` still lacks is listed for
+      Lane 6 in `docs/design/recs/W-09.md`.
 - [x] **W-07 Interaction points per furniture kind** — **Tested** (Lane 32):
       `content/src/points/kindPoints.ts`, `sim/src/interact/points.ts`, the fallback in
       `sim/src/interact/rest.ts`. Evidence: `content/src/points/kindPoints.test.ts`
@@ -29,8 +28,8 @@ Queue, in order (each closes with its proof named):
 
 1. [~] **W-13 Built, open, planned and locked on the map** — proof: a vitest that no
    planned or locked place offers a journey; status chips and legend at the four sizes.
-2. [ ] **W-09 follow-up: the "while you were away" line** on return, on the v2 kit —
-       proof: an e2e that reloads after a spell away and reads the line; four sizes.
+2. [ ] **W-07 follow-up: a raccoon on a kind-only seat and lying in a bed, photographed
+       in play** — proof: shots at the four sizes with close crops.
 3. [ ] **W-10 Homes that look lived in** — proof: two characters' homes side by side; a
        test that doing the dishes removes the dish pile.
 4. [ ] **W-16 Home listings with a dusk tour** — proof: listing cards at 844x390 and
@@ -43,8 +42,8 @@ Queue, in order (each closes with its proof named):
 7. [ ] **W-08 The clips the new places need** (manifest and coverage from
        `ACTIVITIES.md` §5 and §8 and `CAST-AT-WORK.md` §11; no Meshy here) — proof: a
        coverage test per slot; CC0 candidates handed to Lane 33.
-8. [ ] **W-07 follow-up: the kind-only seat photographed in play** — proof: shots at
-       the four sizes with close crops.
+8. [ ] **W-19 The big interiors lit once and well** (design note and a baked-light
+       budget test only until Lane 23's intake lands) — proof: cost JSON per tier.
 9. [ ] **W-17 Open house: invite people round** (next in the W-list not picked this
        round; needs W-07 and W-10) — proof: an e2e with three guests that checks the wallet.
 10. [ ] **W-14 The day trip by train** (waits on Lane 14's rail on this branch and

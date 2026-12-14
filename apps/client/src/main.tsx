@@ -5,7 +5,6 @@ import { App } from './app/App.tsx';
 import { primeServerUrl } from './net/config.ts';
 import { registerServiceWorker } from './platform/registerServiceWorker.ts';
 import { unlockAudioOnFirstTap } from './platform/unlockAudioOnFirstTap.ts';
-import { startSimClockSave } from './state/simClock.ts';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('No #root element in the page');
@@ -28,12 +27,6 @@ registerServiceWorker();
  * real gesture. This arms the first one, whichever button it lands on.
  */
 unlockAudioOnFirstTap();
-
-/*
- * The sim clock is put back before anything is built, so the first place
- * opens on the minute the player left (W-09).
- */
-startSimClockSave();
 
 createRoot(container).render(
   <StrictMode>

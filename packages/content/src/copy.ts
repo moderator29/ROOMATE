@@ -267,7 +267,7 @@ export const SHELL_COPY = {
   'settings.coach.toast': 'The tips are back in the flat.',
   'flat.help.move': 'Drag the stick to walk. Lean it further to run.',
   'flat.help.interact': 'Stand close to something, then tap the action button.',
-  'flat.help.needs': 'Watch the three bars, top right. Empty is bad.',
+  'flat.help.needs': 'Health, Hunger and Sanity sit top left. Keep them off empty.',
   'flat.help.rent': 'Rent is due on Day 7. Chores and work pay for it.',
   'flat.help.back': 'Back to the menu',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
@@ -456,8 +456,9 @@ export const SHELL_COPY = {
   /*
    * The trailing button on the coin chip. It used to be a plus labelled
    * "Get more coins", which was a lie twice over: it leads to the shop, and
-   * the shop only spends coins. Coins are earned in the flat, by finishing
-   * chores and finishing days, so the chip now says where it actually goes.
+   * the shop only spends coins. Coins are earned by chores and finished days,
+   * work shifts, story missions, first visits to a place and selling things,
+   * so the chip now says where it actually goes.
    */
   'coins.shop.open': 'Open the shop',
   /*
@@ -467,7 +468,7 @@ export const SHELL_COPY = {
    */
   'need.low': 'low',
   'need.empty': 'empty',
-  'coins.earn.where': 'Coins come from chores in the flat',
+  'coins.earn.where': 'Coins come from chores, work shifts, missions and selling things.',
   'shop.balance': 'Your purse',
   'shop.owned': 'Owned',
   'shop.buy': 'Buy',

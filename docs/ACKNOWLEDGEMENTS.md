@@ -15,6 +15,40 @@ How I prove it: data tests for every rule a brand keeps; the brand board at the 
 
 First now: the brand bible and the pipeline are done; next is Glasswharf's plaza and unit data, then the Forkyard counters working end to end inside Lane 20's hall.
 
+## Lane 6 — Bugs, help and admin (14 December 2026, night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
+(the master directive, the re-split and the twelve-lane section), and line by line
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` (§19 admin
+and support as mine; §20, the copilot, moved to Lane 24) and
+`docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. Looked at
+`docs/refs/founder-bugs/2026-12-14/` and the reference frames named in BUILD-FLOW.
+
+- **Ownership:** the founder's bugs (collision, the slippers option, the portrait
+  card, the two purses, the sim clock), help and support, the admin panel and its
+  database rules, and the repo-wide audit of old-look and
+  life-sim leftovers. I fix anywhere for a bug; I list, and do not fix, other lanes'
+  old-look leftovers.
+- **Deliverables:** each bug as cause, fix, test and commit; the support tables, five
+  staff roles (super administrator, administrator, moderator, support, community
+  manager), server-side checks and the audit log; Help and Report and the player's
+  ticket list; the admin screens on real data only; `docs/design/ADMIN.md` and
+  `docs/design/COPILOT.md`; the audit kept in `docs/TODO.md` with owners.
+- **Dependencies:** Lane 5's design system v2 for the help and admin screens; Lane 3
+  for the physical slippers swap and the speckle; Lane 7 for full-height walls; the
+  founder for applying the migration to the hosted database, the first super
+  administrator.
+- **Testing duty:** every fix has a test that fails on the old code; database rules are
+  tested against a real Postgres playing every role (`tools/db/test.sh`, CI job
+  "Database rules"); typecheck, lint, format and the whole suite green before each
+  hand-back; e2e for anything a player sees.
+- **Visual-quality duty:** every screen I touch is shot at 844x390, 780x360, 1180x820 and
+  1440x900 and looked at beside the reference before I call it done; no control above
+  the tokens, nothing over the middle of the screen, no fake success anywhere.
+- **First task now:** done in this hand-back — collision, the wardrobe, the slippers
+  option, the portrait card, the purses and the clock. Next: the old-look audit (listed
+  in `docs/TODO.md`), then Help and Report and the admin screens.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

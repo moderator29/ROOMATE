@@ -34,7 +34,7 @@ function standingAtSomething(needs = WELL, busy = false): TargetsInput {
     FLAT_3B.objects.find((candidate) => candidate.id === 'fridge') ?? FLAT_3B.objects[0];
   expect(object).toBeDefined();
   const spot = object === undefined ? { x: 0, z: 0 } : (object.interactAt ?? object);
-  const actor: ActorState = { id: 'me', x: spot.x, z: spot.z, needs, busy };
+  const actor: ActorState = { id: 'me', x: spot.x, z: spot.z, needs, busy, feet: 'none' };
   const world = {
     apartment: FLAT_3B,
     actors: [actor],
@@ -128,7 +128,14 @@ describe('the flat as interaction targets', () => {
     const plant = FLAT_3B.objects.find((o) => o.id === 'plant-balcony-1');
     expect(plant).toBeDefined();
     if (plant === undefined) return;
-    const actor: ActorState = { id: 'me', x: plant.x, z: plant.z, needs: WELL, busy: false };
+    const actor: ActorState = {
+      id: 'me',
+      x: plant.x,
+      z: plant.z,
+      needs: WELL,
+      busy: false,
+      feet: 'none',
+    };
     const world = {
       apartment: FLAT_3B,
       actors: [actor],
@@ -160,7 +167,14 @@ describe('the flat as interaction targets', () => {
     const plant = FLAT_3B.objects.find((o) => o.id === 'plant-balcony-1');
     expect(plant).toBeDefined();
     if (plant === undefined) return;
-    const actor: ActorState = { id: 'me', x: plant.x, z: plant.z, needs: WELL, busy: true };
+    const actor: ActorState = {
+      id: 'me',
+      x: plant.x,
+      z: plant.z,
+      needs: WELL,
+      busy: true,
+      feet: 'none',
+    };
     const world = {
       apartment: FLAT_3B,
       actors: [actor],

@@ -2072,6 +2072,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+- **Lane 6, 14 December night: five staff roles, checked in the database.**
+  - What: super administrator, administrator, moderator, support and community manager. Three functions decide everything: `staff_role_can` (actions), `staff_role_handles` (which tickets) and `staff_role_manages` (who may grant what). Only a super administrator makes an administrator, and the last super administrator cannot be removed. The design is in `docs/design/ADMIN.md`.
+  - Why: the master directive, §19, names these roles and asks for clear responsibility boundaries, so no moderator gets administrator access.
+- **Lane 6: the cutaway leaves nothing drawn across the raccoon.**
+  - What: within the last quarter of the line from the camera to him, a solid surface cuts a clean hole, with no ghost of dots. Nearer the camera the ghost stays. The numbers are `CUTAWAY.clearFrom` and `CUTAWAY.clearBy`.
+  - Why: the founder's photo, `inside-wardrobe.png`. Collision held, but the ghost of the wardrobe drawn over him read as him standing inside it.
+- **Lane 6: a verb that contradicts what he wears is hidden, not refused.**
+  - What: feet verbs carry a `feet` rule. "Slippers On" is offered barefoot or in socks. From shoes or sandals it becomes "Swap Shoes" or "Swap Sandals". It is not offered at all in slippers. Each character's own footwear is recorded from the rendered portraits.
+  - Why: a need gate is temporary and worth explaining. Offering to put on slippers he already wears is just a wrong option.
+- **Lane 6: the flat's day is saved.**
+  - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
+  - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
@@ -2228,6 +2240,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     wound back to buy a sold-out night. The server has to own the calendar it sells on.
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
+
+## 14 December 2026, late night: the room owns the calendar (Lane 6)
+
+- **A room's sim calendar is anchored once and read from real time, never stepped.**
+  - What: `packages/sim/src/clock/calendar.ts` — `openCalendar(openedAtMs, start?)` and
+    `calendarAt(calendar, nowMs)`. `HouseRoom` opens one when the room opens (move-in day,
+    the content's start hour) and reads it for the box office and every ledger line it
+    stamps (vehicles used to be stamped day 0). It is published as `state.calendar`
+    (`day`, whole `minuteOfDay`), written only when the minute moves. `roomSimClock` is
+    gone; `nightTickets.ts` takes the clock it is handed.
+  - Why: a clock a client reports can be wound back. Reading anchor plus elapsed time means
+    a slow or skipped tick cannot lose or gain a minute, and real time that runs backwards
+    cannot rewind the day.
+  - Not yet: the calendar starts again when a room is recreated, and the client in a shared
+    flat still shows its own flat clock. Making the shared flat's HUD follow
+    `state.calendar`, and resuming a room from the host's saved day, are the next steps.
 
 ## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
 

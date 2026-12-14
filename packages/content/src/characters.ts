@@ -10,6 +10,8 @@
  * `accentColour` is the lit part of the garment that names the character.
  */
 
+import type { Footwear } from './footwear.js';
+
 export type CharacterId =
   // The flat, modelled and playable today.
   | 'boss'
@@ -97,6 +99,12 @@ export interface CharacterDef {
    * up on his forehead — so the creator never offers it to him.
    */
   readonly ownEyewear: boolean;
+  /**
+   * What the approved art has on his feet, checked by eye against the
+   * rendered body portraits (`apps/client/public/assets/portraits/<id>-body.png`).
+   * What is worn over it wins; this is what shows when nothing is.
+   */
+  readonly ownFootwear: Footwear;
 }
 
 export const CHARACTERS: readonly CharacterDef[] = [
@@ -111,6 +119,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // The Boss carries himself bigger than everyone else in the flat.
     build: { height: 1.06, girth: 1.08 },
     ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'billpayer',
@@ -128,6 +137,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
      * brow above the ones he already had.
      */
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'freeloader',
@@ -140,6 +150,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Shorter and heavier, which is what living off other people's food does.
     build: { height: 0.94, girth: 1.1 },
     ownEyewear: true,
+    ownFootwear: 'sandals',
   },
   {
     id: 'landlord',
@@ -152,6 +163,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     build: { height: 1.02, girth: 1.02 },
     /* Gold aviators, in his own art. Same correction as the Bill-Payer. */
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'cryptodegen',
@@ -164,6 +176,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Wiry and restless: a tracksuit with nobody much inside it.
     build: { height: 0.99, girth: 0.97 },
     ownEyewear: true,
+    ownFootwear: 'sandals',
   },
   {
     id: 'nightowl',
@@ -176,6 +189,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Short and soft, folded into a hoodie two sizes too big.
     build: { height: 0.94, girth: 1.03 },
     ownEyewear: true,
+    ownFootwear: 'slippers',
   },
   {
     id: 'gymbro',
@@ -188,6 +202,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // The broadest shoulders in the building, and he knows it.
     build: { height: 1.06, girth: 1.16 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'rider',
@@ -200,6 +215,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Light and quick, built for a saddle and a stairwell.
     build: { height: 0.96, girth: 0.95 },
     ownEyewear: false,
+    ownFootwear: 'shoes',
   },
   {
     id: 'shopkeeper',
@@ -212,6 +228,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Round and planted, the shape of forty years behind a counter.
     build: { height: 0.95, girth: 1.12 },
     ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'cook',
@@ -223,6 +240,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 0.98, girth: 1.08 },
     ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'server',
@@ -235,6 +253,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Neat and narrow, the better to slip between tables.
     build: { height: 1.0, girth: 0.93 },
     ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'caretaker',
@@ -246,6 +265,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 0.99, girth: 1.04 },
     ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'meterreader',
@@ -257,6 +277,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 0.98, girth: 1.05 },
     ownEyewear: false,
+    ownFootwear: 'shoes',
   },
   {
     id: 'nurse',
@@ -269,6 +290,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Slight and upright, awake on nothing but tea.
     build: { height: 1.0, girth: 0.94 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'student',
@@ -281,6 +303,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // The slightest frame in the cast.
     build: { height: 0.92, girth: 0.89 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'influencer',
@@ -292,6 +315,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 0.91, girth: 0.95 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'musician',
@@ -303,6 +327,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 1.0, girth: 0.99 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'techbro',
@@ -314,6 +339,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     build: { height: 1.0, girth: 1.02 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
   {
     id: 'banker',
@@ -326,6 +352,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     // Tall and squared off, the only raccoon who irons.
     build: { height: 1.08, girth: 1.0 },
     ownEyewear: true,
+    ownFootwear: 'shoes',
   },
 ] as const;
 

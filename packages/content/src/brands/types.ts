@@ -148,6 +148,12 @@ export interface BrandMark {
   readonly idea: string;
   /** Drawn in order, back to front. */
   readonly shapes: readonly MarkShape[];
+  /**
+   * For the two-colour versions (interface, receipt, uniform): which slots
+   * print and which drop out. Left out, the split is made by lightness
+   * (`flatInkSlots`); a brand sets it only where that split loses the figure.
+   */
+  readonly flat?: Partial<Readonly<Record<PaletteSlot, 'ink' | 'ground'>>>;
 }
 
 /** How the sign is built. Each one is a different piece of kit on a facade. */

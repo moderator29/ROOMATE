@@ -40,7 +40,13 @@ const slot = z.enum(['primary', 'secondary', 'accent', 'ink', 'paper']);
 const unit = z.number().min(-2).max(102);
 
 const markShape = z.discriminatedUnion('shape', [
-  z.object({ shape: z.literal('circle'), cx: unit, cy: unit, r: z.number().positive(), fill: slot }),
+  z.object({
+    shape: z.literal('circle'),
+    cx: unit,
+    cy: unit,
+    r: z.number().positive(),
+    fill: slot,
+  }),
   z.object({
     shape: z.literal('ring'),
     cx: unit,
@@ -70,7 +76,10 @@ const minuteOfDay = z.number().int().min(0).max(1439);
 
 const menuLine = z.object({
   id: kebabId,
-  name: z.string().min(1).refine((text) => words(text) <= 4, 'Four words or fewer'),
+  name: z
+    .string()
+    .min(1)
+    .refine((text) => words(text) <= 4, 'Four words or fewer'),
   line: shortLine,
   kind: z.enum(['main', 'side', 'drink', 'dessert', 'combo']),
   priceMinor: wholeCoin.refine((minor) => minor > 0, 'Food is never free'),
@@ -79,7 +88,10 @@ const menuLine = z.object({
 
 const serviceLine = z.object({
   id: kebabId,
-  name: z.string().min(1).refine((text) => words(text) <= 4, 'Four words or fewer'),
+  name: z
+    .string()
+    .min(1)
+    .refine((text) => words(text) <= 4, 'Four words or fewer'),
   line: shortLine,
   priceMinor: wholeCoin,
   minutes: z.number().int().nonnegative(),
@@ -99,7 +111,11 @@ export const BrandSchema = z
     sector: z.enum(['food', 'shop', 'leisure']),
     category: z.string().min(1),
     tagline: shortLine,
-    mark: z.object({ idea: shortLine, shapes: z.array(markShape).min(2) }),
+    mark: z.object({
+      idea: shortLine,
+      shapes: z.array(markShape).min(2),
+      flat: z.partialRecord(slot, z.enum(['ink', 'ground'])).optional(),
+    }),
     palette: z.object({ primary: hex, secondary: hex, accent: hex, ink: hex, paper: hex }),
     signage: z.object({
       kind: z.string().min(1),

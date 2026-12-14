@@ -229,7 +229,8 @@ describe('what the brands sell', () => {
     for (const brand of BRANDS.filter((entry) => entry.sector === 'food')) {
       for (const line of brand.menu ?? []) {
         // A hundred Coins is a few days of chores; only the tasting room goes past it.
-        if (brand.category !== 'fine-dining') expect(line.priceMinor, line.id).toBeLessThanOrEqual(13_000);
+        if (brand.category !== 'fine-dining')
+          expect(line.priceMinor, line.id).toBeLessThanOrEqual(13_000);
         if (line.kind === 'drink' && brand.category !== 'fine-dining') {
           expect(line.priceMinor, line.id).toBeLessThanOrEqual(2_000);
         }
@@ -296,7 +297,10 @@ describe('the Row’s own shops on the standard', () => {
       'The Long Room',
       'The Short Lease',
     ]) {
-      expect(BRANDS.some((brand) => brand.name === name), name).toBe(true);
+      expect(
+        BRANDS.some((brand) => brand.name === name),
+        name,
+      ).toBe(true);
     }
   });
 });

@@ -36,8 +36,26 @@ export const LEISURE_BRANDS: readonly Brand[] = [
       shapes: [
         { shape: 'rect', x: 4, y: 8, w: 92, h: 8, rx: 4, fill: 'secondary' },
         { shape: 'rect', x: 26, y: 26, w: 48, h: 40, rx: 3, fill: 'accent' },
-        { shape: 'polygon', points: [[6, 16], [34, 16], [16, 92], [6, 92]], fill: 'primary' },
-        { shape: 'polygon', points: [[66, 16], [94, 16], [94, 92], [84, 92]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [6, 16],
+            [34, 16],
+            [16, 92],
+            [6, 92],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [66, 16],
+            [94, 16],
+            [94, 92],
+            [84, 92],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 30, y: 76, w: 40, h: 6, rx: 3, fill: 'secondary' },
       ],
     },
@@ -61,10 +79,30 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(11), closes: at(0, 30) },
     staff: [
-      { id: 'box-office', title: 'Box office', count: 1, duty: 'Sells the seats, points at the screen number.' },
-      { id: 'concessions', title: 'Snack counter', count: 2, duty: 'Pops, scoops, pours, asks sweet or salty.' },
-      { id: 'usher', title: 'Usher', count: 1, duty: 'Tears tickets, shushes, sweeps between showings.' },
-      { id: 'projection', title: 'Projection', count: 1, duty: 'Starts the film, keeps it in focus.' },
+      {
+        id: 'box-office',
+        title: 'Box office',
+        count: 1,
+        duty: 'Sells the seats, points at the screen number.',
+      },
+      {
+        id: 'concessions',
+        title: 'Snack counter',
+        count: 2,
+        duty: 'Pops, scoops, pours, asks sweet or salty.',
+      },
+      {
+        id: 'usher',
+        title: 'Usher',
+        count: 1,
+        duty: 'Tears tickets, shushes, sweeps between showings.',
+      },
+      {
+        id: 'projection',
+        title: 'Projection',
+        count: 1,
+        duty: 'Starts the film, keeps it in focus.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'waistcoat', 'bow-tie', 'name-badge'],
@@ -74,13 +112,27 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     },
     services: [
       service(QUIET, 'ticket', 'Film ticket', 30, 120, 'Two hours, one seat, no talking.'),
-      service(QUIET, 'recliner', 'Recliner seat', 52, 120, 'Leans back. You will nap. Everyone does.'),
+      service(
+        QUIET,
+        'recliner',
+        'Recliner seat',
+        52,
+        120,
+        'Leans back. You will nap. Everyone does.',
+      ),
     ],
     menu: [
       dish(QUIET, 'popcorn', 'Big popcorn', 'side', 16, 'Finished before the adverts end.'),
       dish(QUIET, 'nachos', 'Cheese crisps', 'side', 15, 'Loud to eat. Sorry, row F.'),
       dish(QUIET, 'fizz', 'Large fizz', 'drink', 11, 'A bucket with a straw.'),
-      dish(QUIET, 'sweets', 'Pick-and-mix', 'dessert', 10, 'Weighed. Always heavier than it feels.'),
+      dish(
+        QUIET,
+        'sweets',
+        'Pick-and-mix',
+        'dessert',
+        10,
+        'Weighed. Always heavier than it feels.',
+      ),
       dish(QUIET, 'film-snack', 'Film night pair', 'combo', 23, 'Big popcorn and a large fizz.', [
         'popcorn',
         'fizz',
@@ -98,7 +150,20 @@ export const LEISURE_BRANDS: readonly Brand[] = [
       idea: 'Three steps going down into a pool, the water line lit.',
       shapes: [
         { shape: 'rect', x: 6, y: 6, w: 88, h: 88, rx: 10, fill: 'primary' },
-        { shape: 'polygon', points: [[14, 30], [38, 30], [38, 46], [56, 46], [56, 62], [74, 62], [74, 86], [14, 86]], fill: 'secondary' },
+        {
+          shape: 'polygon',
+          points: [
+            [14, 30],
+            [38, 30],
+            [38, 46],
+            [56, 46],
+            [56, 62],
+            [74, 62],
+            [74, 86],
+            [14, 86],
+          ],
+          fill: 'secondary',
+        },
         { shape: 'rect', x: 14, y: 70, w: 72, h: 5, rx: 2.5, fill: 'accent' },
         { shape: 'rect', x: 14, y: 80, w: 72, h: 3, rx: 1.5, fill: 'accent' },
       ],
@@ -125,9 +190,24 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     staff: [
       { id: 'door', title: 'Door host', count: 2, duty: 'Checks the list, the card and the mood.' },
       { id: 'cloak', title: 'Cloakroom', count: 1, duty: 'Takes the coat, hands a numbered tag.' },
-      { id: 'bar', title: 'Bar crew', count: 3, duty: 'Pours fast, shouts the price, takes the tap.' },
-      { id: 'dj', title: 'Resident selector', count: 1, duty: 'Plays the records, reads the room.' },
-      { id: 'floor', title: 'Floor security', count: 2, duty: 'Walks the floor, keeps everyone safe.' },
+      {
+        id: 'bar',
+        title: 'Bar crew',
+        count: 3,
+        duty: 'Pours fast, shouts the price, takes the tap.',
+      },
+      {
+        id: 'dj',
+        title: 'Resident selector',
+        count: 1,
+        duty: 'Plays the records, reads the room.',
+      },
+      {
+        id: 'floor',
+        title: 'Floor security',
+        count: 2,
+        duty: 'Walks the floor, keeps everyone safe.',
+      },
     ],
     uniform: {
       pieces: ['tee', 'bomber', 'headset'],
@@ -155,9 +235,36 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A glass filled exactly halfway, drawn level.',
       shapes: [
-        { shape: 'polygon', points: [[22, 8], [78, 8], [70, 92], [30, 92]], fill: 'secondary' },
-        { shape: 'polygon', points: [[28, 14], [72, 14], [65, 86], [35, 86]], fill: 'primary' },
-        { shape: 'polygon', points: [[25.5, 50], [74.5, 50], [70, 92], [30, 92]], fill: 'secondary' },
+        {
+          shape: 'polygon',
+          points: [
+            [22, 8],
+            [78, 8],
+            [70, 92],
+            [30, 92],
+          ],
+          fill: 'secondary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [28, 14],
+            [72, 14],
+            [65, 86],
+            [35, 86],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [25.5, 50],
+            [74.5, 50],
+            [70, 92],
+            [30, 92],
+          ],
+          fill: 'secondary',
+        },
         { shape: 'rect', x: 10, y: 48, w: 80, h: 3, rx: 1.5, fill: 'accent' },
       ],
     },
@@ -181,8 +288,18 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'lampside',
     hours: { opens: at(16), closes: at(1) },
     staff: [
-      { id: 'bartender', title: 'Bartender', count: 2, duty: 'Pours, polishes, remembers your usual.' },
-      { id: 'glass', title: 'Glass collector', count: 1, duty: 'Collects glasses, wipes tables, lights the candles.' },
+      {
+        id: 'bartender',
+        title: 'Bartender',
+        count: 2,
+        duty: 'Pours, polishes, remembers your usual.',
+      },
+      {
+        id: 'glass',
+        title: 'Glass collector',
+        count: 1,
+        duty: 'Collects glasses, wipes tables, lights the candles.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'apron'],
@@ -195,7 +312,14 @@ export const LEISURE_BRANDS: readonly Brand[] = [
       dish(HALF, 'full', 'Full house pour', 'drink', 14, 'The decision, made properly.'),
       dish(HALF, 'cordial', 'Herb cordial', 'drink', 12, 'Fizzy, green, grown-up, alcohol-free.'),
       dish(HALF, 'nuts', 'Bowl of nuts', 'side', 6, 'Salted, shared, gone.'),
-      dish(HALF, 'board', 'Sharing board', 'main', 36, 'Cheese, bread, pickles. Arguments over the last bit.'),
+      dish(
+        HALF,
+        'board',
+        'Sharing board',
+        'main',
+        36,
+        'Cheese, bread, pickles. Arguments over the last bit.',
+      ),
     ],
   },
 
@@ -233,8 +357,18 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'tower-quay',
     hours: { opens: at(6), closes: at(22) },
     staff: [
-      { id: 'desk', title: 'Front desk', count: 1, duty: 'Scans the pass, hands a towel, says welcome back.' },
-      { id: 'coach', title: 'Coach', count: 2, duty: 'Corrects form, counts reps, lies about the last one.' },
+      {
+        id: 'desk',
+        title: 'Front desk',
+        count: 1,
+        duty: 'Scans the pass, hands a towel, says welcome back.',
+      },
+      {
+        id: 'coach',
+        title: 'Coach',
+        count: 2,
+        duty: 'Corrects form, counts reps, lies about the last one.',
+      },
       { id: 'cleaner', title: 'Cleaner', count: 1, duty: 'Wipes the benches nobody else wiped.' },
     ],
     uniform: {
@@ -249,7 +383,14 @@ export const LEISURE_BRANDS: readonly Brand[] = [
       service(SWEAT, 'week-pass', 'Week pass', 120, 90, 'Seven days. Use at least two.'),
     ],
     menu: [
-      dish(SWEAT, 'shake', 'Protein shake', 'drink', 16, 'Tastes like effort. Chocolate-flavoured effort.'),
+      dish(
+        SWEAT,
+        'shake',
+        'Protein shake',
+        'drink',
+        16,
+        'Tastes like effort. Chocolate-flavoured effort.',
+      ),
       dish(SWEAT, 'water', 'Bottle of water', 'drink', 5, 'The best thing you will drink today.'),
     ],
   },
@@ -289,8 +430,18 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'lampside',
     hours: { opens: at(12), closes: at(1) },
     staff: [
-      { id: 'attendant', title: 'Floor attendant', count: 2, duty: 'Unjams machines, refills prizes, settles disputes.' },
-      { id: 'prize', title: 'Prize counter', count: 1, duty: 'Counts tickets, hands out the rubber duck.' },
+      {
+        id: 'attendant',
+        title: 'Floor attendant',
+        count: 2,
+        duty: 'Unjams machines, refills prizes, settles disputes.',
+      },
+      {
+        id: 'prize',
+        title: 'Prize counter',
+        count: 1,
+        duty: 'Counts tickets, hands out the rubber duck.',
+      },
     ],
     uniform: {
       pieces: ['tee', 'cap', 'lanyard'],
@@ -314,8 +465,34 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'Three stacked coins held inside a square bracket.',
       shapes: [
-        { shape: 'polygon', points: [[10, 10], [34, 10], [34, 18], [18, 18], [18, 82], [34, 82], [34, 90], [10, 90]], fill: 'primary' },
-        { shape: 'polygon', points: [[90, 10], [66, 10], [66, 18], [82, 18], [82, 82], [66, 82], [66, 90], [90, 90]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [10, 10],
+            [34, 10],
+            [34, 18],
+            [18, 18],
+            [18, 82],
+            [34, 82],
+            [34, 90],
+            [10, 90],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [90, 10],
+            [66, 10],
+            [66, 18],
+            [82, 18],
+            [82, 82],
+            [66, 82],
+            [66, 90],
+            [90, 90],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 30, y: 30, w: 40, h: 11, rx: 5.5, fill: 'secondary' },
         { shape: 'rect', x: 30, y: 45, w: 40, h: 11, rx: 5.5, fill: 'secondary' },
         { shape: 'rect', x: 30, y: 60, w: 40, h: 11, rx: 5.5, fill: 'secondary' },
@@ -341,8 +518,18 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'tower-quay',
     hours: { opens: at(9), closes: at(17) },
     staff: [
-      { id: 'teller', title: 'Teller', count: 2, duty: 'Counts it twice behind the glass, slides it under.' },
-      { id: 'advisor', title: 'Advisor', count: 1, duty: 'Explains the Stash, with a pen that is chained down.' },
+      {
+        id: 'teller',
+        title: 'Teller',
+        count: 2,
+        duty: 'Counts it twice behind the glass, slides it under.',
+      },
+      {
+        id: 'advisor',
+        title: 'Advisor',
+        count: 1,
+        duty: 'Explains the Stash, with a pen that is chained down.',
+      },
       { id: 'guard', title: 'Guard', count: 1, duty: 'Stands by the door, nods at everyone.' },
     ],
     uniform: {
@@ -354,8 +541,22 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     services: [
       service(COPPER, 'cash-machine', 'Cash machine', 0, 1, 'Your coins, out of the wall. No fee.'),
       service(COPPER, 'stash-desk', 'Stash desk', 0, 5, 'Put coins by. Out of reach of impulse.'),
-      service(COPPER, 'new-card', 'Replacement card', 15, 5, 'For the card that went through the wash.'),
-      service(COPPER, 'safe-box', 'Safe box, a week', 20, 5, 'A small steel drawer for small precious things.'),
+      service(
+        COPPER,
+        'new-card',
+        'Replacement card',
+        15,
+        5,
+        'For the card that went through the wash.',
+      ),
+      service(
+        COPPER,
+        'safe-box',
+        'Safe box, a week',
+        20,
+        5,
+        'A small steel drawer for small precious things.',
+      ),
     ],
   },
 
@@ -369,8 +570,25 @@ export const LEISURE_BRANDS: readonly Brand[] = [
       idea: 'A single drop with a straight road running through it.',
       shapes: [
         { shape: 'circle', cx: 50, cy: 62, r: 30, fill: 'secondary' },
-        { shape: 'polygon', points: [[50, 6], [76, 48], [24, 48]], fill: 'secondary' },
-        { shape: 'polygon', points: [[44, 92], [56, 92], [53, 36], [47, 36]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [50, 6],
+            [76, 48],
+            [24, 48],
+          ],
+          fill: 'secondary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [44, 92],
+            [56, 92],
+            [53, 36],
+            [47, 36],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 49, y: 44, w: 2, h: 8, fill: 'paper' },
         { shape: 'rect', x: 49, y: 60, w: 2, h: 8, fill: 'paper' },
         { shape: 'rect', x: 49, y: 76, w: 2, h: 8, fill: 'paper' },
@@ -396,8 +614,18 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'ring-road',
     hours: { opens: at(0), closes: at(0) },
     staff: [
-      { id: 'cashier', title: 'Kiosk cashier', count: 1, duty: 'Reads the pump number back, sells the pie too.' },
-      { id: 'forecourt', title: 'Forecourt attendant', count: 1, duty: 'Checks tyres, wipes screens, fills the air line.' },
+      {
+        id: 'cashier',
+        title: 'Kiosk cashier',
+        count: 1,
+        duty: 'Reads the pump number back, sells the pie too.',
+      },
+      {
+        id: 'forecourt',
+        title: 'Forecourt attendant',
+        count: 1,
+        duty: 'Checks tyres, wipes screens, fills the air line.',
+      },
     ],
     uniform: {
       pieces: ['polo', 'hi-vis', 'cap'],
@@ -459,9 +687,24 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     district: 'ring-road',
     hours: { opens: at(9), closes: at(19) },
     staff: [
-      { id: 'sales', title: 'Sales advisor', count: 2, duty: 'Opens doors, talks through the specs, keeps smiling.' },
-      { id: 'finance', title: 'Paperwork desk', count: 1, duty: 'Prints the papers, hands over the keys.' },
-      { id: 'valet', title: 'Valet', count: 1, duty: 'Brings the car round, polished, for the handover.' },
+      {
+        id: 'sales',
+        title: 'Sales advisor',
+        count: 2,
+        duty: 'Opens doors, talks through the specs, keeps smiling.',
+      },
+      {
+        id: 'finance',
+        title: 'Paperwork desk',
+        count: 1,
+        duty: 'Prints the papers, hands over the keys.',
+      },
+      {
+        id: 'valet',
+        title: 'Valet',
+        count: 1,
+        duty: 'Brings the car round, polished, for the handover.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'blazer', 'name-badge'],
@@ -471,8 +714,22 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     },
     vehicles: ['compact', 'hatchback', 'sedan', 'family', 'suv', 'pickup', 'large-suv'],
     services: [
-      service(KEYTURN, 'test-drive', 'Test drive', 0, 20, 'Twenty minutes round the Ring Road. Free.'),
-      service(KEYTURN, 'valet', 'Full valet', 45, 60, 'Inside and out. Like the day you bought it.'),
+      service(
+        KEYTURN,
+        'test-drive',
+        'Test drive',
+        0,
+        20,
+        'Twenty minutes round the Ring Road. Free.',
+      ),
+      service(
+        KEYTURN,
+        'valet',
+        'Full valet',
+        45,
+        60,
+        'Inside and out. Like the day you bought it.',
+      ),
     ],
   },
 ];

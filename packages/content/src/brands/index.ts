@@ -16,7 +16,22 @@ import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
 
 export * from './types.js';
 export { BrandSchema } from './schema.js';
-export { markSvg } from './mark.js';
+export {
+  flatColours,
+  flatInkSlots,
+  flatMarkSvg,
+  markShapes,
+  markSvg,
+  signAtlas,
+  signFaceSlot,
+  signSvg,
+  signText,
+  SIGN_FACE,
+  type AtlasCell,
+  type FlatUse,
+  type SignAtlas,
+  type SignTime,
+} from './pipeline.js';
 
 /** The brands invented for the high-gen city, before the Row's own shops. */
 export const NEW_BRANDS: readonly Brand[] = [...FOOD_BRANDS, ...SHOP_BRANDS, ...LEISURE_BRANDS];

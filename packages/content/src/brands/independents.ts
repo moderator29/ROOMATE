@@ -34,8 +34,24 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
       idea: 'One shelf on two brackets, a tin and a moon on it.',
       shapes: [
         { shape: 'rect', x: 8, y: 58, w: 84, h: 8, rx: 2, fill: 'primary' },
-        { shape: 'polygon', points: [[18, 66], [26, 66], [18, 82]], fill: 'primary' },
-        { shape: 'polygon', points: [[74, 66], [82, 66], [82, 82]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [18, 66],
+            [26, 66],
+            [18, 82],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [74, 66],
+            [82, 66],
+            [82, 82],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 24, y: 32, w: 20, h: 26, rx: 3, fill: 'secondary' },
         { shape: 'rect', x: 24, y: 40, w: 20, h: 6, fill: 'accent' },
         { shape: 'circle', cx: 66, cy: 40, r: 14, fill: 'secondary' },
@@ -62,8 +78,18 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('corner-shop'),
     staff: [
-      { id: 'keeper', title: 'Keeper (Mirek)', count: 1, duty: 'Serves, restocks, knows everyone’s late-night usual.' },
-      { id: 'stocker', title: 'Stocker', count: 1, duty: 'Fills the fridge, faces the tins, takes the boxes out.' },
+      {
+        id: 'keeper',
+        title: 'Keeper (Mirek)',
+        count: 1,
+        duty: 'Serves, restocks, knows everyone’s late-night usual.',
+      },
+      {
+        id: 'stocker',
+        title: 'Stocker',
+        count: 1,
+        duty: 'Fills the fridge, faces the tins, takes the boxes out.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'apron', 'name-badge'],
@@ -86,7 +112,16 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
         { shape: 'rect', x: 12, y: 46, w: 76, h: 46, rx: 4, fill: 'primary' },
         { shape: 'rect', x: 12, y: 58, w: 76, h: 4, fill: 'paper' },
         { shape: 'rect', x: 12, y: 72, w: 76, h: 4, fill: 'paper' },
-        { shape: 'polygon', points: [[50, 44], [40, 22], [50, 6], [60, 22]], fill: 'secondary' },
+        {
+          shape: 'polygon',
+          points: [
+            [50, 44],
+            [40, 22],
+            [50, 6],
+            [60, 22],
+          ],
+          fill: 'secondary',
+        },
         { shape: 'rect', x: 49, y: 20, w: 2, h: 24, fill: 'primary' },
       ],
     },
@@ -110,8 +145,18 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('grocer'),
     staff: [
-      { id: 'keeper', title: 'Grocer (Orla)', count: 1, duty: 'Weighs, bags, never haggles, always remembers.' },
-      { id: 'helper', title: 'Crate hand', count: 1, duty: 'Carries crates in at eight and out at night.' },
+      {
+        id: 'keeper',
+        title: 'Grocer (Orla)',
+        count: 1,
+        duty: 'Weighs, bags, never haggles, always remembers.',
+      },
+      {
+        id: 'helper',
+        title: 'Crate hand',
+        count: 1,
+        duty: 'Carries crates in at eight and out at night.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'bib-apron'],
@@ -157,7 +202,12 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('clothing-stall'),
     staff: [
-      { id: 'keeper', title: 'Stallholder (Tam)', count: 1, duty: 'Sets up at eight, haggles a little, packs at one.' },
+      {
+        id: 'keeper',
+        title: 'Stallholder (Tam)',
+        count: 1,
+        duty: 'Sets up at eight, haggles a little, packs at one.',
+      },
     ],
     uniform: {
       pieces: ['smock'],
@@ -179,7 +229,16 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
       shapes: [
         { shape: 'rect', x: 47, y: 6, w: 6, h: 46, fill: 'ink' },
         { shape: 'rect', x: 40, y: 6, w: 20, h: 6, rx: 2, fill: 'ink' },
-        { shape: 'polygon', points: [[18, 40], [82, 40], [74, 94], [26, 94]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [18, 40],
+            [82, 40],
+            [74, 94],
+            [26, 94],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 16, y: 36, w: 68, h: 8, rx: 4, fill: 'secondary' },
       ],
     },
@@ -202,7 +261,12 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('hardware-stall'),
     staff: [
-      { id: 'keeper', title: 'Stallholder (Bruno)', count: 1, duty: 'Finds the part from your description. Usually.' },
+      {
+        id: 'keeper',
+        title: 'Stallholder (Bruno)',
+        count: 1,
+        duty: 'Finds the part from your description. Usually.',
+      },
     ],
     uniform: {
       pieces: ['apron', 'tool-belt'],
@@ -222,10 +286,45 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'Three stall awnings in a row under one roof line.',
       shapes: [
-        { shape: 'polygon', points: [[6, 40], [50, 8], [94, 40]], fill: 'ink' },
-        { shape: 'polygon', points: [[10, 46], [36, 46], [32, 62], [14, 62]], fill: 'primary' },
-        { shape: 'polygon', points: [[37, 46], [63, 46], [59, 62], [41, 62]], fill: 'secondary' },
-        { shape: 'polygon', points: [[64, 46], [90, 46], [86, 62], [68, 62]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [6, 40],
+            [50, 8],
+            [94, 40],
+          ],
+          fill: 'ink',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [10, 46],
+            [36, 46],
+            [32, 62],
+            [14, 62],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [37, 46],
+            [63, 46],
+            [59, 62],
+            [41, 62],
+          ],
+          fill: 'secondary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [64, 46],
+            [90, 46],
+            [86, 62],
+            [68, 62],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 10, y: 66, w: 80, h: 6, rx: 2, fill: 'ink' },
       ],
     },
@@ -248,8 +347,18 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('market-stalls'),
     staff: [
-      { id: 'keeper', title: 'Head trader (Pell)', count: 1, duty: 'Calls the prices, wins every haggle.' },
-      { id: 'trader', title: 'Stall trader', count: 4, duty: 'Weighs, bags, shouts the deal of the hour.' },
+      {
+        id: 'keeper',
+        title: 'Head trader (Pell)',
+        count: 1,
+        duty: 'Calls the prices, wins every haggle.',
+      },
+      {
+        id: 'trader',
+        title: 'Stall trader',
+        count: 4,
+        duty: 'Weighs, bags, shouts the deal of the hour.',
+      },
       { id: 'porter', title: 'Porter', count: 1, duty: 'Wheels sacks in on a trolley at six.' },
     ],
     uniform: {
@@ -270,8 +379,26 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A long room in perspective, a lamp at the far end.',
       shapes: [
-        { shape: 'polygon', points: [[6, 12], [94, 12], [62, 40], [38, 40]], fill: 'secondary' },
-        { shape: 'polygon', points: [[6, 88], [94, 88], [62, 60], [38, 60]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [6, 12],
+            [94, 12],
+            [62, 40],
+            [38, 40],
+          ],
+          fill: 'secondary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [6, 88],
+            [94, 88],
+            [62, 60],
+            [38, 60],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 38, y: 40, w: 24, h: 20, fill: 'paper' },
         { shape: 'circle', cx: 50, cy: 47, r: 4, fill: 'accent' },
       ],
@@ -295,7 +422,12 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('homeware-showroom'),
     staff: [
-      { id: 'keeper', title: 'Showroom keeper (Noor)', count: 1, duty: 'Lets you sit on everything, then quotes calmly.' },
+      {
+        id: 'keeper',
+        title: 'Showroom keeper (Noor)',
+        count: 1,
+        duty: 'Lets you sit on everything, then quotes calmly.',
+      },
       { id: 'mover', title: 'Mover', count: 1, duty: 'Carries the sofa out. Mentions the stairs.' },
     ],
     uniform: {
@@ -343,8 +475,18 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: hoursOf('market-row-dealer'),
     staff: [
-      { id: 'keeper', title: 'Dealer (Dace)', count: 1, duty: 'Hands you the keys and the speech about care.' },
-      { id: 'mechanic', title: 'Mechanic', count: 1, duty: 'Pumps tyres, oils chains, checks the brakes.' },
+      {
+        id: 'keeper',
+        title: 'Dealer (Dace)',
+        count: 1,
+        duty: 'Hands you the keys and the speech about care.',
+      },
+      {
+        id: 'mechanic',
+        title: 'Mechanic',
+        count: 1,
+        duty: 'Pumps tyres, oils chains, checks the brakes.',
+      },
     ],
     uniform: {
       pieces: ['polo', 'gilet'],

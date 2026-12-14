@@ -70,11 +70,31 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(7), closes: at(22) },
     staff: [
-      { id: 'cashier', title: 'Cashier', count: 3, duty: 'Scans, bags, asks about the loyalty card.' },
-      { id: 'filler', title: 'Shelf filler', count: 2, duty: 'Faces the shelves, rotates the dates, flattens boxes.' },
+      {
+        id: 'cashier',
+        title: 'Cashier',
+        count: 3,
+        duty: 'Scans, bags, asks about the loyalty card.',
+      },
+      {
+        id: 'filler',
+        title: 'Shelf filler',
+        count: 2,
+        duty: 'Faces the shelves, rotates the dates, flattens boxes.',
+      },
       { id: 'deli', title: 'Deli counter', count: 1, duty: 'Slices, weighs, wraps, labels.' },
-      { id: 'trolley', title: 'Trolley collector', count: 1, duty: 'Brings the trolleys in from the car park.' },
-      { id: 'manager', title: 'Duty manager', count: 1, duty: 'Opens a till when the queue passes five.' },
+      {
+        id: 'trolley',
+        title: 'Trolley collector',
+        count: 1,
+        duty: 'Brings the trolleys in from the car park.',
+      },
+      {
+        id: 'manager',
+        title: 'Duty manager',
+        count: 1,
+        duty: 'Opens a till when the queue passes five.',
+      },
     ],
     uniform: {
       pieces: ['polo', 'gilet', 'name-badge'],
@@ -132,8 +152,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: { opens: at(0), closes: at(0) },
     staff: [
-      { id: 'cashier', title: 'Night clerk', count: 1, duty: 'Serves, restocks, watches the door, never sleeps.' },
-      { id: 'stocker', title: 'Stocker', count: 1, duty: 'Fills the fridges at three in the morning.' },
+      {
+        id: 'cashier',
+        title: 'Night clerk',
+        count: 1,
+        duty: 'Serves, restocks, watches the door, never sleeps.',
+      },
+      {
+        id: 'stocker',
+        title: 'Stocker',
+        count: 1,
+        duty: 'Fills the fridges at three in the morning.',
+      },
     ],
     uniform: {
       pieces: ['polo', 'lanyard'],
@@ -164,7 +194,15 @@ export const SHOP_BRANDS: readonly Brand[] = [
       idea: 'A leaf folded into a drop, one small dot for a dose.',
       shapes: [
         { shape: 'circle', cx: 46, cy: 60, r: 28, fill: 'primary' },
-        { shape: 'polygon', points: [[46, 10], [72, 50], [20, 50]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [46, 10],
+            [72, 50],
+            [20, 50],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 44, y: 36, w: 4, h: 46, rx: 2, rotate: -20, fill: 'secondary' },
         { shape: 'circle', cx: 82, cy: 30, r: 7, fill: 'accent' },
       ],
@@ -189,8 +227,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: { opens: at(8), closes: at(21) },
     staff: [
-      { id: 'pharmacist', title: 'Pharmacist', count: 1, duty: 'Answers questions, checks doses, signs things off.' },
-      { id: 'assistant', title: 'Counter assistant', count: 2, duty: 'Finds it on the shelf, rings it through.' },
+      {
+        id: 'pharmacist',
+        title: 'Pharmacist',
+        count: 1,
+        duty: 'Answers questions, checks doses, signs things off.',
+      },
+      {
+        id: 'assistant',
+        title: 'Counter assistant',
+        count: 2,
+        duty: 'Finds it on the shelf, rings it through.',
+      },
     ],
     uniform: {
       pieces: ['tunic', 'name-badge'],
@@ -207,8 +255,22 @@ export const SHOP_BRANDS: readonly Brand[] = [
       priceMultiplier: 1.05,
     },
     services: [
-      service(WELL, 'advice', 'Ask the pharmacist', 0, 5, 'Five minutes, a straight answer, no charge.'),
-      service(WELL, 'check', 'Health check', 25, 15, 'Pulse, pressure, a printed slip to frown at.'),
+      service(
+        WELL,
+        'advice',
+        'Ask the pharmacist',
+        0,
+        5,
+        'Five minutes, a straight answer, no charge.',
+      ),
+      service(
+        WELL,
+        'check',
+        'Health check',
+        25,
+        15,
+        'Pulse, pressure, a printed slip to frown at.',
+      ),
     ],
   },
 
@@ -247,9 +309,24 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(10), closes: at(21) },
     staff: [
-      { id: 'advisor', title: 'Floor advisor', count: 2, duty: 'Demos the phones, explains the plans, slowly.' },
-      { id: 'repair', title: 'Repair bench', count: 1, duty: 'Swaps screens and batteries while you wait.' },
-      { id: 'till', title: 'Till', count: 1, duty: 'Takes payment, prints the receipt, bags the box.' },
+      {
+        id: 'advisor',
+        title: 'Floor advisor',
+        count: 2,
+        duty: 'Demos the phones, explains the plans, slowly.',
+      },
+      {
+        id: 'repair',
+        title: 'Repair bench',
+        count: 1,
+        duty: 'Swaps screens and batteries while you wait.',
+      },
+      {
+        id: 'till',
+        title: 'Till',
+        count: 1,
+        duty: 'Takes payment, prints the receipt, bags the box.',
+      },
     ],
     uniform: {
       pieces: ['tee', 'lanyard'],
@@ -305,8 +382,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(10), closes: at(21) },
     staff: [
-      { id: 'fitter', title: 'Fitter', count: 2, duty: 'Measures, fetches sizes from the back, laces them up.' },
-      { id: 'stockroom', title: 'Stockroom', count: 1, duty: 'Finds the other size. Always the other size.' },
+      {
+        id: 'fitter',
+        title: 'Fitter',
+        count: 2,
+        duty: 'Measures, fetches sizes from the back, laces them up.',
+      },
+      {
+        id: 'stockroom',
+        title: 'Stockroom',
+        count: 1,
+        duty: 'Finds the other size. Always the other size.',
+      },
       { id: 'till', title: 'Till', count: 1, duty: 'Rings it through, offers the bag.' },
     ],
     uniform: {
@@ -361,8 +448,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(10), closes: at(21) },
     staff: [
-      { id: 'stylist', title: 'Stylist', count: 2, duty: 'Pulls sizes, says it suits you, sometimes means it.' },
-      { id: 'fitting', title: 'Fitting rooms', count: 1, duty: 'Counts items in and out, hangs the rejects.' },
+      {
+        id: 'stylist',
+        title: 'Stylist',
+        count: 2,
+        duty: 'Pulls sizes, says it suits you, sometimes means it.',
+      },
+      {
+        id: 'fitting',
+        title: 'Fitting rooms',
+        count: 1,
+        duty: 'Counts items in and out, hangs the rejects.',
+      },
       { id: 'till', title: 'Till', count: 1, duty: 'Removes the tags, folds in tissue.' },
     ],
     uniform: {
@@ -392,9 +489,34 @@ export const SHOP_BRANDS: readonly Brand[] = [
       shapes: [
         { shape: 'rect', x: 26, y: 6, w: 48, h: 6, rx: 3, fill: 'secondary' },
         { shape: 'rect', x: 26, y: 88, w: 48, h: 6, rx: 3, fill: 'secondary' },
-        { shape: 'polygon', points: [[30, 14], [70, 14], [50, 50]], fill: 'accent' },
-        { shape: 'polygon', points: [[50, 50], [70, 86], [30, 86]], fill: 'primary' },
-        { shape: 'polygon', points: [[38, 14], [62, 14], [62, 24], [38, 34]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [30, 14],
+            [70, 14],
+            [50, 50],
+          ],
+          fill: 'accent',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [50, 50],
+            [70, 86],
+            [30, 86],
+          ],
+          fill: 'primary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [38, 14],
+            [62, 14],
+            [62, 24],
+            [38, 34],
+          ],
+          fill: 'primary',
+        },
       ],
     },
     palette: {
@@ -417,7 +539,12 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'tower-quay-plaza',
     hours: { opens: at(10), closes: at(21) },
     staff: [
-      { id: 'artist', title: 'Make-up artist', count: 2, duty: 'Tries it on you, hands you the mirror.' },
+      {
+        id: 'artist',
+        title: 'Make-up artist',
+        count: 2,
+        duty: 'Tries it on you, hands you the mirror.',
+      },
       { id: 'till', title: 'Till', count: 1, duty: 'Wraps it, bags it, offers samples.' },
     ],
     uniform: {
@@ -432,7 +559,14 @@ export const SHOP_BRANDS: readonly Brand[] = [
       priceMultiplier: 1.1,
     },
     services: [
-      service(VELVET, 'makeover', 'Counter makeover', 45, 30, 'Twenty minutes. A new face. Same raccoon.'),
+      service(
+        VELVET,
+        'makeover',
+        'Counter makeover',
+        45,
+        30,
+        'Twenty minutes. A new face. Same raccoon.',
+      ),
     ],
   },
 
@@ -445,7 +579,15 @@ export const SHOP_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A house outline whose walls are woven like a nest.',
       shapes: [
-        { shape: 'polygon', points: [[50, 8], [92, 44], [8, 44]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [50, 8],
+            [92, 44],
+            [8, 44],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 18, y: 48, w: 64, h: 10, rx: 5, fill: 'secondary' },
         { shape: 'rect', x: 18, y: 62, w: 64, h: 10, rx: 5, fill: 'primary' },
         { shape: 'rect', x: 18, y: 76, w: 64, h: 10, rx: 5, fill: 'secondary' },
@@ -472,8 +614,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'ring-road',
     hours: { opens: at(10), closes: at(20) },
     staff: [
-      { id: 'planner', title: 'Room planner', count: 2, duty: 'Measures your room in their head. Usually right.' },
-      { id: 'warehouse', title: 'Warehouse', count: 2, duty: 'Pulls flat boxes from the high racks.' },
+      {
+        id: 'planner',
+        title: 'Room planner',
+        count: 2,
+        duty: 'Measures your room in their head. Usually right.',
+      },
+      {
+        id: 'warehouse',
+        title: 'Warehouse',
+        count: 2,
+        duty: 'Pulls flat boxes from the high racks.',
+      },
       { id: 'till', title: 'Till', count: 2, duty: 'Takes the order, books the van.' },
     ],
     uniform: {
@@ -491,7 +643,16 @@ export const SHOP_BRANDS: readonly Brand[] = [
       ],
       priceMultiplier: 0.96,
     },
-    services: [service(NEST, 'delivery', 'Van delivery', 60, 120, 'To your door. Up the stairs costs nothing extra.')],
+    services: [
+      service(
+        NEST,
+        'delivery',
+        'Van delivery',
+        60,
+        120,
+        'To your door. Up the stairs costs nothing extra.',
+      ),
+    ],
   },
 
   {
@@ -505,7 +666,16 @@ export const SHOP_BRANDS: readonly Brand[] = [
       shapes: [
         { shape: 'rect', x: 20, y: 6, w: 60, h: 6, rx: 3, fill: 'primary' },
         { shape: 'rect', x: 48.5, y: 10, w: 3, h: 42, fill: 'ink' },
-        { shape: 'polygon', points: [[50, 48], [66, 62], [50, 94], [34, 62]], fill: 'secondary' },
+        {
+          shape: 'polygon',
+          points: [
+            [50, 48],
+            [66, 62],
+            [50, 94],
+            [34, 62],
+          ],
+          fill: 'secondary',
+        },
         { shape: 'rect', x: 42, y: 56, w: 16, h: 4, rx: 2, fill: 'accent' },
       ],
     },
@@ -529,9 +699,24 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'ring-road',
     hours: { opens: at(7), closes: at(20) },
     staff: [
-      { id: 'trade', title: 'Trade counter', count: 1, duty: 'Knows every screw by its size and thread.' },
-      { id: 'cutter', title: 'Timber cutter', count: 1, duty: 'Cuts to length, sands the end, no charge.' },
-      { id: 'aisle', title: 'Aisle help', count: 2, duty: 'Walks you to the thing, not just points.' },
+      {
+        id: 'trade',
+        title: 'Trade counter',
+        count: 1,
+        duty: 'Knows every screw by its size and thread.',
+      },
+      {
+        id: 'cutter',
+        title: 'Timber cutter',
+        count: 1,
+        duty: 'Cuts to length, sands the end, no charge.',
+      },
+      {
+        id: 'aisle',
+        title: 'Aisle help',
+        count: 2,
+        duty: 'Walks you to the thing, not just points.',
+      },
       { id: 'till', title: 'Till', count: 1, duty: 'Rings it up, finds a box for it.' },
     ],
     uniform: {
@@ -548,7 +733,9 @@ export const SHOP_BRANDS: readonly Brand[] = [
       ],
       priceMultiplier: 0.92,
     },
-    services: [service(PLUMB, 'key-cut', 'Key cutting', 12, 10, 'Two copies. One gets lost by Friday.')],
+    services: [
+      service(PLUMB, 'key-cut', 'Key cutting', 12, 10, 'Two copies. One gets lost by Friday.'),
+    ],
   },
 
   {
@@ -560,12 +747,40 @@ export const SHOP_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A page with its top corner folded down, a ribbon below.',
       shapes: [
-        { shape: 'polygon', points: [[18, 6], [64, 6], [82, 24], [82, 94], [18, 94]], fill: 'secondary' },
-        { shape: 'polygon', points: [[64, 6], [64, 24], [82, 24]], fill: 'primary' },
+        {
+          shape: 'polygon',
+          points: [
+            [18, 6],
+            [64, 6],
+            [82, 24],
+            [82, 94],
+            [18, 94],
+          ],
+          fill: 'secondary',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [64, 6],
+            [64, 24],
+            [82, 24],
+          ],
+          fill: 'primary',
+        },
         { shape: 'rect', x: 28, y: 36, w: 40, h: 4, rx: 2, fill: 'primary' },
         { shape: 'rect', x: 28, y: 48, w: 44, h: 4, rx: 2, fill: 'primary' },
         { shape: 'rect', x: 28, y: 60, w: 34, h: 4, rx: 2, fill: 'primary' },
-        { shape: 'polygon', points: [[30, 70], [40, 70], [40, 98], [35, 92], [30, 98]], fill: 'accent' },
+        {
+          shape: 'polygon',
+          points: [
+            [30, 70],
+            [40, 70],
+            [40, 98],
+            [35, 92],
+            [30, 98],
+          ],
+          fill: 'accent',
+        },
       ],
     },
     palette: {
@@ -588,7 +803,12 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'old-lanes',
     hours: { opens: at(9), closes: at(20) },
     staff: [
-      { id: 'bookseller', title: 'Bookseller', count: 2, duty: 'Recommends three, shelves five, reads one secretly.' },
+      {
+        id: 'bookseller',
+        title: 'Bookseller',
+        count: 2,
+        duty: 'Recommends three, shelves five, reads one secretly.',
+      },
     ],
     uniform: {
       pieces: ['shirt', 'apron', 'name-badge'],
@@ -615,6 +835,7 @@ export const SHOP_BRANDS: readonly Brand[] = [
     tagline: 'Flowers for when you forgot.',
     mark: {
       idea: 'A five-petal flower open late, one bud still closed.',
+      flat: { primary: 'ink', secondary: 'ink', accent: 'ground' },
       shapes: [
         { shape: 'rect', x: 48, y: 50, w: 4, h: 46, rx: 2, fill: 'primary' },
         { shape: 'circle', cx: 50, cy: 18, r: 12, fill: 'secondary' },
@@ -647,8 +868,18 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'larkhill',
     hours: { opens: at(8), closes: at(19) },
     staff: [
-      { id: 'florist', title: 'Florist', count: 1, duty: 'Wraps, ties, trims stems, writes the little card.' },
-      { id: 'assistant', title: 'Assistant', count: 1, duty: 'Changes the water, sweeps petals, carries buckets.' },
+      {
+        id: 'florist',
+        title: 'Florist',
+        count: 1,
+        duty: 'Wraps, ties, trims stems, writes the little card.',
+      },
+      {
+        id: 'assistant',
+        title: 'Assistant',
+        count: 1,
+        duty: 'Changes the water, sweeps petals, carries buckets.',
+      },
     ],
     uniform: {
       pieces: ['smock', 'apron', 'gloves'],
@@ -716,8 +947,22 @@ export const SHOP_BRANDS: readonly Brand[] = [
     services: [
       service(SHORTBACK, 'trim', 'Tidy trim', 30, 20, 'Same look, but on purpose.'),
       service(SHORTBACK, 'full-cut', 'Full cut', 55, 40, 'A new raccoon in the mirror.'),
-      service(SHORTBACK, 'fur-tidy', 'Cheek fur tidy', 20, 15, 'The whiskers stay. The fluff goes.'),
-      service(SHORTBACK, 'hot-towel', 'Hot towel finish', 15, 10, 'Steam, silence, a small life improvement.'),
+      service(
+        SHORTBACK,
+        'fur-tidy',
+        'Cheek fur tidy',
+        20,
+        15,
+        'The whiskers stay. The fluff goes.',
+      ),
+      service(
+        SHORTBACK,
+        'hot-towel',
+        'Hot towel finish',
+        15,
+        10,
+        'Steam, silence, a small life improvement.',
+      ),
     ],
   },
 
@@ -758,7 +1003,12 @@ export const SHOP_BRANDS: readonly Brand[] = [
     district: 'market-row',
     hours: { opens: at(6), closes: at(23) },
     staff: [
-      { id: 'attendant', title: 'Attendant', count: 1, duty: 'Changes coins, fixes the dryer that sticks, folds.' },
+      {
+        id: 'attendant',
+        title: 'Attendant',
+        count: 1,
+        duty: 'Changes coins, fixes the dryer that sticks, folds.',
+      },
     ],
     uniform: {
       pieces: ['tee', 'apron'],
@@ -769,7 +1019,14 @@ export const SHOP_BRANDS: readonly Brand[] = [
     services: [
       service(LINT, 'wash', 'Wash load', 12, 35, 'Thirty-five minutes of watching it spin.'),
       service(LINT, 'dry', 'Dry load', 8, 25, 'Warm clothes, one sock short.'),
-      service(LINT, 'service-wash', 'Wash and fold', 40, 90, 'Drop it off. Pick it up folded. Magic.'),
+      service(
+        LINT,
+        'service-wash',
+        'Wash and fold',
+        40,
+        90,
+        'Drop it off. Pick it up folded. Magic.',
+      ),
     ],
   },
 ];

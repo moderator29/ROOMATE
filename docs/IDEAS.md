@@ -44,7 +44,9 @@ Read on 14 December from the newest merged street shots
 
 The queue below goes after those gaps, in the order that unlocks the most. Items 1 to
 10 are **high impact**; 11 to 15 **medium**; 16 and 17 **optional**. R-18 to R-20
-come from the first screenshot review (below the queue) and rank before R-04.
+come from the first screenshot review (below the queue) and rank before R-04. R-21 to
+R-25 are Lane 1's Mend ideas, ranked; R-21 (the saved clock) goes first of all,
+because the time-based items depend on it.
 
 ---
 
@@ -467,12 +469,93 @@ play. The original wording is in the archive.
 
 ---
 
-## Incoming from the lanes (not yet ranked)
+## Ranked from the lanes: Lane 1's Mend ideas (14 December, late)
 
-Ideas lanes add after a job land here, word for word, and Lane 9 ranks them into the
-queue above at its next round. Lane 9's first read is in italics under each block.
+Ranked against the queue above. Where each one fits in the overall order is given
+under **Ranks**.
 
-### 14 December — Lane 1, the Mend visit
+### R-21. One sim clock that survives a reload — high impact
+
+- **What:** the sim clock (day and minute) is saved with the game and restored on
+  reload, so the day does not start again. A test reloads mid-stay and mid-shift and
+  checks that the day and the minute come back. Today the flat keeps the clock only
+  in memory (`game/localGame.ts`, `startClock`), so a reload restarts day one.
+- **Why it matters:** rent due dates, shifts, hospital stays, opening hours (R-04),
+  daily street events (R-15), flights and hotel nights all count time. If a reload
+  resets time, each of these is either exploitable (reload to skip rent) or wrong
+  (a shop shows the wrong hours).
+- **System:** sim clock, save. **Lane:** 6 (platform and review), with Lane 1, whose
+  Mend already rebases a stay and so is the first test case.
+- **Depends on:** nothing. **Effort:** M. **Ranks:** first among R-04, R-15 and
+  every travel item, because they depend on it.
+- **Player gets:** the day they left is the day they come back to.
+
+### R-22. One "people in a place" component for every venue — high impact
+
+- **What:** lift `world/hospital/MendPeople.tsx` (people sitting at rest anchors,
+  plus walkers doing rounds) into `world/people/`, with seats, rounds, staff and a
+  density cap passed in as data. Two rules go into the component so every venue gets
+  them: a waiting visitor takes a free seat before standing, and no more than the
+  cap stand within a given radius. Those two rules fix the crowding at the Mend's
+  desk (review round 1).
+- **Why it matters:** the airport gate, the station platform, the hotel lobby, the
+  mall food court and the club all need the same thing: people who sit, wait and work
+  there. One component means one place to fix spacing and seating, instead of a copy
+  per venue.
+- **System:** venue crowds. **Lanes:** 1 (lifts it, first users: the airport and
+  the station), 3 (reviews it against the crowd-spacing rules).
+- **Depends on:** nothing. **Effort:** S to M. **Ranks:** with R-05, before Lane 1
+  builds the airport gate.
+- **Player gets:** every public place looks used, and nobody stands on top of
+  anyone.
+
+### R-23. Staff who lead you, not a jump to the spot — medium impact
+
+- **What:** when the player is called at the Mend, the nurse leaves her round,
+  stops beside the player, and walks them to the bed. Once it works, the same
+  pattern goes to the hotel porter (to the lift and the room), the restaurant host
+  (to a table, R-12) and the gate agent.
+- **Why it matters:** the directive rules out instant-complete actions where a
+  character should physically do something. Being led is also the clearest way to
+  show where to go in a new interior, without an arrow on the floor.
+- **System:** staff behaviour, interaction flows. **Lanes:** 1 (the Mend, the hotel),
+  3 (walk-beside and hand-off animation).
+- **Depends on:** R-22 for the staff rounds. **Effort:** M.
+- **Player gets:** places that receive them, the way real ones do.
+
+### R-24. A receipt in Papers for every paid service — medium impact
+
+- **What:** each paid service (the Mend first, then hotels, flights, taxis) leaves an
+  itemised receipt in Papers on the phone, from the same lines the bill showed,
+  written only after the wallet took the money (`state/mend.ts` already orders it
+  that way). A get-well note from a roommate can be attached when one visited.
+- **Why it matters:** money has to be traceable. It also answers R-19 after the
+  fact: which purse paid, and what for.
+- **System:** wallet, phone, Papers. **Lanes:** 4 (the phone), 1 (each service
+  writes its lines).
+- **Depends on:** R-19. **Effort:** S per service.
+- **Player gets:** they can see where 162 coins went.
+
+### R-25. Queue numbers that move — optional
+
+- **What:** the ticket machine gives the player a number, the now-serving board steps
+  through the numbers as patients are called, and the player's number is shown in
+  their status line. The same pattern fits the post, the bank and the airport
+  check-in.
+- **Why it matters:** it makes the wait readable at a glance, at very low cost.
+- **System:** waiting rooms. **Lanes:** 1, with 5 for the status line.
+- **Depends on:** R-22. **Effort:** S.
+- **Player gets:** they know how long they have left to wait.
+
+---
+
+## Incoming from the lanes
+
+Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
+queue at its next round and records the result above, keeping each lane's original
+wording below.
+
+### 14 December — Lane 1, the Mend visit (ranked: R-21 to R-25)
 
 - **A shared "people in a place" component.** `MendPeople` (sitters on rest
   anchors plus walkers on rounds) is exactly what the airport, the station
@@ -489,8 +572,3 @@ queue above at its next round. Lane 9's first read is in italics under each bloc
   that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
-
-_Lane 9: the shared people component and the saved sim clock are the two with the
-widest reach (every place with a crowd, and every system with a deadline). Both are
-likely high impact at the next ranking; the clock is a prerequisite for R-04's
-opening hours and R-15's daily events being honest across a reload._

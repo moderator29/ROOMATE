@@ -11,8 +11,7 @@
  *
  * Keys are the kit's own token values, so a swap follows the kit if a token
  * is retuned. Where two tokens share a value (the sofa fabric and its
- * cushions; the rug stripe and the curtain band, keyed once by the band)
- * they swap together, which is why the cushions are chosen to suit the
+ * cushions) they swap together, which is why the cushions are chosen to suit the
  * fabric rather than fight it.
  */
 
@@ -47,7 +46,7 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
     floor: 'Pale oak boards',
     walls: 'Warm white plaster',
     joinery: 'Pale oak',
-    textiles: 'Cream boucle, terracotta and sage cushions, linen',
+    textiles: 'Cream boucle, a sage throw, linen',
     metal: 'Brushed steel',
     light: 'Low sun through the glazing; three warm lamp pools at night',
     swap: {
@@ -56,10 +55,11 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
       [PALETTE.woodWarm]: '#c7a275',
       [PROPS.woodPale]: '#dcc39e',
       [PALETTE.fabric]: '#e9e0d0',
-      [PROPS.cushionShade]: '#c27a55',
+      [PROPS.cushionShade]: '#d9cdb8',
       [PROPS.linenBlue]: '#ebe4d7',
       [PROPS.linenDeep]: '#a3ad8f',
       [PROPS.rug]: '#ece4d5',
+      [PROPS.rugStripe]: '#d6c8ae',
       [PROPS.pot]: '#d8d0c2',
       [PROPS.potDark]: '#bdb3a2',
       [PROPS.tilePale]: '#e8e3da',
@@ -82,10 +82,11 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
       [PALETTE.woodWarm]: '#b89470',
       [PROPS.woodPale]: '#d7c3a4',
       [PALETTE.fabric]: '#ded6c6',
-      [PROPS.cushionShade]: '#8f6a45',
+      [PROPS.cushionShade]: '#cbc1ae',
       [PROPS.linenBlue]: '#f1ede4',
       [PROPS.linenDeep]: '#c9b89b',
       [PROPS.rug]: '#e2dbcc',
+      [PROPS.rugStripe]: '#cfc4ae',
       [PROPS.pot]: '#cfc6b6',
       [PROPS.potDark]: '#b5aa96',
       [PROPS.tilePale]: '#ebe6dd',
@@ -108,10 +109,11 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
       [PALETTE.woodWarm]: '#cdb89a',
       [PROPS.woodPale]: '#e1d4bf',
       [PALETTE.fabric]: '#b9b8b3',
-      [PROPS.cushionShade]: '#c99a3e',
+      [PROPS.cushionShade]: '#a3a29d',
       [PROPS.linenBlue]: '#e9e8e4',
       [PROPS.linenDeep]: '#8e9090',
       [PROPS.rug]: '#d9d7d1',
+      [PROPS.rugStripe]: '#a9a7a1',
       [PROPS.pot]: '#3f4142',
       [PROPS.potDark]: '#2e3031',
       [PROPS.tilePale]: '#e3e2de',
@@ -134,10 +136,11 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
       [PALETTE.woodWarm]: '#b48a5e',
       [PROPS.woodPale]: '#d1b48b',
       [PALETTE.fabric]: '#cfc9bd',
-      [PROPS.cushionShade]: '#7d8b74',
+      [PROPS.cushionShade]: '#bab3a5',
       [PROPS.linenBlue]: '#e6e0d3',
       [PROPS.linenDeep]: '#8c9a84',
       [PROPS.rug]: '#e0d8c8',
+      [PROPS.rugStripe]: '#b8ad98',
       [PROPS.pot]: '#c7a67d',
       [PROPS.potDark]: '#a98a63',
       [PROPS.tilePale]: '#dcd8cf',
@@ -160,10 +163,11 @@ export const SHOWCASE_STYLES: readonly HomeStyle[] = [
       [PALETTE.woodWarm]: '#6b4a33',
       [PROPS.woodPale]: '#9a7356',
       [PALETTE.fabric]: '#3f5a48',
-      [PROPS.cushionShade]: '#b08455',
+      [PROPS.cushionShade]: '#34503e',
       [PROPS.linenBlue]: '#efe9dc',
       [PROPS.linenDeep]: '#3f5a48',
       [PROPS.rug]: '#d8ccb6',
+      [PROPS.rugStripe]: '#b9a684',
       [PROPS.pot]: '#cbbca2',
       [PROPS.potDark]: '#ac9c80',
       [PROPS.tilePale]: '#e2d7c4',

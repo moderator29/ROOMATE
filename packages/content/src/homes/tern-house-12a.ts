@@ -24,7 +24,8 @@
  * from +Z.
  */
 
-import type { InteriorDef, WallFinish } from '../apartment/types.js';
+import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
+import { ceilingLights } from './fittings.js';
 
 /** Plan size, metres: 7.8 across, 6.4 deep, balcony included. */
 const WIDTH = 7.8;
@@ -48,42 +49,48 @@ const MOUNT = {
 /** The front door, on the corridor side, and where a raccoon comes in. */
 export const TERN_12A_DOOR = { x: 6.6, z: 5.4 } as const;
 
-/**
- * Warm white plaster over a pale skirting, no wainscot: the reference's
- * walls. The kit draws a rail at the dado, so it is set up under the
- * cornice where it reads as a shadow gap, not a stripe across the room.
- */
-export const TERN_HOUSE_FINISH: WallFinish = {
-  lower: '#efe7da',
-  upper: '#f2ebdf',
-  trim: '#dccbb0',
-  dado: 2.4,
-  grooves: false,
-};
+/** The six rooms, laid out before the furniture so every one gets its light. */
+const ROOMS: readonly InteriorRoomDef[] = [
+  {
+    id: 'balcony',
+    name: 'Balcony',
+    x: [0, 1.6],
+    z: [0, 4],
+    floor: 'tile',
+    surface: 'porcelain',
+    warmth: 'cool',
+  },
+  {
+    id: 'shower',
+    name: 'Shower room',
+    x: [0, 1.6],
+    z: [4, DEPTH],
+    floor: 'tile',
+    surface: 'porcelain',
+    warmth: 'cool',
+  },
+  { id: 'kitchen', name: 'Kitchen', x: [1.6, 5], z: [0, 2.4], floor: 'board', surface: 'oak' },
+  { id: 'living', name: 'Living', x: [1.6, 5], z: [2.4, DEPTH], floor: 'board', surface: 'oak' },
+  {
+    id: 'sleep',
+    name: 'Sleeping nook',
+    x: [5, WIDTH],
+    z: [0, 3.2],
+    floor: 'board',
+    surface: 'oak',
+  },
+  { id: 'hall', name: 'Entrance', x: [5, WIDTH], z: [3.2, DEPTH], floor: 'board', surface: 'oak' },
+];
 
 export const TERN_HOUSE_12A: InteriorDef = {
   id: 'tern-house-12a',
   name: 'Studio 12A',
-  finish: TERN_HOUSE_FINISH,
+  style: 'modern-home',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
 
-  rooms: [
-    { id: 'balcony', name: 'Balcony', x: [0, 1.6], z: [0, 4], floor: 'tile', warmth: 'cool' },
-    {
-      id: 'shower',
-      name: 'Shower room',
-      x: [0, 1.6],
-      z: [4, DEPTH],
-      floor: 'tile',
-      warmth: 'cool',
-    },
-    { id: 'kitchen', name: 'Kitchen', x: [1.6, 5], z: [0, 2.4], floor: 'board' },
-    { id: 'living', name: 'Living', x: [1.6, 5], z: [2.4, DEPTH], floor: 'board' },
-    { id: 'sleep', name: 'Sleeping nook', x: [5, WIDTH], z: [0, 3.2], floor: 'board' },
-    { id: 'hall', name: 'Entrance', x: [5, WIDTH], z: [3.2, DEPTH], floor: 'board' },
-  ],
+  rooms: ROOMS,
 
   walls: [
     // The facade: north and west, full height, as the camera sees them.
@@ -110,7 +117,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       id: 'glazing',
       from: [1.6, 0],
       to: [1.6, 4],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [{ at: 3.5, width: 0.85 }],
     },
@@ -118,13 +125,13 @@ export const TERN_HOUSE_12A: InteriorDef = {
       id: 'shower-wall',
       from: [1.6, 4],
       to: [1.6, DEPTH],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [{ at: 1.9, width: 0.8 }],
     },
-    { id: 'balcony-shower', from: [0, 4], to: [1.6, 4], kind: 'exterior', thickness: 0.12 },
+    { id: 'balcony-shower', from: [0, 4], to: [1.6, 4], kind: 'partition', thickness: 0.12 },
     /* A fin wall between the kitchen run and the bed, making the bed a nook. */
-    { id: 'nook-fin', from: [5, 0], to: [5, 1.3], kind: 'exterior', thickness: 0.12 },
+    { id: 'nook-fin', from: [5, 0], to: [5, 1.3], kind: 'partition', thickness: 0.12 },
   ],
 
   objects: [
@@ -214,13 +221,13 @@ export const TERN_HOUSE_12A: InteriorDef = {
     // ------------------------------------------------------------------ //
     {
       id: 'glazing-pane',
-      kind: 'window',
+      kind: 'glazing',
       room: 'living',
       x: 1.6,
       z: 2.0,
       width: 2.0,
       depth: 0.12,
-      height: 2.2,
+      height: 2.35,
       elevation: MOUNT.glazing,
       rotation: 90,
       solid: false,
@@ -664,12 +671,12 @@ export const TERN_HOUSE_12A: InteriorDef = {
     },
     {
       id: 'window-bed',
-      kind: 'window',
+      kind: 'glazing',
       room: 'sleep',
       x: 6.25,
-      z: 0.1,
+      z: 0,
       width: 1.3,
-      depth: 0.12,
+      depth: 0.2,
       height: 0.85,
       elevation: 1.25,
       rotation: 0,
@@ -891,17 +898,85 @@ export const TERN_HOUSE_12A: InteriorDef = {
     },
     {
       id: 'window-shower',
-      kind: 'window',
+      kind: 'glazing',
       room: 'shower',
-      x: 0.1,
+      x: 0,
       z: 4.55,
       width: 0.7,
-      depth: 0.12,
+      depth: 0.2,
       height: 0.6,
       elevation: 1.5,
       rotation: 90,
       solid: false,
     },
+    // The kit's soft and small things: curtains, a throw,
+    // the charger by the bed, a towel, the laptop's cable.
+    {
+      id: 'curtains-glazing',
+      kind: 'curtains',
+      room: 'living',
+      x: 1.7,
+      z: 2.0,
+      width: 2.6,
+      depth: 0.1,
+      height: 2.6,
+      elevation: 0.05,
+      rotation: 90,
+      solid: false,
+    },
+    {
+      id: 'throw-sofa',
+      kind: 'throw',
+      room: 'living',
+      x: 4.05,
+      z: 5.55,
+      width: 0.9,
+      depth: 0.5,
+      height: 0.4,
+      elevation: 0.62,
+      rotation: 270,
+      solid: false,
+    },
+    {
+      id: 'cable-laptop',
+      kind: 'cable',
+      room: 'living',
+      x: 3.2,
+      z: 4.75,
+      width: 0.45,
+      depth: 0.05,
+      height: 0.01,
+      elevation: MOUNT.coffeeTable,
+      rotation: 90,
+      solid: false,
+    },
+    {
+      id: 'charger-bed',
+      kind: 'charger',
+      room: 'sleep',
+      x: 5.3,
+      z: 0.45,
+      width: 0.2,
+      depth: 0.15,
+      height: 0.02,
+      elevation: MOUNT.bedside,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'towel-shower',
+      kind: 'towel',
+      room: 'shower',
+      x: 1.5,
+      z: 4.35,
+      width: 0.5,
+      depth: 0.05,
+      height: 0.5,
+      elevation: 1.0,
+      rotation: 90,
+      solid: false,
+    },
+    ...ceilingLights(ROOMS),
   ],
 
   spawnPoints: [

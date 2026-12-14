@@ -13,6 +13,7 @@
 
 import {
   INTERIOR_STYLES,
+  materialSwap,
   styleSwap,
   type InteriorStyleId,
   type MaterialSwap,
@@ -20,12 +21,9 @@ import {
 
 const NO_SWAP: MaterialSwap = {};
 
-/** Interiors with a look of their own, by id. Empty until the homes land. */
-const OWN_SWAPS: Readonly<Record<string, MaterialSwap>> = {};
-
-/** The interior's own swap, beyond its style. */
+/** The interior's own swap, beyond its style: a home's materials (Lane 26). */
 function ownSwap(interiorId: string): MaterialSwap {
-  return OWN_SWAPS[interiorId] ?? NO_SWAP;
+  return materialSwap(interiorId) ?? NO_SWAP;
 }
 
 /** Everything an interior recolours, its own swap over its style's. */

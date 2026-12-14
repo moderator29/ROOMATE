@@ -20,7 +20,8 @@
  * south and east walls cut to a lip.
  */
 
-import type { InteriorDef, InteriorObjectDef, WallFinish } from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
+import { ceilingLights } from './fittings.js';
 
 const WIDTH = 12;
 const DEPTH = 9;
@@ -42,15 +43,6 @@ const MOUNT = {
 /** The front door on the west wall, and the stair beside it. */
 export const DUPLEX_DOOR = { x: 0.9, z: 7.9 } as const;
 const STAIR = { x: 0.72, z: 4.4, width: 1.1, depth: 3.0 } as const;
-
-/** Sand plaster over an oak skirting. */
-export const DUPLEX_FINISH: WallFinish = {
-  lower: '#ece4d6',
-  upper: '#efe8dc',
-  trim: '#d4c3a6',
-  dado: 2.4,
-  grooves: false,
-};
 
 /** A plain piece of furniture or a fitting. */
 function piece(
@@ -98,7 +90,7 @@ function seat(
 
 /** The stair, the same on both floors so the flight lines up. */
 function stair(id: string, room: string, stand: readonly [number, number]): InteriorObjectDef {
-  return piece(id, 'stair', room, [STAIR.x, STAIR.z], [STAIR.width, STAIR.depth, 2.4], 0, {
+  return piece(id, 'floating-stair', room, [STAIR.x, STAIR.z], [STAIR.width, STAIR.depth, 2.8], 0, {
     interactAt: { x: stand[0], z: stand[1], facing: -90 },
   });
 }
@@ -107,22 +99,40 @@ function stair(id: string, room: string, stand: readonly [number, number]): Inte
 // Ground floor: hall and stair, WC, living and dining, kitchen, utility.
 // ---------------------------------------------------------------------- //
 
+const GROUND_ROOMS: readonly InteriorRoomDef[] = [
+  {
+    id: 'wc',
+    name: 'Cloakroom',
+    x: [0, 2.6],
+    z: [0, 2.2],
+    floor: 'tile',
+    surface: 'porcelain',
+    warmth: 'cool',
+  },
+  { id: 'hall', name: 'Hall', x: [0, 2.6], z: [2.2, DEPTH], floor: 'board' },
+  { id: 'living', name: 'Living room', x: [2.6, 7], z: [0, 4.6], floor: 'board' },
+  { id: 'dining', name: 'Dining', x: [2.6, 7], z: [4.6, DEPTH], floor: 'board' },
+  { id: 'kitchen', name: 'Kitchen', x: [7, WIDTH], z: [0, 5], floor: 'board' },
+  {
+    id: 'utility',
+    name: 'Utility',
+    x: [7, WIDTH],
+    z: [5, DEPTH],
+    floor: 'tile',
+    surface: 'terrazzo',
+    warmth: 'cool',
+  },
+];
+
 export const DUPLEX_GROUND: InteriorDef = {
   id: 'larkhill-duplex-ground',
   name: 'Number 4, ground floor',
-  finish: DUPLEX_FINISH,
+  style: 'modern-home',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
 
-  rooms: [
-    { id: 'wc', name: 'Cloakroom', x: [0, 2.6], z: [0, 2.2], floor: 'tile', warmth: 'cool' },
-    { id: 'hall', name: 'Hall', x: [0, 2.6], z: [2.2, DEPTH], floor: 'board' },
-    { id: 'living', name: 'Living room', x: [2.6, 7], z: [0, 4.6], floor: 'board' },
-    { id: 'dining', name: 'Dining', x: [2.6, 7], z: [4.6, DEPTH], floor: 'board' },
-    { id: 'kitchen', name: 'Kitchen', x: [7, WIDTH], z: [0, 5], floor: 'board' },
-    { id: 'utility', name: 'Utility', x: [7, WIDTH], z: [5, DEPTH], floor: 'tile', warmth: 'cool' },
-  ],
+  rooms: GROUND_ROOMS,
 
   walls: [
     { id: 'north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.22 },
@@ -140,7 +150,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       id: 'hall-east',
       from: [2.6, 0],
       to: [2.6, DEPTH],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.14,
       openings: [{ at: 6.4, width: 1.2 }],
     },
@@ -148,17 +158,17 @@ export const DUPLEX_GROUND: InteriorDef = {
       id: 'wc-south',
       from: [0, 2.2],
       to: [2.6, 2.2],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [{ at: 1.9, width: 0.8 }],
     },
     /* The utility behind its own wall, a door into it from the kitchen side. */
-    { id: 'utility-west', from: [7, 5], to: [7, DEPTH], kind: 'exterior', thickness: 0.14 },
+    { id: 'utility-west', from: [7, 5], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
     {
       id: 'utility-north',
       from: [7, 5],
       to: [WIDTH, 5],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [{ at: 1.2, width: 0.9 }],
     },
@@ -188,11 +198,11 @@ export const DUPLEX_GROUND: InteriorDef = {
       interactAt: { x: 1.75, z: 1.15, facing: 180 },
     }),
     onTop('mirror-wc', 'mirror', 'wc', [1.75, 0.12], [0.5, 0.04, 0.6], 1.05),
-    onTop('window-wc', 'window', 'wc', [1.1, 0.11], [0.6, 0.12, 0.6], 1.55),
+    onTop('window-wc', 'glazing', 'wc', [1.1, 0], [0.6, 0.22, 0.6], 1.55),
 
     // The living room: glass either side of the TV, the sofa facing it.
-    onTop('glass-living-west', 'window', 'living', [3.45, 0.11], [1.3, 0.12, 2.35], MOUNT.glazing),
-    onTop('glass-living-east', 'window', 'living', [6.25, 0.11], [1.2, 0.12, 2.35], MOUNT.glazing),
+    onTop('glass-living-west', 'glazing', 'living', [3.45, 0], [1.3, 0.22, 2.35], MOUNT.glazing),
+    onTop('glass-living-east', 'glazing', 'living', [6.25, 0], [1.2, 0.22, 2.35], MOUNT.glazing),
     piece('media-unit', 'sideboard', 'living', [4.85, 0.32], [1.6, 0.4, 0.5]),
     onTop('tv', 'tv', 'living', [4.85, 0.14], [1.25, 0.06, 0.72], 1.0),
     onTop('books-media', 'books', 'living', [4.3, 0.32], [0.3, 0.2, 0.16], 0.5),
@@ -241,7 +251,7 @@ export const DUPLEX_GROUND: InteriorDef = {
     piece('plant-dining', 'plant', 'dining', [6.6, 8.5], [0.5, 0.5, 1.1]),
 
     // The kitchen: an oak run with open shelves, an island with stools.
-    onTop('glass-kitchen', 'window', 'kitchen', [7.9, 0.11], [1.2, 0.12, 1.2], 1.0),
+    onTop('glass-kitchen', 'glazing', 'kitchen', [7.9, 0], [1.2, 0.22, 1.2], 1.0),
     piece('fridge', 'fridge', 'kitchen', [11.55, 0.4], [0.8, 0.68, 2.0], 0, {
       verbs: ['open', 'close'],
       interactAt: { x: 11.55, z: 1.25, facing: 180 },
@@ -300,6 +310,12 @@ export const DUPLEX_GROUND: InteriorDef = {
     piece('basket-utility', 'basket', 'utility', [11.5, 8.5], [0.48, 0.36, 0.34]),
     piece('recycling', 'pedal-bin', 'utility', [9.35, 8.55], [0.36, 0.36, 0.6]),
     onTop('shelf-utility', 'shelf', 'utility', [8.4, 8.78], [1.0, 0.26, 0.3], MOUNT.openShelf),
+    // The kit's soft and small things, and a light in every room.
+    onTop('curtains-living', 'curtains', 'living', [4.85, 0.16], [4.2, 0.1, 2.6], 0.05),
+    onTop('throw-sofa', 'throw', 'living', [3.75, 3.5], [0.5, 0.9, 0.4], 0.62, 180),
+    piece('floor-lamp', 'floor-lamp', 'living', [2.95, 2.75], [0.4, 0.4, 1.5]),
+    onTop('towel-wc', 'towel', 'wc', [2.48, 1.2], [0.4, 0.05, 0.45], 1.0, 270),
+    ...ceilingLights(GROUND_ROOMS),
   ],
 
   spawnPoints: [
@@ -312,23 +328,33 @@ export const DUPLEX_GROUND: InteriorDef = {
 // Upstairs: landing, bathroom, main bedroom, children's room, snug, study.
 // ---------------------------------------------------------------------- //
 
+const UPPER_ROOMS: readonly InteriorRoomDef[] = [
+  {
+    id: 'bathroom',
+    name: 'Bathroom',
+    x: [0, 2.6],
+    z: [0, 2.2],
+    floor: 'tile',
+    surface: 'porcelain',
+    warmth: 'cool',
+  },
+  { id: 'landing', name: 'Landing', x: [0, 2.6], z: [2.2, DEPTH], floor: 'board' },
+  { id: 'main', name: 'Main bedroom', x: [2.6, 7], z: [0, 4.5], floor: 'board' },
+  { id: 'kids', name: 'Children’s room', x: [7, WIDTH], z: [0, 4.5], floor: 'board' },
+  { id: 'corridor', name: 'Upstairs hall', x: [2.6, WIDTH], z: [4.5, 6], floor: 'board' },
+  { id: 'snug', name: 'Snug', x: [2.6, 7], z: [6, DEPTH], floor: 'board' },
+  { id: 'study', name: 'Study', x: [7, WIDTH], z: [6, DEPTH], floor: 'board' },
+];
+
 export const DUPLEX_UPPER: InteriorDef = {
   id: 'larkhill-duplex-upper',
   name: 'Number 4, upstairs',
-  finish: DUPLEX_FINISH,
+  style: 'modern-home',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
 
-  rooms: [
-    { id: 'bathroom', name: 'Bathroom', x: [0, 2.6], z: [0, 2.2], floor: 'tile', warmth: 'cool' },
-    { id: 'landing', name: 'Landing', x: [0, 2.6], z: [2.2, DEPTH], floor: 'board' },
-    { id: 'main', name: 'Main bedroom', x: [2.6, 7], z: [0, 4.5], floor: 'board' },
-    { id: 'kids', name: 'Children’s room', x: [7, WIDTH], z: [0, 4.5], floor: 'board' },
-    { id: 'corridor', name: 'Upstairs hall', x: [2.6, WIDTH], z: [4.5, 6], floor: 'board' },
-    { id: 'snug', name: 'Snug', x: [2.6, 7], z: [6, DEPTH], floor: 'board' },
-    { id: 'study', name: 'Study', x: [7, WIDTH], z: [6, DEPTH], floor: 'board' },
-  ],
+  rooms: UPPER_ROOMS,
 
   walls: [
     { id: 'north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.22 },
@@ -339,7 +365,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       id: 'landing-east',
       from: [2.6, 0],
       to: [2.6, DEPTH],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.14,
       openings: [{ at: 5.25, width: 1.1 }],
     },
@@ -347,17 +373,17 @@ export const DUPLEX_UPPER: InteriorDef = {
       id: 'bath-south',
       from: [0, 2.2],
       to: [2.6, 2.2],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [{ at: 1.9, width: 0.8 }],
     },
-    { id: 'bedrooms-split', from: [7, 0], to: [7, 4.5], kind: 'exterior', thickness: 0.14 },
-    { id: 'back-split', from: [7, 6], to: [7, DEPTH], kind: 'exterior', thickness: 0.14 },
+    { id: 'bedrooms-split', from: [7, 0], to: [7, 4.5], kind: 'partition', thickness: 0.14 },
+    { id: 'back-split', from: [7, 6], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
     {
       id: 'bedrooms-south',
       from: [2.6, 4.5],
       to: [WIDTH, 4.5],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [
         { at: 2.2, width: 0.9 },
@@ -368,7 +394,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       id: 'back-north',
       from: [2.6, 6],
       to: [WIDTH, 6],
-      kind: 'exterior',
+      kind: 'partition',
       thickness: 0.12,
       openings: [
         { at: 0.9, width: 0.9 },
@@ -402,7 +428,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     piece('towels', 'basket', 'bathroom', [1.35, 0.3], [0.36, 0.36, 0.4]),
 
     // The main bedroom: the bed under the window, a lamp each side.
-    onTop('window-main', 'window', 'main', [4.8, 0.11], [1.8, 0.12, 1.3], 1.0),
+    onTop('window-main', 'glazing', 'main', [4.8, 0], [1.8, 0.22, 1.3], 1.0),
     piece('bed-main', 'bed', 'main', [4.8, 1.2], [1.6, 2.0, 0.6], 0, {
       verbs: ['use'],
       interactAt: { x: 4.8, z: 2.75, facing: 180 },
@@ -424,7 +450,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     }),
 
     // The children's room: a single bed, a desk, toys, a shelf of books.
-    onTop('window-kids', 'window', 'kids', [9.5, 0.11], [1.4, 0.12, 1.2], 1.0),
+    onTop('window-kids', 'glazing', 'kids', [9.5, 0], [1.4, 0.22, 1.2], 1.0),
     piece('bed-kids', 'bed', 'kids', [11.35, 1.2], [1.0, 2.0, 0.5], 0, {
       verbs: ['use'],
       interactAt: { x: 10.4, z: 1.6, facing: 90 },
@@ -478,6 +504,13 @@ export const DUPLEX_UPPER: InteriorDef = {
     piece('cabinet-study', 'sideboard', 'study', [11.55, 7.0], [0.9, 0.42, 0.7], 270),
     onTop('files', 'books', 'study', [11.55, 7.0], [0.3, 0.24, 0.24], 0.7),
     piece('plant-study', 'plant', 'study', [11.5, 8.55], [0.45, 0.45, 1.0]),
+    // The kit's soft and small things, and a light in every room.
+    onTop('curtains-main', 'curtains', 'main', [4.8, 0.16], [2.4, 0.1, 2.6], 0.05),
+    onTop('throw-bed', 'throw', 'main', [4.8, 2.1], [1.4, 0.4, 0.35], 0.56),
+    onTop('charger-bed', 'charger', 'main', [3.65, 0.45], [0.2, 0.15, 0.02], MOUNT.bedside),
+    onTop('cable-study', 'cable', 'study', [9.5, 8.45], [0.45, 0.05, 0.01], MOUNT.desk),
+    onTop('towel-bath', 'towel', 'bathroom', [2.48, 1.3], [0.45, 0.05, 0.5], 1.0, 270),
+    ...ceilingLights(UPPER_ROOMS),
   ],
 
   spawnPoints: [{ x: 1.85, z: 4.4 }],

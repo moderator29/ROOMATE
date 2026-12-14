@@ -32,6 +32,10 @@ const FURNITURE = new Set([
   'shower',
   'toilet',
   'basin',
+  'floor-lamp',
+  'waiting-bench',
+  'stair',
+  'floating-stair',
 ]);
 
 describe('the price ladder', () => {
@@ -111,9 +115,28 @@ describe('every home is furnished', () => {
       }
     });
 
+    it(`${home.id}: is on the kit, with a light in every room`, () => {
+      expect(home.style).toBe('modern-home');
+      for (const room of home.rooms) {
+        expect(
+          home.objects.some((object) => object.room === room.id && object.kind === 'ceiling-light'),
+          `${room.id} has no light`,
+        ).toBe(true);
+      }
+      for (const wall of home.walls) {
+        if (wall.kind === 'low') continue;
+        const onEdge =
+          (wall.from[0] === 0 && wall.to[0] === 0) ||
+          (wall.from[1] === 0 && wall.to[1] === 0) ||
+          (wall.from[0] === home.width && wall.to[0] === home.width) ||
+          (wall.from[1] === home.depth && wall.to[1] === home.depth);
+        expect(wall.kind, `${wall.id}`).toBe(onEdge ? 'exterior' : 'partition');
+      }
+    });
+
     it(`${home.id}: every window on the facade looks out through a full-height wall`, () => {
-      const facade = home.walls.filter((wall) => wall.kind === 'exterior');
-      const windows = home.objects.filter((object) => object.kind === 'window');
+      const facade = home.walls.filter((wall) => wall.kind !== 'low');
+      const windows = home.objects.filter((object) => object.kind === 'glazing');
       for (const window of windows) {
         const onWall = facade.some((wall) => {
           const alongX = Math.abs(wall.from[1] - wall.to[1]) < 0.01;
@@ -165,6 +188,7 @@ describe('every showcase home has its own materials', () => {
     PROPS.linenBlue,
     PROPS.linenDeep,
     PROPS.rug,
+    PROPS.rugStripe,
     PROPS.pot,
     PROPS.potDark,
     PROPS.tilePale,
@@ -206,7 +230,11 @@ describe('every home has what a home needs, across its floors', () => {
         'shower',
         'basin',
         'wardrobe',
-        'window',
+        'glazing',
+        'ceiling-light',
+        'curtains',
+        'charger',
+        'towel',
         'door',
         'tv',
         'mug',

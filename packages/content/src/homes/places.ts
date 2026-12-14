@@ -17,6 +17,17 @@ import type { DestinationEntry } from '../destinations.js';
 import { GLASSHOUSE, GLASSHOUSE_DOOR } from './glasshouse.js';
 import { DUPLEX_DOOR, DUPLEX_GROUND, DUPLEX_UPPER } from './larkhill-duplex.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
+import { TERN_LANDING_12, TERN_LOBBY, TERN_LOBBY_DOOR } from './tern-house-tower.js';
+import type { LiftStopDef } from '../building/lift.js';
+
+/**
+ * How long Tern House's crossings take. Twelve floors in a fast tower lift
+ * is the doors, the wait and a smooth run; the stair is the long way round,
+ * kept under the four seconds every crossing in the game is held to.
+ */
+const DOOR_SECONDS = 0.55;
+const LIFT_SECONDS = 2.8;
+const STAIR_SECONDS = 3.8;
 
 /** Facing north, in the radians the simulation uses: 0 is +Z. */
 const NORTH = Math.PI;
@@ -73,20 +84,21 @@ export const HOME_PLACES = [
   {
     id: TERN_HOUSE_PLACE,
     name: 'Tern House',
-    line: 'Twenty floors of studios over the river.',
-    position: { x: 0, y: 0, z: 0 },
-    size: { width: 24, depth: 18 },
-    arrival: { x: 0, z: 10, facing: NORTH },
-    status: 'listed',
+    line: 'Seventeen floors of flats, a desk, two lifts.',
+    position: { x: -TERN_LOBBY.width / 2, y: 0, z: -TERN_LOBBY.depth / 2 },
+    size: { width: TERN_LOBBY.width, depth: TERN_LOBBY.depth },
+    /* Just inside the street doors, looking at the desk and the gates. */
+    arrival: { x: TERN_LOBBY_DOOR.x, z: TERN_LOBBY_DOOR.z, facing: NORTH },
+    status: 'open',
   },
   {
     id: TERN_TWELFTH,
-    name: 'Twelfth floor',
-    line: 'Six studios and a view either way.',
-    position: { x: 0, y: 0, z: 0 },
-    size: { width: 24, depth: 18 },
-    arrival: { x: 0, z: 0, facing: NORTH },
-    status: 'listed',
+    name: 'Tern House, twelfth floor',
+    line: 'Three doors this side, the lifts, the stair.',
+    position: { x: -TERN_LANDING_12.width / 2, y: 36, z: -TERN_LANDING_12.depth / 2 },
+    size: { width: TERN_LANDING_12.width, depth: TERN_LANDING_12.depth },
+    arrival: { x: 2.0, z: 1.6, facing: NORTH },
+    status: 'open',
   },
   {
     id: TERN_12A,
@@ -161,6 +173,8 @@ export const HOME_PLACES = [
 /** The interiors standing at those places. */
 export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [TERN_12A]: TERN_HOUSE_12A,
+  [TERN_HOUSE_PLACE]: TERN_LOBBY,
+  [TERN_TWELFTH]: TERN_LANDING_12,
   [GLASSHOUSE_PLACE]: GLASSHOUSE,
   [NUMBER_4_GROUND]: DUPLEX_GROUND,
   [NUMBER_4_UPPER]: DUPLEX_UPPER,
@@ -176,9 +190,87 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     from: TERN_12A,
     objectId: 'door-front',
     kind: 'door',
+    to: TERN_TWELFTH,
+    label: 'Out to the corridor',
+    seconds: DOOR_SECONDS,
+  },
+  {
+    id: 'tern-12-into-12a',
+    from: TERN_TWELFTH,
+    objectId: 'door-12a',
+    kind: 'door',
+    to: TERN_12A,
+    label: 'Into Studio 12A',
+    seconds: DOOR_SECONDS,
+  },
+  {
+    id: 'tern-12-12b',
+    from: TERN_TWELFTH,
+    objectId: 'door-12b',
+    kind: 'door',
     to: null,
-    label: 'Out to the lifts',
-    shutLine: 'The lift lobby is being tiled. Go takes you out.',
+    label: 'Flat 12B',
+    shutLine: 'A doormat that says "Not today". Nobody answers.',
+    seconds: 0,
+  },
+  {
+    id: 'tern-12-12c',
+    from: TERN_TWELFTH,
+    objectId: 'door-12c',
+    kind: 'door',
+    to: null,
+    label: 'Flat 12C',
+    shutLine: 'Music behind it. They are not getting up.',
+    seconds: 0,
+  },
+  ...['lift-12-1', 'lift-12-2'].map((objectId): PortalDef => ({
+    id: `tern-12-${objectId}-down`,
+    from: TERN_TWELFTH,
+    objectId,
+    kind: 'lift',
+    to: TERN_HOUSE_PLACE,
+    label: 'Lift to the lobby',
+    note: 'Ground floor',
+    seconds: LIFT_SECONDS,
+  })),
+  ...['lift-lobby-1', 'lift-lobby-2'].map((objectId): PortalDef => ({
+    id: `tern-lobby-${objectId}-up`,
+    from: TERN_HOUSE_PLACE,
+    objectId,
+    kind: 'lift',
+    to: TERN_TWELFTH,
+    label: 'Lift to twelve',
+    note: 'Twelfth floor',
+    seconds: LIFT_SECONDS,
+  })),
+  {
+    id: 'tern-lobby-stair-up',
+    from: TERN_HOUSE_PLACE,
+    objectId: 'stair-core',
+    kind: 'stair',
+    to: TERN_TWELFTH,
+    label: 'Stair up',
+    note: 'Twelve floors up',
+    seconds: STAIR_SECONDS,
+  },
+  {
+    id: 'tern-12-stair-down',
+    from: TERN_TWELFTH,
+    objectId: 'door-stair-12',
+    kind: 'stair',
+    to: TERN_HOUSE_PLACE,
+    label: 'Stair down',
+    note: 'Twelve floors down',
+    seconds: STAIR_SECONDS,
+  },
+  {
+    id: 'tern-lobby-out',
+    from: TERN_HOUSE_PLACE,
+    objectId: 'door-street',
+    kind: 'door',
+    to: null,
+    label: 'Out to the quay',
+    shutLine: 'The quay is still being paved. Go takes you out.',
     seconds: 0,
   },
   {
@@ -230,6 +322,8 @@ export const HOME_PORTALS: readonly PortalDef[] = [
  */
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north' },
+  [TERN_LOBBY.id]: { storey: 0, landmark: 'number-14', street: 'south' },
+  [TERN_LANDING_12.id]: { storey: 12, landmark: 'number-14', street: 'north' },
   /* On the ground, street to the front. Lane 10's bungalow shell replaces the Row's terrace. */
   [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south' },
   [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south' },
@@ -258,6 +352,14 @@ export const HOME_DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'always',
     activities: ['Look round', 'Balcony over the river'],
     keywords: ['home', 'studio', 'apartment', 'tower', 'balcony'],
+  },
+  {
+    place: TERN_HOUSE_PLACE,
+    purpose: 'home',
+    prominence: 'local',
+    hours: 'always',
+    activities: ['Ride the lift', 'Sit in the lobby'],
+    keywords: ['tower', 'lobby', 'lift', 'apartments', 'tern house'],
   },
   {
     place: LARKHILL,
@@ -298,3 +400,32 @@ export const SHOWCASE_HOMES: readonly {
   { entry: GLASSHOUSE_PLACE, floors: [GLASSHOUSE] },
   { entry: NUMBER_4_GROUND, floors: [DUPLEX_GROUND, DUPLEX_UPPER] },
 ];
+
+/**
+ * Tern House's lift panel, top floor first: the floors the lift opens onto
+ * are the lobby and the twelfth; the rest are people's homes, and say so.
+ */
+export const TERN_LIFT_STOPS: readonly LiftStopDef[] = [
+  ...Array.from({ length: 17 }, (_, index): LiftStopDef => {
+    const level = 17 - index;
+    if (level === 12) {
+      return { level, plate: '12', name: 'Twelfth floor', place: TERN_TWELFTH };
+    }
+    return {
+      level,
+      plate: String(level),
+      name: `Floor ${level}`,
+      place: null,
+      shutLine: 'Residents of that floor only. Your fob says twelve.',
+    };
+  }),
+  { level: 0, plate: 'G', name: 'Lobby', place: TERN_HOUSE_PLACE },
+];
+
+/** What the display over each car's doors reads, by the lift object's id. */
+export const TERN_LIFT_INDICATORS: Readonly<Record<string, string>> = {
+  'lift-lobby-1': 'G',
+  'lift-lobby-2': 'G',
+  'lift-12-1': '12',
+  'lift-12-2': '12',
+};

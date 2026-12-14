@@ -79,7 +79,9 @@ describe('a signalled crossroads', () => {
     expect(bars.length).toBeGreaterThan(60);
     for (const seg of layout.segments) {
       expect(seg.crossings.length).toBeGreaterThanOrEqual(1);
-      expect(seg.crossings[0]?.to).toBeCloseTo(seg.crossings[0]?.from + MARKINGS.zebra.length);
+      const first = seg.crossings[0];
+      if (!first) throw new Error(`no crossing on ${seg.id}`);
+      expect(first.to).toBeCloseTo(first.from + MARKINGS.zebra.length);
     }
   });
 

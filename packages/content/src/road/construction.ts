@@ -111,8 +111,8 @@ export const STREETLIGHT = {
     spacing: 28,
     reach: 0.9,
     colour: '#ffd9ad',
-    intensity: 80,
-    range: 13,
+    intensity: 150,
+    range: 14,
     bothSides: false,
   },
   side: {
@@ -120,8 +120,8 @@ export const STREETLIGHT = {
     spacing: 22,
     reach: 0.6,
     colour: '#ffcf96',
-    intensity: 70,
-    range: 12,
+    intensity: 120,
+    range: 13,
     bothSides: false,
   },
   gated: {
@@ -129,8 +129,8 @@ export const STREETLIGHT = {
     spacing: 20,
     reach: 0.4,
     colour: '#ffe0bd',
-    intensity: 42,
-    range: 10,
+    intensity: 80,
+    range: 11,
     bothSides: false,
   },
   /** Metres back from the kerb face to the column's centre. */

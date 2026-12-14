@@ -186,18 +186,20 @@ the main road (4000 K), 8 m every 24 m on the shopping street (2700 K), 6 m ever
 
 ---
 
-## 6. Budgets (harness, 844x390, measured with `renderer.info`)
+## 6. Budgets (harness, measured with `renderer.info`, 14 December)
 
-| Scene                                | Draw calls    | Triangles     | Road textures |
-| ------------------------------------ | ------------- | ------------- | ------------- |
-| Junction (crossroads, 340 m x 300 m) | see hand-back | see hand-back | 11.3 MB       |
-| Residential street (240 m, curved)   | see hand-back | see hand-back | 11.3 MB       |
+Whole frame, including the harness's stand-in buildings, sky and lamps; the
+road itself is always **seven** draw calls and streetlights four (five at night
+with their glow sprites).
 
-The road itself is always **seven** draw calls (plus its shadow pass for the
-kerb); streetlights five. Numbers in the hand-back include the harness's
-stand-in buildings and sky.
+| Scene                                                              | Draw calls (day / night) | Triangles (day / night) | Road textures (GPU, with mips) |
+| ------------------------------------------------------------------ | ------------------------ | ----------------------- | ------------------------------ |
+| Signalled crossroads, main road and shopping street, 340 m x 300 m | 24 / 18                  | 61,544 / 43,076         | 11.3 MB                        |
+| Curved residential street, 240 m, with lots                        | 23 / 17                  | 19,118 / 13,894         | 11.3 MB                        |
 
----
+Day counts include the sun's shadow pass.
+First-load cost of the road's textures: 0
+bytes (generated at load).
 
 ## 7. The signal contract (with Lane 12)
 

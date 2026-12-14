@@ -23,7 +23,7 @@ Screens: `docs/screens/roads/`.
       (`sim/road/signal.ts`). Tested (`signal.test.ts`).
 - [x] Layout: junction footprints from kerb arcs, kerb runs, crossings, paint
       (centre, lane, edge, stop, give-way, zebra, arrows, cycle lanes, medians).
-      Tested (`layout.test.ts`), shot (`docs/screens/roads/junction-*`).
+      Tested (`layout.test.ts`), shot (`docs/screens/roads/junction-*.jpg`).
 - [x] Kerb profile with bevel, gutter, dropped kerbs with ramps, tactile
       paving, footway slabs following the kerb, verges, planted medians. Tested,
       shot (`junction-day-*`, `residential-day-*`).

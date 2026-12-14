@@ -5,12 +5,14 @@
  * scene that holds it (`MallLight.tsx` in the harness).
  */
 
+import { useSoundZone } from '../../audio/engine/hooks.ts';
 import { EntranceDoors, type Sensed } from './EntranceDoors.tsx';
 import { Escalators } from './Escalators.tsx';
 import { FloorProbe } from './FloorProbe.tsx';
 import { type LiftDesk, Lifts } from './Lifts.tsx';
-import { MallPlanting } from './MallPlanting.tsx';
 import { MallShell } from './MallShell.tsx';
+import { ParkedCars } from './ParkedCars.tsx';
+import { ShopFronts } from './ShopFronts.tsx';
 
 interface MallProps {
   /** Where lift calls are posted and car states read. */
@@ -21,13 +23,32 @@ interface MallProps {
   readonly sensed: () => readonly Sensed[];
   /** Whether the lifts take a round of shoppers' calls on their own. */
   readonly ambient: boolean;
+  /** After dark: the signs switch to their night faces. */
+  readonly night: boolean;
+  /** The hour of day, for shop hours. */
+  readonly hour: number;
+  /** Pressing a shop's doorway. */
+  readonly onEnterUnit?: (unitId: string) => void;
 }
 
-export function Mall({ desk, seconds, sensed, ambient }: MallProps): React.JSX.Element {
+/** The atrium's sound zone, while the mall is the place the ear is in. */
+const ZONE = 'mall-atrium';
+
+export function Mall({
+  desk,
+  seconds,
+  sensed,
+  ambient,
+  night,
+  hour,
+  onEnterUnit,
+}: MallProps): React.JSX.Element {
+  useSoundZone(ZONE);
   return (
     <group>
-      <MallShell />
-      <MallPlanting />
+      <MallShell hour={hour} />
+      <ParkedCars />
+      <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />
       <Lifts desk={desk} ambient={ambient} seconds={seconds} />
       <EntranceDoors sensed={sensed} />

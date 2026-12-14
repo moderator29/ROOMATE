@@ -12,42 +12,69 @@ import type { MallMaterialKey } from './mallMaterials.ts';
 
 type Builder = MallBuilder<MallMaterialKey>;
 
-/**
- * An indoor tree's crown: many small lumps of leaves in an open, uneven
- * dome, two greens mixed, placed by a seeded hash so every tree differs
- * and every load draws the same tree.
- */
-function crown(b: Builder, cx: number, cz: number, seed: number): void {
+/** A seeded hash: every tree differs, and every load draws the same tree. */
+function seededNext(seed: number): () => number {
   let s = Math.abs(Math.floor(seed * 9301)) % 233280;
-  const next = (): number => {
+  return () => {
     s = (s * 9301 + 49297) % 233280;
     return s / 233280;
   };
-  for (let i = 0; i < 34; i += 1) {
-    const angle = next() * Math.PI * 2;
-    const reach = Math.sqrt(next()) * 1.9;
-    const y = 5.3 + next() * 2.6 - (reach / 1.9) * 0.6;
-    const radius = 0.38 + next() * 0.32;
-    b.blob(
-      next() < 0.55 ? 'leaf' : 'leafDark',
-      cx + Math.cos(angle) * reach,
-      y,
-      cz + Math.sin(angle) * reach,
-      radius,
-      0.8,
-      i,
-    );
-  }
-  for (let i = 0; i < 5; i += 1) {
-    const angle = (i / 5) * Math.PI * 2 + 0.4;
+}
+
+/**
+ * An indoor tree's crown: leaf cards (`leafCard`, alpha-tested) crossed at
+ * every angle inside an open, uneven dome on five limbs, so it reads as a
+ * fig in a mall and not as a ball of lumps. A stand-in until Cloud D's
+ * approved plants land in `plantingModel.ts`.
+ */
+function crown(b: Builder, cx: number, cz: number, seed: number): void {
+  const next = seededNext(seed);
+  const limbs = 5;
+  for (let i = 0; i < limbs; i += 1) {
+    const angle = (i / limbs) * Math.PI * 2 + 0.4;
     b.sweep(
       'bark',
       [
-        [0, 4.2],
-        [1.2, 5.4],
+        [0, 4.4],
+        [0.8, 5.4],
+        [1.4, 6.1],
       ],
       { height: 0.07, depth: 0.07 },
       { x: cx, z: cz, rotY: angle },
+    );
+  }
+  for (let i = 0; i < 150; i += 1) {
+    const angle = next() * Math.PI * 2;
+    const reach = Math.sqrt(next()) * 2.1;
+    const y = 5.2 + next() * 2.8 - (reach / 2.1) * 0.9;
+    const size = 1.0 + next() * 0.6;
+    b.card(
+      'leafCard',
+      cx + Math.cos(angle) * reach,
+      y,
+      cz + Math.sin(angle) * reach,
+      size,
+      size,
+      next() * Math.PI,
+      (next() - 0.5) * 1.4,
+    );
+  }
+}
+
+/** A low clump of leaf cards in a planter or trough. */
+function clump(b: Builder, x: number, y: number, z: number, spread: number, seed: number): void {
+  const next = seededNext(seed);
+  for (let i = 0; i < 7; i += 1) {
+    const size = 0.45 + next() * 0.25;
+    b.card(
+      'leafCard',
+      x + (next() - 0.5) * spread,
+      y + size * 0.35,
+      z + (next() - 0.5) * spread * 0.6,
+      size,
+      size,
+      next() * Math.PI,
+      (next() - 0.5) * 0.9,
     );
   }
 }
@@ -71,8 +98,8 @@ export function buildMallPlanting(b: Builder): void {
     const span = r.x1 - r.x0 - 1;
     for (let i = 0; i < 6; i += 1) {
       const x = r.x0 + 0.8 + (span * i) / 5;
-      b.blob(i % 2 === 0 ? 'leaf' : 'leafDark', x, rim + 0.1, r.z0 + 0.7, 0.38, 0.75, i);
-      b.blob(i % 2 === 0 ? 'leafDark' : 'leaf', x + 0.3, rim + 0.1, r.z1 - 0.7, 0.38, 0.75, i + 3);
+      clump(b, x, rim - 0.1, r.z0 + 0.7, 0.9, i * 13 + r.x0);
+      clump(b, x + 0.3, rim - 0.1, r.z1 - 0.7, 0.9, i * 17 + r.x1);
     }
   }
   /* Planters with grasses along the galleries' glass, every other bay. */
@@ -81,7 +108,7 @@ export function buildMallPlanting(b: Builder): void {
     for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
       for (const x of [-18.75, 11.25]) {
         b.span('darkMetal', x - 1.2, y, z - 0.4, x + 1.2, y + 0.5, z + 0.4);
-        for (let i = 0; i < 4; i += 1) b.blob('leaf', x - 0.9 + i * 0.6, y + 0.55, z, 0.34, 0.9, i);
+        for (let i = 0; i < 4; i += 1) clump(b, x - 0.9 + i * 0.6, y + 0.45, z, 0.5, i * 7 + x + z);
       }
     }
   }

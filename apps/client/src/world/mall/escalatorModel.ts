@@ -77,12 +77,33 @@ export function buildEscalator(
       { height: 0.78, depth: 0.02 },
       at(side * railZ),
     );
+    /* The side cladding: satin white panels with dark joints every 1.2 m, a
+       brushed deck edge on top, so the truss reads as a made thing in the void. */
     shell.sweep(
-      'steel',
+      'plaster',
       lifted(line(path, -0.9, path.run + 0.9, -0.55)),
       { height: 1.3, depth: 0.04 },
       at(side * outer),
     );
+    shell.sweep(
+      'steel',
+      lifted(line(path, -0.9, path.run + 0.9, 0.06)),
+      { height: 0.08, depth: 0.06 },
+      at(side * (outer + 0.01)),
+    );
+    for (let u = 0.6; u < path.run; u += 1.2) {
+      const h = heightAt(path, u);
+      const cos = Math.cos(rotY);
+      shell.box(
+        'darkMetal',
+        def.x + u * cos,
+        y + h - 0.55,
+        def.z + side * (outer + 0.025),
+        0.03,
+        1.25,
+        0.01,
+      );
+    }
     const rail = line(path, -0.75, path.run + 0.75, ESCALATOR.handrailHeight);
     const first = rail[0];
     const last = rail[rail.length - 1];
@@ -101,9 +122,16 @@ export function buildEscalator(
   }
   /* The clad truss under the incline, and its soffit. */
   shell.sweep(
-    'steel',
+    'plaster',
     lifted(line(path, 0.2, path.run - 0.2, -0.62)),
     { height: 0.95, depth: ESCALATOR.overallWidth - 0.02 },
+    at(0),
+  );
+  /* A light line down the soffit, so from below it reads as an escalator, not a slab. */
+  shell.sweep(
+    'lightLine',
+    lifted(line(path, 0.6, path.run - 0.6, -1.105)),
+    { height: 0.02, depth: 0.12 },
     at(0),
   );
   /* Landing plates with their comb strips, flush with the floor at each end. */

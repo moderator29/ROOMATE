@@ -70,7 +70,7 @@ function speckle(
 
 /** Pale warm terrazzo in 1.2 m tiles, two by two per picture, with hairline joints. */
 export function terrazzoTexture(): Texture {
-  const size = 1024;
+  const size = 512;
   const [element, context] = canvas(size);
   const random = seeded(11);
   const tile = size / 2;
@@ -96,7 +96,7 @@ export function terrazzoTexture(): Texture {
     [0.6, 2.2],
     random,
   );
-  speckle(context, size, 900, ['#5d5a57', '#7f776c', '#efe9df', '#9a8d7a'], [2, 4.5], random);
+  speckle(context, size, 260, ['#5d5a57', '#7f776c', '#efe9df', '#9a8d7a'], [2, 4.5], random);
   context.fillStyle = 'rgba(58, 52, 46, 0.8)';
   for (let k = 0; k <= 2; k += 1) {
     context.fillRect(k * tile - 1.5, 0, 3, size);
@@ -107,12 +107,12 @@ export function terrazzoTexture(): Texture {
 
 /** A dark honed stone for the inlay bands and the edges of the void. */
 export function darkStoneTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(23);
   context.fillStyle = '#3b3a3a';
   context.fillRect(0, 0, size, size);
-  speckle(context, size, 5000, ['#2a2a2b', '#4c4b4a', '#575553', '#302f2f'], [0.6, 1.8], random);
+  speckle(context, size, 1300, ['#2a2a2b', '#4c4b4a', '#575553', '#302f2f'], [0.6, 1.8], random);
   speckle(context, size, 300, ['#6b6966', '#1f1f20'], [1.5, 3], random);
   context.fillStyle = 'rgba(20, 20, 20, 0.6)';
   context.fillRect(0, 0, size, 2);
@@ -122,7 +122,7 @@ export function darkStoneTexture(): Texture {
 
 /** Limestone cladding in 1.2 x 0.6 m panels with shadow joints. */
 export function limestoneTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(37);
   const w = size / 2;
@@ -159,7 +159,7 @@ export function limestoneTexture(): Texture {
 
 /** Warm oak slats, 100 mm on a 120 mm pitch, with dark shadow gaps between. */
 export function timberSlatTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(53);
   context.fillStyle = '#1b1612';
@@ -220,7 +220,7 @@ export function brushedTexture(): Texture {
 
 /** A glass curtain wall seen from across the plaza: 1.5 m panes, 3.5 m floors, some offices lit. */
 export function curtainWallTexture(): Texture {
-  const size = 512;
+  const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(97);
   const cols = 8;
@@ -247,5 +247,101 @@ export function curtainWallTexture(): Texture {
   for (let r = 0; r <= rows; r += 1) context.fillRect(0, r * h - 5, size, 10);
   const texture = finish(element, 1, true);
   texture.repeat.set(1 / 12, 1 / 28);
+  return texture;
+}
+
+/**
+ * A spray of broad indoor leaves on a clear ground, for leaf cards: each
+ * leaf a pointed oval with a lighter midrib and a darker edge, overlapping
+ * at every angle, so a crown of crossed cards reads as foliage and not as
+ * a ball. Alpha-tested, never blended, so it costs no sorting.
+ */
+export function leafSprayTexture(): Texture {
+  const size = 256;
+  const [element, context] = canvas(size);
+  const random = seeded(131);
+  context.clearRect(0, 0, size, size);
+  const greens = ['#3f6b31', '#4d7c39', '#5a8a42', '#355d2a', '#6a9a4c', '#2f5226'];
+  for (let i = 0; i < 70; i += 1) {
+    const cx = size * (0.12 + random() * 0.76);
+    const cy = size * (0.12 + random() * 0.76);
+    const length = 21 + random() * 23;
+    const width = length * (0.34 + random() * 0.12);
+    const angle = random() * Math.PI * 2;
+    context.save();
+    context.translate(cx, cy);
+    context.rotate(angle);
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.quadraticCurveTo(0, -width, length / 2, 0);
+    context.quadraticCurveTo(0, width, -length / 2, 0);
+    context.fillStyle = greens[Math.floor(random() * greens.length)] ?? '#4d7c39';
+    context.fill();
+    context.strokeStyle = 'rgba(20, 40, 15, 0.5)';
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.strokeStyle = 'rgba(190, 215, 150, 0.45)';
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.lineTo(length / 2 - 4, 0);
+    context.stroke();
+    const sheen = context.createLinearGradient(0, -width, 0, width);
+    sheen.addColorStop(0, 'rgba(255,255,230,0.18)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.12)');
+    context.fillStyle = sheen;
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.quadraticCurveTo(0, -width, length / 2, 0);
+    context.quadraticCurveTo(0, width, -length / 2, 0);
+    context.fill();
+    context.restore();
+  }
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * Glasswharf's hoarding for a shuttered unit: the building's own wordmark
+ * and a mark of three glass panes on warm charcoal, edged in brass. No
+ * words beyond the name, so it reads the same in every language.
+ */
+export function hoardingTexture(): Texture {
+  const width = 1024;
+  const height = 512;
+  const element = document.createElement('canvas');
+  /* Drawn at half size: a hoarding is read from the gallery, never up close. */
+  element.width = width / 2;
+  element.height = height / 2;
+  const context = element.getContext('2d');
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  if (context === null) return texture;
+  context.scale(0.5, 0.5);
+  const ground = context.createLinearGradient(0, 0, 0, height);
+  ground.addColorStop(0, '#2e2a26');
+  ground.addColorStop(1, '#221f1c');
+  context.fillStyle = ground;
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = '#b8925a';
+  context.lineWidth = 6;
+  context.strokeRect(24, 24, width - 48, height - 48);
+  const paneW = 34;
+  for (let i = 0; i < 3; i += 1) {
+    const x = width / 2 - paneW * 1.9 + i * paneW * 1.3;
+    const h = 120 - i * 22;
+    context.fillStyle = i === 1 ? '#d9c39a' : '#b8925a';
+    context.beginPath();
+    context.roundRect(x, 150 + (120 - h), paneW, h, 6);
+    context.fill();
+  }
+  context.fillStyle = '#efe6d6';
+  context.font = '600 64px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.letterSpacing = '18px';
+  context.fillText('GLASSWHARF', width / 2, 360);
   return texture;
 }

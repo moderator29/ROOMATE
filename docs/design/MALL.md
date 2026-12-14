@@ -1,4 +1,4 @@
-# The mall: Quay Galleria (Lane 20, 14 December 2026)
+# The mall: Glasswharf (Lane 20, 14 December 2026)
 
 The mall is the inside of Lane 11's plaza complex in Tower Quay. Lane 11 owns the
 plaza outside, the brand bible and the shops' own fit-outs and menus; Lane 10 owns
@@ -246,3 +246,92 @@ in Tower Quay.
 | Lane 15 | Destination registry                                | Registers the mall once `docs/design/MAP.md` exists.                |
 | Lane 3  | Scale table `content/world/scale.ts`                | Not merged. Storey heights follow the BUILD-FLOW ruling.            |
 | Lane 16 | Mall ambience, escalator hum, lift chime            | Requested.                                                          |
+
+## 9. The unit-slot contract (for Lane 11)
+
+**One name.** The mall is the inside of **Glasswharf**, Lane 11's plaza complex
+(`docs/design/PLAZA-COMPLEX.md`); `MALL_NAME` is `'Glasswharf'`. Its levels map
+one to one: Lane 11's L0, L1 and L2 are the mall's `g`, `l1` and `l2`, and its B1
+car park is reached from the mall's `p1` lift lobby. One difference stays open
+for Lane 11: the mall's storey is 5.5 m on every level (accepted by the
+coordinator), where §1 of the complex plan gives 4.5 m and 5.0 m.
+
+**Where the data is.** `packages/content/src/mall/units.ts`:
+
+- `MALL_UNITS: ShopUnitSlot[]`, with id, level, side (`south`, `north` or `east`
+  for an anchor), frontage `x0..x1`, the `category` the slot is laid out for (a
+  `BrandCategory` from the bible) and `brandId` (a bible id, or `null` when it is
+  shuttered).
+- `unitContract(slot)`, everything needed to fit a brand, derived from the slot
+  so that it can never disagree with the shell:
+
+| Field         | What it is                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `plan`        | The unit's rectangle on plan, metres, mall origin                                            |
+| `floorY`      | Its finished floor height                                                                    |
+| `frontage`    | Width of the front, pier to pier: 7.5 m standard, 15 m double; anchors 24 m                  |
+| `depth`       | Shop line to rear wall: 10 m standard, 10 m deep by 44 m wide for an anchor                  |
+| `clearHeight` | Floor to the dropped ceiling: 4.65 m                                                         |
+| `front`       | Middle of the front at floor level, and its outward normal (`nx`, `nz`), facing the gallery  |
+| `door`        | The open doorway centred on `front`: up to 2.6 m wide, 3.4 m high                            |
+| `sign`        | The sign zone on the fascia: centre and size (frontage less the piers, by 0.8 m), facing out |
+
+- `MALL_FRONT`: the front's fixed numbers (pier 0.35 m, glazing to 3.4 m, sign
+  band 0.8 m, door, clear height).
+
+**Rules for a tenant.**
+
+- The sign is drawn into the sign zone by Lane 11's pipeline (`signSvg`, through
+  `signAtlas`), day and night; nothing else goes on the band.
+- The frame round the glass takes the brand's `signage.finish`; the fluted brass
+  pilasters either side belong to the mall and stay.
+- The fit-out stays inside `plan`, below `clearHeight`, and keeps a 1.2 m clear
+  walk from the doorway into the shop.
+- A food-court slot (`category: 'food-court'`) is one of Forkyard's `tenants`; any
+  other slot holds a brand of exactly its category. `mall.test.ts` checks both.
+- A shuttered unit (`brandId: null`) shows a closed shutter and Glasswharf's own
+  hoarding, never "coming soon".
+
+## 10. Shop units dressed (item 2)
+
+- **Signs** are Lane 11's: `signSvg` faces painted into one `signAtlas` per time
+  of day (`signTextures.ts`), one quad per unit on the fascia's sign zone and the
+  same sign on the back wall, read through the glass. Night swaps the atlas and
+  turns the signs' own light up.
+- **Fronts** keep the mall's fluted brass pilasters; inside them each tenant's
+  portal and threshold are in its `signage.finish` (painted ones in its primary).
+- **Fit-outs** by category (`shopFit.ts`), in the brand's palette and neutrals:
+  rails, folded tables and window figures for fashion and sportswear; shoe walls;
+  demo tables and a screen wall for electronics; shelving and gondolas for
+  pharmacy, beauty, books and the supermarket; counter, menu boards and tables
+  for cafes; counter, boards and a steel kitchen for Forkyard's counters; chairs
+  and mirrors for the barber; teller counter and cash machines for the bank;
+  machines for the gym; cabinets for the arcade; room sets for home; buckets for
+  the florist; poster cases and a desk for the cinema's frontage. A stand-in for
+  Lane 11's modules on Lane 7's kit, built against the same contract.
+- **Shuttered** units have a roller shutter behind the glass and Glasswharf's
+  hoarding: the name and a mark, no other words.
+- **Browse and buy**: pressing a doorway opens the shop's sheet (`ShopSheet.tsx`,
+  the design system's sheet, button and coin chip). It lists the brand's menu and
+  shelf lines at honest prices (`unitLines`); Buy calls `buyInUnit`, which refuses
+  another brand's line and otherwise goes through `buyItem` and the one wallet.
+  "In your bag. Paid 49." shows only after the purchase returned `ok`.
+- **Sound**: the lifts chime (`liftDing`, Lane 16's) at the doors as a car comes
+  level. Mall sound zones and the escalator's building sound wait for Lane 16's
+  zone table and `BUILDING_SOUND`.
+
+## 11. Lane 9's critique, answered (P1s before 2a)
+
+| Send-back                                 | What changed                                                                                                                                                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blank shopfronts                          | Every unit is let (signs, brand-coloured walls, stocked fit-outs) or shuttered with Glasswharf's hoarding; shops outside their `hours` drop a shutter behind the glass                                                                              |
+| The nearest unit reads as an empty box    | Brand dressing on every let unit: primary feature wall, secondary side walls, a floor field, a lit cove; Velvet Hour moved into the gallery's near bay                                                                                              |
+| Flat escalator slab in the entrance frame | Side cladding is satin white with dark joints every 1.2 m and a brushed deck edge; a light line runs down the soffit; steps, comb plates and glass balustrades as before                                                                            |
+| Night looks like day                      | After dark the skylight glass turns deep blue, the fill light and the reflections drop, the light lines and lit signs carry the space, and shut shops are shuttered                                                                                 |
+| Empty parking                             | P1 is a car park (`carParkModel.ts`): deck, painted bays, one-way aisle and arrows, banded columns with level plates, strip lights under a 2.6 m soffit, a pay machine, a trolley bay, parked cars from Lane 19, glazed lobby doors                 |
+| 10.7 MB of textures against 8 MB          | Canvas textures halved; one half-size sign atlas for the time of day: **6.3 MB** for the whole mall. They are drawn at load, never downloaded (no first-load bytes, so not KTX2), and the mall loads as its own place after the first screen        |
+| Draw calls                                | Shell, planting, shop fronts and the car park are one static batch, one mesh per material. Target 150: atrium about 145, gallery about 128; parking about 165 with its cars (each car is Lane 19's, drawn at the far detail beyond the two nearest) |
+| Wide lens leaning the columns             | Review cameras at a 50 degree field of view                                                                                                                                                                                                         |
+| Nobody in the mall                        | Item 9, with Lane 1's people-in-a-place and Lane 22's staff, at the neat-street caps                                                                                                                                                                |
+
+The atrium is the sound zone `mall-atrium` (`useSoundZone` in `Mall.tsx`).

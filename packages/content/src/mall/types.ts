@@ -1,3 +1,5 @@
+import type { BrandCategory } from '../brands/types.js';
+
 /**
  * The shape of the mall: levels, the atrium void, galleries, bridges,
  * escalators, lifts, entrances and the shop units Lane 11's brands fill.
@@ -64,35 +66,20 @@ export interface LiftDef {
 export type MallSide = 'north' | 'south';
 
 /**
- * The kind of tenant a unit is laid out for. Lane 11 matches brands to
- * slots by this; the mall never names a brand itself.
+ * A shop unit: the shell Lane 11's brand fits out. The contract Lane 11
+ * places tenants against is `unitContract` in `units.ts` and `docs/design/MALL.md` §9.
  */
-export type UnitCategory =
-  | 'fashion'
-  | 'shoes'
-  | 'electronics'
-  | 'beauty'
-  | 'sportswear'
-  | 'pharmacy'
-  | 'books'
-  | 'home'
-  | 'phones'
-  | 'cafe'
-  | 'supermarket'
-  | 'food-counter'
-  | 'cinema'
-  | 'service';
-
-/** A shop unit: the shell Lane 11's brand fits out. */
 export interface ShopUnitSlot {
   readonly id: string;
   readonly level: MallLevelId;
-  readonly side: MallSide;
-  /** Frontage along the gallery. */
+  /** Which gallery the front faces from; anchors stand at the east end. */
+  readonly side: MallSide | 'east';
+  /** Frontage along the gallery, west to east (for an anchor, the unit's own x span). */
   readonly x0: number;
   readonly x1: number;
-  readonly category: UnitCategory;
-  /** The brand in it, from Lane 11's bible, or null until it is let. */
+  /** The kind of tenant the slot is laid out for, in the brand bible's own words. */
+  readonly category: BrandCategory;
+  /** The tenant from Lane 11's bible, or null while the unit is shuttered. */
   readonly brandId: string | null;
 }
 

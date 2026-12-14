@@ -16,6 +16,7 @@ import {
   Float32BufferAttribute,
   Matrix4,
   Quaternion,
+  PlaneGeometry,
   TorusGeometry,
   Vector3,
 } from 'three';
@@ -28,6 +29,8 @@ export interface PieceOptions {
   readonly rotZ?: number;
   /** Shift the U coordinate, metres: to run a pattern on along a path. */
   readonly uOffset?: number;
+  /** A colour for every vertex of the piece, linear 0..1: goods on a shelf, a garment. */
+  readonly colour?: readonly [number, number, number];
 }
 
 /**
@@ -83,6 +86,13 @@ const rotation = new Quaternion();
 const euler = new Euler(0, 0, 0, 'YZX');
 const scale = new Vector3(1, 1, 1);
 
+function paint(geometry: BufferGeometry, colour: readonly [number, number, number]): void {
+  const count = geometry.getAttribute('position').count;
+  const values = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) values.set(colour, i * 3);
+  geometry.setAttribute('color', new Float32BufferAttribute(values, 3));
+}
+
 export class MallBuilder<Key extends string> {
   private readonly pieces = new Map<Key, BufferGeometry[]>();
 
@@ -98,9 +108,31 @@ export class MallBuilder<Key extends string> {
     rotation.setFromEuler(euler);
     matrix.compose(new Vector3(x, y, z), rotation, scale);
     geometry.applyMatrix4(matrix);
+    const colour = options?.colour;
+    if (colour !== undefined) paint(geometry, colour);
     const list = this.pieces.get(key);
     if (list === undefined) this.pieces.set(key, [geometry]);
     else list.push(geometry);
+  }
+
+  /**
+   * A flat card standing at its centre, turned `rotY` about the vertical and
+   * tipped `tilt` from upright: leaves, posters, a printed panel.
+   */
+  card(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rotY: number,
+    tilt = 0,
+    options?: PieceOptions,
+  ): void {
+    const geometry = new PlaneGeometry(w, h);
+    geometry.rotateX(tilt);
+    this.add(key, geometry, x, y, z, { ...options, rotY, rotZ: 0 });
   }
 
   /** A box by its centre and size. */
@@ -119,7 +151,16 @@ export class MallBuilder<Key extends string> {
   }
 
   /** A box by its corners: the plain way to lay a slab or a wall. */
-  span(key: Key, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
+  span(
+    key: Key,
+    x0: number,
+    y0: number,
+    z0: number,
+    x1: number,
+    y1: number,
+    z1: number,
+    options?: PieceOptions,
+  ): void {
     this.box(
       key,
       (x0 + x1) / 2,
@@ -128,6 +169,7 @@ export class MallBuilder<Key extends string> {
       Math.abs(x1 - x0),
       Math.abs(y1 - y0),
       Math.abs(z1 - z0),
+      options,
     );
   }
 
@@ -219,6 +261,10 @@ export class MallBuilder<Key extends string> {
   build(): Map<Key, BufferGeometry> {
     const out = new Map<Key, BufferGeometry>();
     for (const [key, list] of this.pieces) {
+      /* A key that carries colours carries them on every piece: white where none was given. */
+      if (list.some((piece) => piece.hasAttribute('color'))) {
+        for (const piece of list) if (!piece.hasAttribute('color')) paint(piece, [1, 1, 1]);
+      }
       /* Lumps come unindexed; mix them with boxes only after dropping every index. */
       const mixed = list.some((piece) => piece.index === null);
       const ready = mixed

@@ -9,7 +9,10 @@ import {
   MALL_UNITS,
   MALL_VOID,
   mallLevelY,
+  MALL_FRONT,
+  unitContract,
 } from './index.js';
+import { brandById } from '../brands/index.js';
 import { MALL_STOREY } from './tuning.js';
 
 describe('Quay Galleria layout', () => {
@@ -61,12 +64,72 @@ describe('Quay Galleria layout', () => {
     for (const unit of MALL_UNITS) {
       expect(unit.x0).toBeGreaterThanOrEqual(MALL_FOOTPRINT.x0);
       expect(unit.x1).toBeLessThanOrEqual(MALL_FOOTPRINT.x1);
-      expect(unit.brandId).toBeNull();
       for (const other of MALL_UNITS) {
         if (other === unit || other.level !== unit.level || other.side !== unit.side) continue;
         expect(unit.x1 <= other.x0 || other.x1 <= unit.x0).toBe(true);
       }
     }
     expect(new Set(MALL_UNITS.map((unit) => unit.id)).size).toBe(MALL_UNITS.length);
+  });
+});
+
+describe('Glasswharf tenants', () => {
+  const forkyard = brandById('forkyard');
+
+  it('lets every unit to a brand that exists and fits the slot, or shutters it', () => {
+    for (const unit of MALL_UNITS) {
+      if (unit.brandId === null) continue;
+      const brand = brandById(unit.brandId);
+      expect(brand, unit.id).toBeDefined();
+      if (unit.category === 'food-court') expect(forkyard?.tenants).toContain(unit.brandId);
+      else expect(brand?.category, unit.id).toBe(unit.category);
+    }
+  });
+
+  it("puts Forkyard's eight counters on Level 2, each once", () => {
+    const counters = MALL_UNITS.filter((unit) => unit.category === 'food-court');
+    expect(counters.every((unit) => unit.level === 'l2')).toBe(true);
+    expect(new Set(counters.map((unit) => unit.brandId))).toEqual(new Set(forkyard?.tenants));
+    expect(counters).toHaveLength(forkyard?.tenants?.length ?? -1);
+  });
+
+  it("keeps Lane 11's named tenants on the levels their plan gives them", () => {
+    const plan: Readonly<Record<string, string>> = {
+      'aisle-nine': 'g',
+      fullbar: 'g',
+      laceway: 'g',
+      copperhold: 'g',
+      'mirror-test': 'l1',
+      'velvet-hour': 'l1',
+      'well-kept': 'l1',
+      'short-back': 'l1',
+      'quiet-please': 'l2',
+    };
+    for (const [brandId, level] of Object.entries(plan)) {
+      expect(
+        MALL_UNITS.some((unit) => unit.brandId === brandId && unit.level === level),
+        brandId,
+      ).toBe(true);
+    }
+  });
+
+  it('shutters only a few units', () => {
+    const shut = MALL_UNITS.filter((unit) => unit.brandId === null);
+    expect(shut.length).toBeGreaterThan(0);
+    expect(shut.length / MALL_UNITS.length).toBeLessThan(0.2);
+  });
+
+  it('gives every unit a contract with a door inside its front and a sign over the glass', () => {
+    for (const unit of MALL_UNITS) {
+      const contract = unitContract(unit);
+      expect(contract.door.width).toBeLessThan(contract.frontage);
+      expect(contract.sign.width).toBeGreaterThan(1);
+      expect(contract.sign.y - contract.floorY).toBeGreaterThan(MALL_FRONT.doorHeight);
+      expect(contract.sign.y - contract.floorY + contract.sign.height / 2).toBeLessThanOrEqual(
+        contract.clearHeight + 1e-9,
+      );
+      expect(Math.abs(contract.front.nx) + Math.abs(contract.front.nz)).toBe(1);
+      expect(contract.depth).toBeGreaterThanOrEqual(10);
+    }
   });
 });

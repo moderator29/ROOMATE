@@ -10,17 +10,25 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { ACESFilmicToneMapping, Vector3 } from 'three';
-import { MALL_LEVELS, MALL_LIFT_TUNING, MALL_LIFTS, MALL_NAME } from '@roomate/content';
-import { liftDisplayStop, liftSpec } from '@roomate/sim';
+import {
+  MALL_LEVELS,
+  MALL_LIFT_TUNING,
+  MALL_LIFTS,
+  MALL_NAME,
+  MALL_UNITS,
+  brandById,
+} from '@roomate/content';
+import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import type { Sensed } from '../EntranceDoors.tsx';
 import { LiftDesk } from '../Lifts.tsx';
 import { Mall } from '../Mall.tsx';
 import { MallLight } from '../MallLight.tsx';
 import { MallOutside } from '../MallOutside.tsx';
+import { ShopSheet } from '../ShopSheet.tsx';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
-import '../../../styles/tokens.css';
+import '../../../styles/global.css';
 import './harness.css';
 
 function query(name: string): string | null {
@@ -78,6 +86,20 @@ export function MallHarness(): React.JSX.Element {
   const target = useMemo(() => new Vector3(...framing.target), [framing]);
   const southLift = MALL_LIFTS[0];
 
+  const night = hour < 7 || hour >= 19;
+  /* A shopper's purse and bag: the sim's own wallet, opened with 300 Coins. */
+  const [holdings, setHoldings] = useState<Holdings>(() => ({
+    wallet: openWallet('shopper', 30_000, { day: 1, minuteOfDay: hour * 60 }),
+    inventory: emptyInventory(),
+  }));
+  const [unitId, setUnitId] = useState<string | null>(query('shop'));
+  const brand = useMemo(() => {
+    const unit = MALL_UNITS.find((entry) => entry.id === unitId);
+    return unit?.brandId === undefined || unit.brandId === null
+      ? null
+      : (brandById(unit.brandId) ?? null);
+  }, [unitId]);
+
   return (
     <div className="mall-harness">
       <Canvas
@@ -87,7 +109,15 @@ export function MallHarness(): React.JSX.Element {
         camera={{ fov: framing.fov, near: 0.1, far: 600, position: [...framing.position] }}
       >
         <MallLight hour={hour} />
-        <Mall desk={desk} seconds={seconds} sensed={readSensed} ambient />
+        <Mall
+          desk={desk}
+          seconds={seconds}
+          sensed={readSensed}
+          ambient
+          night={night}
+          hour={hour}
+          onEnterUnit={setUnitId}
+        />
         <MallOutside hour={hour} />
         <CameraSensor into={sensed} />
         <OrbitControls target={target} enableDamping={false} />
@@ -121,6 +151,13 @@ export function MallHarness(): React.JSX.Element {
           )}
         </div>
       ) : null}
+      <ShopSheet
+        brand={brand}
+        holdings={holdings}
+        at={{ day: 1, minuteOfDay: hour * 60 }}
+        onHoldings={setHoldings}
+        onClose={() => setUnitId(null)}
+      />
     </div>
   );
 }

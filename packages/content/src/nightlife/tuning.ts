@@ -109,6 +109,7 @@ export const NIGHT_LINES = {
   doorOnly: 'No tickets for this one. Pay at the door.',
   notOnMenu: 'Not on the menu here.',
   barShut: 'The bar is shut.',
+  notIn: 'The bar serves the people inside. Door first.',
 } as const;
 
 /** The quarter's colour on the map and in accents: neon magenta. */

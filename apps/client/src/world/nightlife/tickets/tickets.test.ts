@@ -125,7 +125,11 @@ describe('the ticket store, online in a flat', () => {
 
   it('sends the intent, holds nothing until ticketBought, and touches no local coins', () => {
     const sent: [string, string][] = [];
-    ticketWire.plug((eventId, requestId) => sent.push([eventId, requestId]));
+    ticketWire.plug({
+      buyTicket: (eventId, requestId) => sent.push([eventId, requestId]),
+      enterVenue: () => undefined,
+      orderDrink: () => undefined,
+    });
     useNetStore.getState().setStatus('connected');
     const night = event(`headliner:${String(SATURDAY)}`);
     useTickets.getState().buy(night, AFTERNOON, 'press-3');

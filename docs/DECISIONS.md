@@ -2244,3 +2244,16 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
+
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers.**
+  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.

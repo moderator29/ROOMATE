@@ -732,13 +732,23 @@ Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branches `lane16-sound`, `lane16-s
       Tests: `rules.test.ts` "buildings that go up". Needs Lane 10's places
       to name the zones and register the escalators.
 
+Placeholders, synthesised by us so the engine has something to play; each
+is **Needs improvement**, owner **Lane 29** (replace at the shipped-game bar
+under the same id, through SOUND.md §14b):
+
+- [ ] Club stems: `club-deep-*` (The Deep End) and `club-air-*` (Thin Air).
+- [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
+- [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
+- [ ] Earlier synthesis: `tone-ward`, `monitor-beep`, `call-chime`, the
+      flat's room tones (`tone-room`, `tone-kitchen`, `tone-bathroom`,
+      `tone-balcony`) and `tone-street`.
+
 **Lane 16 queue, in order (founder's "deep queues" ruling, 14 Dec):**
 
-1. [ ] Every zone proven in the browser — **In progress**: flat, Row,
-       square, grocer, Mend reception and ward proven with the probe; Number
-       14's stairwell, the side-street zone, Lampside and the clubs by the
-       debug import only. Needs a debug hook to stand in each and a probe
-       e2e (`tests/e2e/sound.spec.ts`).
+1. [x] Every zone proven in the browser — **Tested**: all twelve zones
+       play their own beds and hear their district through the walls,
+       `tests/e2e/sound-zones.spec.ts` (12 passed, phone 844x390), with the
+       dev-only `?soundZone=` instrument; `tests/e2e/sound.spec.ts` 5 passed.
 2. [x] Night beds per district (above).
 3. [x] Club music for Lane 13 (above). Lane 13 to call `registerClubRig`.
 4. [x] Lift, escalator and atrium sounds on the shared lift system (above).

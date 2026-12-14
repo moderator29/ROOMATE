@@ -33,7 +33,7 @@ import {
   type ShiftStanding,
   type WorkRefusalId,
 } from '@roomate/sim';
-import { Badge, Button, Screen } from '../../ui/index.ts';
+import { Badge, Button } from '../../ui/index.ts';
 import { Figure } from '../lifekit/Figure.tsx';
 import { BrandTile, brandNamed } from '../lifekit/PlaceMark.tsx';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
@@ -43,7 +43,7 @@ import { useRouter } from '../../state/router.ts';
 import { useJar, useJarInStep } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { Coins } from '../parts/Coins.tsx';
-import { SubHeader } from '../SubHeader.tsx';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import {
   MISSES_ALLOWED,
   signedRoster,
@@ -154,29 +154,29 @@ export function WorkScreen(): React.JSX.Element {
   const hasPermit = allowed(papers, 'take-a-job', standing.clock.day);
   const signed = signedRoster(roster);
 
-  const header = (
-    <SubHeader
-      title={tw('work.title')}
-      onBack={() => {
-        back();
-      }}
-      right={<Coins amountMinor={purseMinor} size="row" testId="work-purse" />}
-    />
-  );
+  const sheet = {
+    title: tw('work.title'),
+    onBack: () => {
+      back();
+    },
+    right: <Coins amountMinor={purseMinor} size="row" testId="work-purse" />,
+    size: 'wide',
+    testId: 'work-screen',
+  } as const;
 
   if (run !== null) {
     return (
-      <Screen centred header={header} testId="work-screen">
+      <ScreenSheet {...sheet}>
         <ShiftRunView run={run} />
-      </Screen>
+      </ScreenSheet>
     );
   }
 
   if (done !== null) {
     return (
-      <Screen centred header={header} testId="work-screen">
+      <ScreenSheet {...sheet}>
         <PaySlipCard done={done} />
-      </Screen>
+      </ScreenSheet>
     );
   }
 
@@ -215,7 +215,7 @@ export function WorkScreen(): React.JSX.Element {
     .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))[0];
 
   return (
-    <Screen wide header={header} testId="work-screen">
+    <ScreenSheet {...sheet}>
       <LifeLayout
         summary={
           <>
@@ -496,6 +496,6 @@ export function WorkScreen(): React.JSX.Element {
           setReading(null);
         }}
       />
-    </Screen>
+    </ScreenSheet>
   );
 }

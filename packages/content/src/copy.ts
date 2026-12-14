@@ -176,7 +176,6 @@ export const SHELL_COPY = {
   'friends.empty.action': 'Into the flat',
   'shop.title': 'Shop',
   'shop.heading': 'Stock',
-  'shop.purse': 'To spend',
   'shop.empty.title': 'The shelves are bare',
   'shop.empty.line':
     'Furniture, outfits and snacks arrive with Season 1. Your coins keep until then.',

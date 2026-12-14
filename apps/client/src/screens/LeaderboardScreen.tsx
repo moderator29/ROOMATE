@@ -23,7 +23,6 @@ import {
   Chip,
   EmptyState,
   Meter,
-  Screen,
   TabBar,
   cx,
   useCountUp,
@@ -34,7 +33,7 @@ import { useProfile } from '../state/profile.ts';
 import { useDayRecap } from '../state/dayRecap.ts';
 import { useHouseholdTable } from '../state/standing.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import styles from './LeaderboardScreen.module.css';
@@ -90,21 +89,13 @@ export function LeaderboardScreen(): React.JSX.Element {
   const played = history.length > 0;
 
   return (
-    <Screen
-      wide={played}
-      testId="leaderboard-screen"
-      header={
-        <SubHeader
-          title={t('leaderboard.title')}
-          onBack={() => {
-            back();
-          }}
-          right={
-            <Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>
-          }
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('leaderboard.title')}
+      onBack={() => {
+        back();
+      }}
+      right={<Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>}
+      rail={
         <TabBar
           items={SHELL_TABS}
           activeId="leaderboard"
@@ -113,6 +104,8 @@ export function LeaderboardScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="leaderboard-screen"
     >
       {played ? (
         <>
@@ -296,6 +289,6 @@ export function LeaderboardScreen(): React.JSX.Element {
           </LifeLayout>
         </>
       )}
-    </Screen>
+    </ScreenSheet>
   );
 }

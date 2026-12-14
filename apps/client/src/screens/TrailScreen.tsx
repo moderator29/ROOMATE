@@ -23,13 +23,13 @@ import {
   type Txn,
   type TxnKind,
 } from '@roomate/sim';
-import { EmptyState, Field, Screen, SegmentedControl, Sheet, cx } from '../ui/index.ts';
+import { EmptyState, Field, SegmentedControl, Sheet, cx } from '../ui/index.ts';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { ArrowDownLeft, ArrowDownUp, ArrowUpRight, Search } from './lifekit/icons.ts';
 import { useJar, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './TrailScreen.module.css';
 
@@ -115,17 +115,13 @@ export function TrailScreen(): React.JSX.Element {
   const sum = totals(shown);
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('trail.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="trail-screen"
-      header={
-        <SubHeader
-          title={t('trail.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         summary={
@@ -271,6 +267,6 @@ export function TrailScreen(): React.JSX.Element {
           </div>
         )}
       </Sheet>
-    </Screen>
+    </ScreenSheet>
   );
 }

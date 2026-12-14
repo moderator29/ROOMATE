@@ -23,12 +23,12 @@ import {
 } from '@roomate/content';
 import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
-import { Button, Screen, Sheet } from '../../ui/index.ts';
+import { Button, Sheet } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
 import { useProfile } from '../../state/profile.ts';
 import { useJarClock, useJarInStep } from '../../state/jar.ts';
 import { useRouter } from '../../state/router.ts';
-import { SubHeader } from '../SubHeader.tsx';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
 import { Bus, Car, Clock3, Footprints } from '../lifekit/icons.ts';
@@ -202,17 +202,13 @@ export function KerbScreen(): React.JSX.Element {
   const destinationName = destinationId === null ? '' : kerbName(destinationId);
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={title}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="kerb-screen"
-      header={
-        <SubHeader
-          title={title}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         side="end"
@@ -458,7 +454,7 @@ export function KerbScreen(): React.JSX.Element {
           </div>
         ) : null}
       </Sheet>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

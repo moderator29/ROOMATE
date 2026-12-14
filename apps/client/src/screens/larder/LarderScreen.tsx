@@ -35,7 +35,7 @@ import {
   usedSlots,
 } from '@roomate/sim';
 import { playMoment, type WorldMoment } from '../../audio/index.ts';
-import { Button, EmptyState, Meter, Screen } from '../../ui/index.ts';
+import { Button, EmptyState, Meter } from '../../ui/index.ts';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
 import {
@@ -51,7 +51,7 @@ import { useJarClock } from '../../state/jar.ts';
 import { useRouter } from '../../state/router.ts';
 import { useThings } from '../../state/things.ts';
 import { useToasts } from '../../state/toasts.ts';
-import { SubHeader } from '../SubHeader.tsx';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { BuyList } from './BuyList.tsx';
 import { CookList } from './CookList.tsx';
 import { CookSheet } from './CookSheet.tsx';
@@ -160,16 +160,12 @@ export function LarderScreen(): React.JSX.Element {
         : larderText('larder.list.days', { days: Math.floor(list.daysIn) });
 
   return (
-    <Screen
-      wide
-      header={
-        <SubHeader
-          title={larderText('larder.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
+    <ScreenSheet
+      title={larderText('larder.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="larder-screen"
     >
       <LifeLayout
@@ -423,6 +419,6 @@ export function LarderScreen(): React.JSX.Element {
           setCooking(null);
         }}
       />
-    </Screen>
+    </ScreenSheet>
   );
 }

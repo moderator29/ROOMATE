@@ -24,10 +24,10 @@ import {
   requestsAwaiting,
   requestsToPay,
 } from '@roomate/sim';
-import { Button, Meter, Screen, cx } from '../ui/index.ts';
+import { Button, Meter, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter, type Route } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import { RequestRow } from './parts/RequestRow.tsx';
 import { Figure } from './lifekit/Figure.tsx';
@@ -119,17 +119,13 @@ export function JarScreen(): React.JSX.Element {
   const papersTrouble = gone.length > 0 || soon.length > 0;
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('jar.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="jar-screen"
-      header={
-        <SubHeader
-          title={t('jar.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <LifeLayout
         summary={
@@ -277,7 +273,7 @@ export function JarScreen(): React.JSX.Element {
           <ChevronRight className={styles.papersGo} size={18} aria-hidden="true" />
         </button>
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

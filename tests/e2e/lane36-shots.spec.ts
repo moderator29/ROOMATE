@@ -12,6 +12,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { seedLane36 } from './lane36Fixture.ts';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 interface Shot {
   readonly name: string;
@@ -68,21 +69,17 @@ for (const shot of SHOTS) {
     await expect(page.getByTestId(shot.testId)).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(700);
     if (shot.then !== undefined) await shot.then(page);
-    await page.screenshot({ path: `docs/screens/lane36/${shot.name}-${size}.png` });
+    await jpegShot(page, `docs/screens/lane36/${shot.name}-${size}.jpg`);
     const summary = page.locator('aside').first();
     if ((await summary.count()) > 0) {
-      await summary.screenshot({
-        path: `docs/screens/lane36/crops/${shot.name}-summary-${size}.png`,
-      });
+      await jpegShot(page, `docs/screens/lane36/crops/${shot.name}-summary-${size}.jpg`, summary);
     }
     if (shot.tile !== undefined) {
       const tile = page.locator(shot.tile).first();
       await tile.scrollIntoViewIfNeeded();
       // A rendered thumbnail lands a moment after the tile is on screen.
       await page.waitForTimeout(600);
-      await tile.screenshot({
-        path: `docs/screens/lane36/crops/${shot.name}-tile-${size}.png`,
-      });
+      await jpegShot(page, `docs/screens/lane36/crops/${shot.name}-tile-${size}.jpg`, tile);
     }
     info.annotations.push({ type: 'frame', description: size });
   });

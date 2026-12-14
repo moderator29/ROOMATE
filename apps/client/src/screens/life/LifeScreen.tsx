@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react';
 import { NEED_KEYS, spellById, tl, type CharacterId } from '@roomate/content';
 import { clockPhase, createNeeds, illnessRisk } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
-import { Button, Screen } from '../../ui/index.ts';
+import { Button } from '../../ui/index.ts';
 import { Figure } from '../lifekit/Figure.tsx';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
@@ -27,7 +27,7 @@ import { HandHeart } from '../lifekit/icons.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
-import { SubHeader } from '../SubHeader.tsx';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { Coins } from '../parts/Coins.tsx';
 import { NightPanel } from './NightPanel.tsx';
 import { SpellCard } from './SpellCard.tsx';
@@ -147,19 +147,12 @@ export function LifeScreen(): React.JSX.Element {
   const endingDef = ending === null ? undefined : spellById(ending.defId);
 
   return (
-    <Screen
-      wide
-      header={
-        <SubHeader
-          title={tl('life.title')}
-          /* Called, not handed over: passed straight to the button, the
-             click event arrived as the fallback route and the address bar
-             read `#[object Object]`. */
-          onBack={() => {
-            back();
-          }}
-        />
-      }
+    <ScreenSheet
+      title={tl('life.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="life-screen"
     >
       <LifeLayout
@@ -243,6 +236,6 @@ export function LifeScreen(): React.JSX.Element {
           </>
         )}
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }

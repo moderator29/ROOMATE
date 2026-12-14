@@ -19,18 +19,7 @@ import {
   type WearSlot,
 } from '@roomate/content';
 import type { ItemPlace } from '@roomate/sim';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  Modal,
-  Screen,
-  TabBar,
-  cx,
-  feedback,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Modal, TabBar, cx, feedback, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -43,9 +32,8 @@ import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { PlaceMark } from './lifekit/PlaceMark.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
-import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { BadgeCheck, Store } from './lifekit/icons.ts';
@@ -147,18 +135,13 @@ function LocalShop(): React.JSX.Element {
   };
 
   return (
-    <Screen
-      wide
-      testId="shop-screen"
-      header={
-        <SubHeader
-          title={t('shop.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('shop.title')}
+      onBack={() => {
+        back();
+      }}
+      right={<Coins amountMinor={coinsMinor} size="row" testId="shop-purse" />}
+      rail={
         <TabBar
           items={SHELL_TABS}
           activeId="shop"
@@ -167,20 +150,18 @@ function LocalShop(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="shop-screen"
     >
       <LifeLayout
         summary={
           <>
             {shopBrand === undefined ? null : <PlaceMark brand={shopBrand} testId="shop-brand" />}
-            <Figure
-              label={t('shop.purse')}
-              value={<Coins amountMinor={coinsMinor} size="hero" testId="shop-purse" />}
-              notes={[
-                filter === 'all'
-                  ? t('shop.count.n', { count: formatNumber(shown.length) })
-                  : SHOP_CATEGORY_LINE[filter],
-              ]}
-            />
+            <p className={styles.shelfLine}>
+              {filter === 'all'
+                ? t('shop.count.n', { count: formatNumber(shown.length) })
+                : SHOP_CATEGORY_LINE[filter]}
+            </p>
             <div className={styles.shelves} role="group" aria-label={t('shop.heading')}>
               {FILTERS.map((option) => (
                 <Chip
@@ -408,7 +389,7 @@ function LocalShop(): React.JSX.Element {
           </div>
         )}
       </Modal>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

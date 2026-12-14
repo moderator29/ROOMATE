@@ -130,10 +130,31 @@
   color: var(--c-cream);
 }
 
+/* Filters are one row that scrolls, never a block that wraps (critique A-9). */
 .shelves {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+  margin-inline: calc(var(--s-1) * -1);
+  padding-inline: var(--s-1);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--s-2),
+    black calc(100% - var(--s-5)),
+    transparent
+  );
+}
+
+.shelves::-webkit-scrollbar {
+  display: none;
+}
+
+.shelves > * {
+  flex: none;
 }
 
 .centre {
@@ -265,10 +286,10 @@
 
 /* The shelf's own line, under the panel heading. */
 .shelfLine {
+  margin: 0;
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   line-height: var(--lh-body);
-  margin-bottom: var(--s-3);
 }
 
 /*

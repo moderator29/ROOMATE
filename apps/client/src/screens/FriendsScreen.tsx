@@ -18,7 +18,6 @@ import {
   Badge,
   Button,
   Meter,
-  Screen,
   Sheet,
   Spinner,
   TabBar,
@@ -28,7 +27,7 @@ import { usePresenceCheck } from '../state/presence.ts';
 import { useHousehold } from '../state/household.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import shared from './emptyScreen.module.css';
@@ -83,18 +82,12 @@ export function FriendsScreen(): React.JSX.Element {
   const shown: Folk | undefined = folk.find((one) => one.id === open);
 
   return (
-    <Screen
-      wide
-      testId="friends-screen"
-      header={
-        <SubHeader
-          title={t('friends.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('friends.title')}
+      onBack={() => {
+        back();
+      }}
+      rail={
         <TabBar
           items={SHELL_TABS}
           activeId="friends"
@@ -103,6 +96,8 @@ export function FriendsScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="friends-screen"
     >
       <LifeLayout
         summary={
@@ -282,6 +277,6 @@ export function FriendsScreen(): React.JSX.Element {
           </div>
         )}
       </Sheet>
-    </Screen>
+    </ScreenSheet>
   );
 }

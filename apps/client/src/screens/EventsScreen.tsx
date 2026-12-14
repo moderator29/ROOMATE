@@ -14,13 +14,13 @@ import {
   type HouseEventDef,
   type QuestDef,
 } from '@roomate/content';
-import { Badge, Button, Chip, EmptyState, Screen, TabBar, cx, vars } from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { useSavedDay } from './lifekit/useSavedDay.ts';
@@ -92,23 +92,17 @@ export function EventsScreen(): React.JSX.Element {
   const today = ((dayNow - 1) % ECONOMY.rentEveryDays) + 1;
 
   return (
-    <Screen
-      wide
-      testId="events-screen"
-      header={
-        <SubHeader
-          title={t('events.title')}
-          onBack={() => {
-            back();
-          }}
-          right={
-            <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
-              {t('events.day.n', { day: today })}
-            </Chip>
-          }
-        />
+    <ScreenSheet
+      title={t('events.title')}
+      onBack={() => {
+        back();
+      }}
+      right={
+        <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
+          {t('events.day.n', { day: today })}
+        </Chip>
       }
-      nav={
+      rail={
         <TabBar
           items={SHELL_TABS}
           onSelect={(id) => {
@@ -116,6 +110,8 @@ export function EventsScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="events-screen"
     >
       <LifeLayout
         summary={
@@ -286,6 +282,6 @@ export function EventsScreen(): React.JSX.Element {
           )}
         </LifeSection>
       </LifeLayout>
-    </Screen>
+    </ScreenSheet>
   );
 }

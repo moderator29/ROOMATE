@@ -13,17 +13,7 @@ import {
   type NeedKey,
 } from '@roomate/content';
 import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  Modal,
-  Screen,
-  Sheet,
-  TabBar,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Modal, Sheet, TabBar, vars } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
@@ -36,7 +26,7 @@ import { useThings, sellPriceMinor } from '../state/things.ts';
 import { useToasts } from '../state/toasts.ts';
 import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
-import { SubHeader } from './SubHeader.tsx';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import styles from './parts/itemGrid.module.css';
 
 /**
@@ -104,19 +94,12 @@ export function InventoryScreen(): React.JSX.Element {
      * Full of things this is a grid of tiles and wants the room; empty it is
      * one apology, which should not be stretched across a whole laptop.
      */
-    <Screen
-      fill
-      wide={lines.length > 0}
-      testId="inventory-screen"
-      header={
-        <SubHeader
-          title={t('inventory.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
-      nav={
+    <ScreenSheet
+      title={t('inventory.title')}
+      onBack={() => {
+        back();
+      }}
+      rail={
         <TabBar
           items={SHELL_TABS}
           onSelect={(id) => {
@@ -124,6 +107,8 @@ export function InventoryScreen(): React.JSX.Element {
           }}
         />
       }
+      size="wide"
+      testId="inventory-screen"
     >
       {lines.length === 0 ? (
         <div className={styles.centre}>
@@ -467,7 +452,7 @@ export function InventoryScreen(): React.JSX.Element {
           </div>
         )}
       </Modal>
-    </Screen>
+    </ScreenSheet>
   );
 }
 

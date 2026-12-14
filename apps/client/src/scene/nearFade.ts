@@ -32,6 +32,8 @@ export function ownMaterials(root: Object3D): readonly MeshStandardMaterial[] {
     const material: unknown = child.material;
     if (!(material instanceof MeshStandardMaterial)) return;
     const copy = material.clone();
+    /* His alone: `bedClip.ts` may change it in place without touching anybody else. */
+    copy.userData['ownedByRig'] = true;
     child.material = copy;
     mine.push(copy);
   });

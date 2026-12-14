@@ -4,9 +4,11 @@
  * A box over a lying raccoon read as a block with paws through its lid. This
  * reads the lying body as points, keeps the highest point under each cell
  * of a grid, lifts that by the fabric's clearance and softens it the way a
- * heavy duvet falls: never lower than what it covers, tucked into the
- * mattress at the sides and the foot, and turned back at the chest as a
- * sheet with a rolled edge.
+ * heavy duvet falls: sagging between the parts of him that hold it up,
+ * tucked into the mattress at the sides and the foot, and turned back at
+ * the chest as a sheet with a rolled edge. Below that edge it follows a
+ * lower copy of him (`squash`), and the rig stops drawing him there
+ * (`bedClip.ts`), so a round raccoon lies under low hills, not a loaf.
  *
  * Frame: the rig's outer group. His feet are at the origin, he lies along
  * -Z, his front is +Y. Pure data in and out, so it is unit-tested without a
@@ -22,6 +24,10 @@ export interface DrapeTuning {
   readonly reachShare: number;
   readonly cell: number;
   readonly smoothing: number;
+  readonly sag: number;
+  readonly fall: number;
+  readonly squash: number;
+  readonly edgeBlend: number;
   readonly fold: { readonly depth: number; readonly roll: number };
   readonly colour: string;
   readonly sheetColour: string;
@@ -54,8 +60,6 @@ const TUCK = 0.012;
 const GROW = 4;
 /** Within this many cells of a point the cloth keeps its full height over it. */
 const HOLD = 1.5;
-/** Past that, how fast the cloth falls away from him, metres per metre: a drape, not a box. */
-const SLOPE = 0.9;
 /** Cells over which the sides and foot fall into the tuck: a slope, not a cliff. */
 const FALL = 5;
 
@@ -129,14 +133,40 @@ function fill(grid: DrapeGrid, points: Float32Array): void {
   }
 }
 
+/**
+ * The share of his depth the cloth follows on row `r` (0 at the foot): all
+ * of it under the turned-back edge, where his chest comes out from under,
+ * easing down to `squash` below it.
+ */
+export function squashAt(grid: DrapeGrid, t: DrapeTuning, r: number): number {
+  const dz = (grid.zFoot - grid.zTop) / (grid.nz - 1);
+  const fromTop = (grid.nz - 1 - r) * dz;
+  const e = Math.min(1, Math.max(0, (fromTop - t.fold.depth) / t.edgeBlend));
+  const ease = e * e * (3 - 2 * e);
+  return 1 - (1 - t.squash) * ease;
+}
+
+/**
+ * Where he stops being drawn, as z in the rig's frame: half way into the
+ * turned-back edge, where the cloth still clears all of him, so the cut is
+ * always under it. Everything of him from here to his feet is hidden.
+ */
+export function clipLine(grid: DrapeGrid, t: DrapeTuning): number {
+  return grid.zTop + t.fold.depth * 0.5;
+}
+
 /** The surface height at every grid vertex, above the mattress. */
 export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
   const { nx, nz, raw, mattressY } = grid;
   const n = nx * nz;
   const lying = new Float32Array(n);
-  for (let k = 0; k < n; k++) {
-    const y = raw[k] ?? Number.NEGATIVE_INFINITY;
-    lying[k] = Number.isFinite(y) ? Math.max(0, y - mattressY) + t.clearance : 0;
+  for (let r = 0; r < nz; r++) {
+    const share = squashAt(grid, t, r);
+    for (let i = 0; i < nx; i++) {
+      const k = r * nx + i;
+      const y = raw[k] ?? Number.NEGATIVE_INFINITY;
+      lying[k] = Number.isFinite(y) ? Math.max(0, y - mattressY) * share + t.clearance : 0;
+    }
   }
   /* Grow every point by a few cells: the floor the cloth may not go under. */
   const need = new Float32Array(n);
@@ -150,7 +180,7 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
           const rr = r + a;
           const ii = i + b;
           if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
-          const away = Math.max(0, Math.hypot(a, b) - HOLD) * t.cell * SLOPE;
+          const away = Math.max(0, Math.hypot(a, b) - HOLD) * t.cell * t.fall;
           top = Math.max(top, (lying[rr * nx + ii] ?? 0) - away);
         }
       }
@@ -158,7 +188,12 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
       need[r * nx + i] = Math.max(top, t.clearance * 0.5);
     }
   }
-  /* Soften from above: each pass blurs, then nothing sinks below the floor. */
+  /*
+   * Soften from above: each pass blurs and lets the cloth's weight pull it
+   * down, then nothing sinks below the floor. Without the weight the blur is
+   * a stretched membrane that fills every hollow; with it the cloth hangs
+   * between the parts of him that hold it up.
+   */
   let h = Float32Array.from(need);
   const next = new Float32Array(n);
   for (let pass = 0; pass < t.smoothing; pass++) {
@@ -176,7 +211,7 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
           }
         }
         const k = r * nx + i;
-        next[k] = Math.max(sum / count, need[k] ?? 0);
+        next[k] = Math.max(sum / count - t.sag, need[k] ?? 0);
       }
     }
     h = Float32Array.from(next);

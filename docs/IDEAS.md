@@ -757,6 +757,392 @@ lane numbers they were written with; the coordinator maps them.
 
 ---
 
+## From the founder's links and the reference library (14 December, late night)
+
+Sources: [`docs/research/founder-links.md`](research/founder-links.md) (his eight
+links, each answered against the seven questions of §13) and
+[`docs/research/library/`](research/library/README.md) (one reference file per
+district type). Lane numbers follow BUILD-FLOW's eighteen-lane table. Each item is
+written in the founder's format: problem, why it matters, the improvement, owner,
+dependencies, effort, priority, player impact, how it is tested.
+
+**Needs the founder's money or account:**
+
+- **R-48 (Megascans): his own Epic or Fab account, and his ruling.**
+- The Unity pack ($399) and a studio commission were studied and are **not
+  recommended**. Nothing was bought, and no account was opened.
+
+### R-35. The city built in ordered stages, with leftover lots and a massing view — high
+
+- **Problem:** our districts are data, but there is no fixed order of generation. A
+  change to one street can leave lots, buildings and furniture out of step. Leftover
+  land becomes gaps.
+- **Why it matters:** the engine city demo's procedural rebuild works because its 18
+  graphs run in a fixed order. Each stage reads only the stages before it, and the
+  odd-shaped leftover lots become plazas, planting and parking. That is what keeps a
+  generated city from looking generated.
+- **The improvement:** `content/city/` runs nine stages, each a pure, seeded function
+  with its own test:
+  1. city shape;
+  2. districts;
+  3. streets by class;
+  4. lots;
+  5. leftover lots, which become plazas, pocket parks or car parks;
+  6. buildings by family;
+  7. roofs;
+  8. hero buildings, held clear by an exclusion zone;
+  9. silhouettes (the R-30 band).
+
+  Plus a developer-only **massing view**: every lot as a tinted box with its family
+  code, so a district's layout can be reviewed in one screenshot before art is spent.
+
+- **Owner:** Lane 2, with Lane 10 for stages 6 to 8.
+- **Depends on:** R-04 (one place registry). **Effort:** M to L.
+- **Priority:** first of this section. Every new district (airport, estate, nightlife
+  quarter, retail street, waterfront) is laid out through it.
+- **Player impact:** a city where every corner has a reason to be there.
+- **How tested:**
+  - A vitest per stage: same seed, same output.
+  - Every lot has an owner.
+  - No leftover polygon larger than a bay is left unassigned.
+  - Every street connects to the network.
+  - Massing screenshots of each new district are reviewed beside its reference.
+
+### R-36. A facade grammar per architectural family — high
+
+- **Problem:** kit version 1 is a set of buildings. The directive asks for variety:
+  bungalows, townhouses, duplexes and villas, towers with distinct crowns, older-style
+  streets at the same fidelity. It also says "Avoid repeating the same building model
+  with only different colours".
+- **Why it matters:** the engine city demo styles every building volume with a shape
+  grammar: a base style, a separate top, and modules placed by rule. Variety then
+  comes from recipes, not from more models.
+- **The improvement:** `content/building/kit.ts` holds one grammar per family. A
+  grammar has:
+  - base, middle, top and corner rules;
+  - the shopfront slot (R-31);
+  - roof uses;
+  - allowed materials.
+
+  A building becomes a recipe, meaning a family plus a seed. Start with:
+  - the four home families in `library/modern-residential.md`;
+  - three tower families in `library/high-rise-commercial.md`;
+  - one older-style frontage family from `library/pedestrian-retail-street.md`.
+
+- **Owner:** Lane 10. **Depends on:** kit version 1, R-31. **Effort:** L.
+- **Priority:** high, straight after kit version 1.
+- **Player impact:** no two streets look the same, and every street still belongs to
+  its district.
+- **How tested:**
+  - A test that no two adjacent lots share both family and recipe.
+  - Every recipe's storeys match the scale table.
+  - Each family is screenshotted at the four playing sizes beside its reference.
+
+### R-37. Crowds by distance: skinned near, vertex-animated in the middle, cards far — high
+
+- **Problem:** the references (the retail street, the nightlife boulevard, the
+  airport) need dozens to hundreds of people in view. Skinned characters cost a draw
+  call and a skeleton update each.
+- **Why it matters:** the engine city demo does exactly this. Near people are fully
+  rigged; far people are "vertex-animated Static Meshes". On a phone this is the only
+  way to reach reference density.
+- **The improvement:** Lane 17's crowd uses three bands:
+  - **near** (about 12 people): skinned, animated and interactive;
+  - **middle:** instanced meshes driven by **vertex-animation textures**. Walk, idle
+    and sit cycles are baked once offline into a float texture and played in the
+    vertex shader, one draw call per outfit set. WebGL2 supports reading textures in
+    the vertex shader;
+  - **far:** impostor cards.
+
+  People move between bands with a short cross-fade.
+
+- **Owner:** Lane 17, with Lane 3 for the baked clips.
+- **Depends on:** R-10 (the clips), the cost harness (R-27). **Effort:** L.
+- **Priority:** high. Phase 3 depends on it.
+- **Player impact:** streets, malls and terminals that look busy without the phone
+  stalling.
+- **How tested:**
+  - The cost harness reports draw calls and triangles with 200 people in view.
+  - Band changes are invisible in a recorded walk-through at 844x390.
+  - The near band never exceeds its cap.
+
+### R-38. One time-of-day rig: six pre-filtered skies blended by the sim clock — high
+
+- **Problem:** the founder wants day, overcast, morning, golden hour, sunset and
+  night as "a completely different atmosphere". Re-capturing the sky every frame, as
+  the engine's sky light does, is too costly on a phone.
+- **Why it matters:** in the engine's lighting docs, the sun, the sky light, the
+  atmosphere and the height fog always agree. That agreement is what reads as
+  quality.
+- **The improvement:** Lane 2's pipeline adds:
+  - **six pre-filtered environment maps** (dawn, morning, noon, golden hour, dusk,
+    night), built once and **blended by sim time**;
+  - one directional light for the sun or the moon, following the clock;
+  - fog colour sampled from the sky's horizon, so fog and sky never disagree;
+  - two scrolling cloud layers on the sky dome;
+  - an overcast and a rain variant, driven by the weather state.
+- **Owner:** Lane 2. **Depends on:** R-01, R-21 (the saved sim clock). **Effort:** M.
+- **Priority:** high. It is the night identity (R-32) and the weather system's base.
+- **Player impact:** the city changes with the hour, and every player sees the same
+  hour.
+- **How tested:**
+  - Screenshots of one street at 06:00, 12:00, 18:00 and 22:00, beside the day and
+    night references.
+  - A vitest that the blend weights sum to one at every minute.
+  - The cost harness shows no extra pass.
+
+### R-39. Interiors generated by building type and price band — high
+
+- **Problem:** the directive asks that players can go into buildings and that places
+  have their interiors. Hand-building a room behind every door cannot scale to a
+  city.
+- **Why it matters:** the browser open-world site the founder linked says "Every door
+  opens onto an interior made to suit the building". It does this by generating each
+  room set from the building's type. That is the right idea, and we have an interior
+  kit (Lane 7) to fill it from.
+- **The improvement:** each enterable building type gets a room-set recipe:
+  - flats by price band;
+  - offices;
+  - shops by brand category;
+  - cafés;
+  - lobbies.
+
+  Recipes are built from Lane 7's kit pieces and seeded per building. Hand-built
+  hero interiors (Flat 3B, the Mend, flagship venues) override the recipe.
+
+- **Owner:** Lane 7, with Lane 10 for the shells' door and stair data.
+- **Depends on:** the interior kit, R-36. **Effort:** L.
+- **Priority:** high, after the interior kit.
+- **Player impact:** doors that open almost everywhere, onto rooms that fit the
+  building.
+- **How tested:**
+  - A vitest that every recipe fits its shell, with clear paths from door to every
+    seat and counter.
+  - Screenshots of three generated interiors per type beside the hand-built heroes.
+
+### R-40. No pop-in: prefetch the destination when a journey is confirmed — medium
+
+- **Problem:** the browser open-world site admits that "the first moment after you
+  arrive somewhere new can look empty". R-27 streams districts in. Without a plan,
+  ours would have the same moment.
+- **Why it matters:** the founder's journey flow (first directive §9) has a confirm
+  step and a transport choice. That gives us seconds, before the player arrives, to
+  load what they will see.
+- **The improvement:**
+  - When the player confirms "Go here", Lane 15's route names the destination tile
+    and the tiles along the way. The loader fetches them during the transition Lane 1
+    owns.
+  - Walking players prefetch one tile ahead in their direction of travel.
+  - The arrival frame is never shown before its tile reports ready.
+- **Owner:** Lane 15, with Lanes 2 and 1. **Depends on:** R-27, R-35. **Effort:** M.
+- **Priority:** medium, before districts stream.
+- **Player impact:** you arrive in a finished place, every time.
+- **How tested:** a Playwright run on a throttled network profile travels to each
+  district and asserts that the tile was ready before arrival. Screenshots of the
+  first arrival frame.
+
+### R-41. Baked light for the big interiors — high
+
+- **Problem:** the mall atrium, the terminal hall, the station concourse, the car
+  park and the club are large spaces. Real-time lights in them cost too much on a
+  phone, and without them the spaces look flat.
+- **Why it matters:** in every reference for these spaces, the quality comes from
+  soft bounced light and ambient occlusion. Those shells never move, so the light can
+  be computed once.
+- **The improvement:**
+  - Bake light, AO and sky bounce for each static shell in **Blender, offline**, into
+    a lightmap on a second UV set. three.js materials read it through `lightMap`.
+  - One reflection probe per hall for its floor.
+  - Emissive and bloom for signs and screens.
+  - Real lights only near the player, on the high tier.
+  - The bake is a script in `tools/`, so it re-runs when the shell changes.
+- **Owner:** Lane 7, with Lane 2 for the pipeline and Lanes 10 and 11 for the shells.
+- **Depends on:** R-28 (the intake). **Effort:** M.
+- **Priority:** high, before the mall, terminal and station interiors are built.
+- **Player impact:** big indoor spaces that look lit by daylight, not by a flat
+  ambient.
+- **How tested:**
+  - The cost harness shows the texture memory per hall within budget (at most one 2K
+    lightmap on mid).
+  - Screenshots of the atrium at the four sizes beside the mall pages in the library.
+
+### R-42. A hero block per district — high
+
+- **Problem:** a generated district can be consistent and still have nowhere that
+  stops you.
+- **Why it matters:** a web studio the founder linked pairs a 2,400-building
+  generated city with one hand-modelled **hero block**: metre-accurate UVs, scanned
+  materials and curated night lighting. The second directive's §14 says the same:
+  "bespoke hero assets for important landmarks and visually prominent destinations".
+- **The improvement:** every district names one hero block in its kit card
+  (`docs/design/DISTRICT-KITS.md`): where the player arrives, where the map's photo is
+  taken, and where screenshots are judged. It is modelled to the highest standard:
+  bespoke facades, a hand-placed street and its own lighting. The kit recipes fill the
+  rest. Start with:
+  - Market Row's corner;
+  - the estate's gatehouse street;
+  - the retail street's closing landmark.
+- **Owner:** Lane 10, with Lanes 2 and 11. **Depends on:** R-36. **Effort:** M per
+  district.
+- **Priority:** high.
+- **Player impact:** every district has a place worth standing in.
+- **How tested:** the hero block is the BUILD-FLOW gate frame for its district, shot
+  by day and by night, at the four sizes, beside the district's reference.
+
+### R-43. One generator for viaducts, flyovers and elevated decks — medium
+
+- **Problem:** the airport images show a monorail on a viaduct and a flyover
+  system. Lane 14 needs elevated lines, and Lane 2 needs flyovers and bridges.
+  Building them separately doubles the work and the look will drift.
+- **Why it matters:** both the engine city demo (an elevated highway graph) and the
+  browser open-world site (bridges lifted onto decks with piers and smooth ramps)
+  treat this as one tool.
+- **The improvement:** one spline-swept deck generator:
+  - profiles for a box girder, a monorail beam, a road deck with parapets, and a
+    footbridge;
+  - piers placed every 25 to 30 m and dropped to the ground;
+  - expansion joints;
+  - ramps with transition curves;
+  - collision for vehicles.
+- **Owner:** Lane 14, with Lane 2. **Depends on:** R-35 (streets by class).
+  **Effort:** M.
+- **Priority:** medium, before the airport district.
+- **Player impact:** trains and roads that fly over the city.
+- **How tested:**
+  - Every pier reaches the ground.
+  - Clearance under the deck is at least 6 m over roads.
+  - Ramps stay under the maximum slope.
+  - Screenshots beside `ref-airport-terminal-monorail-viaduct.jpg`.
+
+### R-44. Water and shoreline as one shader — medium
+
+- **Problem:** the waterfront, pools, the river and the ferry all need water. There is
+  none today.
+- **Why it matters:** a flat blue plane is the fastest giveaway of a cheap world. The
+  shoreline is what reads: depth colour, foam and wet sand.
+- **The improvement:** one water material:
+  - two scrolling normal maps;
+  - fresnel against the sky environment;
+  - depth colour from a baked sea-bed height;
+  - an animated foam line where depth nears zero;
+  - the same shoreline distance darkening the wet sand.
+
+  A pool variant (tiled floor, calmer normals) and a river variant (flow direction).
+  Detail is in `library/waterfront-beach.md`.
+
+- **Owner:** Lane 2, with Lane 18 for use. **Depends on:** R-38. **Effort:** M.
+- **Priority:** medium, before the waterfront.
+- **Player impact:** a beach and pools that look like water.
+- **How tested:** screenshots of the beach and an estate pool at noon and dusk. The
+  cost harness shows one draw call for the sea.
+
+### R-45. A nightlife sign and light kit — medium
+
+- **Problem:** the nightclub reference is layered signage: marquee bulbs, neon
+  script, blade signs, LED walls, searchlights, cove lighting along floor lines.
+  None of these exists as a reusable piece.
+- **Why it matters:** the nightlife quarter is a new district and depends on these
+  pieces. Without a kit, each venue would hand-make its signs, and the quarter would
+  cost too many draw calls.
+- **The improvement:** pieces driven from Lane 11's brand atlas (R-33):
+  - a neon-script sign (an SDF outline from the brand's vector mark, emissive with
+    bloom);
+  - a bulb marquee (instanced emissive points along an outline);
+  - an LED wall (a video texture, or a sequence from the events data);
+  - cove-light strips along slab edges;
+  - searchlight cones (additive, depth-faded).
+
+  Each venue picks one form and one accent colour.
+
+- **Owner:** Lane 13, with Lane 11 (marks) and Lane 2 (bloom budget).
+  **Depends on:** R-33. **Effort:** M.
+- **Priority:** medium, Phase 2 for the quarter.
+- **Player impact:** a night district you can recognise from across the road.
+- **How tested:** the quarter's signs fit in its draw-call budget in the cost
+  harness. Night screenshots sit beside `ref-nightclub-district-signage.jpg` and
+  `ref-nightlife-boulevard-neon-facades.jpg`, and no venue shares another's form and
+  colour.
+
+### R-46. Junctions generated to real street-design dimensions — medium
+
+- **Problem:** roads need corner radii, stop lines, crossings with dropped kerbs,
+  turn arrows, box hatching, drains, signal poles and a kerb with height. They must
+  not be one country's system.
+- **Why it matters:** the Global Street Design Guide (NACTO and GDCI, free online) is
+  an international standard. It gives lane widths (3.0 m urban lanes) and small
+  urban corner radii, which make junctions read as designed. One generator applies
+  them everywhere.
+- **The improvement:** Lane 2's street generator takes a street class and a junction
+  type (signalised, zebra, roundabout, T) and produces:
+  - the cross-section;
+  - the kerb returns;
+  - markings from one decal atlas;
+  - drains every 20 to 30 m;
+  - furniture placed by rule.
+
+  Signals are wired to Lane 12's state (R-05). Detail is in
+  `library/roads-junctions.md`.
+
+- **Owner:** Lane 2, with Lane 12. **Depends on:** R-35. **Effort:** M.
+- **Priority:** medium, Phase 2.
+- **Player impact:** crossings, kerbs and junctions that look built.
+- **How tested:**
+  - A vitest that every crossing has dropped kerbs at both ends.
+  - Signals at every signalised junction.
+  - Screenshots beside `ref-rainy-downtown-taxi-sportscar.jpg` and
+    `ref-downtown-crossing.jpg`.
+
+### R-47. Car parks as data the cars use — medium
+
+- **Problem:** kit version 1 has a multi-level car park. Lane 12 owns parking in use.
+  Nothing yet says that a bay is a record: whether it is occupied, by whose car, and
+  at what price.
+- **Why it matters:** the directive asks for parking as part of the vehicle
+  lifecycle, and for the map and the world to share one reality. A player who parks
+  on level 3 should find the car there, and the map should know where it is.
+- **The improvement:**
+  - Lane 10's car park kit writes every bay (position, level, number) into content
+    data.
+  - Lane 12 fills bays from it, and saves the player's car to its bay.
+  - Lane 15 adds "where is my car".
+  - Barriers and pay machines charge through the real wallet.
+  - Each level gets its own wayfinding colour and number.
+- **Owner:** Lanes 10 and 12, with 15. **Depends on:** kit version 1, R-04.
+  **Effort:** M.
+- **Priority:** medium.
+- **Player impact:** you always find your car, and it is where you left it.
+- **How tested:**
+  - A vitest that parking and reloading keeps the car in its bay.
+  - No two cars share a bay.
+  - The map pin matches the bay.
+
+### R-48. Megascans: a founder decision — needs his account
+
+- **Problem:** the CC0 libraries are good but thin for scanned ground surfaces:
+  asphalt, paving, kerbs, worn plaster.
+- **Why it matters:** in November 2026, Epic made the Megascans library free on Fab,
+  reported "for good", under the **Fab Standard License**. Fab's licence summary says
+  usage "is not limited to Unreal Engine", and commercial use is allowed. The
+  restriction is on redistributing assets "on a standalone basis".
+- **The improvement:** two things only the founder can provide:
+  1. **His own Epic or Fab account** (CLAUDE.md §11: accounts belong to ROOMATE and
+     are never opened for him).
+  2. **His ruling**, after the full Fab EULA is read, on whether a web game that
+     serves textures to the browser is acceptable. Lane 9's proposal: use Megascans
+     **surfaces only**, recompressed to KTX2 inside our own materials, logged in
+     `ASSETS.csv`.
+
+  Until he rules, CC0 sources only.
+
+- **Owner:** the coordinator, to put it to the founder. **Depends on:** nothing.
+  **Effort:** S to decide.
+- **Priority:** medium. It raises the ceiling on ground quality.
+- **Player impact:** ground and walls that look scanned, because they are.
+- **How tested:** if he agrees, each surface goes through R-28's intake. Its licence
+  line in `ASSETS.csv` is checked by the coordinator before merge.
+
+---
+
 ## Incoming from the lanes
 
 Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
@@ -797,3 +1183,11 @@ wording below.
   that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
+
+### 14 December — Lane 8, story missions
+
+1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.
+2. **Replay a finished chapter** from the pause hub, in a sandbox that does not pay twice and does not touch the live save, so players can try the other side of a decision (the directive asks for replay). Medium.
+3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
+4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
+5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.

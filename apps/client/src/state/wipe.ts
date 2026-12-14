@@ -27,6 +27,7 @@
 
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
+import { useFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
 import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
@@ -45,4 +46,5 @@ export function wipeSave(): void {
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
   useMend.getState().reset();
+  useFlatSave.getState().reset();
 }

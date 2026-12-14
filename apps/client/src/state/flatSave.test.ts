@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createClock, createHousehold, createNeeds } from '@roomate/sim';
-import { parseFlatSave } from './flatSave.ts';
+import { useGameStore } from '../game/store.ts';
+import { parseFlatSave, useFlatSave } from './flatSave.ts';
 
 const DAY = { clock: createClock(), household: createHousehold(), needs: createNeeds() };
 
@@ -18,5 +19,13 @@ describe('the saved day', () => {
     expect(
       parseFlatSave({ ...DAY, household: { ...DAY.household, rentPaidThroughDay: -1 } }),
     ).toBeNull();
+  });
+});
+
+describe('starting again', () => {
+  it('forgets the running day, so the next flat starts fresh', () => {
+    useGameStore.getState().patch({ clock: { day: 9, minuteOfDay: 600 } });
+    useFlatSave.getState().reset();
+    expect(useGameStore.getState().clock).toEqual({ day: 1, minuteOfDay: 0 });
   });
 });

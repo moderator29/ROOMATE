@@ -2059,3 +2059,15 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+- **Lane 6, 14 December night: five staff roles, checked in the database.**
+  - What: super administrator, administrator, moderator, support and community manager. Three functions decide everything: `staff_role_can` (actions), `staff_role_handles` (which tickets) and `staff_role_manages` (who may grant what). Only a super administrator makes an administrator, and the last super administrator cannot be removed. The design is in `docs/design/ADMIN.md`.
+  - Why: the master directive, §19, names these roles and asks for clear responsibility boundaries, so no moderator gets administrator access.
+- **Lane 6: the cutaway leaves nothing drawn across the raccoon.**
+  - What: within the last quarter of the line from the camera to him, a solid surface cuts a clean hole, with no ghost of dots. Nearer the camera the ghost stays. The numbers are `CUTAWAY.clearFrom` and `CUTAWAY.clearBy`.
+  - Why: the founder's photo, `inside-wardrobe.png`. Collision held, but the ghost of the wardrobe drawn over him read as him standing inside it.
+- **Lane 6: a verb that contradicts what he wears is hidden, not refused.**
+  - What: feet verbs carry a `feet` rule. "Slippers On" is offered barefoot or in socks. From shoes or sandals it becomes "Swap Shoes" or "Swap Sandals". It is not offered at all in slippers. Each character's own footwear is recorded from the rendered portraits.
+  - Why: a need gate is temporary and worth explaining. Offering to put on slippers he already wears is just a wrong option.
+- **Lane 6: the flat's day is saved.**
+  - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
+  - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.

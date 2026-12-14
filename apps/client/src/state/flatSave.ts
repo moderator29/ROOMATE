@@ -11,10 +11,12 @@
  * The rules stay in `packages/sim`; this only holds what they return.
  */
 
+import { create } from 'zustand';
 import { z } from 'zod';
 import { NEED_KEYS, type NeedKey } from '@roomate/content';
 import type { HouseholdState, Needs, SimClock } from '@roomate/sim';
 import { reportSaveIssue } from './saveHealth.ts';
+import { useGameStore } from '../game/store.ts';
 
 const STORAGE_KEY = 'roomate.flat.v1';
 
@@ -82,3 +84,33 @@ export function writeFlatSave(save: FlatSave): void {
     reportSaveIssue('blocked');
   }
 }
+
+/**
+ * The save as a store, so starting again (`wipeSave`) can clear it like
+ * every other save. Clearing also puts the running day in the game store
+ * back to its unset value, or the next flat would resume the old day from
+ * memory rather than from the save it no longer has.
+ */
+export interface FlatSaveStore {
+  readonly reset: () => void;
+}
+
+export const useFlatSave = create<FlatSaveStore>(() => ({
+  reset: () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      reportSaveIssue('blocked');
+    }
+    useGameStore.getState().patch({
+      clock: { day: 1, minuteOfDay: 0 },
+      household: {
+        balance: 0,
+        cleanliness: 0,
+        rentPaidThroughDay: 0,
+        choresDone: 0,
+        lateFeesMinor: 0,
+      },
+    });
+  },
+}));

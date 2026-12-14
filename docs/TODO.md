@@ -124,6 +124,102 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       what it pays, the flow step by step, the props, the sounds, the test.
       Lands in `docs/design/` and feeds lanes 1, 2, 4 and 5.
 
+### Lane 6 status, 14 December night
+
+Statuses as the founder set them. Evidence is a test name or a screenshot path.
+
+- **Tested** · Lane 6 · Walls and furniture collision (founder bugs 1 and 2): the sim
+  holds in every interior. Evidence: `packages/sim/src/world/walkInto.test.ts`.
+- **Tested** · Lane 6 · "Inside the wardrobe" (inside-wardrobe.png): the cutaway drew the
+  wardrobe over him; it now cuts a clean hole near him. Evidence:
+  `packages/content/src/cutaway.test.ts`, `docs/screens/bugs/wardrobe-cutaway-*.png`.
+  Lane 3 owns the speckle from here on.
+- **Tested** · Lane 6 · Slippers only when they fit his feet ("Swap Shoes" in shoes, nothing
+  in slippers). Evidence: `packages/sim/src/interact/feet.test.ts`,
+  `docs/screens/bugs/slippers-*.png`. The physical swap is Lane 3's.
+- **Implemented** · Lane 6 · Portrait card on the deployed build: the card shows on a fresh
+  profile; it is hidden only after "Play upright instead", which is saved for ever. No
+  code change; Lane 5 to decide whether that choice should last one session only.
+- **Tested** · Lane 6 · Purses (R-19): the Mend bills his own coins, never the jar.
+  Evidence: `apps/client/src/state/mend.test.ts`. Labels: Lane 5.
+- **Tested** · Lane 6 · The day survives a reload (R-21). Evidence:
+  `tests/e2e/flat-save.spec.ts`, `apps/client/src/state/flatSave.test.ts`.
+- **Tested** · Lane 6 · Support tickets, five staff roles, audit log, in the database.
+  Evidence: `tools/db/support.test.sql` (CI job "Database rules"). Not applied to the
+  hosted project.
+- **Not started** · Lane 6 · Help and Report screens, the player's ticket list, the admin
+  screens (on Lane 5's design system v2).
+- **In progress** · Lane 6 · `docs/design/ADMIN.md`, `docs/design/COPILOT.md`.
+
+### Old-look audit, 14 December night (Lane 6, repo-wide)
+
+Everything found that keeps the old look or reads as a life-sim. Each is **Needs
+improvement** with its owning lane from the `docs/BUILD-FLOW.md` table. Lane 6 lists;
+the owner fixes.
+
+Hard-coded colours outside tokens:
+
+- [ ] [5] `screens/transit/KerbScreen.tsx` lines 77, 379, 398, 420: fallback vehicle
+      colour `#3f6f8f` inline; belongs in a token or the vehicle data (Lane 12).
+- [ ] [5] `ui/NightCity.tsx` line 134: window colours `#f5b427` and `#ffd98a` inline.
+- [ ] [5] Gold used as a surface: `background: var(--c-gold)` in 45 rules across 30 files
+      (HUD action button, Button, Chip, Badge, TabBar, IconButton, OptionTile, CoachMark,
+      QuestCard, portals, venue prompt, story, Papers, Map, Welcome and more). The ruling
+      says gold only for what is earned.
+- [ ] [5] `styles/tokens.css` still builds the purple, gold and cream identity as the
+      base; the ruling is a neutral near-black and charcoal base with place colour as
+      the accent.
+
+Oversized controls (ruling: 36 to 40 px to the eye in a 44 px touch area):
+
+- [ ] [5] `hud/hud.module.css` 388 (action button 56 px), 768 (48 px), 1462 (card 60 px).
+- [ ] [5] `ui/Button.module.css` 179 and 186 (52 and 62 px), `ui/HotKey.module.css` 14
+      (52), `ui/Field.module.css` 19 (52), `ui/TabBar.module.css` 25 (56),
+      `ui/ChoiceButton.module.css` 17 (56), `ui/QuestCard.module.css` 21 (56).
+- [ ] [5] `ui/MenuRow.module.css` 15 and 164 (66 and 92 px rows, 64 px icon),
+      `ui/OptionTile.module.css` 19 and 20 (76 by 96 px), `ui/RadialMenu.module.css` 20
+      (68 px keys), `ui/TopBar.module.css` 53 (56), `ui/Toggle.module.css` 49 (64 wide),
+      `ui/EmptyState.module.css` 13 (96 px art).
+- [ ] [4] `hud/chat/chat.module.css` 46 and 62 (88 px compose boxes).
+- [ ] [5] Screens with 52 px or taller controls: `screens/yard`, `screens/larder`,
+      `screens/journey`, `CreateCharacterScreen`, `KerbScreen`, `DayRecap`, `map`,
+      `den/rows`, `WelcomeScreen`, `SendScreen`, `ErrorScreen`.
+
+Life-sim tells on screen:
+
+- [ ] [5] `hud/NeedsPanel.tsx`: the three big Health, Hunger and Sanity bars, always on,
+      top left. The single loudest life-sim signal in every frame (founder image 1).
+- [ ] [5] The "Playing offline" chip takes a whole row of the HUD (founder image 1).
+- [ ] [5] The interaction list sits in the middle of the screen over the raccoon
+      (`docs/screens/bugs/wardrobe-cutaway-after-844x390.png`); the middle is the game.
+- [ ] [3] Close characters and furniture still break into dots near the camera (the
+      foreground of `docs/screens/bugs/slippers-swap-shoes-844x390.png`, the sofa).
+
+Low dividers, void and cosy-house parts:
+
+- [ ] [7] Low walls (`kind: 'low'`) instead of full-height walls with doors:
+      `content/apartment/flat-3b.ts` (9, including every internal wall; no wall at all
+      between the corridor and the bedrooms), `content/building/number-14.ts` (3),
+      `content/city/grocer.ts` (2), `content/city/hospital.ts` (3),
+      `content/city/social-venue.ts` (3).
+- [ ] [10] Every street building gets a hipped roof: `packages/world/src/district/kit.ts`
+      around line 393 (`roofPitchOf`), drawn by the `roof` batch in
+      `apps/client/src/world/districtMaterials.ts`. The ruling is flat roofs with dark
+      parapets and rooftop plant.
+- [ ] [10] Building heights below the ruling: `packages/world/src/district/generate.ts`
+      lines 33 to 38 (towers 6 to 12 floors at 3.0 m, shop ground floors 3.3 m). The
+      ruling: shop ground floor 4.5 m, office 3.5 m, towers 20 to 60 storeys.
+- [ ] [2] Interiors and streets end in a flat sky colour (`scene/lighting/SunRig.tsx`
+      144, `world/OutdoorLight.tsx` 84). No test yet fails when the camera sees the clear
+      colour, as the quality bar asks.
+
+Stale copy and docs:
+
+- [ ] [coordinator] `CLAUDE.md` §5 and §6 still describe purple surfaces, gold for the
+      one action and cream content as the interface; superseded by the neutral base.
+- [ ] [5] The rotate card's "Play upright instead" is saved in settings for ever, so a
+      player who tapped it once never sees the card again (founder bug 4).
+
 ### Added 14 December afternoon: the world expansion directive
 
 Owner lane in brackets. Order follows his priorities: foundation, lived-in homes,

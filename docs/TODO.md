@@ -323,14 +323,14 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
       **Queue (ordered, founder's "deep queues" ruling: every item ends in a finished surface in normal play):**
 
 1. [x] **Costumes drawn on the cast**, close crops at the four sizes beside the
-   T-poses — **Implemented** (Lane 22), accepted on review. Vests are thin
-   shells with a V-neck and armholes (`scene/vestShell.ts`), boots stand on the
-   floor, aprons, coats and a knee-length court gown wrap the trunk, belts are
-   round on every rig. Evidence: `vestShell.test.ts`, `kitStretch.test.ts`,
-   `garmentShapes.test.ts` ("the work boot"), `docs/screens/at-work/tpose-*.jpg`.
-   Follow-up: a per-model clearance in content for the fluffy raccoons (the
-   Boss's fur pokes through the vest at chest and shoulders). Full costumes
-   still wait on the founder's art.
+       T-poses — **Implemented** (Lane 22), accepted on review. Vests are thin
+       shells with a V-neck and armholes (`scene/vestShell.ts`), boots stand on the
+       floor, aprons, coats and a knee-length court gown wrap the trunk, belts are
+       round on every rig. Evidence: `vestShell.test.ts`, `kitStretch.test.ts`,
+       `garmentShapes.test.ts` ("the work boot"), `docs/screens/at-work/tpose-*.jpg`.
+       Follow-up: a per-model clearance in content for the fluffy raccoons (the
+       Boss's fur pokes through the vest at chest and shoulders). Full costumes
+       still wait on the founder's art.
 2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
        surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
        first, then the Row's counters. People come and go at shift change, in
@@ -449,6 +449,7 @@ Every item ends in something a player or a lane uses, not only a backend.
       `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
 
       `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
+
 - [ ] **Needs improvement** — the intake's levels each carry their own animation clips;
       a shared clip file would cut a character set from about 1.5 MB to under 1 MB.
       Owner: Lane 23.
@@ -660,7 +661,6 @@ Deep queue (founder ruling, "Deep queues"), in order:
   then; switching is one line in `packages/sim/src/copilot/places.ts`.
 - [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
   today's tokens and `Sheet`, and moves to v2 when it lands.
-
 
 Found in the survey (each "Needs improvement"):
 

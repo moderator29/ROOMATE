@@ -2286,7 +2286,6 @@ wording below.
   could show "from the job board, 10:00" so players learn Nosy never guesses. Medium;
   needs Lane 24's sheet.
 
-
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers

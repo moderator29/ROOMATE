@@ -90,25 +90,16 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
 - [x] 1. `docs/design/TRAIN.md`: the Tailway network, stations, timetable on the
       sim clock, tickets through the Jar, the journey step by step, buses, ferries,
       contracts with Lanes 15, 1, 12 — **Implemented** (Lane 14, 14 Dec).
-- [ ] 2. Network data (`packages/content/src/rail/`) and pure sim
-      (`packages/sim/src/transit/network/`): lines, stops, timetables, vehicle
-      positions, platform show, boards, fares with the day cap, tickets, gates,
-      `planJourneys` for Lane 15 — **In progress** (Lane 14). Stopped here on
-      14 Dec when the lane moved to a cloud session: **no code written yet**.
-      Plan for the next session: content files `rail/network.ts` (stops and
-      lines from TRAIN.md §4, the Loop's kerbs converted into line `loop`),
-      `rail/fares.ts`, `rail/show.ts` (`PLATFORM_SHOW` per mode,
-      `JOURNEY_TUNING`), `rail/copy.ts`; sim files under
-      `sim/transit/network/` (geometry, timetable, vehicles, show, board,
-      fares, ticket via `economy/wallet.ts` `debit`, planner). Prefix sim
-      exports (`tailway…`, `RailDeparture`) because `sim/transit` already
-      exports `Departure`, `departuresFrom`, `clockAt`, `minuteOfDay`. The
-      query minute is absolute sim minutes (day × 1440 + minute of day), so
-      trips after midnight are found from the previous service day. Watch the
-      content neutrality guard: whole-word "Bolt" and "yen" are forbidden.
-      Item 3 is planned as a `rail.html` harness (like `transit.html`, left
-      out of `build:web`) with `?view=forecourt|concourse|platform|interior`,
-      `?hour=` and `?minute=`, until Lane 2 places the station in the layout.
+- [x] 2. Network data (`packages/content/src/rail/`: `network.ts`, `fares.ts`,
+      `show.ts`, `copy.ts`) and pure sim (`packages/sim/src/transit/network/`:
+      geometry, timetable, vehicles, platform show, boards, fares with the day
+      cap, tickets through the Jar's `debit`, gates, `planJourneys` for Lane 15)
+      — **Tested** (Lane 14, Cloud A, 14 Dec). Evidence: `rail.test.ts` (8),
+      `network.test.ts` (17), `journeys.test.ts` (20). Exports prefixed
+      `tailway…` / `RailDeparture`; minutes are absolute sim minutes. The
+      Loop's own screen now uses the same whole-minute rule and a test holds
+      them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
+      Lane 15 in TRAIN.md §11.3.
 - [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
       machines, boards showing real departures, gates, platforms with edge
       markings, seats with people, a train that arrives, opens, boards, departs,
@@ -130,8 +121,15 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
 - `packages/content/src/transit/routes.ts` `KERB_DESTINATIONS` says of Lampside
   and The Green "Nothing runs there yet": true until those districts are built;
   then the Copper and Moss Lines and bus 1 reach them (owner: Lane 14).
-- `docs/design/VEHICLES.md` §7 (buses) and `docs/design/STREETS.md` §11 still
-  name Lane 1 for buses and stops; both moved to Lane 14 (owner: Lane 14, docs).
+- ~~`docs/design/VEHICLES.md` §7 (buses) and `docs/design/STREETS.md` still
+  name Lane 1 for buses and stops~~ — fixed 14 Dec (Lane 14): routes, stops and
+  the bus station are Lane 14's, the bus as a vehicle in traffic Lane 12's.
+- `packages/content/src/rail/network.ts` `TAILWAY_DISTRICTS` holds Lane 14's
+  proposed district centres for the unbuilt districts and the airport; Lane 2
+  owns the layout and moves them in that one table (owner: Lane 2, with Lane 14).
+- Saltmere Central and Saltmere Pier are `listed`: the Express and the coast
+  ferry run and show on boards, but nobody can travel there until Saltmere opens
+  (owner: Lane 14, when the coast city is built).
 - The Loop's coach has no shelter or timetable panel at its kerbs in the
   world; its kerbs are pins (owner: Lane 14, item 5).
 - No station, stop, pier, track or train exists in the 3D world today

@@ -2085,6 +2085,21 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
   - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
+## 14 December 2026, night: Lane 4 phone rulings
+
+- **The phone is a neutral graphite device.**
+  - What: near-black and charcoal surfaces, off-white bubbles for the player's own lines, white for the primary action with black ink; place colour may tint accents through the phone's own variables, never its surfaces. No gold in the phone except money earned.
+  - Why: the 19:00 ruling (neutral base, gold only for things earned, no yellow brand accent).
+- **A group is either roommates or players, never both.**
+  - What: cast groups live on the phone; player groups live on the server for as long as the room does.
+  - Why: the cast answers from the phone's own reply books, players through the server. Mixing them would mean a cast line the other players never see, which is a lie about the group.
+- **"Good night" is not a slur.**
+  - What: the chat floor's folded stem matched "night". An allowlist of night words now passes; tests prove "good night" and "Nightmare of a day" get through.
+  - Why: a group called "Pizza night" was refused as unkind. The floor must not punish ordinary words.
+- **A reply counts as read.**
+  - What: when a player answers, the sender's earlier messages turn to read even if the read mark was lost on the way.
+  - Why: an answer is proof they saw it, and a lost mark should not leave the sender guessing.
+
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
 - **R-26. The 28% resting-framing floor is retired.**

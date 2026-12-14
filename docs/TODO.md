@@ -513,8 +513,8 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       stamped on it too, no longer day 0. Evidence:
       `packages/sim/src/clock/calendar.test.ts`, `apps/server/src/rooms/nightTickets.test.ts`
       ("the flat room's calendar"). Lane 6.
-- [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
-      `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
+- [x] The phone's "Tonight" card and the venue sheet send `buyTicket` — **Implemented**;
+      the card buys through Lane 13's `ticketStore.ts` (one store, one wire).
 - [x] The quarter exterior by night and by day — **Implemented** (Lane 13), harness
       `apps/client/nightlife.html` (dev server only, not in `build:web`), code in
       `apps/client/src/world/nightlife/`: one-draw facade shader (true storey heights,
@@ -1039,7 +1039,68 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
 - [ ] The dog and the cat as real four-legged animals (CC0 pack, licence per
       file), animated: walk, run, sit, sleep, bark, steal food.
 
-**Lane 4 — Frontend I: home, creator, wardrobe, pause hub.**
+**Lane 4 — Phone, social and creator.** (Brief: `docs/design/PHONE-AND-STREAKS.md`.)
+
+- [x] Phone inbox — **Tested** (Lane 4). Every conversation with avatar, last
+      line, time, unread count and presence; the Flat pinned; New chat and New
+      group. Evidence: `tests/e2e/phone.spec.ts` (cast DM, read, reply,
+      persists across reload; group with the flat), `docs/screens/phone/`.
+- [x] Direct messages between players — **Implemented**, server tested
+      (`apps/server/src/rooms/phoneRoom.test.ts`, 7 tests: delivery, read and
+      typing marks, link refusal, mute, cooldown, groups). Delivered is the
+      server's ack; read is the other phone's mark, and an answer counts as read.
+- [x] Player groups with invite, join, decline, leave, members sending —
+      **Implemented**, server tested. The two-player browser run
+      (`tests/e2e/phone-together.spec.ts`) got through the DM read mark once
+      and then failed to connect the second player under machine load
+      (seat reservation expired, load average 20+ on 4 cores). **Needs a
+      rerun on a quiet machine.**
+- [x] Phone on the neutral base and design system v2 sizes (38 px controls
+      in 44 px touch areas, 18 px icons) — **Implemented**; built on Lane 5's
+      tokens because v2 components have not landed. Moves to them when they do.
+- [ ] Groups last only as long as the room; player threads are keyed by
+      session id. Cross-flat friends need Supabase — **Blocked** on the
+      coordinator's word.
+- [x] Tonight card on the phone's home — **Tested** (Lane 4). Buys through
+      Lane 13's `useTickets` (night id and request id, never a price; offline
+      the sim sells against the profile wallet); a ticket shows only after the
+      sale; a refusal shows the box office's line. My duplicate client store
+      was removed at the 3ebac1ed merge. Evidence: `tests/e2e/phone-together.spec.ts`
+      ("a ticket for tonight"), `docs/screens/phone/tonight-844x390.jpg` (the
+      server answered "Sold out" on day 1: Lane 13 to check the share).
+- [x] Event sounds — **Tested** (Lane 4). A message or group invite landing plays
+      `playEvent('message-arrives')` from `useArrivalNotice` (real arrivals only);
+      `hud/phone/silentControls.test.ts` fails if any other phone file plays a sound.
+- [ ] `playEvent('call-arrives')` — **Blocked**: the game has no incoming phone call
+      yet (live voice is open-mic proximity, not a ringing call). Wired the day a
+      phone call exists, at the moment the server says one is coming in.
+- [x] Nosy app on the phone — **Tested** (Lane 4), on `sim/copilot`: chips,
+      answers, cards from cited records, looking actions open screens, "Go
+      here" asks first and hands to the map. Evidence: `phone.spec.ts`
+      ("Nosy answers"), `docs/screens/phone/nosy-844x390.jpg`. Moves into
+      Lane 24's sheet when it lands.
+- [x] Every home private like Flat 3B (`isPublicPlace`, venue kind `home`)
+      — **Tested**, `packages/content/src/net/multiplayer.test.ts`.
+- [ ] **Daily streak** — **Not started**, top of the queue: real-day streak
+      decided by the server, banner and reminder, milestones 3/7/14/30/60/100
+      paid once through the wallet and announced only after the server
+      confirms; Supabase table and migration written, **not applied**
+      (founder's word); display on Lane 25's chip (IDENTITY.md §7).
+- [ ] Notifications from real events only (messages, invites, tickets,
+      streak, rent) — **Not started**.
+- [ ] Every phone app on the new look (contacts, wallet and bank, map link,
+      jobs, camera and photos, settings) on Lane 25's parts — **Not started**.
+- [ ] Friend invites and the two-player flow rerun on a quiet machine —
+      **Needs improvement**.
+- [ ] Character studio, premium (large lit preview, rotate, zoom,
+      categories, saved looks, wearables on sockets) — **Not started**.
+- [ ] Main menu and pause content, compact — **Not started**.
+- [ ] Parity (`docs/design/BACKEND-FRONTEND-PARITY.md` §7), after the streak —
+      **Not started**: households online (invite, accept, leave); real
+      friendships on Friends; achievements written to `profile_achievements`;
+      live events from the events table; what memories is for (with Lane 8).
+- [ ] Move the phone from Lane 4's base tokens to Lane 25's icon, button and
+      motion parts as they land — **Blocked** on Lane 25.
 
 - [ ] The main menu to the identity board (`docs/refs/identity/`): living
       world behind, player card, ranked actions, today's event, slogan.

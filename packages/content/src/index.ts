@@ -88,6 +88,7 @@ export * from './spin/index.js';
 export * from './travel/beats.js';
 export * from './humour.js';
 export * from './wardrobe/outfits.js';
+export * from './phone/index.js';
 export * from './road/index.js';
 export * from './activity/index.js';
 export * from './atwork/index.js';

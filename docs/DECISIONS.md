@@ -2399,6 +2399,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   reflector, so the mall costs one extra six-sided render once and nothing per frame.
   A planar reflector on the atrium floor stays a high-tier option for Lane 23.
 
+## 14 December 2026, late night: Lane 22, costumes drawn and buildings that work
+
+- **Kit is fitted to the body, not held in front of it.** What: vests, aprons, coats and gowns are curved panels round each raccoon's measured trunk, with a 12% clearance over its own clothes; belts are round; boots stretch evenly within 0.85 to 1.3. Why: flat panels read as signs, and the open stretch made belts into ovals and boots into slabs (`kitStretch.test.ts`).
+- **One new cut, the court gown.** What: closed, A-line, knee length; the judge's has a white collar band. No wig, no crest. Why: the doctor's open coat in black read as a waistcoat, not a gown.
+- **Safety boots stay scoped to Plot Seven.** What: crew, foreman, the Boss's site visits and the site patrol; barefoot everywhere else (coordinator, 14 December). A test fails boots on any rota line away from Plot Seven.
+- **Every building works: towers and the mall are staffed by the hour.** What: Ledger House has reception on weekdays, lobby security round the clock and its floors filling 07:30 to 18:30; the mall has two security and two cleaners on the floor whenever it trades, an information desk, and a loading-bay porter. Why: the founder's ruling, "all malls ... and skyscrapers with stuffs"; held by the week-long rota audit.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").

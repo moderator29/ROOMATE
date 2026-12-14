@@ -182,13 +182,14 @@ export const WORK_KIT: readonly WorkKitDef[] = [
     cut: 'tabard',
     slot: 'body',
     colour: MEND_COLOURS.curtain,
-    trim: MEND_COLOURS.scrubs,
+    /* One colour through: bands on a tunic read as hi-vis, not scrubs. */
+    trim: MEND_COLOURS.curtain,
     rides: 'trunk',
   },
   /* The court: a plain dark gown, a white band at the collar. No wig, ever. */
   {
     itemId: 'kit-court-gown',
-    cut: 'whiteCoat',
+    cut: 'gown',
     slot: 'body',
     colour: GOWN,
     trim: PALETTE.trimWhite,
@@ -197,7 +198,7 @@ export const WORK_KIT: readonly WorkKitDef[] = [
   /* The usher's gown: the same black, no band. */
   {
     itemId: 'kit-usher-gown',
-    cut: 'whiteCoat',
+    cut: 'gown',
     slot: 'body',
     colour: GOWN,
     trim: GOWN,

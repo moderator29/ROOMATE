@@ -16,8 +16,7 @@
 }
 
 .row {
-  composes: row from '../../ui/family.module.css';
-  composes: card from '../../ui/surface.module.css';
+  composes: card from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -102,7 +101,6 @@
 
 .option {
   composes: chip chipPressable from '../../ui/family.module.css';
-  composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-3);

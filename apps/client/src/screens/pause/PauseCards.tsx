@@ -10,13 +10,7 @@
  * knows, folded by the two pure readings beside them.
  */
 
-import {
-  ChevronRight,
-  Compass,
-  ListChecks,
-  Users,
-  type IconComponent,
-} from '../../ui/icons/index.ts';
+import { ChevronRight, Compass, ListChecks, Users } from '../../ui/icons/index.ts';
 import { ECONOMY, formatCoinsFull, formatNumber, tp } from '@roomate/content';
 import { Avatar, Meter, cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -31,7 +25,8 @@ const MARK = { size: 18, stroke: 2.6 } as const;
 
 interface CardProps {
   readonly title: string;
-  readonly icon: IconComponent;
+  /** A family icon, or the coin for money. Both are aria-hidden themselves. */
+  readonly icon: React.ComponentType<{ readonly size?: number }>;
   readonly route: Route;
   /** What the button at the foot of the plate says. */
   readonly go: string;
@@ -64,7 +59,7 @@ function Card({
     <section className={cx(styles.card, lead && styles.leadCard)} data-testid={testId}>
       <header className={styles.cardHead}>
         <span className={styles.cardMark}>
-          <Icon size={MARK.size} aria-hidden />
+          <Icon size={MARK.size} />
         </span>
         <h3 className={styles.cardTitle}>{title}</h3>
       </header>
@@ -112,7 +107,7 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
   return (
     <Card
       title={tp('pause.rent.title')}
-      icon={Coins}
+      icon={CoinMark}
       route="jar"
       go={tp('pause.rent.go')}
       lead

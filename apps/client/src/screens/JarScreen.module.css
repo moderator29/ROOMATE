@@ -11,7 +11,6 @@
 
 .goal {
   composes: row from '../ui/family.module.css';
-  composes: row from '../ui/surface.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -47,7 +46,6 @@
 
 .papers {
   composes: row from '../ui/family.module.css';
-  composes: row from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-rows: auto auto;

@@ -22,7 +22,6 @@ import styles from './transition.module.css';
 /** Below this, a crossing is a wipe with nothing written on it. */
 const WORDS_ABOVE_SECONDS = 0.8;
 
-
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
   const settle = usePlace((s) => s.settle);
@@ -34,7 +33,13 @@ export function PlaceTransition(): React.JSX.Element | null {
      * Not cancelled when the crossing settles: the last cue (the lift doors
      * opening) lands just after the reveal, and is short.
      */
-    playCrossing(planCrossing(crossing.portalId, crossing.kind, crossing.seconds + motionMs('--motion-enter') / 1000));
+    playCrossing(
+      planCrossing(
+        crossing.portalId,
+        crossing.kind,
+        crossing.seconds + motionMs('--motion-enter') / 1000,
+      ),
+    );
 
     const timer = window.setTimeout(
       () => {
@@ -67,17 +72,13 @@ export function PlaceTransition(): React.JSX.Element | null {
           {crossing.note === null ? null : crossing.kind === 'lift' ? (
             <span className={styles.plate}>
               <span className={styles.arrow}>
-                {down ? (
-                  <ArrowDown size={18} strokeWidth={3} aria-hidden />
-                ) : (
-                  <ArrowUp size={18} strokeWidth={3} aria-hidden />
-                )}
+                {down ? <ArrowDown size={18} aria-hidden /> : <ArrowUp size={18} aria-hidden />}
               </span>
               {crossing.note}
             </span>
           ) : (
             <span className={styles.plate}>
-              <Footprints size={18} strokeWidth={3} aria-hidden />
+              <Footprints size={18} aria-hidden />
               {crossing.note}
             </span>
           )}

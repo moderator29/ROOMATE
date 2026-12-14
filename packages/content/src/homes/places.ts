@@ -20,18 +20,23 @@ import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
 /** Facing north, in the radians the simulation uses: 0 is +Z. */
 const NORTH = Math.PI;
 
+/** Tower Quay: tall, glassy, river light (`docs/design/STREETS.md`). */
 /** `SEED_CITY`, spelled out (see above). */
 const CITY = 'mainland/riverside';
+/*
+ * The two districts' ids. Not exported: `atwork/workplaces.ts` exports the
+ * same strings under the same names, and two exports of one name through
+ * the package index would make both undefined.
+ */
+const TOWER_QUAY = `${CITY}/tower-quay`;
+const LARKHILL = `${CITY}/larkhill`;
 
-/** Tower Quay: tall, glassy, river light (`docs/design/STREETS.md`). */
-export const TOWER_QUAY = `${CITY}/tower-quay`;
 export const TERN_BLOCK = `${TOWER_QUAY}/block-a`;
 export const TERN_HOUSE = `${TERN_BLOCK}/tern-house`;
 export const TERN_TWELFTH = `${TERN_HOUSE}/f12`;
 export const TERN_12A = `${TERN_TWELFTH}/12a`;
 
 /** Larkhill: quiet, modern, new (`STREETS.md`); centre as the rail plan has it. */
-export const LARKHILL = `${CITY}/larkhill`;
 export const LARKHILL_CLOSE = `${LARKHILL}/fern-close`;
 /** A bungalow is one building and one home, so the home is the building. */
 export const GLASSHOUSE_PLACE = `${LARKHILL_CLOSE}/glasshouse`;

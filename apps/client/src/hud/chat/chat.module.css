@@ -248,7 +248,6 @@
 /* Hold to record. A rounded square, like the kit's square controls. */
 .record {
   composes: iconKey from '../../ui/family.module.css';
-  composes: row from '../../ui/surface.module.css';
   display: grid;
   flex: none;
   place-items: center;

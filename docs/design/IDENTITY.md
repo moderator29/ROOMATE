@@ -22,7 +22,9 @@ Lane 5's design system v2 is the base; this family is the layer on top. Where th
 | Night                     | none                                                  | own ink tokens                    | The family redefines v2's `--c-night*`, `--c-scrim` and `--c-cream` under `html[data-hour='evening'                              | 'night']`, so every v2 surface follows the hour |
 | Place colour              | `themes.css` `--theme-accent`                         | none                              | v2's, unchanged: accents only                                                                                                    |
 
-`styles/global.css` imports `tokens.css`, `themes.css`, then `identity.css`.
+`styles/global.css` imports `tokens.css`, `themes.css`, `identity.css`, then `motion.css` (the shared enters and exits).
+
+Two order rules, added after review: **variants and states are doubled classes** (`.primary.primary`), so a variant outranks the composed v2 surface whichever sheet loads first; and **the 44 px reach is v2's recipe written in the family** (`--key-reach`, its anchor in a zero-specificity `:where()`) rather than composed, because composing v2's `reach` brought `position: relative` with it and put the story skip on top of "Tap to carry on" when the sheets loaded in the other order.
 
 ## 1. Principles
 
@@ -48,6 +50,8 @@ Lane 5's design system v2 is the base; this family is the layer on top. Where th
 How it is built: `apps/client/src/ui/icons/`. `family.tsx` wraps a Lucide icon so its size snaps to the scale, its stroke comes from the table (a call site's own `strokeWidth` is ignored) and the svg carries `data-icon="family"`. `index.ts` is the list of every icon the client may draw. Screens import from `ui/icons/index.ts`, never from `lucide-react`.
 
 Inline SVG is allowed in two lists, held by the guard. **Our own icons** (on the 24 grid with the family stroke, `data-icon="family"`): `ChipIcon`, `ChatIcon`, `ReactionMark`. **Drawings** (not icons): `ProgressRing`, `RotateCard`, the creator's garment thumbnails, the title's swash, `MapPlan`, `FlatRaccoon`, `NightCity`, `Wordmark`, `KeeperFace`. The former home-drawn sets `itemIcons` and `wayIcons` are Lucide lookup tables and now draw at family size and stroke. No component sets `strokeWidth` on an icon; literal sizes are on the scale.
+
+**One coin** (ruled 14 December, critique A-4). Money has one mark: `ui/CoinMark.tsx`, a crown on a gold disc drawn on the 24 grid at the family sizes, in the earned gold (`--c-earned`). It replaces the two-coin Lucide outline (HUD wallet, phone, forecourt, story "Pay it", navigation, leaderboards) and the `/brand/coin.svg` picture (shop, jar, stash, trail, events, inventory, wallet panels). A guard keeps `Coins` out of the icon list and the picture out of the code.
 
 ## 3. The control family
 
@@ -167,6 +171,8 @@ Lane 11's 50 brands (`packages/content/src/brands/`, `docs/world/BRANDS.md`) liv
 Lane 8's story card, sheet and cutscene stage take these parts: family controls for every choice, family icons, side sheets on enter/exit timing, and the cutscene stage entered through the flow veil. Lane 25 supplies the parts and the transitions; the layouts stay Lane 8's. Story screens are restyled each time the game's look changes.
 
 **Skip, everywhere** (ruled 14 December: story mode is skippable everywhere, with no lost progress or reward). The skip is its own family member, `skip` in `family.module.css`: a 36 px glass control with the `ChevronsRight` glyph and the one word, top right of the stage, 44 px touch, never gold, silent. Both story skips (the cutscene stage and the journey chip) compose it today; any new cinematic beat composes the same class. A guard checks they do.
+
+**A story beat owns the screen.** While the story stage is up, `StoryStage` marks the page `data-story="on"`; the HUD, the stick and the network bar fade out on `--motion-exit` under the letterbox and come back when the beat ends. The skip sits in the family's `skip` key, top right.
 
 ## 10. Guards
 

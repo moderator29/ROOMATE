@@ -57,6 +57,7 @@ import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
@@ -407,13 +408,15 @@ export function StreetScene({
       */}
         <GroundShadow atRef={viewer} />
         {/*
-        The one sound a player makes themselves. `useCityTone` on the shell
-        has played the street's bed and its rain for a while, so out of
+        The one sound a player makes themselves. The sound engine on the
+        shell has played the street's bed and its rain for a while, so out of
         doors was never truly silent — but a bed is weather and this is a
         body, and the stick answered with nothing until now. Paving and
         tarmac are two samples the flat already carries.
       */}
         <Footsteps motion={motionRef} surface={underfoot} />
+        {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+        <SoundListener motion={motionRef} />
         {/* Fairlight Square's garden, night and fountain, by distance. */}
         <SquareTone layout={MARKET_ROW_LAYOUT} viewerRef={motionRef} />
         <LocalPlayer

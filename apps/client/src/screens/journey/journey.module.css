@@ -71,7 +71,6 @@
 
 .close {
   composes: iconKey from '../../ui/family.module.css';
-  composes: row from '../../ui/surface.module.css';
   flex: 0 0 auto;
   display: grid;
   place-items: center;

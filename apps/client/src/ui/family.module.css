@@ -35,7 +35,7 @@
  * anchor is a zero-specificity `:where()`, so any screen's placement wins in
  * any order, and the margin is v2's `--key-reach`.
  */
-:where(.control, .iconKey, .skip, .chip, .row, .line) {
+:where(.control, .iconKey, .skip, .chip, .row, .card, .line) {
   position: relative;
 }
 
@@ -406,6 +406,47 @@
 }
 
 .row:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ---------- Card ---------- */
+/*
+ * A pressable card: a thing chosen from a set (a way to travel, an offer).
+ * v2's `card` surface, lifted above a row, with the family's states.
+ */
+.card {
+  composes: card from './surface.module.css';
+  min-height: var(--touch-min);
+  font-family: var(--font-display);
+  text-align: start;
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .card:hover:not(:disabled) {
+    background: var(--c-night-rise);
+    border-color: var(--id-line-strong);
+  }
+}
+
+.card:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.card:disabled {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }

@@ -281,8 +281,7 @@
 }
 
 .wayRow {
-  composes: row from '../../ui/family.module.css';
-  composes: card from '../../ui/surface.module.css';
+  composes: card from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;

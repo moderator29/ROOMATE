@@ -20,7 +20,6 @@
 
 .thing {
   composes: row from '../ui/family.module.css';
-  composes: row from '../ui/surface.module.css';
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;

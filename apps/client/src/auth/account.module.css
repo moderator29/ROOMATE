@@ -138,7 +138,6 @@
 
 .reveal {
   composes: iconKey from '../ui/family.module.css';
-  composes: row from '../ui/surface.module.css';
   flex: none;
   margin-left: var(--s-2);
   display: grid;

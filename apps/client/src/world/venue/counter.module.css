@@ -96,8 +96,7 @@
 }
 
 .row {
-  composes: row from '../../ui/family.module.css';
-  composes: card from '../../ui/surface.module.css';
+  composes: card from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--s-3);

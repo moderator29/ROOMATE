@@ -12,7 +12,6 @@
 
 .back {
   composes: iconKey from '../ui/family.module.css';
-  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   flex: none;

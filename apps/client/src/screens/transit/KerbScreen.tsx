@@ -46,7 +46,6 @@ import { phaseOf, useKerb, type KerbPhase } from './useKerb.ts';
 import styles from './KerbScreen.module.css';
 
 const ICON = 20;
-const STROKE = 2.4;
 
 /** How often the wait and the ride are counted down, in milliseconds. */
 const TICK_MS = 100;

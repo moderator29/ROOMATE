@@ -105,7 +105,7 @@ describe('one control family, every state drawn', () => {
 
   it("gives every member v2's 44 px reach, placed in any order", () => {
     expect(family).toMatch(
-      /:where\(\.control, \.iconKey, \.skip, \.chip, \.row, \.line\) \{\n  position: relative;/,
+      /:where\(\.control, \.iconKey, \.skip, \.chip, \.row, \.card, \.line\) \{\n {2}position: relative;/,
     );
     for (const base of ['control', 'iconKey', 'skip']) {
       expect(family).toContain(`.${base}::after`);

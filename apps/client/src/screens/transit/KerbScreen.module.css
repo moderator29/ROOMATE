@@ -43,7 +43,7 @@
 
 .place,
 .way {
-  composes: card from '../../ui/surface.module.css';
+  composes: card from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   width: 100%;
@@ -248,8 +248,4 @@
   .wayFare {
     grid-column: 2;
   }
-}
-
-.way {
-  composes: row from '../../ui/family.module.css';
 }

@@ -322,11 +322,15 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
       the client: Not started (item 2).
       **Queue (ordered, founder's "deep queues" ruling: every item ends in a finished surface in normal play):**
 
-1. [~] **Costumes drawn on the cast**, close crops at the four sizes beside the
-   T-poses — **In progress** (Lane 22). Kit fit rebuilt: vests, aprons and
-   coats wrap the trunk, a long A-line court gown, belts round on the hips
-   on every rig, boots bounded, the hard-hat ridge a seam. Evidence:
-   `apps/client/src/scene/kitStretch.test.ts`, `docs/screens/at-work/`.
+1. [x] **Costumes drawn on the cast**, close crops at the four sizes beside the
+   T-poses — **Implemented** (Lane 22), accepted on review. Vests are thin
+   shells with a V-neck and armholes (`scene/vestShell.ts`), boots stand on the
+   floor, aprons, coats and a knee-length court gown wrap the trunk, belts are
+   round on every rig. Evidence: `vestShell.test.ts`, `kitStretch.test.ts`,
+   `garmentShapes.test.ts` ("the work boot"), `docs/screens/at-work/tpose-*.jpg`.
+   Follow-up: a per-model clearance in content for the fluffy raccoons (the
+   Boss's fur pokes through the vest at chest and shoulders). Full costumes
+   still wait on the founder's art.
 2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
        surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
        first, then the Row's counters. People come and go at shift change, in

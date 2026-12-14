@@ -30,8 +30,8 @@ const at = (id: string) => stationArrival(ground, id, stall, 'market');
 
 describe('posts', () => {
   it('strings people along the frontage, never on the door, a step apart', () => {
-    const { posts } = assignPosts([at('a'), at('b'), at('c')], {});
-    const spots = ['a', 'b', 'c'].map((id) => posts[id]);
+    const { posts } = assignPosts([at('a'), at('b')], {});
+    const spots = ['a', 'b'].map((id) => posts[id]);
     for (const spot of spots) {
       expect(spot?.z).toBeCloseTo(0, 6);
       expect(Math.abs((spot?.x ?? 20) - 20)).toBeGreaterThan(1);

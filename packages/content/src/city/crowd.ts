@@ -334,7 +334,17 @@ export const CROWD = {
    * reported 48 and 96. Corrected here against the real clock: the
    * conclusion held, the figures did not.)
    */
-  population: 600,
+  /*
+   * Cut to 210 from 600 on 14 December, on the founder's word: "don't make
+   * it crowded in street no much characters and stuffs... make it organized
+   * neat street". A handful of passers-by per view, spaced out, somebody at
+   * a table, a keeper at a door; the hour curve keeps its shape, and busy
+   * moments stay local and short. Measured per street view in
+   * `packages/world/src/district/crowdSpacing.test.ts`: on average one to
+   * two people within twelve metres of a door, at most fourteen at the
+   * busiest stall at six in the evening.
+   */
+  population: 210,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -366,7 +376,7 @@ export const CROWD = {
   pace: { stroll: 0.82, hurry: 1.42 },
   /** Standing at a stall, waiting your turn. */
   queue: {
-    maxLength: 5,
+    maxLength: 3,
     spacingMetres: 1.3,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
@@ -456,8 +466,8 @@ export const CROWD = {
      * where they are.
      */
     waitSpacingMetres: 1.6,
-    waitLine: 6,
-    capacity: { home: 0, work: 0, market: 4, green: 4, errand: 3 } satisfies Record<
+    waitLine: 3,
+    capacity: { home: 0, work: 0, market: 2, green: 2, errand: 1 } satisfies Record<
       StopKind,
       number
     >,

@@ -253,6 +253,26 @@ Tests: `packages/world/src/district/crowdSpacing.test.ts` (fails the old code at
 hour on gap, knots and cost; clumps at every hour), `packages/sim/src/ai/crowd/posts.test.ts`,
 `spacing.test.ts` (two gaps).
 
+**The neat street (the founder, same night: "don't make it crowded in street no much
+characters and stuffs… make it organized neat street").** `CROWD.population` 600 → 210,
+post caps market 4 → 2, green 4 → 2, errand 3 → 1, kerb lines 6 → 3 deep, queues 5 → 3.
+All tunables in `packages/content/src/city/crowd.ts`. "A street view" is everybody
+within 12 m of a door or stall (what the street camera frames), averaged over every door.
+Same seed, viewer and run as above:
+
+| Hour  | Gap shortfall | Standing knots | Clumps | In view, mean | In view, busiest spot | Drawn |
+| ----- | ------------- | -------------- | ------ | ------------- | --------------------- | ----- |
+| 08:00 | 0             | 0              | 1      | 0.9           | 11                    | 56    |
+| 13:00 | 0             | 0              | 14     | 1.4           | 13                    | 101   |
+| 18:00 | 0             | 0              | 5      | 1.7           | 14                    | 109   |
+
+(With only the spacing fix and the full 600: in view 1.8/4.1/4.5 on average, 17/30/30 at
+the busiest spot.) Shots, 844x390 first, beside `ref-pedestrian-retail-street-dusk.jpg`:
+`docs/screens/city-life/before-busiest-844x390.png` (a solid row of about 25 along the
+stalls) against `after-busiest-844x390.png` (eight people, spaced, one on a bench);
+`before-day` / `after-day` and `before-night` / `after-night` at 844x390, and every
+`after-*` at 780x360, 1180x820 and 1440x900.
+
 **Still to do on spacing.** A kerb waiter should stop at the back of their line rather
 than walk to the kerb and step back; posts for groups (one arrival); the 13:00 frontage
 stretch to zero knots.

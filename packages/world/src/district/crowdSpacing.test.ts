@@ -49,7 +49,33 @@ interface Measure {
   /** The most people, of any activity, with four or more others within 3 m. */
   readonly clumps: number;
   readonly drawn: number;
+  /** People within `VIEW_METRES` of a pavement spot, averaged over spots and samples. */
+  readonly meanInView: number;
+  /** The most people within `VIEW_METRES` of any pavement spot, at any sample. */
+  readonly mostInView: number;
   readonly msPerTick: number;
+}
+
+/**
+ * About what the street camera frames: twenty-odd metres of pavement. The
+ * spots are every door and stall on the Row, where a player stands.
+ */
+const VIEW_METRES = 12;
+const SPOTS = ground.stations.filter((station) => station.kind !== 'green');
+
+function inView(snapshot: CrowdSnapshot): { mean: number; most: number } {
+  let total = 0;
+  let most = 0;
+  for (const spot of SPOTS) {
+    let count = 0;
+    for (const person of snapshot.people) {
+      if (person.id.startsWith('keeper-')) continue;
+      if (Math.hypot(person.x - spot.x, person.z - spot.z) < VIEW_METRES) count += 1;
+    }
+    total += count;
+    most = Math.max(most, count);
+  }
+  return { mean: total / Math.max(1, SPOTS.length), most };
 }
 
 function measure(snapshot: CrowdSnapshot): Omit<Measure, 'msPerTick' | 'drawn'> {
@@ -90,6 +116,9 @@ function runAt(hour: number): Measure {
   let standingKnots = 0;
   let clumps = 0;
   let drawn = 0;
+  let viewTotal = 0;
+  let viewSamples = 0;
+  let mostInView = 0;
   let ms = 0;
   for (let tick = 0; tick < TICKS; tick += 1) {
     const previousClock = clock;
@@ -106,19 +135,35 @@ function runAt(hour: number): Measure {
     standingKnots = Math.max(standingKnots, m.standingKnots);
     clumps = Math.max(clumps, m.clumps);
     drawn = Math.max(drawn, stepped.snapshot.people.length);
+    const view = inView(stepped.snapshot);
+    viewTotal += view.mean;
+    viewSamples += 1;
+    mostInView = Math.max(mostInView, view.most);
   }
-  return { worstShortfall, standingKnots, clumps, drawn, msPerTick: ms / TICKS };
+  return {
+    worstShortfall,
+    standingKnots,
+    clumps,
+    drawn,
+    meanInView: viewTotal / Math.max(1, viewSamples),
+    mostInView,
+    msPerTick: ms / TICKS,
+  };
 }
 
 /*
- * Bounds, measured 14 December on this seed (before → after):
- * standing knots 111/26/31 → 0/6/1; clumps 127/82/75 → 17/61/55. A knot of
- * standing people is the jam; a clump also counts walkers passing on a busy
- * pavement, which is a street at one in the afternoon and not a fault. Both
- * bounds fail the old spacing at every hour.
+ * Bounds, measured 14 December on this seed. Old spacing → grid and posts →
+ * the neat street (the founder: "don't make it crowded… make it organized
+ * neat street"): standing knots 111/26/31 → 0/6/1 → 0/0/0; clumps
+ * 127/82/75 → 17/61/55 → 1/14/5; people in a street view on average
+ * 1.8/4.1/4.5 → 0.9/1.4/1.7, at the busiest spot 17/30/30 → 11/13/14.
+ * Every bound fails the old spacing at every hour.
  */
-const STANDING_KNOT_BOUND = 6;
-const CLUMP_BOUND = 65;
+const STANDING_KNOT_BOUND = 1;
+const CLUMP_BOUND = 20;
+/** A handful of passers-by in a view on average, and never a crowd at the busiest spot. */
+const MEAN_IN_VIEW = { least: 0.5, most: 3 } as const;
+const MOST_IN_VIEW = 16;
 
 const HOURS = [8, 13, 18] as const;
 const RUNS = new Map(HOURS.map((hour) => [hour, runAt(hour)]));
@@ -136,8 +181,11 @@ describe('Market Row, at the hours it is busiest', () => {
     expect(RUNS.get(hour)?.clumps).toBeLessThanOrEqual(CLUMP_BOUND);
   });
 
-  it.each(HOURS)('still has a street full of people at %i:00', (hour) => {
-    expect(RUNS.get(hour)?.drawn).toBeGreaterThan(80);
+  it.each(HOURS)('shows a handful of people in a street view at %i:00, never a crowd', (hour) => {
+    const run = RUNS.get(hour);
+    expect(run?.meanInView).toBeGreaterThan(MEAN_IN_VIEW.least);
+    expect(run?.meanInView).toBeLessThan(MEAN_IN_VIEW.most);
+    expect(run?.mostInView).toBeLessThanOrEqual(MOST_IN_VIEW);
   });
 
   /*

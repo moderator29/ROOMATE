@@ -1,0 +1,12 @@
+{
+  "id": "ph-mat-asphalt-pit-lane",
+  "file": "assets/gallery/candidates/ph-mat-asphalt-pit-lane/ph-mat-asphalt-pit-lane.glb",
+  "bytes": 702028,
+  "kind": "material",
+  "source": "asphalt_pit_lane",
+  "creator": "Dimitrios Savva",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k"
+}

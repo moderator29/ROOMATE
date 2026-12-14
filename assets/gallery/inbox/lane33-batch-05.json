@@ -1,0 +1,1301 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-potted-plant-01",
+      "name": "Potted Plant 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/potted_plant_01",
+        "creator": "Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 176226,
+        "vertices": 113951,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "potted_plant_01_pot_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 114872
+          },
+          {
+            "name": "potted_plant_01_pot_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 115692
+          },
+          {
+            "name": "potted_plant_01_pot_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 95906
+          },
+          {
+            "name": "potted_plant_01_leaves_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 89494
+          },
+          {
+            "name": "potted_plant_01_leaves_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55670
+          },
+          {
+            "name": "potted_plant_01_leaves_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 33522
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.587, 1.35, 0.634],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6325139
+      },
+      "intendedUse": "For Lane 20's mall. Indoor tree in a planter beside seating and at atrium corners",
+      "replaces": null,
+      "qualityNotes": "A small leafy tree in a terracotta urn, 1.35 m tall, with real leaf geometry. Elegant and exactly the indoor-tree read. 176,226 triangles as downloaded (the site quotes 96,030 polygons): it must be rebuilt with leaf cards to about 6,000 before use. For a taller atrium tree, scale to 2 to 2.5 m and replace the pot with a mall planter.",
+      "previews": [
+        "assets/gallery/candidates/ph-potted-plant-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/front.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/side.webp",
+        "assets/gallery/candidates/ph-potted-plant-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-potted-plant-01/ph-potted-plant-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-pachira-aquatica-01",
+      "name": "Pachira Aquatica 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/pachira_aquatica_01",
+        "creator": "Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 76914,
+        "vertices": 49228,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "pachira_aquatica_01_bark_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 128144
+          },
+          {
+            "name": "pachira_aquatica_01_bark_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86868
+          },
+          {
+            "name": "pachira_aquatica_01_bark_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71648
+          },
+          {
+            "name": "pachira_aquatica_01_leaves_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58272
+          },
+          {
+            "name": "pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32854
+          },
+          {
+            "name": "pachira_aquatica_01_leaves_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 30100
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [6.869, 1.904, 0.997],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5138831
+      },
+      "intendedUse": "For Lane 20's mall. Indoor shrubs for planters: four sizes of one species",
+      "replaces": "Any primitive mall planting",
+      "qualityNotes": "Four money-tree plants from sapling to bush, leaves on alpha cards already. 76,914 triangles for all four (about 19,000 each): still needs a low LOD. No pots: they go into the mall's own planters.",
+      "previews": [
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/close.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/front.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/side.webp",
+        "assets/gallery/candidates/ph-pachira-aquatica-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-calathea-orbifolia-01",
+      "name": "Calathea Orbifolia 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/calathea_orbifolia_01",
+        "creator": "Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 16688,
+        "vertices": 9620,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "calathea_orbifolia_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70540
+          },
+          {
+            "name": "calathea_orbifolia_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46154
+          },
+          {
+            "name": "calathea_orbifolia_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 34872
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.492, 0.424, 1.194],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1876209
+      },
+      "intendedUse": "For Lane 20's mall. Low broad-leaf under-planting in planters",
+      "replaces": null,
+      "qualityNotes": "Six calathea plants with striped round leaves, on leaf cards. 16,688 triangles for six (about 2,800 each): usable nearly as is.",
+      "previews": [
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/close.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/front.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/side.webp",
+        "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-anthurium-botany-01",
+      "name": "Anthurium Botany 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/anthurium_botany_01",
+        "creator": "Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 67152,
+        "vertices": 41917,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "anthurium_botany_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55774
+          },
+          {
+            "name": "anthurium_botany_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 43996
+          },
+          {
+            "name": "anthurium_botany_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56492
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.796, 0.5, 1.798],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3240341
+      },
+      "intendedUse": "For Lane 20's mall. Glossy strap-leaf planting; trailing over planter edges when placed at the rim",
+      "replaces": null,
+      "qualityNotes": "Seven anthurium plants, long glossy leaves that arch outward, so at a planter edge they give the trailing look. 67,152 triangles for seven: simplify.",
+      "previews": [
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/close.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/front.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/side.webp",
+        "assets/gallery/candidates/ph-anthurium-botany-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-fern-02",
+      "name": "Fern 02",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/fern_02",
+        "creator": "Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6232,
+        "vertices": 4337,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "fern_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51776
+          },
+          {
+            "name": "fern_02_diff-fern_02_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32030
+          },
+          {
+            "name": "fern_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 42858
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.973, 0.428, 1.724],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1146361
+      },
+      "intendedUse": "For Lane 20's mall. Ferns for planter edges and hanging baskets",
+      "replaces": null,
+      "qualityNotes": "Four ferns on alpha cards, 6,232 triangles for four (about 1,560 each): game-ready weight. Hung in a basket, the arching fronds are the closest free thing to a trailing planter.",
+      "previews": [
+        "assets/gallery/candidates/ph-fern-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/close.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/front.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/side.webp",
+        "assets/gallery/candidates/ph-fern-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-fern-02/ph-fern-02.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-wetfloorsign-01",
+      "name": "Wet Floor Sign 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/WetFloorSign_01",
+        "creator": "Fran Calvente",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 228,
+        "vertices": 254,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "WetFloorSign_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 33678
+          },
+          {
+            "name": "WetFloorSign_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 13706
+          },
+          {
+            "name": "WetFloorSign_01_metallic-WetFloorSign_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 52460
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.3, 0.63, 0.359],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 266447
+      },
+      "intendedUse": "For Lane 20's mall. Wet-floor sign near cleaners and spills",
+      "replaces": null,
+      "qualityNotes": "Yellow folding caution sign, 228 triangles, perfect silhouette. It carries the English words CAUTION and WET FLOOR: the texture must be repainted to the pictogram alone before use (global rule). Shortlisted on that condition.",
+      "previews": [
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/close.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/front.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/side.webp",
+        "assets/gallery/candidates/ph-wetfloorsign-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-painted-wooden-bench",
+      "name": "Painted Wooden Bench",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_bench",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 630,
+        "vertices": 677,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_bench_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 148106
+          },
+          {
+            "name": "painted_wooden_bench_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51610
+          },
+          {
+            "name": "painted_wooden_bench_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 49158
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.165, 0.889, 0.497],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1989639
+      },
+      "intendedUse": "For Lane 20's mall. Bench with a back",
+      "replaces": null,
+      "qualityNotes": "A red painted farmhouse settle with a shelf under the seat, 630 triangles. It has a back, but it is rustic kitchen furniture, not a mall bench. Not shortlisted. ph-modular-street-seating (batch 1) is the better base: modern slats and steel, with arm rests; a back would have to be added.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/close.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-bench/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-bench/ph-painted-wooden-bench.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-plastic-monobloc-chair-01",
+      "name": "Plastic Monobloc Chair 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3356,
+        "vertices": 3271,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "plastic_monobloc_chair_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 77654
+          },
+          {
+            "name": "plastic_monobloc_chair_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71600
+          },
+          {
+            "name": "plastic_monobloc_chair_01_metal-plastic_monobloc_chair_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 82282
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.642, 0.88, 0.628],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1952867
+      },
+      "intendedUse": "For Lane 20's mall. Food-court chair (budget option)",
+      "replaces": null,
+      "qualityNotes": "The white stacking plastic garden chair, accurately modelled, 3,356 triangles. It reads as a cheap street cafe, not a modern food court. Not shortlisted. ph-outdoor-table-chair-set-01 (batch 3) is the better free table-and-chair set.",
+      "previews": [
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-plastic-monobloc-chair-01/ph-plastic-monobloc-chair-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-round-wooden-table-01",
+      "name": "Round Wooden Table 01",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/round_wooden_table_01",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8640,
+        "vertices": 5964,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "round_wooden_table_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 17620
+          },
+          {
+            "name": "round_wooden_table_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46398
+          },
+          {
+            "name": "round_wooden_table_01_metal-round_wooden_table_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51976
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.399, 1.005, 1.399],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 550374
+      },
+      "intendedUse": "For Lane 20's mall. Food-court table",
+      "replaces": null,
+      "qualityNotes": "Dark mahogany pedestal table with a turned column. Traditional dining room, not food court. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-round-wooden-table-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-01/preview/front.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-01/preview/side.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-01/ph-round-wooden-table-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-planter-box-02",
+      "name": "Planter Box 02",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/planter_box_02",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10944,
+        "vertices": 9176,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "planter_box_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 100474
+          },
+          {
+            "name": "planter_box_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90782
+          },
+          {
+            "name": "planter_box_02_metal-planter_box_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 108304
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.252, 0.453, 0.467],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2468360
+      },
+      "intendedUse": "For Lane 20's mall. Planter trough",
+      "replaces": null,
+      "qualityNotes": "Rough timber trough, empty; rustic. A mall planter is smooth stone or steel and is quicker to build than to source. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-planter-box-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-planter-box-02/preview/close.webp",
+        "assets/gallery/candidates/ph-planter-box-02/preview/front.webp",
+        "assets/gallery/candidates/ph-planter-box-02/preview/side.webp",
+        "assets/gallery/candidates/ph-planter-box-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-planter-box-02/ph-planter-box-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-planter-box-03",
+      "name": "Planter Box 03",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/planter_box_03",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 13112,
+        "vertices": 10671,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "planter_box_03_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104464
+          },
+          {
+            "name": "planter_box_03_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99072
+          },
+          {
+            "name": "planter_box_03_metal-planter_box_03_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 106060
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.914, 0.855, 0.656],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2558372
+      },
+      "intendedUse": "For Lane 20's mall. Raised planter",
+      "replaces": null,
+      "qualityNotes": "Rough timber raised bed on legs; allotment, not mall. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-planter-box-03/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-planter-box-03/preview/close.webp",
+        "assets/gallery/candidates/ph-planter-box-03/preview/front.webp",
+        "assets/gallery/candidates/ph-planter-box-03/preview/side.webp",
+        "assets/gallery/candidates/ph-planter-box-03/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-planter-box-03/ph-planter-box-03.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "sf-mall-food-court-dining-set",
+      "name": "Valley View Mall Food Court Dining Set",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/7259e5c692ac416690fc793dfddcda79",
+        "creator": "Some Random Mall Modeller",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Valley View Mall Food Court Dining Set\" by Some Random Mall Modeller (https://sketchfab.com/3d-models/7259e5c692ac416690fc793dfddcda79), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 26204,
+        "vertices": 13388,
+        "materials": 4,
+        "textures": "12 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Food-court tables and chairs",
+      "replaces": null,
+      "qualityNotes": "A mall food-court dining set modelled from a real mall, 26,204 triangles. The only candidate found that is literally the thing asked for. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-food-court-pack-lowpoly",
+      "name": "Food Court Pack LOWPOLY",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/bdcd6579bd9a4791bc962da55cda1f9f",
+        "creator": "sixonetwo",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Food Court Pack LOWPOLY\" by sixonetwo (https://sketchfab.com/3d-models/bdcd6579bd9a4791bc962da55cda1f9f), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 2179,
+        "vertices": 1224,
+        "materials": 7,
+        "textures": "1 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Food-court furniture, low-poly",
+      "replaces": null,
+      "qualityNotes": "2,179 triangles for the pack: very light, probably too plain. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-garbage-bin",
+      "name": "Garbage Bin",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/fba6b5a8afdd4eb0a43be29aabceb3d6",
+        "creator": "Rob Ortiz",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Garbage Bin\" by Rob Ortiz (https://sketchfab.com/3d-models/fba6b5a8afdd4eb0a43be29aabceb3d6), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 5690,
+        "vertices": 3110,
+        "materials": 3,
+        "textures": "12 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Waste bin",
+      "replaces": null,
+      "qualityNotes": "5,690 triangles, popular. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-trash-cans-set",
+      "name": "Trash_cans",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/3fecc117da264b8587417e31c7cf4e93",
+        "creator": "peyman.khaleghi",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Trash_cans\" by peyman.khaleghi (https://sketchfab.com/3d-models/3fecc117da264b8587417e31c7cf4e93), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 15320,
+        "vertices": 7869,
+        "materials": 3,
+        "textures": "15 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Waste and recycling bins as a set",
+      "replaces": null,
+      "qualityNotes": "15,320 triangles for a set of bins; check for the recycling variants and any printed text. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-indoor-planter",
+      "name": "Indoor Planter",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/3ed6217e8ae04e778d7550af9bd4bee6",
+        "creator": "Warrior3D",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Indoor Planter\" by Warrior3D (https://sketchfab.com/3d-models/3ed6217e8ae04e778d7550af9bd4bee6), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 7836,
+        "vertices": 7913,
+        "materials": 7,
+        "textures": "6 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Indoor planter with planting",
+      "replaces": null,
+      "qualityNotes": "7,836 triangles. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-tree-s2",
+      "name": "Tree S2",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/8f4ee7cc1b5d449caef67c7a095d8556",
+        "creator": "Snowism",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Tree S2\" by Snowism (https://sketchfab.com/3d-models/8f4ee7cc1b5d449caef67c7a095d8556), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 21558,
+        "vertices": 11975,
+        "materials": 3,
+        "textures": "2 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Small tree for an indoor planter",
+      "replaces": null,
+      "qualityNotes": "21,558 triangles; the author has three matching trees (S1, S2, S3). NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-potted-maple",
+      "name": "Potted Maple",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/55a22a7e64fe49e7b6c4e041ff9cee70",
+        "creator": "PVE-visp",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Potted Maple\" by PVE-visp (https://sketchfab.com/3d-models/55a22a7e64fe49e7b6c4e041ff9cee70), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 30562,
+        "vertices": 17163,
+        "materials": 4,
+        "textures": "7 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Potted indoor tree",
+      "replaces": null,
+      "qualityNotes": "30,562 triangles. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-hanging-planter",
+      "name": "Hanging Planter",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/56f4bacf85d546408bca4769306da814",
+        "creator": "rwmahr",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Hanging Planter\" by rwmahr (https://sketchfab.com/3d-models/56f4bacf85d546408bca4769306da814), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 1254,
+        "vertices": 664,
+        "materials": 1,
+        "textures": "3 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Hanging trailing planter",
+      "replaces": null,
+      "qualityNotes": "1,254 triangles; the only hanging planter found. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-velvet-rope-poles",
+      "name": "Velvet Rope and Metal Poles",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/486fd9f6db2a484fbb880576698e6078",
+        "creator": "UolterUait",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Velvet Rope and Metal Poles\" by UolterUait (https://sketchfab.com/3d-models/486fd9f6db2a484fbb880576698e6078), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 25828,
+        "vertices": 13016,
+        "materials": 2,
+        "textures": "3 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Queue posts with rope for the cinema and food counters",
+      "replaces": null,
+      "qualityNotes": "25,828 triangles: heavy for posts, simplify. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-stanchions",
+      "name": "Stanchions",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/02967a80a81c4ce897b9ba89fdba4142",
+        "creator": "fifi.the.conqueror",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Stanchions\" by fifi.the.conqueror (https://sketchfab.com/3d-models/02967a80a81c4ce897b9ba89fdba4142), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 6920,
+        "vertices": 3482,
+        "materials": 1,
+        "textures": "0 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Queue posts (belt type)",
+      "replaces": null,
+      "qualityNotes": "6,920 triangles. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    },
+    {
+      "id": "sf-ticket-booth",
+      "name": "Ticket booth",
+      "category": "Commercial environments",
+      "subcategory": "Shopping malls",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/8ff9678d9c534855bd9ce70ed3591931",
+        "creator": "gemmaballesteros",
+        "needsAccount": true,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Ticket booth\" by gemmaballesteros (https://sketchfab.com/3d-models/8ff9678d9c534855bd9ce70ed3591931), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+      },
+      "technical": {
+        "formats": ["gltf", "glb", "usdz", "original upload"],
+        "triangles": 11408,
+        "vertices": 8235,
+        "materials": 4,
+        "textures": "10 texture(s) as reported by Sketchfab; sizes not measured",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 20's mall. Cinema box-office counter (nearest find: a free-standing ticket booth)",
+      "replaces": null,
+      "qualityNotes": "11,408 triangles. A booth, not a counter: a starting point at most. NOT INSPECTED IN 3D: the download needs a login, so the triangle count is Sketchfab's own figure and nothing was rendered here. Check the model for real brands, logos and text before any use.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Needs the founder's Sketchfab account to download. Licence read from the model's own record."
+    }
+  ]
+}

@@ -1,0 +1,2288 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-mat-clean-asphalt",
+      "name": "Clean Asphalt (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/clean_asphalt",
+        "creator": "Dimitrios Savva",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.1 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 432440
+      },
+      "intendedUse": "Main carriageway asphalt on mid and high device tiers",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Even, fine-grained fresh asphalt with no loud features, so it tiles over a whole street without a visible repeat. The calmest of the four asphalts tried; best base for painted markings and a wet-road pass. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-clean-asphalt/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-clean-asphalt/ph-mat-clean-asphalt.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-asphalt-pit-lane",
+      "name": "Asphalt Pit Lane (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/asphalt_pit_lane",
+        "creator": "Dimitrios Savva",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 702028
+      },
+      "intendedUse": "Side streets, parking bays and car parks: a warmer, coarser asphalt to set them apart from the main road",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Coarse aggregate with a brown cast; reads as older tarmac. Good second asphalt for variety between districts. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-pit-lane/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-pit-lane/ph-mat-asphalt-pit-lane.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-asphalt-02",
+      "name": "Asphalt 02 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/asphalt_02",
+        "creator": "Rob Tuytel",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 3.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1077552
+      },
+      "intendedUse": "Worn back streets only",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Strong cracks: one long crack repeats every 3 m and would show as a pattern on a long road. Use only as a decal source or on small patches. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-asphalt-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-asphalt-02/ph-mat-asphalt-02.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-concrete-pavement",
+      "name": "Concrete Pavement (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/concrete_pavement",
+        "creator": "Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 787636
+      },
+      "intendedUse": "Residential pavements and driveways",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Pale rectangular concrete pavers with fine joints; clean and modern, matches the driveway in ref-modern-duplex-street. Light value: check it does not blow out at noon. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-concrete-pavement/ph-mat-concrete-pavement.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-hexagonal-concrete-paving",
+      "name": "Hexagonal Concrete Paving (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/hexagonal_concrete_paving",
+        "creator": "Stephan Seeliger",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.6 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 636740
+      },
+      "intendedUse": "Plazas, the mall forecourt and estate paths",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Small cream hexagonal pavers; crisp joints, reads designed. Pattern is fine-grained, so it may shimmer at a distance on low tiers: needs mipmaps and a low-tier flat colour. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/ph-mat-hexagonal-concrete-paving.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-pavement-03",
+      "name": "Pavement 03 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/pavement_03",
+        "creator": "Dario Barresi, Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 995556
+      },
+      "intendedUse": "Commercial street pavements and crossings",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Running-bond block paving in mixed warm greys; lively without looking dirty. Strongest pavement of the set for a high street. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-pavement-03/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-pavement-03/ph-mat-pavement-03.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-large-square-pattern-01",
+      "name": "Large Square Pattern 01 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/large_square_pattern_01",
+        "creator": "Rob Tuytel",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 3.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 584080
+      },
+      "intendedUse": "Older squares and back courts",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Large concrete slabs with moss and weeds in the joints; reads neglected, which fights the clean high-gen look. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-large-square-pattern-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-large-square-pattern-01/ph-mat-large-square-pattern-01.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-concrete-floor-worn-001",
+      "name": "Concrete Floor Worn 001 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Parking",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+        "creator": "Dimitrios Savva, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 3.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 239744
+      },
+      "intendedUse": "Car park decks, garage floors, kerbs and plinths",
+      "replaces": null,
+      "qualityNotes": "Smooth grey cast concrete with light scuffs; a neutral that sits under anything. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/ph-mat-concrete-floor-worn-001.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-painted-plaster-wall",
+      "name": "Painted Plaster Wall (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "Detached houses",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_plaster_wall",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 436920
+      },
+      "intendedUse": "Cream render on the upper storey of the modern duplex family",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Near-white painted plaster with very soft relief. Exactly the upper-box finish in ref-modern-duplex-street; tint per home. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-painted-plaster-wall/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-painted-plaster-wall/ph-mat-painted-plaster-wall.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-white-rough-plaster",
+      "name": "White Rough Plaster (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "Detached houses",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/white_rough_plaster",
+        "creator": "Rob Tuytel",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 701316
+      },
+      "intendedUse": "Aged garden walls only",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Stained and peeling; reads derelict. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-white-rough-plaster/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-white-rough-plaster/ph-mat-white-rough-plaster.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-synthetic-wood",
+      "name": "Synthetic Wood (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "Duplexes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/synthetic_wood",
+        "creator": "Dario Barresi, Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 227720
+      },
+      "intendedUse": "Vertical timber-look cladding panels and soffits on the duplex and villa family",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Narrow even battens in warm brown, clean and regular: the slatted screen in the residential references. Slightly orange; pull the saturation down a little. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-synthetic-wood/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-synthetic-wood/ph-mat-synthetic-wood.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-brick-wall-006",
+      "name": "Brick Wall 006 (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/brick_wall_006",
+        "creator": "Jan Burghardt",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 3.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 742020
+      },
+      "intendedUse": "Older apartment blocks and boundary walls",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Weathered red brick with heavy mortar variation; a period look, not the modern family. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-brick-wall-006/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-brick-wall-006/ph-mat-brick-wall-006.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-laminate-floor-02",
+      "name": "Laminate Floor 02 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/laminate_floor_02",
+        "creator": "Dario Barresi, Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.7 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 316408
+      },
+      "intendedUse": "Pale oak-look floor for studios and mid-tier homes",
+      "replaces": "Flat-colour floors in Flat 3B and the interior kit (quality gap 5)",
+      "qualityNotes": "Light, even laminate planks; calm and modern, matches the oak in ref-interior-kitchen-dining-oak. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-laminate-floor-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-laminate-floor-02/ph-mat-laminate-floor-02.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-wood-floor-deck",
+      "name": "Wood Floor Deck (surface material)",
+      "category": "Interiors",
+      "subcategory": "Terraces",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wood_floor_deck",
+        "creator": "Dimitrios Savva",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 441328
+      },
+      "intendedUse": "Balcony and pool decking",
+      "replaces": null,
+      "qualityNotes": "Glossy red-brown varnished deck; too red and too shiny for the references. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-wood-floor-deck/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-wood-floor-deck/ph-mat-wood-floor-deck.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-marble-01",
+      "name": "Marble 01 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Hallways",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/marble_01",
+        "creator": "Rob Tuytel",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.5 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 176192
+      },
+      "intendedUse": "Lobby and penthouse floors, bathroom walls",
+      "replaces": "Flat-colour floors in Flat 3B and the interior kit (quality gap 5)",
+      "qualityNotes": "Cream marble tiles with faint veining; quiet luxury, useful for the upper home tiers and the mall. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-marble-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-marble-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-leafy-grass",
+      "name": "Leafy Grass (surface material)",
+      "category": "Nature and destinations",
+      "subcategory": "Grass",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/leafy_grass",
+        "creator": "Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1148832
+      },
+      "intendedUse": "Park lawns",
+      "replaces": null,
+      "qualityNotes": "Yellow-green grass with dead leaves; reads dry and autumnal. ambientCG Grass 004 (acg-grass004) is the better lawn. Not shortlisted. The preview file is a review ball on a 3 m slab at real tiling, not a game mesh.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-leafy-grass/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mat-leafy-grass/ph-mat-leafy-grass.glb",
+      "status": "discovered",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "acg-facade021a",
+      "name": "Facade 021 A (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "High-rise towers",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Facade021A",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, metalness, AO, displacement, emission; 1K to 8K",
+        "textureFiles": [],
+        "scale": "procedural; one tile is one facade module",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Curtain-wall cladding for tower stand-ins and the skyline band, with lit windows at night",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Glass tower facade behind pale vertical fins, and it ships an emission map, so windows light at night with no extra geometry. The single biggest cheap win for the skyline and the night look. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-facade021a/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "acg-road012a",
+      "name": "Road 012 A (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Road012A",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, AO, displacement; 1K to 8K",
+        "textureFiles": [],
+        "scale": "procedural, tile size free",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Alternative dark asphalt for new roads and night streets",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Dark, smooth, slightly mottled asphalt: the surface that takes a wet sheen and reflected signs best. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-road012a/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "acg-asphalt033",
+      "name": "Asphalt 033 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Asphalt033",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, AO, displacement; 1K to 8K",
+        "textureFiles": [],
+        "scale": "one tile covers 2.5 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Scanned asphalt for hero road sections close to the camera",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Photogrammetry asphalt with real aggregate depth; more convincing close up than the procedural ones. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-asphalt033/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "acg-pavingstones138",
+      "name": "Paving Stones 138 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PavingStones138",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, AO, displacement; 1K to 8K",
+        "textureFiles": [],
+        "scale": "one tile covers 1.25 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Garden paths and old-town corners",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-pavingstones138/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "acg-planks040",
+      "name": "Planks 040 (surface material)",
+      "category": "Residential architecture",
+      "subcategory": "Villas",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Planks040",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, metalness, AO, displacement; 1K to 8K",
+        "textureFiles": [],
+        "scale": "one tile covers 1.2 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Horizontal timber cladding and screens on villas and the estate clubhouse",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "Pale weathered horizontal boards with visible fixings; pairs with the cream render and dark base of the ruled family. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-planks040/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "acg-grass004",
+      "name": "Grass 004 (surface material)",
+      "category": "Nature and destinations",
+      "subcategory": "Grass",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Grass004",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: colour, normal, roughness, AO, displacement; 1K to 8K",
+        "textureFiles": [],
+        "scale": "one tile covers 1.4 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Lawns in gardens, parks and verges",
+      "replaces": null,
+      "qualityNotes": "Dense, even, healthy green lawn; tiles cleanly. The lawn to use. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
+      "previews": ["assets/gallery/candidates/acg-grass004/preview/source-render.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
+    },
+    {
+      "id": "ph-hdri-wide-street-01",
+      "name": "Wide Street 01 (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wide_street_01",
+        "creator": "Sergej Majboroda",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1474393
+      },
+      "intendedUse": "Daytime image-based light and reflections for streets",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Clear high sun over a wide tree-lined avenue with mid-rise blocks on both sides: correct light direction and correct reflections for car paint and glass. Real buildings are visible, so use it for light and reflections only, never as a visible backdrop. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-wide-street-01/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-the-sky-is-on-fire",
+      "name": "The Sky Is On Fire (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/the_sky_is_on_fire",
+        "creator": "Greg Zaal, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1526564
+      },
+      "intendedUse": "Dusk light (W-05) for the residential showcase and the waterfront",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Pink and orange sunset over a seafront promenade; warm key with a cool fill, which is the dusk in the references. A real coastline is visible: light and reflections only. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-the-sky-is-on-fire/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-rooftop-night",
+      "name": "Rooftop Night (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/rooftop_night",
+        "creator": "Greg Zaal",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1624479
+      },
+      "intendedUse": "Night image-based light: lamp pools, purple sky",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Twilight-to-night car park roof with sodium lamps and a violet sky, close to the game's own purple night. Gives wet roads and glass something to reflect. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-rooftop-night/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-modular-street-seating",
+      "name": "Modular Street Seating",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modular_street_seating",
+        "creator": "Stuart Attenborrow",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 25156,
+        "vertices": 25544,
+        "materials": 4,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "modular_street_seating_armrests_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19856
+          },
+          {
+            "name": "modular_street_seating_armrests_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 95810
+          },
+          {
+            "name": "modular_street_seating_armrests_metal-modular_street_seating_armrests_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 54428
+          },
+          {
+            "name": "modular_street_seating_supports_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 41900
+          },
+          {
+            "name": "modular_street_seating_supports_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 129118
+          },
+          {
+            "name": "modular_street_seating_supports_metal-modular_street_seating_supports_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87274
+          },
+          {
+            "name": "modular_street_seating_timber_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56538
+          },
+          {
+            "name": "modular_street_seating_timber_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48414
+          },
+          {
+            "name": "modular_street_seating_timber_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 80602
+          },
+          {
+            "name": "modular_street_seating_connectors_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8326
+          },
+          {
+            "name": "modular_street_seating_connectors_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6256
+          },
+          {
+            "name": "modular_street_seating_connectors_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55100
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [4.34, 0.95, 0.77],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7617972
+      },
+      "intendedUse": "Benches on high streets, plazas and the mall forecourt",
+      "replaces": "Box benches in the street and park prop kinds (apps/client/src/scene/props/kinds/park.ts)",
+      "qualityNotes": "Modern slatted timber bench kit on steel legs: straight run, corner pieces and arm rests, so it composes into long runs. Clean and contemporary, the right family for the modern street. 25,156 triangles for the whole kit; split per piece at intake.",
+      "previews": [
+        "assets/gallery/candidates/ph-modular-street-seating/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/close.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/front.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/side.webp",
+        "assets/gallery/candidates/ph-modular-street-seating/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modular-street-seating/ph-modular-street-seating.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-exterior-aircon-unit",
+      "name": "Exterior Aircon Unit",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/exterior_aircon_unit",
+        "creator": "Monsta3D",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 18986,
+        "vertices": 13682,
+        "materials": 4,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "exterior_aircon_unit_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 60840
+          },
+          {
+            "name": "exterior_aircon_unit_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 69826
+          },
+          {
+            "name": "exterior_aircon_unit_01_metal-exterior_aircon_unit_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81318
+          },
+          {
+            "name": "exterior_aircon_unit_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 200672
+          },
+          {
+            "name": "exterior_aircon_unit_02_diff-exterior_aircon_unit_01_opacity",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87508
+          },
+          {
+            "name": "exterior_aircon_unit_02_metal-exterior_aircon_unit_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55052
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 83618
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 94744
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_01_metal-exterior_aircon_unit_rusted_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87670
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 201558
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_02_diff-exterior_aircon_unit_rusted_02_opacity",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 94356
+          },
+          {
+            "name": "exterior_aircon_unit_rusted_02_metal-exterior_aircon_unit_rusted_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81108
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.8, 0.928, 0.374],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7667928
+      },
+      "intendedUse": "Rooftop and balcony air-conditioner units: the small detail that makes a facade read as lived in",
+      "replaces": null,
+      "qualityNotes": "Two wall-mounted condenser units, one clean and one rust-streaked. Very convincing. Use the clean one; 9,493 triangles each is heavy for a repeated prop, so it needs a low LOD.",
+      "previews": [
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/close.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/front.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/side.webp",
+        "assets/gallery/candidates/ph-exterior-aircon-unit/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-exterior-aircon-unit/ph-exterior-aircon-unit.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-water-manhole-cover",
+      "name": "Water Manhole Cover",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/water_manhole_cover",
+        "creator": "Raunox",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6301,
+        "vertices": 5141,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "water_manhole_cover_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 218576
+          },
+          {
+            "name": "water_manhole_cover_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 33482
+          },
+          {
+            "name": "water_manhole_cover_metal-water_manhole_cover_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81256
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.691, 0.068, 0.691],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2333492
+      },
+      "intendedUse": "Drain and manhole covers set into the road",
+      "replaces": null,
+      "qualityNotes": "Good cast-iron cover, but the word WATER is cast into it in English, which breaks the no-country rule; it would need a new normal map. 6,301 triangles is far too many for a flat disc: bake to a decal. Not shortlisted as is.",
+      "previews": [
+        "assets/gallery/candidates/ph-water-manhole-cover/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-water-manhole-cover/preview/close.webp",
+        "assets/gallery/candidates/ph-water-manhole-cover/preview/front.webp",
+        "assets/gallery/candidates/ph-water-manhole-cover/preview/side.webp",
+        "assets/gallery/candidates/ph-water-manhole-cover/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-water-manhole-cover/ph-water-manhole-cover.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-utility-box-01",
+      "name": "Utility Box 01",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/utility_box_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4404,
+        "vertices": 3629,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "utility_box_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44598
+          },
+          {
+            "name": "utility_box_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56312
+          },
+          {
+            "name": "utility_box_01_metal-utility_box_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81514
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.52, 1.12, 0.432],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1977061
+      },
+      "intendedUse": "Street utility cabinets on pavements",
+      "replaces": null,
+      "qualityNotes": "Believable galvanised cabinet, but it carries English DANGER stickers and stencilled numbers. Needs a clean retexture before it could be used. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-utility-box-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-utility-box-01/preview/close.webp",
+        "assets/gallery/candidates/ph-utility-box-01/preview/front.webp",
+        "assets/gallery/candidates/ph-utility-box-01/preview/side.webp",
+        "assets/gallery/candidates/ph-utility-box-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-utility-box-01/ph-utility-box-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-street-lamp-01",
+      "name": "Street Lamp 01",
+      "category": "Streets and infrastructure",
+      "subcategory": "Streetlights",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/street_lamp_01",
+        "creator": "Josh Dean",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 30610,
+        "vertices": 17664,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "street_lamp_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39020
+          },
+          {
+            "name": "street_lamp_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 25424
+          },
+          {
+            "name": "street_lamp_01_metal-street_lamp_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 88170
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.704, 3.871, 0.386],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2166163
+      },
+      "intendedUse": "Heritage lamp for an old-town square or a park",
+      "replaces": "The primitive lamp posts in the street scene",
+      "qualityNotes": "Beautiful Victorian cast-iron gas lamp, but it is the wrong period for the modern street family and 30,610 triangles per lamp. Keep for a heritage corner only. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-street-lamp-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/close.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/front.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/side.webp",
+        "assets/gallery/candidates/ph-street-lamp-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-street-lamp-02",
+      "name": "Street Lamp 02",
+      "category": "Streets and infrastructure",
+      "subcategory": "Streetlights",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/street_lamp_02",
+        "creator": "Josh Dean",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 20338,
+        "vertices": 12752,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "street_lamp_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 34998
+          },
+          {
+            "name": "street_lamp_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28218
+          },
+          {
+            "name": "street_lamp_02_metal-street_lamp_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 98312
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.386, 1.675, 0.807],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1870246
+      },
+      "intendedUse": "Wall-bracket lamp for old shopfronts",
+      "replaces": null,
+      "qualityNotes": "Wall-mounted version of the same Victorian lantern; same period mismatch. 20,338 triangles. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-street-lamp-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/close.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/front.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/side.webp",
+        "assets/gallery/candidates/ph-street-lamp-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-metal-trash-can",
+      "name": "Metal Trash Can",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/metal_trash_can",
+        "creator": "GurJas Studios",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 13960,
+        "vertices": 9282,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "metal_trash_can_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 131224
+          },
+          {
+            "name": "metal_trash_can_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 63164
+          },
+          {
+            "name": "metal_trash_can_metal-metal_trash_can_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 93730
+          },
+          {
+            "name": "metal_trash_can_rust_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 243546
+          },
+          {
+            "name": "metal_trash_can_rust_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 139276
+          },
+          {
+            "name": "metal_trash_can_rust_metal-metal_trash_can_rust_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 80936
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.778, 0.906, 0.556],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4994983
+      },
+      "intendedUse": "Back-alley bins",
+      "replaces": null,
+      "qualityNotes": "Two dented galvanised bins, one heavily rusted. Reads as an alley in decline, which is not the look. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-metal-trash-can/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-metal-trash-can/preview/close.webp",
+        "assets/gallery/candidates/ph-metal-trash-can/preview/front.webp",
+        "assets/gallery/candidates/ph-metal-trash-can/preview/side.webp",
+        "assets/gallery/candidates/ph-metal-trash-can/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-metal-trash-can/ph-metal-trash-can.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-concrete-road-barrier-02",
+      "name": "Concrete Road Barrier 02",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/concrete_road_barrier_02",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 23822,
+        "vertices": 12499,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "concrete_road_barrier_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 185030
+          },
+          {
+            "name": "concrete_road_barrier_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 164314
+          },
+          {
+            "name": "concrete_road_barrier_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85990
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.565, 1.112, 0.442],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2928100
+      },
+      "intendedUse": "Roadworks and construction sites",
+      "replaces": null,
+      "qualityNotes": "A chipped concrete barrier block, 23,822 triangles for a simple slab. Too heavy and too battered. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/close.webp",
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/front.webp",
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/side.webp",
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-concrete-road-barrier-02/ph-concrete-road-barrier-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-large-iron-gate",
+      "name": "Large Iron Gate",
+      "category": "Streets and infrastructure",
+      "subcategory": "Gates",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/large_iron_gate",
+        "creator": "Josh Dean",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 38140,
+        "vertices": 23219,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "large_iron_gate_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 97402
+          },
+          {
+            "name": "large_iron_gate_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 80744
+          },
+          {
+            "name": "large_iron_gate_metal-large_iron_gate_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 136234
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.95, 2.929, 0.097],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3128181
+      },
+      "intendedUse": "Entrance gate for a traditional mansion",
+      "replaces": null,
+      "qualityNotes": "Ornate wrought-iron double gate, well made, 38,140 triangles. Traditional rather than the modern estate gate of W-12. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-large-iron-gate/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-large-iron-gate/preview/close.webp",
+        "assets/gallery/candidates/ph-large-iron-gate/preview/front.webp",
+        "assets/gallery/candidates/ph-large-iron-gate/preview/side.webp",
+        "assets/gallery/candidates/ph-large-iron-gate/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-large-iron-gate/ph-large-iron-gate.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-rollershutter-door",
+      "name": "Rollershutter Door",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/rollershutter_door",
+        "creator": "MP",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 1104,
+        "vertices": 1340,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "rollershutter_door_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 26928
+          },
+          {
+            "name": "rollershutter_door_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70582
+          },
+          {
+            "name": "rollershutter_door_metal-rollershutter_door_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 61806
+          },
+          {
+            "name": "rollershutter_door_graffiti_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 106766
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [3.08, 2.4, 0.3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2342983
+      },
+      "intendedUse": "Closed-shop shutters at night",
+      "replaces": null,
+      "qualityNotes": "Two roller shutters, 552 triangles each, very cheap. One carries graffiti lettering; the plain one is usable, the graffiti one is not (text). Low detail close up. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-rollershutter-door/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-rollershutter-door/preview/close.webp",
+        "assets/gallery/candidates/ph-rollershutter-door/preview/front.webp",
+        "assets/gallery/candidates/ph-rollershutter-door/preview/side.webp",
+        "assets/gallery/candidates/ph-rollershutter-door/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-rollershutter-door/ph-rollershutter-door.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-security-camera-01",
+      "name": "Security Camera 01",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/security_camera_01",
+        "creator": "Alexander Otterbeck, Yann Kervran",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 13571,
+        "vertices": 9544,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "security_camera_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 34770
+          },
+          {
+            "name": "security_camera_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70774
+          },
+          {
+            "name": "security_camera_01_metal-security_camera_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 49930
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.17, 0.286, 0.554],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1759323
+      },
+      "intendedUse": "Cameras on shopfronts and car parks",
+      "replaces": null,
+      "qualityNotes": "Clean white bullet camera on a bracket; fine, but 13,571 triangles for a detail the size of a shoe. Worth it only with a low LOD. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-security-camera-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-security-camera-01/preview/close.webp",
+        "assets/gallery/candidates/ph-security-camera-01/preview/front.webp",
+        "assets/gallery/candidates/ph-security-camera-01/preview/side.webp",
+        "assets/gallery/candidates/ph-security-camera-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-security-camera-01/ph-security-camera-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-modular-urban-apartments-facade",
+      "name": "Modular Urban Apartments Facade",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 266269,
+        "vertices": 204885,
+        "materials": 5,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modular_urban_apartments_facade_objects_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 45748
+          },
+          {
+            "name": "modular_urban_apartments_facade_objects_diff-modular_urban_apartments_facade_objects_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 65228
+          },
+          {
+            "name": "modular_urban_apartments_facade_objects_metal-modular_urban_apartments_facade_objects_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 114390
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 124494
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 47358
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53742
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 107298
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39798
+          },
+          {
+            "name": "modular_urban_apartments_facade_trim_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56474
+          },
+          {
+            "name": "modular_urban_apartments_facade_plaster_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 213464
+          },
+          {
+            "name": "modular_urban_apartments_facade_plaster_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 22940
+          },
+          {
+            "name": "modular_urban_apartments_facade_plaster_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15506
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [51.53, 17, 6.665],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 16488693
+      },
+      "intendedUse": "Reference for a modular facade kit",
+      "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
+      "qualityNotes": "A kit of old plastered apartment facade modules (windows, doors, balconies, pipes). Shown exploded, as it ships. 266,269 triangles and a worn European period look: wrong style for the ruled modern family and far over budget (8.5 MB as a 1K GLB, so the file is not committed). Useful only to study how a facade kit is cut. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/close.webp",
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/front.webp",
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/side.webp",
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-jacaranda-tree",
+      "name": "Jacaranda Tree",
+      "category": "Nature and destinations",
+      "subcategory": "Trees",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/jacaranda_tree",
+        "creator": "Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3863832,
+        "vertices": null,
+        "materials": 3,
+        "textures": "nine maps over three materials (bark, leaves, flowers)",
+        "textureFiles": [],
+        "scale": "real-world metres; about 19 m tall",
+        "sizeMetres": [24.417, 19.469, 19.155],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 214600000
+      },
+      "intendedUse": "None as it stands; recorded so nobody downloads it twice",
+      "replaces": "The ball-on-a-stick trees (quality-gap review, \"also large\")",
+      "qualityNotes": "Downloaded and measured: 3,863,832 triangles and 172 MB as a 1K GLB. Photoreal and gorgeous, and completely unusable in a browser game. Every Poly Haven tree is like this (0.3 to 17 million triangles). Trees must come from EZ-Tree (R-29, ruled) or a stylised pack such as the Quaternius nature kits. File not committed.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Measured from the file, then deleted: too large to commit."
+    }
+  ]
+}

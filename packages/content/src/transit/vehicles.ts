@@ -733,7 +733,7 @@ export const DRIVE_VIEW = {
    * a camera wants; a rig is placed by its feet. The difference is the
    * depth of a seated raccoon, and without it he stands on the seat with
    * his head through the roof — which is what the first frame of
-   * `docs/screens/driving/seated-844x390.png` showed.
+   * `docs/screens/driving/seated-844x390.jpg` showed.
    *
    * It is the whole distance, 0.22 of it here and 0.05 borrowed from
    * `REST.sitSink` until 8 December. A cabin is not a dining chair and the

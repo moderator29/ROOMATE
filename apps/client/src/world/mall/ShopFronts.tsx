@@ -34,7 +34,7 @@ import {
   type SignAtlas,
   type UnitContract,
 } from '@roomate/content';
-import { MallBuilder } from './mallGeometry.ts';
+import { type MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 import { hoardingTexture } from './mallTextures.ts';
 import { fitOut, fitter, rgb } from './shopFit.ts';

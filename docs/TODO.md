@@ -109,6 +109,21 @@ Queue, in order (each closed item is replaced by a new one):
 16. [ ] **6.2 send-coin sheet, 6.1 live wallet panels and live shop.** Proof: fixture route shots.
 17. [ ] Night pass and reshoot of every touched row once Cloud C (Lane 25) lands: swap `lifekit/icons.ts` and delete `lifekit/motion.css`. Proof: guard green, day and night shots.
 
+## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
+
+| Item                                                                                            | Status                     | Evidence                                                                              |
+| ----------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| Six makers: names, marks, design language, paints (`content/vehicle/makers.ts`)                 | Tested                     | `packages/content/src/vehicle/makers.test.ts` (incl. no real maker or model name)     |
+| Data contract `docs/design/VEHICLE-CONTRACT.md`                                                 | Draft, handed to Lane 30   | the file                                                                              |
+| Car specs and anchors (`content/vehicle/models/`)                                               | Tested                     | `models/models.test.ts`                                                               |
+| Procedural builder, three LODs (`world/vehicle/design/`)                                        | Tested                     | `design/build.test.ts` (budgets, tyres on road, outward faces)                        |
+| Solenne Nocturne (luxury saloon), Solenne Ledger (executive)                                    | Needs improvement          | showroom shots in `docs/screens/vehicles/`; surfaces still soft, greenhouse to refine |
+| Showroom harness `vehicles.html`                                                                | Implemented                | `?model=&view=&light=&angle=`                                                         |
+| Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                   |
+| Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                           |
+| Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                              |
+| =======                                                                                         |
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,

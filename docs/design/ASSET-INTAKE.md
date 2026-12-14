@@ -169,7 +169,7 @@ per level; materials at LOD0; the whole set's download.
 
 | Kind                 | Examples                                         | LOD0         | LOD1        | LOD2       | Materials | Download |
 | -------------------- | ------------------------------------------------ | ------------ | ----------- | ---------- | --------: | -------: |
-| `character`          | raccoon, keeper, crowd body (skinned)            | 12,000, 1024 | 5,000, 512  | 1,500, 256 |         1 |   2.0 MB |
+| `character`          | raccoon, keeper, crowd body (skinned)            | 12,000, 1024 | 5,000, 512  | 2,500, 512 |         1 |   2.0 MB |
 | `prop-small`         | lamp, bollard, bin, hydrant, planter, bench      | 1,200, 512   | 500, 256    | 120, 128   |         2 |  0.25 MB |
 | `prop`               | bus shelter, kiosk, stall, cash machine          | 2,000, 1024  | 800, 512    | 200, 256   |         3 |   0.5 MB |
 | `furniture`          | sofa, bed, counter, hospital bed, appliance      | 5,000, 1024  | 2,000, 512  | 500, 256   |         3 |   0.8 MB |

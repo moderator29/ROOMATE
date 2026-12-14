@@ -50,6 +50,16 @@ export interface MeasuredScene {
   readonly mainThreadMsP95: number;
   readonly frames: number;
   /** The meshes holding the most triangles, copies included (scene graph, before culling). */
+  /** Triangles in skinned meshes (characters), scene graph, before culling. */
+  readonly skinnedTriangles?: number;
+  /** The textures holding the most memory, largest first (estimate). */
+  readonly largestTextures?: readonly {
+    readonly label: string;
+    readonly width: number;
+    readonly height: number;
+    readonly bytes: number;
+    readonly compressed: boolean;
+  }[];
   readonly heaviest?: readonly {
     readonly label: string;
     readonly triangles: number;
@@ -319,11 +329,32 @@ function scenesSection(scenes: ScenesFile | null): string[] {
   for (const result of scenes.scenes) {
     const heaviest = result.measured?.heaviest ?? [];
     if (heaviest.length === 0) continue;
+    const skinned = result.measured?.skinnedTriangles;
+    const people =
+      skinned === undefined
+        ? ''
+        : ` Characters (skinned): ${fmt(skinned)} in ${result.measured?.skinnedMeshes ?? 0} meshes.`;
     const list = heaviest.map(
       (mesh) =>
         `${mesh.label} ${fmt(mesh.triangles)}${mesh.copies > 1 ? ` (${fmt(mesh.copies)} copies)` : ''}`,
     );
-    lines.push(`- \`${result.id}\`: ${list.join('; ')}`);
+    lines.push(`- \`${result.id}\`: ${list.join('; ')}.${people}`);
+  }
+  lines.push(
+    '',
+    '### Where the texture memory is',
+    '',
+    'The largest textures in each scene (estimate, mip chain included), then the shadow maps.',
+    '',
+  );
+  for (const result of scenes.scenes) {
+    const m = result.measured;
+    const largest = m?.largestTextures ?? [];
+    if (m === null || largest.length === 0) continue;
+    const list = largest.map(
+      (t) => `${t.label} ${t.width}x${t.height}${t.compressed ? ' KTX2' : ''} ${mb(t.bytes)}`,
+    );
+    lines.push(`- \`${result.id}\`: ${list.join('; ')}. Shadow maps ${mb(m.shadowMapBytes)}.`);
   }
   const noisy = scenes.scenes.filter((result) => result.errors.length > 0);
   if (noisy.length > 0) {

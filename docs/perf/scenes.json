@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-14T18:14:57.176Z",
+  "measuredAt": "2026-12-14T20:29:41.200Z",
   "viewport": "844x390 at 1x",
   "server": "Vite dev server, Chromium with SwiftShader (software GL, no GPU)",
   "scenes": [
@@ -21,6 +21,37 @@
         "skinnedMeshes": 3,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 31069,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -67,14 +98,14 @@
         "drawCalls": 42,
         "triangles": 146660,
         "passes": 1,
-        "mainThreadMsMean": 22.96,
-        "mainThreadMsP95": 33.2,
+        "mainThreadMsMean": 40.72,
+        "mainThreadMsP95": 66.3,
         "gpuTextures": 10,
         "gpuGeometries": 30,
         "programs": 14,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 132889485
+        "heapBytes": 188646085
       },
       "failure": null,
       "errors": []
@@ -93,10 +124,69 @@
         "materials": 28,
         "meshes": 33,
         "instancedMeshes": 15,
-        "instances": 10966,
+        "instances": 10964,
         "skinnedMeshes": 11,
         "lights": 3,
         "shadowLights": 0,
+        "skinnedTriangles": 114843,
+        "largestTextures": [
+          {
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -141,16 +231,16 @@
         ],
         "frames": 30,
         "drawCalls": 34,
-        "triangles": 448562,
+        "triangles": 446751,
         "passes": 1,
-        "mainThreadMsMean": 121.15,
-        "mainThreadMsP95": 171.4,
-        "gpuTextures": 32,
+        "mainThreadMsMean": 122.21,
+        "mainThreadMsP95": 149.3,
+        "gpuTextures": 33,
         "gpuGeometries": 27,
         "programs": 18,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 132815195
+        "heapBytes": 138185367
       },
       "failure": null,
       "errors": []
@@ -325,6 +415,44 @@
         "skinnedMeshes": 1,
         "lights": 3,
         "shadowLights": 0,
+        "skinnedTriangles": 10463,
+        "largestTextures": [
+          {
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -371,14 +499,14 @@
         "drawCalls": 22,
         "triangles": 306223,
         "passes": 1,
-        "mainThreadMsMean": 64.25,
-        "mainThreadMsP95": 89.1,
+        "mainThreadMsMean": 52.92,
+        "mainThreadMsP95": 76.8,
         "gpuTextures": 10,
         "gpuGeometries": 22,
         "programs": 17,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 118174429
+        "heapBytes": 124827979
       },
       "failure": null,
       "errors": []
@@ -477,6 +605,65 @@
         "skinnedMeshes": 14,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 145324,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -523,14 +710,14 @@
         "drawCalls": 34,
         "triangles": 303141,
         "passes": 1,
-        "mainThreadMsMean": 9.64,
-        "mainThreadMsP95": 16.9,
+        "mainThreadMsMean": 10.71,
+        "mainThreadMsP95": 21.2,
         "gpuTextures": 26,
-        "gpuGeometries": 55,
-        "programs": 11,
+        "gpuGeometries": 27,
+        "programs": 10,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 216025899
+        "heapBytes": 195569704
       },
       "failure": null,
       "errors": []
@@ -541,11 +728,11 @@
       "kind": "interior",
       "tier": "mid",
       "measured": {
-        "textures": 13,
-        "textureBytes": 70254588,
+        "textures": 14,
+        "textureBytes": 43341219,
         "shadowMapBytes": 33554432,
-        "geometries": 20,
-        "geometryBytes": 7312136,
+        "geometries": 21,
+        "geometryBytes": 6848402,
         "materials": 20,
         "meshes": 22,
         "instancedMeshes": 0,
@@ -553,6 +740,65 @@
         "skinnedMeshes": 14,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 106004,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -561,52 +807,52 @@
           },
           {
             "label": "geometry_0",
-            "triangles": 10566,
-            "copies": 1
-          },
-          {
-            "label": "geometry_0",
             "triangles": 10513,
-            "copies": 1
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10513,
-            "copies": 1
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10513,
-            "copies": 1
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10498,
-            "copies": 1
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10473,
             "copies": 1
           },
           {
             "label": "geometry_0",
             "triangles": 10463,
             "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 10452,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10331,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10321,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10312,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10108,
+            "copies": 1
           }
         ],
         "frames": 30,
         "drawCalls": 39,
-        "triangles": 354430,
+        "triangles": 275790,
         "passes": 1,
-        "mainThreadMsMean": 7.93,
-        "mainThreadMsP95": 12.1,
-        "gpuTextures": 30,
-        "gpuGeometries": 27,
+        "mainThreadMsMean": 11.32,
+        "mainThreadMsP95": 20.8,
+        "gpuTextures": 43,
+        "gpuGeometries": 26,
         "programs": 10,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 225799219
+        "heapBytes": 182710603
       },
       "failure": null,
       "errors": []

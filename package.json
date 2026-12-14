@@ -31,6 +31,7 @@
     "perf:render": "tsx tools/perf/render.ts",
     "asset:intake": "tsx tools/perf/intake/intake.ts",
     "asset:check": "tsx tools/perf/intake/check.ts",
+    "asset:character-lods": "tsx tools/perf/intake/character-lods.ts",
     "brands:board": "tsx tools/brands/brand-board.ts",
     "brands:doc": "tsx tools/brands/brand-doc.ts"
   },

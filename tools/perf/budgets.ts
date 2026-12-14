@@ -15,7 +15,7 @@
  *
  * Options: `--tier low|mid|high` (default mid), `--port <n>` (default
  * 51823), `--base-url <url>` to measure a server already running,
- * `--settle <ms>` (default 6000), `--out <dir>` to write elsewhere.
+ * `--settle <ms>` (default 10000, time for far levels to arrive), `--out <dir>` to write elsewhere.
  */
 
 import { devices, type Browser } from '@playwright/test';
@@ -112,7 +112,7 @@ async function measure(
 async function main(): Promise<void> {
   const tier = tierOf(flag('tier'));
   const scenes = chosenScenes();
-  const settleMs = Number(flag('settle') ?? '6000');
+  const settleMs = Number(flag('settle') ?? '10000');
   const given = flag('base-url');
   const served: Served =
     given === undefined

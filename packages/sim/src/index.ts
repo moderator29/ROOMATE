@@ -57,3 +57,4 @@ export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './wardrobe/outfit.js';
 export * from './activity/index.js';
+export * from './copilot/index.js';

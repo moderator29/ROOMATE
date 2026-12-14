@@ -763,6 +763,23 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December — Lane 24, the copilot
+
+- **Nosy on the map.** A "Show on map" proposal opens Lane 15's map with the
+  place pinned and its card open. Small once the map takes a place id; it is
+  the most useful thing a lost player can be given.
+- **"Why can't I?" answers.** When a key is greyed out (a shift not open, a
+  till that refuses), a long press asks Nosy, which already knows the refusal
+  reason from `canTakeShift`. Small; turns every disabled button into help.
+- **One bindings table.** Move every keyboard and touch binding into
+  `content/input/bindings.ts` so help, Nosy, the Den and any future rebinding
+  read the same data. Medium; removes three hand-kept copies.
+- **A daily "nosy note".** On waking, one optional line from Nosy built from
+  the same knowledge layer ("The hall wants porters till noon. Rent in two
+  days."). Small; replaces nothing, can be turned off with the hints switch.
+- **Voice questions later.** Push-to-talk into the same text field, only where
+  the browser does recognition on the device. Medium; needs a privacy ruling.
+
 ### 14 December — Lane 1, the Mend visit (ranked: R-21 to R-25)
 
 - **A shared "people in a place" component.** `MendPeople` (sitters on rest

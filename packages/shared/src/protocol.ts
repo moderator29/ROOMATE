@@ -405,6 +405,156 @@ export const chatIntentSchema = z.object({
 });
 export type ChatIntent = z.infer<typeof chatIntentSchema>;
 
+/**
+ * The phone's direct messages between two players in the same flat.
+ *
+ * The wire's hard edges; the softer numbers (the cooldown, the burst) are
+ * `PHONE_CHAT` in `packages/content`, whose test fails if its limit ever
+ * reaches past this one. The server tidies and judges every message with
+ * the same filter as a typed line, and what the recipient reads is the
+ * tidied text the server sent, never what was typed.
+ */
+export const PHONE_WIRE = {
+  textMaxChars: 160,
+  /** The id a sending device gives its message until the server names it. */
+  refMaxChars: 24,
+  groupNameMaxChars: 24,
+  /** The most people in a group, the creator included. */
+  groupMaxPeople: 8,
+} as const;
+
+const dmRefSchema = z
+  .string()
+  .min(1)
+  .max(PHONE_WIRE.refMaxChars)
+  .regex(/^[a-z0-9-]+$/u);
+
+/** Send a message to one player. */
+export const dmIntentSchema = z.object({
+  to: sessionIdSchema,
+  text: z.string().min(1).max(PHONE_WIRE.textMaxChars),
+  ref: dmRefSchema,
+});
+export type DmIntent = z.infer<typeof dmIntentSchema>;
+
+/** The player has read the thread with `to` up to the message named. */
+export const dmReadIntentSchema = z.object({
+  to: sessionIdSchema,
+  upTo: z.string().min(1).max(32),
+});
+export type DmReadIntent = z.infer<typeof dmReadIntentSchema>;
+
+/** The player is typing to `to`. */
+export const dmTypingIntentSchema = z.object({ to: sessionIdSchema });
+export type DmTypingIntent = z.infer<typeof dmTypingIntentSchema>;
+
+/** A message arriving from another player. */
+export const dmSchema = z.object({
+  id: z.string().min(1).max(32),
+  from: sessionIdSchema,
+  text: z.string().min(1).max(PHONE_WIRE.textMaxChars),
+});
+export type Dm = z.infer<typeof dmSchema>;
+
+/**
+ * The answer to a send. `ok` means the server handed it to the other
+ * player's connection: it has been delivered. Otherwise, why not.
+ */
+export const dmAckSchema = z.discriminatedUnion('ok', [
+  z.object({
+    ok: z.literal(true),
+    ref: dmRefSchema,
+    id: z.string().min(1).max(32),
+    text: z.string().min(1).max(PHONE_WIRE.textMaxChars),
+  }),
+  z.object({ ok: z.literal(false), ref: dmRefSchema, code: socialRefusalSchema }),
+]);
+export type DmAck = z.infer<typeof dmAckSchema>;
+
+/** The other player has read up to this message of yours. */
+export const dmReadSchema = z.object({ by: sessionIdSchema, upTo: z.string().min(1).max(32) });
+export type DmRead = z.infer<typeof dmReadSchema>;
+
+/** The other player is typing to you. */
+export const dmTypingSchema = z.object({ by: sessionIdSchema });
+export type DmTyping = z.infer<typeof dmTypingSchema>;
+
+/* ---------------------------------------------------------- phone groups */
+
+const groupIdSchema = z
+  .string()
+  .min(1)
+  .max(16)
+  .regex(/^g[0-9]+$/u);
+const groupNameSchema = z.string().min(1).max(PHONE_WIRE.groupNameMaxChars);
+
+/** Start a group and invite the players named. The creator is its first member. */
+export const groupCreateIntentSchema = z.object({
+  ref: dmRefSchema,
+  name: groupNameSchema,
+  invite: z
+    .array(sessionIdSchema)
+    .min(1)
+    .max(PHONE_WIRE.groupMaxPeople - 1),
+});
+export type GroupCreateIntent = z.infer<typeof groupCreateIntentSchema>;
+
+/** A member invites one more player who is here. */
+export const groupInviteIntentSchema = z.object({ group: groupIdSchema, to: sessionIdSchema });
+export type GroupInviteIntent = z.infer<typeof groupInviteIntentSchema>;
+
+/** Join or turn down an invitation. */
+export const groupAnswerIntentSchema = z.object({ group: groupIdSchema, join: z.boolean() });
+export type GroupAnswerIntent = z.infer<typeof groupAnswerIntentSchema>;
+
+/** A message to everyone in a group. */
+export const groupSendIntentSchema = z.object({
+  group: groupIdSchema,
+  text: z.string().min(1).max(PHONE_WIRE.textMaxChars),
+  ref: dmRefSchema,
+});
+export type GroupSendIntent = z.infer<typeof groupSendIntentSchema>;
+
+export const groupLeaveIntentSchema = z.object({ group: groupIdSchema });
+export type GroupLeaveIntent = z.infer<typeof groupLeaveIntentSchema>;
+
+/** A group as its members see it. Sent to every member whenever it changes. */
+export const groupViewSchema = z.object({
+  id: groupIdSchema,
+  name: groupNameSchema,
+  members: z.array(sessionIdSchema).max(PHONE_WIRE.groupMaxPeople),
+  invited: z.array(sessionIdSchema).max(PHONE_WIRE.groupMaxPeople),
+  /** Set on the creator's copy of a new group, so their phone can open it. */
+  ref: dmRefSchema.optional(),
+});
+export type GroupView = z.infer<typeof groupViewSchema>;
+
+/** You were invited. */
+export const groupInvitedSchema = z.object({
+  id: groupIdSchema,
+  name: groupNameSchema,
+  by: sessionIdSchema,
+  members: z.array(sessionIdSchema).max(PHONE_WIRE.groupMaxPeople),
+});
+export type GroupInvited = z.infer<typeof groupInvitedSchema>;
+
+/** You are no longer in, or no longer invited to, this group. */
+export const groupGoneSchema = z.object({ id: groupIdSchema });
+export type GroupGone = z.infer<typeof groupGoneSchema>;
+
+/** A message in a group. */
+export const groupMessageSchema = z.object({
+  group: groupIdSchema,
+  id: z.string().min(1).max(32),
+  from: sessionIdSchema,
+  text: z.string().min(1).max(PHONE_WIRE.textMaxChars),
+});
+export type GroupMessage = z.infer<typeof groupMessageSchema>;
+
+/** What became of a group message: the same shape as a direct one's. */
+export const groupAckSchema = dmAckSchema;
+export type GroupAck = DmAck;
+
 /** Bytes, as the transport hands them over: a Uint8Array (a Buffer on the server). */
 const bytesSchema = (max: number) =>
   z
@@ -544,6 +694,14 @@ export const CLIENT_MESSAGE = {
   mute: 'mute',
   liveMic: 'liveMic',
   rtcSignal: 'rtcSignal',
+  dm: 'dm',
+  dmRead: 'dmRead',
+  dmTyping: 'dmTyping',
+  groupCreate: 'groupCreate',
+  groupInvite: 'groupInvite',
+  groupAnswer: 'groupAnswer',
+  groupSend: 'groupSend',
+  groupLeave: 'groupLeave',
 } as const;
 
 export const SERVER_MESSAGE = {
@@ -568,6 +726,22 @@ export const SERVER_MESSAGE = {
   rtcSignal: 'rtcSignal',
   /** Which ICE servers to use, sent once on joining. */
   iceServers: 'iceServers',
+  /** A phone message from another player in this flat. */
+  dm: 'dm',
+  /** What became of a phone message this player sent. */
+  dmAck: 'dmAck',
+  /** Another player has read this player's messages. */
+  dmRead: 'dmRead',
+  /** Another player is typing a message to this player. */
+  dmTyping: 'dmTyping',
+  /** A group this player is in, as it now stands. */
+  groupView: 'groupView',
+  /** An invitation to a group. */
+  groupInvited: 'groupInvited',
+  /** A group this player left, was turned away from, or that closed. */
+  groupGone: 'groupGone',
+  groupMessage: 'groupMessage',
+  groupAck: 'groupAck',
 } as const;
 
 export const clientMessageSchemas = {
@@ -588,6 +762,14 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.mute]: muteIntentSchema,
   [CLIENT_MESSAGE.liveMic]: liveMicIntentSchema,
   [CLIENT_MESSAGE.rtcSignal]: rtcSignalIntentSchema,
+  [CLIENT_MESSAGE.dm]: dmIntentSchema,
+  [CLIENT_MESSAGE.dmRead]: dmReadIntentSchema,
+  [CLIENT_MESSAGE.dmTyping]: dmTypingIntentSchema,
+  [CLIENT_MESSAGE.groupCreate]: groupCreateIntentSchema,
+  [CLIENT_MESSAGE.groupInvite]: groupInviteIntentSchema,
+  [CLIENT_MESSAGE.groupAnswer]: groupAnswerIntentSchema,
+  [CLIENT_MESSAGE.groupSend]: groupSendIntentSchema,
+  [CLIENT_MESSAGE.groupLeave]: groupLeaveIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;

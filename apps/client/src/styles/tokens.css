@@ -267,6 +267,25 @@
   --c-scrim-deep: #070809;
 
   /*
+   * The neutral base (QUALITY-BAR.md, "Added 19:00"): near-black, charcoal,
+   * greys and off-white, with no hue in them. Added by Lane 4 for the phone
+   * ahead of design system v2; Lane 5 may rename or fold them into v2.
+   */
+  --c-base-0: #0b0b0b;
+  --c-base-1: #111111;
+  --c-base-2: #141414;
+  --c-base-3: #1f1f1f;
+  --c-base-4: #2a2a2a;
+  --c-base-5: #303030;
+  --c-base-6: #5a5a58;
+  --c-base-7: #a3a3a0;
+  --c-base-8: #ececea;
+  --c-base-9: #f4f4f2;
+  --c-base-10: #ffffff;
+  /* The night quarter's accent, as content names it (NIGHTLIFE_ACCENT). */
+  --c-accent-nightlife: #d13c8f;
+
+  /*
    * Names the scene, viewer and joystick already use. Kept as aliases so the
    * new palette reaches them without editing files other agents own.
    */

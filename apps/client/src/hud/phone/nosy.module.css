@@ -1,0 +1,223 @@
+/*
+ * Nosy on the phone (`docs/design/COPILOT.md` §3).
+ *
+ * A voice in the margin, not a character: the player's questions sit on the
+ * right in a plain neutral pill, Nosy's answers on the left as lines and
+ * cards with no speech-bubble tail, so it never reads as a roommate talking.
+ * Built on the phone's own neutral variables and design system v2 sizes.
+ */
+
+.chips {
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-2) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-pill);
+  background: var(--phone-raised);
+  color: var(--phone-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+/* The chip reads 32px; its touch area is the full 44px. */
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((32px - var(--touch-min)) / 2) 0;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--phone-hover);
+  }
+}
+
+.chip:active {
+  background: var(--phone-hover);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--phone-focus);
+  outline-offset: 2px;
+}
+
+.hello {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  padding: var(--s-5) var(--s-3);
+  text-align: center;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--phone-control);
+  height: var(--phone-control);
+  border: 1px solid var(--phone-line);
+  border-radius: 50%;
+  background: var(--phone-raised);
+  color: var(--phone-text);
+}
+
+.turns {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.asked {
+  justify-self: end;
+  max-width: 86%;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-l);
+  background: var(--phone-mine);
+  color: var(--phone-mine-ink);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 100%;
+}
+
+.line {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--phone-text);
+}
+
+.small {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--phone-muted);
+}
+
+.cards {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-m);
+  background: var(--phone-raised);
+}
+
+.card:not(:has(.cardIcon)) {
+  grid-template-columns: 1fr auto;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  color: var(--phone-muted);
+}
+
+.cardText {
+  display: grid;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--phone-text);
+}
+
+.cardLine {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--phone-muted);
+}
+
+.cardTag {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--phone-muted);
+  white-space: nowrap;
+}
+
+.cardTag[data-status='open'],
+.cardTag[data-status='now'] {
+  color: var(--phone-text);
+}
+
+.money {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-m);
+  background: var(--phone-raised);
+}
+
+.figure {
+  display: grid;
+}
+
+.amount {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--phone-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount[data-short='true'] {
+  color: var(--c-warn);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.actions > button {
+  padding: 0 var(--s-3);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-m);
+  background: var(--phone-sunken);
+}

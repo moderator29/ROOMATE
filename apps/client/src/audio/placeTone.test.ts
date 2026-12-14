@@ -7,7 +7,14 @@ import { describe, expect, it } from 'vitest';
 import { FLAT_3B, type InteriorObjectDef } from '@roomate/content';
 import { applianceGains } from './ApplianceTone.tsx';
 import { cuesFor, planCrossing } from './crossingCues.ts';
-import { dayShare, distanceToRect, falloff, nightShare, squareGains, windGains } from './placeTone.ts';
+import {
+  dayShare,
+  distanceToRect,
+  falloff,
+  nightShare,
+  squareGains,
+  windGains,
+} from './placeTone.ts';
 
 describe('crossings', () => {
   it('gives a shop door a bell and a home door its key', () => {

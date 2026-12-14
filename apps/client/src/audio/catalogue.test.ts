@@ -23,7 +23,9 @@ const PUBLIC = join(ROOT, 'apps/client/public');
 function assetLicences(): ReadonlyMap<string, string> {
   const rows = new Map<string, string>();
   for (const line of readFileSync(join(ROOT, 'ASSETS.csv'), 'utf8').split('\n').slice(1)) {
-    const fields = line.match(/("[^"]*"|[^,]*)(,|$)/g)?.map((f) => f.replace(/,$/, '').replace(/"/g, ''));
+    const fields = line
+      .match(/("[^"]*"|[^,]*)(,|$)/g)
+      ?.map((f) => f.replace(/,$/, '').replace(/"/g, ''));
     if (fields === undefined || fields.length < 3) continue;
     const [file, , licence] = fields;
     if (file !== undefined && licence !== undefined) rows.set(file, licence);
@@ -40,12 +42,14 @@ describe('the sound catalogue', () => {
 
   it('has a real file behind every take of every entry', () => {
     const missing = SOUND_IDS.flatMap((id) =>
-      SOUNDS[id].takes.filter((src) => !existsSync(join(PUBLIC, src))).map((src) => `${id}: ${src}`),
+      SOUNDS[id].takes
+        .filter((src) => !existsSync(join(PUBLIC, src)))
+        .map((src) => `${id}: ${src}`),
     );
     expect(missing, missing.join('\n')).toEqual([]);
   });
 
-  it("logs every file in ASSETS.csv under the licence the catalogue names", () => {
+  it('logs every file in ASSETS.csv under the licence the catalogue names', () => {
     const rows = assetLicences();
     const wrong: string[] = [];
     for (const id of SOUND_IDS) {
@@ -54,7 +58,8 @@ describe('the sound catalogue', () => {
         const file = `apps/client/public${src}`;
         const row = rows.get(file);
         if (row === undefined) wrong.push(`${file}: no ASSETS.csv row`);
-        else if (row !== licence) wrong.push(`${file}: ASSETS.csv says ${row}, catalogue ${licence}`);
+        else if (row !== licence)
+          wrong.push(`${file}: ASSETS.csv says ${row}, catalogue ${licence}`);
       }
     }
     expect(wrong, wrong.join('\n')).toEqual([]);

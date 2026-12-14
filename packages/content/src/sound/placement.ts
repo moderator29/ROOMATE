@@ -142,12 +142,13 @@ export const APPLIANCE_SOUND: Readonly<Record<string, ApplianceSound>> = {
 // --- Weather ----------------------------------------------------------------
 
 /** The wind beds out of doors, by the day's weather, 0 to 1. */
-export const WIND_BED: Readonly<Record<WeatherId, { readonly light: number; readonly strong: number }>> =
-  {
-    bright: { light: 0.12, strong: 0 },
-    overcast: { light: 0.6, strong: 0.1 },
-    rain: { light: 0.25, strong: 0.6 },
-  };
+export const WIND_BED: Readonly<
+  Record<WeatherId, { readonly light: number; readonly strong: number }>
+> = {
+  bright: { light: 0.12, strong: 0 },
+  overcast: { light: 0.6, strong: 0.1 },
+  rain: { light: 0.25, strong: 0.6 },
+};
 
 /** Wind drops at night: the city's air is stillest between these hours. */
 export const WIND_NIGHT = { from: 22, to: 6, factor: 0.7 } as const;

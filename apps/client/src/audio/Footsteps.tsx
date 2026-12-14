@@ -12,13 +12,7 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  AUDIO_MIX,
-  BAREFOOT_RUN,
-  FOOTSTEP_SOUND,
-  MOVEMENT,
-  type Footwear,
-} from '@roomate/content';
+import { AUDIO_MIX, BAREFOOT_RUN, FOOTSTEP_SOUND, MOVEMENT, type Footwear } from '@roomate/content';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
 import { playSound } from './bus.ts';
 import { surfaceAt, type Surface } from './surface.ts';

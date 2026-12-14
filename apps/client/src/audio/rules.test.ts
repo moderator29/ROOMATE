@@ -85,7 +85,9 @@ describe('controls make no sound', () => {
     const kit = FILES.filter(
       (file) => file.path.startsWith('ui/') && file.path !== 'ui/feedback.ts',
     ).filter((file) =>
-      file.lines.some((line) => /from '\.\.\/audio\//.test(line) && /playSound|loopSound|playMoment/.test(line)),
+      file.lines.some(
+        (line) => /from '\.\.\/audio\//.test(line) && /playSound|loopSound|playMoment/.test(line),
+      ),
     );
     expect(kit.map((file) => file.path)).toEqual([]);
   });
@@ -128,5 +130,4 @@ describe('money sounds only after the real transaction', () => {
       [],
     );
   });
-
 });

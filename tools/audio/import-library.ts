@@ -115,16 +115,44 @@ const JOBS: readonly Job[] = [
   { out: 'lift-ding', type: 'shot', source: FS('lmbubec', 119448), seconds: 3 },
 
   // --- Home appliances.
-  { out: 'fan-loop', type: 'loop', source: OC('MACHFan_Fan_LOOP_01'), start: 1, seconds: 12, crossfade: 1.5 },
+  {
+    out: 'fan-loop',
+    type: 'loop',
+    source: OC('MACHFan_Fan_LOOP_01'),
+    start: 1,
+    seconds: 12,
+    crossfade: 1.5,
+  },
   { out: 'fan-on', type: 'shot', source: OC('MACHFan_FanStart_OS_01'), seconds: 3 },
   { out: 'fan-off', type: 'shot', source: OC('MACHFan_FanOff_OS_01'), seconds: 4 },
-  { out: 'ac-hum', type: 'loop', source: OC('MACHHvac_HVAC_LOOP_01'), start: 2, seconds: 14, crossfade: 2 },
+  {
+    out: 'ac-hum',
+    type: 'loop',
+    source: OC('MACHHvac_HVAC_LOOP_01'),
+    start: 2,
+    seconds: 14,
+    crossfade: 2,
+  },
   { out: 'ac-on', type: 'shot', source: OC('MACHHvac_HVACOn_OS_01'), seconds: 4 },
   { out: 'ac-off', type: 'shot', source: OC('MACHHvac_HVACOff_OS_01'), seconds: 3 },
 
   // --- Weather: wind in two strengths, and thunder outside and through a wall.
-  { out: 'wind-light', type: 'loop', source: FS('dhallcomposer', 697217), start: 4, seconds: 16, crossfade: 2.5 },
-  { out: 'wind-strong', type: 'loop', source: FS('florianreichelt', 459981), start: 6, seconds: 16, crossfade: 2.5 },
+  {
+    out: 'wind-light',
+    type: 'loop',
+    source: FS('dhallcomposer', 697217),
+    start: 4,
+    seconds: 16,
+    crossfade: 2.5,
+  },
+  {
+    out: 'wind-strong',
+    type: 'loop',
+    source: FS('florianreichelt', 459981),
+    start: 6,
+    seconds: 16,
+    crossfade: 2.5,
+  },
   { out: 'thunder', type: 'shot', source: FS('lennyboy', 244053), seconds: 12 },
   { out: 'thunder-indoor', type: 'shot', source: FS('lennyboy', 244053), seconds: 12, muffle: 420 },
 
@@ -189,8 +217,20 @@ interface Cleared {
 function clearFreesound(user: string, id: number): Cleared {
   mkdirSync(CACHE, { recursive: true });
   const page = `https://freesound.org/people/${encodeURIComponent(user)}/sounds/${String(id)}/`;
-  const html = run('curl', ['-sfL', '--retry', '8', '--retry-delay', '10', '--retry-all-errors', '-m', '60', page]).toString('utf8');
-  const deeds = new Set(html.match(/creativecommons\.org\/(?:licenses|publicdomain)\/[a-z0-9./-]+/g));
+  const html = run('curl', [
+    '-sfL',
+    '--retry',
+    '8',
+    '--retry-delay',
+    '10',
+    '--retry-all-errors',
+    '-m',
+    '60',
+    page,
+  ]).toString('utf8');
+  const deeds = new Set(
+    html.match(/creativecommons\.org\/(?:licenses|publicdomain)\/[a-z0-9./-]+/g),
+  );
   const cc0 = [...deeds].every((deed) => deed.startsWith('creativecommons.org/publicdomain/zero/'));
   if (deeds.size === 0 || !cc0) {
     throw new Error(`refused: ${page} is not CC0 (${[...deeds].join(', ') || 'no licence'})`);
@@ -198,7 +238,11 @@ function clearFreesound(user: string, id: number): Cleared {
   const preview = html.match(/https:\/\/cdn\.freesound\.org\/previews\/[^"]+-hq\.mp3/)?.[0];
   if (preview === undefined) throw new Error(`no preview on ${page}`);
   const path = join(CACHE, `${String(id)}.mp3`);
-  if (!existsSync(path)) writeFileSync(path, run('curl', ['-sfL', '--retry', '8', '--retry-delay', '10', '-m', '120', preview]));
+  if (!existsSync(path))
+    writeFileSync(
+      path,
+      run('curl', ['-sfL', '--retry', '8', '--retry-delay', '10', '-m', '120', preview]),
+    );
   return { path, page, author: user, licence: 'CC0-1.0' };
 }
 
@@ -388,7 +432,9 @@ function main(): void {
       );
     }
   }
-  process.stdout.write(`${rows.join('\n')}\n\n${String(rows.length)} files, ${(total / 1024).toFixed(0)} KB\n`);
+  process.stdout.write(
+    `${rows.join('\n')}\n\n${String(rows.length)} files, ${(total / 1024).toFixed(0)} KB\n`,
+  );
 }
 
 /** `--check` only reads each source's licence, and encodes nothing. */
@@ -398,4 +444,3 @@ if (process.argv.includes('--check')) {
 } else {
   main();
 }
-

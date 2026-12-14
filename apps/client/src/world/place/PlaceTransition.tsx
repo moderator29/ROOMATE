@@ -35,9 +35,7 @@ export function PlaceTransition(): React.JSX.Element | null {
      * Not cancelled when the crossing settles: the last cue (the lift doors
      * opening) lands just after the reveal, and is short.
      */
-    playCrossing(
-      planCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000),
-    );
+    playCrossing(planCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000));
 
     const timer = window.setTimeout(
       () => {

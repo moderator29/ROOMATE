@@ -1945,4 +1945,3 @@ wording below.
 - **Raccoon vocal barks.** Three or four non-word chitters per character (pleased, annoyed, startled) under emotes and story lines. Medium; CC0 animal vocals pitched per character, no words.
 - **Night birds by district.** An owl over the square, a fox in Larkhill, gulls going quiet on the waterfront at dusk, each a night scatter in its district's timetable. Small once each night bed lands.
 - **A day-one walla recording session.** One clean CC0 crowd murmur per density (light, busy, packed) checked for no intelligible words, so every crowded place shares a cleared base. Small; unblocks Lane 17's density hook.
-

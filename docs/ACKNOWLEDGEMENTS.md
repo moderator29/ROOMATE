@@ -399,4 +399,3 @@ night-bed ruling.
 - **Visual-quality duty.** Sound has no picture; screenshots only where a visible change
   exists. None in this hand-back.
 - **First task.** The catalogue and a first sourced set playing in the game. Done.
-

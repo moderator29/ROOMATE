@@ -128,4 +128,3 @@ export interface PlaceCrowdDef {
  * nobody walks past their twin. The first one that is not the player is used.
  */
 export const CROWD_STAND_INS: readonly CharacterId[] = ['caretaker', 'student'];
-

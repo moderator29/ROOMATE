@@ -1431,7 +1431,7 @@ Owner: Lane 17. Plan: `docs/design/CITY-LIFE.md`. Branch `lane17-city-life`.
 - [ ] **Crowds by distance** (R-37: vertex-animated middle, impostor far) — Not started (Lane 17 with Lane 23).
 - [ ] **People ride lifts and escalators and wait at crossing lights** (founder ruling "Every building works") — Not started (Lane 17, on Lane 10's lift kit and `liftCar.ts`).
 - [ ] **Screenshots day and night** beside the retail street and the two density frames — Not started (Lane 17; comes with item 3).
-- [ ] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — Blocked: needs the coordinator to route it to Lane 1.
+- [x] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — **Tested** (Lane 17, approved by the main coordinator): `packages/sim/src/ai/place/placement.ts` + `PEOPLE_PLACEMENT`; `crowdPlan.ts` adapts, posts use the outdoor row; `CROWD_SPACING` retired. Evidence: `placement.test.ts`, `crowdPlan.test.ts`, `posts.test.ts`, `crowdSpacing.test.ts`.
 
 Old-look leftovers in the crowd (each **Needs improvement**):
 

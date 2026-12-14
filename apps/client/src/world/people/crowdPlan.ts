@@ -58,7 +58,6 @@ interface Point {
   readonly z: number;
 }
 
-
 /** Whether a point is inside an object's footprint, turned with it, grown by `margin`. */
 export function insideObject(
   object: InteriorObjectDef,
@@ -143,7 +142,7 @@ export function placeVisitors(def: PlaceCrowdDef): Placement[] {
       ),
     ];
     const spot = standAt(tries, standing, PEOPLE_PLACEMENT.indoor, blocked);
-    if (spot === undefined) continue;
+    if (spot === null) continue;
     standing.push(spot);
     out.push({ kind: 'stand', visitor, x: spot.x, z: spot.z, facing: stand.facing });
   }

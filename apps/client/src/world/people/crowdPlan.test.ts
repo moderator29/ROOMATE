@@ -37,7 +37,9 @@ describe.each(CROWDS)('the people in %s', (_, crowd) => {
     for (const p of placed) {
       if (p.kind !== 'stand') continue;
       const others = standing.filter((o) => o.x !== p.x || o.z !== p.z);
-      const near = others.filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < PEOPLE_PLACEMENT.indoor.radius);
+      const near = others.filter(
+        (o) => Math.hypot(o.x - p.x, o.z - p.z) < PEOPLE_PLACEMENT.indoor.radius,
+      );
       expect(near.length).toBeLessThan(PEOPLE_PLACEMENT.indoor.maxNear + 1);
       for (const o of crowd.interior.objects) {
         if (o.solid) expect(insideObject(o, p.x, p.z, 0), `${p.visitor.id} in ${o.id}`).toBe(false);

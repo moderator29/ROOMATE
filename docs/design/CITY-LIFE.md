@@ -315,7 +315,7 @@ both a street and a place, and today it would get two answers.
    ruled. The street crowd's `posts.ts` calls the same `standAt`.
 4. Tests move with the rules; both lanes' tests must stay green.
 
-Lane 17 does not edit Lane 1's files; the coordinator routes this.
+**Built, 14 December** (approved by the main coordinator): `PEOPLE_PLACEMENT` and `seatFirst` / `standAt` / `hasRoom` as above; `crowdPlan.ts` is the adapter, `PlacePeople` the only renderer, and `CROWD_SPACING` is retired.
 
 ## 13. Acceptance
 

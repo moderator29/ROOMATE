@@ -6,6 +6,20 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
+
+| Item                                                                                            | Status                     | Evidence                                                                              |
+| ----------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| Six makers: names, marks, design language, paints (`content/vehicle/makers.ts`)                 | Tested                     | `packages/content/src/vehicle/makers.test.ts` (incl. no real maker or model name)     |
+| Data contract `docs/design/VEHICLE-CONTRACT.md`                                                 | Draft, handed to Lane 30   | the file                                                                              |
+| Car specs and anchors (`content/vehicle/models/`)                                               | Tested                     | `models/models.test.ts`                                                               |
+| Procedural builder, three LODs (`world/vehicle/design/`)                                        | Tested                     | `design/build.test.ts` (budgets, tyres on road, outward faces)                        |
+| Solenne Nocturne (luxury saloon), Solenne Ledger (executive)                                    | Needs improvement          | showroom shots in `docs/screens/vehicles/`; surfaces still soft, greenhouse to refine |
+| Showroom harness `vehicles.html`                                                                | Implemented                | `?model=&view=&light=&angle=`                                                         |
+| Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                   |
+| Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                           |
+| Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                              |
+
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 
 Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
@@ -112,6 +126,48 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       for the quarter; owner of the pipeline-wide version: Lane 2.
 - [ ] **Needs improvement** — `ui/NightCity.tsx` strip is still the drawn cartoon
       skyline. Owner: Lane 5.
+
+## Lane 24 — The AI copilot, Nosy (14 December 2026, late night)
+
+Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.md`.
+
+- [x] **1. The design** — **Implemented** (Lane 24, 14 Dec): `docs/design/COPILOT.md`.
+      Identity (Nosy, the neighbour who knows), entry point in the top-right status
+      cluster, right side sheet, cards from real records, contextual chips and one
+      quiet hint, confirm before anything consequential, loading and error states,
+      privacy switches, architecture, the registry seam.
+- [x] **2. The knowledge layer** — **Tested** (Lane 24, 14 Dec):
+      `packages/sim/src/copilot/` (pure) and `packages/content/src/copilot/` (words,
+      controls, topics, actions, tuning). Evidence: `packages/sim/src/copilot/copilot.test.ts`,
+      31 tests: every citation resolves, every card and proposal is cited, never a place
+      outside the plugged-in registry (seed and a fake one), missing places answered
+      without echoing the name, consequential proposals always `confirm: 'required'`,
+      real balance and rent, lines of twelve words or fewer, deterministic.
+- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
+      system v2, chips, cards, the confirm card; tested that nothing consequential runs
+      without a confirm. Four sizes into `docs/screens/copilot/`.
+- [ ] **4. The provider interface** — Not started. Knowledge-only provider by default,
+      server route with zod, rate limit and cost cap, `COPILOT_API_KEY` as an empty
+      line in `.env.example` for the founder to fill himself.
+- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
+  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
+  then; switching is one line in `packages/sim/src/copilot/places.ts`.
+- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
+  today's tokens and `Sheet`, and moves to v2 when it lands.
+
+Found in the survey (each "Needs improvement"):
+
+- [ ] **Needs improvement** — `content/destinations.ts` is the six-entry gate-1 list
+      (one open, five "locked"), not the world the game draws. Owner: Lane 15.
+- [ ] **Needs improvement** — the pause menu's "How to play" panel (`flat.help.*` in
+      `content/copy.ts`) still says "Watch the three bars, top right", which the compact
+      HUD (D-001) no longer has. Owner: Lane 6 (help), with Lane 5's HUD.
+- [ ] **Needs improvement** — `coins.earn.where` says Coins come from chores in the
+      flat; shifts and odd jobs pay most of them now. Owner: Lane 6.
+- [ ] **Needs improvement** — no shared keyboard map: bindings live in
+      `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
+      `content/copilot/controls.ts` copies them by hand. One bindings table in content
+      would let help, Nosy and the Den read the same keys. Owner: Lane 5.
 
 ## RESET — the main session, 14 December 2026 (read this first)
 

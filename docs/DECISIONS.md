@@ -2171,6 +2171,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
 
+## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
+
+- **The copilot is Nosy, the neighbour who knows everything.**
+  - What: a voice in the margin with Lucide `Ear` as its mark, no body in the world, written in the game's own short dry voice. Never "AI", never an emoji.
+  - Why: the founder asked that it feel native and never a pasted chatbot. A nosy neighbour is a life joke the game already tells, so the helper reads as part of the world.
+- **It lives in the top-right status cluster and opens a side sheet from the right.**
+  - Why: `CLAUDE.md` §3 puts status on the top edge and keeps the action rail and the middle free; a right sheet of 320 px leaves 62% of an 844 px phone to the game.
+- **The knowledge layer is pure and lives in `packages/sim/src/copilot/`, its words in `packages/content/src/copilot/`.**
+  - What: question in, answer out: lines, cards, citations and proposals. It reuses `purposeOfPlace`, `shiftStanding`, `canTakeShift` and `nextRentDay`, so Nosy and the game never disagree.
+  - Why: the founder's rule that it must not invent a place, a purchase or a balance is only checkable if every answer is a pure function of real data. Deterministic word matching keeps it testable; a model may later only rephrase it.
+- **Places are read through one `PlaceSource` interface.**
+  - What: `seedPlaceSource` over `SEED_PLACES` today; Lane 15's registry plugs in when it merges.
+  - Why: the coordinator's instruction, and the registry is still being built on cloud A.
+- **Proposals, never actions.** Each action is typed `looking` or `consequential` in content; a consequential proposal can only be built with `confirm: 'required'`. Nosy has no route of its own to the server.
+- **No model SDK now.** The provider interface comes in item 4 with a knowledge-only default. No dependency is added until a key exists, and then it is logged here first.
+
 ## 14 December 2026, late night: three machines, twenty-four lanes
 
 - **Work runs on three machines.**
@@ -2182,6 +2198,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Rail headways are 15 to 30 sim minutes.**
   - What: Lane 14's proposal is approved.
   - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.
+
+## 14 December 2026, late night: Cloud C, five more lanes, the identity system
+
+- **Why.** The founder sent sixteen architecture and interiors images and asked for more agents, a ROOMATE identity system for every icon, button and flow, story mode on the new flows, and more sounds with where and when each plays.
+- **Cloud C** runs Lanes 25–29 on `claude/cloud-c-identity-homes`, under `docs/CLOUD-SESSIONS.md`.
+- **Moves.** Icons, buttons and motion go from Lane 5 to Lane 25 (Lane 5 keeps the screens). Homes other than Flat 3B go from Lane 7 to Lane 26. Hotels go from Lane 1 to Lane 27. Planting and EZ-Tree go from Lane 2 to Lane 28. The sound catalogue and sourcing go to Lane 29; Lane 16 keeps the engine.
+- **Story mode** (Lane 8) adopts Lane 25's parts as they land.
+- **References** are studied, never copied; the galleries are not downloaded into the game.
+
+## 14 December 2026, late night: vehicle collection, residential showcase
+
+- **Vehicles run on existing lanes, as he asked: no new agents.** The owners are Lane 19 (collection, sourcing, fictional makers, pipeline), Lane 12 (gameplay), Lane 3 (raccoon on board), Lane 25 with Lane 5 (showroom and cards), Lane 23 (budgets) and Lane 11 (dealerships). Details are in `docs/LANES.md` "The vehicle collection programme".
+- **Proof before scale.** One car, one superbike and one scooter must work in the running game before the collection expands.
+- **Sourcing.** Paid models are shortlisted with price and licence, and wait for his word. Marketplace licences are checked one by one; "downloadable" is not a licence.
+- **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
+- **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
 
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
@@ -2212,18 +2244,23 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
-## 14 December 2026, late night: Cloud C, five more lanes, the identity system
+## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
-- **Why.** The founder sent sixteen architecture and interiors images and asked for more agents, a ROOMATE identity system for every icon, button and flow, story mode on the new flows, and more sounds with where and when each plays.
-- **Cloud C** runs Lanes 25–29 on `claude/cloud-c-identity-homes`, under `docs/CLOUD-SESSIONS.md`.
-- **Moves.** Icons, buttons and motion go from Lane 5 to Lane 25 (Lane 5 keeps the screens). Homes other than Flat 3B go from Lane 7 to Lane 26. Hotels go from Lane 1 to Lane 27. Planting and EZ-Tree go from Lane 2 to Lane 28. The sound catalogue and sourcing go to Lane 29; Lane 16 keeps the engine.
-- **Story mode** (Lane 8) adopts Lane 25's parts as they land.
-- **References** are studied, never copied; the galleries are not downloaded into the game.
+- **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
+- **Lanes 31 and 32 build 17 of the 21 new recommendations** (80%, as he asked). The four left out depend on places not yet built.
+- **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
+- **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
+- **Story mode is skippable.**
 
-## 14 December 2026, late night: vehicle collection, residential showcase
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
-- **Vehicles run on existing lanes, as he asked: no new agents.** The owners are Lane 19 (collection, sourcing, fictional makers, pipeline), Lane 12 (gameplay), Lane 3 (raccoon on board), Lane 25 with Lane 5 (showroom and cards), Lane 23 (budgets) and Lane 11 (dealerships). Details are in `docs/LANES.md` "The vehicle collection programme".
-- **Proof before scale.** One car, one superbike and one scooter must work in the running game before the collection expands.
-- **Sourcing.** Paid models are shortlisted with price and licence, and wait for his word. Marketplace licences are checked one by one; "downloadable" is not a licence.
-- **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
-- **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
+- **Six fictional makers.**
+  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.

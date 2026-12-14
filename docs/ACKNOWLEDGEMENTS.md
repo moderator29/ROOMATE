@@ -3,6 +3,29 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 19 — Vehicle design and the vehicle collection (14 December 2026, late night)
+
+- **Ownership:** the fictional makers (names, marks, design language, paints, price
+  tiers), every designed and sourced vehicle (cars, motorbikes, scooters, bicycles) with
+  its interior, LODs and anchors, the shared data contract
+  (`docs/design/VEHICLE-CONTRACT.md`), the sourced shortlist, the vehicle asset pipeline
+  runs, and the showroom harness `apps/client/vehicles.html`. Folders:
+  `packages/content/src/vehicle/`, `apps/client/src/world/vehicle/design/`,
+  `docs/world/VEHICLE-MAKERS.md`.
+- **Deliverables, in order:** the contract; the audit; the shortlist (nothing bought);
+  one car, one superbike and one scooter in the running game; the pipeline; the
+  collection category by category.
+- **Dependencies:** Lane 12 (driving, parking, ownership, traffic), Lane 3 (seated and
+  riding poses), Lane 25 (showroom and cards), Lane 23 (budgets and intake), Lane 11
+  (brand bible and dealerships).
+- **Testing duty:** vitest on every spec (proportions, anchors, names) and every build
+  (budgets per LOD, tyres on the road, outward faces, lamps present); showroom shots by
+  day, night and wet at the four sizes.
+- **Visual-quality duty:** each model beside `ref-rainy-downtown-taxi-sportscar.jpg`,
+  `ref-plaza-car.jpg` and the `2026-12-14-vehicles-residential/` vehicle images; no
+  boxes, no square or floating wheels, no real badge or grille.
+- **First task now:** the data contract, then the audit and shortlist.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
@@ -350,3 +373,30 @@ and the long platform with a yellow edge line, a light canopy, lamp columns and 
 barrier wall beside the car park (`ref-airport-tower-terminal-rail-carpark.jpg`), at the
 street-level density and wet light of `ref-board-street-level.jpg`. **First task now:**
 item 2, the network data and the pure sim; then Riverside Central (item 3).
+
+## Lane 24 — The AI copilot (14 December 2026, late night, cloud B)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and every
+section from the high-gen reorganisation to Lane 24), `docs/QUALITY-BAR.md`, the 14
+December sections of `docs/DECISIONS.md`, §20 of
+`2026-12-14-next-gen-research-links-more-agents.md` and §12 and Phase 5 of
+`2026-12-14-world-expansion-camera-admin-copilot.md`, line by line.
+
+- **Ownership.** The copilot (Nosy): its design, the knowledge layer, its interface,
+  the confirm flow, the provider interface and its server route. Folders:
+  `packages/sim/src/copilot/`, `packages/content/src/copilot/`, and the client and
+  server copilot folders when items 3 and 4 add them.
+- **Deliverables.** `docs/design/COPILOT.md`; a pure knowledge layer that reads only
+  real game data; the side-sheet interface and confirm card; the provider interface
+  with a knowledge-only default and an empty key line in `.env.example`.
+- **Dependencies.** Lane 15's destination registry (read through `PlaceSource`);
+  Lane 5's design system v2, HUD status cluster and Den settings rows; Lane 4's phone
+  for the Nosy app; Lane 8's spoiler levels before story hints; the founder's key,
+  pasted by him.
+- **Testing duty.** Every promise in the design has a test: real citations only,
+  never a place outside the registry, never an action without a confirm. Typecheck,
+  lint, format and tests through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** The sheet is shot at 844x390, 780x360, 1180x820 and
+  1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
+  and must never cover the character or the controls.
+- **First task.** The design, then the knowledge layer. Both done in this hand-back.

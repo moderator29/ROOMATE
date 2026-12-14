@@ -76,15 +76,28 @@ export interface ActivityBeat {
   readonly label: string;
   /** Sim minutes. The beats of an activity add up to its length. */
   readonly minutes: number;
-  /** The prop the beat is performed at, as the prop registry names it. */
-  readonly prop: string;
+  /**
+   * The anchor in the place the beat is performed at: a named spot with its
+   * prop, which the place's owner provides (Lane 27 for leisure places). An
+   * activity never builds its place; it asks for anchors by these ids.
+   */
+  readonly anchor: string;
   /** The animation Lane 3 provides for it (`docs/design/ACTIVITIES.md` §8). */
   readonly clip: string;
 }
 
-/** A venue that hosts activities, with the hours its doors keep. */
+/**
+ * A venue that hosts activities, with the hours its doors keep.
+ *
+ * The venue is the activity's view of a place, not the place itself. The
+ * building and grounds belong to their own lane (Lane 27 for leisure places,
+ * Lane 20 for the mall, Lane 10 for roofs); the venue attaches to that place
+ * by `placeRef` and asks it for the anchors its beats name.
+ */
 export interface ActivityVenueDef {
   readonly id: ActivityVenueId;
+  /** The id of the place this venue lives in, as the destination registry names it. */
+  readonly placeRef: string;
   readonly name: string;
   /** Twelve words or fewer. */
   readonly line: string;

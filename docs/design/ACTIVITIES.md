@@ -57,6 +57,39 @@ it, not a menu with a dumbbell icon. The needs move underneath, and nobody notic
 9. **Controls make no sound.** The world does: a ball on a backboard, a lane's pins,
    a plane's engine. Sounds are Lane 16's (`docs/design/SOUND.md`).
 
+## 1b. Equipment is used, never posed at: stations
+
+The founder, 14 December (`2026-12-14-vehicle-collection-and-directives.md`): gyms
+must be usable. "A character checks in, enters the gym, uses equipment, rests and
+meets another character." Every piece of equipment (treadmill, exercise bike, weight
+bench, barbell in the squat rack, cable machine, mat, the park's pull-up bar, a pool
+lane) is a **station**, run by one machine in `sim/activity/station.ts`:
+
+1. **Approach.** Walk to the anchor's approach spot (the walk is the locomotion's).
+2. **Align.** Step onto the use spot and turn to the anchor's facing. Nothing starts
+   until the scene reports the raccoon is on its mark: no clip ever plays off-mark,
+   so no floating, clipping or wrong-way use.
+3. **Start.** The station's own start clip: step on the belt, mount the bike, lie
+   back and unrack the bar, unrack the barbell, kneel to the mat.
+4. **Exercise loop.** Held for as long as the session is on this beat.
+5. **Stop.** The station's stop clip, back to standing beside it.
+6. **Rest.** Hands on knees, a towel, a drink, sitting on the bench edge.
+7. **Move on** to the next station. A walk that arrives after its beat ended skips
+   that station rather than playing it late; there is one clock, the session's.
+
+The station data (pose, start, loop, stop and rest clips, transition seconds) is
+`STATIONS` in `content/activity/stations.ts`. A content test holds that the exercise
+itself fills at least half of every beat. Cancelling mid-loop plays the stop clip
+before the raccoon walks out; the session's `leaveActivity` rules then apply.
+
+**For every interaction, as the directive asks:** approach position (the anchor's
+approach spot), animation (the station's clips), object state (the equipment in use:
+belt moving, bar off the rack, a lane taken; the anchor is held while used, so two
+raccoons never share one), completion and cancellation (stop clip, then the session
+rules), exit (stop, rest, walk), how others react (citizens wait for a taken station
+or pick the next free one of a numbered set; a friend at the next station gets a
+greet), and the system it connects to (the wallet at the door, needs, skills).
+
 ## 2. The ranked build order
 
 Ranked by the founder's own rule: what integrates with the architecture we have first.
@@ -126,8 +159,9 @@ the truth.
 
 - **Why go:** sanity up and the Gym Bro's respect. Builds fitness, which makes every
   sport go better.
-- **What you do:** warm up on a treadmill, a set at the rack, a set on the cable
-  machine, stretch on a mat. Each is a beat at its machine.
+- **What you do:** a locker, then six stations in turn, each used for real (§1b):
+  warm up on a treadmill, the exercise bike, bench press on a weight bench, barbell
+  squats at the rack, cable rows, stretch on a mat. About two minutes of play.
 - **Who is there:** a desk attendant, an instructor walking the floor, two or three
   citizens on machines, other players.
 - **Cost and pay:** day pass 18. No prize.
@@ -304,23 +338,79 @@ the work.
 - **Note:** Thin Air, the rooftop lounge, is Lane 13's venue. Lane 18's rooftop
   events are community events on other roofs and never sell drinks.
 
-## 5. Who builds what
+### 4.14 Later activities from the 14 December directives
 
-| Piece                                                                                       | Lane     |
-| ------------------------------------------------------------------------------------------- | -------- |
-| Activity data, the session and parachute rules, the store, the panels, every activity scene | 18       |
-| Sports centre shell, rooftop terraces                                                       | 10       |
-| Sports centre interior (changing rooms, the pool hall shell) with the interior kit          | 7        |
-| Placement of The Green's pitch, courts, lake and paths; water material; weather             | 2        |
-| Staff on routines: desk, instructor, lifeguard, keeper, pilot, usher                        | 22       |
-| Citizens using the place                                                                    | 17 and 1 |
-| The jump plane (built to Lane 12's data shape)                                              | 19       |
-| The airfield and drop zone placement                                                        | 1        |
-| Mall cinema lobby and bowling unit                                                          | 20       |
-| Cinema brand, snack counter                                                                 | 11       |
-| Sounds                                                                                      | 16       |
-| Map entries and filters                                                                     | 15       |
-| Animations (§8)                                                                             | 3        |
+Queued after the ranked thirteen, each on the same framework, each in a Lane 27
+place: beach volleyball and beach games, fishing at a lakeside or pier, rowing and
+pedal boats on the lake, a skate park, a cycling track, mini-golf, go-karts, an
+outdoor cinema in an event garden, a campfire circle at a campsite, nature
+photography at viewpoints, and dog-friendly park walks (with Lane 17's animals).
+For each: why go, what you do, who is there, what changes by time of day, events,
+friends, and its map entry, as §7 of that directive asks.
+
+## 5. Who builds what: activities attach to places, never build them
+
+**Ruled by the coordinator, 14 December late night:** leisure places themselves (the
+buildings and grounds: sports centre, courts, pitch, park, pools, clubhouse, beach,
+rooftop pool and amphitheatre) are owned by **Lane 27**. Lane 18's activities run
+inside them. So an activity never builds its place:
+
+- Each venue in `ACTIVITY_VENUES` carries a **`placeRef`**, the id of the place in the
+  destination registry (proposed ids below until the registry holds them).
+- Each beat names an **anchor**: a named spot in the place, with its prop, where the
+  raccoon stands, sits or lies to perform the beat. The place's owner provides the
+  anchor (a position, a facing, and the prop at it); Lane 18 never places props.
+- `venueAnchors(venue)` in content lists every anchor a venue's activities need, so
+  Lane 27 can check its place against it, and a test can check every place supplies
+  them once both exist on one branch.
+- Two anchors at the drop zone, `sky` and `canopy`, are not spots on the ground: they
+  stand for the jump itself, driven by the phase machine. Lane 18 owns them.
+
+References for the places (Lane 27's, landing in
+`docs/refs/benchmark/2026-12-14-architecture-interiors/`): `ref-community-clubhouse-pool-park.jpg`
+for the sports centre, pool and park (a clubhouse in modern timber and dark roofs,
+a free-form pool with loungers and umbrellas, a playground, rock-edged lawns and a
+car park, with people everywhere); `ref-rooftop-pool-amphitheatre.jpg` for the
+rooftop events (a pool deck with loungers above wide timber amphitheatre steps where
+people sit on blankets, planting all round, a fire pit below). Rooftop evenings sit
+on `amphitheatre-step` anchors for that reason.
+
+**Anchors each place owes** (generated from content):
+
+| Venue                    | Place ref                  | Anchors                                                                                                                                                                  |
+| ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tower Quay Sports Centre | `tower-quay/sports-centre` | `locker`, `treadmill`, `exercise-bike`, `weight-bench`, `squat-rack`, `cable-machine`, `gym-mat`, `changing-cubicle`, `shower`, `pool-steps`, `pool-lane`, `pool-ladder` |
+| The Green Courts         | `the-green/courts`         | `ball-rack`, `basketball-court`, `basketball-hoop`, `court-hut`, `tennis-court`, `tennis-net`, `ball-basket`                                                             |
+| The Green Pitch          | `the-green/pitch`          | `bib-basket`, `football-pitch`, `football-goal`, `dugout-bench`                                                                                                          |
+| The Green                | `the-green/park`           | `park-bench`, `jog-path`, `outdoor-gym`, `drinking-fountain`, `picnic-blanket`, `picnic-table`                                                                           |
+| Soft Landing Drop Zone   | `airport/drop-zone`        | `briefing-bench`, `kit-rack`, `jump-plane`, `sky`, `canopy`, `landing-target`, `packing-mat`                                                                             |
+| Ten Down Lanes           | `tower-quay/plaza/bowl`    | `shoe-counter`, `ball-rack`, `bowling-lane`                                                                                                                              |
+| High Score Hall          | `tower-quay/plaza/arcade`  | `card-kiosk`, `arcade-cabinet`, `foosball`, `prize-counter`                                                                                                              |
+| The Picture House        | `tower-quay/mall/cinema`   | `ticket-desk`, `cinema-seat`                                                                                                                                             |
+| Saltmere Sands           | `saltmere/beach`           | `beach-towel`, `sea-zone`, `beach-shower`, `ice-cream-kiosk`, `hire-hut`, `paddleboard`                                                                                  |
+| Tower Quay Roofs         | `tower-quay/roof-terrace`  | `roof-lift`, `roof-terrace`, `amphitheatre-step`                                                                                                                         |
+
+An anchor that several players use at once (`pool-lane`, `cinema-seat`,
+`treadmill`) is provided as a numbered set (`pool-lane-1` to `-6`); the activity takes
+the first free one. The anchor contract (position, facing, prop, capacity) is agreed
+with Lane 27 before item 3.
+
+| Piece                                                                                                                                            | Lane     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Activity data, the session and parachute rules, the store, the panels, the activity in progress (beats at anchors, the jump scene and camera)    | 18       |
+| Leisure places: sports centre, pools, courts, pitch, park, clubhouse, beach, rooftop pool and amphitheatre, with every anchor in the table above | 27       |
+| Rooftop terraces on towers, building shells outside leisure                                                                                      | 10       |
+| Interior kit pieces the places use                                                                                                               | 7        |
+| Water material, weather, district layout                                                                                                         | 2        |
+| Staff on routines: desk, instructor, lifeguard, keeper, pilot, usher                                                                             | 22       |
+| Citizens using the place                                                                                                                         | 17 and 1 |
+| The jump plane (built to Lane 12's data shape)                                                                                                   | 19       |
+| The airfield and the drop zone's place                                                                                                           | 1        |
+| Mall cinema and bowling and arcade units                                                                                                         | 20       |
+| Cinema brand, snack counter                                                                                                                      | 11       |
+| Sounds                                                                                                                                           | 16       |
+| Map entries and filters                                                                                                                          | 15       |
+| Animations (§8)                                                                                                                                  | 3        |
 
 ## 6. Data shapes
 
@@ -351,9 +441,16 @@ interface ActivityBeat {
   id;
   label;
   minutes;
-  prop;
+  anchor; // a named spot in the place, provided by its owner
   clip;
 } // performed, never skipped
+interface ActivityVenueDef {
+  id;
+  placeRef;
+  name;
+  line;
+  hours;
+}
 interface ActivityDef {
   id;
   name;
@@ -410,16 +507,39 @@ requestId }` and `leaveActivity { requestId }`. The server reads the price from
 
 ## 8. Animations needed from Lane 3
 
-Gym: treadmill run, squat with bar, cable row, stretch on a mat, drink from a bottle.
-Pool: walk down steps, front crawl, tread water, climb out, towel off.
-Ball: dribble, jump shot, catch, pass, kick, header (small), goal celebration, tennis
-forehand, backhand, serve. Bowling: pick up ball, approach and release, wait,
-celebrate, groan. Arcade: stand at cabinet with stick and buttons, lean over the pool
-table and cue. Picnic: sit on the ground cross-legged, lie on back. Cinema: sit in a
-raked seat, eat from a tub, laugh. Beach: lie on a towel, paddle standing on a board.
-Parachute: sit on a plane bench, crouch at the door, exit, freefall arch (loop),
-deploy pull, hang under canopy with toggles (loop, steer left and right), flare, soft
-landing run-out, landing roll, gather canopy, high five.
+Every clip on the approved raccoon, barefoot, never a change to the T-pose. Ids are
+the ones content names, so they wire with no renaming.
+
+**Station clips (gym and park equipment, the pool lane), each a start, a loop, a
+stop and a rest** (`content/activity/stations.ts`):
+
+| Station              | Start                   | Loop            | Stop                  | Rest                  |
+| -------------------- | ----------------------- | --------------- | --------------------- | --------------------- |
+| Treadmill            | `treadmill-step-on`     | `treadmill-run` | `treadmill-step-off`  | `rest-hands-on-knees` |
+| Exercise bike        | `bike-mount`            | `bike-pedal`    | `bike-dismount`       | `rest-towel-wipe`     |
+| Weight bench         | `bench-lie-down-unrack` | `bench-press`   | `bench-rack-sit-up`   | `rest-sit-bench-edge` |
+| Squat rack (barbell) | `barbell-unrack`        | `squat-bar`     | `barbell-rerack`      | `rest-shake-out-arms` |
+| Cable machine        | `cable-sit-grab`        | `cable-row`     | `cable-release-stand` | `rest-drink-bottle`   |
+| Gym mat              | `kneel-to-mat`          | `stretch-mat`   | `mat-to-stand`        | `rest-towel-wipe`     |
+| Outdoor pull-up bar  | `jump-to-bar`           | `pull-up`       | `drop-from-bar`       | `rest-shake-out-arms` |
+| Pool lane            | `push-off-wall`         | `front-crawl`   | `touch-wall-tread`    | `tread-water`         |
+| Any other anchor     | `idle-to-reach`         | `reach-idle`    | `reach-to-idle`       | `idle`                |
+
+Plus `turn-in-place` for the align step (the walk is the existing locomotion).
+
+**Beat clips** (the loop of a beat at an anchor that is not a station):
+`open-locker`, `change-clothes`, `shower`, `walk-down-steps`, `climb-out`,
+`towel-off`; `pick-up-ball`, `dribble`, `jump-shot`, `pass-catch`, `pull-on-bib`,
+`jog`, `kick`, `drink-bottle`, `high-five`, `pick-up-racket`, `forehand`, `serve`,
+`gather-balls`; `stretch-standing`, `drink-fountain`; `lay-blanket`, `eat-sitting`,
+`sit-cross-legged`, `lie-on-back`; `swap-shoes`, `bowl-release`; `tap-card`,
+`play-cabinet`, `play-foosball`, `hand-over`; `sit-seat`, `watch-eat`,
+`stand-stretch`; `eat-standing`, `carry-board`, `paddle-standing`; `ride-lift`,
+`wave`, `sit-step`, `talk-standing`.
+
+**The jump:** `sit-listen`, `kit-up`, `sit-plane-bench`, `crouch-at-door`, `exit`,
+`freefall-arch` (loop), `deploy-pull`, `hang-canopy` (loop, with `steer-left` and
+`steer-right` additive), `flare`, `land-run-out`, `land-roll`, `gather-canopy`.
 
 ## 9. Humour lines
 
@@ -439,6 +559,9 @@ Short, global, twelve words or fewer, never about money. They live in
 - `parachute.test.ts` (sim): phases run in order; nobody can jump before the door;
   the automatic opener always fires; a flare in the window lands soft; no flare rolls;
   steering moves the landing point; the same inputs give the same landing.
+- `station.test.ts` (sim): approach, align, start, loop, stop, rest and on, in that
+  order; no start before the raccoon is aligned; the loop holds for its beat; a
+  station whose beat is over is skipped; the last station ends without rest.
 - `activity.test.ts` (content): ids unique, beats sum to the length, lines within
   twelve words, every price an integer, every prop named.
 - `state/activity.test.ts` (client): the wallet is debited before a session is marked

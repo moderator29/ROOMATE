@@ -475,6 +475,11 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
     repeat press charges once, prize and refund credited before announced, zod
     save). Evidence: `apps/client/src/state/activity.test.ts` (10).
   - `GameApi.activityTick` and `GameApi.activityReward` in `game/localGame.ts`.
+  - Stations (founder's gym directive, 14 Dec): `content/activity/stations.ts` and
+    the approach, align, start, loop, stop, rest, move-on machine in
+    `sim/activity/station.ts`. Evidence: `station.test.ts` (6) and the content test
+    that every beat is at least half exercise. Activities attach to Lane 27's places
+    by `placeRef` and anchors (`venueAnchors`), per the coordinator's ruling.
 - [ ] 3. Build, in the ranked order of ACTIVITIES.md §2 (Not started): the sports
       centre gym and pool; the courts and pitch on The Green; jog and picnic; the
       jump; bowling and the arcade; the cinema; the beach; rooftop events.

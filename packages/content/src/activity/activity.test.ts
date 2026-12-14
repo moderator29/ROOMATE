@@ -7,7 +7,11 @@ import {
   PARACHUTE,
   activityMinutes,
   activityVenue,
+  stationFor,
+  STATIONS,
+  venueAnchors,
 } from './index.js';
+import { CLOCK } from '../clock.js';
 
 function words(line: string): number {
   return line.trim().split(/\s+/).length;
@@ -20,6 +24,39 @@ describe('activities as data', () => {
     expect(new Set(ACTIVITY_VENUES.map((v) => v.id)).size).toBe(ACTIVITY_VENUES.length);
     for (const activity of ACTIVITIES) {
       expect(activityVenue(activity.venue), activity.id).toBeDefined();
+    }
+  });
+
+  it('attaches every venue to a place by id, and lists the anchors it needs there', () => {
+    const refs = ACTIVITY_VENUES.map((v) => v.placeRef);
+    expect(new Set(refs).size).toBe(refs.length);
+    for (const venue of ACTIVITY_VENUES) {
+      expect(venue.placeRef).toMatch(/^[a-z][a-z/-]+$/);
+      const anchors = venueAnchors(venue.id);
+      expect(anchors.length, venue.id).toBeGreaterThan(0);
+      expect(new Set(anchors).size).toBe(anchors.length);
+    }
+  });
+
+  it('makes every piece of gym equipment a station, each with a real loop', () => {
+    const gym = ACTIVITIES.find((a) => a.id === 'gym-workout');
+    for (const piece of ['treadmill', 'exercise-bike', 'weight-bench', 'squat-rack', 'gym-mat']) {
+      expect(STATIONS[piece], piece).toBeDefined();
+      expect(
+        gym?.beats.some((b) => b.anchor === piece),
+        piece,
+      ).toBe(true);
+    }
+    const secondsPerMinute = CLOCK.secondsPerSimHour / 60;
+    for (const activity of ACTIVITIES) {
+      for (const beat of activity.beats) {
+        const station = stationFor(beat.anchor);
+        const overhead = station.startSeconds + station.stopSeconds + station.restSeconds;
+        /* At least half of a beat is the exercise itself, not getting on and off. */
+        expect(beat.minutes * secondsPerMinute, `${activity.id}/${beat.id}`).toBeGreaterThanOrEqual(
+          overhead * 2,
+        );
+      }
     }
   });
 
@@ -41,7 +78,7 @@ describe('activities as data', () => {
       expect(new Set(activity.beats.map((b) => b.id)).size).toBe(activity.beats.length);
       for (const beat of activity.beats) {
         expect(beat.minutes, `${activity.id}/${beat.id}`).toBeGreaterThan(0);
-        expect(beat.prop).toMatch(/^[a-z][a-z-]+$/);
+        expect(beat.anchor).toMatch(/^[a-z][a-z-]+$/);
         expect(beat.clip).toMatch(/^[a-z][a-z-]+$/);
       }
       expect(activityMinutes(activity)).toBeGreaterThanOrEqual(15);

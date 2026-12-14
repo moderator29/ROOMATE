@@ -25,6 +25,7 @@
  * handle from a profile that has already been emptied.
  */
 
+import { useActivity } from './activity.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useJar } from './jar.ts';
@@ -45,4 +46,5 @@ export function wipeSave(): void {
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
   useMend.getState().reset();
+  useActivity.getState().reset();
 }

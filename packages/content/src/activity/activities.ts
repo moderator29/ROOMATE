@@ -8,10 +8,13 @@
  * so a 40-minute workout is a minute of play. A parachute session's beats
  * match the jump's own phases at that rate.
  *
- * Props are the prop registry's names: the ones already built (`outdoor-gym`,
- * `drinking-fountain`, `park-bench`, `picnic-table`, `pool-table`,
- * `foosball`, `arcade-cabinet`, `shower`, `reception-desk`) and the ones this
- * lane adds. Clips are Lane 3's, listed in the design's §8.
+ * Activities never build their place. Each venue points at a place by
+ * `placeRef` (proposed ids until the destination registry holds them), and
+ * each beat names an anchor the place must provide: a spot with its prop.
+ * Where a prop already exists its registry name is the anchor's name
+ * (`outdoor-gym`, `drinking-fountain`, `park-bench`, `picnic-table`,
+ * `foosball`, `arcade-cabinet`, `shower`). `venueAnchors` lists what each
+ * place owes. Clips are Lane 3's, listed in the design's §8.
  */
 
 import { coins } from '../money.js';
@@ -28,60 +31,70 @@ const HOUR = 60;
 export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
   {
     id: 'sports-centre',
+    placeRef: 'tower-quay/sports-centre',
     name: 'Tower Quay Sports Centre',
     line: 'Gym upstairs, pool downstairs, chlorine everywhere.',
     hours: { opens: 6 * HOUR, closes: 22 * HOUR },
   },
   {
     id: 'green-courts',
+    placeRef: 'the-green/courts',
     name: 'The Green Courts',
     line: 'Basketball and tennis, floodlit until ten.',
     hours: { opens: 6 * HOUR, closes: 22 * HOUR },
   },
   {
     id: 'green-pitch',
+    placeRef: 'the-green/pitch',
     name: 'The Green Pitch',
     line: 'Five-a-side on the good grass. The fake good grass.',
     hours: { opens: 7 * HOUR, closes: 22 * HOUR },
   },
   {
     id: 'the-green',
+    placeRef: 'the-green/park',
     name: 'The Green',
     line: 'Paths, a lake, a lawn and the ducks who run it.',
     hours: null,
   },
   {
     id: 'drop-zone',
+    placeRef: 'airport/drop-zone',
     name: 'Soft Landing Drop Zone',
     line: 'Up in a small plane, down without it.',
     hours: { opens: 8 * HOUR, closes: 18 * HOUR },
   },
   {
     id: 'bowl',
+    placeRef: 'tower-quay/plaza/bowl',
     name: 'Ten Down Lanes',
     line: 'Bowling, borrowed shoes and a snack bar.',
     hours: { opens: 11 * HOUR, closes: 24 * HOUR },
   },
   {
     id: 'arcade-hall',
+    placeRef: 'tower-quay/plaza/arcade',
     name: 'High Score Hall',
     line: 'Cabinets, tables and a counter full of prizes.',
     hours: { opens: 10 * HOUR, closes: 24 * HOUR },
   },
   {
     id: 'picture-house',
+    placeRef: 'tower-quay/mall/cinema',
     name: 'The Picture House',
     line: 'Big screen, soft seats, loud snacks.',
     hours: { opens: 11 * HOUR, closes: 24 * HOUR },
   },
   {
     id: 'saltmere-sands',
+    placeRef: 'saltmere/beach',
     name: 'Saltmere Sands',
     line: 'Sand, sea and a lifeguard who has seen everything.',
     hours: { opens: 7 * HOUR, closes: 21 * HOUR },
   },
   {
     id: 'quay-roofs',
+    placeRef: 'tower-quay/roof-terrace',
     name: 'Tower Quay Roofs',
     line: 'Evenings on a roof with the whole city below.',
     hours: { opens: 17 * HOUR, closes: 23 * HOUR },
@@ -90,14 +103,14 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
 
 /** The jump's beats, shared by the tandem and the solo: the jump's phases at sim-minute rate. */
 const JUMP_BEATS = [
-  { id: 'briefing', label: 'Briefing', minutes: 8, prop: 'briefing-bench', clip: 'sit-listen' },
-  { id: 'kit-up', label: 'Kit up', minutes: 6, prop: 'kit-rack', clip: 'kit-up' },
-  { id: 'board', label: 'Board', minutes: 4, prop: 'jump-plane', clip: 'sit-plane-bench' },
-  { id: 'climb', label: 'The climb', minutes: 14, prop: 'jump-plane', clip: 'sit-plane-bench' },
-  { id: 'freefall', label: 'Freefall', minutes: 20, prop: 'sky', clip: 'freefall-arch' },
-  { id: 'canopy', label: 'Under canopy', minutes: 56, prop: 'canopy', clip: 'hang-canopy' },
-  { id: 'landing', label: 'Landing', minutes: 4, prop: 'landing-target', clip: 'land-run-out' },
-  { id: 'pack', label: 'Pack up', minutes: 8, prop: 'packing-mat', clip: 'gather-canopy' },
+  { id: 'briefing', label: 'Briefing', minutes: 8, anchor: 'briefing-bench', clip: 'sit-listen' },
+  { id: 'kit-up', label: 'Kit up', minutes: 6, anchor: 'kit-rack', clip: 'kit-up' },
+  { id: 'board', label: 'Board', minutes: 4, anchor: 'jump-plane', clip: 'sit-plane-bench' },
+  { id: 'climb', label: 'The climb', minutes: 14, anchor: 'jump-plane', clip: 'sit-plane-bench' },
+  { id: 'freefall', label: 'Freefall', minutes: 20, anchor: 'sky', clip: 'freefall-arch' },
+  { id: 'canopy', label: 'Under canopy', minutes: 56, anchor: 'canopy', clip: 'hang-canopy' },
+  { id: 'landing', label: 'Landing', minutes: 4, anchor: 'landing-target', clip: 'land-run-out' },
+  { id: 'pack', label: 'Pack up', minutes: 8, anchor: 'packing-mat', clip: 'gather-canopy' },
 ] as const;
 
 export const ACTIVITIES: readonly ActivityDef[] = [
@@ -111,11 +124,25 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 12,
     beats: [
-      { id: 'locker', label: 'Locker', minutes: 4, prop: 'locker', clip: 'open-locker' },
-      { id: 'warm-up', label: 'Warm up', minutes: 10, prop: 'treadmill', clip: 'treadmill-run' },
-      { id: 'rack', label: 'Squats', minutes: 10, prop: 'squat-rack', clip: 'squat-bar' },
-      { id: 'cable', label: 'Cable rows', minutes: 8, prop: 'cable-machine', clip: 'cable-row' },
-      { id: 'stretch', label: 'Stretch', minutes: 8, prop: 'gym-mat', clip: 'stretch-mat' },
+      { id: 'locker', label: 'Locker', minutes: 4, anchor: 'locker', clip: 'open-locker' },
+      { id: 'warm-up', label: 'Warm up', minutes: 16, anchor: 'treadmill', clip: 'treadmill-run' },
+      { id: 'bike', label: 'Bike', minutes: 12, anchor: 'exercise-bike', clip: 'bike-pedal' },
+      {
+        id: 'bench',
+        label: 'Bench press',
+        minutes: 14,
+        anchor: 'weight-bench',
+        clip: 'bench-press',
+      },
+      {
+        id: 'squats',
+        label: 'Barbell squats',
+        minutes: 14,
+        anchor: 'squat-rack',
+        clip: 'squat-bar',
+      },
+      { id: 'cable', label: 'Cable rows', minutes: 10, anchor: 'cable-machine', clip: 'cable-row' },
+      { id: 'stretch', label: 'Stretch', minutes: 10, anchor: 'gym-mat', clip: 'stretch-mat' },
     ],
     needs: { energy: -16, hygiene: -14, hunger: -6, sanity: 12 },
     finishBonus: { sanity: 4 },
@@ -142,14 +169,14 @@ export const ACTIVITIES: readonly ActivityDef[] = [
         id: 'change',
         label: 'Change',
         minutes: 4,
-        prop: 'changing-cubicle',
+        anchor: 'changing-cubicle',
         clip: 'change-clothes',
       },
-      { id: 'shower', label: 'Shower', minutes: 3, prop: 'shower', clip: 'shower' },
-      { id: 'in', label: 'In you go', minutes: 2, prop: 'pool-steps', clip: 'walk-down-steps' },
-      { id: 'lengths', label: 'Lengths', minutes: 15, prop: 'pool-lane', clip: 'front-crawl' },
-      { id: 'out', label: 'Out', minutes: 2, prop: 'pool-ladder', clip: 'climb-out' },
-      { id: 'towel', label: 'Towel off', minutes: 4, prop: 'locker', clip: 'towel-off' },
+      { id: 'shower', label: 'Shower', minutes: 3, anchor: 'shower', clip: 'shower' },
+      { id: 'in', label: 'In you go', minutes: 2, anchor: 'pool-steps', clip: 'walk-down-steps' },
+      { id: 'lengths', label: 'Lengths', minutes: 15, anchor: 'pool-lane', clip: 'front-crawl' },
+      { id: 'out', label: 'Out', minutes: 2, anchor: 'pool-ladder', clip: 'climb-out' },
+      { id: 'towel', label: 'Towel off', minutes: 4, anchor: 'locker', clip: 'towel-off' },
     ],
     needs: { energy: -12, hunger: -6, sanity: 10 },
     finishBonus: { hygiene: 10 },
@@ -172,20 +199,20 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 10,
     beats: [
-      { id: 'ball', label: 'Grab a ball', minutes: 2, prop: 'ball-rack', clip: 'pick-up-ball' },
-      { id: 'dribble', label: 'Dribble', minutes: 6, prop: 'basketball-court', clip: 'dribble' },
+      { id: 'ball', label: 'Grab a ball', minutes: 2, anchor: 'ball-rack', clip: 'pick-up-ball' },
+      { id: 'dribble', label: 'Dribble', minutes: 6, anchor: 'basketball-court', clip: 'dribble' },
       {
         id: 'shoot',
         label: 'Shoot around',
         minutes: 14,
-        prop: 'basketball-hoop',
+        anchor: 'basketball-hoop',
         clip: 'jump-shot',
       },
       {
         id: 'pickup',
         label: 'Pickup game',
         minutes: 8,
-        prop: 'basketball-court',
+        anchor: 'basketball-court',
         clip: 'pass-catch',
       },
     ],
@@ -210,16 +237,22 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: HOUR, from: 8 * HOUR, until: 21 * HOUR },
     seats: 10,
     beats: [
-      { id: 'bibs', label: 'Bibs on', minutes: 3, prop: 'bib-basket', clip: 'pull-on-bib' },
-      { id: 'warm-up', label: 'Warm up', minutes: 5, prop: 'football-pitch', clip: 'jog' },
-      { id: 'first-half', label: 'First half', minutes: 14, prop: 'football-goal', clip: 'kick' },
-      { id: 'break', label: 'Half time', minutes: 3, prop: 'dugout-bench', clip: 'drink-bottle' },
-      { id: 'second-half', label: 'Second half', minutes: 12, prop: 'football-goal', clip: 'kick' },
+      { id: 'bibs', label: 'Bibs on', minutes: 3, anchor: 'bib-basket', clip: 'pull-on-bib' },
+      { id: 'warm-up', label: 'Warm up', minutes: 5, anchor: 'football-pitch', clip: 'jog' },
+      { id: 'first-half', label: 'First half', minutes: 14, anchor: 'football-goal', clip: 'kick' },
+      { id: 'break', label: 'Half time', minutes: 3, anchor: 'dugout-bench', clip: 'drink-bottle' },
+      {
+        id: 'second-half',
+        label: 'Second half',
+        minutes: 12,
+        anchor: 'football-goal',
+        clip: 'kick',
+      },
       {
         id: 'handshakes',
         label: 'Handshakes',
         minutes: 3,
-        prop: 'football-pitch',
+        anchor: 'football-pitch',
         clip: 'high-five',
       },
     ],
@@ -247,14 +280,14 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: 30, from: 7 * HOUR, until: 21 * HOUR + 30 },
     seats: 4,
     beats: [
-      { id: 'rackets', label: 'Rackets', minutes: 2, prop: 'court-hut', clip: 'pick-up-racket' },
-      { id: 'knock-up', label: 'Knock-up', minutes: 6, prop: 'tennis-court', clip: 'forehand' },
-      { id: 'set', label: 'A short set', minutes: 19, prop: 'tennis-net', clip: 'serve' },
+      { id: 'rackets', label: 'Rackets', minutes: 2, anchor: 'court-hut', clip: 'pick-up-racket' },
+      { id: 'knock-up', label: 'Knock-up', minutes: 6, anchor: 'tennis-court', clip: 'forehand' },
+      { id: 'set', label: 'A short set', minutes: 19, anchor: 'tennis-net', clip: 'serve' },
       {
         id: 'balls',
         label: 'Collect balls',
         minutes: 3,
-        prop: 'ball-basket',
+        anchor: 'ball-basket',
         clip: 'gather-balls',
       },
     ],
@@ -279,14 +312,20 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 40,
     beats: [
-      { id: 'stretch', label: 'Stretch', minutes: 3, prop: 'park-bench', clip: 'stretch-standing' },
-      { id: 'lap', label: 'Lap of the lake', minutes: 12, prop: 'jog-path', clip: 'jog' },
-      { id: 'pull-ups', label: 'Pull-ups', minutes: 3, prop: 'outdoor-gym', clip: 'pull-up' },
+      {
+        id: 'stretch',
+        label: 'Stretch',
+        minutes: 3,
+        anchor: 'park-bench',
+        clip: 'stretch-standing',
+      },
+      { id: 'lap', label: 'Lap of the lake', minutes: 8, anchor: 'jog-path', clip: 'jog' },
+      { id: 'pull-ups', label: 'Pull-ups', minutes: 7, anchor: 'outdoor-gym', clip: 'pull-up' },
       {
         id: 'water',
         label: 'Water',
         minutes: 2,
-        prop: 'drinking-fountain',
+        anchor: 'drinking-fountain',
         clip: 'drink-fountain',
       },
     ],
@@ -315,16 +354,22 @@ export const ACTIVITIES: readonly ActivityDef[] = [
         id: 'blanket',
         label: 'Blanket down',
         minutes: 3,
-        prop: 'picnic-blanket',
+        anchor: 'picnic-blanket',
         clip: 'lay-blanket',
       },
-      { id: 'eat', label: 'Eat', minutes: 15, prop: 'picnic-table', clip: 'eat-sitting' },
-      { id: 'talk', label: 'Talk', minutes: 12, prop: 'picnic-blanket', clip: 'sit-cross-legged' },
+      { id: 'eat', label: 'Eat', minutes: 15, anchor: 'picnic-table', clip: 'eat-sitting' },
+      {
+        id: 'talk',
+        label: 'Talk',
+        minutes: 12,
+        anchor: 'picnic-blanket',
+        clip: 'sit-cross-legged',
+      },
       {
         id: 'sun',
         label: 'Lie in the sun',
         minutes: 10,
-        prop: 'picnic-blanket',
+        anchor: 'picnic-blanket',
         clip: 'lie-on-back',
       },
     ],
@@ -397,27 +442,27 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: 45, from: 11 * HOUR, until: 23 * HOUR },
     seats: 6,
     beats: [
-      { id: 'shoes', label: 'Shoes on', minutes: 3, prop: 'shoe-counter', clip: 'swap-shoes' },
-      { id: 'ball', label: 'Pick a ball', minutes: 2, prop: 'ball-rack', clip: 'pick-up-ball' },
+      { id: 'shoes', label: 'Shoes on', minutes: 3, anchor: 'shoe-counter', clip: 'swap-shoes' },
+      { id: 'ball', label: 'Pick a ball', minutes: 2, anchor: 'ball-rack', clip: 'pick-up-ball' },
       {
         id: 'front-five',
         label: 'Frames 1 to 5',
         minutes: 15,
-        prop: 'bowling-lane',
+        anchor: 'bowling-lane',
         clip: 'bowl-release',
       },
       {
         id: 'back-five',
         label: 'Frames 6 to 10',
         minutes: 15,
-        prop: 'bowling-lane',
+        anchor: 'bowling-lane',
         clip: 'bowl-release',
       },
       {
         id: 'shoes-back',
         label: 'Shoes back',
         minutes: 5,
-        prop: 'shoe-counter',
+        anchor: 'shoe-counter',
         clip: 'swap-shoes',
       },
     ],
@@ -442,20 +487,20 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 20,
     beats: [
-      { id: 'card', label: 'Load a card', minutes: 2, prop: 'card-kiosk', clip: 'tap-card' },
+      { id: 'card', label: 'Load a card', minutes: 2, anchor: 'card-kiosk', clip: 'tap-card' },
       {
         id: 'cabinets',
         label: 'Cabinets',
         minutes: 10,
-        prop: 'arcade-cabinet',
+        anchor: 'arcade-cabinet',
         clip: 'play-cabinet',
       },
-      { id: 'table', label: 'Table game', minutes: 6, prop: 'foosball', clip: 'play-foosball' },
+      { id: 'table', label: 'Table game', minutes: 6, anchor: 'foosball', clip: 'play-foosball' },
       {
         id: 'counter',
         label: 'Prize counter',
         minutes: 2,
-        prop: 'prize-counter',
+        anchor: 'prize-counter',
         clip: 'hand-over',
       },
     ],
@@ -480,11 +525,11 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: 2 * HOUR, from: 12 * HOUR, until: 22 * HOUR },
     seats: 60,
     beats: [
-      { id: 'ticket', label: 'Ticket check', minutes: 3, prop: 'ticket-desk', clip: 'hand-over' },
-      { id: 'seat', label: 'Find your seat', minutes: 4, prop: 'cinema-seat', clip: 'sit-seat' },
-      { id: 'trailers', label: 'Trailers', minutes: 10, prop: 'cinema-seat', clip: 'sit-seat' },
-      { id: 'film', label: 'The film', minutes: 88, prop: 'cinema-seat', clip: 'watch-eat' },
-      { id: 'credits', label: 'Credits', minutes: 5, prop: 'cinema-seat', clip: 'stand-stretch' },
+      { id: 'ticket', label: 'Ticket check', minutes: 3, anchor: 'ticket-desk', clip: 'hand-over' },
+      { id: 'seat', label: 'Find your seat', minutes: 4, anchor: 'cinema-seat', clip: 'sit-seat' },
+      { id: 'trailers', label: 'Trailers', minutes: 10, anchor: 'cinema-seat', clip: 'sit-seat' },
+      { id: 'film', label: 'The film', minutes: 88, anchor: 'cinema-seat', clip: 'watch-eat' },
+      { id: 'credits', label: 'Credits', minutes: 5, anchor: 'cinema-seat', clip: 'stand-stretch' },
     ],
     needs: { hunger: -4, social: 6, sanity: 14 },
     finishBonus: { sanity: 4 },
@@ -507,15 +552,15 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 80,
     beats: [
-      { id: 'towel', label: 'Towel down', minutes: 3, prop: 'beach-towel', clip: 'lay-blanket' },
-      { id: 'swim', label: 'Swim', minutes: 20, prop: 'sea-zone', clip: 'front-crawl' },
-      { id: 'rinse', label: 'Rinse off', minutes: 2, prop: 'beach-shower', clip: 'shower' },
-      { id: 'sun', label: 'Sun', minutes: 30, prop: 'beach-towel', clip: 'lie-on-back' },
+      { id: 'towel', label: 'Towel down', minutes: 3, anchor: 'beach-towel', clip: 'lay-blanket' },
+      { id: 'swim', label: 'Swim', minutes: 20, anchor: 'sea-zone', clip: 'front-crawl' },
+      { id: 'rinse', label: 'Rinse off', minutes: 2, anchor: 'beach-shower', clip: 'shower' },
+      { id: 'sun', label: 'Sun', minutes: 30, anchor: 'beach-towel', clip: 'lie-on-back' },
       {
         id: 'kiosk',
         label: 'Ice cream',
         minutes: 5,
-        prop: 'ice-cream-kiosk',
+        anchor: 'ice-cream-kiosk',
         clip: 'eat-standing',
       },
     ],
@@ -540,10 +585,22 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'walk-up' },
     seats: 10,
     beats: [
-      { id: 'hire', label: 'Hire a board', minutes: 4, prop: 'hire-hut', clip: 'hand-over' },
-      { id: 'carry', label: 'Carry it down', minutes: 4, prop: 'paddleboard', clip: 'carry-board' },
-      { id: 'paddle', label: 'Paddle', minutes: 46, prop: 'paddleboard', clip: 'paddle-standing' },
-      { id: 'return', label: 'Bring it back', minutes: 6, prop: 'hire-hut', clip: 'hand-over' },
+      { id: 'hire', label: 'Hire a board', minutes: 4, anchor: 'hire-hut', clip: 'hand-over' },
+      {
+        id: 'carry',
+        label: 'Carry it down',
+        minutes: 4,
+        anchor: 'paddleboard',
+        clip: 'carry-board',
+      },
+      {
+        id: 'paddle',
+        label: 'Paddle',
+        minutes: 46,
+        anchor: 'paddleboard',
+        clip: 'paddle-standing',
+      },
+      { id: 'return', label: 'Bring it back', minutes: 6, anchor: 'hire-hut', clip: 'hand-over' },
     ],
     needs: { energy: -12, hunger: -6, sanity: 12 },
     finishBonus: { sanity: 4 },
@@ -566,10 +623,16 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: 2 * HOUR, from: 18 * HOUR, until: 20 * HOUR },
     seats: 40,
     beats: [
-      { id: 'lift', label: 'Lift up', minutes: 4, prop: 'roof-lift', clip: 'ride-lift' },
-      { id: 'arrive', label: 'Find a spot', minutes: 6, prop: 'roof-terrace', clip: 'wave' },
-      { id: 'event', label: 'The evening', minutes: 70, prop: 'roof-terrace', clip: 'sit-ground' },
-      { id: 'mingle', label: 'Mingle', minutes: 10, prop: 'roof-terrace', clip: 'talk-standing' },
+      { id: 'lift', label: 'Lift up', minutes: 4, anchor: 'roof-lift', clip: 'ride-lift' },
+      { id: 'arrive', label: 'Find a spot', minutes: 6, anchor: 'roof-terrace', clip: 'wave' },
+      {
+        id: 'event',
+        label: 'The evening',
+        minutes: 70,
+        anchor: 'amphitheatre-step',
+        clip: 'sit-step',
+      },
+      { id: 'mingle', label: 'Mingle', minutes: 10, anchor: 'roof-terrace', clip: 'talk-standing' },
     ],
     needs: { social: 16, sanity: 10 },
     finishBonus: { social: 4 },
@@ -606,3 +669,16 @@ export function isActivityId(id: string): id is ActivityId {
 
 /** Every skill, in the order the interface lists them. */
 export const SKILL_IDS: readonly SkillId[] = ['fitness', 'ball', 'bowling', 'reflex', 'sky'];
+
+/**
+ * Every anchor a venue's activities perform at, once each, in beat order:
+ * the list the place's owner must provide for the activities to run there.
+ */
+export function venueAnchors(venue: ActivityVenueId): readonly string[] {
+  const out: string[] = [];
+  for (const activity of ACTIVITIES) {
+    if (activity.venue !== venue) continue;
+    for (const beat of activity.beats) if (!out.includes(beat.anchor)) out.push(beat.anchor);
+  }
+  return out;
+}

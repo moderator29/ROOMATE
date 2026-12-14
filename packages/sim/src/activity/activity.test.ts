@@ -18,7 +18,7 @@ import {
   type ActivitySession,
   type BookInput,
 } from './session.js';
-import { addPractice, levelIn, skillLevel } from './skill.js';
+import { addPractice, levelIn, levelProgress, skillLevel } from './skill.js';
 
 const FRESH = createNeeds({ energy: 80, hygiene: 80, hunger: 80, social: 50, sanity: 50 });
 const NOON = { day: 2, minuteOfDay: 12 * 60 };
@@ -335,6 +335,10 @@ describe('skills', () => {
     expect(skillLevel(0)).toBe(0);
     expect(skillLevel(ACTIVITY.skillLevels[1] ?? 0)).toBe(1);
     expect(skillLevel(1_000_000)).toBe(ACTIVITY.skillLevels.length - 1);
+    expect(levelProgress(0)).toBe(0);
+    expect(levelProgress(1_000_000)).toBe(1);
+    const half = ((ACTIVITY.skillLevels[1] ?? 0) + (ACTIVITY.skillLevels[2] ?? 0)) / 2;
+    expect(levelProgress(half)).toBeCloseTo(0.5);
     const book = addPractice({}, 'ball', 30);
     expect(addPractice(book, 'ball', -10)).toBe(book);
   });

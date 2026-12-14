@@ -135,6 +135,8 @@ describe('activities as data', () => {
       ...Object.values(ACTIVITY_COPY.refusal),
       ...Object.values(ACTIVITY_COPY.grade),
       ...Object.values(ACTIVITY_COPY.jump),
+      ...Object.values(ACTIVITY_COPY.card),
+      ...Object.values(ACTIVITY_COPY.skills),
       ACTIVITY_COPY.booked,
       ACTIVITY_COPY.leftEarly,
       ACTIVITY_COPY.prize,

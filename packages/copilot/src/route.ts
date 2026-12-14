@@ -22,6 +22,7 @@ import {
   type CopilotContextWire,
   type CopilotEvent,
   type CopilotFallbackReason,
+  type CopilotLiveCounters,
   type CopilotRefusal,
   type CopilotStatus,
 } from '@roomate/shared';
@@ -32,7 +33,8 @@ import {
   type PlaceSource,
   type Registry,
 } from '@roomate/sim';
-import { RateLimit, TokenBudget, type Clock } from './limits.js';
+import { InstanceCounters } from './counters.js';
+import { RateLimit, memoryPlayerLimits, type Clock, type PlayerLimits } from './limits.js';
 import type { CopilotProvider, ProviderReply, ProviderRequest } from './provider.js';
 
 const T = COPILOT_ENGINE_TUNING;
@@ -41,15 +43,24 @@ export interface CopilotLimits {
   /** Every request, by address. */
   readonly ip: RateLimit;
   /** Model questions, by player. */
-  readonly player: RateLimit;
-  readonly tokens: TokenBudget;
+  readonly player: PlayerLimits;
 }
 
-export function createCopilotLimits(now: Clock): CopilotLimits {
+/** This instance's limits; `player` replaces the in-memory allowance with a shared one. */
+export function createCopilotLimits(now: Clock, player?: PlayerLimits): CopilotLimits {
   return {
     ip: new RateLimit(T.ipPerMinute, T.ipPerDay, now),
-    player: new RateLimit(T.playerPerMinute, T.playerPerDay, now),
-    tokens: new TokenBudget(T.playerTokensPerDay, T.allTokensPerDay, now),
+    player:
+      player ??
+      memoryPlayerLimits(
+        {
+          perMinute: T.playerPerMinute,
+          perDay: T.playerPerDay,
+          tokensPerPlayer: T.playerTokensPerDay,
+          tokensForAll: T.allTokensPerDay,
+        },
+        now,
+      ),
   };
 }
 
@@ -98,6 +109,29 @@ export interface RouteDeps {
   readonly metric: (metric: CopilotMetric) => void;
   /** Where usage goes for the admin panel. Absent: not recorded. */
   readonly usage?: UsageRecorder;
+  /**
+   * Who may read the live counters, decided by the database from the
+   * caller's own staff session. Absent: the counters answer 503.
+   */
+  readonly staff?: StaffCheck;
+  /** Whether player allowances are counted in the shared database row. */
+  readonly sharedLimits?: boolean;
+}
+
+/** The answer of a staff check: signed in and allowed, signed in and not, or not signed in. */
+export type StaffVerdict = 'allowed' | 'forbidden' | 'unauthorized';
+
+export interface StaffCheck {
+  /** `token` is the caller's own session token from `Authorization: Bearer`, or null. */
+  canReadCopilot(token: string | null): Promise<StaffVerdict>;
+}
+
+/** The bearer token on a request, or null. */
+function bearerOf(request: Request): string | null {
+  const header = request.headers.get('authorization');
+  const match =
+    header === null ? null : /^Bearer\s+([A-Za-z0-9._~+/=-]{16,4096})$/.exec(header.trim());
+  return match?.[1] ?? null;
 }
 
 const JSON_HEADERS = {
@@ -197,14 +231,83 @@ const NOTICE: Partial<Record<CopilotFallbackReason, string>> = {
 };
 
 export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promise<Response> {
-  async function status(): Promise<Response> {
+  const counters = new InstanceCounters(deps.now());
+
+  async function statusBody(): Promise<CopilotStatus> {
     const off = await deps.flags.modelOff();
-    const body: CopilotStatus =
-      deps.provider === null
-        ? { model: 'off', reason: 'no-key', modelId: T.model }
-        : off
-          ? { model: 'off', reason: 'kill-switch', modelId: T.model }
-          : { model: 'on', reason: 'ready', modelId: T.model };
+    return deps.provider === null
+      ? { model: 'off', reason: 'no-key', modelId: T.model }
+      : off
+        ? { model: 'off', reason: 'kill-switch', modelId: T.model }
+        : { model: 'on', reason: 'ready', modelId: T.model };
+  }
+
+  async function status(): Promise<Response> {
+    return new Response(JSON.stringify(await statusBody()), { status: 200, headers: JSON_HEADERS });
+  }
+
+  /**
+   * The live counters: read-only, staff only. The role is checked by the
+   * database from the caller's own session (`staff_can('copilot.read')`),
+   * never by anything the browser says about itself.
+   */
+  async function liveCounters(request: Request): Promise<Response> {
+    const address = deps.limits.ip.take(addressOf(request));
+    if (!address.ok) {
+      counters.addressRefusals += 1;
+      return refuse(
+        429,
+        {
+          error: 'rate-limited',
+          message: COPILOT_ENGINE_VOICE.rateLimited,
+          retryAfter: address.retryAfter,
+        },
+        { 'retry-after': String(address.retryAfter) },
+      );
+    }
+    if (deps.staff === undefined) {
+      return refuse(503, { error: 'not-configured', message: COPILOT_ENGINE_VOICE.adminNotSetUp });
+    }
+    const verdict = await deps.staff.canReadCopilot(bearerOf(request));
+    if (verdict === 'unauthorized') {
+      return refuse(
+        401,
+        { error: 'unauthorized', message: COPILOT_ENGINE_VOICE.staffOnly },
+        { 'www-authenticate': 'Bearer' },
+      );
+    }
+    if (verdict === 'forbidden') {
+      return refuse(403, { error: 'forbidden', message: COPILOT_ENGINE_VOICE.notAllowed });
+    }
+    const players = [...deps.limits.player.live()]
+      .sort((a, b) => b.today - a.today || a.playerKey.localeCompare(b.playerKey))
+      .slice(0, 50);
+    const body: CopilotLiveCounters = {
+      scope: 'instance',
+      startedAt: new Date(counters.startedAt).toISOString(),
+      now: new Date(deps.now()).toISOString(),
+      status: await statusBody(),
+      sharedLimits: deps.sharedLimits === true,
+      limits: {
+        playerPerMinute: T.playerPerMinute,
+        playerPerDay: T.playerPerDay,
+        playerTokensPerDay: T.playerTokensPerDay,
+        allTokensPerDay: T.allTokensPerDay,
+        ipPerMinute: T.ipPerMinute,
+        ipPerDay: T.ipPerDay,
+      },
+      totals: {
+        questions: counters.questions,
+        modelAnswered: counters.modelAnswered,
+        fallbacks: { ...counters.fallbacks },
+        inputTokens: counters.inputTokens,
+        outputTokens: counters.outputTokens,
+        refusedTools: counters.refusedTools,
+        addressRefusals: counters.addressRefusals,
+      },
+      latencyMs: counters.latencyMs(),
+      players,
+    };
     return new Response(JSON.stringify(body), { status: 200, headers: JSON_HEADERS });
   }
 
@@ -213,13 +316,17 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
     if (!smarter) return 'not-asked';
     if (deps.provider === null) return 'no-key';
     if (await deps.flags.modelOff()) return 'kill-switch';
-    if (!deps.limits.tokens.allows(playerId)) return 'budget';
-    if (!deps.limits.player.take(playerId).ok) return 'rate-limited';
+    const verdict = await deps.limits.player.take(playerId);
+    if (verdict !== 'ok') return verdict;
     return null;
   }
 
   return async function handle(request: Request): Promise<Response> {
-    if (request.method === 'GET') return status();
+    if (request.method === 'GET') {
+      return new URL(request.url).searchParams.get('view') === 'counters'
+        ? liveCounters(request)
+        : status();
+    }
     if (request.method !== 'POST') {
       return refuse(
         405,
@@ -236,6 +343,7 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
     }
     const address = deps.limits.ip.take(addressOf(request));
     if (!address.ok) {
+      counters.addressRefusals += 1;
       return refuse(
         429,
         {
@@ -313,7 +421,7 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
             clearTimeout(timer);
             request.signal.removeEventListener('abort', hangUp);
           }
-          deps.limits.tokens.spend(
+          deps.limits.player.spend(
             asked.playerId,
             reply.usage.inputTokens + reply.usage.outputTokens,
           );
@@ -344,7 +452,7 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
         }
         controller.close();
 
-        deps.metric({
+        const metric: CopilotMetric = {
           source: reply.source,
           fallback: reply.source === 'knowledge' ? reply.fallback : null,
           inputTokens: reply.usage.inputTokens,
@@ -353,7 +461,9 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
           questionChars: asked.question.length,
           refusedTools: reply.refusedTools.length,
           errorStatus,
-        });
+        };
+        counters.record(metric);
+        deps.metric(metric);
       },
     });
 

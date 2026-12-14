@@ -14,6 +14,7 @@ import {
   COPILOT_AVAILABILITY,
   COPILOT_UI,
   PLACE_PURPOSES,
+  brandById,
   clockLabel,
   copilotControlById,
   formatCoinsFull,
@@ -22,7 +23,14 @@ import {
   type CopilotActionId,
   type CopilotControlId,
 } from '@roomate/content';
-import { registryPlaceSource, type CopilotCard, type CopilotProposal } from '@roomate/sim';
+import {
+  openAt,
+  registryPlaceSource,
+  type CopilotCard,
+  type CopilotPlace,
+  type CopilotProposal,
+} from '@roomate/sim';
+import { useGameStore } from '../game/store.ts';
 import { cx } from '../ui/cx.ts';
 import styles from './nosy.module.css';
 
@@ -72,15 +80,10 @@ export function NosyCard({
           <header className={styles.cardHead}>
             <MapPin {...ICON} />
             <h3 className={styles.cardTitle}>{place.name}</h3>
-            {card.here ? (
-              <span className={styles.tag}>{COPILOT_UI.youAreHere}</span>
-            ) : place.status === 'listed' ? (
-              <span className={styles.tag}>{COPILOT_UI.notOpenYet}</span>
-            ) : (
-              <span className={styles.tag}>{PLACE_PURPOSES[place.purpose].label}</span>
-            )}
+            <PlaceTag place={place} here={card.here} />
           </header>
           <p className={styles.cardLine}>{place.line}</p>
+          <BrandLine brandId={place.brandId} placeLine={place.line} />
           <ActionRow proposals={mine} onAction={onAction} />
         </article>
       );
@@ -106,7 +109,9 @@ export function NosyCard({
           <p className={styles.cardLine}>{job.placeName}</p>
           <p className={styles.facts}>
             <span>{hours}</span>
-            <span className={styles.figure}>{COPILOT_UI.pays(formatCoinsFull(job.payMinor))}</span>
+            <span className={cx(styles.figure, styles.coin)}>
+              {COPILOT_UI.pays(formatCoinsFull(job.payMinor))}
+            </span>
           </p>
           {card.eligible === false ? (
             <p className={styles.cardNote}>{COPILOT_UI.notForYou}</p>
@@ -121,12 +126,14 @@ export function NosyCard({
             {card.balanceMinor === undefined ? null : (
               <div>
                 <dt>{COPILOT_UI.balance}</dt>
-                <dd className={styles.figure}>{formatCoinsFull(card.balanceMinor)}</dd>
+                <dd className={cx(styles.figure, styles.coin)}>
+                  {formatCoinsFull(card.balanceMinor)}
+                </dd>
               </div>
             )}
             <div>
               <dt>{COPILOT_UI.rent}</dt>
-              <dd className={styles.figure}>{formatCoinsFull(card.rentMinor)}</dd>
+              <dd className={cx(styles.figure, styles.coin)}>{formatCoinsFull(card.rentMinor)}</dd>
             </div>
             {card.rentDay === undefined ? null : (
               <div>
@@ -174,6 +181,46 @@ export function NosyCard({
       );
     }
   }
+}
+
+/** The brand's own tagline, when one trades here and it says something new. */
+function BrandLine({
+  brandId,
+  placeLine,
+}: {
+  readonly brandId: string | undefined;
+  readonly placeLine: string;
+}): React.JSX.Element | null {
+  const tagline = brandId === undefined ? undefined : brandById(brandId)?.tagline;
+  if (tagline === undefined || tagline === placeLine) return null;
+  return <p className={styles.brandLine}>{tagline}</p>;
+}
+
+/**
+ * The one tag on a place card, most useful first: you are here, not open
+ * yet, open or shut by its own hours at the game's hour, else what it is for.
+ */
+function PlaceTag({
+  place,
+  here,
+}: {
+  readonly place: CopilotPlace;
+  readonly here: boolean;
+}): React.JSX.Element {
+  const minute = useGameStore((s) => Math.floor(s.clock.minuteOfDay / 15) * 15);
+  if (here) return <span className={styles.tag}>{COPILOT_UI.youAreHere}</span>;
+  if (place.status === 'listed') return <span className={styles.tag}>{COPILOT_UI.notOpenYet}</span>;
+  if (place.hours !== undefined) {
+    const open = openAt(place, minute);
+    return (
+      <span className={cx(styles.tag, open && styles.tagLive)} data-testid="nosy-place-hours">
+        {open
+          ? COPILOT_UI.openTill(clockLabel(place.hours.closes))
+          : COPILOT_UI.opensAt(clockLabel(place.hours.opens))}
+      </span>
+    );
+  }
+  return <span className={styles.tag}>{PLACE_PURPOSES[place.purpose].label}</span>;
 }
 
 /** The keys under a card: looking ones plain, a consequential one marked as such. */

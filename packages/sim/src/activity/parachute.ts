@@ -314,3 +314,23 @@ export function stepJump(state: JumpState, input: JumpInput, dtSeconds: number):
   }
   return { ...s, carry: s.phase === 'landed' ? 0 : Math.max(0, carry) };
 }
+
+/**
+ * On a tandem the instructor flies. Whatever the student does not do, the
+ * instructor does: steers the canopy for the ring when nobody is steering,
+ * and flares at the bottom of the window when nobody flared. A student who
+ * steers or flares is listened to. Solo jumpers get no help.
+ */
+export function tandemAssist(state: JumpState, input: JumpInput): JumpInput {
+  if (state.kind !== 'tandem' || state.phase !== 'canopy') return input;
+  let steer = input.steer;
+  if (steer === 0 && state.inflating <= 0) {
+    const wanted = Math.atan2(-state.x, -state.z);
+    const diff = Math.atan2(Math.sin(wanted - state.heading), Math.cos(wanted - state.heading));
+    steer = clampSteer(diff * 2);
+  }
+  const lowInWindow =
+    state.altitude <= PARACHUTE.flareWindow.to + 3 && state.altitude >= PARACHUTE.flareWindow.to;
+  const flare = input.flare || (lowInWindow && !state.flared && !state.flareSpent);
+  return { ...input, steer, flare };
+}

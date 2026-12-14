@@ -42,7 +42,12 @@ function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
     [def],
   );
   return (
-    <CharacterRig characterId={castFor(def.model, player)} motion={motion} build={def.build} />
+    <CharacterRig
+      characterId={castFor(def.model, player)}
+      motion={motion}
+      build={def.build}
+      worn={def.worn}
+    />
   );
 }
 
@@ -184,7 +189,12 @@ function Walker({
   });
 
   return (
-    <CharacterRig characterId={castFor(def.model, player)} motion={motion} build={def.build} />
+    <CharacterRig
+      characterId={castFor(def.model, player)}
+      motion={motion}
+      build={def.build}
+      worn={def.worn}
+    />
   );
 }
 

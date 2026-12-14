@@ -2424,3 +2424,9 @@ wording below.
 - **The roof from inside.** A camera rise when the player stands still in
   the concourse for a few seconds, framing the vault and its glazed crown.
   Small, but it is Lane 3's camera to change.
+
+## Lane 24b, 14 December: the eval and shared limits
+
+- **Grow the eval from real questions.** Once the model is live, sample question lengths and topics from the usage counts (never the text) to see which topics players ask most, and add cases there. Small.
+- **A nightly mocked eval report.** Write the eval summary to `docs/screens/copilot/eval.txt` in CI so a drop in "model answered" shows up in review. Small.
+- **Limit headers for the sheet.** Return the remaining model questions for the minute in the stream's first event, so Nosy can say "two more this minute" before the player hits the wall. Small; Lane 24 draws it.

@@ -323,4 +323,53 @@ export const HALL_DRESSING: readonly {
       box([0.34, 0.6, 0.02], [0, 0.3, -0.08], 'accent', [-0.18, 0, 0]),
     ],
   },
+  /* Towels folded on the benches and over the treadmill rails, bottles by the consoles. */
+  ...[
+    [-15.6, 0.9],
+    [-12.6, 0.9],
+  ].map(([x = 0, z = 0]) => ({
+    x,
+    z,
+    facing: 0,
+    parts: [box([0.3, 0.04, 0.22], [0, 0.38, 0], 'plastic')],
+  })),
+  ...[-16, -14.4, -12.8].map((x) => ({
+    x,
+    z: 8.4,
+    facing: 0,
+    parts: [
+      box([0.05, 0.3, 0.18], [0.37, 0.88, 0.55], 'plastic', [0, 0, 0.2]),
+      cyl(0.035, 0.2, [-0.3, 1.38, 0.88], 'accent'),
+    ],
+  })),
+  /* The free-weights zone: a raised rubber platform round the racks and benches. */
+  {
+    x: -10.6,
+    z: 0.6,
+    facing: 0,
+    parts: [box([12.4, 0.02, 4.6], [0, 0.01, 0], 'rubber')],
+  },
+  /* Wall pictograms over the mirror: a dumbbell, a runner's stride, a wave for the pool. */
+  {
+    x: -9.5,
+    z: -11.85,
+    facing: 0,
+    parts: [
+      box([3.2, 1.0, 0.04], [0, 3.4, 0], 'frame'),
+      box([1.4, 0.12, 0.02], [0, 3.4, 0.03], 'accent'),
+      box([0.16, 0.6, 0.02], [-0.7, 3.4, 0.03], 'accent'),
+      box([0.16, 0.6, 0.02], [0.7, 3.4, 0.03], 'accent'),
+    ],
+  },
+  {
+    x: 10,
+    z: -11.85,
+    facing: 0,
+    parts: [
+      box([3.2, 0.6, 0.04], [0, 4.6, 0], 'frame'),
+      ...[-1, -0.33, 0.33, 1].map((x) =>
+        box([0.5, 0.1, 0.02], [x, 4.6, 0.03], 'accent', [0, 0, x > 0 ? 0.3 : -0.3]),
+      ),
+    ],
+  },
 ];

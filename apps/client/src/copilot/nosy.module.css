@@ -1,106 +1,104 @@
 /*
  * Nosy, the copilot (`docs/design/COPILOT.md`).
  *
- * Built on today's tokens (`styles/tokens.css`) at design system v2's sizes
- * (BUILD-FLOW ruling 4): keys 40px to the eye inside a 44px touch area,
- * icons 18px, chips 28px to the eye, text never under 14px. When Lane 5's v2
- * tokens land, the surfaces move to them; the sizes are already there.
+ * Design system v2 (`docs/design/DESIGN-SYSTEM.md` §1a): keys at `--key`
+ * (40, 36 on a short screen) with the rest of 44 as reach, icons at `--icon`,
+ * chips at `--chip`, text never under 14 px. In play everything is glass
+ * (§3): a dark see-through plate with a hairline edge, so the world carries
+ * the screen.
  *
- * Placement: the right edge, one rung under the pause key, so it takes no
- * thumb slot and nothing across the middle. The sheet comes in from the
- * right and is never a bottom sheet.
+ * Placement: the right edge, one rung under the pause key, drawn exactly as
+ * the pause key is, so it takes no thumb slot and nothing across the middle.
+ * The sheet comes in from the right and is never a bottom sheet.
  */
 
 /*
- * Nosy's own skin, in one place. The coordinator's note of 14 December:
- * Lane 25 is drawing identity parts for the interface and Lane 5 owns design
- * system v2, so every colour below reads one of these names and nothing
- * reads a palette token directly. Moving Nosy to the new identity is this
- * block, not the file.
+ * Nosy's own skin, in one place. Lane 25's identity families land on top of
+ * Lane 5's v2 tokens; every colour below reads one of these names, so the
+ * swap is this block, not the file.
  */
 .key,
 .hint,
 .sheet {
+  --nosy-plate: color-mix(in srgb, var(--c-night) 90%, transparent);
   --nosy-surface: var(--c-night);
   --nosy-raised: var(--c-night-lift);
   --nosy-deep: var(--c-night-deep);
-  --nosy-mine: var(--c-night-rise);
+  --nosy-mine: var(--c-night-line);
   --nosy-edge: var(--c-night-edge);
   --nosy-line: var(--c-night-line);
   --nosy-text: var(--c-cream);
   --nosy-text-soft: var(--c-cream-soft);
+  /* The one important key: off-white on charcoal since 19:00. */
   --nosy-accent: var(--c-gold);
-  /* A consequential action, marked without spending the one gold. */
+  /* Coins: the only real gold, for things earned and amounts of them. */
+  --nosy-coin: var(--c-earned);
+  /* The place's own accent marks what carries meaning: the mark, a choice. */
+  --nosy-mark: var(--theme-accent, var(--c-cream));
+  /* A consequential action, marked without spending the one primary. */
   --nosy-weighty: var(--c-cream-soft);
 }
 
+/* Drawn at `--key`, pressed at 44: the pause key's own recipe. */
 .key {
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2) + var(--key-reach));
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  border: 0;
+  width: var(--key);
+  height: var(--key);
   padding: 0;
-  background: none;
-  color: var(--nosy-text);
-  isolation: isolate;
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
-/* The face the eye sees: 40px inside the 44px target. */
 .key::before {
   content: '';
   position: absolute;
-  inset: 2px;
-  z-index: -1;
-  border-radius: var(--radius-key);
-  background: var(--nosy-raised);
-  border: var(--outline-w) solid var(--c-ink);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  inset: calc(-1 * var(--key-reach));
 }
 
 @media (hover: hover) {
-  .key:hover::before {
-    background: var(--nosy-line);
+  .key:hover {
+    background: var(--hud-glass-press);
   }
 }
 
-.key:active::before {
-  transform: translateY(2px);
+.key:active {
+  transform: scale(0.95);
+  background: var(--hud-glass-press);
 }
 
-.keyOpen::before {
-  background: var(--nosy-deep);
-  border-color: var(--nosy-weighty);
-}
-
-.key:focus-visible {
-  outline: none;
-}
-
-.key:focus-visible::before {
-  box-shadow: var(--focus-ring);
+.keyOpen {
+  border-color: var(--nosy-mark);
+  color: var(--nosy-mark);
 }
 
 /* The quiet hint: one line, left of the key, gone in a few seconds. */
 .hint {
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
-  right: calc(var(--safe-right) + var(--s-3) + var(--touch-min) + var(--s-2));
+  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2) + var(--key-reach));
+  right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2));
   max-width: min(260px, 40vw);
-  min-height: var(--touch-min);
+  min-height: var(--key);
   padding: 0 var(--s-3);
-  border-radius: var(--radius-m);
-  background: var(--nosy-surface);
-  border: var(--outline-w) solid var(--nosy-edge);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  border-left: 2px solid var(--nosy-mark);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
   color: var(--nosy-text);
   font-family: var(--font-text);
   font-size: var(--t-small);
@@ -121,8 +119,9 @@
   display: flex;
   flex-direction: column;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 0;
-  background: var(--nosy-surface);
-  border-left: var(--outline-w) solid var(--nosy-edge);
+  background: var(--nosy-plate);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border-left: 1px solid var(--hud-edge);
   box-shadow: var(--shadow-lift);
   color: var(--nosy-text);
   outline: none;
@@ -136,12 +135,12 @@
  */
 @media (min-width: 1000px) {
   .sheet {
-    top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-3));
+    top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-3));
     right: calc(var(--safe-right) + var(--s-3));
     bottom: calc(var(--safe-bottom) + var(--s-3));
     width: 360px;
     padding: 0;
-    border: var(--outline-w) solid var(--nosy-edge);
+    border: 1px solid var(--hud-edge);
     border-radius: var(--radius-l);
     overflow: hidden;
   }
@@ -173,8 +172,8 @@
   flex: none;
   border-radius: 50%;
   background: var(--nosy-deep);
-  border: var(--outline-w) solid var(--nosy-edge);
-  color: var(--nosy-text);
+  border: 1px solid var(--nosy-mark);
+  color: var(--nosy-mark);
 }
 
 .headText {
@@ -244,6 +243,15 @@
   flex: none;
 }
 
+.chipsMore {
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 100%) calc(100% - 56px),
+    rgb(0 0 0 / 30%) calc(100% - 14px),
+    transparent
+  );
+}
+
 .chips::-webkit-scrollbar {
   display: none;
 }
@@ -285,11 +293,14 @@
 }
 
 .scroll {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--s-2) var(--s-3) var(--s-3);
+  padding: var(--s-3) var(--s-3) var(--s-3);
+  /* Text slides out under the chips softly, never cut on a hard line. */
+  mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 100%) var(--s-4));
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -465,6 +476,12 @@
   color: var(--nosy-text-soft);
 }
 
+.brandLine {
+  font-size: var(--t-small);
+  font-style: italic;
+  color: var(--nosy-text-soft);
+}
+
 .cardNote {
   font-size: var(--t-small);
   color: var(--c-coral-text);
@@ -478,6 +495,7 @@
 }
 
 .figure {
+  color: var(--nosy-text);
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -505,6 +523,10 @@
 
 .controlRows dd {
   text-align: right;
+}
+
+.coin {
+  color: var(--nosy-coin);
 }
 
 .short {

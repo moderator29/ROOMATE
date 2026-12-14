@@ -28,6 +28,7 @@
  */
 
 import type { CharacterId } from '../characters.js';
+import type { Outfit } from '../wearables.js';
 import type { InteriorDef } from '../apartment/types.js';
 import type { RoundsDef } from './hospital.js';
 
@@ -42,6 +43,8 @@ export interface StanderDef {
   /** Doing something with their paws: scanning, typing, holding a phone. */
   readonly busy: boolean;
   readonly build?: { readonly height: number; readonly girth: number };
+  /** The work costume over their own look, when the rota puts them on shift (Lane 22). */
+  readonly worn?: Outfit;
 }
 
 /**
@@ -124,20 +127,7 @@ export interface PlaceCrowdDef {
 }
 
 /**
- * Spacing for every crowd in the game. A standing visitor is not put down
- * where `maxNear` people already stand within `radius` metres (founder:
- * "characters jam-packed in one place"); a queue is spaced by staff data,
- * not by this.
- */
-/**
  * Who stands in for a member of a crowd cast as the player's own raccoon, so
  * nobody walks past their twin. The first one that is not the player is used.
  */
 export const CROWD_STAND_INS: readonly CharacterId[] = ['caretaker', 'student'];
-
-export const CROWD_SPACING = {
-  radius: 1.2,
-  maxNear: 2,
-  /** Never closer than this to anybody else standing. */
-  minGap: 0.62,
-} as const;

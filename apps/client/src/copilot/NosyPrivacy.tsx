@@ -12,6 +12,7 @@ const ROWS: readonly { key: keyof NosySettings; label: string; hint: string }[] 
   { key: 'money', label: COPILOT_UI.shareMoney, hint: COPILOT_UI.shareMoneyLine },
   { key: 'work', label: COPILOT_UI.shareWork, hint: COPILOT_UI.shareWorkLine },
   { key: 'keepHistory', label: COPILOT_UI.keepHistory, hint: COPILOT_UI.keepHistoryLine },
+  { key: 'smarter', label: COPILOT_UI.smarter, hint: COPILOT_UI.smarterLine },
 ];
 
 /** What Nosy may read, and the chat it keeps (`COPILOT.md` §8). */
@@ -23,7 +24,9 @@ export function NosyPrivacy(): React.JSX.Element {
 
   return (
     <div className={styles.privacy} data-testid="nosy-privacy">
-      <p className={styles.cardLine}>{COPILOT_UI.privacyLine}</p>
+      <p className={styles.cardLine} data-testid="nosy-privacy-line">
+        {settings.smarter ? COPILOT_UI.privacyLineSmarter : COPILOT_UI.privacyLine}
+      </p>
       {ROWS.map((row) => (
         <Toggle
           key={row.key}

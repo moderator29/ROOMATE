@@ -191,7 +191,16 @@ export type CopilotEvent = z.infer<typeof copilotEventSchema>;
 /** The body of a refusal that is not a stream (bad input, too many requests). */
 export const copilotRefusalSchema = z
   .object({
-    error: z.enum(['bad-request', 'too-large', 'rate-limited', 'method', 'origin']),
+    error: z.enum([
+      'bad-request',
+      'too-large',
+      'rate-limited',
+      'method',
+      'origin',
+      'unauthorized',
+      'forbidden',
+      'not-configured',
+    ]),
     message: z.string().max(120),
     /** Seconds to wait before asking again, for `rate-limited`. */
     retryAfter: z.number().int().min(0).optional(),
@@ -210,3 +219,61 @@ export const copilotStatusSchema = z
   .strict();
 
 export type CopilotStatus = z.infer<typeof copilotStatusSchema>;
+
+/**
+ * The admin panel's live counters (`GET /api/copilot?view=counters`), read
+ * with a staff session and checked in Postgres (`staff_can('copilot.read')`).
+ *
+ * Counts from the one running copy of the route that answered: copies share
+ * no memory, so these are a live sample, and the day's whole picture is
+ * `staff_copilot_usage` (`docs/design/ADMIN.md` §4). Counts only, never text.
+ */
+export const copilotLiveCountersSchema = z
+  .object({
+    scope: z.literal('instance'),
+    startedAt: z.string(),
+    now: z.string(),
+    status: copilotStatusSchema,
+    /** True when player allowances are counted in the shared database row. */
+    sharedLimits: z.boolean(),
+    limits: z
+      .object({
+        playerPerMinute: z.number().int(),
+        playerPerDay: z.number().int(),
+        playerTokensPerDay: z.number().int(),
+        allTokensPerDay: z.number().int(),
+        ipPerMinute: z.number().int(),
+        ipPerDay: z.number().int(),
+      })
+      .strict(),
+    totals: z
+      .object({
+        questions: z.number().int(),
+        modelAnswered: z.number().int(),
+        fallbacks: z.partialRecord(copilotFallbackReasonSchema, z.number().int()),
+        inputTokens: z.number().int(),
+        outputTokens: z.number().int(),
+        refusedTools: z.number().int(),
+        addressRefusals: z.number().int(),
+      })
+      .strict(),
+    latencyMs: z
+      .object({ p50: z.number().int(), p90: z.number().int(), samples: z.number().int() })
+      .strict(),
+    /** Busiest first, at most 50: this copy's count for each player. */
+    players: z
+      .array(
+        z
+          .object({
+            playerKey: z.string(),
+            thisMinute: z.number().int(),
+            today: z.number().int(),
+            tokensToday: z.number().int(),
+          })
+          .strict(),
+      )
+      .max(50),
+  })
+  .strict();
+
+export type CopilotLiveCounters = z.infer<typeof copilotLiveCountersSchema>;

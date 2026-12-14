@@ -197,3 +197,32 @@ export function facade(night: boolean): Texture {
     }, true),
   );
 }
+
+/**
+ * Farmland and park seen from the sky: a patchwork of fields with hedgerow
+ * lines between them, eight fields to a texture, no two the same shade.
+ */
+export function fields(): Texture {
+  return once('fields', () =>
+    make((x, y) => {
+      /* Boundaries wobble, so the fields read as farmland and not a grid. */
+      const wx = x + (noise(x, y, 6, 95) - 0.5) * 22;
+      const wy = y + (noise(x + 97, y + 31, 6, 96) - 0.5) * 22;
+      const fx = Math.floor(wx / 64);
+      const fy = Math.floor(wy / 48);
+      const edge = Math.min(((wx % 64) + 64) % 64, ((wy % 48) + 48) % 48);
+      const pick = hash(fx, fy, 91);
+      const base: Rgb =
+        pick < 0.45
+          ? [92, 136, 66]
+          : pick < 0.7
+            ? [122, 152, 78]
+            : pick < 0.85
+              ? [168, 158, 96]
+              : [140, 114, 80];
+      const tone = 0.88 + noise(x, y, 24, 93) * 0.12;
+      const shade: Rgb = [base[0] * tone, base[1] * tone, base[2] * tone];
+      return edge < 2.2 ? mix(shade, [50, 76, 42], 0.8) : shade;
+    }, true),
+  );
+}

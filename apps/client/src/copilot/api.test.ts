@@ -5,6 +5,7 @@ const ASK: NosyAsk = {
   question: 'Where can I eat?',
   context: { clock: { day: 3, minuteOfDay: 540 } },
   history: [],
+  playerId: 'device_test_0001',
 };
 
 async function collect(signal = new AbortController().signal): Promise<NosyPart[]> {
@@ -23,12 +24,12 @@ describe('the seam the sheet asks through', () => {
 
   it('passes prose through and ends on the grounded answer', async () => {
     setNosyTransport(async function* engine(ask) {
-      yield { kind: 'working' };
-      yield { kind: 'text', delta: 'Try the market.' };
+      yield { kind: 'working', phase: 'asking' };
+      yield { kind: 'line', text: 'Try the market.' };
       for await (const part of localTransport(ask, new AbortController().signal)) yield part;
     });
     const kinds = (await collect()).map((p) => p.kind);
-    expect(kinds).toEqual(['working', 'text', 'answer']);
+    expect(kinds).toEqual(['working', 'line', 'answer']);
     setNosyTransport(localTransport);
   });
 
@@ -43,7 +44,7 @@ describe('the seam the sheet asks through', () => {
 
     setNosyTransport(async function* silent() {
       await Promise.resolve();
-      yield { kind: 'text', delta: 'Hmm' };
+      yield { kind: 'line', text: 'Hmm' };
     });
     const short = await collect();
     expect(short.at(-1)?.kind).toBe('failed');
@@ -53,7 +54,7 @@ describe('the seam the sheet asks through', () => {
   it('calls a cut-off engine a timeout', async () => {
     const controller = new AbortController();
     setNosyTransport(async function* slow(_ask, signal) {
-      yield { kind: 'working' };
+      yield { kind: 'working', phase: 'asking' };
       controller.abort();
       await Promise.resolve();
       if (signal.aborted) throw new Error('aborted');

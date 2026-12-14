@@ -460,16 +460,12 @@ export const CROWD = {
    * the same jam at 13:00 (ten within three metres of the coffee stall,
    * sixteen in one 8 m square, 85 of 283 with four others within three
    * metres) and built a cap of its own (`stationCap`, 14 December); this
-   * is the one system now, and keeps that cap's reach limit.
+   * is the one system now, and keeps that cap's reach limit. How close
+   * another line's post may be is the street row of the one placement
+   * table (`PEOPLE_PLACEMENT.outdoor` in `packages/content/src/life/placement.ts`).
    */
   posts: {
     spacingMetres: 2.8,
-    /**
-     * A post is free only if no other post, at any station, is nearer than
-     * this share of `spacingMetres`: stalls stand side by side and their
-     * posts share a pavement.
-     */
-    clearShare: 0.95,
     /** How many slots past the cap a newcomer looks along for a free one, as a multiple of it. */
     searchFactor: 2,
     /** The furthest along the frontage from its station anybody's post is, either way (Lane 3's reach). */

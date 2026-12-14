@@ -2718,6 +2718,20 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
 - **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.
 
+## 14 December 2026, late night: Lane 18, the jump in normal play
+
+- **The drop zone's desk stands in Riverside International's landside hall.** What:
+  `ACTIVITY_DESKS` puts it against the west wall, and `?at=airport-skydive` (one line
+  in `world/venue/stands.ts`) lands a raccoon at it for the screenshot pass. Why: the
+  jump flies from Lane 1's airfield, and the airport is the one airfield place in play.
+- **On a tandem the instructor flies.** What: `tandemAssist` steers for the ring and
+  flares at the bottom of the window whenever the student does not. Why: a first jump
+  should land near the ring; the student who wants to steer still can.
+- **The jump is its own full-screen scene over the game.** What: the experience opens
+  at the booked slot, above the HUD, with the caption and altimeter along the top,
+  steering under the left thumb and the one button the moment asks for under the
+  right. Why: the founder's "proper start, animation, camera, descent and landing".
+
 ## 14 December late night: life screens over the world, one coin (main coordinator, on delegation)
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
@@ -2806,7 +2820,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **A map journey is paid through the sim wallet.**
   - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
   - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
-    \=======
 
 ## 14 December late night: the primary key and shot files (main coordinator)
 
@@ -2891,3 +2904,13 @@ The founder's words: "stop all other session … push all works to working branc
   (`apps/client/src/audio/worldNotices.ts`), from the game state crossing the line, never
   from a button. Only a single day passing counts: a save restoring jumps several days at
   once and is the game loading, not the world talking.
+
+## 14 December 2026, late night: Lane 24b, shared limits and the eval set
+
+- **Per-player limits are counted in the database when it is set up.** `copilot_take_question` checks and counts a player's minute, day and token allowance in one locked row, so every Vercel copy sees the same count. If the database cannot be asked, the copy counts in its own memory.
+  - Why: the founder's cost caps must hold however many copies run, without a new paid service; Supabase is already in the stack. The fallback means an outage never lifts the limits.
+- **An eval set guards the checker, in CI, with the model faked.** 46 questions in players' words, graded on rules (real citations, confirm on anything consequential, private money stays private, no invented names or figures) rather than wording. A faithful fake must be answered by the model at least 95% of the time; a lying fake must be caught every time.
+  - Why: a checker that is too loose lets an invention through; one that is too strict quietly throws good answers away. The eval caught the second: shop answers were capped below what the knowledge layer itself offers.
+- **The engine reads places through `registryPlaceSource`**, the source Lane 24's sheet draws cards with, so every place the server cites is one the sheet can draw.
+
+- **L17-7. One placement rule for rooms and streets** (main coordinator approved CITY-LIFE §12, 14 December). `seatFirst`, `standAt` and `hasRoom` in `packages/sim/src/ai/place/placement.ts`, read from `PEOPLE_PLACEMENT` (`indoor`, `outdoor`) in `packages/content/src/life/placement.ts`. `crowdPlan.ts` is now an adapter that only knows interiors; the street's posts use the outdoor row for how close another line's post may be. `CROWD_SPACING` and `CROWD.posts.clearShare` are retired. The name is `PEOPLE_PLACEMENT` because `PLACEMENT` already names the furniture grid.

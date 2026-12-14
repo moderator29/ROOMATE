@@ -27,3 +27,12 @@ export function addPractice(book: SkillBook, skill: SkillId, amount: number): Sk
   if (amount <= 0) return book;
   return { ...book, [skill]: (book[skill] ?? 0) + Math.round(amount) };
 }
+
+/** How far through its current level a total of practice is, 0 to 1; 1 at the top level. */
+export function levelProgress(practice: number): number {
+  const level = skillLevel(practice);
+  const from = ACTIVITY.skillLevels[level] ?? 0;
+  const to = ACTIVITY.skillLevels[level + 1];
+  if (to === undefined) return 1;
+  return Math.min(1, Math.max(0, (practice - from) / (to - from)));
+}

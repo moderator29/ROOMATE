@@ -1,0 +1,61 @@
+/*
+ * The "who's on" list: compact rows on design system v2. Tokens only; a
+ * short landscape phone shows three rows without scrolling, and the list
+ * scrolls inside itself beyond that.
+ */
+
+.block {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  opacity: 0.84;
+}
+
+.list {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  max-height: 30vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.row {
+  composes: row from '../../ui/surface.module.css';
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: var(--s-2);
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+}
+
+.icon {
+  opacity: 0.7;
+}
+
+.name {
+  font-weight: 800;
+}
+
+.post {
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.until {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}

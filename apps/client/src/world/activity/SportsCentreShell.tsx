@@ -10,7 +10,7 @@
  * pool.
  */
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   Color,
@@ -72,9 +72,14 @@ function Slab({
   );
 }
 
-function PoolTank({ layout }: { readonly layout: StandInLayout }): React.JSX.Element {
+function PoolTank({ layout, night }: ShellProps): React.JSX.Element {
   const { pool } = layout;
   const water = useMemo(() => waterMaterial(), []);
+  /* Lit from under the water at night: the pool glows, the hall around it does not. */
+  useEffect(() => {
+    water.emissive.set(night ? '#1aa6c0' : '#000000');
+    water.emissiveIntensity = night ? 0.55 : 0;
+  }, [water, night]);
   useFrame((_, delta) => {
     const map = water.normalMap;
     if (map === null) return;
@@ -547,7 +552,7 @@ export function SportsCentreShell({ layout, night }: ShellProps): React.JSX.Elem
         shadow={false}
       />
       <Deck layout={layout} />
-      <PoolTank layout={layout} />
+      <PoolTank layout={layout} night={night} />
       <Walls layout={layout} />
       <Partition layout={layout} />
       <Glazing layout={layout} />

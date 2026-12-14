@@ -22,7 +22,8 @@
  * memory is the posts handed out last step.
  */
 
-import { CROWD, type PauseReason, type StopKind } from '@roomate/content';
+import { CROWD, PEOPLE_PLACEMENT, type PauseReason, type StopKind } from '@roomate/content';
+import { hasRoom } from '../place/placement.js';
 import type { Point } from '../navigate.js';
 import { outOfBlocks, type CrowdGround, type CrowdStation } from './ground.js';
 
@@ -48,8 +49,6 @@ export interface Arrival {
   readonly search: number;
   /** Where the line's slot `n` is. */
   readonly spot: (slot: number) => Point;
-  /** How near another line's post may be before this slot counts as taken. */
-  readonly clear: number;
   /**
    * What happens to somebody who finds the line full: `inside`, gone into
    * the shop; or `stay`, standing where the routine put them. Nobody waiting
@@ -93,7 +92,6 @@ export function stationArrival(
     capacity: postCapacity(kind),
     search: Math.min(postCapacity(kind) * CROWD.posts.searchFactor, slotsWithinReach()),
     spot: (slot) => postSpot(ground, station, slot),
-    clear: CROWD.posts.spacingMetres * CROWD.posts.clearShare,
     full: 'inside',
   };
 }
@@ -132,8 +130,6 @@ export function waitArrival(
     /* A kerb line never wanders off down the street: past its own length, it is full. */
     search: CROWD.posts.waitLine,
     spot: (slot) => outOfBlocks(ground.blocks, x + backX * slot * step, z + backZ * slot * step),
-    /* Its own line is a queue's step apart; anybody else's post keeps the frontage's distance. */
-    clear: CROWD.posts.spacingMetres * CROWD.posts.clearShare,
     full: PAUSE_FULL[reason],
   };
 }
@@ -198,7 +194,8 @@ function workOutSpot(ground: CrowdGround, station: CrowdStation, slot: number): 
  * Two rounds, in the order the arrivals are given: first everybody keeps
  * the post they already hold on the same line, then newcomers take the
  * lowest free one. A slot is free only if no other line's post is within
- * the arrival's `clear` of it: stalls stand side by side and their posts
+ * the street's placement rule (`PEOPLE_PLACEMENT.outdoor`, the same `hasRoom` the
+ * people in a place use) against the other lines' posts: stalls stand side by side and their posts
  * share a pavement, so the cap is on the pavement, not only the station.
  * Whoever finds none free is `inside` or keeps the routine's own spot.
  */
@@ -226,9 +223,12 @@ export function assignPosts(
   }
 
   const handed: CrowdPost[] = Object.values(posts);
-  const crowded = (spot: Point, key: string, clear: number): boolean =>
-    handed.some(
-      (other) => other.stationId !== key && Math.hypot(other.x - spot.x, other.z - spot.z) < clear,
+  /* Its own line is spaced by its own step; every other line's post counts against the rule. */
+  const crowded = (spot: Point, key: string): boolean =>
+    !hasRoom(
+      spot,
+      handed.filter((other) => other.stationId !== key),
+      PEOPLE_PLACEMENT.outdoor,
     );
 
   const inside = new Set<string>();
@@ -240,7 +240,7 @@ export function assignPosts(
       for (let slot = 0; slot < arrival.search; slot += 1) {
         if (slots.has(slot)) continue;
         const spot = arrival.spot(slot);
-        if (crowded(spot, arrival.key, arrival.clear)) continue;
+        if (crowded(spot, arrival.key)) continue;
         found = { stationId: arrival.key, slot, x: spot.x, z: spot.z };
         break;
       }

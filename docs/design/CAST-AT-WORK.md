@@ -311,6 +311,26 @@ loading bay in the mornings. Tested: two security and two cleaners on the
 floor at ten, three and nine o'clock every day of the week
 (`sim/src/atwork/rota.test.ts`, "every building works").
 
+**What Lane 22 needs from Lane 20 to put the mall's people in normal play**
+(Lane 9's critique, P1 L20+L22: "nobody is in the mall at 13:00"):
+
+1. The mall's id, name, address and trading hours in content, so
+   `workplaces.ts` points at the real place instead of `the-mall` and
+   10:00–22:00.
+2. Its `InteriorDef` with an object of kind `staff` behind the information desk
+   (the desk is a cover post), and one inside the security office by the main
+   entrance.
+3. Two security rounds as stops clear of furniture: the entrances on G, and the
+   galleries on 1 and 2 by the escalators; two cleaning rounds: the food court
+   on 2, and the toilet cores. The rota already puts two of each on the floor
+   whenever the mall trades.
+4. A staff room off the service corridor (the break post) and the loading-bay
+   path for the morning porter.
+5. A `PlaceCrowdDef` for the shoppers (Lane 20 or Lane 17, inside the
+   pedestrian-street cap of 10 to 20 per 50 m by day): with it, `staffCrowd`
+   adds the staff from the rota and `PlacePeople` draws everyone, as at the
+   Mend. Shop staff behind the units' counters follow Lane 11's brands.
+
 ## 9. Venues as they land
 
 Lane 22 staffs every venue the moment its lane builds it, from the venue's own

@@ -25,6 +25,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
   AIRPORT_CROWD,
+  AT_WORK,
+  MEND_ROUNDS,
+  MEND_WORKPLACE_ID,
+  workplaceById,
   APPROACH,
   FLAT_3B,
   HOME_UNIT,
@@ -42,7 +46,14 @@ import {
   type VenueDef,
   venueById,
 } from '@roomate/content';
-import { buildObstacles, simMinute, stayStage, type MoverState } from '@roomate/sim';
+import {
+  buildObstacles,
+  rotaMinute,
+  simMinute,
+  staffCrowd,
+  stayStage,
+  type MoverState,
+} from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -75,6 +86,8 @@ import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
 import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
+import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
+import { DeskKiosks } from '../world/activity/DeskKiosks.tsx';
 import { AirportVisit } from '../world/airport/AirportVisit.tsx';
 import { AirportShell } from '../world/airport/AirportShell.tsx';
 import { DeparturesBoards } from '../world/airport/DeparturesBoards.tsx';
@@ -383,6 +396,17 @@ export function FlatGame({
   /* Security closes the way airside until the pass is scanned. */
   const walkable = useSecurityLine(inAirport, motion, obstacles);
   const clock = useGameStore((s) => s.clock);
+  /*
+   * The Mend's staff from the rota, re-read every five sim minutes: who is
+   * on the desk, the pharmacy and the rounds is the hour's answer, so the
+   * night shift is on at night (Lane 22, `CAST-AT-WORK.md` §6).
+   */
+  const rotaStep = Math.floor(rotaMinute(clock) / AT_WORK.auditStepMinutes);
+  const mendCrowd = useMemo(() => {
+    const place = workplaceById(MEND_WORKPLACE_ID);
+    if (place === undefined) return MEND_CROWD;
+    return staffCrowd(MEND_CROWD, place, rotaStep * AT_WORK.auditStepMinutes, MEND_ROUNDS);
+  }, [rotaStep]);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const needs = useGameStore((s) => s.needs);
   const pushToast = useToasts((s) => s.push);
@@ -574,7 +598,7 @@ export function FlatGame({
             <SoundListener motion={motion} />
             {inMend ? (
               /* The Mend has its own people; its sound is its zone's, in the engine. */
-              <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
+              <PlacePeople crowd={mendCrowd} lead={mendLead} />
             ) : (
               <>
                 {commerceLight === undefined ? null : (
@@ -587,6 +611,7 @@ export function FlatGame({
                     <AirportShell hour={clock.minuteOfDay / 60} />
                   </>
                 ) : null}
+                <DeskKiosks place={place} />
                 <RoomTone motion={motion} />
               </>
             )}
@@ -644,6 +669,17 @@ export function FlatGame({
         ) : null}
         {inMend && !driving ? (
           <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
+        ) : null}
+        {!driving ? (
+          <ActivityDesk
+            place={place}
+            at={motion}
+            clock={clock}
+            needs={needs}
+            coinsMinor={coinsMinor}
+            game={game}
+            characterId={characterId}
+          />
         ) : null}
         {inAirport && !driving ? (
           <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />

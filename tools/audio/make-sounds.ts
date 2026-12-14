@@ -815,62 +815,6 @@ const NIGHT_RECIPES: readonly Recipe[] = [
   },
   {
     /*
-     * Wind in a street: a broad rush that gusts and drops on its own slow
-     * cycle, with a thin whistle on the strongest gusts. Played at a level
-     * that follows the wind speed, so a still day is silent.
-     */
-    id: 'tone-wind',
-    seconds: 16,
-    seed: 223,
-    bitrate: '40k',
-    seamless: true,
-    shape: (() => {
-      const rush = lowPass(700);
-      const floor = lowPass(90);
-      return (t: number, random: () => number): number => {
-        const noise = random() * 2 - 1;
-        const gust = 0.35 + 0.65 * (0.5 + 0.5 * sine(t, 0.125)) * (0.6 + 0.4 * sine(t, 0.3125));
-        const air = (rush(noise) - floor(noise)) * 2.2 * gust;
-        const whistle = sine(t, 880 + 60 * sine(t, 0.25)) * 0.04 * Math.max(0, gust - 0.7);
-        return (air + whistle) * 0.5;
-      };
-    })(),
-  },
-  {
-    /*
-     * People talking with no words in it: a dozen voices, each a band of
-     * noise at a speaking pitch, opening and closing at its own syllable
-     * pace. Up close it is a crowd; it never says anything.
-     */
-    id: 'tone-walla',
-    seconds: 16,
-    seed: 224,
-    bitrate: '40k',
-    seamless: true,
-    shape: (() => {
-      const voices = Array.from({ length: 12 }, (_, i) => ({
-        low: lowPass(500 + (i % 4) * 180),
-        high: lowPass(1_600 + (i % 3) * 400),
-        // Syllable paces that divide into 16 s, so the loop joins.
-        pace: 3 + (i % 5) * 0.5,
-        phase: i * 0.37,
-        level: 0.6 + (i % 3) * 0.2,
-      }));
-      return (t: number, random: () => number): number => {
-        let sum = 0;
-        for (const voice of voices) {
-          const noise = random() * 2 - 1;
-          const band = voice.high(noise) - voice.low(noise);
-          const syllable = Math.max(0, sine(t + voice.phase, voice.pace)) ** 2;
-          const phrase = 0.5 + 0.5 * sine(t + voice.phase * 3, 0.25);
-          sum += band * syllable * phrase * voice.level;
-        }
-        return sum * 0.45;
-      };
-    })(),
-  },
-  {
-    /*
      * The street lamps: a faint electrical buzz, a hundred cycles and its
      * overtones, with a little grit. Heard under everything late at night,
      * when nothing else is loud enough to cover it.

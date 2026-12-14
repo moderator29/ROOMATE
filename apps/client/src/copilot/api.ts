@@ -1,17 +1,20 @@
 /**
  * The one seam between Nosy's sheet and whatever answers it.
  *
- * The sheet calls `askNosy` and reads a stream of parts. Today the only
- * transport is the knowledge layer on this device (`localTransport`), which
- * answers at once. Lane 24b's server engine plugs in a second transport that
- * streams model prose; the sheet does not change.
+ * The sheet calls `askNosy` and reads a stream of parts. With "Smarter
+ * answers" off the transport is the knowledge layer on this device
+ * (`localTransport`), which answers at once and sends nothing anywhere. With
+ * it on, `engineTransport` (`engineClient.ts`) asks Lane 24b's server engine
+ * and turns its event stream into the same parts; the sheet does not change.
  *
  * The contract every transport keeps:
  *
  * 1. **Cards and proposals only ever come from the knowledge layer.** A part
  *    of kind `answer` carries a `CopilotAnswer`, whose every card and
- *    proposal cites a real record (`packages/sim/src/copilot`). Model prose
- *    arrives as `text` parts and is words only: it can never carry an action.
+ *    proposal cites a real record (`packages/sim/src/copilot`); one from the
+ *    server is checked against content again before it becomes one
+ *    (`answerFromWire`). A `line` part is words only: it can never carry an
+ *    action.
  * 2. **Exactly one `answer` or one `failed` part ends every stream.** A
  *    failure always brings the local answer with it, so the player is never
  *    left with nothing (`docs/design/COPILOT.md` §7).
@@ -27,30 +30,31 @@ import {
   type CopilotContext,
 } from '@roomate/sim';
 
-/** One earlier exchange, as the sheet holds it. Text only. */
+/** One earlier line of the conversation. Text only: cards are re-derived. */
 export interface NosyHistoryTurn {
-  readonly question: string;
-  /** Nosy's lines as shown, joined. Never cards: those are re-derived. */
-  readonly said: string;
+  readonly from: 'player' | 'nosy';
+  readonly text: string;
 }
 
 export interface NosyAsk {
   readonly question: string;
   /** Only what the player's privacy switches allow (`context.ts`). */
   readonly context: CopilotContext;
-  /** At most `COPILOT_TUNING.modelHistoryTurns`, oldest first. */
+  /** At most `COPILOT_TUNING.modelHistoryTurns` exchanges, oldest first. */
   readonly history: readonly NosyHistoryTurn[];
+  /** This device's anonymous id, for the engine's per-player limits. */
+  readonly playerId: string;
 }
 
-export type NosyFailure = 'offline' | 'rate-limited' | 'timeout' | 'unavailable';
+export type NosyFailure = 'offline' | 'rate-limited' | 'timeout' | 'unavailable' | 'rejected';
 
 export type NosyPart =
-  /** Still working; the sheet shows its pencil strokes. */
-  | { readonly kind: 'working' }
-  /** A piece of model prose, to be appended to what came before. */
-  | { readonly kind: 'text'; readonly delta: string }
+  /** Still working; the sheet shows its pencil strokes and says which step. */
+  | { readonly kind: 'working'; readonly phase: 'asking' | 'looking' }
+  /** One checked line, shown while the rest comes. */
+  | { readonly kind: 'line'; readonly text: string }
   /** The grounded answer: lines, cards, citations, proposals. Ends the stream. */
-  | { readonly kind: 'answer'; readonly answer: CopilotAnswer }
+  | { readonly kind: 'answer'; readonly answer: CopilotAnswer; readonly notice?: string }
   /** It went wrong; here is the local answer instead. Ends the stream. */
   | { readonly kind: 'failed'; readonly reason: NosyFailure; readonly answer: CopilotAnswer };
 

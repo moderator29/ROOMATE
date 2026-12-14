@@ -80,7 +80,7 @@ function Camera({ view }: { readonly view: View }): null {
 }
 
 /** The room environment for reflections: chrome, glass and water need something to show. */
-function Reflections(): null {
+function Reflections({ night }: { readonly night: boolean }): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   useEffect(() => {
@@ -88,25 +88,52 @@ function Reflections(): null {
     const env: Texture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
     /* The room is a reflection, not a second sun: walls and deck stay their own colour. */
-    scene.environmentIntensity = 0.35;
+    scene.environmentIntensity = night ? 0.06 : 0.35;
     return () => {
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, night]);
   return null;
 }
 
 function Lights({ night }: { readonly night: boolean }): React.JSX.Element {
   return night ? (
     <>
-      <hemisphereLight args={['#2a3550', '#1a1614', 0.35]} />
-      <pointLight position={[-10, 5.2, 2]} intensity={38} distance={26} color="#ffe7c4" />
-      <pointLight position={[-4, 5.2, -6]} intensity={30} distance={22} color="#ffe7c4" />
-      <pointLight position={[8, 5.2, 0]} intensity={38} distance={26} color="#e8f6ff" />
-      <pointLight position={[14, 5.2, -4]} intensity={30} distance={22} color="#e8f6ff" />
-      <pointLight position={[10, -0.6, 0]} intensity={10} distance={10} color="#5fd6e6" />
+      {/* Night: little sky light, so each fixture throws its own pool, warm on the gym, cool on the pool. */}
+      <hemisphereLight args={['#1a2240', '#0d0b0a', 0.12]} />
+      {[-15, -9, -3].map((x) => (
+        <pointLight
+          key={`g-${String(x)}`}
+          position={[x, 5.2, 1]}
+          intensity={42}
+          distance={11}
+          decay={1.6}
+          color="#ffd9a8"
+        />
+      ))}
+      {[-12, -5].map((x) => (
+        <pointLight
+          key={`gb-${String(x)}`}
+          position={[x, 5.2, -7]}
+          intensity={30}
+          distance={10}
+          decay={1.6}
+          color="#ffd9a8"
+        />
+      ))}
+      {[5, 10, 15].map((x) => (
+        <pointLight
+          key={`p-${String(x)}`}
+          position={[x, 5.2, 0]}
+          intensity={40}
+          distance={11}
+          decay={1.6}
+          color="#d8efff"
+        />
+      ))}
+      <pointLight position={[10, -0.9, 0]} intensity={26} distance={12} color="#4fd2e6" />
     </>
   ) : (
     <>
@@ -156,7 +183,7 @@ export function ActivityHarness(): React.JSX.Element {
       >
         <fog attach="fog" args={[background, 60, 160]} />
         <Camera view={view} />
-        <Reflections />
+        <Reflections night={night} />
         <Lights night={night} />
         <SportsCentreShell layout={layout} night={night} />
         <EquipmentSet anchors={layout.anchors} />

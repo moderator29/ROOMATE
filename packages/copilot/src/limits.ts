@@ -3,10 +3,11 @@
  *
  * Fixed windows (one minute, one UTC day) counted in memory. On Vercel each
  * running instance keeps its own counts, so a busy day spread over several
- * instances can let a little more through than the numbers say. A shared
- * store replaces these two classes behind `CopilotLimits` (`route.ts`), and
- * the account's own spend limit is the hard backstop (`docs/DEPLOY.md`,
- * "Nosy").
+ * instances can let a little more through than the numbers say. When the
+ * admin database is set up, `supabasePlayerLimits` (`supabase.ts`) counts
+ * each player in one shared row instead and uses these only when the
+ * database cannot be asked. The account's own spend limit is the hard
+ * backstop (`docs/DEPLOY.md`, "Nosy").
  */
 
 const MINUTE_MS = 60_000;
@@ -49,6 +50,16 @@ class WindowCounts {
     this.current(key, now).count += amount;
   }
 
+  /** Every key counted in the window that holds `now`. */
+  live(now: number): ReadonlyMap<string, number> {
+    const start = Math.floor(now / this.length) * this.length;
+    const out = new Map<string, number>();
+    for (const [key, window] of this.windows) {
+      if (window.start === start && window.count > 0) out.set(key, window.count);
+    }
+    return out;
+  }
+
   /** Seconds until this key's window turns over. */
   retryAfter(key: string, now: number): number {
     const start = this.current(key, now).start;
@@ -86,6 +97,16 @@ export class RateLimit {
     this.day.add(key, now, 1);
     return { ok: true, retryAfter: 0 };
   }
+
+  /** This minute's and today's count for every key seen today. */
+  live(): ReadonlyMap<string, { readonly minute: number; readonly day: number }> {
+    const now = this.now();
+    const minute = this.minute.live(now);
+    const out = new Map<string, { readonly minute: number; readonly day: number }>();
+    for (const [key, day] of this.day.live(now))
+      out.set(key, { minute: minute.get(key) ?? 0, day });
+    return out;
+  }
 }
 
 const EVERYONE = '*';
@@ -114,4 +135,57 @@ export class TokenBudget {
     this.day.add(`p:${player}`, now, tokens);
     this.day.add(EVERYONE, now, tokens);
   }
+
+  /** Today's tokens for one player. */
+  today(player: string): number {
+    return this.day.count(`p:${player}`, this.now());
+  }
+}
+
+/** Whether one player may ask the model now. */
+export type PlayerVerdict = 'ok' | 'rate-limited' | 'budget';
+
+/** A player's model allowance: questions a minute and a day, and tokens a day. */
+export interface PlayerLimits {
+  /** Takes one model question when allowed; counts nothing otherwise. */
+  take(player: string): Promise<PlayerVerdict>;
+  /** Tokens one question used, once it is answered. */
+  spend(player: string, tokens: number): void;
+  /** This copy's own count for each player seen today, for the admin panel. Counts only. */
+  live(): readonly PlayerCount[];
+}
+
+export interface PlayerCount {
+  readonly playerKey: string;
+  readonly thisMinute: number;
+  readonly today: number;
+  readonly tokensToday: number;
+}
+
+/** The allowance counted in this instance's memory. */
+export function memoryPlayerLimits(
+  limits: {
+    readonly perMinute: number;
+    readonly perDay: number;
+    readonly tokensPerPlayer: number;
+    readonly tokensForAll: number;
+  },
+  now: Clock,
+): PlayerLimits {
+  const rate = new RateLimit(limits.perMinute, limits.perDay, now);
+  const tokens = new TokenBudget(limits.tokensPerPlayer, limits.tokensForAll, now);
+  return {
+    take: (player) => {
+      if (!tokens.allows(player)) return Promise.resolve('budget');
+      return Promise.resolve(rate.take(player).ok ? 'ok' : 'rate-limited');
+    },
+    spend: (player, used) => tokens.spend(player, used),
+    live: () =>
+      [...rate.live()].map(([playerKey, count]) => ({
+        playerKey,
+        thisMinute: count.minute,
+        today: count.day,
+        tokensToday: tokens.today(playerKey),
+      })),
+  };
 }

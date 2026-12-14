@@ -26,7 +26,6 @@ import {
   WelcomeScreen,
 } from '../screens/index.ts';
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
-import { KerbScreen } from '../screens/transit/index.ts';
 import { CityMap } from '../map/ui/CityMap.tsx';
 import { WorkScreen } from '../screens/work/index.ts';
 import { ForecourtScreen } from '../screens/yard/index.ts';
@@ -53,10 +52,21 @@ import '../shell/material.css';
  * high-contrast settings. It exports no class names.
  */
 
-/** The flat pulls in three.js, so it only loads once a player asks for it. */
+/**
+ * The flat pulls in the whole game, so it only loads once a player asks for
+ * it. It must also never be reached through `screens/index.ts`: a static
+ * re-export there put the game in the title screen's first download
+ * (944 KB of script, `docs/perf/BUDGETS.md`).
+ */
 const FlatScreen = lazy(async () => {
   const module = await import('../screens/FlatScreen.tsx');
   return { default: module.FlatScreen };
+});
+
+/** The kerb draws the street's cars, so it loads the fleet only when a player goes to it. */
+const KerbScreen = lazy(async () => {
+  const module = await import('../screens/transit/KerbScreen.tsx');
+  return { default: module.KerbScreen };
 });
 
 /** Maps a route to its screen. Every route has one; there is no fallback. */
@@ -147,7 +157,11 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'forecourt':
       return <ForecourtScreen />;
     case 'kerb':
-      return <KerbScreen />;
+      return (
+        <Suspense fallback={<SceneLoading />}>
+          <KerbScreen />
+        </Suspense>
+      );
     case 'raccoon':
       return <CharacterTestScreen />;
     case 'help':

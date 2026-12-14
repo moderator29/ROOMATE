@@ -9,7 +9,10 @@
  *   read on every request.
  * - `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `COPILOT_USAGE_SECRET`: when all
  *   three are set, the admin panel's switch (`copilot_config`) is read too,
- *   and each question's counts are written for its usage view. The secret
+ *   each question's counts are written for its usage view, and each
+ *   player's allowance is counted in that shared row, and staff can read
+ *   this copy's live counters (`GET /api/copilot?view=counters`, their own
+ *   session token, `staff_can('copilot.read')`). The secret
  *   is the one whose SHA-256 the project owner stored in
  *   `copilot_server_secret` (`docs/DEPLOY.md`, "Nosy").
  *
@@ -17,7 +20,7 @@
  * the question's length. Never its text.
  */
 
-import { buildRegistry, defaultRegistryInput, seedPlaceSource } from '@roomate/sim';
+import { buildRegistry, defaultRegistryInput, registryPlaceSource } from '@roomate/sim';
 import { anthropicModelClient, createAnthropicProvider } from './anthropic.js';
 import type { CopilotProvider } from './provider.js';
 import {
@@ -30,6 +33,8 @@ import {
 import {
   anyFlagOff,
   supabaseFlagSource,
+  supabasePlayerLimits,
+  supabaseStaffCheck,
   supabaseUsageRecorder,
   type SupabaseTarget,
 } from './supabase.js';
@@ -82,10 +87,17 @@ const usage: UsageRecorder | undefined =
 export const copilotFetch = createCopilotRoute({
   provider: providerFromEnv(),
   flags,
-  limits: createCopilotLimits(now),
-  places: seedPlaceSource,
+  limits:
+    admin === null
+      ? createCopilotLimits(now)
+      : createCopilotLimits(
+          now,
+          supabasePlayerLimits(admin.target, admin.secret, createCopilotLimits(now).player),
+        ),
+  places: registryPlaceSource,
   registry: buildRegistry(defaultRegistryInput()),
   now,
   metric: writeMetric,
   ...(usage === undefined ? {} : { usage }),
+  ...(admin === null ? {} : { staff: supabaseStaffCheck(admin.target), sharedLimits: true }),
 });

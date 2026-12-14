@@ -1,0 +1,6 @@
+/* The skills line in the profile: one meter per practised skill, spaced as a list. */
+
+.list {
+  display: grid;
+  gap: var(--s-3);
+}

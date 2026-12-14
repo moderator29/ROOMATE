@@ -22,6 +22,8 @@ import {
   COPILOT_VOICE,
   ECONOMY,
   ODD_JOBS,
+  OPEN_NOW_WORDS,
+  clockLabel,
   SHIFTS,
   TRAVEL_MODES,
   copilotActionById,
@@ -34,9 +36,18 @@ import {
   type ShiftDef,
 } from '@roomate/content';
 import { nextRentDay } from '../economy/household.js';
+import { isOpenAt } from '../navigation/hours.js';
 import { canTakeShift, shiftStanding } from '../work/shifts.js';
 import { placeWithin, type CopilotPlace, type PlaceSource } from './places.js';
-import { askedPlaceName, cleanQuestion, closestPlace, namedPlace, topicOf } from './question.js';
+import {
+  askedPlaceName,
+  cleanQuestion,
+  closestPlace,
+  hasPhrase,
+  namedPlace,
+  placeByKeyword,
+  topicOf,
+} from './question.js';
 import type {
   Citation,
   CopilotAnswer,
@@ -129,6 +140,8 @@ function sharedDepth(a: string, b: string): number {
 function offerPlace(out: AnswerBuilder, place: CopilotPlace, context: CopilotContext): void {
   const here = isHere(place, context);
   out.card({ kind: 'place', placeId: place.id, here }, placeCitation(place.id));
+  /* The brand trading there is a record of its own, and is cited as one. */
+  if (place.brandId !== undefined) out.cite({ source: 'brand', id: place.brandId });
   out.propose('show-on-map', placeCitation(place.id));
   if (place.status === 'open' && !here) out.propose('go-here', placeCitation(place.id));
 }
@@ -163,19 +176,34 @@ function listablePlaces(
     .map(({ place }) => place);
 }
 
+/** Whether a place trades at this minute. No hours means it never shuts. */
+export function openAt(place: CopilotPlace, minuteOfDay: number): boolean {
+  return place.status === 'open' && isOpenAt(place.hours ?? null, minuteOfDay);
+}
+
 function answerPlaceList(
   source: PlaceSource,
   context: CopilotContext,
   topic: CopilotTopicId,
   purposes: readonly PlacePurposeId[] | null,
+  openNow: boolean,
 ): CopilotAnswer {
   const out = new AnswerBuilder();
-  const found = listablePlaces(source, context, purposes).slice(0, COPILOT_TUNING.maxPlaceCards);
+  const listed = listablePlaces(source, context, purposes).filter(
+    (place) => !openNow || openAt(place, context.clock.minuteOfDay),
+  );
+  const found = listed.slice(0, COPILOT_TUNING.maxPlaceCards);
   if (found.length === 0) {
-    out.say(COPILOT_VOICE.placesNone);
+    out.say(openNow ? COPILOT_VOICE.placesNoneOpen : COPILOT_VOICE.placesNone);
     return out.build('answer', topic);
   }
-  out.say(purposes === null ? COPILOT_VOICE.placesIntro : COPILOT_VOICE.placesOfKind(found.length));
+  out.say(
+    openNow
+      ? COPILOT_VOICE.placesOpenNow(found.length)
+      : purposes === null
+        ? COPILOT_VOICE.placesIntro
+        : COPILOT_VOICE.placesOfKind(found.length),
+  );
   for (const place of found) offerPlace(out, place, context);
   return out.build('answer', topic);
 }
@@ -191,6 +219,13 @@ function answerNamedPlace(
   } else {
     out.say(COPILOT_VOICE.placeFound(place.name));
     out.say(place.line);
+    if (place.hours !== undefined) {
+      out.say(
+        openAt(place, context.clock.minuteOfDay)
+          ? COPILOT_VOICE.openUntil(clockLabel(place.hours.closes))
+          : COPILOT_VOICE.shutNow(clockLabel(place.hours.opens)),
+      );
+    }
     if (isHere(place, context)) out.say(COPILOT_VOICE.placeYouAreHere);
   }
   offerPlace(out, place, context);
@@ -483,7 +518,12 @@ export function answerQuestion(
    */
   const asked = askedPlaceName(clean);
   const askedTopic = asked === undefined ? null : topicOf(asked);
-  if (asked !== undefined && askedTopic === null) return answerNotFound(asked, source, context);
+  if (asked !== undefined && askedTopic === null) {
+    /* "Where is the airport": a word the registry keeps for a real place. */
+    const meant = placeByKeyword(asked, source);
+    if (meant !== undefined) return answerNamedPlace(meant, context, 'places');
+    return answerNotFound(asked, source, context);
+  }
   const topic = askedTopic ?? topicOf(clean);
 
   if (topic === null) return answerDunno();
@@ -501,6 +541,12 @@ export function answerQuestion(
     case 'travel':
       return answerTravel();
     default:
-      return answerPlaceList(source, context, topic.id, topic.purposes ?? null);
+      return answerPlaceList(
+        source,
+        context,
+        topic.id,
+        topic.purposes ?? null,
+        topic.id === 'places-open' || OPEN_NOW_WORDS.some((word) => hasPhrase(clean, word)),
+      );
   }
 }

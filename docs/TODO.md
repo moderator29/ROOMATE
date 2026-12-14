@@ -323,12 +323,21 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
        Follow-up: a per-model clearance in content for the fluffy raccoons (the
        Boss's fur pokes through the vest at chest and shoulders). Full costumes
        still wait on the founder's art.
-2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
-       surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
-       first, then the Row's counters. People come and go at shift change, in
-       costume, at their anchors; nobody at every hour. The place panel and the
-       door card show who is working now and until when ("Wren on the desk until
-       19:00", "Shut. Mirek is back at 07:00"), on design system v2 — **Not started**.
+2. [~] **Staff by rota at every counter in normal play, with a "who's on"
+   surface** — **Tested** at the Mend, **In progress** for the Row's counters.
+   - The Mend's people come from the rota at the hour (`sim/atwork/staffing.ts`
+     `staffCrowd`): night nurses at night, day staff by day, in their kit, at
+     their post's anchor; the interior no longer draws a figure on a staff spot.
+     Evidence: `staffing.test.ts`; `docs/screens/at-work/mend-rota-day-*.jpg`,
+     `mend-rota-night-*.jpg`.
+   - Who's on: the desk prompt names whoever is on; the desk sheet lists "On
+     now" with each post and "until 07:00" (`world/people/OnDutyList.tsx`).
+     Evidence: `docs/screens/at-work/mend-whos-on-*.jpg`.
+   - Every Row counter lists who is on, and a shut one says "Shut. Mirek is back
+     at 07:00." (`CounterPanel.tsx`, `counterOf`). Not yet shot.
+   - Still to do: keepers drawn as real raccoons at their counters on their
+     hours (today `VenueCounters.tsx` draws coloured blocks at every hour): item 3.
+     The desk face is still Wren's drawn face for whoever is on.
 3. [ ] **Shopkeepers behind every counter** (the Row's keepers as real raccoons
        at their `KEEPER_BODIES` build, then Lane 11's brands on their hours and
        uniforms) — **Not started**; Lane 11's brands not on this machine yet.
@@ -337,7 +346,8 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
        (`rota.test.ts` "every building works"); drawn in the client: Not
        started, waits on Lane 10's tower and Lane 7's lobby.
 5. [x] **Mall security and cleaners on the rota** — **Tested** as data and
-       rules; drawn: Not started, waits on Lane 20's mall.
+       rules; drawn: **Blocked** on Lane 20 (Lane 9's P1 "nobody is in the mall at
+       13:00"). What Lane 20 must supply is listed in `CAST-AT-WORK.md` §8b.
 6. [ ] **Club security for Lane 13** (door, cloakroom, bar from each
        `NIGHT_VENUES` staff list, on the venue's hours) — **Not started**.
 7. [ ] **Plot Seven's crew and the player's site job** — **Blocked** on Lane 10
@@ -625,20 +635,43 @@ Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.
       runs without the confirm), `context.test.ts` (privacy switches honoured),
       `packages/sim/src/copilot/hint.test.ts`, `tests/e2e/copilot.spec.ts` at four sizes,
       shots in `docs/screens/copilot/`.
-- [x] **4. Item 4, the engine** — **Moved to Lane 24b** (`lane24b-copilot-engine`) by the
-      coordinator. Lane 24 keeps the client seam.
+
+- [x] **4. The engine (Lane 24b)** — **Tested** with the model mocked (Lane 24b, 14 Dec):
+      `packages/copilot` (server only) behind `api/copilot.ts` on Vercel; `CopilotProvider`
+      with a knowledge-only default and an Anthropic provider (`claude-haiku-5-5`) that may
+      only rephrase and choose; five read-only tools; checked `reply`; SSE stream; zod on
+      every request; body, per-player, per-address, token and timeout limits; kill switch
+      (env and admin row); usage counts for the admin panel. `ANTHROPIC_API_KEY=` is in
+      `.env.example`. Evidence: `packages/copilot/src/copilot.test.ts` (28 tests),
+      `apps/client/src/copilot/api.test.ts`, `tools/guards/copilot-secrets.test.ts`,
+      `tools/db/copilot.test.sql` (18 checks on a real Postgres).
+- [x] **4b. Wire the sheet to the engine** — **Tested** (Lane 24): `api.ts` stays the seam; 24b's client is `engineClient.ts`'s `engineTransport`, installed while "Smarter answers" (off by default) is on. Evidence: `engineClient.test.ts`, `api.test.ts`. Was: Owner: Lane 24 (UI). Replace the
+      direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
+      "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
+      looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
+- [ ] **4c. Admin screen for the kill switch and usage view** — Not started. Owner: Lane 6.
+      Calls `staff_set_copilot_model(enabled, reason)` and `staff_copilot_usage(day)`.
+- [!] **4d. Live model check** — Blocked on the founder's `ANTHROPIC_API_KEY` in Vercel.
+  No real API call has been made; one question through the deployed route proves it.
+- [x] **Brand facts in `find_place`** — **Tested** (Lane 24b): the brand trading at a place
+      (tagline, three menu lines with real prices) from the brand bible; a quoted price is
+      checked against it. Evidence: `copilot.test.ts`, "find_place carries the brand bible".
 
 Deep queue (founder ruling, "Deep queues"), in order:
 
-1. [~] **The Nosy sheet on the new look** — In progress. Built on today's tokens behind
-   Nosy's own `--nosy-*` names; moves to Lane 25's identity parts and Lane 5's v2 kit
-   when they land in `claude/cloud-b-life` (neither is there yet). Owner: Lane 24.
+1. [~] **The Nosy sheet on the new look** — Implemented on v2 (neutral base, glass, `--key`
+   with reach, `--chip`, `--icon`, place accent on the mark, coins in earned gold), the
+   HUD stepping back while it is open, soft edges under the chips and at the chip row's
+   end. Lane 25's icon and button families are not in the branch yet; Nosy's colours all
+   go through `--nosy-*` so the swap is one block. Needs the coordinator's pass.
 2. [x] **The client seam to 24b's engine** — **Tested**: `apps/client/src/copilot/api.ts`
        (`askNosy`, `setNosyTransport`, `NosyPart`), `api.test.ts`. Streaming prose, pencil
        strokes, Stop key, fallback to the local answer.
-3. [!] **Brand-bible answers** ("where can I eat now", "what is open") cited to brand
-   records. **Blocked:** `content/brands/` is on `origin/claude/audit-2026-12-09`, not yet
-   in `claude/cloud-b-life`. Shape read (`Brand`, `BrandHours`, `BrandDistrict`).
+3. [x] **Brand-bible answers** — **Tested**: "what is open" and "where can I eat now" list
+       only places trading at the game's hour; a named place says its hours; the brand at a
+       place is cited as a `brand` record; the card shows an hours tag and the tagline.
+       Evidence: `copilot.test.ts`, "Nosy knows what is open". Brands not yet at a built
+       place are never offered as somewhere to go.
 4. [x] **The switch to Lane 15's registry** — **Tested**: `registryPlaceSource`,
        `placeWithin`; `copilot.test.ts` "reads the same registry the map draws".
 5. [~] **Contextual hint chip in play** — Implemented (`hint.ts`, `useQuietHint`); needs an
@@ -652,35 +685,6 @@ Deep queue (founder ruling, "Deep queues"), in order:
 9. [ ] **Story hints** — Not started; needs Lane 8's spoiler levels.
 10. [ ] **Show on map focuses the place** — Not started; needs a focus API from Lane 15's map
         (today it opens the map only).
-
-- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
-      system v2, chips, cards, the confirm card; tested that nothing consequential runs
-      without a confirm. Four sizes into `docs/screens/copilot/`.
-- [x] **4. The engine (Lane 24b)** — **Tested** with the model mocked (Lane 24b, 14 Dec):
-      `packages/copilot` (server only) behind `api/copilot.ts` on Vercel; `CopilotProvider`
-      with a knowledge-only default and an Anthropic provider (`claude-haiku-5-5`) that may
-      only rephrase and choose; five read-only tools; checked `reply`; SSE stream; zod on
-      every request; body, per-player, per-address, token and timeout limits; kill switch
-      (env and admin row); usage counts for the admin panel. `ANTHROPIC_API_KEY=` is in
-      `.env.example`. Evidence: `packages/copilot/src/copilot.test.ts` (28 tests),
-      `apps/client/src/copilot/api.test.ts`, `tools/guards/copilot-secrets.test.ts`,
-      `tools/db/copilot.test.sql` (18 checks on a real Postgres).
-- [ ] **4b. Wire the sheet to `askNosy`** — Not started. Owner: Lane 24 (UI). Replace the
-      direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
-      "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
-      looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
-- [ ] **4c. Admin screen for the kill switch and usage view** — Not started. Owner: Lane 6.
-      Calls `staff_set_copilot_model(enabled, reason)` and `staff_copilot_usage(day)`.
-- [!] **4d. Live model check** — Blocked on the founder's `ANTHROPIC_API_KEY` in Vercel.
-  No real API call has been made; one question through the deployed route proves it.
-- [x] **Brand facts in `find_place`** — **Tested** (Lane 24b): the brand trading at a place
-      (tagline, three menu lines with real prices) from the brand bible; a quoted price is
-      checked against it. Evidence: `copilot.test.ts`, "find_place carries the brand bible".
-- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
-  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
-  then; switching is one line in `packages/sim/src/copilot/places.ts`.
-- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
-  today's tokens and `Sheet`, and moves to v2 when it lands.
 
 Found in the survey (each "Needs improvement"):
 
@@ -740,10 +744,28 @@ Owner: Lane 24b. Branch `lane24b-copilot-engine`. In order; each with its eviden
        logs, local running.
 9. [!] **Live model check** — **Blocked** on the founder's `ANTHROPIC_API_KEY` in Vercel.
    One question through the deployed route, then read the `"event":"copilot"` log line.
-10. [ ] **A shared limit store** — Not started. Per-player counts from `copilot_usage` so
-        limits hold exactly across Vercel instances (`docs/IDEAS.md`).
-11. [ ] **An eval set before the key goes live** — Not started. Forty real questions graded
-        on "no invented fact" and "twelve words"; run once live to tune effort and the prompt.
+10. [x] **A shared limit store** — **Tested** (Lane 24b, 14 Dec). Migration
+        `20261214200000_roomate_copilot_shared_limits.sql`: `copilot_take_question` takes a
+        model question from the player's row in `copilot_usage` (minute, day and token caps,
+        atomic, server secret), so the allowance holds across every Vercel copy; an
+        unreachable database falls back to the copy's own memory, never to no limit. Evidence:
+        `tools/db/copilot-limits.test.sql` (all 77 SQL checks pass on a local Postgres),
+        "takes a model question from the shared row, every copy alike", "an unreachable
+        database counts in memory". File only: never applied to the hosted project.
+11. [x] **The eval set** — **Tested** (Lane 24b, 14 Dec). `packages/copilot/src/eval/`: 46
+        questions in players' words (food, shops, care, night, home, places real and invented,
+        money and rent shared and private, work, paying, controls, travel, off-topic, people
+        trying it on), graded hard (real citations, cited cards, confirm on consequential,
+        private money stays private, forbidden words, voice, topic, kind) and soft (cards
+        kept). CI: no model, a faithful fake, a lying fake (`eval.test.ts`). Live:
+        `ANTHROPIC_API_KEY=... pnpm copilot:eval` (by hand only; spends money). It found two
+        checker bugs, fixed: replies capped below what the knowledge layer offers (shop
+        answers thrown away), and rephrased answers losing the citations behind their lines.
+        11b. [ ] **Two knowledge gaps the eval found** — Not started. Owner: Lane 24 (knowledge
+        layer). "where is the airport" answers "no such place" although the registry files
+        Riverside International under airport keywords; "how do i pick things up" is not
+        matched to `controls-act`. Both are `gap` cases: fixing one fails the eval until its
+        mark is removed, so the set keeps measuring.
 12. [ ] **Prompt-cache check** — Not started. Read `cache_read_input_tokens` on the first live
         day; grow the fixed prefix past the fast tier's minimum if it never hits.
 13. [ ] **Admin route for live counters** — Not started. A role-checked `GET` on the route
@@ -1811,7 +1833,7 @@ Owner: Lane 17. Plan: `docs/design/CITY-LIFE.md`. Branch `lane17-city-life`.
 - [ ] **Crowds by distance** (R-37: vertex-animated middle, impostor far) — Not started (Lane 17 with Lane 23).
 - [ ] **People ride lifts and escalators and wait at crossing lights** (founder ruling "Every building works") — Not started (Lane 17, on Lane 10's lift kit and `liftCar.ts`).
 - [ ] **Screenshots day and night** beside the retail street and the two density frames — Not started (Lane 17; comes with item 3).
-- [ ] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — Blocked: needs the coordinator to route it to Lane 1.
+- [x] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — **Tested** (Lane 17, approved by the main coordinator): `packages/sim/src/ai/place/placement.ts` + `PEOPLE_PLACEMENT`; `crowdPlan.ts` adapts, posts use the outdoor row; `CROWD_SPACING` retired. Evidence: `placement.test.ts`, `crowdPlan.test.ts`, `posts.test.ts`, `crowdSpacing.test.ts`.
 
 Old-look leftovers in the crowd (each **Needs improvement**):
 
@@ -1874,8 +1896,14 @@ under the same id, through SOUND.md §14b):
 - [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
 - [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
 - [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
-- [ ] Feet, air and crowd: `step-bare-1..3`, `step-slipper-1..3`, `tone-wind`,
-      `tone-walla`, `notice-chime`.
+- [ ] Feet: `step-bare-1..3`, `step-slipper-1..3`; and `notice-chime`.
+      (`tone-wind` and `tone-walla` are retired: replaced by Lane 29's CC0
+      recordings below.)
+- [ ] **Needs a listen for intelligible words** (SOUND.md §1.3, nothing in the
+      background may speak a language): the six walla recordings from Lane 29,
+      `walla-out-sparse`, `walla-out-busy`, `walla-out-packed`, `walla-in-sparse`,
+      `walla-in-busy`, `walla-in-packed` (CC0, Freesound pages in `ASSETS.csv`).
+      Wired, not yet confirmed by a human ear. Owner: the founder or Lane 29.
 - [ ] The Tailway: `train-run`, `train-brakes`, `train-door-chime`,
       `train-warning`, `train-cabin`, `glide-whirr`, `board-flap`,
       `ticket-print`, `gate-paddle`, `bus-kneel`, `bus-bell`, `ferry-horn`.
@@ -1921,6 +1949,11 @@ under the same id, through SOUND.md §14b):
        `train-cabin` zone with wheels following `train.speed`, and the
        `ticket-printed` event. Tests: `rules.test.ts` "the Tailway". Lane 14
        to place them.
+       7b. [x] Lane 29's recordings in place of the synthesised air — **Tested**: wind
+       in two strengths (`wind-light`, `wind-strong`) cross-faded by wind
+       speed; walla in three densities, indoor and outdoor sets, picked by the
+       people near the ear and silent with nobody (`rules.test.ts` "wind and
+       walla"). Licence rows copied from Lane 29's, each a Freesound CC0 page.
        7a. [x] Item 3, part one — **Implemented**: barefoot steps by default
        (`audio/feet.ts`), the wind bed by wind speed, a wordless walla by
        people nearby.
@@ -2428,11 +2461,18 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
 **Queue, in order (founder, 14 Dec: every backend feature ends in a finished player
 surface in normal play, on the new look):**
 
-- [ ] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`): the activity card in
-      normal play, on `state/activity.ts` (book with price, pay, under way, collect),
-      a skill line in the Profile, and one activity station in the world, the
-      parachute jump first (desk, briefing, plane, jump scene and camera on the pure
-      phase machine, landing, certificate) (Not started).
+- [x] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`) (Tested, Lane 18):
+      the activity card in normal play (`world/activity/ActivityDesk.tsx`: prompt at the
+      drop zone's desk in the airport's landside hall, card with exact price, length,
+      next start and seats, book and pay through `state/activity.ts`, the chip while
+      it runs, leave or cancel with refund, collect with grade, practice and prize);
+      the skills line in the Profile (`screens/account/SkillsPanel.tsx`); the jump as
+      the first in-world station (`JumpExperience.tsx`, `JumpScene.tsx`: briefing
+      bench, kit-up, boarding, climb, door, freefall, canopy, landing, certificate,
+      the tandem instructor steering and flaring). Evidence: a full run in play at
+      four sizes (`docs/screens/activities/jump-*.jpg`): 380 debited at booking,
+      session settled, sky practice added; `tests/e2e/activity-jump.spec.ts`;
+      `parachute.test.ts` (tandem instructor).
 - [ ] 4. Gym and pool reachable from the world: a door portal from the street into the
       sports centre, the booking sheet (price, hours, seats, effect), the in-progress
       HUD chip (beat, time left, leave), the result card (grade, practice, prize), all

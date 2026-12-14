@@ -76,8 +76,10 @@ const MEND_PHARMACY_HOURS: WorkHours = hours(
 /** The ward doctor's hours. Out of them the doctor is on call, off the ward. */
 const MEND_DOCTOR_HOURS: WorkHours = hours(EVERY_DAY, 8, 20);
 
+export const MEND_WORKPLACE_ID = 'the-mend';
+
 const THE_MEND: WorkplaceDef = {
-  id: 'the-mend',
+  id: MEND_WORKPLACE_ID,
   name: 'The Mend',
   kind: 'clinic',
   placeId: HOSPITAL,
@@ -923,4 +925,17 @@ export function workplaceById(id: string): WorkplaceDef | undefined {
 
 export function workPostById(workplace: WorkplaceDef, postId: string): WorkPostDef | undefined {
   return workplace.posts.find((entry) => entry.id === postId);
+}
+
+/**
+ * The workplace and counter post a venue from `city/venues.ts` is worked at.
+ * The market's stalls are one workplace, the hall, with Pell's stall as its
+ * counter; every other venue is its own.
+ */
+export function counterOf(venueId: string): {
+  readonly workplaceId: string;
+  readonly postId: string;
+} {
+  if (venueId === MARKET_VENUE_ID) return { workplaceId: MARKET_HALL.id, postId: 'stall-produce' };
+  return { workplaceId: `venue-${venueId}`, postId: 'counter' };
 }

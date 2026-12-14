@@ -1946,6 +1946,14 @@ wording below.
 4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
 5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.
 
+### 14 December — Lane 29, sound library
+
+- **A listening page in the dev tools.** `?debug=1` lists every catalogue entry with a play button, its level, source and licence, so the founder can audition the set on his phone. Small; reads `SOUND_CATALOGUE`.
+- **Rain on what you stand under.** Under an awning, a bus shelter or the square's bandstand, the rain bed switches to drumming on a roof. Small with Lane 21's cover volumes; one CC0 loop.
+- **Raccoon vocal barks.** Three or four non-word chitters per character (pleased, annoyed, startled) under emotes and story lines. Medium; CC0 animal vocals pitched per character, no words.
+- **Night birds by district.** An owl over the square, a fox in Larkhill, gulls going quiet on the waterfront at dusk, each a night scatter in its district's timetable. Small once each night bed lands.
+- **A day-one walla recording session.** One clean CC0 crowd murmur per density (light, busy, packed) checked for no intelligible words, so every crowded place shares a cleared base. Small; unblocks Lane 17's density hook.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -1980,3 +1988,11 @@ wording below.
 - **Lamp-lit trees.** At night, trees inside a street lamp's pool take a warm uplight on the
   crown's underside, as `ref-curved-villas-street-dusk.jpg` does. Small: the lamp positions
   as a uniform array in the plant material.
+
+### Lane 26 (homes by price tier), 14 December late night
+
+1. **Material swap per home in the kit** (Lane 7, small): apply `materialSwap(interior.id)` where `Scenery` paints, so one prop set gives every home its own materials. Biggest single visual gain for every home after Flat 3B.
+2. **A viewing camera for homes** (Lane 3, medium): on arrival, a slow three-second glide across the room before the follow camera takes over, so a home is shown like a listing.
+3. **Window light that follows the hour** (Lane 7 or Lane 2, small): the glazed wall's floor pool moves and warms with the sun, so the studio's balcony glass reads as glass.
+4. **Home tours in the Go sheet** (Lane 15, small): homes grouped by tier with the weekly figure, so the ladder is visible before the Homes app exists.
+5. **Lived-in drift** (Lane 32, W-10, medium): mugs and the laptop move between the table, the sofa arm and the balcony through the week, read from the sim clock.

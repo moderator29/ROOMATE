@@ -19,39 +19,21 @@
 }
 
 .thing {
+  composes: row from '../ui/family.module.css';
+  composes: row from '../ui/surface.module.css';
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   gap: var(--s-1);
   width: 6.5rem;
-  min-height: var(--touch-min);
   padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
   font: inherit;
   text-align: center;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    background var(--dur-fast) var(--ease-out);
-}
-
-.thing:hover {
-  border-color: var(--c-gold);
-}
-
-.thing:active {
-  transform: scale(0.97);
-  box-shadow: var(--shadow-press);
 }
 
 .thingOn {
-  border-color: var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
+  composes: selected from '../ui/family.module.css';
 }
 
 .thingName {
@@ -86,6 +68,7 @@
 
 /* The plan: one square per quarter metre of the room being looked at. */
 .plan {
+  composes: well from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
@@ -99,9 +82,6 @@
   width: min(100%, calc(42vh * var(--ratio)));
   margin: var(--s-3) auto var(--s-2);
   padding: var(--s-1);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-deep);
   touch-action: manipulation;
 }
 
@@ -113,16 +93,9 @@
  * rule sets it to the 44px minimum, which would push the plan off the screen.
  */
 .cell {
+  composes: row from '../ui/family.module.css';
   min-width: 0;
-  min-height: 0;
   padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: var(--c-plan-living);
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    outline-color var(--dur-fast) var(--ease-out);
 }
 
 /* A square this thing will not stand on. Pale, not red: nothing is wrong yet. */

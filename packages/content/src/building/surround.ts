@@ -16,6 +16,7 @@
  */
 
 import { MARKET_ROW } from '../city/market-row.js';
+import { HOME_SETTINGS } from '../homes/places.js';
 
 export interface InteriorSetting {
   /** 0 is the ground floor. Flat 3B is on the third. */
@@ -46,6 +47,8 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * district has its own buildings (Lane 2 and Lane 10).
    */
   'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south' },
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_SETTINGS,
 };
 
 /** A room nobody has placed yet still stands on a street, never in void. */

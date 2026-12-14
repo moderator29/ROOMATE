@@ -1,34 +1,42 @@
 /*
- * The ROOMATE control family, in one sheet (docs/design/IDENTITY.md §3).
+ * The ROOMATE control family (docs/design/IDENTITY.md §3).
  *
- * Every pressable thing in the client is one of these: a worded control
- * (`control` plus one of primary, secondary, ghost, danger, calm), an icon
- * key (`iconKey`), or a chip (`chip`). `Button`, `IconButton` and `Chip`
- * compose them, and a screen whose own markup needs a raw <button> composes
- * them too, in its own stylesheet, without touching its layout:
+ * One system with Lane 5's design system v2: the surface and the 44 px
+ * reach come from `surface.module.css` (glass, row, reach, reachChip), the
+ * sizes from v2's `--key` and `--chip`, the colours from v2's neutral
+ * tokens. This sheet is the layer on top: what kind of control a thing is,
+ * and its five states — rest, hover (pointer devices only), pressed,
+ * disabled, loading — on one motion language.
+ *
+ * Every pressable thing is a member: a worded control (`control` plus one of
+ * primary, secondary, ghost, danger, calm), an icon key (`iconKey`), a chip,
+ * a skip, or a row. `Button`, `IconButton` and `Chip` compose them, and a
+ * screen's own <button> composes them in its own stylesheet, without
+ * touching its layout:
  *
  *   .close { composes: iconKey from '../../ui/family.module.css'; }
  *
- * Each carries all five states: rest, hover (pointer devices only), pressed,
- * disabled, and loading (worded controls). Controls make no sound.
+ * The primary key is off-white on charcoal (v2 and the 19:00 neutral base);
+ * real gold (`--c-earned`) is for things earned, never a control.
+ * Controls make no sound.
  */
 
+/* ---------- Worded control ---------- */
+
 .control {
-  position: relative;
+  composes: glass reach from './surface.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
+  min-height: var(--key);
+  padding: 0 var(--ctl-pad);
+  border-radius: var(--radius-key);
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.005em;
   line-height: 1;
-  border: 1px solid var(--id-line);
-  border-radius: var(--ctl-radius);
-  background: var(--id-glass);
-  color: var(--id-text);
-  box-shadow: var(--id-shadow);
-  backdrop-filter: var(--id-glass-blur);
+  white-space: nowrap;
+  cursor: pointer;
   transform: scale(1);
   transition:
     transform var(--motion-press) var(--ease-press),
@@ -37,15 +45,7 @@
     box-shadow var(--motion-state) var(--ease-standard),
     filter var(--motion-state) var(--ease-standard),
     opacity var(--motion-state) var(--ease-standard);
-  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* The touch area: always 44 px tall, however small the face. */
-.control::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
 }
 
 @media (hover: hover) {
@@ -73,53 +73,39 @@
 
 /*
  * A button that is working is not a button that is off. It is disabled while
- * it waits, so the press cannot land twice, but it keeps its colour: greying
- * it out tells the player the action is unavailable, which is the opposite
- * of what is happening.
+ * it waits, so the press cannot land twice, but it keeps its face.
  */
 .control.loading:disabled {
   cursor: progress;
   opacity: 1;
 }
 
-/* Variants */
-
-/* The one action that matters on this screen. */
+/* The one action that matters on this screen: off-white on the charcoal. */
 .primary {
-  background: var(--id-gold-face);
-  border-color: var(--id-gold-lo);
-  color: var(--id-on-gold);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    var(--id-shadow);
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  color: var(--c-ink);
 }
 
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    background: var(--id-gold-face);
-    border-color: var(--id-gold);
-    filter: brightness(1.06);
+    background: var(--c-gold-light);
+    border-color: var(--c-gold-light);
   }
 }
 
 .primary:active:not(:disabled) {
-  filter: brightness(0.94);
-}
-
-.primary:focus-visible {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    var(--id-focus);
+  filter: brightness(0.92);
 }
 
 .secondary {
-  background: var(--id-glass);
+  border-color: var(--id-line-strong);
 }
 
 .ghost {
   background: transparent;
   border-color: transparent;
-  color: var(--id-text-soft);
+  color: var(--c-cream-soft);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -128,7 +114,7 @@
   .ghost:hover:not(:disabled) {
     background: var(--id-hover);
     border-color: transparent;
-    color: var(--id-text);
+    color: var(--c-cream);
   }
 }
 
@@ -139,42 +125,35 @@
 
 /* Throws something away: leaving a flat, deleting a save. */
 .danger {
-  background: var(--id-danger-face);
-  border-color: color-mix(in srgb, var(--id-danger) 60%, transparent);
-  color: var(--id-text);
+  background: var(--c-coral-fill);
+  border-color: var(--c-coral);
+  color: var(--c-cream);
 }
 
 @media (hover: hover) {
   .danger:hover:not(:disabled) {
-    background: var(--id-danger-face);
-    border-color: var(--id-danger);
-    filter: brightness(1.08);
+    background: var(--c-coral-fill);
+    border-color: var(--c-coral-text);
   }
 }
 
-/*
- * The quiet confirm that is neither the main action nor a danger: a neutral
- * face with a green edge, so three buttons in a row are not three golds.
- */
+/* A quiet confirm beside a primary: neutral with a green edge. */
 .calm {
-  border-color: color-mix(in srgb, var(--id-ok) 55%, transparent);
+  border-color: var(--c-jade);
 }
 
 /* ---------- Icon key ---------- */
 
 .iconKey {
-  position: relative;
+  composes: glass reach from './surface.module.css';
   display: grid;
   place-items: center;
-  width: var(--ctl-h);
-  height: var(--ctl-h);
+  width: var(--key);
+  height: var(--key);
   flex: none;
-  border-radius: var(--ctl-radius);
-  border: 1px solid var(--id-line);
-  background: var(--id-glass);
-  backdrop-filter: var(--id-glass-blur);
-  color: var(--id-text);
-  box-shadow: var(--id-shadow);
+  padding: 0;
+  border-radius: var(--radius-key);
+  cursor: pointer;
   transform: scale(1);
   transition:
     transform var(--motion-press) var(--ease-press),
@@ -183,13 +162,6 @@
     box-shadow var(--motion-state) var(--ease-standard),
     opacity var(--motion-state) var(--ease-standard);
   -webkit-tap-highlight-color: transparent;
-}
-
-/* The touch area, centred on the face: 44 by 44 whatever the face is. */
-.iconKey::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - max(100%, var(--ctl-hit))) / 2);
 }
 
 @media (hover: hover) {
@@ -215,59 +187,36 @@
   box-shadow: none;
 }
 
-/* The one primary action, when it is an icon: the same gold as Button. */
+/* The primary action, when it is an icon: the same off-white key. */
 .iconGold {
-  border-color: var(--id-gold-lo);
-  background: var(--id-gold-face);
-  color: var(--id-on-gold);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    var(--id-shadow);
+  border-color: var(--c-gold);
+  background: var(--c-gold);
+  color: var(--c-ink);
 }
 
 @media (hover: hover) {
   .iconGold:hover:not(:disabled) {
-    border-color: var(--id-gold);
-    background: var(--id-gold-face);
-    filter: brightness(1.06);
+    border-color: var(--c-gold-light);
+    background: var(--c-gold-light);
   }
 }
 
-.iconGold:focus-visible {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    var(--id-focus);
-}
-
-/* A control that throws something away: leaving a flat, deleting a save. */
 .iconDanger {
-  border-color: color-mix(in srgb, var(--id-danger) 55%, transparent);
-  color: var(--id-danger);
-}
-
-@media (hover: hover) {
-  .iconDanger:hover:not(:disabled) {
-    border-color: var(--id-danger);
-  }
+  border-color: var(--c-coral);
+  color: var(--c-coral-text);
 }
 
 /* ---------- Chip ---------- */
 
 .chip {
+  composes: glass chip from './surface.module.css';
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--chip-h);
+  gap: var(--s-1);
   padding: 0 var(--chip-pad);
-  border: 1px solid var(--id-line);
-  border-radius: var(--chip-radius);
-  background: var(--id-glass);
-  color: var(--id-text-soft);
+  border-radius: var(--radius-pill);
+  color: var(--c-cream-soft);
   font-family: var(--font-display);
-  font-size: var(--t-small);
   font-weight: 700;
-  line-height: 1;
   white-space: nowrap;
   transform: scale(1);
   transition:
@@ -280,20 +229,14 @@
 }
 
 .chipPressable {
+  composes: reachChip from './surface.module.css';
   cursor: pointer;
-}
-
-/* A pressable chip gets the full 44 px touch area above and below its face. */
-.chipPressable::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
 }
 
 @media (hover: hover) {
   .chipPressable:hover:not(:disabled) {
     border-color: var(--id-line-strong);
-    color: var(--id-text);
+    color: var(--c-cream);
   }
 }
 
@@ -311,15 +254,16 @@
   cursor: not-allowed;
 }
 
+/* Chosen: off-white with dark type. Never gold: a filter is not earned. */
 .chipSelected {
-  background: var(--id-text);
-  border-color: var(--id-text);
-  color: var(--id-ink-0);
+  background: var(--c-cream);
+  border-color: var(--c-cream);
+  color: var(--c-ink);
 }
 
 @media (hover: hover) {
   .chipSelected.chipPressable:hover:not(:disabled) {
-    color: var(--id-ink-0);
+    color: var(--c-ink);
   }
 }
 
@@ -327,23 +271,19 @@
 /*
  * The way out of anything the game plays at the player: a cutscene, a story
  * line, a cinematic journey beat. Story mode is skippable everywhere (ruled
- * 14 December), so the skip is a family member of its own: a compact glass
- * control, always the same chevrons and the same word, always top right of
- * the stage. It is never gold; skipping is never the main action.
+ * 14 December), so the skip is a member of its own: a compact glass control,
+ * always the same chevrons and the same word, never the primary face.
  */
 .skip {
-  position: relative;
+  composes: glass reach from './surface.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  min-height: var(--ctl-h-s);
-  padding: 0 var(--ctl-pad) 0 calc(var(--ctl-pad) - 2px);
-  border: 1px solid var(--id-line-strong);
-  border-radius: var(--ctl-radius);
-  background: var(--id-glass);
-  backdrop-filter: var(--id-glass-blur);
-  color: var(--id-text);
+  min-height: var(--key);
+  padding: 0 var(--ctl-pad);
+  border-color: var(--id-line-strong);
+  border-radius: var(--radius-key);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
@@ -358,16 +298,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.skip::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - max(100%, var(--ctl-hit))) / 2) 0;
-}
-
 @media (hover: hover) {
   .skip:hover:not(:disabled) {
     background: var(--id-glass-hover);
-    border-color: var(--id-text-soft);
+    border-color: var(--c-cream-soft);
   }
 }
 
@@ -383,4 +317,65 @@
 .skip:disabled {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
+}
+
+/* ---------- Row ---------- */
+/*
+ * A pressable surface that holds more than a word: a list row, an option
+ * tile, an app tile, a place band, a story card. v2's row surface, with the
+ * family's states; its layout stays the screen's own. 44 px is its floor.
+ */
+.row {
+  composes: row from './surface.module.css';
+  position: relative;
+  min-height: var(--touch-min);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--c-night-rise);
+    border-color: var(--id-line-strong);
+  }
+}
+
+.row:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.row:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.row:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ---------- Shared states ---------- */
+
+/* Chosen: a bright edge on a lifted face, never gold. */
+.selected {
+  background: var(--c-night-rise);
+  border-color: var(--c-cream);
+  box-shadow: inset 0 0 0 1px var(--c-cream);
+}
+
+/* There but not open now: a shut door, a closed counter. Still pressable,
+   so it can say why. */
+.shut {
+  opacity: 0.55;
+  border-style: dashed;
 }

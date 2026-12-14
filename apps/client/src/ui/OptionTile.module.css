@@ -9,6 +9,7 @@
  */
 
 .tile {
+  composes: row from './family.module.css';
   position: relative;
   display: flex;
   flex-direction: column;
@@ -17,21 +18,7 @@
   gap: var(--s-1);
   width: 100%;
   min-width: 76px;
-  min-height: 96px;
   padding: var(--s-2);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-key);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--shadow-ambient);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
 }
 
 .art {
@@ -75,57 +62,9 @@
   line-height: 1.1;
 }
 
-@media (hover: hover) {
-  .tile:hover:not(:disabled) {
-    border-color: var(--c-gold-deep);
-    color: var(--c-cream);
-    background: var(--c-night-rise);
-  }
-}
-
-.tile:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--c-night-deep),
-    var(--shadow-press);
-}
-
-.tile:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--focus-ring);
-}
-
 /* Chosen: a gold ring, a lit face and a gold lip to stand on. */
 .selected {
-  border-color: var(--c-gold);
-  background: var(--c-night-rise);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-gold-deep),
-    0 0 0 2px color-mix(in srgb, var(--c-gold) 45%, transparent),
-    var(--shadow-ambient);
-}
-
-.selected .art {
-  background: color-mix(in srgb, var(--c-ink) 28%, transparent);
-}
-
-.selected .note {
-  color: var(--c-gold-light);
-}
-
-.selected:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--c-gold-deep),
-    var(--shadow-press);
-}
-
-.selected:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-gold-deep),
-    var(--focus-ring);
+  composes: selected from './family.module.css';
 }
 
 /*
@@ -133,10 +72,6 @@
  * a cursor is the one signal a phone does not have: on touch a disabled tile
  * was indistinguishable from a live one and answered a press with nothing.
  */
-.tile:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
-}
 
 .locked {
   filter: grayscale(0.5);

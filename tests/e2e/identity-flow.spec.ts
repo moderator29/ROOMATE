@@ -142,3 +142,53 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   );
   expect(strays).toBe(0);
 });
+
+test('story card, stage and decision wear the family', async ({ page }) => {
+  test.setTimeout(180_000);
+  /* A save with chapter one's first two missions done, so the tab is on offer. */
+  const story = JSON.stringify({
+    version: 1,
+    active: null,
+    done: ['c1-key-and-note', 'c1-fridge'],
+    owed: [],
+    paid: ['c1-key-and-note', 'c1-fridge'],
+    flags: [],
+    choices: {},
+    trust: {},
+  });
+  await seed(page);
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.story.v1', ${JSON.stringify(story)})`,
+  );
+  await page.goto('/#play');
+  await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
+
+  await page.getByTestId('go-key').click();
+  await page.getByTestId('go-to-late-shelf').click();
+  const offer = page.getByTestId('story-offer');
+  await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 60_000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `docs/screens/lane25/story-offer-${size(page)}.png` });
+
+  await offer.click();
+  await expect(page.getByTestId('story-title')).toBeVisible();
+  await expect(page.getByTestId('story-skip-scene')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `docs/screens/lane25/story-title-${size(page)}.png` });
+
+  const stage = page.getByTestId('story-stage');
+  for (let i = 0; i < 12; i += 1) {
+    if ((await stage.getAttribute('data-stage')) === 'decision') break;
+    await stage.click({ position: { x: 200, y: 160 } });
+    await page.waitForTimeout(150);
+  }
+  await expect(page.getByTestId('story-decision')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `docs/screens/lane25/story-decision-${size(page)}.png` });
+
+  /* Every choice on the stage is a family row: v2's row surface and corner. */
+  const option = page.locator('[data-testid^="story-option-"]').first();
+  const radius = await option.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  expect(radius).toBe(await token(page, '--radius-m'));
+});

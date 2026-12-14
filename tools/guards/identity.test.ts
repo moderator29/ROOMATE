@@ -103,11 +103,13 @@ describe('one control family, every state drawn', () => {
     expect(has('.control.loading:disabled')).toBe(true);
   });
 
-  it('gives every member a 44 px touch area', () => {
-    for (const base of ['control', 'iconKey', 'chipPressable', 'skip']) {
-      const block = family.slice(family.indexOf(`.${base}::after`));
-      expect(block.slice(0, 200)).toContain('var(--ctl-hit)');
-    }
+  it("gives every member v2's 44 px reach", () => {
+    const reach = (base: string, recipe: string): boolean =>
+      new RegExp(
+        `\\.${base} \\{\\n  composes: [\\w ]*\\b${recipe}\\b[\\w ]* from './surface\\.module\\.css'`,
+      ).test(family);
+    for (const base of ['control', 'iconKey', 'skip']) expect(reach(base, 'reach')).toBe(true);
+    expect(reach('chipPressable', 'reachChip')).toBe(true);
   });
 
   it.each(['Button', 'IconButton', 'Chip'])('%s is built from the family', (name) => {
@@ -145,20 +147,49 @@ describe('one motion language', () => {
   });
 });
 
-describe('raw buttons only go down', () => {
+describe('buttons outside the family only go down', () => {
   /*
-   * Hand-styled <button> elements outside the control family, counted on
-   * 14 December when the family landed. Each is a screen's own markup and a
-   * Lane 5 restyle: compose `control`, `iconKey` or `chip` from
-   * `ui/family.module.css` in that screen's stylesheet, then lower this.
+   * A hand-written <button> belongs to the family when the first class it is
+   * given composes a member from `ui/family.module.css` (in its own sheet,
+   * so its layout stays its own). The shared components that pass a class
+   * built from the family are members by construction.
    */
-  const BASELINE = 102;
+  const MEMBERS = new Set(['ui/Button.tsx', 'ui/Chip.tsx', 'ui/IconButton.tsx']);
+  /* The two-browser network harness at /net.html: not a screen a player reaches. */
+  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$/;
+  /*
+   * Counted on 14 December after the family landed on Lane 5's v2. Each is
+   * a sweep item (IDENTITY.md §11); the number may fall, never rise.
+   */
+  const BASELINE = 8;
+
+  function outside(): string[] {
+    const found: string[] = [];
+    for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
+      const name = relative(CLIENT, path).split('\\').join('/');
+      if (MEMBERS.has(name) || HARNESS.test(name)) continue;
+      const source = read(path);
+      const sheets = new Map(
+        [...source.matchAll(/import (\w+) from '([^']+\.module\.css)'/g)].map((m) => [
+          m[1] ?? '',
+          join(path, '..', m[2] ?? ''),
+        ]),
+      );
+      for (const button of source.matchAll(/<button\b[\s\S]*?>/g)) {
+        const first = /className=\{[^}]*?\b(\w+)\.(\w+)/.exec(button[0]);
+        const sheet = first ? sheets.get(first[1] ?? '') : undefined;
+        const css = sheet === undefined ? '' : read(sheet);
+        const rule = new RegExp(
+          `\\.${first?.[2] ?? '-'} \\{[^}]*composes:[^;]*family\\.module\\.css`,
+        );
+        if (!rule.test(css)) found.push(`${name} ${first?.[2] ?? '(no class)'}`);
+      }
+    }
+    return found;
+  }
 
   it(`has at most ${String(BASELINE)}`, () => {
-    const count = files(CLIENT, (n) => n.endsWith('.tsx'))
-      .map((path) => (read(path).match(/<button\b/g) ?? []).length)
-      .reduce((a, b) => a + b, 0);
-    expect(count).toBeLessThanOrEqual(BASELINE);
+    expect(outside().length).toBeLessThanOrEqual(BASELINE);
   });
 });
 

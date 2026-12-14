@@ -6,10 +6,28 @@ The founder's words, 14 December late night: _"the icons looks buttons the flows
 
 What we match: the compact charcoal-glass controls in `docs/refs/benchmark/2026-12-14/05-interior-ringlight.png` and `02-pool-garden-landscape.png` (thin white glyphs, rounded dark pills, very little chrome over a bright 3D frame), on the neutral base ruled in DECISIONS 14 December 19:00. We take the quality, never the layout.
 
+## 0. One system with design system v2 (reconciled 14 December, late night)
+
+Lane 5's design system v2 is the base; this family is the layer on top. Where the two disagreed, BUILD-FLOW ruling 4 and the 19:00 neutral base decided, and the choice is written here for Lane 5:
+
+| Question                  | v2                                                    | Family before                     | Now                                                                                                                              |
+| ------------------------- | ----------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Surface of a control      | `surface.module.css` `glass` (in play), `row` (lists) | its own charcoal glass            | Family members **compose** v2's `glass`/`row`; the family adds only kind and states                                              |
+| 44 px touch               | v2 `reach` / `reachChip` (an invisible margin)        | its own `::after`                 | v2's `reach`; the family's `::after` is gone                                                                                     |
+| Key size                  | `--key` 40 (36 short), `--chip` 28, `--icon` 18       | `--ctl-h` 40/38                   | v2's `--key`, `--chip`; `--ctl-h` is an alias of `--key`                                                                         |
+| Corner                    | `--radius-key` 10, `--radius-pill` 8                  | 12 / 8                            | v2's                                                                                                                             |
+| Primary action            | `--c-gold`, now off-white on charcoal                 | gold gradient                     | **Off-white on charcoal** (19:00: core buttons neutral). Real gold is v2's `--c-earned`, for things earned only, never a control |
+| Lip, bevel, sheen on keys | kept from 9 December                                  | removed                           | **Removed** (the "new clean looks"); pressed is a 0.96 scale on `--motion-press`                                                 |
+| Motion                    | `--dur-*`, `--ease-*`                                 | `--motion-*`, `--ease-enter/exit` | Both exist; controls and flows use `--motion-*`. Folding `--dur-*` into one set is the next [25] item                            |
+| Night                     | none                                                  | own ink tokens                    | The family redefines v2's `--c-night*`, `--c-scrim` and `--c-cream` under `html[data-hour='evening'                              | 'night']`, so every v2 surface follows the hour |
+| Place colour              | `themes.css` `--theme-accent`                         | none                              | v2's, unchanged: accents only                                                                                                    |
+
+`styles/global.css` imports `tokens.css`, `themes.css`, then `identity.css`.
+
 ## 1. Principles
 
 1. **The world is the colour.** Controls are neutral: near-black and charcoal glass, off-white type, hairline edges. Place colour is an accent layer (Lane 5's theme layer). Purple stays in the logo and the loading identity only.
-2. **Gold means one thing.** The single primary action on a screen, and anything earned. Never a surface, never a filter, never "selected".
+2. **Gold means earned.** Real gold (`--c-earned`) is for coins, rewards and milestones only. The single primary action is the off-white key. Never a surface, never a filter, never "selected".
 3. **Small and sharp.** Controls are 36 to 40 px to the eye inside a 44 px touch area. Icons are 18 px. Chips are 28 px. Text never under 14 px.
 4. **Every state is drawn.** Rest, hover, pressed, disabled, loading. Hover is a bonus for pointers; nothing depends on it.
 5. **Nothing pops.** Arrivals decelerate in, departures accelerate out and take less time. A hand-over between places passes through a veil.
@@ -35,7 +53,7 @@ One sheet, `apps/client/src/ui/family.module.css`, and three components built fr
 
 | Member    | Face                                         | Size to the eye          | Use                                           |
 | --------- | -------------------------------------------- | ------------------------ | --------------------------------------------- |
-| Primary   | Gold face, dark type, 1 px inner top light   | 40 (s 36, l 44, hero 48) | The one action that matters on this screen    |
+| Primary   | Off-white face, dark type (v2 `--c-gold`)    | 40 (s 36, l 44, hero 44) | The one action that matters on this screen    |
 | Secondary | Charcoal glass, hairline edge, off-white     | 40                       | Every other worded action                     |
 | Ghost     | No face; soft type, a faint fill on hover    | 40                       | Tertiary: "Not now", "Skip", inline links     |
 | Danger    | Deep red face                                | 40                       | Throws something away                         |
@@ -48,14 +66,14 @@ Shape: 12 px corner on controls, 8 px on chips. One 1 px edge. One soft shadow. 
 
 States, the same for every member:
 
-| State    | What changes                                                                                 |
-| -------- | -------------------------------------------------------------------------------------------- |
-| Rest     | The face                                                                                     |
-| Hover    | The glass lifts a step and the edge brightens (gold faces brighten 6%). Pointer devices only |
-| Pressed  | Scales to 0.96 in `--motion-press`, shadow tightens (gold darkens 6%)                        |
-| Focus    | A 2 px off-white ring on a 2 px dark gap: visible on glass and on a bright frame             |
-| Disabled | 38% opacity, no shadow, `not-allowed`                                                        |
-| Loading  | Keeps its colour and its label; a ring takes the icon's place; presses are blocked           |
+| State    | What changes                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| Rest     | The face                                                                                          |
+| Hover    | The glass lifts a step and the edge brightens (the off-white face lightens). Pointer devices only |
+| Pressed  | Scales to 0.96 in `--motion-press`, shadow tightens (gold darkens 6%)                             |
+| Focus    | A 2 px off-white ring on a 2 px dark gap: visible on glass and on a bright frame                  |
+| Disabled | 38% opacity, no shadow, `not-allowed`                                                             |
+| Loading  | Keeps its colour and its label; a ring takes the icon's place; presses are blocked                |
 
 Touch: every member's `::after` extends the hit area to 44 px however small the face.
 
@@ -92,13 +110,13 @@ Code that must wait for an animation reads the token (`ui/motion.ts`, `motionMs(
 
 Ruled 14 December (Cloud D message): night in the world and the interface at night are one uniform look, with Lanes 2 and 5. The world supplies the light; the interface steps back so the lit windows, lamps and neon carry the frame.
 
-| Token  | Day                  | Evening (dusk)    | Night                                                   |
-| ------ | -------------------- | ----------------- | ------------------------------------------------------- |
-| Glass  | charcoal, 80% opaque | 76%               | blue-black, 70% opaque: more of the scene shows through |
-| Type   | warm off-white       | neutral off-white | moonlit white, cooler soft and faint greys              |
-| Edges  | white 12% / 24%      | as day            | cool white 11% / 22%                                    |
-| Gold   | full                 | full              | stepped down a tone so it glows, never glares           |
-| Shadow | soft                 | soft              | deeper, so controls lift off a dark scene               |
+| Token       | Day                  | Evening (dusk)    | Night                                                   |
+| ----------- | -------------------- | ----------------- | ------------------------------------------------------- |
+| Glass       | charcoal, 80% opaque | 76%               | blue-black, 70% opaque: more of the scene shows through |
+| Type        | warm off-white       | neutral off-white | moonlit white, cooler soft and faint greys              |
+| Edges       | white 12% / 24%      | as day            | cool white 11% / 22%                                    |
+| Primary key | off-white            | off-white         | moonlit white, so it glows, never glares                |
+| Shadow      | soft                 | soft              | deeper, so controls lift off a dark scene               |
 
 How: the in-world HUDs write the sim clock's phase to `html[data-hour]` (`ui/useInterfaceHour.ts`), and `styles/identity.css` redefines the identity tokens for `evening` and `night`. Every family member already transitions its colours on `--motion-state`, so dusk eases in. Rules for night screens: no white panels; place colour (neon, lit signage) stays an accent; numbers and text keep 4.5:1 on the night glass; the flow veil and loading identity are already night-dark, so a night hand-over has no flash. Lane 2 owns the night scene's light; Lane 5 tints its screens from the same `data-hour`.
 
@@ -118,7 +136,7 @@ Lane 4 builds streaks (`docs/design/PHONE-AND-STREAKS.md`); this is how they loo
 Lane 11's 50 brands (`packages/content/src/brands/`, `docs/world/BRANDS.md`) live in the world: signs, packaging, uniforms, menus. The ROOMATE interface identity is the frame the player acts through. The two must never be confused.
 
 - **A brand mark is never a control glyph.** Family icons are outlines; brand marks are filled shapes. A brand's flat interface mark (`flatMarkSvg(brand, 'interface')`) only ever appears on a **brand tile**: its own rounded square in the brand's paper or primary colour, 24 px or larger, with the brand's clear space, beside the brand's name. It never sits in an icon key, a button's icon slot, the HUD's status edge or a tab.
-- **Gold on a control means ROOMATE.** The gold face (gradient, inner top light, control shape) is reserved for the one primary action and things earned. A brand's own yellow or gold stays inside its tile, its sign and its packaging; a "Buy" on a brand's menu is a family primary, not a button in the brand's colours.
+- **The control shape means ROOMATE.** The off-white primary key and the earned gold are the interface's; a brand's own yellow or gold stays inside its tile, its sign and its packaging; a "Buy" on a brand's menu is a family primary, not a button in the brand's colours.
 - **The glass is ours.** Brand panels (a till screen, a clinic display, a menu board, per the 17:25 "choices look like the place" entry) are drawn as the place's object, with a brand header, inside a family sheet; they do not borrow the charcoal glass, the hairline edge or the off-white type as their own look.
 
 **Marks that sit close to the interface palette** (CIELAB distance under 14 from the interface gold, or a primary within 6 of the charcoal glass, measured on 35f271c). None is a breach on its own; each is a brand that must stay on its tile:

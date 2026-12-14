@@ -164,6 +164,60 @@ export const AUDIO_LEVELS = {
   toneWard: 0.3,
   monitorBeep: 0.16,
   callChime: 0.3,
+
+  /*
+   * --- Lane 29's library, 14 December (`docs/design/SOUND-CATALOGUE.md`).
+   * Every new file peaks at -3.5 dBFS like the recorded foley, so these sit
+   * beside the old levels of the same kind.
+   *
+   * Barefoot first: a pad is softer than a shoe, so the pads sit a shade
+   * under `stepWalk` and the run lifts them (`BAREFOOT_RUN`).
+   */
+  padBoard: 0.15,
+  padRug: 0.13,
+  padTile: 0.15,
+  padStone: 0.16,
+  padGrass: 0.2,
+  // Crossings: a door is a door wherever it is, so these match `doorOpen`.
+  glassDoorOpen: 0.3,
+  glassDoorClose: 0.32,
+  frontDoorKnob: 0.34,
+  doorUnlock: 0.34,
+  garageDoor: 0.28,
+  liftDoorOpen: 0.26,
+  liftDoorClose: 0.26,
+  liftDing: 0.28,
+  // Appliances: loops under the room, never over it.
+  fanLoop: 0.16,
+  fanOn: 0.26,
+  fanOff: 0.26,
+  acHum: 0.16,
+  acOn: 0.24,
+  acOff: 0.24,
+  // Weather. The beds are ridden by `WIND_BED`; thunder is a scatter.
+  windLight: 0.3,
+  windStrong: 0.42,
+  thunder: 0.5,
+  thunderIndoor: 0.4,
+  // Night beds per district (Market Row by the hour, the square by distance).
+  toneRowNight: 0.32,
+  toneSquareNight: 0.3,
+  toneLarkhillNight: 0.3,
+  toneOldLanesNight: 0.34,
+  toneHillcrestNight: 0.3,
+  toneTowerQuayNight: 0.3,
+  toneLampsideNight: 0.32,
+  toneGreenNight: 0.32,
+  // Crowd walla by density (`WALLA_TIERS`): under the place, never over it.
+  wallaOutSparse: 0.22,
+  wallaOutBusy: 0.26,
+  wallaOutPacked: 0.28,
+  wallaInSparse: 0.22,
+  wallaInBusy: 0.24,
+  wallaInPacked: 0.26,
+  // Fairlight Square, ridden by distance (`SQUARE_TONE`).
+  toneGarden: 0.42,
+  toneFountain: 0.24,
 } as const satisfies Record<string, number>;
 
 export type AudioLevelName = keyof typeof AUDIO_LEVELS;
@@ -191,6 +245,13 @@ export const AUDIO_PITCH_SPREAD = {
   stepRugRun: 0.1,
   typing: 0.06,
   scrub: 0.08,
+  padBoard: 0.08,
+  padRug: 0.08,
+  padTile: 0.08,
+  padStone: 0.08,
+  padGrass: 0.1,
+  thunder: 0.12,
+  thunderIndoor: 0.12,
 } as const satisfies Partial<Record<AudioLevelName, number>>;
 
 /** The mixer's own behaviour. */
@@ -326,6 +387,15 @@ export const AMBIENT_SCATTERS: readonly AmbientScatter[] = [
     rate: [0.95, 1.05],
   },
   // Through the window: the street the flat is above.
+  {
+    sound: 'thunderIndoor',
+    scene: 'flat',
+    hours: [0, 24],
+    gap: [80, 240],
+    gain: [0.25, 0.5],
+    rate: [0.85, 1.05],
+    weather: 'wet',
+  },
   {
     sound: 'carPass',
     scene: 'flat',
@@ -545,6 +615,29 @@ export const AMBIENT_SCATTERS: readonly AmbientScatter[] = [
     gain: [0.1, 0.26],
     rate: [0.9, 1.1],
   },
+  /*
+   * Thunder in the rain (Lane 29). Far apart on purpose: a storm that
+   * cracks every half a minute is a sound effect, one that rolls every few
+   * minutes is weather. Through the walls of the flat it is low-passed.
+   */
+  {
+    sound: 'thunder',
+    scene: 'street',
+    hours: [0, 24],
+    gap: [70, 220],
+    gain: [0.25, 0.5],
+    rate: [0.85, 1.05],
+    weather: 'wet',
+  },
+  {
+    sound: 'thunder',
+    scene: 'market',
+    hours: [0, 24],
+    gap: [70, 220],
+    gain: [0.25, 0.5],
+    rate: [0.85, 1.05],
+    weather: 'wet',
+  },
   {
     sound: 'bird1',
     scene: 'market',
@@ -616,6 +709,12 @@ export const AMBIENT_BEDS: readonly AmbientBed[] = [
   { sound: 'toneCrickets', scene: 'street', hours: [20, 5], gain: 0.6, weather: 'dry' },
   { sound: 'toneBirdsong', scene: 'market', hours: [5, 10], gain: 0.35, weather: 'dry' },
   { sound: 'toneCrickets', scene: 'market', hours: [21, 5], gain: 0.45, weather: 'dry' },
+  /*
+   * The air conditioners on the facades on a warm dry afternoon (Lane 29):
+   * a low mechanical hum under the street, the way a city in summer sounds.
+   */
+  { sound: 'acHum', scene: 'street', hours: [11, 20], gain: 0.35, weather: 'dry' },
+  { sound: 'acHum', scene: 'market', hours: [11, 20], gain: 0.3, weather: 'dry' },
   // Inside a venue: the room, and whatever is playing in it.
   { sound: 'toneVenue', scene: 'venue', hours: [0, 24], gain: 1 },
   { sound: 'toneVenueMusic', scene: 'venue', hours: [0, 24], gain: 0.7 },

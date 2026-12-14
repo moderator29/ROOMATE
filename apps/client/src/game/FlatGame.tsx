@@ -51,6 +51,7 @@ import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
+import { ApplianceTone } from '../audio/ApplianceTone.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
@@ -89,6 +90,7 @@ import { GameApiProvider } from './GameApiContext.tsx';
 import { PlayNet } from '../net/play/PlayNet.tsx';
 import { PlayPresence } from '../net/play/PlayPresence.tsx';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
+import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -522,6 +524,8 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
+            {/* The room's machines, by distance: a fan, a vending machine. */}
+            <ApplianceTone motion={motion} objects={interior.objects} />
             {inMend ? (
               <>
                 {/* The Mend has its own people and its own sound. */}
@@ -596,6 +600,7 @@ export function FlatGame({
         />
         <Joystick onChange={input.setStick} side={stickSide} />
         <PlayNetBar selfAt={focus} />
+        <ContextTheme />
         {inFlat ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

@@ -70,28 +70,11 @@
 }
 
 .close {
+  composes: iconKey from '../../ui/family.module.css';
+  composes: row from '../../ui/surface.module.css';
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
-}
-
-.close:hover {
-  background: var(--c-night-rise);
-  color: var(--c-cream);
-}
-
-.close:active {
-  transform: translateY(1px);
 }
 
 /* -------------------------------------------------------------- the card */
@@ -282,14 +265,12 @@
 }
 
 .prizeMark {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 38px;
   height: 38px;
   flex: 0 0 auto;
-  border-radius: var(--radius-m);
-  border: var(--outline-w) solid var(--c-night-line);
-  background: var(--c-night-lift);
 }
 
 .cup {

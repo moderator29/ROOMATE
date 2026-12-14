@@ -11,79 +11,33 @@
 }
 
 .centre {
+  composes: iconKey from './family.module.css';
   position: absolute;
   left: 0;
   top: 0;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
-  border: 3px solid var(--c-ink);
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--shadow-glow),
-    var(--shadow-ambient);
-  transition:
-    transform var(--dur-base) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
   z-index: 2;
-}
-
-@media (hover: hover) {
-  .centre:hover {
-    filter: brightness(1.06);
-  }
-}
-
-.centre:active {
-  transform: translate(-50%, calc(-50% + var(--bevel-h)));
-  box-shadow:
-    0 0 0 var(--c-gold-deep),
-    var(--shadow-press);
-}
-
-.centre:focus-visible {
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--focus-ring);
 }
 
 .open .centre {
   transform: translate(-50%, -50%) scale(0.94);
 }
 
-.open .centre:active {
-  transform: translate(-50%, calc(-50% + var(--bevel-h))) scale(0.94);
-}
-
 .item {
+  composes: iconKey from './family.module.css';
   position: absolute;
   left: 0;
   top: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c-night-deep) 96%, transparent);
-  color: var(--c-cream);
-  font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 700;
   white-space: nowrap;
-  box-shadow: var(--shadow-card);
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
   animation: fly var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * var(--stagger));
-  transition:
-    filter var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
 }
 
 /*
@@ -110,26 +64,6 @@
   box-shadow:
     0 var(--bevel-h) 0 var(--c-night-deep),
     var(--focus-ring);
-}
-
-@media (hover: hover) {
-  .item:hover:not(:disabled) {
-    filter: brightness(1.25);
-    border-color: var(--c-gold-deep);
-  }
-}
-
-.item:active:not(:disabled) {
-  box-shadow: var(--shadow-press);
-}
-
-.item:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.item:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .icon {
@@ -184,4 +118,12 @@
   box-shadow:
     0 var(--bevel-h) 0 var(--c-night-deep),
     var(--focus-ring);
+}
+
+/* Drawn at its size, pressed at 44 at least (design system v2). */
+.centre::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch-min)) / 2));
+  border-radius: inherit;
 }

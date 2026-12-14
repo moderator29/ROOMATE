@@ -31,54 +31,19 @@
 }
 
 .portal {
+  composes: row from '../../ui/family.module.css';
   display: inline-flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-4);
-  border: var(--outline-w) solid var(--c-gold-deep);
-  border-radius: var(--radius-pill);
-  background-color: var(--c-gold);
-  background-image: var(--sheen);
-  box-shadow: var(--shadow-card);
-  color: var(--c-gold-ink);
-  font-family: var(--font-display);
   font-size: var(--t-body);
-  font-weight: 700;
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
   animation: portalRise var(--dur-base) var(--ease) backwards;
-}
-
-.portal:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--c-gold) 88%, var(--c-cream));
-}
-
-.portal:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
-}
-
-.portal:disabled {
-  opacity: 0.55;
-  cursor: default;
-  box-shadow: none;
 }
 
 /* A door that will not open is not gold: it is quiet, and it says why. */
 .shut {
-  border-color: var(--c-night-line);
-  background-color: var(--c-night-lift);
-  background-image: none;
-  color: var(--c-cream-soft);
-}
-
-.shut:hover:not(:disabled) {
-  background-color: var(--c-night-lift);
+  composes: shut from '../../ui/family.module.css';
 }
 
 .icon {
@@ -102,16 +67,13 @@
 
 /* The one line a shut door answers with. Sits above the pills, not over them. */
 .refusal {
+  composes: float from '../../ui/surface.module.css';
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4));
   bottom: calc(var(--safe-bottom) + 238px);
   z-index: 4;
   max-width: min(280px, 72vw);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night);
-  box-shadow: var(--shadow-ambient);
   color: var(--c-cream);
   font-family: var(--font-text);
   font-size: var(--t-small);

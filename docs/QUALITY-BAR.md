@@ -50,3 +50,22 @@ Before calling anything done: a screenshot at 844x390 from the low third-person 
 
 - `1ce1749c-*.jpg` adds the same city at street level and from a driver's seat, and a night city with wet neon streets and cars. His words: "the city views looking at building everything areas houses etc… that's the quality bar in looks, not looking like mainly sims game anymore but… it's all still there". Every life-sim system stays. The look leaves the toy-box room view behind for a real city seen at eye level.
 - `docs/refs/founder-bugs/2026-12-14/inside-wardrobe.png`: the character stands inside the wardrobe, dithered through it. It is a collision bug (Lane 6, Lane 7), not a camera fade. The dialogue list also sits over the scene and the characters (Lane 5).
+
+## Added 17:25: colour that follows the place
+
+His words: "This yellow and white branding… make them not feel like this anymore but real world, but still keeping the color flow… different color around the entire experience depending on how it's and the flow."
+
+- No more cream cards with gold circles on every screen. The interface should feel like the real objects and signs of each place: glass, metal, paper, lit signage.
+- **Context themes.** The brand stays as the base (deep purple surface, gold for the one action that matters), but each place and activity tints the interface with its own palette:
+  - Hospital: clean teal and white.
+  - Airport: cool slate and signal yellow.
+  - Night out: neon magenta and cyan on near-black.
+  - Market: warm terracotta and canvas.
+  - Forest: moss and bark.
+  - Beach: sand and sea.
+  - Snow region: ice blue.
+  - The phone: its own OS look.
+  - Home: warm neutrals.
+    The theme moves smoothly as the player moves.
+- **Choices look like the place.** At a shop counter they read like a till screen; in the hospital, like a clinic display. Text stays readable, and touch targets stay 44 px.
+- Gold is kept for the single primary action and anything earned. It is not a background colour.

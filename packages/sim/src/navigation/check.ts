@@ -6,8 +6,16 @@
  * that forgets the registry fails the build here, not on a player's map.
  */
 
+import { PLACE_CATEGORY_ORDER, PLACE_PURPOSES } from '@roomate/content';
 import { kindOfId } from './places.js';
 import { buildRegistry, type RegistryInput } from './registry.js';
+
+/**
+ * The categories a record may be filed under: the founder's eight filters,
+ * and `area` for a city or a district. The map and the copilot (Lane 24)
+ * file places by this one field, so no record may be without one.
+ */
+const FILED = new Set<string>(PLACE_CATEGORY_ORDER);
 
 /** Kinds that are always destinations: you can open a city or a district. */
 const AREA_KINDS = new Set(['city', 'district']);
@@ -22,6 +30,9 @@ export function registryProblems(input: RegistryInput): readonly string[] {
     if (!places.has(entry.place)) {
       problems.push(`Destination ${entry.place} has no place behind it.`);
       continue;
+    }
+    if (!Object.hasOwn(PLACE_PURPOSES, entry.purpose)) {
+      problems.push(`Destination ${entry.place} is filed under no category.`);
     }
     const trades = input.venueHours.has(entry.place);
     if (entry.hours === 'venue' && !trades) {
@@ -57,6 +68,14 @@ export function registryProblems(input: RegistryInput): readonly string[] {
 
   const registry = buildRegistry(input);
   for (const record of registry.records) {
+    const isArea = record.kind === 'city' || record.kind === 'district';
+    if (!FILED.has(record.filter)) {
+      problems.push(`Destination ${record.id} is filed under no category.`);
+    } else if ((record.filter === 'area') !== isArea) {
+      problems.push(
+        `Destination ${record.id} is filed as ${record.filter}, which does not fit a ${record.kind}.`,
+      );
+    }
     if (record.source !== 'place' || record.status !== 'open') continue;
     if (record.kind === 'city' || record.kind === 'country') continue;
     if (record.reachedBy.length === 0) {

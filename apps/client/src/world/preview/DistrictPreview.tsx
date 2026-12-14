@@ -42,7 +42,7 @@ import { parkedVehiclesOf } from '../transit/parked.ts';
 import { Traffic } from '../transit/Traffic.tsx';
 import { SquareView } from '../SquareView.tsx';
 import { Planting } from '../landscape/Planting.tsx';
-import { MARKET_ROW_PLANTING } from '../landscape/marketRowPlanting.ts';
+import { MARKET_ROW_PLANTING } from '../marketRow.ts';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */

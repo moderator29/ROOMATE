@@ -11,7 +11,7 @@
  * turning once he is going.
  *
  * It also keeps a six-frame strip of the walk toward the camera, 150 ms
- * apart, in `docs/screens/motion/walk-down-*.png`.
+ * apart, in `docs/screens/motion/walk-down-*.jpg`.
  */
 
 import { mkdir } from 'node:fs/promises';

@@ -18,11 +18,13 @@ import {
   crownOf,
   distanceToBounds,
   hasCrown,
+  plantObstacles,
   pointsAlong,
 } from './keepout.js';
 import { districtPlanting, keepoutsOf } from './district.js';
 import {
   chooseSpecies,
+  grow,
   hedgeAlong,
   plantAlong,
   plantSlot,
@@ -32,7 +34,7 @@ import {
   scatterIn,
   vergeAlong,
 } from './rules.js';
-import type { Keepouts, PlantRecord, PlantingContext } from './types.js';
+import { NO_KEEPOUTS, type Keepouts, type PlantRecord, type PlantingContext } from './types.js';
 
 /**
  * A residential street, laid out the way the duplex reference is: a road
@@ -376,7 +378,9 @@ describe('plantSlot, the one call for a slot', () => {
     expect(
       plants.filter((p) => hasCrown(p) || SPECIES[p.species].form === 'tropical').length,
     ).toBeGreaterThan(0);
-    expect(plants.every((p) => p.y === 21 && p.container === 'planter')).toBe(true);
+    expect(plants.every((p) => p.y === 21 && (p.soil ?? 0) > 0)).toBe(true);
+    /* Each planted edge is one long planter, drawn once. */
+    expect(plants.filter((p) => p.planterBox !== undefined)).toHaveLength(2);
   });
 
   it('runs a green wall along the slot', () => {
@@ -463,5 +467,59 @@ describe("neat streets: planting keeps the road kit's even rhythm", () => {
       { x: 90, z: 0 },
     );
     expect(new Set(gaps(park).map((g) => g.toFixed(3))).size).toBeGreaterThan(1);
+  });
+});
+
+describe('blossom is an accent', () => {
+  it('lets at most one flowering tree in six stand in a street run', () => {
+    const open: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+    const trees = plantAlong(
+      { id: 'accent', band: 'temperate', setting: 'residential', keepouts: open },
+      { x: 0, z: 0 },
+      { x: 300, z: 0 },
+    );
+    const flowering = trees.filter((t) => SPECIES[t.species].flower !== undefined).length;
+    expect(flowering).toBeLessThanOrEqual(Math.ceil(trees.length / 6));
+  });
+});
+
+describe('plants in containers stay in proportion', () => {
+  it('never lets a low plant spill wider than its planter or pot', () => {
+    const open: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+    const points = Array.from({ length: 40 }, (_, i) => ({ x: i * 3, z: 0, y: 4 }));
+    for (const container of ['planter', 'pot'] as const) {
+      const planted = plantersAt(
+        { id: `c-${container}`, band: 'warm-coast', setting: 'roof-terrace', keepouts: open },
+        points,
+        { container },
+      );
+      for (const p of planted) {
+        if (hasCrown(p)) continue;
+        expect(p.spread, p.species).toBeLessThanOrEqual(container === 'pot' ? 0.85 : 1.25);
+      }
+    }
+  });
+});
+
+describe('planting blocks the player', () => {
+  it('blocks at the trunk, along a hedge and at a planter, not under the crown or at a grass tuft', () => {
+    const tree = grow('ob-tree', 'street-plane', { x: 0, z: 0 });
+    const hedge = hedgeAlong(
+      { id: 'ob-hedge', band: 'temperate', setting: 'front-garden', keepouts: NO_KEEPOUTS },
+      { x: 10, z: 0 },
+      { x: 20, z: 0 },
+    );
+    const tuft = grow('ob-grass', 'feather-grass', { x: 30, z: 0 });
+    const tub = grow('ob-tub', 'round-box', { x: 40, z: 0 }, { container: 'planter', soil: 0.6 });
+    const roof = grow('ob-roof', 'young-birch', { x: 50, z: 0, y: 12 });
+    const boxes = plantObstacles([tree, ...hedge, tuft, tub, roof]);
+    const blocks = (x: number, z: number): boolean =>
+      boxes.some((b) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ);
+    expect(blocks(0, 0)).toBe(true);
+    expect(blocks(1.5, 0)).toBe(false);
+    expect(blocks(15, 0)).toBe(true);
+    expect(blocks(30, 0)).toBe(false);
+    expect(blocks(40, 0)).toBe(true);
+    expect(blocks(50, 0)).toBe(false);
   });
 });

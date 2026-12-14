@@ -5,7 +5,7 @@
  * none: `Footsteps` was mounted inside `HouseScene` only, so the front door
  * was the point where the game stopped making the one sound a player makes
  * themselves. The city's bed and its rain have been playing out here for a
- * while (`apps/client/src/audio/useCityTone.ts`), which is why the street
+ * while (the sound engine, `apps/client/src/audio/engine/`), which is why the street
  * was not silent — but a bed is weather, not a body. Nothing answered the
  * stick.
  *

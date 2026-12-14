@@ -1,12 +1,11 @@
 /**
  * The five venues of Lampside's nightlife quarter.
  *
- * `docs/design/NIGHTLIFE.md` §2 is the brief for each. Two are the brand
- * bible's (Lane 11): The Deep End and Half Measures keep the bible's id,
- * mark, palette, prices and menu line ids exactly, so when the bible is
- * merged there is one line, not two, and `nightlife.test.ts` can hold them
- * equal. The other three are new and are offered to the bible in this
- * shape.
+ * `docs/design/NIGHTLIFE.md` §2 is the brief for each. All five are in the
+ * brand bible (Lane 11): The Deep End and Half Measures began there, Thin
+ * Air, Loud Neighbours and Small Hours began here and were entered in
+ * `brands/night.ts`. Each keeps its bible id, mark, palette, prices and
+ * menu line ids exactly, and `brands.test.ts` holds the two equal.
  *
  * Every name is invented, read the same in every country, and checked by
  * hand against real venues and chains of its kind. Prices are Coins in
@@ -134,6 +133,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
   },
   {
     id: THIN_AIR,
+    brandId: THIN_AIR,
     name: 'Thin Air',
     kind: 'rooftop',
     street: 'lantern-parade',
@@ -236,6 +236,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
   },
   {
     id: LOUD_NEIGHBOURS,
+    brandId: LOUD_NEIGHBOURS,
     name: 'Loud Neighbours',
     kind: 'live',
     street: 'late-lane',
@@ -446,6 +447,7 @@ export const NIGHT_VENUES: readonly NightVenue[] = [
   },
   {
     id: SMALL_HOURS,
+    brandId: SMALL_HOURS,
     name: 'Small Hours',
     kind: 'late-food',
     street: 'lantern-parade',

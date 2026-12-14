@@ -42,14 +42,19 @@ export interface TransitStop {
 /**
  * Where the player stands to leave: the kerb outside their own door.
  *
- * Two metres out from the building line, which is the pavement in
- * `MARKET_ROW.grid`, so a vehicle pulling in has somewhere to pull in to.
+ * On the north pavement of `street-e2`, just inside the kerb edge. That
+ * street's centre line is z 26 and it is 18 m wide with 2.4 m pavements
+ * (`MARKET_ROW.grid`), so the block edge is z 17, the kerb edge z 19.4, and
+ * the stop stands at z 19. It was at z 26, on the centre line, so the
+ * Loop stopped in the middle of the road (found by Lane 15, 14 December).
  */
+const HOME_KERB_BACK_FROM_ANCHOR_M = 1;
+
 export const HOME_KERB: TransitStop = {
   id: 'block-gate',
   name: 'Block Gate',
   x: MARKET_ROW_ANCHORS.home.x + 4,
-  z: MARKET_ROW_ANCHORS.home.z + 6,
+  z: MARKET_ROW_ANCHORS.home.z - HOME_KERB_BACK_FROM_ANCHOR_M,
   placeId: HOME_BUILDING,
 };
 

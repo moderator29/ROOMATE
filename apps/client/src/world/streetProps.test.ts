@@ -24,34 +24,39 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { BUILD_SCALE, CROWD_KINDS, SPECIES, plantingPalette } from '@roomate/content';
+import {
+  CROWD_KINDS,
+  PERSON_SCALE,
+  SPECIES,
+  TOWNSPERSON_HEIGHT_M,
+  plantingPalette,
+} from '@roomate/content';
 import { dressingParts, type DressingKind, type DressingRecord } from '@roomate/world';
 import { FIGURE } from './life/body.ts';
 
 /** How tall one of the crowd stands, at its kind's own scale, in metres. */
 /*
  * How tall somebody of that build stands on the pavement, with the city's
- * ruler applied. `BUILD_SCALE` is the whole point: the figure is authored a
+ * ruler applied. `PERSON_SCALE` is the whole point: the figure is authored a
  * little over a metre tall and the street's people are scaled up to the
  * ruler the flat's raccoon and the architecture already use, so a prop is
  * measured against the person who will really stand beside it.
  */
 function heightOf(scale: number): number {
-  return (FIGURE.headY + FIGURE.headRadius) * scale * BUILD_SCALE;
+  return (FIGURE.headY + FIGURE.headRadius) * scale * PERSON_SCALE;
 }
 
 /**
- * The person a prop is measured against: the commonest kind in the crowd.
- *
- * Read off the weights rather than named, so a change to the mix moves the
- * measure with it.
+ * The adult a prop's size is judged against: the world's ruler, which the
+ * street was built for. People are drawn smaller than it since 14 December
+ * (`size.ts`); whether they still fit is what `SHORTEST` and `TALLEST` ask.
  */
-const TOWNSPERSON = heightOf(
-  [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0]?.heightScale ?? 1,
-);
+const TOWNSPERSON = TOWNSPERSON_HEIGHT_M;
 
-const SHORTEST = Math.min(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)));
-const TALLEST = Math.max(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)));
+/* Furniture is sized for grown-ups; a child at a counter looks up at it, as in life. */
+const ADULT_KINDS = CROWD_KINDS.filter((kind) => kind.young !== true);
+const SHORTEST = Math.min(...ADULT_KINDS.map((kind) => heightOf(kind.heightScale)));
+const TALLEST = Math.max(...ADULT_KINDS.map((kind) => heightOf(kind.heightScale)));
 
 /**
  * The hip of the shortest person in the city, in metres off the pavement.
@@ -67,7 +72,7 @@ const TALLEST = Math.max(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)
  * ruler goes back on here. Without it the test asks a 0.42 m seat to fit
  * under a hip measured on the old, smaller person.
  */
-const SHORTEST_HIP = (FIGURE.bodyY + FIGURE.hipY) * (SHORTEST / heightOf(1)) * BUILD_SCALE;
+const SHORTEST_HIP = (FIGURE.bodyY + FIGURE.hipY) * (SHORTEST / heightOf(1)) * PERSON_SCALE;
 
 function record(kind: DressingKind): DressingRecord {
   return { id: `${kind}-1`, kind, x: 0, z: 0, rotationY: 0, scale: 1, colour: '#8a7d6a' };

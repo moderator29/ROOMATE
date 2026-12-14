@@ -7,7 +7,7 @@
  * music slider in Settings — separate from effects, so a player who wants
  * the flat's own sounds and no tune can have exactly that.
  *
- * Mounted on the shell beside `useCityTone`, for the same reason: music must
+ * Mounted on the shell beside `useSoundscape`, for the same reason: music must
  * not restart every time a scene remounts. It asks on every route change
  * rather than once, because audio only unlocks inside the player's first tap
  * and a bed started before that would never have begun.

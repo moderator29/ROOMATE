@@ -4,6 +4,8 @@
  * Tuning values live here, never inside system or component code.
  */
 
+import { PERSON_HEIGHT_M } from './size.js';
+
 /*
  * Measured against reference 04, not eyeballed. Sampling the lit areas of
  * that image gives a floor at hue 19-25 and 15% saturation, a wainscot at
@@ -83,11 +85,11 @@ export const PROPS = {
   linenBlue: '#7f97c4',
   linenDeep: '#5d6fa0',
   /**
-   * Bathroom porcelain. Deliberately the same hex as `applianceWhite`: the
-   * flat shares one material per colour, so a near-duplicate costs a draw
-   * call and buys nothing the eye can see.
+   * Bathroom porcelain, a breath off `applianceWhite`. They were one hex to
+   * save a draw call, but an interior's material swap is keyed on colour,
+   * and a home that re-tiles its bathroom must not repaint its fridge.
    */
-  porcelain: '#f6f4ec',
+  porcelain: '#f4f2ea',
   tilePale: '#dfe3dc',
   water: '#9ec9d8',
   /** Cork pinboard and the card pinned to it. */
@@ -98,16 +100,16 @@ export const PROPS = {
    * the same reason porcelain does: four flags and three spines that each
    * invented a colour would be seven more draw calls.
    */
-  buntingA: '#cf5a44',
+  buntingA: '#d15c46',
   buntingB: '#f0a92b',
-  buntingC: '#4f9a4a',
-  buntingD: '#7f97c4',
-  bookA: '#c2614a',
-  bookB: '#5d6fa0',
-  bookC: '#f0a92b',
+  buntingC: '#529d4d',
+  buntingD: '#8199c6',
+  bookA: '#c4634c',
+  bookB: '#5f71a2',
+  bookC: '#f2ab2d',
   /** Curtains either side of a window, from references 04 and 25. */
   curtain: '#e5e0cc',
-  curtainBand: '#8fb57f',
+  curtainBand: '#9cbf8c',
   /** Balcony railing and the drying rack. */
   rail: '#6f7a6b',
   /** The gold of the wall sign, from the brand board. */
@@ -271,8 +273,8 @@ export const CAMERA = {
    * narrowest window this game is played on — a tablet held sideways, 1.44
    * — needs 16.4 metres of standoff to hold it. A raccoon at a fifth of the
    * screen needs 7.77 metres or less. No single number is both, so the
-   * distance stayed where the flat wants it and the *resting* rung moved
-   * instead: `CAMERA_READABILITY.minRestingFraction`.
+   * distance stayed where the flat wants it, and out of doors the game
+   * rests on its own street camera instead (`CAMERA_STREET`).
    */
   distanceLandscapeWide: 17,
   distancePortraitWide: 27,
@@ -696,8 +698,7 @@ export const CAMERA_READABILITY = {
    *
    * 1.6 is measured from three rulers that agree:
    *   · the screen. At the resting 7 m and the landscape pitch of 27
-   *     degrees he is 32.3% of the height of every playing size, inside
-   *     the 28-34% band `minRestingFraction` holds the game to.
+   *     degrees he was 32.3% of the height of every playing size.
    *   · the flat. Its fittings are drawn for a 1.75 m tenant — door 2.1,
    *     wardrobe 2.0, sink 0.95, counter 0.92, table 0.75. At 1.1 he was
    *     1.59 times too short for his own home; at 1.6 he is 1.09, which is
@@ -714,37 +715,65 @@ export const CAMERA_READABILITY = {
    * taller than it, and a market counter is at his hip rather than his
    * waist. The flat and the street cannot both be right until one ruler
    * wins. That is the crowd lane's number, not this one.
+   *
+   * 14 December: the founder said the characters look too big. Every
+   * person is now `CHARACTER_SIZE.everyone` of the 1.6 m ruler, 1.408 m,
+   * and the world stays on the ruler (`size.ts`). The resting framing is
+   * unchanged, so he fills 28.4% of a landscape phone instead of 32.3%.
+   *
+   * The 28% resting floor that used to sit under this was retired the same
+   * night (BUILD-FLOW ruling 3, IDEAS R-26): out of doors the game now rests
+   * at `CAMERA_STREET`, about a fifth of the screen, with the street and the
+   * buildings above him.
    */
-  characterHeight: 1.6,
+  characterHeight: PERSON_HEIGHT_M,
   /** The least of him there may ever be on screen, in CSS pixels. */
   minCharacterPx: 22,
+} as const;
+
+/**
+ * The street camera: low, behind the raccoon, looking down the street.
+ *
+ * BUILD-FLOW ruling 3 (14 December): the default follow camera holds the
+ * player at about a fifth of the screen height on a phone in landscape,
+ * with street and buildings above him, and the approved models are never
+ * squashed to get there. Lane 9's study of the six references (IDEAS R-26)
+ * gave the ranges: a vertical field of view of 45 to 50 degrees, a pitch of
+ * 10 to 15, a distance of 8 to 10 m, and a bearing that follows the player.
+ * The old diorama cues — a fixed 45-degree bearing, a 35-degree lens and a
+ * 27-degree pitch — were what every study named as the life-sim giveaway.
+ *
+ * At these numbers a 1.408 m raccoon is 19.8% of the screen height at every
+ * playing size (the share does not depend on the window, only on distance,
+ * pitch and lens). `cameraLadder.test.ts` holds it between 17 and 23%.
+ * Indoors keeps the house camera: the flat's walls are cut for one bearing.
+ */
+export const CAMERA_STREET = {
+  /** Vertical field of view, in degrees. */
+  fov: 47,
+  /** Degrees below the horizon. */
+  pitch: 12,
+  /** How far back the camera sits, in metres. */
+  distance: 8,
   /**
-   * The least of the screen's height he may fill at a framing the game
-   * *rests* at, as a fraction. A separate, much stricter rule than
-   * `minCharacterPx` above, and it answers a different complaint.
-   *
-   * `minCharacterPx` is about the top of the climb: the player has pinched
-   * out on purpose and must not lose him. This one is about the framing
-   * nobody chose — the one the game hands you when you arrive somewhere.
-   * The founder, 9 December: *"a tiny figure lost inside an enormous
-   * environment"*. The flat was 15.5% of a landscape phone and the street,
-   * which arrives at the building stop, was 9.1%.
-   *
-   * The floor was a fifth of the screen on 9 December, measured off the
-   * camera arm alone. The founder looked at 22.2% and said it was still
-   * too small, so the band moved with the model arm: **28%**, with the
-   * ladder test holding the resting framing between 28 and 34. At the
-   * landscape pitch of 27 degrees a 1.6 m raccoon fills 28% of the frame
-   * at 8.08 m and 34% at 6.65, and the room stop's 7 m sits inside that at
-   * 32.3%. The upper edge is not written here because it is a property of
-   * the ladder rather than a rule the rig enforces; `cameraLadder.test.ts`
-   * is where it is kept.
-   *
-   * `scene/cameraLadder.ts` turns it into the highest rung a scene may rest
-   * on, and the rule bites on the *resting* framing only: a player who
-   * pinches out to read a whole street still gets the whole street.
+   * How far above the usual aim point (the raccoon's middle) the camera
+   * looks, in metres. Looking at his shoulders rather than his belly puts
+   * him in the lower half of the frame and the street ahead above him.
    */
-  minRestingFraction: 0.28,
+  aimLift: 0.7,
+  /**
+   * How quickly the bearing swings round behind him, in milliseconds. Lazy
+   * on purpose: a turn on the spot does not whip the street round.
+   */
+  yawEaseMs: 900,
+  /**
+   * The camera only re-aims behind him while he walks away from it or
+   * across it. Walking towards the camera holds the bearing, or the stick's
+   * "down" would turn him, swing the camera, and turn him again forever.
+   * The half-angle, in degrees, of the cone he may face and still be
+   * followed.
+   */
+  followWithinDegrees: 110,
 } as const;
 
 /**
@@ -1130,12 +1159,25 @@ export const LIGHT_POOL = {
  * greeted roommate ever looks ghostly.
  */
 export const NEAR_FADE = {
-  /** Nearer than this to the camera, a raccoon is not drawn at all. */
-  goneBy: 3.8,
-  /** Beyond this he is solid. Between the two he dithers out. */
-  solidBy: 5.2,
-  /** How long the fade takes to follow him, in milliseconds. */
-  easeMs: 140,
+  /**
+   * 14 December: the founder's photo of the Mend and his wardrobe shot
+   * both showed the raccoons nearest the camera broken into heavy dots.
+   * They were faded for being near the camera, through an alpha-hashed
+   * screen of holes. Now a character fades only while it stands between
+   * the camera and the player, and the fade is a clean blend, not dots.
+   *
+   * How close to the camera-to-player line a body has to be to be in the
+   * way, in metres from its chest.
+   */
+  occludeRadius: 0.75,
+  /** How much of a body in the way is still drawn: a ghost, not a hole. */
+  occludedOpacity: 0.28,
+  /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
+  insideM: 0.9,
+  /** Within this of the player's chest a body is beside him, not in front of him. */
+  besidePlayerM: 0.7,
+  /** How long the fade takes to follow, in milliseconds. */
+  easeMs: 180,
 } as const;
 
 export const CUTAWAY = {

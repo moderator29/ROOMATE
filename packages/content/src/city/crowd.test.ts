@@ -195,7 +195,8 @@ describe('the kinds of person a street holds', () => {
       // A kind is a scale on one rig, never a second fidelity of character.
       expect(kind.headScale).toBeGreaterThan(0.6);
       expect(kind.headScale).toBeLessThan(1.5);
-      expect(kind.heightScale).toBeGreaterThan(0.75);
+      /* A child is about seven tenths of a grown-up (`CHARACTER_SIZE.young`). */
+      expect(kind.heightScale).toBeGreaterThan(kind.young === true ? 0.6 : 0.75);
       expect(kind.heightScale).toBeLessThan(1.3);
     }
   });

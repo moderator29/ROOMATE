@@ -732,6 +732,27 @@ const RECIPES: readonly Recipe[] = [
       return (bell(0, 659.25) * 0.5 + bell(0.42, 523.25) * 0.5) * 0.7;
     },
   },
+  {
+    /*
+     * A lift arriving at the floor: one soft struck note with a long, warm
+     * tail, the cabin's own and not a notification's. A single tone, so it
+     * never reads as the call chime's falling pair.
+     */
+    id: 'lift-ding',
+    seconds: 1.6,
+    seed: 404,
+    bitrate: '64k',
+    shape: (t) => {
+      const strike = 1 - Math.exp(-t * 600);
+      const hz = 880;
+      return (
+        (sine(t, hz) + sine(t, hz * 2.01) * 0.18 + sine(t, hz * 3.98) * 0.05) *
+        strike *
+        decay(t, 2.4) *
+        0.6
+      );
+    },
+  },
 ];
 
 /** Names given on the command line render only those sounds; none renders all of them. */

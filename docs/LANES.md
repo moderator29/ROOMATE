@@ -461,3 +461,19 @@ The founder: _"make sure all malls etc etc have lifts and stuffs n skyscrapers w
 - Proof: ride it in the running game and shoot it at the four playing sizes.
 
 Owners: Lane 10 (shared kit, lifts, stairs, tower shells), Lane 20 (malls), Lane 26 (residential towers and the high-rise development), Lane 27 (hotel towers), Lane 7 (the floors' interiors), Lane 21 (roads), Lane 17 (people using them), Lane 2 (window lights by the hour).
+
+## Deep queues, and the frontend keeps up with the backend (14 December late night)
+
+The founder: _"Load more works to all agent works and also know you would still update all frontend part to update to date same as backend"_ (`docs/refs/chat-prompts/2026-12-14-load-more-work-frontend-matches-backend.md`).
+
+- **Queue depth.** Every lane keeps at least eight concrete items queued in `docs/TODO.md` under its lane heading, ordered, each with its proof. When a lane closes one, it adds one. A cloud coordinator checks this at every report.
+- **Backend–frontend parity.** A backend feature is not done until a player can see and use it in the running game on the new look: its screen, prompt, feedback, sound, loading, empty and error states. Lane 9 keeps `docs/design/BACKEND-FRONTEND-PARITY.md`: every sim system, server intent, content set and database table, the surface that exposes it, its owner, and its status. Every row without a finished surface becomes a queued item for the named owner.
+
+## Neat streets, not crowded (14 December late night)
+
+The founder: _"don't make it crowded in street no much characters and stuffs.... make it organized neat street"_ (`docs/refs/chat-prompts/2026-12-14-neat-uncrowded-streets.md`). Binding on every lane that puts people or things on a street:
+
+- **Few people, placed well.** A street has a handful of passers-by, not a crowd: walkers spaced out on the pavements, someone at a café table, a shopkeeper at a door. Lane 17 lowers the street densities in content and keeps them as tunables; busy moments (a club queue, a market morning) are local and short, never the whole street.
+- **Ordered street furniture.** Lamps, trees, benches, bins and bollards sit on one rhythm along the kerb line, evenly spaced, aligned, never scattered. Clear walking lines, nothing blocking a doorway or a crossing. Lane 21 sets the rhythm in the road kit; Lane 28 plants to it.
+- **Clean, not cluttered.** No random props on pavements, no overlapping signs, no piles. Every object has a reason to be where it is. Shopfronts are tidy (Lane 11), parked cars sit in bays (Lane 12).
+- Proof: a street shot at the four sizes that reads calm and organised at a glance.

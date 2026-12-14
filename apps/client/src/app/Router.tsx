@@ -12,7 +12,6 @@ import {
   PlaceScreen,
   WardrobeScreen,
   LeaderboardScreen,
-  MapScreen,
   ProfileScreen,
   JarScreen,
   SendScreen,
@@ -28,6 +27,7 @@ import {
 } from '../screens/index.ts';
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { KerbScreen } from '../screens/transit/index.ts';
+import { CityMap } from '../map/ui/CityMap.tsx';
 import { WorkScreen } from '../screens/work/index.ts';
 import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
@@ -37,10 +37,9 @@ import { GameReveal } from './GameReveal.tsx';
 import { motionMs } from '../ui/motion.ts';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
-import { useCityTone } from '../audio/useCityTone.ts';
-import { useOutdoorTone } from '../audio/useOutdoorTone.ts';
 import { useMusicBed } from '../audio/useMusicBed.ts';
-import { useAmbientLife } from '../audio/useAmbientLife.ts';
+import { useSoundscape } from '../audio/useSoundscape.ts';
+import { useStoryCue } from '../audio/useStoryCue.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -116,7 +115,7 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'place':
       return <PlaceScreen />;
     case 'map':
-      return <MapScreen />;
+      return <CityMap />;
     case 'events':
       return <EventsScreen />;
     case 'profile':
@@ -217,27 +216,19 @@ export function Router(): React.JSX.Element {
    */
   useLifeInStep();
   /*
-   * The street's bed, for the same reason: out of doors the game had no
-   * sound at all, and the ear must not restart every time the scene does.
+   * The city's sound: the zone the ear is in, its beds, the life over them
+   * and every emitter, on one engine. On the shell so a crossing is a
+   * cross-fade and a scene remount never restarts the city.
    */
-  useCityTone();
-  /*
-   * And the open air over it: the wind by weather, the Row's own night bed
-   * handing over from its day (Lane 29).
-   */
-  useOutdoorTone();
+  useSoundscape();
+  /* Story mode's score: one cue per district, over the city (D-S2). */
+  useStoryCue();
   /*
    * And the music: a bright bed over the menus, a calm one under play. On
    * the shell for the same reason as the street's, and because the bed has
    * to survive a screen change rather than restart on it.
    */
   useMusicBed();
-  /*
-   * And the life over the beds: the birds, the dogs, the crates, the
-   * neighbours. On the shell so a crossing changes the timetable rather
-   * than restarting it, and so nothing in a scene has to own it.
-   */
-  useAmbientLife();
   /*
    * And Escape, which is the back paddle for a keyboard. Mounted on the
    * shell so every screen has it and none of them has to ask.

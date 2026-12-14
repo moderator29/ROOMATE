@@ -27,8 +27,8 @@ const CITY = 'mainland/riverside';
 /** Tower Quay: tall, glassy, river light (`docs/design/STREETS.md`). */
 export const TOWER_QUAY = `${CITY}/tower-quay`;
 export const TERN_BLOCK = `${TOWER_QUAY}/block-a`;
-export const TERN_HOUSE = `${TERN_BLOCK}/tern-house`;
-export const TERN_TWELFTH = `${TERN_HOUSE}/f12`;
+export const TERN_HOUSE_PLACE = `${TERN_BLOCK}/tern-house`;
+export const TERN_TWELFTH = `${TERN_HOUSE_PLACE}/f12`;
 export const TERN_12A = `${TERN_TWELFTH}/12a`;
 
 /** Larkhill: quiet, modern, new (`STREETS.md`); centre as the rail plan has it. */
@@ -71,7 +71,7 @@ export const HOME_PLACES = [
     status: 'listed',
   },
   {
-    id: TERN_HOUSE,
+    id: TERN_HOUSE_PLACE,
     name: 'Tern House',
     line: 'Twenty floors of studios over the river.',
     position: { x: 0, y: 0, z: 0 },

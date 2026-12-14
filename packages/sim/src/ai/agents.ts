@@ -28,6 +28,7 @@ import {
 } from '@roomate/content';
 import { stepMovement, type MoverState } from '../core/movement.js';
 import { clearingStep } from '../world/collision.js';
+import { comfortAt, comfortDrain } from '../world/comfort.js';
 import { pickWeighted, type RngState } from '../core/rng.js';
 import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
@@ -536,7 +537,17 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
       blockedObjectIds: newDay ? [] : work.agent.blockedObjectIds,
       needs: stepNeeds(work.agent.needs, dtHours, {
         gainPerHour: drift,
-        rateScale: restScale(work.agent, input.apartment),
+        rateScale: {
+          ...comfortDrain(
+            comfortAt(
+              input.apartment,
+              work.agent.mover.x,
+              work.agent.mover.z,
+              input.clock.minuteOfDay,
+            ),
+          ),
+          ...restScale(work.agent, input.apartment),
+        },
       }),
       mood: {
         valence:

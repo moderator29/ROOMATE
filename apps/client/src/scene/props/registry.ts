@@ -23,7 +23,10 @@ import * as lounge from './kinds/lounge.ts';
 import * as cafe from './kinds/cafe.ts';
 import * as recreation from './kinds/recreation.ts';
 import * as hospital from './kinds/hospital.ts';
+import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
+import * as kit from './kinds/kit.ts';
+import * as home from './kinds/home.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -193,6 +196,29 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'queue-display': hospital.queueDisplay,
   'wayfinding-sign': hospital.wayfindingSign,
 
+  /* Hotels and pools: `docs/design/LEISURE.md`. One line each, to swap for Lane 31's kits. */
+  pool: leisure.pool,
+  'pool-ladder': leisure.poolLadder,
+  'pool-shower': leisure.poolShower,
+  'pool-sign': leisure.poolSign,
+  lounger: leisure.lounger,
+  parasol: leisure.parasol,
+  'towel-stack': leisure.towelStack,
+  'deck-steps': leisure.deckSteps,
+  'planter-bed': leisure.planterBed,
+  lawn: leisure.lawn,
+  pergola: leisure.pergola,
+  'glass-rail': leisure.glassRail,
+  locker: leisure.locker,
+  'card-encoder': leisure.cardEncoder,
+  'card-reader': leisure.cardReader,
+  'housekeeping-trolley': leisure.housekeepingTrolley,
+  suitcase: leisure.suitcase,
+  'door-hanger': leisure.doorHanger,
+  chandelier: leisure.chandelier,
+  'hotel-emblem': leisure.hotelEmblem,
+  carpet: leisure.carpet,
+  'hotel-desk': leisure.hotelDesk,
   /** Riverside International: the terminal, the gate and the apron. */
   'checkin-desk': airport.checkinDesk,
   'checkin-backdrop': airport.checkinBackdrop,
@@ -222,7 +248,25 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'traffic-cone': airport.trafficCone,
   hangar: airport.hangar,
   'control-tower': airport.controlTower,
+  'floor-inlay': airport.floorInlay,
+  'hanging-sign': airport.hangingSign,
+  'waste-bin': airport.wasteBin,
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,
+
+  /** The interior kit: `packages/content/src/interior/kit.ts`. */
+  glazing: kit.glazing,
+  'ceiling-fan': kit.ceilingFan,
+  'air-con': kit.airCon,
+  'ceiling-light': kit.ceilingLight,
+  curtains: home.curtains,
+  cable: home.cable,
+  charger: home.charger,
+  towel: home.towel,
+  throw: home.throwBlanket,
+  'floor-lamp': home.floorLamp,
+  'floating-stair': home.floatingStair,
+  'pool-edge': home.poolEdge,
+  'glass-balustrade': home.glassBalustrade,
 };

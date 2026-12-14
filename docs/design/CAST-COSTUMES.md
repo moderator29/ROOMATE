@@ -205,3 +205,27 @@ costume. Grouped by who builds the place.
 4. The construction site with its crew in costume.
 5. The courthouse with its people in costume.
 6. The interior upgrade.
+
+---
+
+## 8. Update, Lane 22, 14 December late night
+
+People at work and costumes moved from Lane 7 to Lane 22. Section 7's list is
+now Lane 22's queue, and `CAST-AT-WORK.md` is the workplace and rota design.
+
+- **Done:** `CAST-AT-WORK.md` (item 3 above), with every character's workplace,
+  rota and side job as data in `packages/content/src/atwork/` and pure rota
+  rules in `packages/sim/src/atwork/`.
+- **Costumes added on sockets** (`work/kit.ts`): `site-visitor`,
+  `site-security`, `mend-desk`, `door-security`, `kitchen`, `court-bench`,
+  `court-usher`, `court-counsel`, `court-clerk`, `caretaker-belt`, `staff-pass`,
+  from five new pieces drawn with the existing kit cuts (a security tabard, a
+  kitchen apron, the Mend tunic, the court gown, the usher's gown).
+- **Footwear, read as the ruling says:** safety boots are worn _on the
+  building site_, so everybody on it wears them: the crew, the foreman, the
+  Boss on his visits and the night patrol. Clogs stay the Night Nurse's alone.
+- **The Night Nurse** keeps Flat 3C and works the Mend's night desk,
+  Monday to Thursday, 19:00 to 07:00.
+- Still waiting for the founder's art: the full costumes (the Boss's site
+  suit, the judge's robe as a garment rather than a gown on the kit cut, the
+  keepers as their own people).

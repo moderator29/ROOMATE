@@ -8,7 +8,7 @@
  * per file, and `catalogue.test.ts` holds the two together.
  */
 
-export type SoundLicence = 'CC0-1.0' | 'CC-BY-4.0' | 'ROOMATE original';
+export type SoundLicence = 'CC0-1.0' | 'CC-BY-4.0' | 'Owned by ROOMATE';
 
 export interface SoundSource {
   readonly licence: SoundLicence;
@@ -34,7 +34,7 @@ export const SOUND_SOURCES = {
     url: 'https://github.com/constructive-io/media-engine-library-foley',
   },
   roomate: {
-    licence: 'ROOMATE original',
+    licence: 'Owned by ROOMATE',
     author: 'EBEN STUDIO for ROOMATE (tools/audio/make-sounds.ts)',
     url: 'tools/audio/make-sounds.ts',
   },
@@ -57,11 +57,6 @@ export const SOUND_SOURCES = {
     licence: 'CC0-1.0',
     author: 'bruno.auzet',
     url: 'https://freesound.org/people/bruno.auzet/sounds/720441/',
-  },
-  'freesound-119448': {
-    licence: 'CC0-1.0',
-    author: 'lmbubec',
-    url: 'https://freesound.org/people/lmbubec/sounds/119448/',
   },
   'freesound-697217': {
     licence: 'CC0-1.0',
@@ -142,6 +137,91 @@ export const SOUND_SOURCES = {
     licence: 'CC0-1.0',
     author: 'florianreichelt',
     url: 'https://freesound.org/people/florianreichelt/sounds/451733/',
+  },
+  'freesound-870512': {
+    licence: 'CC0-1.0',
+    author: 'CHallSmith',
+    url: 'https://freesound.org/people/CHallSmith/sounds/870512/',
+  },
+  'freesound-342638': {
+    licence: 'CC0-1.0',
+    author: 'cynthia_1968',
+    url: 'https://freesound.org/people/cynthia_1968/sounds/342638/',
+  },
+  'freesound-194636': {
+    licence: 'CC0-1.0',
+    author: 'martian',
+    url: 'https://freesound.org/people/martian/sounds/194636/',
+  },
+  'freesound-637625': {
+    licence: 'CC0-1.0',
+    author: 'kyles',
+    url: 'https://freesound.org/people/kyles/sounds/637625/',
+  },
+  'freesound-402845': {
+    licence: 'CC0-1.0',
+    author: 'BageBoy',
+    url: 'https://freesound.org/people/BageBoy/sounds/402845/',
+  },
+  'freesound-332271': {
+    licence: 'CC0-1.0',
+    author: 'evsecrets',
+    url: 'https://freesound.org/people/evsecrets/sounds/332271/',
+  },
+  'freesound-421858': {
+    licence: 'CC0-1.0',
+    author: 'rocketchicken',
+    url: 'https://freesound.org/people/rocketchicken/sounds/421858/',
+  },
+  'freesound-766036': {
+    licence: 'CC0-1.0',
+    author: 'Elizabethmoimane',
+    url: 'https://freesound.org/people/Elizabethmoimane/sounds/766036/',
+  },
+  'freesound-745877': {
+    licence: 'CC0-1.0',
+    author: 'nicotep',
+    url: 'https://freesound.org/people/nicotep/sounds/745877/',
+  },
+  'freesound-175836': {
+    licence: 'CC0-1.0',
+    author: 'amthomas101',
+    url: 'https://freesound.org/people/amthomas101/sounds/175836/',
+  },
+  'freesound-119455': {
+    licence: 'CC0-1.0',
+    author: 'lmbubec',
+    url: 'https://freesound.org/people/lmbubec/sounds/119455/',
+  },
+  'freesound-724078': {
+    licence: 'CC0-1.0',
+    author: 'brucehep',
+    url: 'https://freesound.org/people/brucehep/sounds/724078/',
+  },
+  'freesound-420464': {
+    licence: 'CC0-1.0',
+    author: 'TheNashvilleJason',
+    url: 'https://freesound.org/people/TheNashvilleJason/sounds/420464/',
+  },
+  'freesound-484486': {
+    licence: 'CC0-1.0',
+    author: 'JPBILLINGSLEYJR',
+    url: 'https://freesound.org/people/JPBILLINGSLEYJR/sounds/484486/',
+  },
+  'freesound-540398': {
+    licence: 'CC0-1.0',
+    author: 'bikesnbassboi',
+    url: 'https://freesound.org/people/bikesnbassboi/sounds/540398/',
+  },
+  'freesound-263111': {
+    licence: 'CC0-1.0',
+    author: 'lauramellis',
+    url: 'https://freesound.org/people/lauramellis/sounds/263111/',
+  },
+  'freesound-110130': {
+    licence: 'CC0-1.0',
+    author: 'Ryding',
+    url: 'https://freesound.org/people/Ryding/sounds/110130/',
   },
 } as const satisfies Record<string, SoundSource>;
 

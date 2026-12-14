@@ -56,6 +56,9 @@ import {
   applyInteractionToHousehold,
   applyNeedDeltas,
   treatmentGain,
+  activityGain,
+  type ActivityReward,
+  type ActivitySession,
   type MendStay,
   clockPhase,
   createClock,
@@ -1521,6 +1524,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       if (medicine === undefined) return;
       state.needs = applyNeedDeltas(state.needs, medicine.needDeltas);
       say(medicine.line, performance.now());
+      push();
+    },
+    activityTick: (session: ActivitySession, fromMinute: number, toMinute: number) => {
+      const gain = activityGain(session, fromMinute, toMinute);
+      if (Object.keys(gain).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, gain);
+      push();
+    },
+    activityReward: (reward: ActivityReward) => {
+      if (Object.keys(reward.needDeltas).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, reward.needDeltas);
+      push();
+    },
+    awayNeeds: (deltas) => {
+      if (Object.keys(deltas).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, deltas);
       push();
     },
     cancelAction: () => {

@@ -4,7 +4,7 @@
   gap: var(--s-3);
 }
 
-@media (min-width: 768px) {
+@container sheet (min-width: 600px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--s-4);

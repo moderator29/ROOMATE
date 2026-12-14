@@ -1,0 +1,293 @@
+/**
+ * The Riverside Central harness at `/rail.html`: the station at the new
+ * level, until Lane 2 places it in the city layout. A developer tool, like
+ * `transit.html`, and not a screen in the game; `build:web` leaves it out.
+ *
+ * `?view=` forecourt, concourse, platform, interior or aerial; `?hour=` and
+ * `?minute=` the sim time (default 08:12, a Moss Line train boarding at
+ * platform 3); `?freeze=1` holds the clock for a still; `?panel=off` hides
+ * the read-out of draw calls, triangles and textures.
+ */
+
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer, Sky } from '@react-three/drei';
+import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
+import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_CENTRAL } from '@roomate/content';
+import { clockAt } from '@roomate/sim';
+import { Measure, type RenderCost } from '../preview/Measure.tsx';
+import { Crowd } from '../life/Crowd.tsx';
+import { Concourse } from './Concourse.tsx';
+import { Platforms, TRACKS } from './Platforms.tsx';
+import { StaticBatch } from './StaticBatch.tsx';
+import { StationHall } from './StationHall.tsx';
+import { Surroundings } from './Surroundings.tsx';
+import { Train } from './Train.tsx';
+import { stationPeople } from './stationPeople.ts';
+import { useStationMaterials } from './stationMaterials.ts';
+import '../transit/harness.css';
+
+const DAY = 1440;
+
+function query(name: string): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+type View = 'forecourt' | 'concourse' | 'platform' | 'interior' | 'aerial';
+const VIEWS: readonly View[] = ['forecourt', 'concourse', 'platform', 'interior', 'aerial'];
+
+function isView(value: string | null): value is View {
+  return VIEWS.some((view) => view === value);
+}
+
+/** Where the camera stands and what it looks at, per view. */
+const DEBUG_EYE =
+  typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('eye');
+const SHOTS: Record<
+  View,
+  { eye: readonly [number, number, number]; at: readonly [number, number, number]; fov: number }
+> = {
+  forecourt: { eye: [-14, 4.4, 64], at: [2, 7, -8], fov: 48 },
+  concourse: { eye: [-19, 1.7, -2.6], at: [-3, 2.6, -12.5], fov: 55 },
+  platform: { eye: [-28, 1.75, -38.2], at: [22, 1.5, -33.2], fov: 55 },
+  interior: { eye: [31.4, 1.55, -31.1], at: [47, 1.25, -31.6], fov: 62 },
+  aerial: { eye: [48, 58, 118], at: [-4, 0, -20], fov: 42 },
+};
+
+function Camera({ view }: { readonly view: View }): null {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const custom = DEBUG_EYE?.split(',').map(Number);
+  const shot =
+    custom !== undefined && custom.length === 6
+      ? {
+          eye: [custom[0] ?? 0, custom[1] ?? 0, custom[2] ?? 0] as const,
+          at: [custom[3] ?? 0, custom[4] ?? 0, custom[5] ?? 0] as const,
+          fov: 55,
+        }
+      : SHOTS[view];
+  useLayoutEffect(() => {
+    camera.position.set(...shot.eye);
+    camera.lookAt(new Vector3(...shot.at));
+    if ('fov' in camera) {
+      /* Keep the horizontal field on narrow, tall screens: widen as the aspect falls. */
+      const aspect = size.width / Math.max(1, size.height);
+      camera.fov = aspect < 1.5 ? shot.fov * (1.5 / aspect) ** 0.6 : shot.fov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, shot, size.width, size.height]);
+  return null;
+}
+
+/** Advances the sim minute in real time unless frozen. */
+function Clock({
+  minuteRef,
+  frozen,
+}: {
+  readonly minuteRef: { current: number };
+  readonly frozen: boolean;
+}): null {
+  useFrame((_, delta) => {
+    if (frozen) return;
+    minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+  });
+  return null;
+}
+
+/** Day: a sun with soft shadows, sky fill and a studio of light shapes for reflections. Night: lamps. */
+function Light({ night }: { readonly night: boolean }): React.JSX.Element {
+  return (
+    <>
+      <hemisphereLight
+        args={[night ? '#25324a' : '#d6e6f2', night ? '#1c1812' : '#b8ad9b', night ? 0.35 : 0.95]}
+      />
+      <ambientLight intensity={night ? 0.08 : 0.22} />
+      <directionalLight
+        position={night ? [-60, 90, 40] : [-70, 95, 60]}
+        intensity={night ? 0.25 : 2.6}
+        color={night ? '#9fb4e0' : '#fff1dc'}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-110}
+        shadow-camera-right={110}
+        shadow-camera-top={110}
+        shadow-camera-bottom={-110}
+        shadow-camera-far={300}
+      />
+      {night && (
+        <>
+          {[-20, 0, 20].map((x) => (
+            <pointLight
+              key={`hall${x}`}
+              position={[x, 8, -10]}
+              intensity={260}
+              distance={34}
+              color="#ffe2b8"
+            />
+          ))}
+          {[-20, 20].flatMap((x) =>
+            RIVERSIDE_CENTRAL.platforms.islands.map((z) => (
+              <pointLight
+                key={`plat${x}:${z}`}
+                position={[x, 4, z]}
+                intensity={140}
+                distance={26}
+                color="#f3f0ff"
+              />
+            )),
+          )}
+          <pointLight position={[0, 6, 14]} intensity={180} distance={30} color="#ffd29a" />
+        </>
+      )}
+      <Environment resolution={128} frames={1}>
+        <Lightformer
+          intensity={night ? 0.25 : 2}
+          position={[0, 30, 0]}
+          rotation-x={Math.PI / 2}
+          scale={[80, 80, 1]}
+          color={night ? '#334466' : '#ffffff'}
+        />
+        <Lightformer
+          intensity={night ? 0.15 : 1}
+          position={[-40, 10, 20]}
+          scale={[40, 12, 1]}
+          color={night ? '#ffb070' : '#dfeaf5'}
+        />
+        <Lightformer
+          intensity={night ? 0.1 : 0.8}
+          position={[40, 8, -20]}
+          rotation-y={Math.PI}
+          scale={[40, 10, 1]}
+          color="#c8d6e4"
+        />
+      </Environment>
+    </>
+  );
+}
+
+export function RailHarness(): React.JSX.Element {
+  const asked = query('view');
+  const view: View = isView(asked) ? asked : 'forecourt';
+  const hourAsked = Number(query('hour') ?? '8');
+  const minuteAsked = Number(query('minute') ?? '12');
+  const hour = Number.isFinite(hourAsked) ? hourAsked : 8;
+  const minute = Number.isFinite(minuteAsked) ? minuteAsked : 12;
+  const frozen = query('freeze') === '1';
+  const showPanel = query('panel') !== 'off';
+  const night = hour >= 19 || hour < 6;
+  const minuteRef = useRef(DAY + hour * 60 + minute);
+  const [cost, setCost] = useState<RenderCost | null>(null);
+  const people = useMemo(() => stationPeople(view === 'interior'), [view]);
+  const peopleRef = useRef(people);
+  peopleRef.current = people;
+  const viewerRef = useRef({ x: SHOTS[view].eye[0], z: SHOTS[view].eye[2] });
+  const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
+  const background = night ? '#0b1220' : '#bcd4e6';
+
+  return (
+    <div className="harness">
+      <Canvas
+        shadows="percentage"
+        dpr={[1, 2]}
+        camera={{ near: 0.1, far: 1600 }}
+        gl={{
+          antialias: true,
+          toneMapping: ACESFilmicToneMapping,
+          toneMappingExposure: night ? 1.05 : 0.85,
+        }}
+        onCreated={({ scene }) => {
+          scene.background = new Color(background);
+        }}
+      >
+        <fog
+          attach="fog"
+          args={[night ? '#0b1220' : '#cbd9e3', night ? 90 : 160, night ? 520 : 900]}
+        />
+        {!night && (
+          <Sky
+            distance={4500}
+            sunPosition={[-70, 95, 60]}
+            turbidity={6}
+            rayleigh={1.2}
+            mieCoefficient={0.004}
+          />
+        )}
+        <Camera view={view} />
+        <Clock minuteRef={minuteRef} frozen={frozen} />
+        <Light night={night} />
+        <Station
+          night={night}
+          minuteRef={minuteRef}
+          minuteOfDay={hour * 60 + minute}
+          interior={view === 'interior'}
+        />
+        <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <Measure onSample={setCost} />
+      </Canvas>
+      {showPanel && (
+        <div className="harness__panel">
+          <h1 className="harness__title">Riverside Central</h1>
+          <dl className="harness__stats">
+            <div>
+              <dt>View</dt>
+              <dd>{view}</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>{clockAt(hour * 60 + minute)}</dd>
+            </div>
+            <div>
+              <dt>Draw calls</dt>
+              <dd>{cost?.calls ?? '…'}</dd>
+            </div>
+            <div>
+              <dt>Triangles</dt>
+              <dd>{cost?.triangles ?? '…'}</dd>
+            </div>
+            <div>
+              <dt>Textures</dt>
+              <dd>{cost?.textures ?? '…'}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface StationProps {
+  readonly night: boolean;
+  readonly minuteRef: { readonly current: number };
+  readonly minuteOfDay: number;
+  readonly interior: boolean;
+}
+
+function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): React.JSX.Element {
+  const materials = useStationMaterials(night);
+  return (
+    <group>
+      <StaticBatch key={night ? 'night' : 'day'}>
+        <StationHall materials={materials} night={night} />
+        <Concourse materials={materials} minuteRef={minuteRef} minuteOfDay={minuteOfDay} />
+        <Platforms materials={materials} minuteRef={minuteRef} />
+        <Surroundings materials={materials} night={night} />
+      </StaticBatch>
+      {TRACKS.map((track, i) => (
+        <Train
+          key={track.platform}
+          lineId={track.line}
+          direction={track.direction}
+          trackZ={track.z}
+          heading={track.heading}
+          platformSide={track.side}
+          minuteRef={minuteRef}
+          materials={materials}
+          parked={interior && i === 0}
+        />
+      ))}
+    </group>
+  );
+}

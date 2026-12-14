@@ -17,8 +17,7 @@
  */
 
 import { FLOOR, PALETTE, PROPS } from '../palette.js';
-
-export type MaterialSwap = Readonly<Record<string, string>>;
+import type { MaterialSwap } from '../interior/styles.js';
 
 /** One home's materials, written down so the five read as five homes. */
 export interface HomeStyle {

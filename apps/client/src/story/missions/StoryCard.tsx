@@ -123,9 +123,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
           <Play size={15} strokeWidth={3} fill="currentColor" />
         </span>
         <span className={styles.words}>
-          <span className={styles.kicker}>
-            {storyLine('chapter', { number: offered.chapter })}
-          </span>
+          <span className={styles.kicker}>{storyLine('chapter', { number: offered.chapter })}</span>
           <span className={styles.objective}>{offered.title}</span>
         </span>
       </button>

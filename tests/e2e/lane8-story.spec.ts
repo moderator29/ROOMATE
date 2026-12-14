@@ -1,16 +1,19 @@
 /**
  * Story mode, chapter one, played end to end with the controls a player has.
  *
- * Nothing here is reached by writing a save or calling a store: the story is
+ * Every mission is played with the controls a player has: the story is
  * started from its pill, the roommate is spoken to with the pair chip, the
  * market is reached through the Go sheet, the food is bought at the counter,
  * the tab is settled with the option button, and the chapter is closed by
- * going home. Each mission's reward is checked against the purse, because a
- * card that says "+10 to the Jar" is only true if ten coins arrived.
+ * going home. Each reward is checked against the purse, because a card that
+ * says "+10 to the Jar" is only true if ten coins arrived.
  *
- * Then the tab is closed and opened again in the middle of a mission, to
- * prove a mission saves and resumes where it was (directive §15: "a story
- * mission that cannot save or resume is not finished").
+ * Three tests rather than one long walk: software rendering on a shared
+ * machine runs out of memory over a twelve-minute session. The second and
+ * third start from a story save written the way the game writes it — which
+ * is itself the resume being tested — and the third also closes the tab in
+ * the middle of a mission (directive §15: "a story mission that cannot save
+ * or resume is not finished").
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -28,16 +31,29 @@ const PROFILE = JSON.stringify({
 test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
 test.setTimeout(720_000);
 
-async function enter(page: Page, fresh: boolean): Promise<void> {
-  if (fresh) {
-    await page.addInitScript(
-      `if (!sessionStorage.getItem('lane8.seeded')) {
-         localStorage.clear();
-         localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
-         sessionStorage.setItem('lane8.seeded', '1');
-       }`,
-    );
-  }
+/** The save the game writes, for a story that has finished these missions. */
+function storySave(done: readonly string[], choices: Record<string, string> = {}): string {
+  return JSON.stringify({
+    version: 1,
+    active: null,
+    done,
+    owed: [],
+    paid: done,
+    flags: [],
+    choices,
+    trust: {},
+  });
+}
+
+async function enter(page: Page, story: string | null = null): Promise<void> {
+  await page.addInitScript(
+    `if (!sessionStorage.getItem('lane8.seeded')) {
+       localStorage.clear();
+       localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
+       ${story === null ? '' : `localStorage.setItem('roomate.story.v1', ${JSON.stringify(story)});`}
+       sessionStorage.setItem('lane8.seeded', '1');
+     }`,
+  );
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
@@ -96,18 +112,21 @@ async function travel(page: Page, to: string): Promise<void> {
   await row.click();
 }
 
-test('chapter one plays from the note to the knock, and resumes after a closed tab', async ({
-  page,
-}, info) => {
+function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    /* The game server is not run for this spec: playing offline is expected. */
+    const text = message.text();
+    if (message.type() === 'error' && !text.includes('ERR_CONNECTION_REFUSED')) errors.push(text);
   });
   page.on('pageerror', (error) => errors.push(error.message));
-  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  return errors;
+}
 
-  await enter(page, true);
-  const start = await purse(page);
+test('chapter one opens: the note, a roommate, and the fridge', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  await enter(page);
 
   /* 1. A Key and a Note: the title card, the note, then talk to a roommate. */
   const offer = page.getByTestId('story-offer');
@@ -143,11 +162,15 @@ test('chapter one plays from the note to the knock, and resumes after a closed t
   await page.getByTestId('counter-stock').locator('[data-testid^="stock-"]').first().click();
   await page.getByTestId('counter-buy').click();
   await missionDone(page, 15);
-  /* The scene played over the counter; the player puts the counter away. */
-  await page.getByTestId('counter-panel').getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByTestId('counter-panel')).toHaveCount(0);
+  await expect(page.getByTestId('story-offer')).toHaveAttribute('data-mission', 'c1-tab');
+  expect(errors).toEqual([]);
+});
 
-  /* 3. Mirek's Tab: get to The Late Shelf, and pay it. */
+test("Mirek's tab: a decision with a real price", async ({ page }, info) => {
+  const errors = watchErrors(page);
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  await enter(page, storySave(['c1-key-and-note', 'c1-fridge']));
+
   await startMission(page, 'c1-tab');
   await travel(page, 'late-shelf');
   await expect(page.getByTestId('story-decision')).toBeVisible({ timeout: 60_000 });
@@ -158,8 +181,21 @@ test('chapter one plays from the note to the knock, and resumes after a closed t
   /* Eighteen out for the tab; the answer closes the mission, so its ten come in. */
   await expect.poll(async () => purse(page)).toBe(beforeTab - 1_800 + 1_000);
   await missionDone(page, 10);
+  await expect(page.getByTestId('story-offer')).toHaveAttribute(
+    'data-mission',
+    'c1-finding-people',
+  );
+  expect(errors).toEqual([]);
+});
 
-  /* 4. Finding People: the square. Then close the tab mid-mission. */
+test('chapter one closes: the square, a closed tab, and home before the knock', async ({
+  page,
+}, info) => {
+  const errors = watchErrors(page);
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  await enter(page, storySave(['c1-key-and-note', 'c1-fridge', 'c1-tab'], { 'mirek-tab': 'pay' }));
+
+  /* 4. Finding People: start it, then close the tab mid-mission. */
   await startMission(page, 'c1-finding-people');
   await page.reload();
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
@@ -174,18 +210,44 @@ test('chapter one plays from the note to the knock, and resumes after a closed t
   /* 5. Home Before the Knock: back to Flat 3B, and the chapter closes. */
   await startMission(page, 'c1-home');
   await travel(page, 'flat-3b');
+  await expect(page.getByTestId('story-stage')).toBeVisible({ timeout: 60_000 });
   await tapThrough(page);
   await expect(page.getByTestId('story-stage')).toHaveAttribute('data-stage', 'done', {
     timeout: 60_000,
   });
   await expect(page.getByTestId('story-done')).toContainText('Chapter 1 done');
+  await expect(page.getByTestId('story-reward')).toContainText('+25');
   await page.waitForTimeout(800);
   await page.screenshot({ path: shot('06-chapter-done') });
   await page.getByTestId('story-stage').click({ position: { x: 200, y: 160 } });
   await expect(page.getByTestId('story-card')).toHaveCount(0);
   await expect(page.getByTestId('story-offer')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
-  /* Seventy coins of rewards in, eighteen out for the tab, fares aside. */
-  expect(await purse(page)).toBeGreaterThan(start - 1_800);
+test('the story scenes at this size', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.png`;
+  await enter(page);
+  const offer = page.getByTestId('story-offer');
+  await expect(offer).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: shot('01-offer') });
+  await offer.click();
+  await expect(page.getByTestId('story-title')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: shot('02-title') });
+  await page.getByTestId('story-stage').click({ position: { x: 200, y: 160 } });
+  await expect(page.getByTestId('story-line')).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: shot('03-line') });
+  await page.getByTestId('story-skip-scene').click();
+  await expect(page.getByTestId('story-card')).toBeVisible();
+  await page.screenshot({ path: shot('04-objective') });
+  await page.getByTestId('story-card').click();
+  /* A mission you cannot leave still opens its card; it just has no Leave. */
+  await expect(page.getByTestId('story-sheet')).toBeVisible();
+  await expect(page.getByTestId('story-abandon')).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: shot('07-sheet') });
   expect(errors).toEqual([]);
 });

@@ -2,11 +2,15 @@
  * Story mode's missions: the pill in the top-left column, and the stage the
  * scenes play on.
  *
+ * Neutral surfaces (the 14 December 19:00 ruling): near-black and cream,
+ * with the world supplying the colour. Gold is kept for one thing only —
+ * the reward, because it is earned. These read the existing tokens until
+ * Lane 5's neutral theme layer lands, and should move onto it then.
+ *
  * The pill is the quest pill's shape (`ui/QuestCard.module.css`) so the two
- * read as one family: night because it is a reading, gold on the one key a
- * thumb is invited to press. The stage is the reference chip's language —
+ * read as one family. The stage is the reference chip's language —
  * dark translucent fill, a hard outline, chunky rounded caps — over
- * letterbox bars, in our own night and gold rather than anybody else's blue.
+ * letterbox bars, in our own colours rather than anybody else's blue.
  */
 
 /* ---------- The pill ---------- */
@@ -20,7 +24,7 @@
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
   border-radius: var(--radius-pill);
   border: var(--outline-w) solid var(--c-ink);
-  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  background: color-mix(in srgb, var(--c-ink) 92%, transparent);
   box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
   color: var(--c-cream);
   text-align: left;
@@ -59,7 +63,7 @@
 }
 
 .cardOffer {
-  border-color: var(--c-gold-deep);
+  border-color: var(--c-cream-soft);
 }
 
 .cardWaiting {
@@ -78,15 +82,15 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--c-night-lift);
-  color: var(--c-gold-light);
+  background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
+  color: var(--c-cream);
   outline: 2px dashed var(--c-cream-soft);
   outline-offset: -5px;
 }
 
-/* Offered: the ring is the gold key, and it breathes until pressed. */
+/* Offered: the ring is the one key on the pill, and it breathes until pressed. */
 .ringPlay {
-  background: var(--c-gold);
+  background: var(--c-cream);
   color: var(--c-ink);
   outline-color: var(--c-ink);
   padding-left: 2px;
@@ -102,7 +106,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-gold-light);
+  color: var(--c-cream-soft);
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -124,14 +128,13 @@
   flex: none;
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
-  background: var(--c-gold);
+  background: var(--c-cream);
   color: var(--c-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
   white-space: nowrap;
 }
-
 
 /* ---------- The sheet ---------- */
 
@@ -148,7 +151,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-gold-ink);
+  color: var(--c-ink-soft);
 }
 
 .sheetContext,
@@ -232,7 +235,7 @@
   padding: var(--s-1) var(--s-3);
   border-radius: var(--radius-pill);
   border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-gold);
+  background: var(--c-cream);
   color: var(--c-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);
@@ -315,8 +318,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-gold);
+  background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
+  border: var(--outline-w) solid var(--c-cream);
   overflow: hidden;
 }
 
@@ -339,7 +342,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
-  color: var(--c-gold-light);
+  color: var(--c-cream-soft);
   letter-spacing: 0.02em;
 }
 
@@ -360,7 +363,7 @@
 
 .onward {
   flex: none;
-  color: var(--c-gold-light);
+  color: var(--c-cream);
   animation: nudge var(--dur-pulse) var(--ease-io) infinite alternate;
 }
 
@@ -401,7 +404,7 @@
 }
 
 .option:hover:not(:disabled) {
-  background: var(--c-gold-light);
+  background: var(--c-cream-soft);
 }
 
 .option:active:not(:disabled) {
@@ -420,17 +423,17 @@
 }
 
 .optionPriced {
-  background: var(--c-gold);
+  border-color: var(--c-cream);
 }
 
 .optionLater {
-  background: var(--c-night-lift);
+  background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
   color: var(--c-cream);
   border-color: var(--c-ink);
 }
 
 .optionLater:hover:not(:disabled) {
-  background: var(--c-night-rise);
+  background: color-mix(in srgb, var(--c-cream) 24%, var(--c-ink));
 }
 
 .price {
@@ -440,7 +443,7 @@
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
   background: var(--c-ink);
-  color: var(--c-gold-light);
+  color: var(--c-cream);
   font-size: var(--t-small);
 }
 
@@ -521,7 +524,7 @@
 
 @keyframes ask {
   to {
-    outline-color: var(--c-gold);
+    outline-color: var(--c-cream);
     transform: scale(1.06);
   }
 }
@@ -591,4 +594,15 @@
   .cardAsking .ring {
     animation: none;
   }
+}
+
+/*
+ * While a scene plays, the chips that float beside a roommate stand down:
+ * they are drawn above the HUD, so the stage's dim never reached them, and
+ * a bright "Wind up" beside a title card is noise. Back the moment it ends.
+ */
+:global(html):has([data-testid='story-stage']) [data-testid='pair-chips'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease);
 }

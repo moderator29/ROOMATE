@@ -7,19 +7,20 @@
  * ground that carries a pool of light and a contact shadow and then falls
  * away into the backdrop with no edge to see.
  *
- * Every number the stage uses lives here. The colours are the shell's own
- * night and gold tokens, lifted or deepened, so the stage belongs to the
- * brand rather than to a renderer's defaults.
+ * Every number the stage uses lives here. The colours are the interface's
+ * neutral base (DECISIONS, 14 December 19:00: charcoal surfaces, the world
+ * supplies the colour), lifted or deepened, so the raccoon's own fur and
+ * clothes are the only colour on the stage.
  */
 
 /** The graded sweep behind the raccoon. One clip-space quad, no texture. */
 export const STAGE_BACKDROP = {
   /** The centre of light, behind the head. Lifted from `--c-night-lift`. */
-  core: '#574bad',
-  /** The body of the sweep. The shell's `--c-night`. */
-  mid: '#221a4a',
+  core: '#4a4b52',
+  /** The body of the sweep. The shell's `--c-night-lift`. */
+  mid: '#1f2125',
   /** The corners, deeper than `--c-night-deep` so the sweep has a floor. */
-  edge: '#140f30',
+  edge: '#0d0e10',
   /** Where the centre of light sits, 0 at the bottom of the canvas, 1 at the top. */
   centreY: 0.62,
   /** Radius of the lit centre, in canvas heights. */
@@ -27,11 +28,11 @@ export const STAGE_BACKDROP = {
   /** How far past the core the sweep keeps some of the lift. */
   falloff: 1.25,
   /**
-   * A whisper of gold in the middle of the core, so the sweep shares a
-   * pigment with the chain and the brand rather than reading as cold violet.
+   * A whisper of warmth in the middle of the core, so the sweep shares a
+   * pigment with the chain rather than reading as a cold grey card.
    */
   warmth: 0.12,
-  warmColour: '#f5b427',
+  warmColour: '#e8b54a',
   /**
    * The colour of the panel the canvas sits in. The sweep runs into it at
    * its own edges over this fraction of the canvas, so the quad never shows
@@ -39,7 +40,7 @@ export const STAGE_BACKDROP = {
    * transparent backdrop would be sorted after the raccoon and painted over
    * the top of him.
    */
-  panel: '#2a2159',
+  panel: '#1f2125',
   feather: 0.2,
 } as const;
 
@@ -52,9 +53,9 @@ export const STAGE_GROUND = {
   /** Radius of the disc in metres. The raccoon is 1.1 m tall. */
   radius: 1.9,
   /** The lit floor under the feet. */
-  pool: '#6b5bb8',
+  pool: '#5a5b62',
   /** What the floor settles to before it disappears. */
-  rim: '#241c4e',
+  rim: '#1f2125',
   /** How far the pool reaches, as a fraction of the radius. */
   poolRadius: 0.42,
   /** Where the disc starts to fade out, and where it is gone. */
@@ -68,7 +69,7 @@ export const STAGE_GROUND = {
     /** The soft spread around it. */
     spreadRadius: 0.62,
     spreadStrength: 0.34,
-    colour: '#120d2c',
+    colour: '#070809',
     /** The shadow is squashed along z, as a low key light would throw it. */
     stretchZ: 1.25,
     /** How far behind the feet the shadow sits, away from the key, in metres. */
@@ -82,7 +83,7 @@ export const STAGE_GROUND = {
  * kicker on the other side for the tail.
  */
 export const STAGE_LIGHTS = {
-  ambient: { sky: '#dfe3ff', ground: '#4a3f86', intensity: 1.35 },
+  ambient: { sky: '#dfe3ff', ground: '#3b3a38', intensity: 1.35 },
   key: {
     colour: '#fff4e2',
     intensity: 1.75,
@@ -110,9 +111,9 @@ export const STAGE_LIGHTS = {
     height: 32,
     intensity: 0.85,
     /** Overhead, at the horizon and underfoot. */
-    top: '#6a5cc0',
-    horizon: '#2b2358',
-    bottom: '#1a1540',
+    top: '#6c6d74',
+    horizon: '#2b2d32',
+    bottom: '#15161a',
     /** The warm lobe the rim light leaves in the environment, for the gold. */
     lobeTightness: 6,
     lobeGain: 1.7,

@@ -762,6 +762,34 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and the Cloud E
+section and "Deep queues"), `docs/QUALITY-BAR.md`, the 14 December sections of
+`docs/DECISIONS.md`, `docs/design/DESIGN-SYSTEM.md`, `docs/design/FRONTEND-INVENTORY.md`,
+Lane 25's `docs/design/IDENTITY.md` (read only, not merged), and the 14 December chat
+prompts (the frontend-transformation prompt's sections 1–3 line by line; the rest for
+the interface rulings).
+
+- **Ownership.** Inventory §1 (opening and shell), §2 (character screens) and §5
+  (pause, settings, help look, recaps), on Lane 5's kit. Not the kit itself (§9), the
+  HUD (§3), the phone (§4), story (§8) or Lane 36's §6–§7.
+- **The reorganisation, acknowledged.** The interface base is neutral charcoal and
+  off-white; the world supplies the colour. Gold is `--c-earned` only for things
+  earned; purple is `--c-identity-*` only in the wordmark, the boot card and the
+  loading identity; the identity boards are superseded for UI surfaces. Nothing is
+  built in the old look.
+- **Dependencies.** Lane 5's kit (Button, Panel, Sheet, Slider, SegmentedControl,
+  TabBar, HotKey, MenuRow); Lane 25's icon, control and motion families when they
+  land. Seams left for them: every new control is a kit `Button` or a raw button that
+  composes `surface.module.css` in its own sheet (so swapping to
+  `family.module.css` is one `composes` line); every motion reads `--dur-*`,
+  `--ease` and `--stagger`, never a raw value, so the `--motion-*` tokens drop in;
+  side sheets enter from their edge at 18% with a 0.98 scale, as IDENTITY.md §4 asks.
+- **Proof duty.** `tests/e2e/lane35-shots.spec.ts` shoots every row at the four playing
+  sizes (and the rotate card upright) into `docs/screens/lane35/after/`, with the old
+  look kept in `docs/screens/lane35/before/`.
+
 ## Lane 10, the shared vertical kit (14 December 2026, late night)
 
 What changed: one lift machine in `packages/sim/src/lift`; lift banks, stairs, escalators and lobbies in the building kit (`packages/content/src/building/vertical.ts`, `packages/world/src/building/vertical.ts`); `LiftShafts` running cars on the client; `liftRows` and `LiftPanel` taking any building's plate; Tern House on Tower Quay; lifts and stairs added to the glass tower, apartment tower, block, car park and terminal; night rooms fixed (the interior material was stuck at noon).

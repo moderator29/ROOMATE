@@ -1,0 +1,18 @@
+{
+  "halcyra-solace hero": {
+    "triangles": 21280,
+    "drawCalls": 14
+  },
+  "sabrecut-rapier hero": {
+    "triangles": 9036,
+    "drawCalls": 12
+  },
+  "nippa-biscuit hero": {
+    "triangles": 9332,
+    "drawCalls": 12
+  },
+  "showroom": {
+    "triangles": 39648,
+    "drawCalls": 38
+  }
+}

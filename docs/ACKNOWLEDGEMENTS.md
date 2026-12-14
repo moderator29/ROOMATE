@@ -26,6 +26,18 @@ commits to. Newest first.
   boxes, no square or floating wheels, no real badge or grille.
 - **First task now:** the data contract, then the audit and shortlist.
 
+## Lane 11 — Commerce and brands (14 December 2026, late night)
+
+Read in full on 14 December: CLAUDE.md, BUILD-FLOW.md with the late-night additions, LANES.md, QUALITY-BAR.md, NAMING.md, DISTRICT-KITS.md, DECISIONS.md (to R-34 and the eighteen-lane rulings), IDEAS.md, `research/commercial-district.md` and `research/nightlife.md`, both founder prompts of the 14th (high-gen brands, and the next-gen research links), and the reference boards, including `ref-pedestrian-retail-street-dusk.jpg`.
+
+What I own: the brand bible (`content/brands/`) and its mark pipeline (R-33); every shop, restaurant and café as a working place (shopfront filling Lane 10's slot under R-31, an interior on Lane 7's kit, a counter, a kitchen or stockroom, staff, customers, a till that charges the real wallet and speaks only after the money moves); Glasswharf's plaza outside and its brands in their units (the mall interior is Lane 20's since late night); Linden Walk, the pedestrian retail street, once Lane 2 lays it out; and moving the Row's old shops onto the new standard. Clubs and bars are Lane 13's now; I supply their names and marks, and its three own venues are entered in the bible.
+
+What I depend on: Lane 10's shopfront slot and podium shell, Lane 7's interior styles, Lane 1's people-in-a-place, Lane 12's car park, fuel and dealer flows, Lane 5's till screen, Lane 15's destination registry, Lane 17's crowds.
+
+How I prove it: data tests for every rule a brand keeps; the brand board at the four playing sizes; every in-world place shot at 844x390, 780x360, 1180x820 and 1440x900, outdoors by day and by night (R-32), beside its reference, and asked whether anyone could tell it is a life-sim. Heavy commands run through `tools/dev/heavy.sh`, and vite runs only to shoot.
+
+First now: the brand bible and the pipeline are done; next is Glasswharf's plaza and unit data, then the Forkyard counters working end to end inside Lane 20's hall.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
@@ -326,6 +338,48 @@ What Lane 1 commits to:
 
 Known gap at the time of writing: the Mend and its props are still built from
 flat-colour parts; they are re-dressed when Lane 2's material set arrives.
+
+## Lane 1 — Travel and people in places: the high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the reorganisation section of
+`docs/LANES.md`, and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`.
+
+- **Vehicles leave Lane 1** for Lane 12, with the lifecycle, parking and
+  garages. Lane 1 had no vehicle code in progress; the vehicle items in
+  `docs/TODO.md` move to Lane 12.
+- **The people-in-a-place system is foundation work** and comes first: seat
+  before standing, a density cap, staff who lead the player, and customers
+  who queue and keep moving. Lane 11 (commerce) and Lane 7 (people at work)
+  build on it, so its API is documented where it lives
+  (`packages/content/src/city/people.ts`, `apps/client/src/world/people/`).
+- **Nobody stands on a bed.** The founder's photograph of the Boss upright on
+  a ward bed is checked on Lane 1's side: the Mend gives every bed visitor the
+  bed's own `lie` anchor and the `lie` clip, never a standing clip; the
+  upright body is the rig's lie pose, which is Lane 3's fix.
+- **The airport, stations, hotels and ferry follow at the new level:** modern
+  architecture and tall glass halls, at the scale in `content/world/scale.ts`,
+  under Lane 2's pipeline, matched against the references in `BUILD-FLOW.md`.
+- **The founder sees no screenshots** until the frontend sweep is done. Lane 1
+  still shoots and reviews every change at the four sizes for the coordinator.
+
+## Lane 1 — eighteen lanes (14 December 2026, late night)
+
+Read: `docs/BUILD-FLOW.md` (eighteen lanes, machine rule) and
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`
+(the opening, the airport and flights section, the travel flow and the
+crowd performance notes).
+
+- Trains, the bus network and the ferry move to Lane 14. Lane 1 keeps, in
+  order: people in places, the airport and flights, hotels.
+- The airport is rebuilt to the next-gen references: a curved roof over a tall
+  glass hall, a control tower, an apron with aircraft, car parks and a
+  monorail on a viaduct. The rail link and its station are Lane 14's; the seam
+  at the landside kerb is agreed in hand-backs.
+- Every typecheck, lint, test, e2e and build runs through `tools/dev/heavy.sh`;
+  vite runs only to shoot and is stopped afterwards.
+- Hotels move to Lane 27. Lane 1 had no hotel work in progress. Lane 27 uses
+  the people-in-a-place system for guests and staff; its API stays documented
+  in `packages/content/src/city/people.ts`.
 
 ## Lane 14 — Rail and transit network (14 December 2026, late night)
 

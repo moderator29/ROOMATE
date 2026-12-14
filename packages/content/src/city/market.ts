@@ -43,7 +43,7 @@ export const MARKET_STALL = {
    * keeper, a counter and somebody being served. At 1.2 m the counter took
    * half of it and the serving spot ended up over the kerb, which is how
    * the queue came to be standing inside the stall in
-   * `docs/screens/street/day-market-stalls-844x390.png`.
+   * `docs/screens/street/day-market-stalls-844x390.jpg`.
    */
   depth: 0.9,
   /**

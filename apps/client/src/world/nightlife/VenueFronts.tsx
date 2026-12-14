@@ -234,10 +234,10 @@ export function VenueFronts({ night, open, day, seed, headline }: FrontsProps): 
 
       {/* Thin Air: lobby canopy, and the roof nine floors up. */}
       <group>
-        <mesh material={mats.metal} position={[-38, 3.75, -10.0]}>
+        <mesh material={mats.metal} position={[-38, 3.3, -10.0]}>
           <boxGeometry args={[6.4, 0.22, 2.0]} />
         </mesh>
-        <mesh material={mats.soffit} position={[-38, 3.63, -10.0]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh material={mats.soffit} position={[-38, 3.18, -10.0]} rotation={[Math.PI / 2, 0, 0]}>
           <planeGeometry args={[6.0, 1.8]} />
         </mesh>
         <mesh material={mats.glassRail} position={[-38, PARADE_HOUSE_TOP + 0.55, -11.3]}>

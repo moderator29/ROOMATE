@@ -211,7 +211,7 @@ export const KEEPERS = {
    * The market hall has had one keeper since the retail layer was written,
    * and the four counters in front of it had none: the crowd queued at
    * empty tables, which is the single loudest reason
-   * `docs/screens/street/day-market-stalls-844x390.png` reads as a
+   * `docs/screens/street/day-market-stalls-844x390.jpg` reads as a
    * screensaver rather than a market. Reference lesson 4 — several
    * different things happening at once — starts with somebody being behind
    * each counter. Pell moves out of the hall doorway onto his own crates;

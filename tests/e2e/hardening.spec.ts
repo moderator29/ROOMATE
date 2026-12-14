@@ -145,7 +145,7 @@ test('reduced motion and 200 per cent text stay usable', async ({ page }, info) 
   // Every row is on screen at once: with motion reduced, nothing waits its
   // turn behind an animation delay.
   await expect(page.getByTestId('menu-leaderboard')).toBeVisible({ timeout: 1000 });
-  await page.screenshot({ path: `docs/screens/shell/reduced-motion-home-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/reduced-motion-home-${size}.jpg` });
 
   // 200% text: the tokens are in rem, so this is the browser's text-size
   // setting, not page zoom.
@@ -170,7 +170,7 @@ test('reduced motion and 200 per cent text stay usable', async ({ page }, info) 
   }
   await page.goto('/#home');
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `docs/screens/shell/text-200-home-${size}.png` });
+  await page.screenshot({ path: `docs/screens/shell/text-200-home-${size}.jpg` });
 
   expect(errors, errors.join(' | ')).toEqual([]);
 });

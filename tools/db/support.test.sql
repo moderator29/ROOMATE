@@ -46,17 +46,20 @@ begin
 end;
 $$;
 
--- The cast: two players, and one of each staff role.
+-- The cast: two players, and one of each of the five staff roles.
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test'),
   ('00000000-0000-0000-0000-00000000000b', 'b@test'),
   ('00000000-0000-0000-0000-00000000005e', 'support@test'),
   ('00000000-0000-0000-0000-00000000000d', 'mod@test'),
-  ('00000000-0000-0000-0000-0000000000ad', 'admin@test');
+  ('00000000-0000-0000-0000-00000000000c', 'community@test'),
+  ('00000000-0000-0000-0000-0000000000ad', 'admin@test'),
+  ('00000000-0000-0000-0000-000000000005', 'super@test');
 
--- The first admin is made by the owner in the SQL editor, never through the API.
+-- The first super administrator is made by the owner in the SQL editor,
+-- never through the API.
 insert into public.staff_members (user_id, role) values
-  ('00000000-0000-0000-0000-0000000000ad', 'admin');
+  ('00000000-0000-0000-0000-000000000005', 'super_admin');
 
 -- ---------------------------------------------------------------- the player
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
@@ -87,6 +90,7 @@ select pg_temp.check(
   'the player sees the opened line in its history');
 
 select public.submit_support_ticket('behaviour', 'Somebody keeps shouting', '', '{}') as ticket_behaviour \gset
+select public.submit_support_ticket('feedback', 'More hats please', '', '{}') as ticket_feedback \gset
 
 select pg_temp.refused(
   $q$update public.support_tickets set status = 'resolved'$q$,
@@ -111,20 +115,40 @@ select pg_temp.check(
 select pg_temp.check(
   (select count(*) = 0 from public.support_ticket_events), 'nor its history');
 
--- ------------------------------------------------- the admin builds a team
+-- ----------------------------- the super administrator makes an administrator
+select pg_temp.as_user('00000000-0000-0000-0000-000000000005');
+select public.staff_grant_role('00000000-0000-0000-0000-0000000000ad', 'admin');
+select pg_temp.refused(
+  $q$select public.staff_revoke_role('00000000-0000-0000-0000-000000000005')$q$,
+  'P0001', 'the last super administrator cannot be removed');
+select pg_temp.refused(
+  $q$select public.staff_grant_role('00000000-0000-0000-0000-000000000005', 'admin')$q$,
+  'P0001', 'nor stepped down while the only one');
+
+-- ------------------------------------------- the administrator builds a team
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
 select public.staff_grant_role('00000000-0000-0000-0000-00000000005e', 'support');
 select public.staff_grant_role('00000000-0000-0000-0000-00000000000d', 'moderator');
+select public.staff_grant_role('00000000-0000-0000-0000-00000000000c', 'community_manager');
 select pg_temp.check(
-  (select count(*) = 3 from public.staff_members), 'the admin sees every staff row');
+  (select count(*) = 5 from public.staff_members), 'the administrator sees every staff row');
 select pg_temp.refused(
-  $q$select public.staff_revoke_role('00000000-0000-0000-0000-0000000000ad')$q$,
-  'P0001', 'the last admin cannot be removed');
+  $q$select public.staff_grant_role('00000000-0000-0000-0000-00000000000b', 'admin')$q$,
+  '42501', 'an administrator cannot make another administrator');
+select pg_temp.refused(
+  $q$select public.staff_grant_role('00000000-0000-0000-0000-0000000000ad', 'super_admin')$q$,
+  '42501', 'nor promote themselves to super administrator');
+select pg_temp.refused(
+  $q$select public.staff_revoke_role('00000000-0000-0000-0000-000000000005')$q$,
+  '42501', 'nor remove the super administrator');
+select pg_temp.refused(
+  $q$select public.staff_grant_role('00000000-0000-0000-0000-00000000000b', 'owner')$q$,
+  '22023', 'a role that does not exist is refused');
 
 -- --------------------------------------------------------- support agent
 select pg_temp.as_user('00000000-0000-0000-0000-00000000005e');
 select pg_temp.check(
-  (select count(*) = 1 from public.support_tickets), 'support sees the bug, not the behaviour report');
+  (select count(*) = 2 from public.support_tickets), 'support sees the bug and the feedback, not the behaviour report');
 select pg_temp.check(
   (select count(*) = 1 from public.staff_members), 'support sees only their own staff row');
 select pg_temp.refused(
@@ -143,14 +167,33 @@ select pg_temp.check(
   (select (public.staff_overview() -> 'byStatus' ->> 'in_review')::int = 1),
   'the overview counts the ticket from real rows');
 
+-- ------------------------------------------------------- community manager
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.check(
+  (select count(*) = 1 and bool_and(kind = 'feedback') from public.support_tickets),
+  'a community manager sees the feedback, not the bug queue or anyone''s conduct');
+select public.staff_set_ticket_status(:ticket_feedback, 'resolved', 'Noted for the next drop.');
+select pg_temp.refused(
+  format('select public.staff_set_ticket_status(%s, %L, %L)', :ticket_a, 'closed', ''),
+  '42501', 'a community manager cannot act on a bug report');
+select pg_temp.refused(
+  $q$select * from public.staff_find_players('test')$q$, '42501',
+  'a community manager cannot search player records');
+select pg_temp.check(
+  (select (public.staff_overview() -> 'byStatus' ->> 'resolved')::int = 1
+      and (public.staff_overview() -> 'byStatus' ->> 'in_review') is null),
+  'and their overview counts only the tickets their role works on');
+
 -- -------------------------------------------------------------- moderator
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 select pg_temp.check(
-  (select count(*) = 2 from public.support_tickets), 'a moderator sees the behaviour report too');
+  (select count(*) = 3 from public.support_tickets), 'a moderator sees the behaviour report too');
 select public.staff_set_ticket_status(:ticket_behaviour, 'resolved', 'Spoken to. Thanks for telling us.');
 select pg_temp.refused(
   $q$select public.staff_grant_role('00000000-0000-0000-0000-00000000000b', 'support')$q$,
-  '42501', 'a moderator is not an admin');
+  '42501', 'a moderator is not an administrator');
+select pg_temp.refused(
+  $q$select public.staff_economy_overview()$q$, '42501', 'a moderator cannot read the economy');
 
 -- ------------------------------------------------------- back to the player
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
@@ -171,8 +214,12 @@ select pg_temp.check(
      and before ->> 'status' = 'open' and after ->> 'status' = 'in_review'),
   'the audit log says who changed what, in which role, from what to what');
 select pg_temp.check(
-  (select count(*) = 2 from public.staff_audit_log where action = 'staff.grant'),
-  'both grants are in the audit log');
+  (select count(*) = 4 from public.staff_audit_log where action = 'staff.grant'),
+  'every grant is in the audit log');
+select pg_temp.check(
+  (select count(*) = 1 from public.staff_audit_log
+   where action = 'staff.grant' and actor_role = 'super_admin' and after ->> 'role' = 'admin'),
+  'including who made the administrator');
 select pg_temp.refused(
   $q$delete from public.staff_audit_log$q$, '42501', 'not even an admin can delete the audit log');
 select pg_temp.refused(

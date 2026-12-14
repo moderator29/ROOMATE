@@ -12,19 +12,23 @@
 --   checks who they are, the shape of what they sent and how often they
 --   have sent it. They read their own tickets and the public history of
 --   each one (opened, status changes, replies), and nobody else's.
--- * Staff are rows in staff_members with one of three roles. What a role may
---   do is one table, staff_role_can, read by every policy and every staff
+-- * Staff are rows in staff_members with one of five roles, the ones the
+--   founder listed on 14 December (master directive, section 19): super
+--   administrator, administrator, moderator, support and community manager.
+--   What a role may do is two functions, staff_role_can (actions) and
+--   staff_role_handles (which tickets), read by every policy and every staff
 --   function. The browser may hide a button; this is what refuses.
 -- * Every staff action that changes something, or reads a player's private
 --   records, writes a line to staff_audit_log: who, in which role, when,
---   what, and the before and after. Only an admin reads it, and nobody can
---   edit or delete a line of it through the API.
+--   what, and the before and after. Only an administrator reads it, and
+--   nobody can edit or delete a line of it through the API.
 --
 -- There are no insert, update or delete policies on any table here. Every
 -- write goes through a security definer function with an empty search path.
 --
--- The first admin cannot be made through the API, on purpose: it is one
--- insert run by the project owner in the SQL editor (docs/design/ADMIN.md).
+-- The first super administrator cannot be made through the API, on purpose:
+-- it is one insert run by the project owner in the SQL editor
+-- (docs/design/ADMIN.md).
 
 -- ---------------------------------------------------------------------------
 -- Staff and what each role may do
@@ -35,7 +39,9 @@ create table public.staff_members (
   role text not null,
   granted_by uuid references auth.users (id) on delete set null,
   granted_at timestamptz not null default now(),
-  constraint staff_members_role_known check (role in ('support', 'moderator', 'admin'))
+  constraint staff_members_role_known check (
+    role in ('super_admin', 'admin', 'moderator', 'support', 'community_manager')
+  )
 );
 
 comment on table public.staff_members is
@@ -43,26 +49,68 @@ comment on table public.staff_members is
 
 alter table public.staff_members enable row level security;
 
--- One table answers "may this role do this". Granular on purpose: a support
--- agent answers tickets, a moderator also handles reports about other
--- players, and only an admin reads the audit log, the economy, or changes
--- who is staff.
+-- One function answers "may this role do this". Granular on purpose, with
+-- clear boundaries:
+--
+--   community_manager  answers questions and feedback; no player records
+--   support            every ticket but reports about another player
+--   moderator          every ticket, reports about players included
+--   admin              all of that, the economy, the audit log, and staff
+--                      below administrator
+--   super_admin        all of that, and administrators themselves
 create or replace function public.staff_role_can(p_role text, p_permission text)
 returns boolean
 language sql
 immutable
 set search_path = ''
 as $$
-  select case p_permission
-    when 'tickets.read' then p_role in ('support', 'moderator', 'admin')
-    when 'tickets.update' then p_role in ('support', 'moderator', 'admin')
-    when 'players.read' then p_role in ('support', 'moderator', 'admin')
-    when 'reports.behaviour' then p_role in ('moderator', 'admin')
-    when 'economy.read' then p_role = 'admin'
-    when 'audit.read' then p_role = 'admin'
-    when 'staff.manage' then p_role = 'admin'
+  select coalesce(case p_permission
+    when 'tickets.read' then
+      p_role in ('community_manager', 'support', 'moderator', 'admin', 'super_admin')
+    when 'tickets.update' then
+      p_role in ('community_manager', 'support', 'moderator', 'admin', 'super_admin')
+    when 'players.read' then p_role in ('support', 'moderator', 'admin', 'super_admin')
+    when 'economy.read' then p_role in ('admin', 'super_admin')
+    when 'audit.read' then p_role in ('admin', 'super_admin')
+    when 'staff.manage' then p_role in ('admin', 'super_admin')
     else false
-  end
+  end, false)
+$$;
+
+-- Which tickets a role works on. A report about another player's behaviour
+-- reaches only moderators and above; a community manager sees the
+-- questions and the feedback, not the bug queue or anyone's conduct.
+create or replace function public.staff_role_handles(p_role text, p_kind text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(case p_role
+    when 'super_admin' then true
+    when 'admin' then true
+    when 'moderator' then true
+    when 'support' then p_kind <> 'behaviour'
+    when 'community_manager' then p_kind in ('question', 'feedback')
+    else false
+  end, false)
+$$;
+
+-- Which roles a role may hand out or take away. An administrator manages
+-- the team below them; only a super administrator makes or removes an
+-- administrator.
+create or replace function public.staff_role_manages(p_role text, p_target text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(case p_role
+    when 'super_admin' then
+      p_target in ('super_admin', 'admin', 'moderator', 'support', 'community_manager')
+    when 'admin' then p_target in ('moderator', 'support', 'community_manager')
+    else false
+  end, false)
 $$;
 
 -- The caller's role, or null. Security definer so a policy can ask it
@@ -87,8 +135,18 @@ as $$
   select coalesce(public.staff_role_can(public.staff_role_of_caller(), p_permission), false)
 $$;
 
+create or replace function public.staff_handles(p_kind text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(public.staff_role_handles(public.staff_role_of_caller(), p_kind), false)
+$$;
+
 -- A staff member sees their own row, which is how the game knows to show
--- the admin screen at all. An admin sees every row.
+-- the admin screen at all. An administrator sees every row.
 create policy staff_members_read_own_or_manage
   on public.staff_members for select
   to authenticated
@@ -182,17 +240,14 @@ comment on table public.support_tickets is
 
 alter table public.support_tickets enable row level security;
 
--- The player reads their own. Staff read the queue; a report about another
--- player's behaviour only reaches the roles allowed to handle one.
+-- The player reads their own. Staff read the part of the queue their role
+-- works on (staff_role_handles).
 create policy support_tickets_read
   on public.support_tickets for select
   to authenticated
   using (
     user_id = (select auth.uid())
-    or (
-      (select public.staff_can('tickets.read'))
-      and (kind <> 'behaviour' or (select public.staff_can('reports.behaviour')))
-    )
+    or ((select public.staff_can('tickets.read')) and public.staff_handles(kind))
   );
 
 create index support_tickets_user on public.support_tickets (user_id, created_at desc);
@@ -309,7 +364,7 @@ begin
   if not found then
     raise exception 'no such ticket' using errcode = 'P0002';
   end if;
-  if v_ticket.kind = 'behaviour' and not public.staff_can('reports.behaviour') then
+  if not public.staff_handles(v_ticket.kind) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
   if p_status is null or p_status not in
@@ -351,31 +406,31 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_behaviour boolean := public.staff_can('reports.behaviour');
+  v_role text := public.staff_role_of_caller();
   v_result jsonb;
 begin
   if not public.staff_can('tickets.read') then
     raise exception 'not allowed' using errcode = '42501';
   end if;
   select jsonb_build_object(
-    'role', public.staff_role_of_caller(),
+    'role', v_role,
     'byStatus', coalesce((
       select jsonb_object_agg(status, n) from (
         select t.status, count(*) as n from public.support_tickets t
-        where v_behaviour or t.kind <> 'behaviour'
+        where public.staff_role_handles(v_role, t.kind)
         group by t.status
       ) s
     ), '{}'::jsonb),
     'byKindOpen', coalesce((
       select jsonb_object_agg(kind, n) from (
         select t.kind, count(*) as n from public.support_tickets t
-        where t.status in ('open', 'in_review') and (v_behaviour or t.kind <> 'behaviour')
+        where t.status in ('open', 'in_review') and public.staff_role_handles(v_role, t.kind)
         group by t.kind
       ) k
     ), '{}'::jsonb),
     'oldestOpenAt', (
       select min(t.created_at) from public.support_tickets t
-      where t.status = 'open' and (v_behaviour or t.kind <> 'behaviour')
+      where t.status = 'open' and public.staff_role_handles(v_role, t.kind)
     ),
     'players', (select count(*) from public.profiles)
   ) into v_result;
@@ -411,7 +466,7 @@ begin
 end;
 $$;
 
--- Economy oversight: read only, admin only, logged. Totals and the last
+-- Economy oversight: read only, administrators only, logged. Totals and the last
 -- day's movements by reason; one player's recent ledger on request.
 create or replace function public.staff_economy_overview()
 returns jsonb
@@ -462,7 +517,9 @@ begin
 end;
 $$;
 
--- Who is staff. Admin only; there is always at least one admin left.
+-- Who is staff. An administrator manages the roles below them, a super
+-- administrator manages everyone, and there is always one super
+-- administrator left.
 create or replace function public.staff_grant_role(p_user uuid, p_role text)
 returns void
 language plpgsql
@@ -470,21 +527,27 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_mine text := public.staff_role_of_caller();
   v_before text;
 begin
   if not public.staff_can('staff.manage') then
     raise exception 'not allowed' using errcode = '42501';
   end if;
-  if p_role is null or p_role not in ('support', 'moderator', 'admin') then
+  if p_role is null
+    or p_role not in ('super_admin', 'admin', 'moderator', 'support', 'community_manager') then
     raise exception 'unknown role' using errcode = '22023';
   end if;
   if not exists (select 1 from auth.users u where u.id = p_user) then
     raise exception 'no such player' using errcode = 'P0002';
   end if;
   select m.role into v_before from public.staff_members m where m.user_id = p_user for update;
-  if v_before = 'admin' and p_role <> 'admin'
-    and (select count(*) from public.staff_members m where m.role = 'admin') <= 1 then
-    raise exception 'last admin' using errcode = 'P0001';
+  if not public.staff_role_manages(v_mine, p_role)
+    or (v_before is not null and not public.staff_role_manages(v_mine, v_before)) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if v_before = 'super_admin' and p_role <> 'super_admin'
+    and (select count(*) from public.staff_members m where m.role = 'super_admin') <= 1 then
+    raise exception 'last super admin' using errcode = 'P0001';
   end if;
   insert into public.staff_members (user_id, role, granted_by)
   values (p_user, p_role, (select auth.uid()))
@@ -514,9 +577,12 @@ begin
   if v_before is null then
     raise exception 'not staff' using errcode = 'P0002';
   end if;
-  if v_before = 'admin'
-    and (select count(*) from public.staff_members m where m.role = 'admin') <= 1 then
-    raise exception 'last admin' using errcode = 'P0001';
+  if not public.staff_role_manages(public.staff_role_of_caller(), v_before) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if v_before = 'super_admin'
+    and (select count(*) from public.staff_members m where m.role = 'super_admin') <= 1 then
+    raise exception 'last super admin' using errcode = 'P0001';
   end if;
   delete from public.staff_members where user_id = p_user;
   perform public.staff_audit(
@@ -530,6 +596,9 @@ $$;
 -- ---------------------------------------------------------------------------
 
 revoke execute on function public.staff_role_can(text, text) from public, anon, authenticated;
+revoke execute on function public.staff_role_handles(text, text) from public, anon, authenticated;
+revoke execute on function public.staff_role_manages(text, text) from public, anon, authenticated;
+revoke execute on function public.staff_handles(text) from public, anon;
 revoke execute on function public.staff_role_of_caller() from public, anon, authenticated;
 revoke execute on function public.staff_can(text) from public, anon;
 revoke execute on function public.staff_audit(text, text, text, jsonb, jsonb) from public, anon, authenticated;
@@ -544,6 +613,7 @@ revoke execute on function public.staff_revoke_role(uuid) from public, anon;
 
 -- staff_can is granted so the policies above can call it as the caller.
 grant execute on function public.staff_can(text) to authenticated;
+grant execute on function public.staff_handles(text) to authenticated;
 grant execute on function public.submit_support_ticket(text, text, text, jsonb) to authenticated;
 grant execute on function public.staff_set_ticket_status(bigint, text, text) to authenticated;
 grant execute on function public.staff_overview() to authenticated;

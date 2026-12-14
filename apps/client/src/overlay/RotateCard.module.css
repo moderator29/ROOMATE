@@ -90,7 +90,7 @@
 }
 
 .city {
-  fill: color-mix(in srgb, var(--c-cream) 22%, var(--c-night-deep));
+  fill: color-mix(in srgb, var(--c-cream) 34%, var(--c-night-deep));
 }
 
 .ground {

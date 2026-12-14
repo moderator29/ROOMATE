@@ -132,6 +132,8 @@ export const SHELL_COPY = {
   'settings.sound.heading': 'Sound',
   'settings.sound.effects': 'Effects',
   'settings.sound.music': 'Music',
+  'settings.sound.ambience': 'Ambience',
+  'settings.sound.voice': 'Voices',
   'settings.sound.mute': 'Mute everything',
   'settings.sound.mute.hint': 'Silence the flat without losing your levels.',
   'settings.picture.heading': 'Picture',

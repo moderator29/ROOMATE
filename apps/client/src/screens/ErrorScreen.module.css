@@ -43,6 +43,9 @@
   place-items: center;
   width: 52px;
   height: 52px;
+}
+
+.badge svg {
   color: var(--c-coral-text);
 }
 

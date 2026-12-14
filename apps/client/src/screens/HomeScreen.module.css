@@ -287,8 +287,9 @@
 @media (min-height: 700px) {
   .board {
     grid-template-rows: auto auto;
-    align-content: center;
+    align-content: start;
     gap: var(--s-4);
+    padding-top: var(--s-4);
   }
 
   .hero {

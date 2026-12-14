@@ -44,10 +44,31 @@ const SHOTS: readonly Shot[] = [
   { name: 'welcome', hash: '#welcome', fresh: true, settle: 900 },
   { name: 'home', hash: '#home', settle: 900 },
   { name: 'settings', hash: '#settings', settle: 700 },
+  {
+    name: 'settings-sound',
+    hash: '#settings',
+    settle: 500,
+    before: async (page) => {
+      await page.getByTestId('settings-tab-sound').click();
+    },
+  },
+  { name: 'error', hash: '?error=offline', fresh: true, settle: 700 },
+  {
+    name: 'pause',
+    hash: '#play',
+    settle: 900,
+    before: async (page) => {
+      await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 45_000 });
+      await page.waitForTimeout(2500);
+      await page.getByTestId('pause-button').click();
+    },
+  },
+  { name: 'recap', hash: '?recap', settle: 1500 },
+  { name: 'title-slow', hash: '#title', settle: 8000 },
   { name: 'den', hash: '#den', settle: 700 },
   { name: 'ask', hash: '#ask', settle: 700 },
-  { name: 'create', hash: '#create', fresh: true, settle: 2500 },
-  { name: 'wardrobe', hash: '#wardrobe', settle: 2500 },
+  { name: 'create', hash: '#create', fresh: true, settle: 7000 },
+  { name: 'wardrobe', hash: '#wardrobe', settle: 7000 },
   { name: 'profile', hash: '#profile', settle: 900 },
   { name: 'stats', hash: '#stats', settle: 700 },
   { name: 'mileposts', hash: '#mileposts', settle: 700 },

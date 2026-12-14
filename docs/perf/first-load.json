@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-14T22:27:24.427Z",
+  "measuredAt": "2026-12-14T22:51:26.299Z",
   "viewport": "844x390",
   "steps": [
     {
@@ -8,9 +8,21 @@
       "files": [
         {
           "url": "http://localhost:51823/",
-          "wireBytes": 1409,
-          "servedBytes": 865,
+          "wireBytes": 1453,
+          "servedBytes": 915,
           "kind": "document"
+        },
+        {
+          "url": "http://localhost:51823/assets/vanilla-DZJGj1NY.js",
+          "wireBytes": 642,
+          "servedBytes": 202,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/react-BvhrRMxe.js",
+          "wireBytes": 726,
+          "servedBytes": 247,
+          "kind": "script"
         },
         {
           "url": "http://localhost:51823/assets/rolldown-runtime-BLXQ4ufn.js",
@@ -19,46 +31,34 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/HouseScene-Bvbccmz7.css",
-          "wireBytes": 521,
-          "servedBytes": 104,
+          "url": "http://localhost:51823/assets/jar-CoJv5aKI.css",
+          "wireBytes": 11740,
+          "servedBytes": 9916,
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/FlatGame-BE8HJk35.css",
-          "wireBytes": 28264,
-          "servedBytes": 23092,
+          "url": "http://localhost:51823/assets/crossing-DYBqA6Vi.css",
+          "wireBytes": 5627,
+          "servedBytes": 4644,
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/FlatScreen-D2lpHC9U.css",
-          "wireBytes": 5608,
-          "servedBytes": 4592,
+          "url": "http://localhost:51823/assets/DayRecap-CfAdbaF9.css",
+          "wireBytes": 2085,
+          "servedBytes": 1493,
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/main-CUrIwbjl.css",
-          "wireBytes": 27082,
-          "servedBytes": 22188,
+          "url": "http://localhost:51823/assets/Coins-CGVmSQYY.css",
+          "wireBytes": 1884,
+          "servedBytes": 1305,
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/main-MLay1GSs.js",
-          "wireBytes": 89189,
-          "servedBytes": 74594,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/CharacterRig-BC-l3dgm.js",
-          "wireBytes": 12832,
-          "servedBytes": 11205,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/react-b9vXRZYF.js",
-          "wireBytes": 67840,
-          "servedBytes": 57977,
-          "kind": "script"
+          "url": "http://localhost:51823/assets/main-CudiXZqh.css",
+          "wireBytes": 25733,
+          "servedBytes": 21118,
+          "kind": "style"
         },
         {
           "url": "http://localhost:51823/assets/backdrops/flat-evening.webp",
@@ -79,51 +79,81 @@
           "kind": "font"
         },
         {
+          "url": "http://localhost:51823/assets/react-b9vXRZYF.js",
+          "wireBytes": 67840,
+          "servedBytes": 57977,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/main-DYeX4_jH.js",
+          "wireBytes": 77578,
+          "servedBytes": 64917,
+          "kind": "script"
+        },
+        {
           "url": "http://localhost:51823/fonts/nunito-400-latin.woff2",
           "wireBytes": 39449,
           "servedBytes": 39449,
           "kind": "font"
         },
         {
-          "url": "http://localhost:51823/assets/screenQuad-ChsqwISa.js",
-          "wireBytes": 1083,
-          "servedBytes": 430,
+          "url": "http://localhost:51823/assets/store-BzzXUFhX.js",
+          "wireBytes": 3525,
+          "servedBytes": 2864,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/PauseWhenHidden-B2yxj1_N.js",
-          "wireBytes": 1375,
-          "servedBytes": 886,
+          "url": "http://localhost:51823/assets/jar-DDqtvMtb.js",
+          "wireBytes": 43830,
+          "servedBytes": 38679,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/sim-bodDK6kj.js",
+          "wireBytes": 68475,
+          "servedBytes": 58990,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/DayRecap-B0o8VmJ8.js",
+          "wireBytes": 11249,
+          "servedBytes": 9526,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/router-CoNs18TP.js",
+          "wireBytes": 1156,
+          "servedBytes": 698,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/crossing-CO9uDUG4.js",
+          "wireBytes": 81113,
+          "servedBytes": 68389,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/stats-wWJHLCsC.js",
+          "wireBytes": 869,
+          "servedBytes": 318,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/Coins-AZDP6-_p.js",
+          "wireBytes": 1668,
+          "servedBytes": 1190,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/content-BPbFtowB.js",
+          "wireBytes": 238416,
+          "servedBytes": 194897,
           "kind": "script"
         },
         {
           "url": "http://localhost:51823/assets/three-BjMzyvtD.js",
           "wireBytes": 251869,
           "servedBytes": 195599,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/HouseScene-Dxjlt1v5.js",
-          "wireBytes": 143180,
-          "servedBytes": 122936,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/FlatScreen-s6A7gagt.js",
-          "wireBytes": 25416,
-          "servedBytes": 21915,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/WornItems-ipZCubxC.js",
-          "wireBytes": 251220,
-          "servedBytes": 208970,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/FlatGame-DqdIGPIl.js",
-          "wireBytes": 293147,
-          "servedBytes": 246627,
           "kind": "script"
         },
         {
@@ -151,9 +181,33 @@
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/RaccoonStage-CKpst3mt.js",
-          "wireBytes": 3615,
-          "servedBytes": 2954,
+          "url": "http://localhost:51823/assets/RaccoonStage-CZufE22E.js",
+          "wireBytes": 3662,
+          "servedBytes": 3017,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/PauseWhenHidden-9c4tYvsm.js",
+          "wireBytes": 809,
+          "servedBytes": 271,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/screenQuad-CLcLYTs4.js",
+          "wireBytes": 684,
+          "servedBytes": 222,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/WornItems-BmY3paBM.js",
+          "wireBytes": 11794,
+          "servedBytes": 10328,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/react-three-fiber.esm-Df1DjPDi.js",
+          "wireBytes": 55834,
+          "servedBytes": 48588,
           "kind": "script"
         },
         {
@@ -205,6 +259,12 @@
           "kind": "image"
         },
         {
+          "url": "http://localhost:51823/assets/portraits/rider-head.png",
+          "wireBytes": 13110,
+          "servedBytes": 13110,
+          "kind": "image"
+        },
+        {
           "url": "http://localhost:51823/assets/portraits/shopkeeper-head.png",
           "wireBytes": 12710,
           "servedBytes": 12710,
@@ -226,12 +286,6 @@
           "url": "http://localhost:51823/assets/portraits/caretaker-head.png",
           "wireBytes": 13936,
           "servedBytes": 13936,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/rider-head.png",
-          "wireBytes": 13110,
-          "servedBytes": 13110,
           "kind": "image"
         },
         {
@@ -289,9 +343,33 @@
       "description": "Made, they arrive in Flat 3B and the game draws.",
       "files": [
         {
-          "url": "http://localhost:51823/assets/FlatScreen-DnfuCMUk.js",
-          "wireBytes": 374,
-          "servedBytes": 54,
+          "url": "http://localhost:51823/assets/HouseScene-Bvbccmz7.css",
+          "wireBytes": 521,
+          "servedBytes": 104,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-Bgkn_tOQ.js",
+          "wireBytes": 11645,
+          "servedBytes": 10166,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatGame-Bd5MAM0F.css",
+          "wireBytes": 16833,
+          "servedBytes": 13929,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-n5X9Yk4A.css",
+          "wireBytes": 4823,
+          "servedBytes": 3899,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/CharacterRig-lQUkBuKs.js",
+          "wireBytes": 11657,
+          "servedBytes": 10193,
           "kind": "script"
         },
         {
@@ -299,6 +377,18 @@
           "wireBytes": 127,
           "servedBytes": 515,
           "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/FleetParts-DAXsI2wB.js",
+          "wireBytes": 4429,
+          "servedBytes": 3643,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/HouseScene--s_qyw1M.js",
+          "wireBytes": 44985,
+          "servedBytes": 39529,
+          "kind": "script"
         },
         {
           "url": "http://localhost:51823/fonts/nunito-700-latin.woff2",
@@ -311,6 +401,18 @@
           "wireBytes": 39449,
           "servedBytes": 39449,
           "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatGame-cRjjFQuU.js",
+          "wireBytes": 171236,
+          "servedBytes": 146552,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/brand/coin.svg",
+          "wireBytes": 1016,
+          "servedBytes": 372,
+          "kind": "image"
         },
         {
           "url": "http://localhost:51823/assets/raccoon/billpayer.glb",

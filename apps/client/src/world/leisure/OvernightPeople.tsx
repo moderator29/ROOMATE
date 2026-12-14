@@ -17,6 +17,7 @@ import { useMemo } from 'react';
 import {
   OVERNIGHT_AREAS,
   OVERNIGHT_GUESTS,
+  OVERNIGHT_COLOURS,
   OVERNIGHT_PRIVATE_PLACES,
   OVERNIGHT_STAFF,
   OVERNIGHT_WALKERS,
@@ -31,8 +32,11 @@ import { PlacePeople } from '../people/PlacePeople.tsx';
 import { useGameStore } from '../../game/store.ts';
 
 const DEG = Math.PI / 180;
-/** How far a swimmer stands below the deck: shoulders at the water line. */
-const SWIM_SINK = -0.48;
+/** A swimmer's origin below the deck, and how far forward he lies in the water. */
+const SWIM_SINK = -0.12;
+const SWIM_TILT = 1.05;
+/** Just over the pool's surface, which stands this high above the deck. */
+const SWIM_RING_Y = 0.255;
 
 /**
  * The hour the people follow. A screenshot run fixes the light with
@@ -67,23 +71,29 @@ function visitorOf(slot: GuestSlotDef): VisitorDef | null {
   return null;
 }
 
+/**
+ * Somebody swimming: the raccoon laid forward into the water the way a
+ * breaststroke holds the body, head and shoulders above the surface, the
+ * rest under the translucent water, and a soft ring on the surface round
+ * him. The rig stands at its own origin inside a group that carries the
+ * place, the heading and the tilt, so no clip has to know about water.
+ */
 function Swimmer({ slot }: { readonly slot: GuestSlotDef }): React.JSX.Element | null {
-  const motion = useMemo<MotionRef | null>(() => {
-    if (slot.spot.kind !== 'swim') return null;
-    return {
-      current: {
-        x: slot.spot.x,
-        z: slot.spot.z,
-        facing: slot.spot.facing * DEG,
-        speed: 0,
-        action: null,
-      },
-    };
-  }, [slot]);
-  if (motion === null) return null;
+  const motion = useMemo<MotionRef>(
+    () => ({ current: { x: 0, z: 0, facing: 0, speed: 0, action: null } }),
+    [],
+  );
+  if (slot.spot.kind !== 'swim') return null;
+  const { x, z, facing } = slot.spot;
   return (
-    <group position={[0, SWIM_SINK, 0]}>
-      <CharacterRig characterId={slot.model} motion={motion} build={slot.build} />
+    <group position={[x, 0, z]} rotation={[0, facing * DEG, 0]}>
+      <group position={[0, SWIM_SINK, -0.35]} rotation={[SWIM_TILT, 0, 0]}>
+        <CharacterRig characterId={slot.model} motion={motion} build={slot.build} />
+      </group>
+      <mesh position={[0, SWIM_RING_Y, 0.25]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.32, 0.46, 20]} />
+        <meshBasicMaterial color={OVERNIGHT_COLOURS.waterLight} transparent opacity={0.45} />
+      </mesh>
     </group>
   );
 }

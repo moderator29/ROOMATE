@@ -84,6 +84,7 @@ import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
 import { OvernightPeople } from '../world/leisure/OvernightPeople.tsx';
+import { OvernightPlanting } from '../world/leisure/OvernightPlanting.tsx';
 import { OvernightVisit } from '../world/leisure/OvernightVisit.tsx';
 import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
@@ -591,6 +592,7 @@ export function FlatGame({
               <>
                 {/* The Overnight's staff and the guests the hour puts there. */}
                 <OvernightPeople place={place} />
+                <OvernightPlanting place={place} />
                 <RoomTone motion={motion} />
               </>
             ) : (

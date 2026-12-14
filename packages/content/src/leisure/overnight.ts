@@ -1485,11 +1485,11 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   {
     id: 'overnight-rail-north',
-    kind: 'glass-rail',
+    kind: 'glass-balustrade',
     room: 'roof-bar',
     x: 18.5,
     z: 0.11,
-    size: [10.9, 0.06, 0.45],
+    size: [10.9, 0.07, 0.5],
     elevation: 1.1,
   },
   /* --- The pool and its edge. --- */
@@ -1612,20 +1612,20 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   {
     id: 'overnight-tree-terrace',
-    kind: 'potted-tree',
+    kind: 'planter-bed',
     room: 'roof-terrace',
     x: 15.3,
     z: 13.2,
-    size: [0.9, 0.9, 2.0],
+    size: [0.9, 0.9, 0.6],
     solid: true,
   },
   {
     id: 'overnight-tree-east',
-    kind: 'potted-tree',
+    kind: 'planter-bed',
     room: 'roof-terrace',
     x: 23.3,
     z: 13.1,
-    size: [0.9, 0.9, 2.0],
+    size: [0.9, 0.9, 0.6],
     solid: true,
   },
   ...[
@@ -1695,11 +1695,12 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   {
     id: 'overnight-rail-west',
-    kind: 'glass-rail',
+    kind: 'glass-balustrade',
     room: 'roof-garden',
     x: 0.11,
     z: 15.25,
-    size: [0.06, 5.5, 0.45],
+    size: [5.5, 0.07, 0.5],
+    rotation: 90,
     elevation: 1.1,
   },
 ];

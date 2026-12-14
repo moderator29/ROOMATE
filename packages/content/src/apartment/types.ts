@@ -368,7 +368,6 @@ export type ObjectKind =
   | 'planter-bed'
   | 'lawn'
   | 'pergola'
-  | 'glass-rail'
   | 'locker'
   | 'card-encoder'
   | 'card-reader'

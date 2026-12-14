@@ -72,6 +72,18 @@ The coordinator reviews the shots, re-audits, merges, pushes.
   patient to bed one); the airport uses it (`AIRPORT_CROWD`); - [x] tests: crowdPlan, escort, queue, rounds; - [ ] seen working in the running game at four sizes.
 - [ ] Vehicles moved to Lane 12 (14 Dec night): lifecycle, bicycle,
       motorcycle journey, parking and garages. Lane 1 had none in progress.
+- [ ] Trains, buses and the ferry moved to Lane 14 (14 Dec night). Lane 1
+      keeps people in places, the airport and flights, then hotels. The
+      terminal-to-station seam (rail link and monorail at the landside
+      kerb) is agreed with Lane 14 through hand-backs.
+- [ ] **Needs improvement (Lane 1):** the airport terminal is a flat-roofed
+      44 x 34 box of flat-colour parts; rebuild at the next-gen references
+      (`docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`): curved
+      roof, tall glass hall, control tower, apron with aircraft, car parks,
+      monorail on a viaduct, at the scale table's heights.
+- [ ] **Needs improvement (Lane 3):** NPCs given a bed's `lie` anchor and the
+      `lie` clip still stand upright on the mattress
+      (`docs/screens/people/mend-bed2-npc-upright-844x390.png`).
 - [~] The airport, new: outside drop-off, doors, check-in desks, bag drop,
   security arch and trays, departures board, shops, gate, rows of seats
   with travellers sitting, boarding. Characters walk in, queue, sit, board.

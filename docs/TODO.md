@@ -241,6 +241,61 @@ everyday play, social, travel, environment, story.
 - [ ] [7] Designs for all of the above, the AI copilot, parachuting and other activities
 - [ ] [8] Story mode: story bible, chapters, missions, cinematic travel shots, saves
 
+### Lane 16 — Sound and atmosphere (14 December late night)
+
+Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branch `lane16-sound`.
+
+- [x] **The soundscape map** — **Implemented** (Lane 16, 14 Dec):
+      `docs/design/SOUND.md` covers district beds by time and weather,
+      interiors, spot emitters, weather, the mix bus and ducking, occlusion
+      and indoor/outdoor transitions, spatial audio, the budget, licences,
+      the API for other lanes, and acceptance. Decisions D-S1 to D-S5 are
+      in `docs/DECISIONS.md`.
+- [ ] **The engine** — Not started: zone registry in content, bus graph
+      (master, music, ambience, world, voice, ui-silent), listener at the
+      raccoon facing the camera, emitters with virtual voices and a tier cap,
+      occlusion through portals, weather input, probe and tests.
+- [ ] **Fill** the first street, Flat 3B and the Mend at the new level — Not started.
+- [ ] **Districts and venues** as Lanes 2, 11, 12, 13, 14 and 17 land them — Not started.
+- [ ] **The intake script** (trim, seamless loops, loudness per class,
+      Opus and MP3, sample lengths, `ASSETS.csv` and `CREDITS.md`) — Not started.
+
+Found in the survey (each "Needs improvement", owner Lane 16 unless named):
+
+- [ ] One music bed (`musicPlay`) plays under all of play, everywhere (D-S1).
+      Venue music is the title theme's own source.
+- [ ] The street bed plays only when the place id is exactly Market Row.
+      Fairlight Square, the Mend corner and the forecourts have no street
+      (`audio/useCityTone.ts`).
+- [ ] No positional audio. The Mend fakes distance from `x`
+      (`world/hospital/WardTone.tsx`). Lane 2's device sounds on
+      `lane2-homes-b` fake it by hand: move them onto the emitter API once
+      it exists (Lane 7 now owns devices).
+- [ ] No voice cap and no unloading: every Howl stays decoded for the visit.
+- [ ] Four separate bed drivers, each with its own timers (`useCityTone`,
+      `useAmbientLife`, `RoomTone`, `WardTone`).
+- [ ] Ambience rides the music slider. Settings needs Ambience and Voices
+      sliders (the screen belongs to Lane 5; Lane 16 supplies the settings).
+- [ ] Footsteps are shoe recordings, but raccoons are barefoot by default.
+      Needs barefoot pads, plus slippers and shoes from the footwear state
+      (Lanes 3 and 6).
+- [ ] `world/place/PlaceTransition.tsx`: a door crossing plays `fridgeOpen`,
+      the lift plays the interface `hour` ding, and stairs play one running
+      step.
+- [ ] Market stall calls and venue voices are recorded laughs. Needs a
+      crowd walla with no words.
+- [ ] `AmbientScene` has four values, but the designs ask for `home`,
+      `residential`, `school`, `airport` and `cabin`. Fold them into the
+      zone registry.
+- [ ] Weather sound: three states and one rain layer. No wind bed, no
+      thunder, no rain on venue roofs.
+- [ ] MP3 only. Loops can gap at the seam.
+- [ ] Six synthesised files are missing from `ASSETS.csv`: `call-chime`,
+      `monitor-beep`, `story-beat`, `story-next`, `story-arrive`,
+      `tone-ward`.
+- [ ] `tone-balcony` and `tone-street` come from the same recording.
+- [ ] Audio keeps playing in a hidden tab.
+
 ### Needs him (everything else is decided)
 
 - [ ] A model provider key for the AI copilot, through the secure form.

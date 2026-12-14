@@ -2118,3 +2118,19 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **A shared machine rule.**
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
+
+## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
+
+- **D-S1. No single tune under all of play.**
+  - What: the calm play bed becomes the home's own radio, heard at home only. Out of doors the city is the music, and in venues the music comes from their speakers. The menu theme stays.
+  - Why: the directive's §15, "do not play the same ambient loop everywhere". A score that follows the player everywhere covers up the place sound this lane exists to make.
+- **D-S2. Story mode's score is one short cue per district.**
+  - What: settles the question `STORY-SOUND.md` §5 had left with the founder.
+  - Why: he handed big decisions to us on 14 December, and per district was the recommendation. One journey cue would be learned in three trips.
+- **D-S3. The listener stands at the raccoon's head and faces the way the camera faces.**
+  - Why: a listener at the camera would let the overhead and wide views silence the street. Facing the camera keeps left and right matching the screen.
+- **D-S4. Announcements are a chime and a subtitle chip, never a voice.**
+  - Why: the game is global, and a voice has to speak some language. The subtitle text can be translated.
+- **D-S5. Sounds ship as Opus in WebM with an MP3 fallback, normalised to a loudness target per class.**
+  - What: ffmpeg in the intake tool, howler in the client. No new dependency.
+  - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.

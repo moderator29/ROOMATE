@@ -2491,7 +2491,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **A bank runs through volumes.** `LiftBankDef.through` lets a tower's lifts start in its podium lobby; levels then count from the lowest storey. Why: real towers have one shaft from the lobby to the top, not a lift per volume.
 - **Tern House is the first tower on the kit.** Seventeen floors of flats over a lobby on Tower Quay, two lifts, a stair core, Studio 12A on stop 12 (`TERN_HOUSE_STUDIO_FLOOR`). Placement is Lane 2's.
 
-
 - **Six fictional makers.**
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
@@ -2600,6 +2599,7 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
   - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
   - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
     \=======
+
 ## 14 December late night: the primary key and shot files (main coordinator)
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.

@@ -467,6 +467,15 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       benches, people — **In progress** (Lane 14; item 3 above is its first pass).
       Next: close detail crops, approved models through Lane 33 for the train,
       machines and benches, signage on Lane 25's identity.
+- [ ] P1. Parity (coordinator, 14 Dec; `docs/design/BACKEND-FRONTEND-PARITY.md`), top
+      after Q1: the station board in the real game — **Not started** (Lane 14).
+- [ ] P2. The ticket machine sheet: quote, buy through the wallet, the ticket held in
+      Papers (sheet components by Cloud E's Lane 36; data, intents and wiring Lane 14)
+      — **Not started**.
+- [ ] P3. The gate check in the real game (`tailwayGateCheck`, server intent
+      `rail.gate`) — **Not started**.
+- [ ] P4. The train as an option on the travel sheet, from `planJourneys`, with Lane 15
+      — **Not started**.
 - [ ] Q1b. Lane 2's layout facts (14 Dec): districts renamed Linden Gate and
       Riverside Airport — **Implemented**; Riverside Central at (180, 0) — already so;
       `content/transit/routes.ts` to read Market Row's new arrival point outside

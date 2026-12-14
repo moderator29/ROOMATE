@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [1, 1.022, 1],
   "min": [-0.5, -0.002, -0.5],
-  "max": [0.5, 1.02, 0.5]
+  "max": [0.5, 1.02, 0.5],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/96d5930a8dbdb363409bbc2d3341718b00e17c9c/addons/kaykit_furniture_bits/Assets/gltf/lamp_table.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_furniture_bits/Assets/gltf/lamp_table.gltf kk-furn-lamp-table",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

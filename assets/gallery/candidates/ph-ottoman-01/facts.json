@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.885, 0.624, 0.621],
   "min": [-0.44, 0, -0.31],
-  "max": [0.444, 0.624, 0.311]
+  "max": [0.444, 0.624, 0.311],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Ottoman_01/Ottoman_01_1k.gltf",
+    "https://api.polyhaven.com/files/Ottoman_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts Ottoman_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/Ottoman_01.gltf ph-ottoman-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

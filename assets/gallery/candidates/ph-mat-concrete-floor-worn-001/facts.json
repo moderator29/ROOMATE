@@ -8,5 +8,8 @@
   "tileMetres": 3,
   "previewTriangles": 4098,
   "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
-  "resolution": "1k"
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/concrete_floor_worn_001"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts concrete_floor_worn_001 ph-mat-concrete-floor-worn-001",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
 }

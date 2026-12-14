@@ -1,0 +1,39 @@
+{
+  "bytes": 1077552,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Asphalt 02"],
+  "textures": [
+    {
+      "name": "asphalt_02_arm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 236840
+    },
+    {
+      "name": "asphalt_02_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 382986
+    },
+    {
+      "name": "asphalt_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 362206
+    }
+  ],
+  "textureBytes": 982032,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

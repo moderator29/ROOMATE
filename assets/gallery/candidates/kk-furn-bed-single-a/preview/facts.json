@@ -1,0 +1,25 @@
+{
+  "bytes": 29980,
+  "triangles": 474,
+  "vertices": 600,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["furniture_texture"],
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "textureBytes": 6496,
+  "sizeMetres": [1.6, 1, 3],
+  "min": [-0.8, 0, -1.5],
+  "max": [0.8, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

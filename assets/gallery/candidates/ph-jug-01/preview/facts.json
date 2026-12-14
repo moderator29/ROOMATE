@@ -1,0 +1,39 @@
+{
+  "bytes": 223628,
+  "triangles": 5770,
+  "vertices": 3202,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["jug_01"],
+  "textures": [
+    {
+      "name": "jug_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 2512
+    },
+    {
+      "name": "jug_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 36424
+    },
+    {
+      "name": "jug_01_metal-jug_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45714
+    }
+  ],
+  "textureBytes": 84650,
+  "sizeMetres": [0.275, 0.212, 0.168],
+  "min": [-0.152, 0, -0.084],
+  "max": [0.123, 0.212, 0.084],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

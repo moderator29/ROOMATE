@@ -1,0 +1,182 @@
+/**
+ * The player's flight: the ticket bought at the desk, the bag on the belt,
+ * the pass through security and the walk down the bridge.
+ *
+ * Every rule is in `packages/sim/src/flight/`; this keeps the one ticket
+ * the player holds, saves it so a reload does not lose a seat, and moves
+ * the coins through the wallet. The ticket exists only after the wallet
+ * took the fare: a boarding pass is never printed for a charge that did
+ * not happen.
+ */
+
+import { create } from 'zustand';
+import { z } from 'zod';
+import { AIRPORT_FLIGHT_COPY, type CabinId } from '@roomate/content';
+import {
+  boardFlight,
+  buyAtDesk,
+  createRng,
+  debit,
+  dropBag,
+  openWallet,
+  passSecurity,
+  type FlightDeparture,
+  type RngState,
+  type Ticket,
+  type WalletClock,
+} from '@roomate/sim';
+import { useProfile } from './profile.ts';
+
+const STORAGE_KEY = 'roomate.flight.v1';
+
+const ticketSchema = z.object({
+  code: z.string().regex(/^[A-Z2-9]{6}$/),
+  flightId: z.string().max(60),
+  label: z.string().max(40),
+  toName: z.string().max(40),
+  cabin: z.enum(['economy', 'comfort', 'business']),
+  seat: z.string().max(4),
+  gate: z.string().max(4),
+  group: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  departsAt: z.number().int().min(0),
+  boardsAt: z.number().int().min(0),
+  holdBag: z.boolean(),
+  lines: z
+    .array(
+      z.object({
+        id: z.enum(['fare', 'walk-up', 'hold-bag']),
+        amountMinor: z.number().int().min(0),
+      }),
+    )
+    .max(3),
+  paidMinor: z.number().int().min(0),
+  cleared: z.boolean(),
+  bagDropped: z.boolean(),
+  boarded: z.boolean(),
+});
+
+const savedSchema = z.object({
+  ticket: ticketSchema.nullable(),
+  rng: z.object({ seed: z.number().int().min(0) }),
+});
+
+interface Saved {
+  readonly ticket: Ticket | null;
+  readonly rng: RngState;
+}
+
+const FRESH: Saved = { ticket: null, rng: createRng(0x74696b) };
+
+export function parseFlight(stored: unknown): Saved {
+  const result = savedSchema.safeParse(stored);
+  return result.success ? { ticket: result.data.ticket, rng: result.data.rng } : FRESH;
+}
+
+function read(): Saved {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw === null ? FRESH : parseFlight(JSON.parse(raw) as unknown);
+  } catch {
+    /* Storage refused or a half-written key: no ticket, never a crash. */
+    return FRESH;
+  }
+}
+
+function write(saved: Saved): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch {
+    /* Nothing worth saying in front of a player. */
+  }
+}
+
+export type FlightAnswer = { readonly ok: boolean; readonly line: string };
+
+export interface FlightStore {
+  readonly ticket: Ticket | null;
+  readonly rng: RngState;
+  /** Buy a seat on this departure at the desk, through the wallet. */
+  readonly buy: (
+    departure: FlightDeparture,
+    cabin: CabinId,
+    holdBag: boolean,
+    nowMinute: number,
+    at: WalletClock,
+  ) => FlightAnswer;
+  /** Put the hold bag on the belt. */
+  readonly dropBag: (nowMinute: number) => FlightAnswer;
+  /** Scan the pass at the security gates. */
+  readonly clear: (nowMinute: number) => FlightAnswer;
+  /** Hand the pass over at the gate and walk on. */
+  readonly board: (nowMinute: number) => FlightAnswer;
+  readonly reset: () => void;
+}
+
+const COPY = AIRPORT_FLIGHT_COPY;
+
+export const useFlight = create<FlightStore>((set, get) => {
+  const keep = (next: Saved): void => {
+    write(next);
+    set({ ticket: next.ticket, rng: next.rng });
+  };
+
+  return {
+    ...read(),
+
+    buy: (departure, cabin, holdBag, nowMinute, at) => {
+      const profile = useProfile.getState();
+      const done = buyAtDesk({
+        departure,
+        cabin,
+        holdBag,
+        now: nowMinute,
+        purseMinor: profile.coinsMinor,
+        rng: get().rng,
+        current: get().ticket,
+      });
+      if (!done.ok) return { ok: false, line: COPY.refusal[done.reason] };
+      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const moved = debit(
+        wallet,
+        done.chargeMinor,
+        'spend',
+        `${COPY.receipt} ${departure.label}`,
+        at,
+      );
+      if (!moved.ok) return { ok: false, line: moved.reason };
+      profile.addCoins(-done.chargeMinor);
+      keep({ ticket: done.ticket, rng: done.rng });
+      return { ok: true, line: COPY.sold };
+    },
+
+    dropBag: (nowMinute) => {
+      const done = dropBag(get().ticket, nowMinute);
+      if (!done.ok) return { ok: false, line: COPY.bagRefusal[done.reason] };
+      keep({ ticket: done.ticket, rng: get().rng });
+      return { ok: true, line: COPY.bagTagged };
+    },
+
+    clear: (nowMinute) => {
+      const done = passSecurity(get().ticket, nowMinute);
+      if (!done.ok) return { ok: false, line: COPY.securityRefusal[done.reason] };
+      keep({ ticket: done.ticket, rng: get().rng });
+      return { ok: true, line: COPY.cleared };
+    },
+
+    board: (nowMinute) => {
+      const done = boardFlight(get().ticket, nowMinute);
+      if (!done.ok) return { ok: false, line: COPY.boardRefusal[done.reason] };
+      keep({ ticket: done.ticket, rng: get().rng });
+      return { ok: true, line: COPY.boarded };
+    },
+
+    reset: () => {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* Storage refused. The record below is still cleared. */
+      }
+      set({ ticket: FRESH.ticket, rng: FRESH.rng });
+    },
+  };
+});

@@ -1,3 +1,5 @@
+export * from './size.js';
+export * from './world/scale.js';
 export * from './characters.js';
 export * from './footwear.js';
 export * from './personalities.js';
@@ -66,6 +68,7 @@ export * from './city/people.js';
 export * from './flight/index.js';
 export * from './building/index.js';
 export * from './mall/index.js';
+export * from './interior/index.js';
 export * from './transit/index.js';
 export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';
@@ -94,3 +97,4 @@ export * from './brands/index.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';
+export * from './recs/index.js';

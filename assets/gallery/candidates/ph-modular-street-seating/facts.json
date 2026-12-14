@@ -96,5 +96,11 @@
   "skins": 0,
   "size": [4.34, 0.95, 0.77],
   "min": [-2.36, 0, -0.37],
-  "max": [1.98, 0.95, 0.4]
+  "max": [1.98, 0.95, 0.4],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_street_seating/modular_street_seating_1k.gltf",
+    "https://api.polyhaven.com/files/modular_street_seating"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts modular_street_seating <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/modular_street_seating.gltf ph-modular-street-seating",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -99,6 +99,11 @@ function Row({
           <strong>{asset.decision.by ?? asset.addedBy} says:</strong>{' '}
           {asset.decision.why ?? 'No reason given.'}
         </p>
+        {asset.notes.map((note, index) => (
+          <p key={`${note.on}-${String(index)}`} className={styles.decisionNote}>
+            <strong>Note, {note.by}:</strong> {note.text}
+          </p>
+        ))}
       </div>
       <div className={styles.decisionRule}>
         <div className={styles.toolGroup} role="group" aria-label={`Ruling for ${asset.name}`}>

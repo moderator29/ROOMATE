@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [0.499, 0.67, 0.499],
   "min": [-0.249, 0, -0.249],
-  "max": [0.249, 0.67, 0.249]
+  "max": [0.249, 0.67, 0.249],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/watertower.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_city_builder_bits/Assets/gltf/watertower.gltf kk-city-watertower",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

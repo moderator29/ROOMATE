@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.112, 0.414, 0.112],
   "min": [-0.056, 0, -0.056],
-  "max": [0.056, 0.414, 0.056]
+  "max": [0.056, 0.414, 0.056],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_03/ceramic_vase_03_1k.gltf",
+    "https://api.polyhaven.com/files/ceramic_vase_03"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts ceramic_vase_03 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/ceramic_vase_03.gltf ph-ceramic-vase-03",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

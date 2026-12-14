@@ -47,6 +47,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.2,
     speedKmh: 50,
+    markedBays: false,
   },
   /** Market Row's kind: one lane each way, parking both sides, a dashed centre. */
   commercial: {
@@ -63,6 +64,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'dashed',
     wear: 0.55,
     speedKmh: 30,
+    markedBays: true,
   },
   /**
    * Larkhill's street (`ref-modern-duplex-street.jpg`): no paint down the
@@ -82,6 +84,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.25,
     speedKmh: 30,
+    markedBays: false,
   },
   /** The Old Lanes: one-way, parking on one side, narrow footways. */
   side: {
@@ -96,6 +99,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.8,
     speedKmh: 20,
+    markedBays: false,
   },
   /** Hillcrest's loop: no parking, wide verges, almost new. */
   gated: {
@@ -110,6 +114,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.05,
     speedKmh: 20,
+    markedBays: false,
   },
 };
 

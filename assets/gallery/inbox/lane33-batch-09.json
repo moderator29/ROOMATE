@@ -1,0 +1,2459 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-modern-coffee-table-02",
+      "name": "Modern Coffee Table 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_coffee_table_02",
+        "creator": "Amin",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 13645,
+        "vertices": 25035,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modern_coffee_table_02_base_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 3800
+          },
+          {
+            "name": "modern_coffee_table_02_base_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6526
+          },
+          {
+            "name": "modern_coffee_table_02_base_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 23654
+          },
+          {
+            "name": "modern_coffee_table_02_wood_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 12490
+          },
+          {
+            "name": "modern_coffee_table_02_wood_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 106452
+          },
+          {
+            "name": "modern_coffee_table_02_wood_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92402
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.199, 0.369, 1.2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2955725
+      },
+      "intendedUse": "For Lane 26's homes. Statement coffee table for the luxury tiers",
+      "replaces": null,
+      "qualityNotes": "Square black block table with a cut-out geometric timber inlay under glass. Striking and modern, 13,645 triangles (the inlay): bake to a normal map. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-coffee-table-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-02/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-02/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-02/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-steel-frame-shelves-03",
+      "name": "Steel Frame Shelves 03",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8396,
+        "vertices": 6531,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "steel_frame_shelves_03_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 29050
+          },
+          {
+            "name": "steel_frame_shelves_03_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56780
+          },
+          {
+            "name": "steel_frame_shelves_03_metal-steel_frame_shelves_03_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85400
+          },
+          {
+            "name": "steel_frame_shelves_03_drawers_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 20670
+          },
+          {
+            "name": "steel_frame_shelves_03_drawers_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 98926
+          },
+          {
+            "name": "steel_frame_shelves_03_drawers_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 45500
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.351, 2.312, 0.721],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3563231
+      },
+      "intendedUse": "For Lane 26's homes. Wide open shelving wall for living rooms and studies",
+      "replaces": null,
+      "qualityNotes": "Black steel frame, walnut shelves at staggered heights and a drawer box, 2.35 m wide. Same family as the other two steel-frame units. 8,396 triangles. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/close.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/front.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/side.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-alarm-clock-01",
+      "name": "Alarm Clock 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/alarm_clock_01",
+        "creator": "Yann Kervran, James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8985,
+        "vertices": 7203,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "alarm_clock_01_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48568
+          },
+          {
+            "name": "alarm_clock_01_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56846
+          },
+          {
+            "name": "alarm_clock_01_metal.png-alarm_clock_01_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 63958
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.132, 0.174, 0.067],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1657651
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Bedside clock",
+      "replaces": null,
+      "qualityNotes": "Mint twin-bell alarm clock, polished bells. A friendly shape that suits the game. 8,985 triangles: simplify to about 1,500. The dial renders black in the booth (glass over a dark face): check the face texture. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-alarm-clock-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-alarm-clock-01/preview/close.webp",
+        "assets/gallery/candidates/ph-alarm-clock-01/preview/front.webp",
+        "assets/gallery/candidates/ph-alarm-clock-01/preview/side.webp",
+        "assets/gallery/candidates/ph-alarm-clock-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-ceramic-vase-01",
+      "name": "Ceramic Vase 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ceramic_vase_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10296,
+        "vertices": 6590,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "ceramic_vase_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7382
+          },
+          {
+            "name": "ceramic_vase_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5260
+          },
+          {
+            "name": "ceramic_vase_01_metal-ceramic_vase_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 20426
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.204, 0.4, 0.204],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 418457
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Shelf and table vase",
+      "replaces": null,
+      "qualityNotes": "Plain white bottle vase with a pinched lip. Calm and modern. 10,296 triangles for a vase: simplify to 800. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-ceramic-vase-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-01/preview/close.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-01/preview/front.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-01/preview/side.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-ceramic-vase-02",
+      "name": "Ceramic Vase 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ceramic_vase_02",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11128,
+        "vertices": 7094,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "ceramic_vase_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70886
+          },
+          {
+            "name": "ceramic_vase_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32278
+          },
+          {
+            "name": "ceramic_vase_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 109162
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.218, 0.309, 0.218],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 750161
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Shelf and floor vase",
+      "replaces": null,
+      "qualityNotes": "Plain white shouldered jar. Pairs with the bottle vase. 11,128 triangles: simplify. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-ceramic-vase-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-02/preview/close.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-02/preview/front.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-02/preview/side.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-hanging-picture-frame-02",
+      "name": "Hanging Picture Frame 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Wall art",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/hanging_picture_frame_02",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3678,
+        "vertices": 2907,
+        "materials": 3,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "hanging_picture_frame_02_artwork_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7104
+          },
+          {
+            "name": "hanging_picture_frame_02_artwork_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53026
+          },
+          {
+            "name": "hanging_picture_frame_02_artwork_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19024
+          },
+          {
+            "name": "hanging_picture_frame_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15416
+          },
+          {
+            "name": "hanging_picture_frame_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 54054
+          },
+          {
+            "name": "hanging_picture_frame_02_metallic-hanging_picture_frame_02_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28366
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.752, 0.5, 0.033],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 696031
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Wall frame the game can draw a picture into",
+      "replaces": null,
+      "qualityNotes": "White moulded frame around a flat dark panel: the panel is where the game's own art goes. 3,678 triangles. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/close.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/front.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/side.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-croissant",
+      "name": "Croissant",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/croissant",
+        "creator": "Greg Zaal, Dario Barresi",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 1990,
+        "vertices": 1031,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "croissant_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 170696
+          },
+          {
+            "name": "croissant_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 73348
+          },
+          {
+            "name": "croissant_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 80104
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.2, 0.062, 0.076],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2098773
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Food on counters, plates and cafe displays",
+      "replaces": null,
+      "qualityNotes": "A golden croissant, 1,990 triangles. Reads instantly and looks delicious; food is where realism helps. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-croissant/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-croissant/preview/close.webp",
+        "assets/gallery/candidates/ph-croissant/preview/front.webp",
+        "assets/gallery/candidates/ph-croissant/preview/side.webp",
+        "assets/gallery/candidates/ph-croissant/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-food-apple-01",
+      "name": "Food Apple 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/food_apple_01",
+        "creator": "Oliver Harries",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 7012,
+        "vertices": 4019,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "food_apple_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15604
+          },
+          {
+            "name": "food_apple_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104616
+          },
+          {
+            "name": "food_apple_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19328
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.098, 0.085, 0.096],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 473812
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Fruit bowls and lunch boxes",
+      "replaces": null,
+      "qualityNotes": "A glossy red apple, 7,012 triangles: simplify to 400. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-food-apple-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-food-apple-01/preview/close.webp",
+        "assets/gallery/candidates/ph-food-apple-01/preview/front.webp",
+        "assets/gallery/candidates/ph-food-apple-01/preview/side.webp",
+        "assets/gallery/candidates/ph-food-apple-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-pot-enamel-01",
+      "name": "Pot Enamel 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/pot_enamel_01",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11416,
+        "vertices": 6311,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "pot_enamel_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 24798
+          },
+          {
+            "name": "pot_enamel_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 60096
+          },
+          {
+            "name": "pot_enamel_01_metal-pot_enamel_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 42342
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.263, 0.178, 0.18],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1744727
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. A cooking pot on the hob",
+      "replaces": null,
+      "qualityNotes": "Brown enamel casserole with a flame pattern round the base and a lid. Cheerful, stylised already. 11,416 triangles: simplify. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-pot-enamel-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-pot-enamel-01/preview/close.webp",
+        "assets/gallery/candidates/ph-pot-enamel-01/preview/front.webp",
+        "assets/gallery/candidates/ph-pot-enamel-01/preview/side.webp",
+        "assets/gallery/candidates/ph-pot-enamel-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-rubber-duck-toy",
+      "name": "Rubber Duck Toy",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/rubber_duck_toy",
+        "creator": "Plat251",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4288,
+        "vertices": 2489,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "rubber_duck_toy_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 4086
+          },
+          {
+            "name": "rubber_duck_toy_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 16652
+          },
+          {
+            "name": "rubber_duck_toy_metal-rubber_duck_toy_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 37518
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.214, 0.286, 0.3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 735058
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Bathrooms and children's rooms",
+      "replaces": null,
+      "qualityNotes": "A rubber duck, 4,288 triangles. Already a toy, so it sits beside the raccoons with no pass at all. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-rubber-duck-toy/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-rubber-duck-toy/preview/close.webp",
+        "assets/gallery/candidates/ph-rubber-duck-toy/preview/front.webp",
+        "assets/gallery/candidates/ph-rubber-duck-toy/preview/side.webp",
+        "assets/gallery/candidates/ph-rubber-duck-toy/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-ukulele-01",
+      "name": "Ukulele 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/Ukulele_01",
+        "creator": "Joseph Burgan",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8912,
+        "vertices": 8235,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "Ukulele_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 66012
+          },
+          {
+            "name": "Ukulele_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104290
+          },
+          {
+            "name": "Ukulele_01_metallic-Ukulele_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71588
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.178, 0.527, 0.051],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 807270
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. A leaning instrument for living rooms and bedrooms",
+      "replaces": null,
+      "qualityNotes": "Small wooden ukulele with strings and tuners, 8,912 triangles: simplify. Could become a carried prop. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-ukulele-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ukulele-01/preview/close.webp",
+        "assets/gallery/candidates/ph-ukulele-01/preview/front.webp",
+        "assets/gallery/candidates/ph-ukulele-01/preview/side.webp",
+        "assets/gallery/candidates/ph-ukulele-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-watering-can-metal-01",
+      "name": "Watering Can Metal 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/watering_can_metal_01",
+        "creator": "Charles Nderitu",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11837,
+        "vertices": 7741,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "watering_can_metal_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 105514
+          },
+          {
+            "name": "watering_can_metal_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 111826
+          },
+          {
+            "name": "watering_can_metal_01_metal-watering_can_metal_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 185398
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.191, 0.197, 0.452],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2611187
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Balconies and gardens",
+      "replaces": null,
+      "qualityNotes": "Galvanised watering can with a rose, 11,837 triangles: simplify. Zinc spangle, no rust. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-watering-can-metal-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-watering-can-metal-01/preview/close.webp",
+        "assets/gallery/candidates/ph-watering-can-metal-01/preview/front.webp",
+        "assets/gallery/candidates/ph-watering-can-metal-01/preview/side.webp",
+        "assets/gallery/candidates/ph-watering-can-metal-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-plastic-broom",
+      "name": "Plastic Broom",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/plastic_broom",
+        "creator": "L",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 18736,
+        "vertices": 14937,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "plastic_broom_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8872
+          },
+          {
+            "name": "plastic_broom_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 21570
+          },
+          {
+            "name": "plastic_broom_metal-plastic_broom_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44444
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.416, 1.198, 0.567],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1460495
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. The broom for chores; also a carried prop",
+      "replaces": null,
+      "qualityNotes": "Red-bristled yard broom on a long handle, 18,736 triangles almost all in the bristles: rebuild the bristles as a block with a normal map. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-plastic-broom/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-plastic-broom/preview/close.webp",
+        "assets/gallery/candidates/ph-plastic-broom/preview/front.webp",
+        "assets/gallery/candidates/ph-plastic-broom/preview/side.webp",
+        "assets/gallery/candidates/ph-plastic-broom/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-book-encyclopedia-set-01",
+      "name": "Book Encyclopedia Set 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/book_encyclopedia_set_01",
+        "creator": "John Malcolm",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 67306,
+        "vertices": 67003,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "book_encyclopedia_set_01_cover_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 2874
+          },
+          {
+            "name": "book_encyclopedia_set_01_cover_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 47476
+          },
+          {
+            "name": "book_encyclopedia_set_01_cover_metallic-book_encyclopedia_set_01_cover_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 74786
+          },
+          {
+            "name": "book_encyclopedia_set_01_paper_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44796
+          },
+          {
+            "name": "book_encyclopedia_set_01_paper_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 24812
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.551, 0.237, 0.163],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3261046
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. A row of books for shelves",
+      "replaces": null,
+      "qualityNotes": "A run of matching brown leather encyclopedias. Handsome, but 67,306 triangles for one shelf of books and the spines carry gilt lettering. A row of boxes with a texture does this job. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/close.webp",
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/front.webp",
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/side.webp",
+        "assets/gallery/candidates/ph-book-encyclopedia-set-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gaming-console",
+      "name": "Gaming Console",
+      "category": "Furniture and household objects",
+      "subcategory": "Electronics",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/gaming_console",
+        "creator": "Sean Buckley",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 31710,
+        "vertices": 38024,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "gaming_console_emissive",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 2690
+          },
+          {
+            "name": "gaming_console_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 69094
+          },
+          {
+            "name": "gaming_console_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39276
+          },
+          {
+            "name": "gaming_console_metal-gaming_console_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99910
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.325, 0.1, 0.319],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2979450
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Games console under the TV",
+      "replaces": null,
+      "qualityNotes": "Black console with a curved top; it carries a maker's wordmark on the lid and its shape follows a real machine. 31,710 triangles. Not shortlisted: text and likeness. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-gaming-console/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gaming-console/preview/close.webp",
+        "assets/gallery/candidates/ph-gaming-console/preview/front.webp",
+        "assets/gallery/candidates/ph-gaming-console/preview/side.webp",
+        "assets/gallery/candidates/ph-gaming-console/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-classic-laptop",
+      "name": "Classic Laptop",
+      "category": "Furniture and household objects",
+      "subcategory": "Electronics",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/classic_laptop",
+        "creator": "Arrangemonk",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 14450,
+        "vertices": 13182,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "classic_laptop_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 66490
+          },
+          {
+            "name": "classic_laptop_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 68848
+          },
+          {
+            "name": "classic_laptop_metal-classic_laptop_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 84816
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.652, 0.543, 0.486],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2184059
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Old laptop for a joke prop",
+      "replaces": null,
+      "qualityNotes": "Cream 1990s laptop with a maker's label by the screen. Retro only. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-classic-laptop/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-classic-laptop/preview/close.webp",
+        "assets/gallery/candidates/ph-classic-laptop/preview/front.webp",
+        "assets/gallery/candidates/ph-classic-laptop/preview/side.webp",
+        "assets/gallery/candidates/ph-classic-laptop/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-boombox",
+      "name": "Boombox",
+      "category": "Furniture and household objects",
+      "subcategory": "Electronics",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/boombox",
+        "creator": "Thomas Paul Mouilleron",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10168,
+        "vertices": 8367,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "boombox_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39974
+          },
+          {
+            "name": "boombox_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 62328
+          },
+          {
+            "name": "boombox_metal-boombox_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 50488
+          },
+          {
+            "name": "boombox_speakers_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 126828
+          },
+          {
+            "name": "boombox_speakers_metal-boombox_speakers_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 128246
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.724, 0.47, 0.186],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3068296
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Portable stereo",
+      "replaces": null,
+      "qualityNotes": "1980s boombox, well made, 10,168 triangles, but covered in stickers and small printed labels. Scan grime: medium. Not shortlisted until the labels are painted out. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-boombox/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-boombox/preview/close.webp",
+        "assets/gallery/candidates/ph-boombox/preview/front.webp",
+        "assets/gallery/candidates/ph-boombox/preview/side.webp",
+        "assets/gallery/candidates/ph-boombox/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gamepad",
+      "name": "Gamepad",
+      "category": "Furniture and household objects",
+      "subcategory": "Electronics",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/gamepad",
+        "creator": "Josh Dean",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 9546,
+        "vertices": 6235,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "gamepad_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28194
+          },
+          {
+            "name": "gamepad_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 21628
+          },
+          {
+            "name": "gamepad_metal-gamepad_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51388
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.404, 0.019, 0.435],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1320822
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Controller on the sofa",
+      "replaces": null,
+      "qualityNotes": "A grey pad with a coiled cable whose layout copies a famous real controller. Not shortlisted: likeness. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-gamepad/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gamepad/preview/close.webp",
+        "assets/gallery/candidates/ph-gamepad/preview/front.webp",
+        "assets/gallery/candidates/ph-gamepad/preview/side.webp",
+        "assets/gallery/candidates/ph-gamepad/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-ornate-mirror-01",
+      "name": "Ornate Mirror 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ornate_mirror_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 14246,
+        "vertices": 8978,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "ornate_mirror_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 26748
+          },
+          {
+            "name": "ornate_mirror_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53988
+          },
+          {
+            "name": "ornate_mirror_01_arm.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56750
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.486, 0.744, 0.026],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 677241
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Hall mirror",
+      "replaces": null,
+      "qualityNotes": "Small arched gilt mirror, 14,246 triangles. Traditional. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-ornate-mirror-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ornate-mirror-01/preview/close.webp",
+        "assets/gallery/candidates/ph-ornate-mirror-01/preview/front.webp",
+        "assets/gallery/candidates/ph-ornate-mirror-01/preview/side.webp",
+        "assets/gallery/candidates/ph-ornate-mirror-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wooden-bowl-02",
+      "name": "Wooden Bowl 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_bowl_02",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4666,
+        "vertices": 2755,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_bowl_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 128326
+          },
+          {
+            "name": "wooden_bowl_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 143730
+          },
+          {
+            "name": "wooden_bowl_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 111356
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.131, 0.073, 0.125],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2511366
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Bowl",
+      "replaces": null,
+      "qualityNotes": "Rough carved wooden bowl with a broken rim. Rustic. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-bowl-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-bowl-02/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-bowl-02/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-bowl-02/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-bowl-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-jug-01",
+      "name": "Jug 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/jug_01",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 5770,
+        "vertices": 3202,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "jug_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 2512
+          },
+          {
+            "name": "jug_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 36424
+          },
+          {
+            "name": "jug_01_metal-jug_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 45714
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.275, 0.211, 0.168],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1227735
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Jug",
+      "replaces": null,
+      "qualityNotes": "White jug with a painted flower transfer. Country kitchen. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-jug-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-jug-01/preview/close.webp",
+        "assets/gallery/candidates/ph-jug-01/preview/front.webp",
+        "assets/gallery/candidates/ph-jug-01/preview/side.webp",
+        "assets/gallery/candidates/ph-jug-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wooden-cutting-board",
+      "name": "Wooden Cutting Board",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_cutting_board",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3520,
+        "vertices": 2299,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_cutting_board_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 68640
+          },
+          {
+            "name": "wooden_cutting_board_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 161948
+          },
+          {
+            "name": "wooden_cutting_board_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 18166
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.45, 0.041, 0.247],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1965772
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Chopping board",
+      "replaces": null,
+      "qualityNotes": "Thick board with deep staining. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-cutting-board/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-cutting-board/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-cutting-board/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-cutting-board/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-cutting-board/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-football",
+      "name": "Football",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/football",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4296,
+        "vertices": 2621,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "football_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 193926
+          },
+          {
+            "name": "football_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 151118
+          },
+          {
+            "name": "football_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 196966
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.509, 0.222, 0.222],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2762037
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. A ball in the park",
+      "replaces": null,
+      "qualityNotes": "Two footballs, scuffed and grey with dirt. Scan grime: high. A clean ball is a 200-triangle build. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-football/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-football/preview/close.webp",
+        "assets/gallery/candidates/ph-football/preview/front.webp",
+        "assets/gallery/candidates/ph-football/preview/side.webp",
+        "assets/gallery/candidates/ph-football/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-dartboard",
+      "name": "Dartboard",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/dartboard",
+        "creator": "Satyaki Mandal",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6800,
+        "vertices": 4409,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "dartboard_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 265834
+          },
+          {
+            "name": "dartboard_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 154466
+          },
+          {
+            "name": "dartboard_metal-dartboard_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 162736
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.451, 0.451, 0.04],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3031256
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Dartboard for a bar or games room",
+      "replaces": null,
+      "qualityNotes": "Bristle dartboard with a number ring, 6,800 triangles. Scan grime: medium (worn, stained). Usable in a bar after a clean-up. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-dartboard/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-dartboard/preview/close.webp",
+        "assets/gallery/candidates/ph-dartboard/preview/front.webp",
+        "assets/gallery/candidates/ph-dartboard/preview/side.webp",
+        "assets/gallery/candidates/ph-dartboard/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-vintage-suitcase",
+      "name": "Vintage Suitcase",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/vintage_suitcase",
+        "creator": "Maximilian Schuster",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 16474,
+        "vertices": 13076,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "vintage_suitcase_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86050
+          },
+          {
+            "name": "vintage_suitcase_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 35318
+          },
+          {
+            "name": "vintage_suitcase_01_metal-vintage_suitcase_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86828
+          },
+          {
+            "name": "vintage_suitcase_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86710
+          },
+          {
+            "name": "vintage_suitcase_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 47870
+          },
+          {
+            "name": "vintage_suitcase_02_metal-vintage_suitcase_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86898
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.608, 0.568, 0.239],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4294734
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Luggage",
+      "replaces": null,
+      "qualityNotes": "Two green suitcases covered in travel stickers that show real places. Not shortlisted: breaks the no-country rule. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-vintage-suitcase/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-vintage-suitcase/preview/close.webp",
+        "assets/gallery/candidates/ph-vintage-suitcase/preview/front.webp",
+        "assets/gallery/candidates/ph-vintage-suitcase/preview/side.webp",
+        "assets/gallery/candidates/ph-vintage-suitcase/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-metal-stool-02",
+      "name": "Metal Stool 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/metal_stool_02",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6532,
+        "vertices": 4490,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "metal_stool_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 83208
+          },
+          {
+            "name": "metal_stool_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 144312
+          },
+          {
+            "name": "metal_stool_02_metal-metal_stool_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 139772
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.448, 0.458, 0.473],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2540986
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Workshop stool",
+      "replaces": null,
+      "qualityNotes": "Steel stool with a worn timber seat. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-metal-stool-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-metal-stool-02/preview/close.webp",
+        "assets/gallery/candidates/ph-metal-stool-02/preview/front.webp",
+        "assets/gallery/candidates/ph-metal-stool-02/preview/side.webp",
+        "assets/gallery/candidates/ph-metal-stool-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wooden-stool-01",
+      "name": "Wooden Stool 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_stool_01",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10946,
+        "vertices": 7039,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_stool_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 152868
+          },
+          {
+            "name": "wooden_stool_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 149146
+          },
+          {
+            "name": "wooden_stool_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 130648
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.425, 0.437, 0.442],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 961720
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Rustic stool",
+      "replaces": null,
+      "qualityNotes": "Paint-flaked milking stool. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-stool-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-stool-01/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-stool-01/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-stool-01/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-stool-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-tea-set-01",
+      "name": "Tea Set 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/tea_set_01",
+        "creator": "James Ray Cock, Rico Cilliers, Jurita Burger",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 40296,
+        "vertices": 21875,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "tea_set_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 18184
+          },
+          {
+            "name": "tea_set_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55006
+          },
+          {
+            "name": "tea_set_01_metal-tea_set_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 76136
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.918, 0.165, 0.484],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2282591
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Tea set",
+      "replaces": null,
+      "qualityNotes": "Floral china tea set laid out flat, 40,296 triangles. Traditional and heavy. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-tea-set-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-tea-set-01/preview/close.webp",
+        "assets/gallery/candidates/ph-tea-set-01/preview/front.webp",
+        "assets/gallery/candidates/ph-tea-set-01/preview/side.webp",
+        "assets/gallery/candidates/ph-tea-set-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wine-bottles-01",
+      "name": "Wine Bottles 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wine_bottles_01",
+        "creator": "Rico Cilliers, Jurita Burger",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 28848,
+        "vertices": 16091,
+        "materials": 9,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "wine_bottles_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19616
+          },
+          {
+            "name": "wine_bottles_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15512
+          },
+          {
+            "name": "wine_bottles_01_metal-wine_bottles_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44268
+          },
+          {
+            "name": "wine_bottles_01_paper_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 203202
+          },
+          {
+            "name": "wine_bottles_01_label_ftero_vinea_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 83060
+          },
+          {
+            "name": "wine_bottles_01_label_ftero_vinea_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 21204
+          },
+          {
+            "name": "wine_bottles_01_label_clearwater_crystals_01_diff-wine_bottles_01_label_clearwater_crystals_01_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 27632
+          },
+          {
+            "name": "wine_bottles_01_label_clearwater_crystals_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19776
+          },
+          {
+            "name": "wine_bottles_01_label_intertwine_01_diff-wine_bottles_01_label_intertwine_01_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28818
+          },
+          {
+            "name": "wine_bottles_01_label_intertwine_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 13044
+          },
+          {
+            "name": "wine_bottles_01_label_ftero_vinea_02_diff-wine_bottles_01_label_ftero_vinea_02_alpha",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56346
+          },
+          {
+            "name": "wine_bottles_01_label_ftero_vinea_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 16338
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.676, 0.331, 0.081],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3909317
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Bottles for bars and kitchens",
+      "replaces": null,
+      "qualityNotes": "Four wine bottles, 28,848 triangles and nine materials, each with a printed label that must be checked for real producers. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-wine-bottles-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wine-bottles-01/preview/close.webp",
+        "assets/gallery/candidates/ph-wine-bottles-01/preview/front.webp",
+        "assets/gallery/candidates/ph-wine-bottles-01/preview/side.webp",
+        "assets/gallery/candidates/ph-wine-bottles-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-dustpan",
+      "name": "Dustpan",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/dustpan",
+        "creator": "Balen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4332,
+        "vertices": 2572,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "dustpan_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 143002
+          },
+          {
+            "name": "dustpan_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 103252
+          },
+          {
+            "name": "dustpan_metal-dustpan_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 103652
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.332, 0.1, 0.368],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2275983
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Dustpan",
+      "replaces": null,
+      "qualityNotes": "Plastic dustpan, heavily soiled. Scan grime: high. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-dustpan/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-dustpan/preview/close.webp",
+        "assets/gallery/candidates/ph-dustpan/preview/front.webp",
+        "assets/gallery/candidates/ph-dustpan/preview/side.webp",
+        "assets/gallery/candidates/ph-dustpan/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-rockingchair-01",
+      "name": "Rockingchair 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/Rockingchair_01",
+        "creator": "Jorge Camacho",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11866,
+        "vertices": 10017,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "Rockingchair_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 74268
+          },
+          {
+            "name": "Rockingchair_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58772
+          },
+          {
+            "name": "Rockingchair_01_metallic-Rockingchair_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51910
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.708, 0.995, 0.833],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 804765
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Rocking chair for a porch",
+      "replaces": null,
+      "qualityNotes": "Dark spindle-back rocker. Traditional; fine on a farmhouse porch. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-rockingchair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-rockingchair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-rockingchair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-rockingchair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-rockingchair-01/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-folding-wooden-stool",
+      "name": "Folding Wooden Stool",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/folding_wooden_stool",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6324,
+        "vertices": 4846,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "folding_wooden_stool_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 112144
+          },
+          {
+            "name": "folding_wooden_stool_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 115834
+          },
+          {
+            "name": "folding_wooden_stool_metal-folding_wooden_stool_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 89986
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.528, 0.442, 0.547],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2267932
+      },
+      "intendedUse": "For Lane 26's homes: set dressing. Camp table",
+      "replaces": null,
+      "qualityNotes": "Weathered slatted folding table. Scan grime: medium. Suits a camp site, not a home. Not shortlisted. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-folding-wooden-stool/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-folding-wooden-stool/preview/close.webp",
+        "assets/gallery/candidates/ph-folding-wooden-stool/preview/front.webp",
+        "assets/gallery/candidates/ph-folding-wooden-stool/preview/side.webp",
+        "assets/gallery/candidates/ph-folding-wooden-stool/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    }
+  ]
+}

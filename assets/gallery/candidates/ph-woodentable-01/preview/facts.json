@@ -1,0 +1,39 @@
+{
+  "bytes": 262832,
+  "triangles": 952,
+  "vertices": 1136,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["WoodenTable_01"],
+  "textures": [
+    {
+      "name": "WoodenTable_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 57824
+    },
+    {
+      "name": "WoodenTable_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 72004
+    },
+    {
+      "name": "WoodenTable_01_metallic-WoodenTable_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89006
+    }
+  ],
+  "textureBytes": 218834,
+  "sizeMetres": [1.8, 0.549, 0.658],
+  "min": [-0.9, 0, -0.329],
+  "max": [0.9, 0.549, 0.329],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

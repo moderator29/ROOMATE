@@ -1,0 +1,39 @@
+{
+  "bytes": 501524,
+  "triangles": 4666,
+  "vertices": 2755,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["wooden_bowl_02"],
+  "textures": [
+    {
+      "name": "wooden_bowl_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128326
+    },
+    {
+      "name": "wooden_bowl_02_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 143730
+    },
+    {
+      "name": "wooden_bowl_02_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 111356
+    }
+  ],
+  "textureBytes": 383412,
+  "sizeMetres": [0.131, 0.073, 0.125],
+  "min": [-0.065, 0, -0.062],
+  "max": [0.066, 0.073, 0.063],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

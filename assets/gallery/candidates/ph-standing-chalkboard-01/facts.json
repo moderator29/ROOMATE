@@ -54,5 +54,11 @@
   "skins": 0,
   "size": [0.92, 1.509, 0.759],
   "min": [-0.446, 0, -0.379],
-  "max": [0.473, 1.509, 0.379]
+  "max": [0.473, 1.509, 0.379],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_chalkboard_01/standing_chalkboard_01_1k.gltf",
+    "https://api.polyhaven.com/files/standing_chalkboard_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts standing_chalkboard_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/standing_chalkboard_01.gltf ph-standing-chalkboard-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

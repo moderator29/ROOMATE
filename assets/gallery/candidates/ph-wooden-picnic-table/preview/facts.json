@@ -1,0 +1,60 @@
+{
+  "bytes": 709924,
+  "triangles": 10210,
+  "vertices": 6808,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["wooden_picnic_table_bottom", "wooden_picnic_table_table"],
+  "textures": [
+    {
+      "name": "wooden_picnic_table_bottom_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 27634
+    },
+    {
+      "name": "wooden_picnic_table_bottom_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 93722
+    },
+    {
+      "name": "wooden_picnic_table_bottom_metal-wooden_picnic_table_bottom_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 78950
+    },
+    {
+      "name": "wooden_picnic_table_top_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 31326
+    },
+    {
+      "name": "wooden_picnic_table_top_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 110000
+    },
+    {
+      "name": "wooden_picnic_table_top_metal-wooden_picnic_table_top_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85746
+    }
+  ],
+  "textureBytes": 427378,
+  "sizeMetres": [2.241, 0.746, 3.023],
+  "min": [-1.121, 0, -1.502],
+  "max": [1.12, 0.746, 1.521],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

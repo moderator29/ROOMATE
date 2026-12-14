@@ -1,0 +1,43 @@
+{
+  "id": "ph-drawer-cabinet",
+  "file": "assets/gallery/candidates/ph-drawer-cabinet/ph-drawer-cabinet.glb",
+  "bytes": 935992,
+  "triangles": 26406,
+  "vertices": 20013,
+  "meshes": 5,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "drawer_cabinet_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13304
+    },
+    {
+      "name": "drawer_cabinet_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 73992
+    },
+    {
+      "name": "drawer_cabinet_metallic.png-drawer_cabinet_roughness.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45026
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.141, 1.881, 0.488],
+  "min": [-0.571, 0, -0.248],
+  "max": [0.571, 1.881, 0.24],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drawer_cabinet/drawer_cabinet_1k.gltf",
+    "https://api.polyhaven.com/files/drawer_cabinet"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts drawer_cabinet <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/drawer_cabinet.gltf ph-drawer-cabinet",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

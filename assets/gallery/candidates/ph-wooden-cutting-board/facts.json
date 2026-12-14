@@ -1,0 +1,43 @@
+{
+  "id": "ph-wooden-cutting-board",
+  "file": "assets/gallery/candidates/ph-wooden-cutting-board/ph-wooden-cutting-board.glb",
+  "bytes": 345416,
+  "triangles": 3520,
+  "vertices": 2299,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "wooden_cutting_board_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68640
+    },
+    {
+      "name": "wooden_cutting_board_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 161948
+    },
+    {
+      "name": "wooden_cutting_board_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 18166
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.45, 0.041, 0.247],
+  "min": [-0.224, 0, -0.123],
+  "max": [0.226, 0.041, 0.123],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+    "https://api.polyhaven.com/files/wooden_cutting_board"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wooden_cutting_board <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wooden_cutting_board.gltf ph-wooden-cutting-board",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

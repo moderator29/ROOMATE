@@ -1,0 +1,221 @@
+{
+  "target": {
+    "id": "mainland/riverside/market-row/block-c/late-shelf",
+    "tag": "corner-shop-street",
+    "kind": "district",
+    "category": "roads"
+  },
+  "folder": "docs/screens/lane31-recs/review/corner-shop-street",
+  "frames": [
+    {
+      "shot": "aerial",
+      "light": "day",
+      "size": "phone",
+      "file": "aerial-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 20,
+        "triangles": 375084,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0.09605193063668761
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "phone",
+      "file": "street-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 20,
+        "triangles": 375084,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "follow",
+      "light": "day",
+      "size": "phone",
+      "file": "follow-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 14,
+        "triangles": 354642,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "entrance",
+      "light": "day",
+      "size": "phone",
+      "file": "entrance-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 14,
+        "triangles": 354642,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "phone-small",
+      "file": "street-day-phone-small.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 20,
+        "triangles": 375084,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": null
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "desktop",
+      "file": "street-day-desktop.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 19,
+        "triangles": 375036,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": null
+    },
+    {
+      "shot": "aerial",
+      "light": "dusk",
+      "size": "phone",
+      "file": "aerial-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 21,
+        "triangles": 390972,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0.09605193063668761
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "phone",
+      "file": "street-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 21,
+        "triangles": 390972,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "follow",
+      "light": "dusk",
+      "size": "phone",
+      "file": "follow-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 15,
+        "triangles": 370530,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "entrance",
+      "light": "dusk",
+      "size": "phone",
+      "file": "entrance-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 15,
+        "triangles": 370530,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": 0
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "phone-small",
+      "file": "street-dusk-phone-small.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 21,
+        "triangles": 390972,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": null
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "desktop",
+      "file": "street-dusk-desktop.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 20,
+        "triangles": 390924,
+        "geometries": 17,
+        "textures": 1,
+        "textureBytes": 2796202,
+        "lights": 3
+      },
+      "voidShare": null
+    },
+    {
+      "shot": "interior",
+      "light": "day",
+      "size": "phone",
+      "file": null,
+      "missing": "No interior is built at this place.",
+      "cost": null,
+      "voidShare": null
+    },
+    {
+      "shot": "interior",
+      "light": "dusk",
+      "size": "phone",
+      "file": null,
+      "missing": "No interior is built at this place.",
+      "cost": null,
+      "voidShare": null
+    }
+  ]
+}

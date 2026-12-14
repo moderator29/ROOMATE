@@ -1,0 +1,39 @@
+{
+  "bytes": 359920,
+  "triangles": 9546,
+  "vertices": 6235,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["gamepad"],
+  "textures": [
+    {
+      "name": "gamepad_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28194
+    },
+    {
+      "name": "gamepad_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21628
+    },
+    {
+      "name": "gamepad_metal-gamepad_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51388
+    }
+  ],
+  "textureBytes": 101210,
+  "sizeMetres": [0.405, 0.019, 0.435],
+  "min": [-0.211, -0.001, -0.214],
+  "max": [0.194, 0.018, 0.221],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

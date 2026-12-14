@@ -1,0 +1,39 @@
+{
+  "bytes": 560820,
+  "triangles": 8912,
+  "vertices": 8235,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["Ukulele_01"],
+  "textures": [
+    {
+      "name": "Ukulele_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 66012
+    },
+    {
+      "name": "Ukulele_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 104290
+    },
+    {
+      "name": "Ukulele_01_metallic-Ukulele_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71588
+    }
+  ],
+  "textureBytes": 241890,
+  "sizeMetres": [0.178, 0.527, 0.051],
+  "min": [-0.089, 0, -0.022],
+  "max": [0.089, 0.527, 0.029],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

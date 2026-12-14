@@ -1,0 +1,39 @@
+{
+  "bytes": 731680,
+  "triangles": 13112,
+  "vertices": 10671,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["planter_box_03"],
+  "textures": [
+    {
+      "name": "planter_box_03_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 104464
+    },
+    {
+      "name": "planter_box_03_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 99072
+    },
+    {
+      "name": "planter_box_03_metal-planter_box_03_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 106060
+    }
+  ],
+  "textureBytes": 309596,
+  "sizeMetres": [0.914, 0.855, 0.656],
+  "min": [-0.457, 0, -0.329],
+  "max": [0.457, 0.855, 0.327],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

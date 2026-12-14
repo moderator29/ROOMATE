@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.17, 0.286, 0.554],
   "min": [-0.085, -0.025, -0.303],
-  "max": [0.085, 0.261, 0.25]
+  "max": [0.085, 0.261, 0.25],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/security_camera_01/security_camera_01_1k.gltf",
+    "https://api.polyhaven.com/files/security_camera_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts security_camera_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/security_camera_01.gltf ph-security-camera-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -1,0 +1,13 @@
+{
+  "id": "acg-asphalt033",
+  "file": "assets/gallery/candidates/acg-asphalt033/acg-asphalt033.glb",
+  "bytes": 744596,
+  "kind": "material",
+  "tileMetres": 2.5,
+  "previewTriangles": 4098,
+  "source": "Asphalt033",
+  "maps": ["AmbientOcclusion", "Color", "Displacement", "NormalDX", "NormalGL", "Roughness"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Asphalt033_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Asphalt033 acg-asphalt033 2.5 <scratch>"
+}

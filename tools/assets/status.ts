@@ -15,6 +15,11 @@
  *   pnpm assets:status <id> shortlisted --by main-coordinator --lane lane-30 \
  *        --why "<the decision>" --conditions "<what must happen first>"
  *
+ * A remark that is not a decision (a likely verdict, a thing to check) leaves
+ * the status where it is:
+ *
+ *   pnpm assets:status <id> note --by main-coordinator --why "<the remark>"
+ *
  * Statuses: discovered, awaiting-inspection, under-review, shortlisted,
  * approved, assigned, integrated, verified, rejected, needs-improvement.
  * The rules are in `pipeline.ts`: only `main-coordinator` approves or assigns.
@@ -48,12 +53,21 @@ async function main(): Promise<void> {
   if (id === undefined || wanted === undefined || id.startsWith('--')) {
     usage('Give the asset id and the new status.');
   }
-  const status = parseStatus(wanted);
-  if (status === undefined) usage(`"${wanted}" is not a status.`);
-
   const register = readRegister();
   const entry = register.assets.find((asset) => asset.id === id);
   if (entry === undefined) usage(`No candidate with the id "${id}" in the register.`);
+
+  if (wanted === 'note') {
+    const by = flag(args, '--by') ?? '';
+    const text = flag(args, '--why') ?? '';
+    if (by.trim() === '' || text.trim() === '') usage('A note needs --by and --why.');
+    const noted = { ...entry, notes: [...entry.notes, { by, on: today(), text }] };
+    await writeRegister(register.assets.map((asset) => (asset.id === id ? noted : asset)));
+    console.log(`${id}: note by ${by} recorded; status stays ${STATUS_LABELS[entry.status]}.`);
+    return;
+  }
+  const status = parseStatus(wanted);
+  if (status === undefined) usage(`"${wanted}" is not a status.`);
 
   try {
     const next = applyStatus(entry, {

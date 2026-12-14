@@ -45,3 +45,57 @@ An honest note: the reference is a desktop console engine. A phone browser canno
 ## How each lane proves it
 
 Before calling anything done: a screenshot at 844x390 from the low third-person camera, placed side by side with a reference frame in the hand-back. If it does not look like the same class of game, it is not done.
+
+## Added 17:15: the third recording and the wardrobe
+
+- `1ce1749c-*.jpg` adds the same city at street level and from a driver's seat, and a night city with wet neon streets and cars. His words: "the city views looking at building everything areas houses etc… that's the quality bar in looks, not looking like mainly sims game anymore but… it's all still there". Every life-sim system stays. The look leaves the toy-box room view behind for a real city seen at eye level.
+- `docs/refs/founder-bugs/2026-12-14/inside-wardrobe.png`: the character stands inside the wardrobe, dithered through it. It is a collision bug (Lane 6, Lane 7), not a camera fade. The dialogue list also sits over the scene and the characters (Lane 5).
+
+## Added 17:25: colour that follows the place
+
+His words: "This yellow and white branding… make them not feel like this anymore but real world, but still keeping the color flow… different color around the entire experience depending on how it's and the flow."
+
+- No more cream cards with gold circles on every screen. The interface should feel like the real objects and signs of each place: glass, metal, paper, lit signage.
+- **Context themes.** The brand stays as the base (deep purple surface, gold for the one action that matters), but each place and activity tints the interface with its own palette:
+  - Hospital: clean teal and white.
+  - Airport: cool slate and signal yellow.
+  - Night out: neon magenta and cyan on near-black.
+  - Market: warm terracotta and canvas.
+  - Forest: moss and bark.
+  - Beach: sand and sea.
+  - Snow region: ice blue.
+  - The phone: its own OS look.
+  - Home: warm neutrals.
+    The theme moves smoothly as the player moves.
+- **Choices look like the place.** At a shop counter they read like a till screen; in the hospital, like a clinic display. Text stays readable, and touch targets stay 44 px.
+- Gold is kept for the single primary action and anything earned. It is not a background colour.
+
+## Added 19:00: skyscrapers, plazas, the ground, and the master directive
+
+The verbatim prompt is `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md`. Every lane reads all of it. The new frames are `ref-*.jpg`:
+
+| Frame                    | What to take from it                                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ref-residential-street` | Modern two-storey houses in cream render over dark brick, flat roofs with dark fascia, glass balcony rails, clipped hedges, a curved road with a granite kerb, a pale driveway, people walking. This is the standard for Larkhill and the homes.         |
+| `ref-night-corner-cafe`  | A corner building with warm lit awnings, a vertical neon sign, wet asphalt reflecting the light, zebra crossings, traffic lights, trees with string lights, many lit windows above. This is the standard for the night look and The Long Night's street. |
+| `ref-skyline-boulevard`  | A wide tree-lined boulevard, glass towers, a footbridge with stairs, a park beside the road, traffic, sun haze. This is the standard for Tower Quay and the Ring Road.                                                                                   |
+| `ref-downtown-crossing`  | Stone towers with detailed façades, lit windows, a stop sign, zebra crossings, wet road, a crowd crossing. This is the standard for downtown density and crowds.                                                                                         |
+| `ref-plaza-*`            | Paved plazas with large stone slabs, bollards, planters, lamp posts, signage pillars, overhead walkways, shopfronts. **The ground is the focus**: slabs, joints, kerbs, drains and stains.                                                               |
+
+**He named the ground especially.** The ground must look built: asphalt with grain, patching and wet patches, paving slabs with joints and edge stones, kerbs with height, drains, manholes, tactile paving at crossings, road paint that is worn at the edges.
+
+### The interface colour, ruled again (supersedes the 17:25 entry where they differ)
+
+The master directive asks for a black, charcoal and white base, with the world supplying the variety. His own chat asked for colour that changes with the place. Both hold:
+
+- **The base interface is neutral**: near-black and charcoal surfaces, white and off-white text and surfaces, restrained greys, few borders, strong type. Core buttons are dark or neutral.
+- **Place colour is the accent layer, not the surface.** District markers, category chips, place headers, the selected destination and event badges carry the place's colour (hospital teal, night neon, market terracotta and so on). The theme layer from the 17:25 entry still exists, but it tints accents only.
+- **Yellow is no longer the brand accent.** Gold appears only for things earned. ROOMATE purple stays in the logo and the loading identity only.
+
+### What does not change
+
+- The engine stays three.js on WebGL 2. No engine change.
+- The life sim stays whole.
+- Raccoons as approved.
+- Invented names and brands; no real logos (no real restaurant chain, no car maker).
+- Existing place names stay: Market Row, Lampside, The Green, Saltmere, Market Hall, Number 14, Fairlight Square, The Long Night, The Mend, The Short Lease.

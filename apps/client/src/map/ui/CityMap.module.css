@@ -150,17 +150,17 @@
 
 .rail {
   fill: none;
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
-  opacity: 0.85;
+  opacity: 0.6;
 }
 
 .railFaint {
   fill: none;
   stroke-width: 2;
   stroke-linejoin: round;
-  opacity: 0.3;
+  opacity: 0.16;
 }
 
 .station {
@@ -292,8 +292,9 @@
 }
 
 .markerArea {
+  align-items: flex-start;
   justify-content: center;
-  transform: translate(calc(var(--mx) - 80px), calc(var(--mz) - 22px));
+  transform: translate(calc(var(--mx) - 80px), calc(var(--mz) + 2px));
   width: 160px;
 }
 
@@ -538,6 +539,10 @@
   scrollbar-width: none;
 }
 
+.chipRow {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
 .chipRow::-webkit-scrollbar {
   display: none;
 }
@@ -751,7 +756,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   margin: 10px 0 0;
   overflow: hidden;
@@ -1111,4 +1116,20 @@
   color: var(--m-text-faint);
   font-size: var(--m-text-s);
   font-weight: 700;
+}
+
+.panelOpen {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 0;
+  font-size: var(--m-text-s);
+  font-weight: 800;
+}
+
+.openDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
 }

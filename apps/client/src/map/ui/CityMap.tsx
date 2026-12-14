@@ -86,6 +86,9 @@ const PAN_LIMIT: MapBounds = boundsAround(
   ],
   300,
 );
+/** Room round the city for the controls along the top and the district names. */
+const CITY_MARGIN_PX = 28;
+const CITY_TOP_PX = 48;
 const STREET_SPAN_M = 110;
 const PLACE_SPAN_M = 46;
 const FLY_MS = 420;
@@ -150,8 +153,8 @@ export function CityMap(): React.JSX.Element {
 
   const [camera, setCamera] = useState<MapCamera>(() =>
     place.startsWith(`${MARKET_ROW_LAYOUT.def.id}`)
-      ? fitBounds(ROW_BOUNDS, viewport)
-      : fitBounds(CITY_BOUNDS, viewport),
+      ? fitBounds(ROW_BOUNDS, viewport, 24, CITY_TOP_PX)
+      : fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX),
   );
   const level = levelOf(camera, viewport);
 
@@ -179,8 +182,8 @@ export function CityMap(): React.JSX.Element {
         const vp = { width: next.width, height: next.height, inset: next.sheet + 12 };
         setCamera(
           place.startsWith(MARKET_ROW_LAYOUT.def.id)
-            ? fitBounds(ROW_BOUNDS, vp)
-            : fitBounds(CITY_BOUNDS, vp),
+            ? fitBounds(ROW_BOUNDS, vp, 24, CITY_TOP_PX)
+            : fitBounds(CITY_BOUNDS, vp, CITY_MARGIN_PX, CITY_TOP_PX),
         );
       }
     };
@@ -245,7 +248,12 @@ export function CityMap(): React.JSX.Element {
       STREETS,
       WALK_KPH,
     );
-    if (searching || tab === 'nearby') return all;
+    // Kerbs and stations are on the map and under Transport; the nearby list
+    // leads with places to go, not with the kerb outside the door.
+    if (searching) return all;
+    if (tab === 'nearby') {
+      return filter === 'transport' ? all : all.filter((entry) => entry.record.source === 'place');
+    }
     return all.filter((entry) => savedIds.includes(entry.record.id));
   }, [player, city, filter, search, searching, tab, savedIds]);
 
@@ -293,7 +301,7 @@ export function CityMap(): React.JSX.Element {
       setView('place');
       setSheetOpen(true);
       if (record.kind === 'district') {
-        flyTo(fitBounds(districtBounds(id), viewport));
+        flyTo(fitBounds(districtBounds(id), viewport, 24, CITY_TOP_PX));
       } else {
         flyTo(frameAt(record.door ?? record.point, PLACE_SPAN_M, viewport));
       }
@@ -336,9 +344,9 @@ export function CityMap(): React.JSX.Element {
   }, [view, stepBack]);
 
   const goLevel = (target: Exclude<MapLevelId, 'destination'>): void => {
-    if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport));
+    if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX));
     else if (target === 'district')
-      flyTo(fitBounds(districtBounds(selected?.district ?? null), viewport));
+      flyTo(fitBounds(districtBounds(selected?.district ?? null), viewport, 24, CITY_TOP_PX));
     else flyTo(frameAt(selected?.door ?? player, STREET_SPAN_M, viewport));
   };
 
@@ -445,7 +453,7 @@ export function CityMap(): React.JSX.Element {
               setView('go');
             }}
             onOpenArea={() => {
-              flyTo(fitBounds(districtBounds(selected.id), viewport));
+              flyTo(fitBounds(districtBounds(selected.id), viewport, 24, CITY_TOP_PX));
               setView('list');
               setSelectedId(null);
             }}

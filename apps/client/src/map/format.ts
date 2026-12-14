@@ -8,6 +8,7 @@
 
 import { CLOCK, clockLabel, formatNumber, t } from '@roomate/content';
 import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomate/sim';
+import type { DestinationStage } from '@roomate/content';
 
 export function distanceLabel(metres: number, basis: DistanceBasis): string {
   const plain =
@@ -27,6 +28,14 @@ export function minutesLabel(minutes: number): string {
   });
 }
 
+/** What a place not open to the player says about itself. */
+export function stageWord(stage: DestinationStage): string {
+  if (stage === 'planned') return t('map.listed');
+  if (stage === 'locked') return t('nav.locked');
+  if (stage === 'built') return t('nav.built');
+  return t('nav.word.open');
+}
+
 export type OpenTone = 'open' | 'shut' | 'listed';
 
 /** What the place's door says right now, and the tone it is drawn in. */
@@ -34,13 +43,24 @@ export function openingOf(
   record: DestinationRecord,
   minuteOfDay: number,
 ): { readonly tone: OpenTone; readonly text: string } {
-  if (record.status === 'listed') return { tone: 'listed', text: t('map.listed') };
-  if (record.status === 'closed') return { tone: 'shut', text: t('nav.private') };
+  if (record.stage === 'planned' || record.stage === 'built')
+    return { tone: 'listed', text: stageWord(record.stage) };
+  if (record.stage === 'locked') return { tone: 'shut', text: stageWord(record.stage) };
   const state = openStateAt(record.hours, minuteOfDay);
   if (state.changesAt === null) return { tone: 'open', text: t('nav.open.always') };
   return state.open
     ? { tone: 'open', text: t('nav.open.until', { time: clockLabel(state.changesAt) }) }
     : { tone: 'shut', text: t('nav.shut.until', { time: clockLabel(state.changesAt) }) };
+}
+
+/** The same, in one word for a list row: the panel carries the hours. */
+export function openingWord(
+  record: DestinationRecord,
+  minuteOfDay: number,
+): { readonly tone: OpenTone; readonly text: string } {
+  const full = openingOf(record, minuteOfDay);
+  if (record.stage !== 'open') return full;
+  return { tone: full.tone, text: full.tone === 'open' ? t('nav.word.open') : t('nav.word.shut') };
 }
 
 /**

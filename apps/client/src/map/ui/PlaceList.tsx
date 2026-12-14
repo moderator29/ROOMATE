@@ -12,7 +12,7 @@ import {
 } from '@roomate/content';
 import { filtersPresent, type Measured } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';
-import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
+import { distanceLabel, minutesLabel, openingWord } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
 import { MapChip } from './controls.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
@@ -113,22 +113,17 @@ export function PlaceList({
       ) : (
         <ul className={styles.rows} data-testid="map-list">
           {rows.map(({ record, metres, walkMinutes, basis }) => {
-            const opening = openingOf(record, minuteOfDay);
+            const opening = openingWord(record, minuteOfDay);
             const here = record.id === hereId;
             const facts = [
-              record.kind === 'district'
-                ? PLACE_CATEGORY_LABEL.area
-                : PLACE_CATEGORY_LABEL[record.filter],
               here ? t('map.here') : distanceLabel(metres, basis),
-              here || record.status !== 'open'
-                ? null
-                : t('nav.walk', { time: minutesLabel(walkMinutes) }),
+              here || record.stage !== 'open' ? null : minutesLabel(walkMinutes),
             ].filter((part): part is string => part !== null);
             return (
               <li key={record.id}>
                 <button
                   type="button"
-                  className={cx(styles.row, record.status !== 'open' && styles.rowDim)}
+                  className={cx(styles.row, record.stage !== 'open' && styles.rowDim)}
                   style={vars({ '--accent': accentOf(record.filter) })}
                   onClick={() => {
                     onPick(record.id);

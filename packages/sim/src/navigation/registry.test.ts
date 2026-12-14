@@ -67,6 +67,23 @@ describe('the shipped registry', () => {
     expect(registry.byId.get(MARKET_BUILDING)?.mark).not.toBe(registry.byId.get(GROCER)?.mark);
   });
 
+  it('gives every record a stage the map reads: open, built, planned or locked', () => {
+    expect(registry.byId.get(GROCER)?.stage).toBe('open');
+    expect(registry.byId.get(LAMPSIDE)?.stage).toBe('planned');
+    expect(registry.byId.get(SEED_CITY)?.stage).toBe('built');
+    for (const record of registry.records) {
+      expect(['open', 'built', 'planned', 'locked'], record.id).toContain(record.stage);
+    }
+    const locked = buildRegistry(
+      withEntries(
+        DESTINATIONS.map((entry) =>
+          entry.place === GROCER ? { ...entry, stage: 'locked' as const } : entry,
+        ),
+      ),
+    );
+    expect(locked.byId.get(GROCER)?.stage).toBe('locked');
+  });
+
   it('never offers a listed district a way there', () => {
     expect(registry.byId.get(LAMPSIDE)?.status).toBe('listed');
     expect(registry.byId.get(LAMPSIDE)?.reachedBy).toEqual([]);

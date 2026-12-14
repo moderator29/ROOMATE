@@ -28,7 +28,7 @@ import {
 } from '@roomate/sim';
 import { useDiscoveries } from '../../state/discoveries.ts';
 import { discoveryRewardOf } from '../placePurpose.ts';
-import { vars } from '../../ui/index.ts';
+import { cx, vars } from '../../ui/index.ts';
 import { frameAt } from '../camera.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
@@ -37,7 +37,8 @@ import { MapDrawing } from './MapDrawing.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
-const PREVIEW = { width: 280, height: 104, inset: 0 } as const;
+/** Wide enough for the widest sheet; a narrower one shows its middle. */
+const PREVIEW = { width: 380, height: 104, inset: 0 } as const;
 
 const REACH_ICON: Readonly<Record<ReachMode, React.JSX.Element>> = {
   walk: <Footprints size={16} strokeWidth={2.2} />,
@@ -85,7 +86,7 @@ export function PlacePanel({
   const previewSpan = area
     ? Math.max(REGISTRY.places.get(record.place)?.size.width ?? 200, 160) * 1.3
     : 60;
-  const canGo = !area && !here && record.status === 'open' && record.reachedBy.length > 0;
+  const canGo = !area && !here && record.stage === 'open';
   const found = useDiscoveries((state) => state.record);
   const seen = wasRewarded(found, record.place);
   const pays = record.source === 'place' && !seen ? discoveryRewardOf(record.place) : 0;
@@ -142,20 +143,14 @@ export function PlacePanel({
         <h2 className={styles.panelName} data-testid="panel-name">
           {record.name}
         </h2>
+        <p
+          className={cx(styles.panelOpen, styles[`tone-${opening.tone}`])}
+          data-testid="panel-open"
+        >
+          <span className={styles.openDot} aria-hidden="true" />
+          {opening.text}
+        </p>
         <p className={styles.panelWhere}>{where === null ? kind : `${kind} · ${where}`}</p>
-        <p className={styles.panelLine}>{record.line}</p>
-        {/* A promise about a place not yet reached; it is only paid on arrival,
-            through the Jar, and announced then (`GoPanel`). */}
-        {pays > 0 ? (
-          <p className={styles.firstVisit} data-testid={`new-${record.place}`}>
-            {t('map.discovery.pays', { coins: formatCoinsFull(pays) })}
-          </p>
-        ) : seen ? (
-          <p className={styles.panelBeen} data-testid={`seen-${record.place}`}>
-            {t('map.discovery.seen')}
-          </p>
-        ) : null}
-
         <dl className={styles.stats}>
           <div className={styles.stat}>
             <dt>{t('nav.stat.distance')}</dt>
@@ -169,13 +164,19 @@ export function PlacePanel({
               <dd data-testid="panel-walk">{minutesLabel(measured.walkMinutes)}</dd>
             </div>
           )}
-          <div className={styles.stat}>
-            <dt>{t('nav.stat.status')}</dt>
-            <dd className={styles[`tone-${opening.tone}`]} data-testid="panel-open">
-              {opening.text}
-            </dd>
-          </div>
         </dl>
+        <p className={styles.panelLine}>{record.line}</p>
+        {/* A promise about a place not yet reached; it is only paid on arrival,
+            through the Jar, and announced then (`GoPanel`). */}
+        {pays > 0 ? (
+          <p className={styles.firstVisit} data-testid={`new-${record.place}`}>
+            {t('map.discovery.pays', { coins: formatCoinsFull(pays) })}
+          </p>
+        ) : seen ? (
+          <p className={styles.panelBeen} data-testid={`seen-${record.place}`}>
+            {t('map.discovery.seen')}
+          </p>
+        ) : null}
 
         {record.activities.length === 0 ? null : (
           <section className={styles.panelSection}>
@@ -245,7 +246,7 @@ export function PlacePanel({
             icon={<Navigation size={18} strokeWidth={2.4} />}
             testId="panel-go"
           >
-            {here ? t('map.here') : record.status === 'open' ? t('map.go') : opening.text}
+            {here ? t('map.here') : record.stage === 'open' ? t('map.go') : opening.text}
           </MapButton>
         )}
       </div>

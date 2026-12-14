@@ -86,18 +86,29 @@ function clampScale(scale: number, viewport: MapViewport): number {
   return Math.min(width / NEAREST_SPAN_M, Math.max(width / FURTHEST_SPAN_M, scale));
 }
 
-/** A camera that frames these bounds in the visible map, with a margin in pixels. */
-export function fitBounds(bounds: MapBounds, viewport: MapViewport, margin = 24): MapCamera {
+/**
+ * A camera that frames these bounds in the visible map, with a margin in
+ * pixels, and optionally more room along the top for the controls there.
+ */
+export function fitBounds(
+  bounds: MapBounds,
+  viewport: MapViewport,
+  margin = 24,
+  top = 0,
+): MapCamera {
   const width = Math.max(1, bounds.maxX - bounds.minX);
   const depth = Math.max(1, bounds.maxZ - bounds.minZ);
-  const scale = Math.min(
-    (visibleWidth(viewport) - margin * 2) / width,
-    (viewport.height - margin * 2) / depth,
+  const scale = clampScale(
+    Math.min(
+      (visibleWidth(viewport) - margin * 2) / width,
+      (viewport.height - margin * 2 - top) / depth,
+    ),
+    viewport,
   );
   return {
     cx: (bounds.minX + bounds.maxX) / 2,
-    cz: (bounds.minZ + bounds.maxZ) / 2,
-    scale: clampScale(scale, viewport),
+    cz: (bounds.minZ + bounds.maxZ) / 2 - top / 2 / scale,
+    scale,
   };
 }
 

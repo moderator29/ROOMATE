@@ -15,6 +15,7 @@ import { t } from '@roomate/content';
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';
 import { toScreen, type MapCamera, type MapLevelId, type MapViewport } from '../camera.ts';
+import { stageWord } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
@@ -27,6 +28,16 @@ function shownAt(record: DestinationRecord, level: MapLevelId): boolean {
   if (level === 'city') return false;
   if (level === 'district') return record.prominence !== 'local';
   return true;
+}
+
+/**
+ * Where a mark stands: a place at its door, a district's name just inside the
+ * top edge of its outline, clear of the player's dot in its middle.
+ */
+function anchorOf(record: DestinationRecord): CityPoint {
+  if (record.kind !== 'district') return record.door ?? record.point;
+  const depth = REGISTRY.places.get(record.place)?.size.depth ?? 0;
+  return { x: record.point.x, z: record.point.z - depth / 2 };
 }
 
 interface Box {
@@ -61,7 +72,7 @@ function MapMarkersInner({
 }: MapMarkersProps): React.JSX.Element {
   const visible = REGISTRY.records
     .filter((record) => shownAt(record, level) || record.id === selectedId)
-    .map((record) => ({ record, at: toScreen(camera, viewport, record.door ?? record.point) }))
+    .map((record) => ({ record, at: toScreen(camera, viewport, anchorOf(record)) }))
     .filter(
       ({ at }) =>
         at.x > viewport.inset - 20 &&
@@ -107,7 +118,7 @@ function MapMarkersInner({
             className={cx(
               styles.marker,
               area && styles.markerArea,
-              record.status !== 'open' && styles.markerDim,
+              record.stage !== 'open' && styles.markerDim,
               record.id === selectedId && styles.markerSelected,
             )}
             style={vars({
@@ -129,8 +140,8 @@ function MapMarkersInner({
             {showLabel || area ? (
               <span className={styles.markerLabel}>
                 {record.name}
-                {area && record.status === 'listed' ? (
-                  <span className={styles.markerNote}>{t('map.listed')}</span>
+                {area && record.stage !== 'open' ? (
+                  <span className={styles.markerNote}>{stageWord(record.stage)}</span>
                 ) : null}
               </span>
             ) : null}

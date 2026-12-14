@@ -2236,3 +2236,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.

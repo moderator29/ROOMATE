@@ -26,6 +26,7 @@ import {
   VENUES,
   type DestinationEntry,
   type DestinationProminence,
+  type DestinationStage,
   type PlaceCategory,
   type PlacePurposeId,
 } from '@roomate/content';
@@ -101,6 +102,8 @@ export interface DestinationRecord {
   /** The street door, in city metres, when the world has laid one. */
   readonly door: (CityPoint & { readonly facing: number }) | null;
   readonly status: 'open' | 'closed' | 'listed';
+  /** Open, built, planned or locked: what the map shows (`DestinationStage`). */
+  readonly stage: DestinationStage;
   /** Null: never shuts. */
   readonly hours: NavHours | null;
   readonly activities: readonly string[];
@@ -201,6 +204,17 @@ function reachOf(
   return modes;
 }
 
+/** The stage a record is in, from its place's status and whether anything reaches it. */
+function stageOf(
+  status: 'open' | 'closed' | 'listed',
+  reachedBy: readonly ReachMode[],
+  override: 'locked' | undefined,
+): DestinationStage {
+  if (status === 'listed') return 'planned';
+  if (status === 'closed' || override === 'locked') return 'locked';
+  return reachedBy.length > 0 ? 'open' : 'built';
+}
+
 function placeRecord(
   input: RegistryInput,
   book: PlaceBook,
@@ -211,6 +225,7 @@ function placeRecord(
   const status = effectiveStatus(book, place.id);
   const stops = input.stops.filter((stop) => stopServes(stop, place.id));
   const kind = kindOfId(place.id) ?? 'room';
+  const reachedBy = reachOf(input, place.id, status, stops);
   return {
     id: place.id,
     source: 'place',
@@ -230,7 +245,8 @@ function placeRecord(
     hours: entry.hours === 'venue' ? (input.venueHours.get(place.id) ?? null) : null,
     activities: entry.activities,
     keywords: entry.keywords,
-    reachedBy: reachOf(input, place.id, status, stops),
+    reachedBy,
+    stage: stageOf(status, reachedBy, entry.stage),
     stops: stops.map((stop) => stop.id),
   };
 }
@@ -238,6 +254,12 @@ function placeRecord(
 function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): DestinationRecord {
   const served = book.get(stop.place);
   const status = effectiveStatus(book, stop.place);
+  const stopReach: readonly ReachMode[] =
+    status === 'listed'
+      ? []
+      : input.taxiInDistricts
+        ? ['walk', 'taxi', stop.mode]
+        : ['walk', stop.mode];
   return {
     id: `${STOP_PREFIX}${stop.id}`,
     source: 'stop',
@@ -257,12 +279,8 @@ function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): Desti
     hours: null,
     activities: [],
     keywords: ['stop', 'bus', 'transport', ...stop.lines],
-    reachedBy:
-      status === 'listed'
-        ? []
-        : input.taxiInDistricts
-          ? ['walk', 'taxi', stop.mode]
-          : ['walk', stop.mode],
+    reachedBy: stopReach,
+    stage: stageOf(status, stopReach, undefined),
     stops: [stop.id],
   };
 }

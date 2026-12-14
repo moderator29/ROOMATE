@@ -14,9 +14,11 @@
 import { memo } from 'react';
 import { SEED_CITY, TAILWAY_LINES, TAILWAY_STOPS } from '@roomate/content';
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
+import { vars } from '../../ui/index.ts';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRow.ts';
 import type { MapCamera, MapLevelId, MapViewport } from '../camera.ts';
 import { REGISTRY, STREETS } from '../registry.ts';
+import { accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
 const LAYOUT = MARKET_ROW_LAYOUT;
@@ -74,9 +76,11 @@ function MapDrawingInner({
   const close = level === 'local' || level === 'destination';
   const citySize = CITY?.size ?? { width: 0, depth: 0 };
 
+  const accent = selected === null ? undefined : vars({ '--accent': accentOf(selected.filter) });
   return (
     <svg
       className={styles.drawing}
+      style={accent}
       width={viewport.width}
       height={viewport.height}
       aria-hidden="true"
@@ -104,7 +108,7 @@ function MapDrawingInner({
         />
         {DISTRICTS.map((district) => {
           const rect = districtRect(district);
-          const listed = district.status !== 'open';
+          const listed = district.stage === 'planned' || district.stage === 'locked';
           return (
             <rect
               key={district.id}
@@ -191,15 +195,17 @@ function MapDrawingInner({
               );
             })
           : null}
-        {TAILWAY_LINES.map((line) => (
-          <polyline
-            key={line.id}
-            points={pointsOf(line.path)}
-            stroke={line.colour}
-            className={detailed ? styles.railFaint : styles.rail}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+        {close
+          ? null
+          : TAILWAY_LINES.map((line) => (
+              <polyline
+                key={line.id}
+                points={pointsOf(line.path)}
+                stroke={line.colour}
+                className={detailed ? styles.railFaint : styles.rail}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
         {detailed
           ? null
           : TAILWAY_STOPS.map((stop) => (

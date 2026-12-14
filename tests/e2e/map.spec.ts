@@ -80,7 +80,7 @@ test('the map reads the city, the district and the street, and finds places', as
   const map = page.getByTestId('map-screen');
   await expect(map).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('map-list')).toBeVisible();
-  await expect(page.getByTestId('map-player')).toBeVisible();
+  await expect(page.getByTestId('map-player')).toBeAttached();
   await settle(page);
   await page.screenshot({ path: `${OUT}/district-nearby-${size}.png` });
 

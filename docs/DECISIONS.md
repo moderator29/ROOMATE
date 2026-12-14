@@ -2733,3 +2733,16 @@ nothing reaches the game before the real approval.
 
 - **"Play upright" lasts one session.** It is a way out for someone who can't turn the phone right now, not a setting to keep. The next visit asks to be turned again.
 - **On screens 360 px tall or less, the coin chip shows the crown coin mark without the word "Yours".** "Yours" stays in the accessible label. The HUD has to stay under 10% of the screen at 780x360, and the word cost the margin.
+
+## 2026-12-14 (night): down to three agents (founder's order)
+
+The founder's words: "stop all other session … push all works to working branch then put all works back here and then push down to only 3 agents … all other sessions unfinished works should be brought back to this session … keep going with 3 sessions."
+
+- **Stopped:** Clouds A to E and every local lane. Each commits what it has, unfinished work included, and pushes it. The main session merges all of it into `claude/audit-2026-12-09`.
+- **Unfinished queues:** every lane's leftover items move into `docs/TODO.md` under the three agents below. Nothing is dropped.
+- **The three agents:**
+  1. **World.** Buildings and interiors (the architecture and interior kits), the seafront station, the sea, sky and ground (the coastal-rail directive), roads, vehicles, places, the mall and nightlife scenes, and how the characters look in the world.
+  2. **Screens.** The welcome flow from boot to title, sign-in, creation and arrival, plus the HUD, the phone, story mode, the menus and settings, and every screen on the new look.
+  3. **Systems and fixes.** The sim and server, crowds and placement, sound, tickets and the economy, Nosy, the performance budgets, and bugs.
+- **Main session:** merges, checks, reviews screenshots and gives final creative approval, as before.
+- **Why three:** the weekly usage limit ran out in one day with 30+ lanes. With three, the work keeps moving all week.

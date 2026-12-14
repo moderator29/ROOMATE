@@ -12,7 +12,6 @@
 
 import {
   ChevronRight,
-  Coins,
   Compass,
   ListChecks,
   Users,
@@ -26,6 +25,7 @@ import { useRouter, type Route } from '../../state/router.ts';
 import { needLabel, nextStep } from './nextStep.ts';
 import { rentStanding } from './rent.ts';
 import styles from './pause.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 const MARK = { size: 18, stroke: 2.6 } as const;
 
@@ -122,7 +122,7 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
       <div className={styles.figureRow}>
         <span className={styles.figure}>
           <span className={styles.figureMark}>
-            <Coins size={18} aria-hidden />
+            <CoinMark size={18} />
           </span>
           {formatCoinsFull(ECONOMY.rentAmount)}
         </span>

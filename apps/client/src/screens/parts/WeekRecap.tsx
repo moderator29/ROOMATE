@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Brush, CalendarCheck, Coins, Medal } from '../../ui/icons/index.ts';
+import { Brush, CalendarCheck, Medal } from '../../ui/icons/index.ts';
 import { formatCoinsFull, t, type DayGrade } from '@roomate/content';
 import { Button, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
 import type { WeekSummary } from '../../state/dayRecap.ts';
 import styles from './DayRecap.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 const GRADE_TONE: Record<DayGrade, string> = {
   S: 'gold',
@@ -105,11 +106,11 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
             </div>
             <div className={styles.row}>
               <span className={styles.rowIcon} aria-hidden="true">
-                <Coins size={18} />
+                <CoinMark size={18} />
               </span>
               <span className={styles.rowLabel}>{t('week.earned')}</span>
               <span className={styles.rowValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                <CoinMark size={18} className={styles.coin} />
                 {formatCoinsFull(earned)}
               </span>
             </div>

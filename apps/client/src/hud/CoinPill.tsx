@@ -7,13 +7,13 @@
  * in reverse, in coral, with no chime: paying rent is not a reward.
  */
 
-import { Coins } from '../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 /** How long the bump and the floating figure stay up. */
 const FLASH_MS = 700;
@@ -63,7 +63,7 @@ export function CoinPill(): React.JSX.Element {
        */
       data-testid="flat-coins"
     >
-      <Coins size={14} aria-hidden color="var(--c-earned)" />
+      <CoinMark size={14} />
       {/*
         The figure is one thing to a screen reader, not a label stuck on a
         plain span: `aria-label` on a span with no role is ignored by most of

@@ -33,6 +33,7 @@ import { SHELL_TABS } from '../navigation.tsx';
 import { SubHeader } from '../SubHeader.tsx';
 import grid from '../parts/itemGrid.module.css';
 import styles from './shop.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 /**
  * The real corner shop: the server's stock, the server's prices, the
@@ -158,7 +159,7 @@ export function LiveShop(): React.JSX.Element {
                * and would print a 500 Coin balance as 5. See `lib/coin.ts`.
                */
               <span className={styles.purse} data-testid="live-shop-purse">
-                <img src="/brand/coin.svg" alt="" width={22} height={22} />
+                <CoinMark size={22} />
                 {formatCoin(balanceMinor)}
               </span>
             )
@@ -246,13 +247,7 @@ export function LiveShop(): React.JSX.Element {
                       <span className={grid.line}>{item.blurb}</span>
                       <div className={grid.foot}>
                         <span className={cx(grid.price, short && grid.short)}>
-                          <img
-                            className={grid.coin}
-                            src="/brand/coin.svg"
-                            alt=""
-                            width={18}
-                            height={18}
-                          />
+                          <CoinMark size={18} className={grid.coin} />
                           {formatCoin(item.priceMinor)}
                         </span>
                         <div className={styles.buttons}>
@@ -379,7 +374,7 @@ export function LiveShop(): React.JSX.Element {
               </dl>
             ) : (
               <span className={grid.price}>
-                <img className={grid.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                <CoinMark size={18} className={grid.coin} />
                 {formatCoin(till.stage === 'sell' ? till.item.sellMinor : till.item.priceMinor)}
               </span>
             )}

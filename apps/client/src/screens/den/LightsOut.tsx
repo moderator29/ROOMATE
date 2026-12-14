@@ -18,7 +18,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Brush,
-  Coins,
   Flame,
   HandCoins,
   Moon,
@@ -45,6 +44,7 @@ import { wrapFor } from '../../state/lightsOut.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useToasts } from '../../state/toasts.ts';
 import styles from './LightsOut.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 /** The mood's colour, and the mark that carries it. */
 const MOOD_COLOUR: Readonly<Record<DayMood, string>> = {
@@ -66,7 +66,7 @@ const MOOD_MARK: Readonly<Record<DayMood, React.JSX.Element>> = {
 const LINE_MARK: Partial<Readonly<Record<LightsOutKind, React.JSX.Element>>> = {
   chores: <Brush size={18} />,
   friends: <Users size={18} />,
-  earned: <Coins size={18} />,
+  earned: <CoinMark size={18} />,
   spent: <TrendingDown size={18} />,
   saved: <Sparkles size={18} />,
   overspent: <TrendingDown size={18} />,

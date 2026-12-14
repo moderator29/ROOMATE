@@ -103,13 +103,16 @@ describe('one control family, every state drawn', () => {
     expect(has('.control.loading:disabled')).toBe(true);
   });
 
-  it("gives every member v2's 44 px reach", () => {
-    const reach = (base: string, recipe: string): boolean =>
-      new RegExp(
-        `\\.${base} \\{\\n  composes: [\\w ]*\\b${recipe}\\b[\\w ]* from './surface\\.module\\.css'`,
-      ).test(family);
-    for (const base of ['control', 'iconKey', 'skip']) expect(reach(base, 'reach')).toBe(true);
-    expect(reach('chipPressable', 'reachChip')).toBe(true);
+  it("gives every member v2's 44 px reach, placed in any order", () => {
+    expect(family).toMatch(
+      /:where\(\.control, \.iconKey, \.skip, \.chip, \.row, \.line\) \{\n  position: relative;/,
+    );
+    for (const base of ['control', 'iconKey', 'skip']) {
+      expect(family).toContain(`.${base}::after`);
+    }
+    expect(family).toContain('inset: calc(-1 * var(--key-reach));');
+    expect(family).toContain('.chipPressable::after');
+    expect(family).not.toMatch(/composes:[^;]*\breach/);
   });
 
   it.each(['Button', 'IconButton', 'Chip'])('%s is built from the family', (name) => {
@@ -253,7 +256,12 @@ describe('[25] icon sizes and strokes', () => {
 
 describe('[25] inline SVG', () => {
   /* Our own icons: on the 24 grid with the family's stroke. */
-  const ICONS = ['hud/chat/ChatIcon.tsx', 'ui/ChipIcon.tsx', 'ui/ReactionMark.tsx'];
+  const ICONS = [
+    'hud/chat/ChatIcon.tsx',
+    'ui/ChipIcon.tsx',
+    'ui/CoinMark.tsx',
+    'ui/ReactionMark.tsx',
+  ];
   /* Drawings, not icons: a meter, maps, the wordmark, faces and scenery. */
   const ART = [
     'hud/ProgressRing.tsx',
@@ -478,5 +486,18 @@ describe('[25] reduced motion, one way', () => {
       const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
       expect(block.slice(0, block.indexOf('\n}\n'))).not.toMatch(/duration|delay|\d+m?s\b/);
     }
+  });
+});
+
+describe('one coin (ruled 14 December, critique A-4)', () => {
+  it('draws money only with CoinMark', () => {
+    const index = read(join(ICONS_DIR, 'index.ts'));
+    for (const glyph of ['Coins', 'CircleDollarSign', 'Banknote', 'Coin']) {
+      expect(index).not.toMatch(new RegExp(`export const ${glyph} =`));
+    }
+    const pictures = files(CLIENT, isCode)
+      .filter((path) => read(path).includes('/brand/coin.svg'))
+      .map(client);
+    expect(pictures).toEqual([]);
   });
 });

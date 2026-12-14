@@ -13,7 +13,6 @@ import {
   Car,
   CalendarDays,
   ChartColumn,
-  Coins,
   Flag,
   HeartPulse,
   Hammer,
@@ -29,11 +28,12 @@ import {
   ScrollText,
 } from '../../ui/icons/index.ts';
 import type { WayIcon } from '@roomate/content';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 const SIZE = 22;
 
 export const WAY_GLYPHS: Readonly<Record<WayIcon, React.JSX.Element>> = {
-  jar: <Coins size={SIZE} aria-hidden />,
+  jar: <CoinMark size={SIZE} />,
   trail: <ReceiptText size={SIZE} aria-hidden />,
   stash: <PiggyBank size={SIZE} aria-hidden />,
   papers: <ScrollText size={SIZE} aria-hidden />,

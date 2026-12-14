@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
+import { Brush, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,
@@ -21,6 +21,7 @@ import {
 } from '../../state/dayRecap.ts';
 import { WeekRecap } from './WeekRecap.tsx';
 import styles from './DayRecap.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 export interface DayRecapProps {
   /** Leaves the flat for the shell. The recap is the natural place to stop. */
@@ -61,9 +62,7 @@ function Row({
       </span>
       <span className={styles.rowLabel}>{label}</span>
       <span className={styles.rowValue}>
-        {coin ? (
-          <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-        ) : null}
+        {coin ? <CoinMark size={18} className={styles.coin} /> : null}
         {value}
       </span>
       {hint === undefined ? null : <span className={styles.rowHint}>{hint}</span>}
@@ -166,13 +165,13 @@ function Recap({
           <div className={cx(styles.band, stage > 2 && styles.visible)}>
             <span className={styles.bandTitle}>{t('recap.money.heading')}</span>
             <Row
-              icon={<Coins size={18} />}
+              icon={<CoinMark size={18} />}
               label={jarDelta >= 0 ? t('recap.money.earned') : t('recap.money.spent')}
               value={formatCoinsFull(Math.abs(jarDelta))}
               coin
             />
             <Row
-              icon={<Coins size={18} />}
+              icon={<CoinMark size={18} />}
               label={t('recap.purse.earned')}
               value={formatCoinsFull(earned)}
               coin

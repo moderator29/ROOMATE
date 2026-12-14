@@ -26,7 +26,6 @@ import {
   Backpack,
   CalendarDays,
   Car,
-  Coins,
   Hammer,
   Map as MapIcon,
   MessageSquare,
@@ -50,6 +49,7 @@ import { useFlatThread } from './useFlatThread.ts';
 import { Messages } from './Messages.tsx';
 import { Wallet } from './Wallet.tsx';
 import styles from './phone.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 /** An app that lives on the phone, or one that hands over to a screen. */
 interface AppDef {
@@ -81,7 +81,7 @@ const APPS: readonly AppDef[] = [
   {
     id: 'wallet',
     label: t('phone.app.wallet'),
-    icon: <Coins {...ICON} aria-hidden />,
+    icon: <CoinMark size={ICON.size} />,
     group: 'money',
     target: { app: 'wallet' },
   },
@@ -203,7 +203,7 @@ export function Phone(): React.JSX.Element | null {
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
           <span className={styles.statusCoins}>
-            <Coins size={14} aria-hidden />
+            <CoinMark size={14} />
             {formatCoins(balance)}
           </span>
         </div>

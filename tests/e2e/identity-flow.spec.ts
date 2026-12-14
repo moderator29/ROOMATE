@@ -71,7 +71,11 @@ test('first page to game hands over under the veil', async ({ page }) => {
   await page.goto('/#title');
   const play = page.getByRole('button', { name: 'Play', exact: true });
   await expect(play).toBeVisible({ timeout: 30_000 });
-  await page.waitForTimeout(800);
+  /* The player's raccoon stands in the right half once its model has drawn. */
+  await expect(page.getByTestId('title-raccoon').locator('canvas')).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.waitForTimeout(6000);
   await page.screenshot({ path: `docs/screens/lane25/title-${size(page)}.png` });
 
   await play.click();

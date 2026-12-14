@@ -56,7 +56,6 @@ export const CircleHelp = familyIcon(Lucide.CircleHelp);
 export const Clock = familyIcon(Lucide.Clock);
 export const Clock3 = familyIcon(Lucide.Clock3);
 export const Coffee = familyIcon(Lucide.Coffee);
-export const Coins = familyIcon(Lucide.Coins);
 export const Compass = familyIcon(Lucide.Compass);
 export const Cookie = familyIcon(Lucide.Cookie);
 export const CookingPot = familyIcon(Lucide.CookingPot);

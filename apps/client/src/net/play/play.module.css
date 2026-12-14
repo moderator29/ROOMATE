@@ -227,3 +227,15 @@
     opacity: 1;
   }
 }
+
+/*
+ * A story beat owns the screen (IDENTITY.md §9): the controls fade out under
+ * the letterbox while it plays and back when it ends. `StoryStage` marks the
+ * page with `data-story`.
+ */
+:global(html[data-story='on']) .bar,
+:global(html[data-story='on']) .keys {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-exit) var(--ease-exit);
+}

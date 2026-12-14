@@ -18,7 +18,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Coins, Link2, RotateCw, Users, WifiOff } from '../../ui/icons/index.ts';
+import { Link2, RotateCw, Users, WifiOff } from '../../ui/icons/index.ts';
 import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
@@ -40,6 +40,7 @@ import { usePlayNet } from './playStore.ts';
 import { nearestWithin } from './nearest.ts';
 import styles from './play.module.css';
 import '../net.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 export interface PlayNetBarProps {
   /** The camera's focus, which is where the player's own raccoon stands. */
@@ -241,7 +242,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
           ) : null}
           {inFront === null ? null : (
             <IconButton
-              icon={<Coins size={18} aria-hidden />}
+              icon={<CoinMark size={18} />}
               label={mp('coin.prompt', { name: frontName })}
               onClick={() => setCoinTo(inFront)}
               tone="gold"

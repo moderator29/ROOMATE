@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Brush, CalendarCheck, Coins, Crown, Medal, SprayCan, Trophy } from './lifekit/icons.ts';
+import { Brush, CalendarCheck, Crown, Medal, SprayCan, Trophy } from './lifekit/icons.ts';
 import {
   RANK_TIERS,
   STANDING_CRITERIA,
@@ -38,10 +38,11 @@ import { SubHeader } from './SubHeader.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import styles from './LeaderboardScreen.module.css';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 const CRITERION_ICON: Record<StandingCriterionId, ReactNode> = {
   chores: <Brush size={18} />,
-  coins: <Coins size={18} />,
+  coins: <CoinMark size={18} />,
   days: <CalendarCheck size={18} />,
   tidiness: <SprayCan size={18} />,
 };

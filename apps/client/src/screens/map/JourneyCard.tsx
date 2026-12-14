@@ -11,7 +11,6 @@
 import {
   CalendarDays,
   Clock,
-  Coins,
   House,
   MapPinned,
   MoveRight,
@@ -23,6 +22,7 @@ import { Button, Meter, Panel } from '../../ui/index.ts';
 import { journeyView, type Arrival } from '../../map/travelStore.ts';
 import { minutesLabel } from './TravelSheet.tsx';
 import styles from './map.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 export interface JourneyCardProps {
   readonly journey: Journey;
@@ -90,7 +90,7 @@ export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): Re
         </li>
         <li className={styles.receiptRow} data-testid="arrival-fare">
           <span className={styles.receiptIcon} aria-hidden="true">
-            <Coins size={14} />
+            <CoinMark size={14} />
           </span>
           <span>
             {arrival.coins === 0

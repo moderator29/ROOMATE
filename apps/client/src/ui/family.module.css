@@ -1,8 +1,8 @@
 /*
  * The ROOMATE control family (docs/design/IDENTITY.md §3).
  *
- * One system with Lane 5's design system v2: the surface and the 44 px
- * reach come from `surface.module.css` (glass, row, reach, reachChip), the
+ * One system with Lane 5's design system v2: the surface comes from
+ * `surface.module.css` (glass, row, chip), the 44 px reach is v2's recipe, the
  * sizes from v2's `--key` and `--chip`, the colours from v2's neutral
  * tokens. This sheet is the layer on top: what kind of control a thing is,
  * and its five states — rest, hover (pointer devices only), pressed,
@@ -26,10 +26,39 @@
  * so a primary is never repainted as plain glass.
  */
 
+/* ---------- Reach: the 44 px thumb, v2's recipe ---------- */
+/*
+ * v2's `reach` (`surface.module.css`), written here rather than composed:
+ * it sets `position: relative`, and a member placed `absolute` or `fixed` by
+ * its own screen lost that placement whenever the two sheets loaded in the
+ * other order (the story skip landed on top of "Tap to carry on"). Here the
+ * anchor is a zero-specificity `:where()`, so any screen's placement wins in
+ * any order, and the margin is v2's `--key-reach`.
+ */
+:where(.control, .iconKey, .skip, .chip, .row, .line) {
+  position: relative;
+}
+
+.control::after,
+.iconKey::after,
+.skip::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
+  border-radius: inherit;
+}
+
+.chipPressable::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--chip) - var(--touch-min)) / 2) -4px;
+  border-radius: inherit;
+}
+
 /* ---------- Worded control ---------- */
 
 .control {
-  composes: glass reach from './surface.module.css';
+  composes: glass from './surface.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -150,7 +179,7 @@
 /* ---------- Icon key ---------- */
 
 .iconKey {
-  composes: glass reach from './surface.module.css';
+  composes: glass from './surface.module.css';
   display: grid;
   place-items: center;
   width: var(--key);
@@ -215,7 +244,6 @@
 
 .chip {
   composes: glass chip from './surface.module.css';
-  position: relative;
   gap: var(--s-1);
   padding: 0 var(--chip-pad);
   border-radius: var(--radius-pill);
@@ -234,7 +262,6 @@
 }
 
 .chipPressable {
-  composes: reachChip from './surface.module.css';
   cursor: pointer;
 }
 
@@ -295,7 +322,7 @@
  * always the same chevrons and the same word, never the primary face.
  */
 .skip {
-  composes: glass reach from './surface.module.css';
+  composes: glass from './surface.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -347,7 +374,6 @@
  */
 .row {
   composes: row from './surface.module.css';
-  position: relative;
   min-height: var(--touch-min);
   font-family: var(--font-display);
   font-weight: 700;
@@ -390,7 +416,6 @@
  * status card, a link in a list. No surface of its own, only the states.
  */
 .line {
-  position: relative;
   min-height: var(--touch-min);
   cursor: pointer;
   transition:

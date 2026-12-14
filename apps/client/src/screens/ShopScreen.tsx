@@ -47,6 +47,7 @@ import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { BadgeCheck, Store } from './lifekit/icons.ts';
 import styles from './parts/itemGrid.module.css';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 type Filter = ShopCategory | 'all';
 
@@ -226,13 +227,7 @@ function LocalShop(): React.JSX.Element {
                     </div>
                     <div className={styles.foot}>
                       <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
-                        <img
-                          className={styles.coin}
-                          src="/brand/coin.svg"
-                          alt=""
-                          width={16}
-                          height={16}
-                        />
+                        <CoinMark size={16} className={styles.coin} />
                         {formatCoinsFull(item.price)}
                       </span>
                       {item.consumable && held > 0 ? (
@@ -360,31 +355,19 @@ function LocalShop(): React.JSX.Element {
             ) : null}
             {till.stage === 'ask' ? (
               <span className={styles.price}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                <CoinMark size={18} className={styles.coin} />
                 {formatCoinsFull(till.item.price)}
               </span>
             ) : (
               <dl className={styles.receipt}>
                 <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
                 <dd className={styles.receiptValue}>
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={16}
-                    height={16}
-                  />
+                  <CoinMark size={16} className={styles.coin} />
                   {formatCoinsFull(till.item.price)}
                 </dd>
                 <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
                 <dd className={styles.receiptValue}>
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={16}
-                    height={16}
-                  />
+                  <CoinMark size={16} className={styles.coin} />
                   {formatCoinsFull(till.leftMinor)}
                 </dd>
               </dl>

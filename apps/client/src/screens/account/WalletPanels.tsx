@@ -4,6 +4,7 @@ import { EmptyState, FailureState, LoadingState, Panel, cx } from '../../ui/inde
 import { formatCoin } from '../../lib/coin.ts';
 import { useWallet } from '../../lib/wallet.ts';
 import styles from './wallet.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 /**
  * The player's real wallet, drawn four ways: the balance, the ledger, the
@@ -55,7 +56,7 @@ export function BalancePanel(): React.JSX.Element {
         <div className={styles.balance}>
           <span className={styles.balanceLabel}>{t('wallet.balance.label')}</span>
           <span className={styles.balanceRow}>
-            <img src="/brand/coin.svg" alt="" width={28} height={28} />
+            <CoinMark size={28} />
             <span className={styles.balanceValue} data-testid="wallet-balance">
               {formatCoin(balanceMinor)}
             </span>

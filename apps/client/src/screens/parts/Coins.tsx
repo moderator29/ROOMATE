@@ -10,6 +10,7 @@
 import { formatCoins, formatCoinsFull } from '@roomate/content';
 import { cx } from '../../ui/index.ts';
 import styles from './coins.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 export type CoinsSize = 'hero' | 'row' | 'small';
 
@@ -23,7 +24,7 @@ export interface CoinsProps {
   readonly testId?: string;
 }
 
-const MARK: Readonly<Record<CoinsSize, number>> = { hero: 34, row: 18, small: 15 };
+const MARK: Readonly<Record<CoinsSize, number>> = { hero: 40, row: 18, small: 14 };
 
 export function Coins({
   amountMinor,
@@ -39,7 +40,7 @@ export function Coins({
       data-testid={testId}
     >
       {sign === undefined ? null : <span className={styles.sign}>{sign === 'in' ? '+' : '-'}</span>}
-      <img className={styles.mark} src="/brand/coin.svg" alt="" width={mark} height={mark} />
+      <CoinMark size={mark} className={styles.mark} />
       <span className={styles.value}>
         {exact ? formatCoinsFull(amountMinor) : formatCoins(amountMinor)}
       </span>

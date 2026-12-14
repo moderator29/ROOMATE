@@ -1,5 +1,5 @@
 import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/content';
-import { Brush, CalendarCheck, Coins, HandCoins } from '../ui/icons/index.ts';
+import { Brush, CalendarCheck, HandCoins } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
 import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
@@ -8,6 +8,7 @@ import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './StatsScreen.module.css';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 interface Tile {
   readonly id: string;
@@ -47,7 +48,7 @@ const TILES: readonly Tile[] = [
   {
     id: 'earned',
     name: t('stats.earned'),
-    icon: <Coins size={22} />,
+    icon: <CoinMark size={22} />,
     value: (_stats, history) =>
       Math.round(history.reduce((sum, day) => sum + day.purseEarned, 0) / 100),
   },
@@ -118,13 +119,7 @@ export function StatsScreen(): React.JSX.Element {
                 <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.dayNote}>
                   {day.choresDone} / {DAY_CHORE_TARGET} ·{' '}
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                  />
+                  <CoinMark size={14} className={styles.coin} />
                   {formatCoinsFull(day.balanceEnd)}
                 </span>
               </li>

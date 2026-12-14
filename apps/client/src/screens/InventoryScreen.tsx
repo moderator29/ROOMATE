@@ -27,7 +27,7 @@ import {
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
-import { Backpack, BadgeCheck, Coins, Home, Shirt, Utensils } from './lifekit/icons.ts';
+import { Backpack, BadgeCheck, Home, Shirt, Utensils } from './lifekit/icons.ts';
 import { feedback } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
@@ -37,6 +37,7 @@ import { useToasts } from '../state/toasts.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 /**
  * The bag: every thing the player owns, and where each one is.
@@ -158,13 +159,7 @@ export function InventoryScreen(): React.JSX.Element {
                 notes={[
                   <>
                     {t('inventory.worth')}
-                    <img
-                      className={styles.coin}
-                      src="/brand/coin.svg"
-                      alt=""
-                      width={16}
-                      height={16}
-                    />
+                    <CoinMark size={16} className={styles.coin} />
                     {formatCoinsFull(worth)}
                   </>,
                 ]}
@@ -287,7 +282,7 @@ export function InventoryScreen(): React.JSX.Element {
               <dd className={styles.receiptValue}>{formatNumber(open.count)}</dd>
               <dt className={styles.receiptLabel}>{t('inventory.paid')}</dt>
               <dd className={styles.receiptValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                <CoinMark size={16} className={styles.coin} />
                 {formatCoinsFull(open.paidMinor)}
               </dd>
               <dt className={styles.receiptLabel}>{SHELF[open.place].label}</dt>
@@ -389,7 +384,7 @@ export function InventoryScreen(): React.JSX.Element {
             <Button
               block
               variant="secondary"
-              icon={<Coins size={18} />}
+              icon={<CoinMark size={18} />}
               onClick={() => {
                 setSelling(open);
                 close();
@@ -446,7 +441,7 @@ export function InventoryScreen(): React.JSX.Element {
             <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
             <span className={styles.line}>{t('inventory.sell.line')}</span>
             <span className={styles.price}>
-              <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+              <CoinMark size={18} className={styles.coin} />
               {formatCoinsFull(sellPriceMinor(selling.itemId))}
             </span>
           </div>

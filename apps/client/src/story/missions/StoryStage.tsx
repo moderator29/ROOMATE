@@ -15,7 +15,7 @@
 
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, ChevronsRight, Coins } from '../../ui/icons/index.ts';
+import { ChevronRight, ChevronsRight } from '../../ui/icons/index.ts';
 import {
   CHAPTERS,
   formatCoinsFull,
@@ -29,6 +29,7 @@ import { useProfile } from '../../state/profile.ts';
 import { priceLabel, useStoryRunner, type Stage } from './runner.ts';
 import { StoryFace } from './StoryFace.tsx';
 import styles from './missions.module.css';
+import { CoinMark } from '../../ui/CoinMark.tsx';
 
 function decisionOf(id: string): DecisionDef | null {
   for (const chapter of CHAPTERS) {
@@ -119,7 +120,7 @@ function Decision({
               <span>{option.label}</span>
               {price === '' ? null : (
                 <span className={styles.price}>
-                  <Coins size={14} aria-hidden="true" />
+                  <CoinMark size={14} />
                   {price}
                 </span>
               )}
@@ -159,7 +160,7 @@ function Done({ stage }: { readonly stage: Extract<Stage, { kind: 'done' }> }): 
         <p className={styles.titleLine}>{storyLine('rewardWaiting')}</p>
       ) : (
         <p className={styles.reward} data-testid="story-reward">
-          <Coins size={18} aria-hidden="true" />
+          <CoinMark size={18} />
           {storyLine('rewardPaid', { coins: formatCoinsFull(stage.paidMinor) })}
         </p>
       )}
@@ -177,6 +178,16 @@ export function StoryStage(): React.JSX.Element | null {
   useEffect(() => {
     payOwed();
   }, [payOwed]);
+
+  /* While a beat plays, the HUD and the stick stand down under the letterbox. */
+  const playing = stage !== null;
+  useEffect(() => {
+    if (!playing) return;
+    document.documentElement.dataset.story = 'on';
+    return () => {
+      delete document.documentElement.dataset.story;
+    };
+  }, [playing]);
 
   if (stage === null) return null;
   const deciding = stage.kind === 'decision';

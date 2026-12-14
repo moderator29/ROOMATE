@@ -1,8 +1,9 @@
-import { Coins, ShoppingBag } from './icons/index.ts';
+import { ShoppingBag } from './icons/index.ts';
 import { formatCoins, SHELL_COPY } from '@roomate/content';
 import { feedback } from './feedback.ts';
 import { useCountUp } from './useCountUp.ts';
 import styles from './CoinChip.module.css';
+import { CoinMark } from './CoinMark.tsx';
 
 export interface CoinChipProps {
   /** The balance in minor units. 100 minor units is one Coin. */
@@ -38,7 +39,7 @@ export function CoinChip({ amountMinor, onAdd, testId, label }: CoinChipProps): 
 
   return (
     <div className={styles.chip} data-testid={testId}>
-      <Coins className={styles.coin} size={18} aria-hidden />
+      <CoinMark size={18} className={styles.coin} />
       {label === undefined ? null : <span className={styles.label}>{label}</span>}
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (

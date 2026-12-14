@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Car,
   ChartColumn,
-  Coins,
   Hammer,
   HeartPulse,
   House,
@@ -15,6 +14,7 @@ import {
 } from '../ui/icons/index.ts';
 import type { TabItem } from '../ui/index.ts';
 import type { Route } from '../state/router.ts';
+import { CoinMark } from '../ui/CoinMark.tsx';
 
 const ICON_SIZE = 22;
 
@@ -105,7 +105,7 @@ export const QUICK_LINKS: readonly QuickLink[] = [
   {
     route: 'jar',
     label: t('jar.title'),
-    icon: <Coins size={18} aria-hidden />,
+    icon: <CoinMark size={18} />,
   },
   {
     route: 'inventory',

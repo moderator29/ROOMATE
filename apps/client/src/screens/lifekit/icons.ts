@@ -27,7 +27,6 @@ export {
   ChevronRight,
   Clock,
   Clock3,
-  Coins,
   CookingPot,
   Crown,
   FileText,

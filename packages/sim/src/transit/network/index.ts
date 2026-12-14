@@ -9,3 +9,6 @@ export * from './fares.js';
 export * from './ticket.js';
 export * from './gates.js';
 export * from './planner.js';
+export * from './calls.js';
+export * from './crossing.js';
+export * from './problems.js';

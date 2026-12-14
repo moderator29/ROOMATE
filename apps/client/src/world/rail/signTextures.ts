@@ -289,3 +289,30 @@ export function boardSurface(
 export function boardAspect(rows: number): number {
   return MATRIX_W / ((rows + 1) * ROW_H + 2);
 }
+
+/** A stop's route flag: a bus pictogram over the line's letter, on the line's colour. */
+export function routeFlagTexture(letter: string, colour: string): Texture | null {
+  const made = make(256, 256);
+  if (made === null) return null;
+  const { c, g } = made;
+  g.fillStyle = colour;
+  g.beginPath();
+  g.roundRect(8, 8, 240, 240, 36);
+  g.fill();
+  g.fillStyle = 'white';
+  g.beginPath();
+  g.roundRect(64, 30, 128, 100, 18);
+  g.fill();
+  g.fillStyle = colour;
+  g.fillRect(80, 46, 96, 40);
+  g.beginPath();
+  g.arc(92, 112, 9, 0, Math.PI * 2);
+  g.arc(164, 112, 9, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'white';
+  g.font = `800 96px ${SANS}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(letter, 128, 190);
+  return texture(c);
+}

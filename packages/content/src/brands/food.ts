@@ -37,6 +37,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'fried-chicken',
     tagline: 'Crunch first. Questions later.',
+    packaging: 'Ochre boxes with crumb dots, dark lids, folded paper bags.',
+    interior: 'Ochre and dark wood, order screens, booths, heat lamps at the pass.',
     mark: {
       idea: 'A drumstick in a rounded square, coated in crumb dots.',
       flat: { primary: 'ground', accent: 'ground', secondary: 'ink', paper: 'ground' },
@@ -175,6 +177,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'fried-chicken',
     tagline: 'Hot, hotter, and please sign here.',
+    packaging: 'Black boxes with a flame stripe, wet wipes, sauce pots.',
+    interior: 'Dark room, a neon heat scale on the wall, high stools.',
     mark: {
       idea: 'Three stepped feathers making a wing, the top one a flame tip.',
       shapes: [
@@ -286,6 +290,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'burgers',
     tagline: 'Two buns. One plan.',
+    packaging: 'Cream wrappers, teal trays, a rope-stripe paper bag.',
+    interior: 'Teal tiles, open grill window, long shared tables, a queue rope.',
     mark: {
       idea: 'A burger side-on as three stacked bars, a queue rope through it.',
       flat: { secondary: 'ink', primary: 'ground', accent: 'ink' },
@@ -382,6 +388,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'pizza',
     tagline: 'Round. Hot. Already on its way.',
+    packaging: 'Square boxes with the wheel mark, stacked warm in the hatch.',
+    interior: 'Wood-fired oven in view, a checked floor, a dough bench.',
     mark: {
       idea: 'A pizza as a spoked wheel, one slice missing.',
       shapes: [
@@ -501,6 +509,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'coffee',
     tagline: 'For the shift before the shift.',
+    packaging: 'Brown kraft cups, a split-bean stamp, card sleeves.',
+    interior: 'Timber slats, a stand-up window bar, one long counter.',
     mark: {
       idea: 'A tilted coffee bean split by a stepped, gear-tooth line.',
       shapes: [
@@ -605,6 +615,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'bakery',
     tagline: 'Up before you. Every single day.',
+    packaging: 'Paper bags with a loaf window, string-tied cake boxes.',
+    interior: 'Bread racks behind glass, a floury counter, the oven door open.',
     mark: {
       idea: 'A loaf rising out of a clock ring, scored like clock hands.',
       shapes: [
@@ -691,6 +703,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'noodles',
     tagline: 'Slurping is the house style.',
+    packaging: 'Lidded navy bowls, chopsticks in a paper sleeve.',
+    interior: 'Steam over the pass, counter stools, noodles pulled in view.',
     mark: {
       idea: 'Three long strands lifted high out of a bowl.',
       shapes: [
@@ -798,6 +812,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'grill-house',
     tagline: 'Slow fire. Fast plates.',
+    packaging: 'Brown paper parcels, a branded board, a tin cup.',
+    interior: 'Brick and steel, an open charcoal grill, heavy timber tables.',
     mark: {
       idea: 'A grill grate of four bars over a diamond of coal glow.',
       shapes: [
@@ -912,6 +928,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'ice-cream',
     tagline: 'Eat it before physics does.',
+    packaging: 'Mint tubs, pink spoons, a drip sticker on every lid.',
+    interior: 'Mint walls, a freezer counter of tubs, bright stools.',
     mark: {
       idea: 'A scoop on a cone, one drip escaping down the side.',
       flat: { primary: 'ink', secondary: 'ink', accent: 'ground' },
@@ -978,6 +996,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'bubble-tea',
     tagline: 'Chew your drink. It is allowed.',
+    packaging: 'Sealed cups with a printed film, wide straws, a carry loop.',
+    interior: 'Pale wood, a wall of tea tins, a shaker station.',
     mark: {
       idea: 'A tall cup, five dark pearls at the bottom, a slanted straw.',
       flat: { primary: 'ink', secondary: 'ground', accent: 'ink' },
@@ -1077,6 +1097,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'juice-bar',
     tagline: 'Pressed while you wait. Smugness free.',
+    packaging: 'Clear bottles, orange caps, a pulp-wheel label.',
+    interior: 'Crates of fruit, a press behind glass, a standing bar.',
     mark: {
       idea: 'A citrus half as a mill wheel, segments for paddles, one leaf.',
       shapes: [
@@ -1166,6 +1188,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'food-court',
     tagline: 'Eight kitchens. One argument about where to sit.',
+    packaging: 'Each counter its own, on one shared tray with a fork.',
+    interior: 'A ring of counters, long tables in the middle, tray returns.',
     mark: {
       idea: 'Four fork tines that are also the posts of a yard gate.',
       shapes: [
@@ -1237,6 +1261,8 @@ export const FOOD_BRANDS: readonly Brand[] = [
     sector: 'food',
     category: 'fine-dining',
     tagline: 'Small plates. Big bill. Worth it once.',
+    packaging: 'No bags. Leftovers leave in a plain cream box.',
+    interior: 'Low light, linen, an open pass, nine courses on cards.',
     mark: {
       idea: 'Nine small brass dots set in a circle round one plate.',
       flat: { secondary: 'ink', accent: 'ink' },

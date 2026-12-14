@@ -16,7 +16,7 @@ import { at, service } from './build.js';
 import type { Brand } from './types.js';
 
 const AISLE = 'aisle-nine';
-const SMALL = 'small-hours';
+const SMALL = 'still-open';
 const WELL = 'well-kept';
 const FULLBAR = 'fullbar';
 const LACEWAY = 'laceway';
@@ -36,6 +36,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'supermarket',
     tagline: 'Whatever it is, it is in aisle nine.',
+    packaging: 'Orange carrier bags, the grid mark, long printed receipts.',
+    interior: 'Wide numbered aisles, a fresh section, staffed tills and self-scan.',
     mark: {
       idea: 'Nine aisles from above as a three-by-three grid, one lit.',
       shapes: [
@@ -118,10 +120,12 @@ export const SHOP_BRANDS: readonly Brand[] = [
 
   {
     id: SMALL,
-    name: 'Small Hours',
+    name: 'Still Open',
     sector: 'shop',
     category: 'convenience',
     tagline: 'Open when you finally remember.',
+    packaging: 'Indigo bags, a moon stamp, receipts that curl.',
+    interior: 'Bright tight aisles, a fridge wall, a hot food warmer.',
     mark: {
       idea: 'A crescent moon over a shop door with its light still on.',
       shapes: [
@@ -190,6 +194,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'pharmacy',
     tagline: 'Ask the pharmacist. Then ask again.',
+    packaging: 'White paper bags with a leaf, sealed at the fold.',
+    interior: 'Bright shelves, a quiet consultation corner, a counter with a screen.',
     mark: {
       idea: 'A leaf folded into a drop, one small dot for a dose.',
       shapes: [
@@ -280,6 +286,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'electronics',
     tagline: 'Charged, connected, slightly overpriced.',
+    packaging: 'Slim boxes, the signal-bar mark, a cable tie.',
+    interior: 'Dark floor, lit demo tables, a repair bench at the back.',
     mark: {
       idea: 'Five rising signal bars, the last one full and lit.',
       shapes: [
@@ -350,6 +358,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'sportswear',
     tagline: 'Fast shoes. Legs sold separately.',
+    packaging: 'Shoeboxes in crossed-lace print, drawstring bags.',
+    interior: 'A shoe wall, a strip of test track, benches to lace up.',
     mark: {
       idea: 'Two lace eyelets with a lace crossing between them.',
       shapes: [
@@ -419,6 +429,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'fashion',
     tagline: 'Passes the mirror. Fails the budget.',
+    packaging: 'Stiff black bags, rope handles, tissue folded twice.',
+    interior: 'Polished floor, few rails, many mirrors, a quiet doorman.',
     mark: {
       idea: 'A tall arched mirror split down the middle into light and dark.',
       shapes: [
@@ -484,6 +496,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'beauty',
     tagline: 'Look like you slept.',
+    packaging: 'Plum pouches, a sand-timer seal, sample sachets.',
+    interior: 'Make-up stations, ring lights, a soft sofa to wait on.',
     mark: {
       idea: 'An hourglass whose top bulb is a lipstick tip.',
       shapes: [
@@ -576,6 +590,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'home-furniture',
     tagline: 'Flat-packed. Fully argued over.',
+    packaging: 'Flat-pack boxes with the nest mark, big blue bags.',
+    interior: 'Room sets in a loop, a cafe, the warehouse at the end.',
     mark: {
       idea: 'A house outline whose walls are woven like a nest.',
       shapes: [
@@ -661,6 +677,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'hardware',
     tagline: 'Straight answers for crooked shelves.',
+    packaging: 'Brown paper bags, the plumb mark, a key-cutting tag.',
+    interior: 'Tall racking, a key-cutting bench, paint mixed to order.',
     mark: {
       idea: 'A plumb bob hanging dead true on its line.',
       shapes: [
@@ -744,6 +762,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'bookshop',
     tagline: 'Read it here. Buy it anyway.',
+    packaging: 'Paper bags with a folded corner, a free bookmark.',
+    interior: 'Wooden shelves to the ceiling, armchairs, a ladder on a rail.',
     mark: {
       idea: 'A page with its top corner folded down, a ribbon below.',
       shapes: [
@@ -833,6 +853,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'florist',
     tagline: 'Flowers for when you forgot.',
+    packaging: 'Brown paper wraps, a ribbon, a tag with the mark.',
+    interior: 'Buckets on the floor, a work bench, a cold room behind.',
     mark: {
       idea: 'A five-petal flower open late, one bud still closed.',
       flat: { primary: 'ink', secondary: 'ink', accent: 'ground' },
@@ -903,6 +925,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'barber',
     tagline: 'Short back. Long chat.',
+    packaging: 'No bags. A card with the next date pencilled in.',
+    interior: 'Three chairs, a mirror wall, a striped pole by the door.',
     mark: {
       idea: 'A comb whose teeth step down like a short back and sides.',
       shapes: [
@@ -972,6 +996,8 @@ export const SHOP_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'laundromat',
     tagline: 'Clean clothes. One sock tax.',
+    packaging: 'Blue laundry bags, a sock-shaped tag, folded and tied.',
+    interior: 'Rows of machines, a folding table, plastic chairs, a card reader.',
     mark: {
       idea: 'A washing-machine porthole with one lone sock inside.',
       shapes: [

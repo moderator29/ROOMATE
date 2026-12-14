@@ -60,6 +60,8 @@ export type BrandCategory =
   | 'laundromat'
   | 'market'
   | 'secondhand'
+  | 'shoes'
+  | 'kiosk'
   // Leisure and services
   | 'cinema'
   | 'club'
@@ -68,12 +70,15 @@ export type BrandCategory =
   | 'arcade'
   | 'bank'
   | 'fuel'
-  | 'car-dealer';
+  | 'car-dealer'
+  | 'hotel';
 
 /**
  * Where a brand's first branch stands. The seven Riverside districts of the
- * 20:00 ruling, the Ring Road between them, and the plaza complex in Tower
- * Quay, which is its own address because it holds a food court.
+ * 20:00 ruling, the Ring Road between them, the plaza complex in Tower Quay
+ * (its own address because it holds a food court), and Linden Walk, the
+ * pedestrian retail street of the late-night ruling (working name until
+ * Lane 2 lays it out).
  */
 export type BrandDistrict =
   | 'market-row'
@@ -84,7 +89,8 @@ export type BrandDistrict =
   | 'hillcrest'
   | 'tower-quay'
   | 'tower-quay-plaza'
-  | 'ring-road';
+  | 'ring-road'
+  | 'linden-walk';
 
 /** A colour in the brand's own five. Marks and signs name a slot, never a hex. */
 export type PaletteSlot = 'primary' | 'secondary' | 'accent' | 'ink' | 'paper';
@@ -315,7 +321,9 @@ export type ServiceFormat =
   | 'door-and-bar'
   | 'forecourt'
   | 'showroom'
-  | 'hall-of-counters';
+  | 'hall-of-counters'
+  | 'hatch'
+  | 'front-desk';
 
 export interface Brand {
   /** Kebab case, stable for ever. Prefixes every line id it sells. */
@@ -326,6 +334,16 @@ export interface Brand {
   readonly category: BrandCategory;
   /** Twelve words or fewer, global, no slang a country owns. */
   readonly tagline: string;
+  /**
+   * What leaves the shop with you: box, cup, bag, receipt. Twelve words or
+   * fewer. Props and the phone's order history draw from it.
+   */
+  readonly packaging: string;
+  /**
+   * The room, for Lane 7's interior kit to match with a named style.
+   * Twelve words or fewer.
+   */
+  readonly interior: string;
   readonly mark: BrandMark;
   readonly palette: BrandPalette;
   readonly signage: SignageStyle;

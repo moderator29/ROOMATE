@@ -111,6 +111,8 @@ export const BrandSchema = z
     sector: z.enum(['food', 'shop', 'leisure']),
     category: z.string().min(1),
     tagline: shortLine,
+    packaging: shortLine,
+    interior: shortLine,
     mark: z.object({
       idea: shortLine,
       shapes: z.array(markShape).min(2),

@@ -55,6 +55,22 @@ const REQUIRED: readonly BrandCategory[] = [
   'bank',
   'fuel',
   'car-dealer',
+  'shoes',
+  'kiosk',
+  'hotel',
+];
+
+/** The late-night brief: a second name in each of the big categories. */
+const CONTESTED: readonly BrandCategory[] = [
+  'fried-chicken',
+  'burgers',
+  'coffee',
+  'supermarket',
+  'convenience',
+  'fashion',
+  'hardware',
+  'home-furniture',
+  'car-dealer',
 ];
 
 const SHELF_CATEGORIES = new Set<string>(CATALOGUE.map((item) => item.category));
@@ -113,6 +129,12 @@ describe('the brand bible', () => {
         `no new brand for ${category}`,
       ).toBe(true);
       expect(brandsIn(category).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives the big categories at least two competing names', () => {
+    for (const category of CONTESTED) {
+      expect(brandsIn(category).length, `only one ${category}`).toBeGreaterThanOrEqual(2);
     }
   });
 

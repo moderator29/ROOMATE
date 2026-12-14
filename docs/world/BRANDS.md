@@ -2,7 +2,9 @@
 
 Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … complex plaza … things loaded and characters as workers there, many many many places more to add and make name". `docs/BUILD-FLOW.md` ruling 5: real chains are inspiration for the **category** only, and every brand is ours.
 
-**The data is `packages/content/src/brands/`.** This page explains it and lists what is in it. If the two disagree, the code is the source of truth, and this page is regenerated from it. Every brand passes `brands.test.ts`, so a hand edit that breaks a rule below fails the build. The review sheet of every mark and sign, by day and by night, is `pnpm brands:board`, which writes `docs/screens/commerce/brand-board-*.png`.
+Late night, the next-gen brief (`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, §2 and §12) adds three asks this bible now answers: **competing businesses in the major categories**, a **catalogue that records names, logos, colours and designs** so a brand looks the same in every place, and an identity that runs **from the map to the shopfront, the menu, the packaging and the phone**. There are 47 brands: 40 new ones and the Row's 7, on one standard.
+
+**The data is `packages/content/src/brands/`.** This page explains it and lists what is in it. If the two disagree, the code is the source of truth: everything from "Every brand" down is written from it by `pnpm brands:doc`. Every brand passes `brands.test.ts`, so a hand edit that breaks a rule below fails the build. The review sheet of every mark and sign, by day and by night, is `pnpm brands:board`, which writes `docs/screens/commerce/brand-board-*.png`.
 
 ## The rules every brand keeps
 
@@ -16,20 +18,53 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ## What a brand is (`Brand`, in `brands/types.ts`)
 
-| Field | What it holds |
-| --- | --- |
-| `id`, `name`, `sector`, `category` | Stable id, the name on the sign, food, shop or leisure, the kind of place |
-| `tagline` | Twelve words or fewer |
-| `mark` | The idea in words, and the shapes that draw it |
-| `palette` | Primary, secondary, accent, ink and paper, as `#rrggbb` |
-| `signage` | Sign kind (and a second sign), lettering style, case, letter colour, night light, what else is on the front |
-| `format` | How it serves: counter, table service, aisles and tills, chair service, ticketed, door and bar, forecourt, showroom, hall of counters |
-| `district` | Where its first branch stands |
-| `hours` | Minutes of the day; past midnight is allowed; equal means never shut |
-| `staff` | Roles, counts and duties |
-| `uniform` | Pieces, the two cloth colours, a note |
-| `menu` / `shelves` / `services` | What it sells (at least one) |
-| `vehicles`, `tenants`, `venueId` | The dealer's floor, the food court's counters, the venue an established shop trades as |
+| Field                              | What it holds                                                                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `name`, `sector`, `category` | Stable id, the name on the sign, food, shop or leisure, the kind of place                                                                                |
+| `tagline`                          | Twelve words or fewer                                                                                                                                    |
+| `packaging`                        | What leaves the shop with you: box, cup, bag, receipt                                                                                                    |
+| `interior`                         | The room, in a line, for Lane 7's interior kit to match with a named style                                                                               |
+| `mark`                             | The idea in words, and the shapes that draw it                                                                                                           |
+| `palette`                          | Primary, secondary, accent, ink and paper, as `#rrggbb`                                                                                                  |
+| `signage`                          | Sign kind (and a second sign), lettering style, case, letter colour, night light, what else is on the front                                              |
+| `format`                           | How it serves: counter, table service, aisles and tills, chair service, ticketed, door and bar, forecourt, showroom, hall of counters, hatch, front desk |
+| `district`                         | Where its first branch stands                                                                                                                            |
+| `hours`                            | Minutes of the day; past midnight is allowed; equal means never shut                                                                                     |
+| `staff`                            | Roles, counts and duties                                                                                                                                 |
+| `uniform`                          | Pieces, the two cloth colours, a note                                                                                                                    |
+| `menu` / `shelves` / `services`    | What it sells (at least one)                                                                                                                             |
+| `vehicles`, `tenants`, `venueId`   | The dealer's floor, the food court's counters, the venue an established shop trades as                                                                   |
+
+## One mark, every surface (R-33, `brands/pipeline.ts`)
+
+A brand's mark is one vector, the `shapes` list. Every other version of it is made from that list by code, so no surface can drift from another and no version is drawn by hand twice.
+
+| Version          | Function                          | Where it is used                                                                                                                                                                                                                                               |
+| ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full colour      | `markSvg(brand)`                  | Menu boards, cups, packaging, the map's place panel, ads                                                                                                                                                                                                       |
+| Sign face, day   | `signSvg(brand, 'day')`           | The shopfront sign texture, 512 x 128: the mark on a paper tile, the name in the brand's lettering                                                                                                                                                             |
+| Sign face, night | `signSvg(brand, 'night')`         | The same face as its light type has it after dark: neon on black with a glow, halo letters on a dimmed face, a spot-lit face with a wash from above, an unlit face gone dark. Face-lit and backlit signs keep their day colours, because the face is the light |
+| Sign atlas       | `signAtlas(brands)`               | One power-of-two texture per district, the same layout by day and by night, so a sign changes texture and never geometry. It refuses a list that does not fit                                                                                                  |
+| Flat, interface  | `flatMarkSvg(brand, 'interface')` | Icons in the HUD and the phone: the ink is `currentColor`, the ground is clear, so a screen tints it like any icon                                                                                                                                             |
+| Flat, receipt    | `flatMarkSvg(brand, 'receipt')`   | The till receipt and the order history, black on white                                                                                                                                                                                                         |
+| Flat, uniform    | `flatMarkSvg(brand, 'uniform')`   | The chest mark and cap badge, in the uniform's trim on its main cloth                                                                                                                                                                                          |
+
+**Usage rules**, the same for every brand:
+
+1. **Clear space.** Nothing stands closer to a mark than a tenth of its width. The sign face keeps that by drawing the mark on its own tile.
+2. **Smallest size.** A full-colour mark is never drawn under 24 px; below that the flat version is used. An interface icon is never under 16 px.
+3. **No changes.** A mark is never stretched, recoloured outside its own palette, outlined, rotated or given a shadow. Night glow comes from the pipeline, not from a hand edit.
+4. **Two colours means the flat split.** Where a surface prints only two colours, the flat version is used, never a full-colour mark with colours dropped. The split keeps the figure: shapes nearer the darkest colour print and the rest cut through, unless a brand sets `mark.flat` by hand (Crumbcoat, Bunline, Drip Theory, Pearlwell, The Ninth Course, Late Bloom). A flat mark that prints its own backdrop always has something cut from it (tested).
+5. **The name is always the sign text,** in the brand's case and lettering (`signText`), never retyped.
+
+`pnpm brands:board` draws every version of every brand on one sheet, and writes the full day and night atlases (`docs/screens/commerce/sign-atlas-day.png`, `sign-atlas-night.png`).
+
+## Who builds what (R-31, and the late-night lanes)
+
+- **Shopfronts:** Lane 10's facade kit (`content/building/kit.ts`) owns a shopfront slot in each building. Lane 11 fills it: the sign from this pipeline, the front's dressing and the door. Neither lane edits the other's files.
+- **Interiors:** built on Lane 7's interior kit (`content/interior/`, `InteriorDef.style`, the `partition` wall). Each brand's `interior` line is the brief for which named style it uses. New styles are asked of Lane 7 through the coordinator.
+- **Clubs and bars** (The Deep End, Half Measures) are built and run by **Lane 13, nightlife**. Their name, mark, palette, sign and uniform stay here, and Lane 13 takes them through the coordinator.
+- **The cinema's showings, the arcade and the gym's workouts** are Lane 18's activities. Quiet Please, Tilt Hall and Sweat Equity are the brands those activities happen in; the till and the shop floor stay Lane 11's.
 
 ## For the other lanes
 
@@ -38,62 +73,73 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 - **Lane 1:** `staff` is the list of jobs for people-in-a-place. Customers queue at counters and sit at tables.
 - **Lane 12:** Keyturn Motors holds the car floor and The Short Lease keeps the small wheels. Last Drop is the fuel station, with prices for fuel and charging.
 - **Lane 5:** the brand palette tints the counter screen (the "choices look like the place" rule), on the neutral base.
-- **Lane 2:** the `district` field says where each first branch goes. The plaza complex is in Tower Quay (`docs/design/PLAZA-COMPLEX.md`).
+- **Lane 2:** the `district` field says where each first branch goes. The plaza complex is in Tower Quay (`docs/design/PLAZA-COMPLEX.md`). The pedestrian retail street (`linden-walk`, a working name) holds Slow Pour, Off The Rail, Toe Room and Pocket Stop from the first day, with more branches set out in `docs/design/RETAIL-STREET.md`.
+- **Lane 15:** the map's place panel shows the full-colour mark and the name from `signText`; the destination registry keys a branch by its brand id.
+- **Lane 13:** clubs and bars, as above.
+
+<!-- Everything below is written by `pnpm brands:doc`. Edit the data, not this. -->
 
 ## Every brand
 
-| Brand | Category | District | Tagline | Hours |
-| --- | --- | --- | --- | --- |
-| Crumbcoat | fried-chicken | tower-quay-plaza | Crunch first. Questions later. | 10:00 to 23:00 |
-| Ember Wing | fried-chicken | lampside | Hot, hotter, and please sign here. | 12:00 to 02:00 |
-| Bunline | burgers | tower-quay-plaza | Two buns. One plan. | 10:30 to 23:00 |
-| Doughwheel | pizza | tower-quay-plaza | Round. Hot. Already on its way. | 11:00 to 23:30 |
-| Grindshift | coffee | tower-quay | For the shift before the shift. | 06:30 to 19:00 |
-| Proof Hour | bakery | market-row | Up before you. Every single day. | 06:00 to 16:00 |
-| Long Pull | noodles | tower-quay-plaza | Slurping is the house style. | 11:00 to 22:30 |
-| Coalyard Grill | grill-house | old-lanes | Slow fire. Fast plates. | 12:00 to 23:00 |
-| Drip Theory | ice-cream | tower-quay-plaza | Eat it before physics does. | 11:00 to 22:00 |
-| Pearlwell | bubble-tea | tower-quay-plaza | Chew your drink. It is allowed. | 11:00 to 22:00 |
-| Pulp Mill | juice-bar | tower-quay-plaza | Pressed while you wait. Smugness free. | 08:00 to 20:00 |
-| Forkyard | food-court | tower-quay-plaza | Eight kitchens. One argument about where to sit. | 10:00 to 23:00 |
-| The Ninth Course | fine-dining | hillcrest | Small plates. Big bill. Worth it once. | 18:00 to 23:30 |
-| Aisle Nine | supermarket | tower-quay-plaza | Whatever it is, it is in aisle nine. | 07:00 to 22:00 |
-| Small Hours | convenience | market-row | Open when you finally remember. | open all hours |
-| Well Kept | pharmacy | market-row | Ask the pharmacist. Then ask again. | 08:00 to 21:00 |
-| Fullbar | electronics | tower-quay-plaza | Charged, connected, slightly overpriced. | 10:00 to 21:00 |
-| Laceway | sportswear | tower-quay-plaza | Fast shoes. Legs sold separately. | 10:00 to 21:00 |
-| Mirror Test | fashion | tower-quay-plaza | Passes the mirror. Fails the budget. | 10:00 to 21:00 |
-| Velvet Hour | beauty | tower-quay-plaza | Look like you slept. | 10:00 to 21:00 |
-| Nestwell | home-furniture | ring-road | Flat-packed. Fully argued over. | 10:00 to 20:00 |
-| Plumb Line | hardware | ring-road | Straight answers for crooked shelves. | 07:00 to 20:00 |
-| Dog-Ear Books | bookshop | old-lanes | Read it here. Buy it anyway. | 09:00 to 20:00 |
-| Late Bloom | florist | larkhill | Flowers for when you forgot. | 08:00 to 19:00 |
-| Short Back | barber | market-row | Short back. Long chat. | 09:00 to 19:00 |
-| The Lint Trap | laundromat | market-row | Clean clothes. One sock tax. | 06:00 to 23:00 |
-| Quiet Please | cinema | tower-quay-plaza | Phones off. Popcorn loud. | 11:00 to 00:30 |
-| The Deep End | club | lampside | Dance first. Regret at breakfast. | 22:00 to 04:00 |
-| Half Measures | bar | lampside | Full glasses. Half decisions. | 16:00 to 01:00 |
-| Sweat Equity | gym | tower-quay | The only investment that hurts on purpose. | 06:00 to 22:00 |
-| Tilt Hall | arcade | lampside | Lose gracefully. Then lose again. | 12:00 to 01:00 |
-| Copperhold | bank | tower-quay | We count it twice so you do not have to. | 09:00 to 17:00 |
-| Last Drop | fuel | ring-road | Fill up. Grab a pie. Get gone. | open all hours |
-| Keyturn Motors | car-dealer | ring-road | Sign here. Smell the new seats. | 09:00 to 19:00 |
-| The Late Shelf | convenience | market-row | Dearer than the market. Nearer than the market. | 07:00 to 23:00 |
-| The Green Crate | supermarket | market-row | Crates, shelves, and a grocer who never haggles. | 08:00 to 20:00 |
-| Second Thread | secondhand | market-row | Mornings only. Worn once by somebody, priced for you. | 08:00 to 13:00 |
-| Nail and Bucket | hardware | market-row | Whatever broke this morning, it is on this stall. | 07:00 to 18:00 |
-| Market Hall | market | market-row | Cheapest food in the city. Bring your own bag. | 06:00 to 16:00 |
-| The Long Room | home-furniture | market-row | Sofas, lamps and pans, none of them cheap. | 10:00 to 18:00 |
-| The Short Lease | car-dealer | market-row | Wheels, from a bicycle up. Nothing here bites. | 09:00 to 19:00 |
+| Brand            | Category       | District         | Tagline                                               | Hours          |
+| ---------------- | -------------- | ---------------- | ----------------------------------------------------- | -------------- |
+| Crumbcoat        | fried-chicken  | tower-quay-plaza | Crunch first. Questions later.                        | 10:00 to 23:00 |
+| Ember Wing       | fried-chicken  | lampside         | Hot, hotter, and please sign here.                    | 12:00 to 02:00 |
+| Bunline          | burgers        | tower-quay-plaza | Two buns. One plan.                                   | 10:30 to 23:00 |
+| Doughwheel       | pizza          | tower-quay-plaza | Round. Hot. Already on its way.                       | 11:00 to 23:30 |
+| Grindshift       | coffee         | tower-quay       | For the shift before the shift.                       | 06:30 to 19:00 |
+| Proof Hour       | bakery         | market-row       | Up before you. Every single day.                      | 06:00 to 16:00 |
+| Long Pull        | noodles        | tower-quay-plaza | Slurping is the house style.                          | 11:00 to 22:30 |
+| Coalyard Grill   | grill-house    | old-lanes        | Slow fire. Fast plates.                               | 12:00 to 23:00 |
+| Drip Theory      | ice-cream      | tower-quay-plaza | Eat it before physics does.                           | 11:00 to 22:00 |
+| Pearlwell        | bubble-tea     | tower-quay-plaza | Chew your drink. It is allowed.                       | 11:00 to 22:00 |
+| Pulp Mill        | juice-bar      | tower-quay-plaza | Pressed while you wait. Smugness free.                | 08:00 to 20:00 |
+| Forkyard         | food-court     | tower-quay-plaza | Eight kitchens. One argument about where to sit.      | 10:00 to 23:00 |
+| The Ninth Course | fine-dining    | hillcrest        | Small plates. Big bill. Worth it once.                | 18:00 to 23:30 |
+| Aisle Nine       | supermarket    | tower-quay-plaza | Whatever it is, it is in aisle nine.                  | 07:00 to 22:00 |
+| Still Open       | convenience    | market-row       | Open when you finally remember.                       | open all hours |
+| Well Kept        | pharmacy       | market-row       | Ask the pharmacist. Then ask again.                   | 08:00 to 21:00 |
+| Fullbar          | electronics    | tower-quay-plaza | Charged, connected, slightly overpriced.              | 10:00 to 21:00 |
+| Laceway          | sportswear     | tower-quay-plaza | Fast shoes. Legs sold separately.                     | 10:00 to 21:00 |
+| Mirror Test      | fashion        | tower-quay-plaza | Passes the mirror. Fails the budget.                  | 10:00 to 21:00 |
+| Velvet Hour      | beauty         | tower-quay-plaza | Look like you slept.                                  | 10:00 to 21:00 |
+| Nestwell         | home-furniture | ring-road        | Flat-packed. Fully argued over.                       | 10:00 to 20:00 |
+| Plumb Line       | hardware       | ring-road        | Straight answers for crooked shelves.                 | 07:00 to 20:00 |
+| Dog-Ear Books    | bookshop       | old-lanes        | Read it here. Buy it anyway.                          | 09:00 to 20:00 |
+| Late Bloom       | florist        | larkhill         | Flowers for when you forgot.                          | 08:00 to 19:00 |
+| Short Back       | barber         | market-row       | Short back. Long chat.                                | 09:00 to 19:00 |
+| The Lint Trap    | laundromat     | market-row       | Clean clothes. One sock tax.                          | 06:00 to 23:00 |
+| Quiet Please     | cinema         | tower-quay-plaza | Phones off. Popcorn loud.                             | 11:00 to 00:30 |
+| The Deep End     | club           | lampside         | Dance first. Regret at breakfast.                     | 22:00 to 04:00 |
+| Half Measures    | bar            | lampside         | Full glasses. Half decisions.                         | 16:00 to 01:00 |
+| Sweat Equity     | gym            | tower-quay       | The only investment that hurts on purpose.            | 06:00 to 22:00 |
+| Tilt Hall        | arcade         | lampside         | Lose gracefully. Then lose again.                     | 12:00 to 01:00 |
+| Copperhold       | bank           | tower-quay       | We count it twice so you do not have to.              | 09:00 to 17:00 |
+| Last Drop        | fuel           | ring-road        | Fill up. Grab a pie. Get gone.                        | open all hours |
+| Keyturn Motors   | car-dealer     | ring-road        | Sign here. Smell the new seats.                       | 09:00 to 19:00 |
+| Slow Pour        | coffee         | linden-walk      | Worth the wait. Mostly.                               | 08:00 to 20:00 |
+| Hotplate         | burgers        | larkhill         | Smashed flat. Priced flatter.                         | 11:00 to 22:00 |
+| Off The Rail     | fashion        | linden-walk      | New look every week. Same wallet.                     | 10:00 to 20:00 |
+| Toe Room         | shoes          | linden-walk      | Room for every toe. Even yours.                       | 10:00 to 20:00 |
+| Pocket Stop      | kiosk          | linden-walk      | Small hatch. Everything you forgot.                   | 07:00 to 22:00 |
+| The Overnight    | hotel          | tower-quay       | Clean sheets. Nobody else’s dishes.                   | open all hours |
+| The Late Shelf   | convenience    | market-row       | Dearer than the market. Nearer than the market.       | 07:00 to 23:00 |
+| The Green Crate  | supermarket    | market-row       | Crates, shelves, and a grocer who never haggles.      | 08:00 to 20:00 |
+| Second Thread    | secondhand     | market-row       | Mornings only. Worn once by somebody, priced for you. | 08:00 to 13:00 |
+| Nail and Bucket  | hardware       | market-row       | Whatever broke this morning, it is on this stall.     | 07:00 to 18:00 |
+| Market Hall      | market         | market-row       | Cheapest food in the city. Bring your own bag.        | 06:00 to 16:00 |
+| The Long Room    | home-furniture | market-row       | Sofas, lamps and pans, none of them cheap.            | 10:00 to 18:00 |
+| The Short Lease  | car-dealer     | market-row       | Wheels, from a bicycle up. Nothing here bites.        | 09:00 to 19:00 |
 
 ## Food
 
 ### Crumbcoat
 
-*Crunch first. Questions later.*
+_Crunch first. Questions later._
 
 - **Category:** fried-chicken. **Format:** counter-and-tables. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 23:00.
-- **Mark:** A drumstick in a rounded square, coated in crumb dots. (10 shapes.)
+- **Mark:** A drumstick in a rounded square, coated in crumb dots. (10 shapes; flat split set by hand.)
+- **Packaging:** Ochre boxes with crumb dots, dark lids, folded paper bags. **Interior:** Ochre and dark wood, order screens, booths, heat lamps at the pass.
 - **Palette:** primary `#e2a13a`, secondary `#2b1e16`, accent `#e4572e`, ink `#1e1611`, paper `#fff4e2`.
 - **Signage:** fascia-letters with a blade, rounded-heavy lettering in lower case, secondary letters, halo at night. Ochre fascia, crumb-dot window band, order screens inside the glass.
 - **Staff:** Till crew x2 (Takes the order, hands the receipt, calls the number); Fryer cook x2 (Coats, fries, rests, never rushes the oil); Packer x1 (Boxes it up, napkins in, lid shut, bag folded); Floor crew x1 (Clears trays, wipes tables, refills the straws); Shift lead x1 (Watches the screens and the queue at once).
@@ -102,10 +148,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Ember Wing
 
-*Hot, hotter, and please sign here.*
+_Hot, hotter, and please sign here._
 
 - **Category:** fried-chicken. **Format:** counter. **First branch:** lampside. **Hours:** 12:00 to 02:00.
 - **Mark:** Three stepped feathers making a wing, the top one a flame tip. (5 shapes.)
+- **Packaging:** Black boxes with a flame stripe, wet wipes, sauce pots. **Interior:** Dark room, a neon heat scale on the wall, high stools.
 - **Palette:** primary `#232326`, secondary `#f0532d`, accent `#ffc23a`, ink `#232326`, paper `#f7f2ea`.
 - **Signage:** neon with a blade, condensed-caps lettering in upper case, secondary letters, neon at night. Black front, ember neon, a heat scale painted down the door.
 - **Staff:** Counter x1 (Asks how hot. Asks again. Writes it down); Wing cook x2 (Fries, tosses in sauce, keeps the gloves on); Runner x1 (Calls names and hands over the boxes and wipes).
@@ -114,10 +161,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Bunline
 
-*Two buns. One plan.*
+_Two buns. One plan._
 
 - **Category:** burgers. **Format:** counter-and-tables. **First branch:** tower-quay-plaza. **Hours:** 10:30 to 23:00.
-- **Mark:** A burger side-on as three stacked bars, a queue rope through it. (6 shapes.)
+- **Mark:** A burger side-on as three stacked bars, a queue rope through it. (6 shapes; flat split set by hand.)
+- **Packaging:** Cream wrappers, teal trays, a rope-stripe paper bag. **Interior:** Teal tiles, open grill window, long shared tables, a queue rope.
 - **Palette:** primary `#1f7a7a`, secondary `#f3e3c3`, accent `#e5533c`, ink `#12302f`, paper `#fbf5e8`.
 - **Signage:** lightbox with a blade, wide-geometric lettering in lower case, paper letters, face-lit at night. Teal tiles, a queue rope at the door, open grill window.
 - **Staff:** Order point x2 (Takes the order and the doneness, prints the ticket); Grill cook x2 (Smashes, flips, melts the cheese on cue); Build station x1 (Stacks the bun in the order on the ticket); Floor crew x1 (Trays back, tables wiped, sauce pots topped up).
@@ -126,10 +174,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Doughwheel
 
-*Round. Hot. Already on its way.*
+_Round. Hot. Already on its way._
 
 - **Category:** pizza. **Format:** counter-and-tables. **First branch:** tower-quay-plaza. **Hours:** 11:00 to 23:30.
 - **Mark:** A pizza as a spoked wheel, one slice missing. (7 shapes.)
+- **Packaging:** Square boxes with the wheel mark, stacked warm in the hatch. **Interior:** Wood-fired oven in view, a checked floor, a dough bench.
 - **Palette:** primary `#5a2a4a`, secondary `#f2b84b`, accent `#e8613c`, ink `#2a1424`, paper `#fff6ea`.
 - **Signage:** fascia-letters with a awning-print, slab lettering in title case, secondary letters, halo at night. Plum fascia, a glowing oven seen through the window.
 - **Staff:** Counter x1 (Takes the order, the name and the address); Dough stretcher x1 (Stretches, sauces, scatters, never measures); Oven cook x1 (Turns the pies with the long paddle); Delivery rider x2 (Insulated bag on the back, helmet on, off).
@@ -138,10 +187,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Grindshift
 
-*For the shift before the shift.*
+_For the shift before the shift._
 
 - **Category:** coffee. **Format:** counter. **First branch:** tower-quay. **Hours:** 06:30 to 19:00.
 - **Mark:** A tilted coffee bean split by a stepped, gear-tooth line. (2 shapes.)
+- **Packaging:** Brown kraft cups, a split-bean stamp, card sleeves. **Interior:** Timber slats, a stand-up window bar, one long counter.
 - **Palette:** primary `#3b2a22`, secondary `#c9a27c`, accent `#5ba8a0`, ink `#1d1410`, paper `#f6eee4`.
 - **Signage:** blade with a fascia-letters, monoline lettering in lower case, paper letters, backlit at night. Timber slat front, a stand-up bar in the window.
 - **Staff:** Barista x2 (Grinds, pulls, steams, spells the name nearly right); Till x1 (Takes the order and the reusable cup).
@@ -150,10 +200,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Proof Hour
 
-*Up before you. Every single day.*
+_Up before you. Every single day._
 
 - **Category:** bakery. **Format:** counter-and-tables. **First branch:** market-row. **Hours:** 06:00 to 16:00.
 - **Mark:** A loaf rising out of a clock ring, scored like clock hands. (6 shapes.)
+- **Packaging:** Paper bags with a loaf window, string-tied cake boxes. **Interior:** Bread racks behind glass, a floury counter, the oven door open.
 - **Palette:** primary `#f0d9b5`, secondary `#b5652f`, accent `#3e6e8e`, ink `#3a2618`, paper `#fffbf3`.
 - **Signage:** awning-print with a blade, high-contrast-serif lettering in title case, ink letters, spot-lit at night. Flour-cream awning, loaves stacked on racks behind the window.
 - **Staff:** Baker x2 (Shapes, proves, bakes; in since four, it shows); Counter x1 (Bags the bread, slices on request, gives change).
@@ -162,10 +213,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Long Pull
 
-*Slurping is the house style.*
+_Slurping is the house style._
 
 - **Category:** noodles. **Format:** counter-and-tables. **First branch:** tower-quay-plaza. **Hours:** 11:00 to 22:30.
 - **Mark:** Three long strands lifted high out of a bowl. (6 shapes.)
+- **Packaging:** Lidded navy bowls, chopsticks in a paper sleeve. **Interior:** Steam over the pass, counter stools, noodles pulled in view.
 - **Palette:** primary `#14213d`, secondary `#f4f1e8`, accent `#f2a541`, ink `#0c1424`, paper `#f4f1e8`.
 - **Signage:** fascia-letters with a blade, condensed-caps lettering in upper case, accent letters, halo at night. Navy front, a pulling counter in the window, steam on the glass.
 - **Staff:** Noodle puller x1 (Pulls, folds, pulls again, in full view); Broth cook x1 (Ladles from the big pots, tops each bowl); Counter x1 (Orders, chopsticks, spoons, the little dish of chilli).
@@ -174,10 +226,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Coalyard Grill
 
-*Slow fire. Fast plates.*
+_Slow fire. Fast plates._
 
 - **Category:** grill-house. **Format:** table-service. **First branch:** old-lanes. **Hours:** 12:00 to 23:00.
 - **Mark:** A grill grate of four bars over a diamond of coal glow. (6 shapes.)
+- **Packaging:** Brown paper parcels, a branded board, a tin cup. **Interior:** Brick and steel, an open charcoal grill, heavy timber tables.
 - **Palette:** primary `#3a2f2a`, secondary `#b84a2b`, accent `#e9c46a`, ink `#1f1a17`, paper `#f3e9dc`.
 - **Signage:** fascia-letters with a blade, stencil lettering in upper case, accent letters, spot-lit at night. Dark brick, steel fascia, an open fire seen past the bar.
 - **Staff:** Host x1 (Greets at the door, walks you to the table); Server x3 (Takes the order, brings the plates, checks back once); Grill chef x2 (Works the open fire, rests the meat, plates it); Kitchen porter x1 (Washes up, carries crates, keeps the floor dry).
@@ -186,10 +239,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Drip Theory
 
-*Eat it before physics does.*
+_Eat it before physics does._
 
 - **Category:** ice-cream. **Format:** counter. **First branch:** tower-quay-plaza. **Hours:** 11:00 to 22:00.
-- **Mark:** A scoop on a cone, one drip escaping down the side. (4 shapes.)
+- **Mark:** A scoop on a cone, one drip escaping down the side. (4 shapes; flat split set by hand.)
+- **Packaging:** Mint tubs, pink spoons, a drip sticker on every lid. **Interior:** Mint walls, a freezer counter of tubs, bright stools.
 - **Palette:** primary `#9ed9cf`, secondary `#f7a8b8`, accent `#5b3a8c`, ink `#2d1e44`, paper `#fff8f2`.
 - **Signage:** lightbox with a blade, rounded-heavy lettering in lower case, accent letters, face-lit at night. Mint and pink tiles, a glass cabinet of tubs in view.
 - **Staff:** Scooper x2 (Offers a taste, scoops, wipes the glass after).
@@ -198,10 +252,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Pearlwell
 
-*Chew your drink. It is allowed.*
+_Chew your drink. It is allowed._
 
 - **Category:** bubble-tea. **Format:** counter. **First branch:** tower-quay-plaza. **Hours:** 11:00 to 22:00.
-- **Mark:** A tall cup, five dark pearls at the bottom, a slanted straw. (8 shapes.)
+- **Mark:** A tall cup, five dark pearls at the bottom, a slanted straw. (8 shapes; flat split set by hand.)
+- **Packaging:** Sealed cups with a printed film, wide straws, a carry loop. **Interior:** Pale wood, a wall of tea tins, a shaker station.
 - **Palette:** primary `#c9b59a`, secondary `#2a1f1a`, accent `#7cc6a4`, ink `#2a1f1a`, paper `#fff9f0`.
 - **Signage:** lightbox, monoline lettering in lower case, secondary letters, backlit at night. Milk-tea panels, a wall of shaker cups behind the counter.
 - **Staff:** Shaker x2 (Pearls in, tea in, shake, seal, poke); Till x1 (Asks sweetness and ice. Writes it on the lid).
@@ -210,10 +265,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Pulp Mill
 
-*Pressed while you wait. Smugness free.*
+_Pressed while you wait. Smugness free._
 
 - **Category:** juice-bar. **Format:** counter. **First branch:** tower-quay-plaza. **Hours:** 08:00 to 20:00.
 - **Mark:** A citrus half as a mill wheel, segments for paddles, one leaf. (7 shapes.)
+- **Packaging:** Clear bottles, orange caps, a pulp-wheel label. **Interior:** Crates of fruit, a press behind glass, a standing bar.
 - **Palette:** primary `#f28c28`, secondary `#6ba539`, accent `#f9e04b`, ink `#2b3a1e`, paper `#fffbea`.
 - **Signage:** fascia-letters, rounded-heavy lettering in lower case, ink letters, halo at night. Pale wood, crates of fruit stacked by the press.
 - **Staff:** Presser x2 (Chops, presses, pours, rinses the press).
@@ -222,10 +278,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Forkyard
 
-*Eight kitchens. One argument about where to sit.*
+_Eight kitchens. One argument about where to sit._
 
 - **Category:** food-court. **Format:** hall-of-counters. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 23:00.
 - **Mark:** Four fork tines that are also the posts of a yard gate. (7 shapes.)
+- **Packaging:** Each counter its own, on one shared tray with a fork. **Interior:** A ring of counters, long tables in the middle, tray returns.
 - **Palette:** primary `#2d3142`, secondary `#eadbc8`, accent `#ef8354`, ink `#1b1e28`, paper `#f7f3ee`.
 - **Signage:** totem with a fascia-letters, wide-geometric lettering in upper case, paper letters, backlit at night. Hanging directory boards over every counter, tray stations at the aisles.
 - **Staff:** Hall host x1 (Answers where is it, points, smiles); Tray clearer x3 (Clears trays, wipes tables, sorts the bins); Security x1 (Walks the hall, keeps the peace, finds lost children); Cleaner x1 (Mops spills before anyone slips in them).
@@ -235,10 +292,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Ninth Course
 
-*Small plates. Big bill. Worth it once.*
+_Small plates. Big bill. Worth it once._
 
 - **Category:** fine-dining. **Format:** table-service. **First branch:** hillcrest. **Hours:** 18:00 to 23:30.
-- **Mark:** Nine small brass dots set in a circle round one plate. (10 shapes.)
+- **Mark:** Nine small brass dots set in a circle round one plate. (10 shapes; flat split set by hand.)
+- **Packaging:** No bags. Leftovers leave in a plain cream box. **Interior:** Low light, linen, an open pass, nine courses on cards.
 - **Palette:** primary `#101820`, secondary `#c5a880`, accent `#7a1e2c`, ink `#101820`, paper `#f5f1e9`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in title case, secondary letters, halo at night. Black stone, brass letters, curtains half drawn on candlelight.
 - **Staff:** Front of house x1 (Checks the booking, takes the coat, seats you); Server x3 (Explains every plate as if it were a painting); Drinks steward x1 (Pours, describes, never judges. Visibly); Head chef x1 (Plates with tweezers, sends nothing out unchecked); Line cook x2 (Prepares each course to the second).
@@ -249,22 +307,24 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Aisle Nine
 
-*Whatever it is, it is in aisle nine.*
+_Whatever it is, it is in aisle nine._
 
 - **Category:** supermarket. **Format:** aisles-and-tills. **First branch:** tower-quay-plaza. **Hours:** 07:00 to 22:00.
 - **Mark:** Nine aisles from above as a three-by-three grid, one lit. (9 shapes.)
+- **Packaging:** Orange carrier bags, the grid mark, long printed receipts. **Interior:** Wide numbered aisles, a fresh section, staffed tills and self-scan.
 - **Palette:** primary `#e86a33`, secondary `#24405a`, accent `#8bc34a`, ink `#24405a`, paper `#ffffff`.
 - **Signage:** fascia-letters with a totem, wide-geometric lettering in title case, paper letters, face-lit at night. Full-height glass, trolley bay, fruit stacked inside the doors.
 - **Staff:** Cashier x3 (Scans, bags, asks about the loyalty card); Shelf filler x2 (Faces the shelves, rotates the dates, flattens boxes); Deli counter x1 (Slices, weighs, wraps, labels); Trolley collector x1 (Brings the trolleys in from the car park); Duty manager x1 (Opens a till when the queue passes five).
 - **Uniform:** polo, gilet, name-badge; secondary with primary trim. Navy polo, tangerine gilet, name badge.
 - **Shelves:** produce 22 (spread), pantry 20 (spread), readymade 14 (spread), drink 12 (spread), cleaning 10 (cheap), beauty 8 (cheap); price x0.9; 88 lines from the catalogue, always stocking fresh-milk, eggs-dozen, block-cheese, butter-block, cooking-oil.
 
-### Small Hours
+### Still Open
 
-*Open when you finally remember.*
+_Open when you finally remember._
 
 - **Category:** convenience. **Format:** aisles-and-tills. **First branch:** market-row. **Hours:** open all hours.
 - **Mark:** A crescent moon over a shop door with its light still on. (5 shapes.)
+- **Packaging:** Indigo bags, a moon stamp, receipts that curl. **Interior:** Bright tight aisles, a fridge wall, a hot food warmer.
 - **Palette:** primary `#283593`, secondary `#ffd166`, accent `#ef476f`, ink `#1a1f4a`, paper `#fffdf5`.
 - **Signage:** lightbox with a blade, rounded-heavy lettering in title case, secondary letters, backlit at night. Indigo lightbox, posters of this week’s deals, a lit fridge wall.
 - **Staff:** Night clerk x1 (Serves, restocks, watches the door, never sleeps); Stocker x1 (Fills the fridges at three in the morning).
@@ -273,10 +333,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Well Kept
 
-*Ask the pharmacist. Then ask again.*
+_Ask the pharmacist. Then ask again._
 
 - **Category:** pharmacy. **Format:** browse-and-till. **First branch:** market-row. **Hours:** 08:00 to 21:00.
 - **Mark:** A leaf folded into a drop, one small dot for a dose. (4 shapes.)
+- **Packaging:** White paper bags with a leaf, sealed at the fold. **Interior:** Bright shelves, a quiet consultation corner, a counter with a screen.
 - **Palette:** primary `#2a9d8f`, secondary `#e9f5f2`, accent `#f4a261`, ink `#163c38`, paper `#ffffff`.
 - **Signage:** fascia-letters with a blade, monoline lettering in title case, paper letters, face-lit at night. Teal fascia, a leaf-drop blade sign, frosted consulting-room window.
 - **Staff:** Pharmacist x1 (Answers questions, checks doses, signs things off); Counter assistant x2 (Finds it on the shelf, rings it through).
@@ -286,10 +347,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Fullbar
 
-*Charged, connected, slightly overpriced.*
+_Charged, connected, slightly overpriced._
 
 - **Category:** electronics. **Format:** browse-and-till. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 21:00.
 - **Mark:** Five rising signal bars, the last one full and lit. (5 shapes.)
+- **Packaging:** Slim boxes, the signal-bar mark, a cable tie. **Interior:** Dark floor, lit demo tables, a repair bench at the back.
 - **Palette:** primary `#111827`, secondary `#3ddc97`, accent `#5b8def`, ink `#111827`, paper `#f3f4f6`.
 - **Signage:** lightbox, wide-geometric lettering in lower case, secondary letters, backlit at night. Graphite glass, demo tables, a wall of screens all on.
 - **Staff:** Floor advisor x2 (Demos the phones, explains the plans, slowly); Repair bench x1 (Swaps screens and batteries while you wait); Till x1 (Takes payment, prints the receipt, bags the box).
@@ -299,10 +361,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Laceway
 
-*Fast shoes. Legs sold separately.*
+_Fast shoes. Legs sold separately._
 
 - **Category:** sportswear. **Format:** browse-and-till. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 21:00.
 - **Mark:** Two lace eyelets with a lace crossing between them. (7 shapes.)
+- **Packaging:** Shoeboxes in crossed-lace print, drawstring bags. **Interior:** A shoe wall, a strip of test track, benches to lace up.
 - **Palette:** primary `#1d3557`, secondary `#a8dadc`, accent `#f77f00`, ink `#0e1b2c`, paper `#f1faee`.
 - **Signage:** fascia-letters with a lightbox, condensed-caps lettering in upper case, paper letters, halo at night. Navy front, a lit shoe wall, a short running track floor.
 - **Staff:** Fitter x2 (Measures, fetches sizes from the back, laces them up); Stockroom x1 (Finds the other size. Always the other size); Till x1 (Rings it through, offers the bag).
@@ -311,10 +374,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Mirror Test
 
-*Passes the mirror. Fails the budget.*
+_Passes the mirror. Fails the budget._
 
 - **Category:** fashion. **Format:** browse-and-till. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 21:00.
 - **Mark:** A tall arched mirror split down the middle into light and dark. (5 shapes.)
+- **Packaging:** Stiff black bags, rope handles, tissue folded twice. **Interior:** Polished floor, few rails, many mirrors, a quiet doorman.
 - **Palette:** primary `#f2e8df`, secondary `#1c1c1c`, accent `#c08497`, ink `#1c1c1c`, paper `#ffffff`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in upper case, secondary letters, spot-lit at night. Stone front, deep window with posed mannequins, fitting-room arch.
 - **Staff:** Stylist x2 (Pulls sizes, says it suits you, sometimes means it); Fitting rooms x1 (Counts items in and out, hangs the rejects); Till x1 (Removes the tags, folds in tissue).
@@ -323,10 +387,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Velvet Hour
 
-*Look like you slept.*
+_Look like you slept._
 
 - **Category:** beauty. **Format:** browse-and-till. **First branch:** tower-quay-plaza. **Hours:** 10:00 to 21:00.
 - **Mark:** An hourglass whose top bulb is a lipstick tip. (5 shapes.)
+- **Packaging:** Plum pouches, a sand-timer seal, sample sachets. **Interior:** Make-up stations, ring lights, a soft sofa to wait on.
 - **Palette:** primary `#5e2b4f`, secondary `#e8c7c8`, accent `#d4a373`, ink `#2e1527`, paper `#fff7f5`.
 - **Signage:** fascia-letters with a blade, high-contrast-serif lettering in title case, secondary letters, halo at night. Plum lacquer front, lit tester bars, mirrors with bulb surrounds.
 - **Staff:** Make-up artist x2 (Tries it on you, hands you the mirror); Till x1 (Wraps it, bags it, offers samples).
@@ -336,10 +401,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Nestwell
 
-*Flat-packed. Fully argued over.*
+_Flat-packed. Fully argued over._
 
 - **Category:** home-furniture. **Format:** showroom. **First branch:** ring-road. **Hours:** 10:00 to 20:00.
 - **Mark:** A house outline whose walls are woven like a nest. (5 shapes.)
+- **Packaging:** Flat-pack boxes with the nest mark, big blue bags. **Interior:** Room sets in a loop, a cafe, the warehouse at the end.
 - **Palette:** primary `#7c9473`, secondary `#e8dccb`, accent `#c56e4e`, ink `#2f3a2c`, paper `#fbf8f3`.
 - **Signage:** totem with a fascia-letters, rounded-heavy lettering in lower case, paper letters, face-lit at night. Big-box sage cladding, room sets visible through the glass.
 - **Staff:** Room planner x2 (Measures your room in their head. Usually right); Warehouse x2 (Pulls flat boxes from the high racks); Till x2 (Takes the order, books the van).
@@ -349,10 +415,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Plumb Line
 
-*Straight answers for crooked shelves.*
+_Straight answers for crooked shelves._
 
 - **Category:** hardware. **Format:** aisles-and-tills. **First branch:** ring-road. **Hours:** 07:00 to 20:00.
 - **Mark:** A plumb bob hanging dead true on its line. (4 shapes.)
+- **Packaging:** Brown paper bags, the plumb mark, a key-cutting tag. **Interior:** Tall racking, a key-cutting bench, paint mixed to order.
 - **Palette:** primary `#4a5d6e`, secondary `#f2b134`, accent `#d1495b`, ink `#1c2630`, paper `#f5f5f0`.
 - **Signage:** fascia-letters with a totem, slab lettering in upper case, secondary letters, face-lit at night. Steel-grey shed, timber stacked under a canopy, trade counter door.
 - **Staff:** Trade counter x1 (Knows every screw by its size and thread); Timber cutter x1 (Cuts to length, sands the end, no charge); Aisle help x2 (Walks you to the thing, not just points); Till x1 (Rings it up, finds a box for it).
@@ -362,10 +429,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Dog-Ear Books
 
-*Read it here. Buy it anyway.*
+_Read it here. Buy it anyway._
 
 - **Category:** bookshop. **Format:** browse-and-till. **First branch:** old-lanes. **Hours:** 09:00 to 20:00.
 - **Mark:** A page with its top corner folded down, a ribbon below. (6 shapes.)
+- **Packaging:** Paper bags with a folded corner, a free bookmark. **Interior:** Wooden shelves to the ceiling, armchairs, a ladder on a rail.
 - **Palette:** primary `#2b4162`, secondary `#f4e9d8`, accent `#c84c3c`, ink `#1a2638`, paper `#fffcf5`.
 - **Signage:** fascia-letters with a blade, high-contrast-serif lettering in title case, secondary letters, spot-lit at night. Ink-blue painted front, books stacked in the window, reading chair inside.
 - **Staff:** Bookseller x2 (Recommends three, shelves five, reads one secretly).
@@ -374,10 +442,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Late Bloom
 
-*Flowers for when you forgot.*
+_Flowers for when you forgot._
 
 - **Category:** florist. **Format:** browse-and-till. **First branch:** larkhill. **Hours:** 08:00 to 19:00.
-- **Mark:** A five-petal flower open late, one bud still closed. (9 shapes.)
+- **Mark:** A five-petal flower open late, one bud still closed. (9 shapes; flat split set by hand.)
+- **Packaging:** Brown paper wraps, a ribbon, a tag with the mark. **Interior:** Buckets on the floor, a work bench, a cold room behind.
 - **Palette:** primary `#3e5641`, secondary `#f7d6e0`, accent `#e07a5f`, ink `#22302a`, paper `#fffbf7`.
 - **Signage:** awning-print with a blade, hand-painted lettering in title case, paper letters, spot-lit at night. Green awning, buckets of flowers out on the pavement.
 - **Staff:** Florist x1 (Wraps, ties, trims stems, writes the little card); Assistant x1 (Changes the water, sweeps petals, carries buckets).
@@ -387,10 +456,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Short Back
 
-*Short back. Long chat.*
+_Short back. Long chat._
 
 - **Category:** barber. **Format:** chair-service. **First branch:** market-row. **Hours:** 09:00 to 19:00.
 - **Mark:** A comb whose teeth step down like a short back and sides. (8 shapes.)
+- **Packaging:** No bags. A card with the next date pencilled in. **Interior:** Three chairs, a mirror wall, a striped pole by the door.
 - **Palette:** primary `#1b263b`, secondary `#e0e1dd`, accent `#c9a227`, ink `#0d1321`, paper `#f8f8f5`.
 - **Signage:** blade with a fascia-letters, condensed-caps lettering in upper case, accent letters, halo at night. Navy front, three chairs in a row facing big mirrors.
 - **Staff:** Barber x3 (Cuts, trims, talks, shows you the back).
@@ -399,10 +469,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Lint Trap
 
-*Clean clothes. One sock tax.*
+_Clean clothes. One sock tax._
 
 - **Category:** laundromat. **Format:** self-service. **First branch:** market-row. **Hours:** 06:00 to 23:00.
 - **Mark:** A washing-machine porthole with one lone sock inside. (6 shapes.)
+- **Packaging:** Blue laundry bags, a sock-shaped tag, folded and tied. **Interior:** Rows of machines, a folding table, plastic chairs, a card reader.
 - **Palette:** primary `#4ea8de`, secondary `#ffffff`, accent `#f4d35e`, ink `#1e3a5f`, paper `#f7fbff`.
 - **Signage:** lightbox with a blade, rounded-heavy lettering in title case, ink letters, backlit at night. Glass front, a long row of portholes turning, folding table.
 - **Staff:** Attendant x1 (Changes coins, fixes the dryer that sticks, folds).
@@ -413,10 +484,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Quiet Please
 
-*Phones off. Popcorn loud.*
+_Phones off. Popcorn loud._
 
 - **Category:** cinema. **Format:** ticketed. **First branch:** tower-quay-plaza. **Hours:** 11:00 to 00:30.
 - **Mark:** Two curtains drawn back from a lit screen. (5 shapes.)
+- **Packaging:** Striped popcorn tubs, paper tickets, cup holders. **Interior:** Carpeted foyer, a snack bar, screens up a ramp.
 - **Palette:** primary `#7b1e1e`, secondary `#f2cc8f`, accent `#f4f1de`, ink `#1f0a0a`, paper `#fff8ec`.
 - **Signage:** fascia-letters with a lightbox, wide-geometric lettering in upper case, secondary letters, halo at night. Lit poster cases, a showtimes board, a red carpet strip.
 - **Staff:** Box office x1 (Sells the seats, points at the screen number); Snack counter x2 (Pops, scoops, pours, asks sweet or salty); Usher x1 (Tears tickets, shushes, sweeps between showings); Projection x1 (Starts the film, keeps it in focus).
@@ -426,10 +498,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Deep End
 
-*Dance first. Regret at breakfast.*
+_Dance first. Regret at breakfast._
 
 - **Category:** club. **Format:** door-and-bar. **First branch:** lampside. **Hours:** 22:00 to 04:00.
 - **Mark:** Three steps going down into a pool, the water line lit. (4 shapes.)
+- **Packaging:** Wristbands and paper cups. Nothing leaves but the stamp. **Interior:** Black room, a lit floor, a booth up high, a long bar.
 - **Palette:** primary `#0b0f1a`, secondary `#00e5ff`, accent `#ff2e93`, ink `#0b0f1a`, paper `#f5f5f5`.
 - **Signage:** neon with a blade, monoline lettering in lower case, secondary letters, neon at night. Arched warehouse door, rope line, a lit stair going down.
 - **Staff:** Door host x2 (Checks the list, the card and the mood); Cloakroom x1 (Takes the coat, hands a numbered tag); Bar crew x3 (Pours fast, shouts the price, takes the tap); Resident selector x1 (Plays the records, reads the room); Floor security x2 (Walks the floor, keeps everyone safe).
@@ -439,10 +512,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Half Measures
 
-*Full glasses. Half decisions.*
+_Full glasses. Half decisions._
 
 - **Category:** bar. **Format:** door-and-bar. **First branch:** lampside. **Hours:** 16:00 to 01:00.
 - **Mark:** A glass filled exactly halfway, drawn level. (4 shapes.)
+- **Packaging:** Beer mats with the half-glass mark, paper napkins. **Interior:** Dark wood, a long bar, low lamps, a back room.
 - **Palette:** primary `#2f3e46`, secondary `#e9c46a`, accent `#84a98c`, ink `#1b2428`, paper `#f6f1e7`.
 - **Signage:** blade with a fascia-letters, hand-painted lettering in title case, secondary letters, spot-lit at night. Slate front, standing tables outside, string lights in the tree.
 - **Staff:** Bartender x2 (Pours, polishes, remembers your usual); Glass collector x1 (Collects glasses, wipes tables, lights the candles).
@@ -451,10 +525,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Sweat Equity
 
-*The only investment that hurts on purpose.*
+_The only investment that hurts on purpose._
 
 - **Category:** gym. **Format:** ticketed. **First branch:** tower-quay. **Hours:** 06:00 to 22:00.
 - **Mark:** A dumbbell whose bar rises like a chart going up. (4 shapes.)
+- **Packaging:** Drawstring gym bags, a towel with the mark, a key tag. **Interior:** Rubber floor, racks of weights, a studio, lockers and showers.
 - **Palette:** primary `#14171c`, secondary `#c6f432`, accent `#ff6b35`, ink `#14171c`, paper `#f2f2f2`.
 - **Signage:** lightbox, condensed-caps lettering in upper case, secondary letters, backlit at night. Black glass, a row of treadmills facing the street.
 - **Staff:** Front desk x1 (Scans the pass, hands a towel, says welcome back); Coach x2 (Corrects form, counts reps, lies about the last one); Cleaner x1 (Wipes the benches nobody else wiped).
@@ -464,10 +539,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Tilt Hall
 
-*Lose gracefully. Then lose again.*
+_Lose gracefully. Then lose again._
 
 - **Category:** arcade. **Format:** self-service. **First branch:** lampside. **Hours:** 12:00 to 01:00.
 - **Mark:** A pinball flipper and one ball, the whole thing tilted. (4 shapes.)
+- **Packaging:** Paper play cards, prize tickets, a plastic prize bag. **Interior:** Rows of lit cabinets, a prize counter, dark carpet.
 - **Palette:** primary `#101935`, secondary `#ffd23f`, accent `#ee4266`, ink `#101935`, paper `#f6f6f6`.
 - **Signage:** neon with a fascia-letters, wide-geometric lettering in upper case, secondary letters, neon at night. Dark front, flashing cabinet screens through the glass.
 - **Staff:** Floor attendant x2 (Unjams machines, refills prizes, settles disputes); Prize counter x1 (Counts tickets, hands out the rubber duck).
@@ -476,10 +552,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Copperhold
 
-*We count it twice so you do not have to.*
+_We count it twice so you do not have to._
 
 - **Category:** bank. **Format:** counter. **First branch:** tower-quay. **Hours:** 09:00 to 17:00.
 - **Mark:** Three stacked coins held inside a square bracket. (5 shapes.)
+- **Packaging:** Card sleeves and envelopes with the bracket mark. **Interior:** A calm hall, cash machines outside, desks behind glass.
 - **Palette:** primary `#1f4e5f`, secondary `#b87333`, accent `#e8d5b7`, ink `#0f2830`, paper `#faf7f2`.
 - **Signage:** fascia-letters with a lightbox, high-contrast-serif lettering in title case, accent letters, halo at night. Stone front, a lit lobby of cash machines open all hours.
 - **Staff:** Teller x2 (Counts it twice behind the glass, slides it under); Advisor x1 (Explains the Stash, with a pen that is chained down); Guard x1 (Stands by the door, nods at everyone).
@@ -488,10 +565,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Last Drop
 
-*Fill up. Grab a pie. Get gone.*
+_Fill up. Grab a pie. Get gone._
 
 - **Category:** fuel. **Format:** forecourt. **First branch:** ring-road. **Hours:** open all hours.
 - **Mark:** A single drop with a straight road running through it. (6 shapes.)
+- **Packaging:** Paper bags with a drop mark, a hot food sleeve. **Interior:** Forecourt canopy, pumps, a small shop with a hot cabinet.
 - **Palette:** primary `#2e4057`, secondary `#f6ae2d`, accent `#86bbd8`, ink `#1a2433`, paper `#ffffff`.
 - **Signage:** canopy with a totem, wide-geometric lettering in upper case, secondary letters, face-lit at night. Lit canopy over four pumps, a price totem by the road.
 - **Staff:** Kiosk cashier x1 (Reads the pump number back, sells the pie too); Forecourt attendant x1 (Checks tyres, wipes screens, fills the air line).
@@ -501,10 +579,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Keyturn Motors
 
-*Sign here. Smell the new seats.*
+_Sign here. Smell the new seats._
 
 - **Category:** car-dealer. **Format:** showroom. **First branch:** ring-road. **Hours:** 09:00 to 19:00.
 - **Mark:** A key whose head is a steering wheel. (7 shapes.)
+- **Packaging:** Key fobs on a mark tag, glossy folders, number plates. **Interior:** Glass showroom, polished cars, a desk with a contract.
 - **Palette:** primary `#0e0e10`, secondary `#8f949b`, accent `#3a86ff`, ink `#0e0e10`, paper `#ffffff`.
 - **Signage:** totem with a fascia-letters, wide-geometric lettering in upper case, paper letters, halo at night. Glass showroom, cars on turntables, a forecourt of flags.
 - **Staff:** Sales advisor x2 (Opens doors, talks through the specs, keeps smiling); Paperwork desk x1 (Prints the papers, hands over the keys); Valet x1 (Brings the car round, polished, for the handover).
@@ -512,14 +591,96 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 - **Services (Coins, sim minutes):** Test drive 0, 20 min · Full valet 45, 60 min.
 - **On the floor:** compact, hatchback, sedan, family, suv, pickup, large-suv.
 
-## The Row's own shops, on the standard
+## Rivals, and the categories the late-night brief added
+
+### Slow Pour
+
+_Worth the wait. Mostly._
+
+- **Category:** coffee. **Format:** counter-and-tables. **First branch:** linden-walk. **Hours:** 08:00 to 20:00.
+- **Mark:** A pour-over cone dripping one copper drop into a cup. (5 shapes.)
+- **Packaging:** Cream cups with a green cone, copper sleeves, paper bags. **Interior:** Long timber bar, drippers in a row, window stools, plants.
+- **Palette:** primary `#2f4a3a`, secondary `#e8dcc4`, accent `#c8743c`, ink `#1b2a21`, paper `#faf6ee`.
+- **Signage:** fascia-letters with a blade, high-contrast-serif lettering in title case, paper letters, halo at night. Deep green front, brass blade, two tables under a parasol.
+- **Staff:** Brewer x2 (Weighs the beans, pours in circles, will not be hurried); Host x1 (Seats you, carries it out, clears the cups).
+- **Uniform:** shirt, apron, name-badge; primary with accent trim. Green shirt, copper canvas apron.
+- **Menu (Coins):** Pour-over 13 · Flat white 13 · Cold brew 15 · Oat latte 15 · Almond bun 11 · Eggs on sourdough 28 · Slow morning 21.
+
+### Hotplate
+
+_Smashed flat. Priced flatter._
+
+- **Category:** burgers. **Format:** counter. **First branch:** larkhill. **Hours:** 11:00 to 22:00.
+- **Mark:** A patty on a hotplate with three heat lines rising. (8 shapes.)
+- **Packaging:** Yellow foil wraps, brown paper bags, a red heat stamp. **Interior:** Yellow tiles, a steel counter, the hotplate right behind the till.
+- **Palette:** primary `#f2c230`, secondary `#3a2418`, accent `#d6402b`, ink `#231610`, paper `#fff8e6`.
+- **Signage:** lightbox, slab lettering in upper case, secondary letters, face-lit at night. Yellow lightbox, the menu painted on the window, a red door.
+- **Staff:** Hotplate cook x2 (Smashes the patty, scrapes the plate, calls it); Till x1 (Takes the order and wraps it fast); Floor crew x1 (Clears the ledge, mops, restocks the sauce).
+- **Uniform:** tee, apron, cap; secondary with primary trim. Brown tee, yellow cap, red-striped apron.
+- **Menu (Coins):** Smash burger 32 · Double cheese 42 · Crispy chicken bun 36 · Hot fries 12 · Fizz 9 · Malt shake 17 · Smash meal 46.
+
+### Off The Rail
+
+_New look every week. Same wallet._
+
+- **Category:** fashion. **Format:** browse-and-till. **First branch:** linden-walk. **Hours:** 10:00 to 20:00.
+- **Mark:** A hanger slipping off its rail, a tag falling after it. (6 shapes.)
+- **Packaging:** Pink paper bags with a tilted hanger, navy tissue. **Interior:** Long rails, a white floor, mirrors everywhere, music slightly loud.
+- **Palette:** primary `#d63f6a`, secondary `#1d1d3b`, accent `#ffd23f`, ink `#151530`, paper `#fff7fa`.
+- **Signage:** lightbox with a blade, condensed-caps lettering in upper case, paper letters, backlit at night. Pink lightbox, full-height windows, a sale rail on the step.
+- **Staff:** Floor team x2 (Folds it, hangs it, folds it again after you); Fitting rooms x1 (Counts the hangers in, counts them out); Till x1 (Scans, bags, asks about the loyalty card).
+- **Uniform:** tee, lanyard; secondary with primary trim. Navy tee, pink lanyard, whatever is new on top.
+- **Shelves:** clothing 24 (cheap), headwear 8 (cheap), accessory 8 (cheap), footwear 4 (cheap); price x0.85; 44 lines from the catalogue.
+
+### Toe Room
+
+_Room for every toe. Even yours._
+
+- **Category:** shoes. **Format:** browse-and-till. **First branch:** linden-walk. **Hours:** 10:00 to 20:00.
+- **Mark:** A shoe side-on on an orange sole, laces crossed. (5 shapes.)
+- **Packaging:** Blue shoeboxes, orange tissue, the mark on every lid. **Interior:** A wall of shoes, low benches, a foot gauge, angled mirrors.
+- **Palette:** primary `#2a6f97`, secondary `#f4efe6`, accent `#f28f3b`, ink `#13293d`, paper `#fbfaf7`.
+- **Signage:** fascia-letters with a blade, wide-geometric lettering in title case, paper letters, halo at night. Blue fascia, one shoe per window plinth, lit from below.
+- **Staff:** Fitter x2 (Measures paws, fetches three sizes, keeps a straight face); Till x1 (Boxes them, offers the spray, rings it up).
+- **Uniform:** polo, name-badge; primary with accent trim. Blue polo, orange badge, a tape measure round the neck.
+- **Shelves:** footwear 24 (spread), accessory 6 (spread); price x1; 24 lines from the catalogue, always stocking canvas-shoes, running-trainers.
+
+### Pocket Stop
+
+_Small hatch. Everything you forgot._
+
+- **Category:** kiosk. **Format:** hatch. **First branch:** linden-walk. **Hours:** 07:00 to 22:00.
+- **Mark:** A tiny kiosk with a striped awning and its hatch open. (5 shapes.)
+- **Packaging:** Teal paper bags, a yellow receipt, sweets in twists. **Interior:** One hatch, one fridge, magazines clipped up, a stool.
+- **Palette:** primary `#157a6e`, secondary `#ffe066`, accent `#ed217c`, ink `#12302b`, paper `#fffef6`.
+- **Signage:** lightbox, rounded-heavy lettering in title case, paper letters, backlit at night. Teal kiosk, yellow awning, papers clipped round the hatch.
+- **Staff:** Kiosk keeper x1 (Hands it through the hatch before you finish asking).
+- **Uniform:** gilet, cap; primary with secondary trim. Teal gilet, yellow cap.
+- **Shelves:** drink 10 (cheap), readymade 8 (cheap), stationery 6 (cheap), travel 4 (cheap); price x1.2; 28 lines from the catalogue.
+
+### The Overnight
+
+_Clean sheets. Nobody else’s dishes._
+
+- **Category:** hotel. **Format:** front-desk. **First branch:** tower-quay. **Hours:** open all hours.
+- **Mark:** A bed seen from the foot, two pillows, a brass headboard. (7 shapes.)
+- **Packaging:** Plum key-card sleeves, a brass foil mark, turndown notes. **Interior:** Tall lobby, brass desk, soft chairs, lifts, long quiet corridors.
+- **Palette:** primary `#3d2c5e`, secondary `#c9a96e`, accent `#f2e2b1`, ink `#1e1530`, paper `#f8f3ea`.
+- **Signage:** fascia-letters with a canopy, high-contrast-serif lettering in title case, secondary letters, halo at night. Brass letters, a plum canopy to the kerb, revolving door.
+- **Staff:** Front desk x2 (Checks you in, hands the key card, remembers your name); Porter x1 (Takes the bags up. Waits a polite second); Housekeeping x3 (Turns the rooms by noon, folds the towels into swans); Duty manager x1 (Fixes the room that was promised).
+- **Uniform:** blazer, name-badge; primary with secondary trim. Plum blazer, brass badge.
+- **Menu (Coins):** Breakfast tray 24 · Pot of tea 8.
+- **Services (Coins, sim minutes):** One night 150, 720 min · Late checkout 25, 120 min · Bag hold 0, 0 min.
+
+## The Row’s own shops, on the standard
 
 ### The Late Shelf
 
-*Dearer than the market. Nearer than the market.*
+_Dearer than the market. Nearer than the market._
 
 - **Category:** convenience. **Format:** browse-and-till. **First branch:** market-row. **Hours:** 07:00 to 23:00. **Trades as venue:** `corner-shop`.
 - **Mark:** One shelf on two brackets, a tin and a moon on it. (7 shapes.)
+- **Packaging:** Thin carrier bags, receipts by hand when the till sulks. **Interior:** One narrow room, shelves to the ceiling, a counter by the door.
 - **Palette:** primary `#4e6470`, secondary `#e0a53f`, accent `#c86f52`, ink `#26323a`, paper `#fbf6ec`.
 - **Signage:** fascia-letters with a blade, slab lettering in title case, paper letters, halo at night. Slate-blue fascia, newspaper rack, a lit window until eleven.
 - **Staff:** Keeper (Mirek) x1 (Serves, restocks, knows everyone’s late-night usual); Stocker x1 (Fills the fridge, faces the tins, takes the boxes out).
@@ -527,10 +688,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Green Crate
 
-*Crates, shelves, and a grocer who never haggles.*
+_Crates, shelves, and a grocer who never haggles._
 
 - **Category:** supermarket. **Format:** browse-and-till. **First branch:** market-row. **Hours:** 08:00 to 20:00. **Trades as venue:** `grocer`.
 - **Mark:** A slatted crate seen end-on with one leaf rising from it. (5 shapes.)
+- **Packaging:** Paper bags, produce loose in crates, a green stamp. **Interior:** Crates on trestles, a scale on the counter, low walls.
 - **Palette:** primary `#3f7a63`, secondary `#8bbf6a`, accent `#e2d6c2`, ink `#24352e`, paper `#f9f6ee`.
 - **Signage:** fascia-letters with a awning-print, rounded-heavy lettering in title case, paper letters, spot-lit at night. Green awning, crates stacked out front under the window.
 - **Staff:** Grocer (Orla) x1 (Weighs, bags, never haggles, always remembers); Crate hand x1 (Carries crates in at eight and out at night).
@@ -538,10 +700,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Second Thread
 
-*Mornings only. Worn once by somebody, priced for you.*
+_Mornings only. Worn once by somebody, priced for you._
 
 - **Category:** secondhand. **Format:** browse-and-till. **First branch:** market-row. **Hours:** 08:00 to 13:00. **Trades as venue:** `clothing-stall`.
 - **Mark:** A two-hole button, sewn back on with one bright stitch. (5 shapes.)
+- **Packaging:** Paper bags and a price tag on a safety pin. **Interior:** Rails under an awning, a mirror on a post, folding tables.
 - **Palette:** primary `#b8577f`, secondary `#e0a53f`, accent `#e4dccb`, ink `#3a2430`, paper `#fbf6f0`.
 - **Signage:** awning-print, hand-painted lettering in title case, paper letters, unlit at night. Stall awning, rails out front, a mirror on a nail.
 - **Staff:** Stallholder (Tam) x1 (Sets up at eight, haggles a little, packs at one).
@@ -549,10 +712,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Nail and Bucket
 
-*Whatever broke this morning, it is on this stall.*
+_Whatever broke this morning, it is on this stall._
 
 - **Category:** hardware. **Format:** browse-and-till. **First branch:** market-row. **Hours:** 07:00 to 18:00. **Trades as venue:** `hardware-stall`.
 - **Mark:** A bucket with one nail standing up in it. (4 shapes.)
+- **Packaging:** Paper bags, nails by weight, a pencilled price. **Interior:** A stall of bins and hooks, tools hung on pegboard.
 - **Palette:** primary `#e0a53f`, secondary `#5f6b63`, accent `#c86f52`, ink `#2b2a26`, paper `#f6f2e8`.
 - **Signage:** blade, stencil lettering in upper case, ink letters, unlit at night. Pegboard back wall, buckets of fixings on the front trestle.
 - **Staff:** Stallholder (Bruno) x1 (Finds the part from your description. Usually).
@@ -560,10 +724,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### Market Hall
 
-*Cheapest food in the city. Bring your own bag.*
+_Cheapest food in the city. Bring your own bag._
 
 - **Category:** market. **Format:** hall-of-counters. **First branch:** market-row. **Hours:** 06:00 to 16:00. **Trades as venue:** `market-stalls`.
 - **Mark:** Three stall awnings in a row under one roof line. (5 shapes.)
+- **Packaging:** Bring your own bag. Paper ones if you forgot. **Interior:** A hall of stalls, painted signs, crates, a cafe corner.
 - **Palette:** primary `#c86f52`, secondary `#e4dccb`, accent `#6f9f8c`, ink `#3a2a22`, paper `#fbf5ea`.
 - **Signage:** fascia-letters, slab lettering in upper case, paper letters, spot-lit at night. Brick arch entrance, stall awnings visible down the hall.
 - **Staff:** Head trader (Pell) x1 (Calls the prices, wins every haggle); Stall trader x4 (Weighs, bags, shouts the deal of the hour); Porter x1 (Wheels sacks in on a trolley at six).
@@ -571,10 +736,11 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Long Room
 
-*Sofas, lamps and pans, none of them cheap.*
+_Sofas, lamps and pans, none of them cheap._
 
 - **Category:** home-furniture. **Format:** showroom. **First branch:** market-row. **Hours:** 10:00 to 18:00. **Trades as venue:** `homeware-showroom`.
 - **Mark:** A long room in perspective, a lamp at the far end. (4 shapes.)
+- **Packaging:** Wrapped in blankets, tied with string, delivered by van. **Interior:** One long room, lamps lit, sofas to sit on, pans hung.
 - **Palette:** primary `#8aa8c4`, secondary `#d9cdbc`, accent `#e0a53f`, ink `#2a3440`, paper `#fbf8f2`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in title case, ink letters, halo at night. Tall windows, a sofa and a lamp lit in each one.
 - **Staff:** Showroom keeper (Noor) x1 (Lets you sit on everything, then quotes calmly); Mover x1 (Carries the sofa out. Mentions the stairs).
@@ -582,13 +748,13 @@ Lane 11, 14 December 2026, night. The founder: "brand shops, restaurants … com
 
 ### The Short Lease
 
-*Wheels, from a bicycle up. Nothing here bites.*
+_Wheels, from a bicycle up. Nothing here bites._
 
 - **Category:** car-dealer. **Format:** showroom. **First branch:** market-row. **Hours:** 09:00 to 19:00. **Trades as venue:** `market-row-dealer`.
 - **Mark:** A short stretch of road ending in a key bow. (5 shapes.)
+- **Packaging:** A paper tag on the handlebar, and the keys. **Interior:** Bikes in a row, scooters out front, cars in the yard.
 - **Palette:** primary `#4e6470`, secondary `#e0a53f`, accent `#d9cdbc`, ink `#222a30`, paper `#fafaf6`.
 - **Signage:** fascia-letters with a totem, condensed-caps lettering in upper case, paper letters, face-lit at night. Forecourt of bikes and scooters, small cars behind glass.
 - **Staff:** Dealer (Dace) x1 (Hands you the keys and the speech about care); Mechanic x1 (Pumps tyres, oils chains, checks the brakes).
 - **Uniform:** polo, gilet; primary with secondary trim. Slate polo, mustard gilet.
 - **On the floor:** bicycle, scooter, motorcycle, compact, hatchback.
-

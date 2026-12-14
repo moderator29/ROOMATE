@@ -31,6 +31,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'cinema',
     tagline: 'Phones off. Popcorn loud.',
+    packaging: 'Striped popcorn tubs, paper tickets, cup holders.',
+    interior: 'Carpeted foyer, a snack bar, screens up a ramp.',
     mark: {
       idea: 'Two curtains drawn back from a lit screen.',
       shapes: [
@@ -146,6 +148,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'club',
     tagline: 'Dance first. Regret at breakfast.',
+    packaging: 'Wristbands and paper cups. Nothing leaves but the stamp.',
+    interior: 'Black room, a lit floor, a booth up high, a long bar.',
     mark: {
       idea: 'Three steps going down into a pool, the water line lit.',
       shapes: [
@@ -232,6 +236,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'bar',
     tagline: 'Full glasses. Half decisions.',
+    packaging: 'Beer mats with the half-glass mark, paper napkins.',
+    interior: 'Dark wood, a long bar, low lamps, a back room.',
     mark: {
       idea: 'A glass filled exactly halfway, drawn level.',
       shapes: [
@@ -329,6 +335,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'gym',
     tagline: 'The only investment that hurts on purpose.',
+    packaging: 'Drawstring gym bags, a towel with the mark, a key tag.',
+    interior: 'Rubber floor, racks of weights, a studio, lockers and showers.',
     mark: {
       idea: 'A dumbbell whose bar rises like a chart going up.',
       shapes: [
@@ -401,6 +409,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'arcade',
     tagline: 'Lose gracefully. Then lose again.',
+    packaging: 'Paper play cards, prize tickets, a plastic prize bag.',
+    interior: 'Rows of lit cabinets, a prize counter, dark carpet.',
     mark: {
       idea: 'A pinball flipper and one ball, the whole thing tilted.',
       shapes: [
@@ -462,6 +472,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'bank',
     tagline: 'We count it twice so you do not have to.',
+    packaging: 'Card sleeves and envelopes with the bracket mark.',
+    interior: 'A calm hall, cash machines outside, desks behind glass.',
     mark: {
       idea: 'Three stacked coins held inside a square bracket.',
       shapes: [
@@ -566,6 +578,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'fuel',
     tagline: 'Fill up. Grab a pie. Get gone.',
+    packaging: 'Paper bags with a drop mark, a hot food sleeve.',
+    interior: 'Forecourt canopy, pumps, a small shop with a hot cabinet.',
     mark: {
       idea: 'A single drop with a straight road running through it.',
       shapes: [
@@ -655,6 +669,8 @@ export const LEISURE_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'car-dealer',
     tagline: 'Sign here. Smell the new seats.',
+    packaging: 'Key fobs on a mark tag, glossy folders, number plates.',
+    interior: 'Glass showroom, polished cars, a desk with a contract.',
     mark: {
       idea: 'A key whose head is a steering wheel.',
       shapes: [

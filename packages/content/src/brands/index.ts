@@ -11,6 +11,7 @@ import { shelfStock } from '../city/venues.js';
 import { FOOD_BRANDS } from './food.js';
 import { INDEPENDENT_BRANDS } from './independents.js';
 import { LEISURE_BRANDS } from './leisure.js';
+import { RIVAL_BRANDS } from './rivals.js';
 import { SHOP_BRANDS } from './shops.js';
 import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
 
@@ -34,7 +35,12 @@ export {
 } from './pipeline.js';
 
 /** The brands invented for the high-gen city, before the Row's own shops. */
-export const NEW_BRANDS: readonly Brand[] = [...FOOD_BRANDS, ...SHOP_BRANDS, ...LEISURE_BRANDS];
+export const NEW_BRANDS: readonly Brand[] = [
+  ...FOOD_BRANDS,
+  ...SHOP_BRANDS,
+  ...LEISURE_BRANDS,
+  ...RIVAL_BRANDS,
+];
 
 /** Every brand, new and established. */
 export const BRANDS: readonly Brand[] = [...NEW_BRANDS, ...INDEPENDENT_BRANDS];

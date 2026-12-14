@@ -30,6 +30,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'convenience',
     tagline: 'Dearer than the market. Nearer than the market.',
+    packaging: 'Thin carrier bags, receipts by hand when the till sulks.',
+    interior: 'One narrow room, shelves to the ceiling, a counter by the door.',
     mark: {
       idea: 'One shelf on two brackets, a tin and a moon on it.',
       shapes: [
@@ -106,6 +108,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'supermarket',
     tagline: 'Crates, shelves, and a grocer who never haggles.',
+    packaging: 'Paper bags, produce loose in crates, a green stamp.',
+    interior: 'Crates on trestles, a scale on the counter, low walls.',
     mark: {
       idea: 'A slatted crate seen end-on with one leaf rising from it.',
       shapes: [
@@ -173,6 +177,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'secondhand',
     tagline: 'Mornings only. Worn once by somebody, priced for you.',
+    packaging: 'Paper bags and a price tag on a safety pin.',
+    interior: 'Rails under an awning, a mirror on a post, folding tables.',
     mark: {
       idea: 'A two-hole button, sewn back on with one bright stitch.',
       shapes: [
@@ -224,6 +230,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'hardware',
     tagline: 'Whatever broke this morning, it is on this stall.',
+    packaging: 'Paper bags, nails by weight, a pencilled price.',
+    interior: 'A stall of bins and hooks, tools hung on pegboard.',
     mark: {
       idea: 'A bucket with one nail standing up in it.',
       shapes: [
@@ -283,6 +291,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'market',
     tagline: 'Cheapest food in the city. Bring your own bag.',
+    packaging: 'Bring your own bag. Paper ones if you forgot.',
+    interior: 'A hall of stalls, painted signs, crates, a cafe corner.',
     mark: {
       idea: 'Three stall awnings in a row under one roof line.',
       shapes: [
@@ -376,6 +386,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'home-furniture',
     tagline: 'Sofas, lamps and pans, none of them cheap.',
+    packaging: 'Wrapped in blankets, tied with string, delivered by van.',
+    interior: 'One long room, lamps lit, sofas to sit on, pans hung.',
     mark: {
       idea: 'A long room in perspective, a lamp at the far end.',
       shapes: [
@@ -445,6 +457,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     sector: 'leisure',
     category: 'car-dealer',
     tagline: 'Wheels, from a bicycle up. Nothing here bites.',
+    packaging: 'A paper tag on the handlebar, and the keys.',
+    interior: 'Bikes in a row, scooters out front, cars in the yard.',
     mark: {
       idea: 'A short stretch of road ending in a key bow.',
       shapes: [

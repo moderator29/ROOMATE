@@ -2118,3 +2118,42 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **A shared machine rule.**
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
+
+## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
+
+- **L11-1. A brand is data, in one typed and zod-checked shape.**
+  - What: name, category, tagline, packaging, interior, mark, palette, signage, format, district, hours, staff, uniform, and what it sells as a menu, shelves or services. 47 brands: 40 new ones and the Row's 7.
+  - Why: the brief asks for a catalogue that keeps one identity in every place. A schema test fails the build on a broken rule (word limits, whole Coins, marks in their box, sign contrast).
+- **L11-2. Menu lines are bought through the one purchase path.**
+  - What: `buyable()` falls back to a brand's menu line after shop and catalogue items, so `buyItem` and the one wallet sell a Crumbcoat box exactly like a loaf.
+  - Why: no second till, no second price list, and a save file only ever holds ids the game knows.
+- **L11-3. Shops sell slices of the one catalogue.**
+  - What: a shop brand declares `ShelfRule`s and a price multiplier, the way venues do. It never keeps a list of its own.
+  - Why: two shops of one category differ by which end of the shelf they buy from and by price, which is what a player can feel.
+- **L11-4. The Row's seven shops keep their names and hours.**
+  - What: The Late Shelf, The Green Crate, Second Thread, Nail and Bucket, Market Hall, The Long Room and The Short Lease are on the brand standard. Their hours are read from their venue.
+  - Why: players already know them, and a sign that disagrees with the door is a bug.
+- **L11-5. Uniforms are wearables on sockets, never shoes.**
+  - Why: D-002 and barefoot by default (tested).
+- **L11-6. Dealers split by size.**
+  - What: The Short Lease sells small wheels (bicycle to hatchback), Keyturn Motors the car floor.
+  - Takes effect with Lane 12's vehicle work.
+- **L11-7. Sign letters stand at 3:1 or better against the face.**
+  - Why: WCAG contrast, tested on every brand, so a sign is readable from the street on a phone.
+- **L11-8. R-33 is implemented as pure SVG strings in content.**
+  - What: `brands/pipeline.ts` makes, from each mark's one shape list, the full-colour mark, the day and night sign face (night follows `signage.light`), the district sign atlas, and three flat marks (interface in `currentColor`, receipt in black, uniform in its trim) drawn through an SVG mask so a cut stays a cut.
+  - Why: the client paints these to textures at run time, so there are no downloaded bytes (R-27), and no version can drift from another.
+- **L11-9. Competing names in the big categories.**
+  - What: coffee, burgers and fashion get a second brand (Slow Pour, Hotplate, Off The Rail), joining the pairs that already existed. A shoe shop (Toe Room), a street kiosk (Pocket Stop) and a hotel (The Overnight) are added. A test keeps two names in each contested category.
+  - Why: the next-gen brief, §8 and §12.
+- **L11-10. The retail street is called Linden Walk for now.**
+  - What: the district id `linden-walk`, with a fill plan in `docs/design/RETAIL-STREET.md`.
+  - Why: brands need an address now. Lane 2 lays the street out and may rename it; that is a one-word change.
+- **L11-11. Clubs, bars and activities are built by their new lanes.**
+  - What: The Deep End and Half Measures go to Lane 13. The cinema's showings, the arcade and the gym's workouts are Lane 18's activities. Their brand identity stays in the bible and is supplied through the coordinator.
+  - Why: the eighteen-lane split. One brand catalogue keeps one identity.
+- **L11-12. The convenience store is Still Open, and Small Hours is Lane 13's late-food counter.**
+  - What: Lane 13 had already merged a late-food venue called Small Hours in Lampside. The bible's 24-hour convenience store, not yet merged, takes the name Still Open (id `still-open`), with the same mark, palette and tagline.
+  - Why: one name, one place. Renaming the unmerged one moves nothing a player or another lane already holds. Lane 13's three new venues (Thin Air, Loud Neighbours, Small Hours) join the bible's clash check.

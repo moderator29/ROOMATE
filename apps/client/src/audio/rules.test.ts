@@ -94,6 +94,15 @@ describe('controls make no sound', () => {
     expect(kit.map((file) => file.path)).toEqual([]);
   });
 
+  it('previews the volume only when a slider is let go, never while it moves', () => {
+    const settings = FILES.find((file) => file.path === 'screens/SettingsScreen.tsx');
+    expect(settings).toBeDefined();
+    const text = settings?.lines.join('\n') ?? '';
+    expect(text).not.toMatch(/preview\(\);/);
+    expect(text).not.toMatch(/onClick=\{preview\}/);
+    expect(text).toMatch(/onRelease=\{preview\}/);
+  });
+
   it('routes no catalogue sound to a ui bus', () => {
     for (const id of SOUND_IDS) {
       expect(SOUND_CATALOGUE[id].bus as string, id).not.toBe('ui');

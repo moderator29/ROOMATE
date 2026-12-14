@@ -45,6 +45,7 @@ import {
   OVERNIGHT_ROOF_INTERIOR,
   OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
+import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
 
 export * from './types.js';
 export * from './timing.js';
@@ -72,6 +73,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [OVERNIGHT_ROOF]: OVERNIGHT_ROOF_INTERIOR,
   /* Riverside International, reached by cab. */
   [AIRPORT]: RIVERSIDE_INTL,
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_INTERIORS,
 };
 
 /**
@@ -364,6 +367,8 @@ export const PORTALS: readonly PortalDef[] = [
 
   // ---- The Overnight, the city hotel ----
   ...OVERNIGHT_PORTALS,
+  /* The showcase homes' doors, Lane 26. */
+  ...HOME_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

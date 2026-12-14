@@ -19,33 +19,23 @@
 
 /* The last key of the top-right row, in the corner. */
 .pause {
+  composes: iconKey from '../ui/family.module.css';
   position: absolute;
   z-index: 3;
   top: calc(var(--safe-top) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  border-radius: var(--radius-key);
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
-  box-shadow: var(--shadow-card);
-  color: var(--c-cream);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  /* The HUD's quiet plate: `--hud-glass` in tokens.css. */
 }
 
 /* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .pause:hover {
-    background: var(--c-night-line);
-  }
-}
 
-.pause:active {
-  transform: translateY(2px);
+/* Drawn at `--key`, pressed at 44 (design system v2). */
+.pause::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
 }
 
 .menu {
@@ -83,13 +73,11 @@
 }
 
 .helpIcon {
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-gold);
 }
 

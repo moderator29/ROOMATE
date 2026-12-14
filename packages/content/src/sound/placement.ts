@@ -16,10 +16,13 @@ import type { WeatherId } from '../city/crowd.js';
 export type FloorSurface = 'board' | 'tile' | 'rug' | 'stone' | 'tarmac' | 'grass';
 
 /**
- * What is on the feet. Barefoot is the default (decision of 10 December):
- * a raccoon only sounds like shoes once the wardrobe says he wears some.
+ * What is on the feet, in the five kinds Lane 6's footwear model uses
+ * (`footwear.ts`, `feetOf` in `packages/sim/src/interact/feet.ts`). Named
+ * apart from its `Footwear` so the two can live in one package; the
+ * literals are the same, so its value passes straight in. `none` is his own
+ * bare feet, the default (decision of 10 December).
  */
-export type Footwear = 'barefoot' | 'shoes';
+export type StepFootwear = 'none' | 'socks' | 'slippers' | 'sandals' | 'shoes';
 
 export interface StepSound {
   readonly walk: AudioLevelName;
@@ -30,25 +33,49 @@ export interface StepSound {
   readonly gain?: number;
 }
 
-export const FOOTSTEP_SOUND: Readonly<Record<Footwear, Readonly<Record<FloorSurface, StepSound>>>> =
-  {
-    barefoot: {
-      board: { walk: 'padBoard', run: 'padBoard' },
-      tile: { walk: 'padTile', run: 'padTile' },
-      rug: { walk: 'padRug', run: 'padRug' },
-      stone: { walk: 'padStone', run: 'padStone' },
-      tarmac: { walk: 'padStone', run: 'padStone', rate: 0.9, gain: 0.85 },
-      grass: { walk: 'padGrass', run: 'padGrass' },
-    },
-    shoes: {
-      board: { walk: 'stepWalk', run: 'stepRun' },
-      tile: { walk: 'stepTileWalk', run: 'stepTileRun' },
-      rug: { walk: 'stepRugWalk', run: 'stepRugRun' },
-      stone: { walk: 'stepTileWalk', run: 'stepTileRun' },
-      tarmac: { walk: 'stepWalk', run: 'stepRun' },
-      grass: { walk: 'stepRugWalk', run: 'stepRugRun' },
-    },
-  };
+type SurfaceSteps = Readonly<Record<FloorSurface, StepSound>>;
+
+const BARE: SurfaceSteps = {
+  board: { walk: 'padBoard', run: 'padBoard' },
+  tile: { walk: 'padTile', run: 'padTile' },
+  rug: { walk: 'padRug', run: 'padRug' },
+  stone: { walk: 'padStone', run: 'padStone' },
+  tarmac: { walk: 'padStone', run: 'padStone', rate: 0.9, gain: 0.85 },
+  grass: { walk: 'padGrass', run: 'padGrass' },
+};
+
+/** Every surface the same pad, shaded: socks and slippers soften a bare foot. */
+function shaded(rate: number, gain: number, soft: boolean): SurfaceSteps {
+  const out: Partial<Record<FloorSurface, StepSound>> = {};
+  for (const [surface, step] of Object.entries(BARE) as [FloorSurface, StepSound][]) {
+    const pad = soft && surface !== 'grass' ? 'padRug' : step.walk;
+    out[surface] = {
+      walk: pad,
+      run: pad,
+      rate: (step.rate ?? 1) * rate,
+      gain: (step.gain ?? 1) * gain,
+    };
+  }
+  return out as SurfaceSteps;
+}
+
+export const FOOTSTEP_SOUND: Readonly<Record<StepFootwear, SurfaceSteps>> = {
+  none: BARE,
+  // Socks: the same pad, duller and quieter.
+  socks: shaded(0.95, 0.75, false),
+  // Slippers: a soft scuff everywhere but the lawn.
+  slippers: shaded(1.02, 0.9, true),
+  // Sandals: a bare foot with a light slap, brighter than skin.
+  sandals: shaded(1.12, 1.05, false),
+  shoes: {
+    board: { walk: 'stepWalk', run: 'stepRun' },
+    tile: { walk: 'stepTileWalk', run: 'stepTileRun' },
+    rug: { walk: 'stepRugWalk', run: 'stepRugRun' },
+    stone: { walk: 'stepTileWalk', run: 'stepTileRun' },
+    tarmac: { walk: 'stepWalk', run: 'stepRun' },
+    grass: { walk: 'stepRugWalk', run: 'stepRugRun' },
+  },
+};
 
 /**
  * A barefoot run is the same pad landing harder: a little louder and a
@@ -167,6 +194,67 @@ export const NIGHT_BED = {
   fall: [4, 6.5] as const,
   dayFloor: 0.35,
 } as const;
+
+/**
+ * Each district's own night bed, by the district's id (the slug after the
+ * city in its place id, as `TAILWAY_DISTRICTS` spells it). Every one is a
+ * different recording: a suburb's crickets are not a quay's river hum.
+ * `useOutdoorTone` plays the one for the district the player stands in, so a
+ * district Lane 2 builds later is heard at night the day it opens.
+ */
+export const DISTRICT_NIGHT_BED: Readonly<Record<string, AudioLevelName>> = {
+  'market-row': 'toneRowNight',
+  larkhill: 'toneLarkhillNight',
+  'old-lanes': 'toneOldLanesNight',
+  hillcrest: 'toneHillcrestNight',
+  'tower-quay': 'toneTowerQuayNight',
+  lampside: 'toneLampsideNight',
+  'the-green': 'toneGreenNight',
+};
+
+// --- Crowd walla by density ------------------------------------------------------
+
+/** How full a place is, as the crowd's share: 0 (nobody) to 1 (packed). */
+export type WallaTier = 'sparse' | 'busy' | 'packed';
+
+/**
+ * Each tier's window on the crowd share: silent below `from`, full at
+ * `peak`, silent again above `to`. They overlap, so a filling street moves
+ * from a few voices to a murmur to a crowd as a cross-fade.
+ */
+export const WALLA_TIERS: Readonly<
+  Record<WallaTier, { readonly from: number; readonly peak: number; readonly to: number }>
+> = {
+  sparse: { from: 0.03, peak: 0.18, to: 0.45 },
+  busy: { from: 0.25, peak: 0.5, to: 0.85 },
+  packed: { from: 0.62, peak: 0.88, to: 1.5 },
+};
+
+/** The walla recordings, out of doors and inside. Words are never clear. */
+export const WALLA_SOUND: Readonly<
+  Record<'outdoor' | 'indoor', Readonly<Record<WallaTier, AudioLevelName>>>
+> = {
+  outdoor: { sparse: 'wallaOutSparse', busy: 'wallaOutBusy', packed: 'wallaOutPacked' },
+  indoor: { sparse: 'wallaInSparse', busy: 'wallaInBusy', packed: 'wallaInPacked' },
+};
+
+/**
+ * Where walla plays, by place id suffix: the district out of doors, and the
+ * public rooms indoors. The flat, the stairwell and the Mend have their own
+ * beds and are not here.
+ */
+export const WALLA_PLACES: Readonly<Record<string, 'outdoor' | 'indoor'>> = {
+  'market-row': 'outdoor',
+  lampside: 'outdoor',
+  'the-green': 'outdoor',
+  'the-long-night': 'indoor',
+  'green-crate': 'indoor',
+  'late-shelf': 'indoor',
+  'market-hall': 'indoor',
+};
+
+/** Inside, a room holds fewer than the street outside it is carrying. */
+export const WALLA_INDOOR_SHARE = 0.75;
 
 // --- Fairlight Square ---------------------------------------------------------
 

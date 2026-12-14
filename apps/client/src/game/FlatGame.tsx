@@ -98,6 +98,7 @@ import { GameApiProvider } from './GameApiContext.tsx';
 import { PlayNet } from '../net/play/PlayNet.tsx';
 import { PlayPresence } from '../net/play/PlayPresence.tsx';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
+import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -647,6 +648,7 @@ export function FlatGame({
         />
         <Joystick onChange={input.setStick} side={stickSide} />
         <PlayNetBar selfAt={focus} />
+        <ContextTheme />
         {inFlat ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

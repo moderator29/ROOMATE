@@ -4,15 +4,27 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, type InteriorObjectDef } from '@roomate/content';
+import {
+  DISTRICT_NIGHT_BED,
+  FLAT_3B,
+  GROCER,
+  HOME_UNIT,
+  SEED_DISTRICT,
+  SOCIAL_VENUE,
+  SOUND_CATALOGUE,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { applianceGains } from './ApplianceTone.tsx';
 import { cuesFor, planCrossing } from './crossingCues.ts';
 import {
   dayShare,
   distanceToRect,
+  districtOf,
   falloff,
   nightShare,
   squareGains,
+  wallaGains,
+  wallaKindOf,
   windGains,
 } from './placeTone.ts';
 
@@ -54,6 +66,29 @@ describe('night beds', () => {
     const dusk = nightShare(21.2);
     expect(dusk).toBeGreaterThan(0);
     expect(dusk).toBeLessThan(1);
+  });
+
+  it('gives every district its own night, each from a different recording', () => {
+    const beds = Object.values(DISTRICT_NIGHT_BED);
+    expect(new Set(beds).size).toBe(beds.length);
+    const sources = beds.map((bed) => SOUND_CATALOGUE[bed].source);
+    expect(new Set(sources).size, sources.join(', ')).toBe(sources.length);
+    for (const district of [
+      'market-row',
+      'larkhill',
+      'old-lanes',
+      'hillcrest',
+      'tower-quay',
+      'lampside',
+      'the-green',
+    ]) {
+      expect(DISTRICT_NIGHT_BED[district], district).toBeDefined();
+    }
+  });
+
+  it('knows a district out of doors from a room inside one', () => {
+    expect(districtOf(SEED_DISTRICT)).toBe('market-row');
+    expect(districtOf(HOME_UNIT)).toBeNull();
   });
 
   it('hands the day bed over without cutting it', () => {
@@ -104,5 +139,24 @@ describe('appliances', () => {
     const gains = applianceGains([fan(0), fan(4)], 0.5, 0);
     expect(gains.get('fanLoop')).toBe(1);
     expect(applianceGains([fan(20)], 0, 0).get('fanLoop')).toBe(0);
+  });
+});
+
+describe('crowd walla', () => {
+  it('moves from a few voices to a murmur to a crowd as the place fills', () => {
+    expect(wallaGains(0)).toEqual({ sparse: 0, busy: 0, packed: 0 });
+    expect(wallaGains(0.18).sparse).toBe(1);
+    expect(wallaGains(0.5).busy).toBe(1);
+    expect(wallaGains(0.88).packed).toBe(1);
+    const between = wallaGains(0.35);
+    expect(between.sparse).toBeGreaterThan(0);
+    expect(between.busy).toBeGreaterThan(0);
+  });
+
+  it('plays outdoor walla on the street and indoor walla in public rooms only', () => {
+    expect(wallaKindOf(SEED_DISTRICT)).toBe('outdoor');
+    expect(wallaKindOf(SOCIAL_VENUE)).toBe('indoor');
+    expect(wallaKindOf(GROCER)).toBe('indoor');
+    expect(wallaKindOf(HOME_UNIT)).toBeNull();
   });
 });

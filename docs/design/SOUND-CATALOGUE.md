@@ -68,23 +68,23 @@ catalogue entry and the place that plays it all exist), **Wired-ready**
 Each district is a day bed, a distinct night bed, a weather layer and
 scattered life. Phases follow the sim clock: dawn 05–08, day 08–17,
 evening 17–21, night 21–01, late 01–05. The night bed rises 20:00–22:30
-and falls 04:00–06:30 (`NIGHT_BED`).
+and falls 04:00–06:30 (`NIGHT_BED`). `DISTRICT_NIGHT_BED` keys each night by the district's id, and `useOutdoorTone` plays the one for the district the player stands in, so a district plays its own night the day Lane 2 opens it. A test fails if two districts share a recording.
 
-| District                           | Day bed                                                                      | Night bed (distinct)                                               | Level       | Status                   | Source, licence                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------- | ------------------------ | ------------------------------------------------------------ |
-| **Market Row**                     | `toneStreet` (traffic, a European city day), `toneMarket` while stalls trade | `toneRowNight`: city night air, far traffic wash, lamp hum         | 0.34 / 0.32 | **Live** (night bed new) | Oculus CC BY 4.0; night: Freesound 427841 by leonelmail, CC0 |
-| **Fairlight Square**               | `toneGarden`: wind in the trees, birds                                       | `toneSquareNight`: crickets and night insects over grass           | 0.42 / 0.30 | **Live**                 | Oculus CC BY 4.0                                             |
-| Pedestrian retail street           | Big-space murmur, footsteps on stone, café cups                              | Shutters down, one kiosk fridge hum, a street sweeper              | 0.3         | Planned                  | Freesound CC0 (pedestrian street, sweeper)                   |
-| Tower Quay                         | Traffic between glass, river wash, gusts at corners                          | Rooftop plant hum, river, one taxi, a floor polisher behind glass  | 0.32        | Planned                  | Freesound CC0                                                |
-| Lampside (nightlife)               | Pigeons, a sweeper, bottles into a crate                                     | Bass through walls from each club door, queue murmur, taxis idling | 0.3         | Planned (with Lane 13)   | Club stems: ROOMATE original                                 |
-| Larkhill (residential)             | Birds, a lawnmower, a garage door                                            | Crickets in gardens, AC outdoor units, a far car                   | 0.3         | Planned                  | Freesound 451946 (kyles, CC0, read) for the night            |
-| The Old Lanes                      | Birds, a radio through a window, a bicycle bell                              | Crickets, one TV through a window, a cat                           | 0.3         | Planned                  | Freesound CC0                                                |
-| Hillcrest / villa estate           | Wind in hedges, sprinklers, a pool pump                                      | Pool pumps, crickets, the city far below                           | 0.28        | Planned                  | Freesound CC0                                                |
-| Waterfront (Saltmere, pier, beach) | Waves in three emitters, gulls, rigging                                      | Lapping, rigging, a far ferry horn, no gulls                       | 0.32        | Planned                  | Oculus `WATRWave`, `WATRLap` (in the pack)                   |
-| Airport district                   | Jets spooling, the rail link, taxis                                          | Fewer departures, apron hum, a cleaning truck                      | 0.3         | Planned (with Lane 1)    | Freesound CC0                                                |
-| The Green and the woods            | Bird bed by hour, ducks, courts                                              | Owls, crickets, the lake lapping, floodlight buzz to 22:00         | 0.3         | Planned                  | Oculus `AMBForst_*`, `WATRLap`                               |
-| Whitepine (snow)                   | Quiet wind, shovel scrape                                                    | Near silence, snow creak, a far dog                                | 0.26        | Planned                  | Freesound CC0                                                |
-| Ring Road                          | Traffic as the bed                                                           | Sparse fast cars, a lorry, tyre roar                               | 0.34        | Planned (with Lane 12)   | Freesound CC0                                                |
+| District                           | Day bed                                                                      | Night bed (distinct)                                                                   | Level       | Status                                  | Source, licence                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------ |
+| **Market Row**                     | `toneStreet` (traffic, a European city day), `toneMarket` while stalls trade | `toneRowNight`: city night air, far traffic wash, lamp hum                             | 0.34 / 0.32 | **Live** (night bed new)                | Oculus CC BY 4.0; night: Freesound 427841 by leonelmail, CC0 |
+| **Fairlight Square**               | `toneGarden`: wind in the trees, birds                                       | `toneSquareNight`: crickets and night insects over grass                               | 0.42 / 0.30 | **Live**                                | Oculus CC BY 4.0                                             |
+| Pedestrian retail street           | Big-space murmur, footsteps on stone, café cups                              | Shutters down, one kiosk fridge hum, a street sweeper                                  | 0.3         | Planned                                 | Freesound CC0 (pedestrian street, sweeper)                   |
+| Tower Quay                         | Traffic between glass, river wash, gusts at corners                          | `toneTowerQuayNight`: city hum over the river                                          | 0.30        | **Night sourced**, wired by district id | Freesound 385104, softwalls, CC0                             |
+| Lampside (nightlife)               | Pigeons, a sweeper, bottles into a crate                                     | `toneLampsideNight`: streets still out, voices far off; club bass from Lane 13 over it | 0.32        | **Night sourced**, wired by district id | Freesound 270881, vonfleisch, CC0                            |
+| Larkhill (residential)             | Birds, a lawnmower, a garage door                                            | `toneLarkhillNight`: suburban crickets, a far car                                      | 0.30        | **Night sourced**, wired by district id | Freesound 162317, robmerkle, CC0                             |
+| The Old Lanes                      | Birds, a radio through a window, a bicycle bell                              | `toneOldLanesNight`: a narrow alley, close walls                                       | 0.34        | **Night sourced**, wired by district id | Freesound 584048, Eigeus, CC0                                |
+| Hillcrest / villa estate           | Wind in hedges, sprinklers, a pool pump                                      | `toneHillcrestNight`: crickets, dogs, the city far below                               | 0.30        | **Night sourced**, wired by district id | Freesound 482687, SukritSen, CC0                             |
+| Waterfront (Saltmere, pier, beach) | Waves in three emitters, gulls, rigging                                      | Lapping, rigging, a far ferry horn, no gulls                                           | 0.32        | Planned                                 | Oculus `WATRWave`, `WATRLap` (in the pack)                   |
+| Airport district                   | Jets spooling, the rail link, taxis                                          | Fewer departures, apron hum, a cleaning truck                                          | 0.3         | Planned (with Lane 1)                   | Freesound CC0                                                |
+| The Green and the woods            | Bird bed by hour, ducks, courts                                              | `toneGreenNight`: crickets in the park, an owl, the skyline far off                    | 0.32        | **Night sourced**, wired by district id | Freesound 451946, kyles, CC0                                 |
+| Whitepine (snow)                   | Quiet wind, shovel scrape                                                    | Near silence, snow creak, a far dog                                                    | 0.26        | Planned                                 | Freesound CC0                                                |
+| Ring Road                          | Traffic as the bed                                                           | Sparse fast cars, a lorry, tyre roar                                                   | 0.34        | Planned (with Lane 12)                  | Freesound CC0                                                |
 
 The air conditioners on Market Row's facades hum under the street on dry
 afternoons, 11:00–20:00 (`acHum` bed in `AMBIENT_BEDS`, street 0.35,
@@ -271,17 +271,27 @@ a knock, so a money sound never plays when no money moved.
 
 ---
 
-## 12. Crowds by density (with Lane 17)
+## 12. Crowds by density
 
-| Density (crowd share) | What is heard                                                              | Status                                                                            |
-| --------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Empty (< 0.1)         | The district's bed only; one far voice now and then                        | Live via the crowd curve on `toneStreet`                                          |
-| Light (0.1–0.35)      | Scattered footsteps (`stepTileWalk` scatter), a laugh                      | Live (scatters)                                                                   |
-| Busy (0.35–0.7)       | Walla bed, no words; the market murmur (`toneMarket`, crowd share squared) | Live on Market Row                                                                |
-| Packed (> 0.7)        | Dense walla, footsteps as a bed, a cheer at venue moments (`applause`)     | Planned walla bed (Freesound CC0 crowd murmur, checked for no intelligible words) |
-| Queue at a club door  | Queue murmur, a bouncer's radio crackle (no words)                         | Planned (Lane 13)                                                                 |
+Walla is three tiers, each its own recording, outdoors and indoors
+(`WALLA_SOUND`). Each tier rises, peaks and falls on the crowd share
+(`WALLA_TIERS`), so a filling street cross-fades from a few voices to a
+murmur to a crowd. The share is the one the crowd on screen is drawn from
+(`CROWD_DENSITY_BY_HOUR` times the weather's density); when Lane 17 knows
+its real head count near the player it calls `reportCrowdShare` and the
+walla follows that. A room holds three quarters of the street's share
+(`WALLA_INDOOR_SHARE`). Sparse recordings are low-passed (1.0–1.4 kHz) and
+busy ones at 2.5–3 kHz, so no word can be made out; a human listen is
+still owed before launch. Wired in `useOutdoorTone`. **Live** on Market Row,
+The Long Night, the grocer, the corner shop and the market hall
+(`WALLA_PLACES`), and ready for Lampside and The Green.
 
----
+| Tier (share)                     | Outdoors                                           | Indoors                       | Level       | Source, licence                                      |
+| -------------------------------- | -------------------------------------------------- | ----------------------------- | ----------- | ---------------------------------------------------- |
+| Sparse (0.03–0.45, full at 0.18) | `wallaOutSparse`: a few voices passing             | `wallaInSparse`: a quiet café | 0.22        | Freesound 703644 hobonski; 46310 moxobna; CC0        |
+| Busy (0.25–0.85, full at 0.5)    | `wallaOutBusy`: a street murmur                    | `wallaInBusy`: a busy room    | 0.26 / 0.24 | Freesound 634880 brunoboselli; 465699 Breviceps; CC0 |
+| Packed (0.62+, full at 0.88)     | `wallaOutPacked`: a festival crowd                 | `wallaInPacked`: a full hall  | 0.28 / 0.26 | Freesound 405308 kyles; 451733 florianreichelt; CC0  |
+| Queue at a club door             | Queue murmur, a bouncer's radio crackle (no words) | —                             | —           | Planned (Lane 13)                                    |
 
 ## 13. Where the files come from
 
@@ -291,6 +301,8 @@ for their licence on every run; a page without the CC0 deed stops the run.
 Footsteps are cut out of real walks by an onset detector that keeps the
 takes from the middle of the loudness range. Beds are cross-faded into
 seamless loops. Mono, 32 kHz; one-shots 48 kbps, loops 32 kbps.
+
+**Second set, 14 December:** six district nights and six walla beds, 12 files, 848 KB, all streamed with their zone, none in the first-street pack.
 
 **First set, 14 December:** 37 files, 842 KB in all. Barefoot pads (15
 files, 36 KB) and door hardware (about 100 KB) belong in the first-street

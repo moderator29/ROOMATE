@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import './tokens.css';
+@import './themes.css';
 @import './identity.css';
 @import './accessibility.css';
 
@@ -46,8 +47,13 @@ button {
   cursor: pointer;
   border: none;
   background: none;
-  min-height: var(--touch-min);
-  min-width: var(--touch-min);
+  /*
+   * Design system v2: a key is drawn at `--key` (40, 36 on a short
+   * screen), and the 44 px touch is the invisible `reach` margin round it
+   * (ui/surface.module.css). The floor here is what the eye sees.
+   */
+  min-height: var(--key);
+  min-width: var(--key);
 }
 
 /*
@@ -107,4 +113,22 @@ html[data-motion='reduced'] *::after {
   animation-delay: 0ms !important;
   transition-duration: 0.001ms !important;
   transition-delay: 0ms !important;
+}
+
+/*
+ * Design system v2: one icon size and one weight (docs/BUILD-FLOW.md,
+ * ruling 4). Every Lucide mark inside a control, a status or a tab is
+ * drawn at `--icon` (18 px), whatever size a component once asked for, and
+ * every mark is drawn at one stroke so the set reads as one set. Art that
+ * is meant to be big (an empty state, a tile's picture) opts out with the
+ * `art` class.
+ */
+svg.lucide {
+  stroke-width: 2.25;
+}
+
+:where(button, a, [role='button'], [role='status'], [role='tab'], [role='img'])
+  svg.lucide:not(.art) {
+  width: var(--icon);
+  height: var(--icon);
 }

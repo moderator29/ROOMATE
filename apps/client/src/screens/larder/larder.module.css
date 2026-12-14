@@ -15,45 +15,21 @@
 }
 
 .tab {
+  composes: control ghost from '../../ui/family.module.css';
+  composes: row from '../../ui/surface.module.css';
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  min-height: 52px;
   padding: var(--s-2);
-  border: 1px solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
 }
 
 .tab[aria-current='true'] {
   background: var(--c-gold);
   border-color: var(--c-gold-deep);
   color: var(--c-gold-ink);
-}
-
-@media (hover: hover) {
-  .tab:hover {
-    color: var(--c-cream);
-  }
-
-  .tab[aria-current='true']:hover {
-    color: var(--c-gold-ink);
-  }
-}
-
-.tab:active {
-  transform: translateY(1px);
 }
 
 .stack {
@@ -92,15 +68,13 @@
 }
 
 .row {
+  composes: row from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s-2) var(--s-3);
   min-height: 56px;
   padding: var(--s-3);
-  border: 1px solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 

@@ -221,6 +221,19 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   // Night beds per district.
   toneRowNight: { file: 'tone-row-night', channel: 'ambience', loop: true },
   toneSquareNight: { file: 'tone-square-night', channel: 'ambience', loop: true },
+  toneLarkhillNight: { file: 'tone-larkhill-night', channel: 'ambience', loop: true },
+  toneOldLanesNight: { file: 'tone-old-lanes-night', channel: 'ambience', loop: true },
+  toneHillcrestNight: { file: 'tone-hillcrest-night', channel: 'ambience', loop: true },
+  toneTowerQuayNight: { file: 'tone-tower-quay-night', channel: 'ambience', loop: true },
+  toneLampsideNight: { file: 'tone-lampside-night', channel: 'ambience', loop: true },
+  toneGreenNight: { file: 'tone-green-night', channel: 'ambience', loop: true },
+  // Crowd walla by density.
+  wallaOutSparse: { file: 'walla-out-sparse', channel: 'ambience', loop: true },
+  wallaOutBusy: { file: 'walla-out-busy', channel: 'ambience', loop: true },
+  wallaOutPacked: { file: 'walla-out-packed', channel: 'ambience', loop: true },
+  wallaInSparse: { file: 'walla-in-sparse', channel: 'ambience', loop: true },
+  wallaInBusy: { file: 'walla-in-busy', channel: 'ambience', loop: true },
+  wallaInPacked: { file: 'walla-in-packed', channel: 'ambience', loop: true },
   // Fairlight Square.
   toneGarden: { file: 'tone-garden', channel: 'ambience', loop: true },
   toneFountain: { file: 'tone-fountain', channel: 'ambience', loop: true },

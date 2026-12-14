@@ -16,7 +16,7 @@
   /* The HUD is a layer over the world: only its own controls take a touch. */
   pointer-events: none;
   font-family: var(--font-text);
-  color: var(--c-cream);
+  color: var(--id-text);
   z-index: 2;
 }
 
@@ -31,10 +31,10 @@
      later rule that places a card (.needs) can still choose its own. */
   position: relative;
   isolation: isolate;
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--id-shadow);
 }
 
 .pill {
@@ -45,10 +45,10 @@
   gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
   min-height: 36px;
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--id-shadow);
   font-size: var(--t-small);
   font-weight: 700;
   white-space: nowrap;
@@ -57,20 +57,20 @@
 /* --- the two top corners ---------------------------------------------- */
 
 /*
- * Top left: who is home and how you are, with the quest under it. The
- * column is held to a quarter of the screen so it never reaches the middle
- * band `hud-layout.spec.ts` keeps clear.
+ * Top left: one line, one key high (D-001). The status chip, then the quest
+ * pill, then the slot Play together stands in. The line keeps above the
+ * middle band `hud-layout.spec.ts` keeps clear, so it may run along the top
+ * edge as far as it needs; it is as wide as what is on it and no wider.
  */
 .topLeft {
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: calc(var(--safe-left) + var(--s-3));
-  width: min(var(--corner-w), calc(25vw - var(--s-3)));
-  display: grid;
+  width: max-content;
+  display: flex;
+  align-items: flex-start;
   gap: var(--s-2);
-  justify-items: start;
   pointer-events: none;
-  --corner-w: 300px;
 }
 
 .topLeft > * {
@@ -101,10 +101,170 @@
 }
 
 .status {
+  position: relative;
+  flex: none;
+}
+
+/*
+ * The folded chip: the faces and three short bars, one key high. Pressed,
+ * it opens the full card under itself rather than pushing the line about.
+ */
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--touch-min);
+  padding: 0 var(--s-2) 0 var(--s-1);
+  border: 1px solid var(--id-line);
+  border-radius: var(--radius-key);
+  background: var(--id-glass);
+  box-shadow: var(--id-shadow);
+  color: var(--id-text-soft);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .statusChip:hover {
+    border-color: var(--c-gold);
+  }
+}
+
+.statusChip:active {
+  transform: translateY(2px);
+}
+
+.statusChip:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.statusChipOpen {
+  border-color: var(--c-gold);
+}
+
+.faces {
+  display: flex;
+}
+
+.faces > * + * {
+  margin-left: -10px;
+}
+
+.minis {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+/* One need, standing up: its colour, its level, the same three states. */
+.mini {
+  position: relative;
+  width: 6px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-ink) 85%, transparent);
+}
+
+.miniFill {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--fill) * 100%);
+  border-radius: inherit;
+  transition: height var(--dur-slow) var(--ease);
+}
+
+.mini[data-level='low'] .miniFill {
+  background: var(--c-warn);
+}
+
+.mini[data-level='empty'] {
+  box-shadow: 0 0 0 1px var(--c-coral-fill);
+}
+
+.mini[data-level='empty'] .miniFill {
+  background: var(--c-coral-fill);
+}
+
+.statusCaret {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.statusChipOpen .statusCaret {
+  transform: rotate(180deg);
+}
+
+/* The full card, dropped from the chip, inside the left quarter. */
+.statusCard {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: 0;
+  z-index: 2;
   display: grid;
   gap: var(--s-1);
-  width: 100%;
+  width: min(240px, calc(25vw - var(--s-3)));
+  min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
+  animation: rise var(--dur-base) var(--ease);
+}
+
+/* The way to the journey card, as the last line of the status card. */
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  margin-top: var(--s-1);
+  padding: 0 var(--s-2);
+  border-top: 1px solid var(--hud-edge);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.statusRow svg {
+  color: var(--hud-quiet);
+}
+
+@media (hover: hover) {
+  .statusRow:hover {
+    color: var(--id-text);
+  }
+}
+
+.statusRow:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+/* Put away with the rest of the buttons: still mounted, never in the way. */
+.away {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hud > .away {
+  pointer-events: none;
+}
+
+.radial,
+.actions {
+  transition:
+    opacity var(--dur-base) var(--ease),
+    visibility var(--dur-base);
+}
+
+/* The hide key while the buttons are away: the one gold edge on screen. */
+.hideKeyOn {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
 }
 
 /* The household is a reading on the card, not a card on the card. */
@@ -146,8 +306,9 @@
   display: flex;
   align-items: center;
   gap: var(--s-1);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-2);
+  height: var(--touch-min);
+  padding: 0 var(--s-1);
+  border-radius: var(--radius-key);
 }
 
 /*
@@ -169,6 +330,29 @@
 .coinChip {
   font-family: var(--font-display);
   white-space: nowrap;
+}
+
+/*
+ * Whose balance this is: the house jar, not the player's own coins (Lane
+ * 9's R-19). Said in words where there is room; on a phone held sideways
+ * the words stay for a screen reader and the coin mark carries it.
+ */
+.purseName {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--hud-quiet);
+}
+
+@media (max-height: 560px) {
+  .purseName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .clockPill {
@@ -220,7 +404,7 @@
   text-align: center;
   font-family: var(--font-display);
   font-size: var(--t-heading);
-  color: var(--c-cream);
+  color: var(--id-text);
   text-shadow: 0 2px 0 var(--c-ink);
   pointer-events: none;
   animation: roomIn var(--dur-slow) var(--ease);
@@ -232,14 +416,13 @@
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  width: 100%;
   animation: rise var(--dur-base) var(--ease);
 }
 
 .cardLine {
   margin: var(--s-1) 0 0;
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 /* --- the bottom-right bar ----------------------------------------------- */
@@ -342,69 +525,21 @@
 }
 
 .iconButton {
-  width: var(--touch-min);
-  height: var(--touch-min);
+  composes: iconKey from '../ui/family.module.css';
   display: grid;
   place-items: center;
-  border-radius: var(--radius-key);
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
-  box-shadow: var(--shadow-card);
-  color: var(--c-cream);
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
 }
 
 /* Gated: a phone has no hover, and an ungated rule sticks after a tap. */
-@media (hover: hover) {
-  .iconButton:hover:not(:disabled) {
-    background: var(--c-night-edge);
-  }
-}
-
-.iconButton:active {
-  transform: translateY(var(--bevel-h));
-  box-shadow: none;
-}
-
-.iconButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.iconButton:focus-visible,
-.actionButton:focus-visible,
-.choice:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: 2px;
-}
 
 .actionButton {
+  composes: control primary from '../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: 56px;
-  padding: 0 var(--s-4);
-  border-radius: var(--radius-pill);
-  background: var(--c-gold);
-  color: var(--c-ink);
-  border: var(--outline-w) solid var(--c-ink);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
-  font-family: var(--font-display);
+  padding: 0 var(--s-3);
   font-size: var(--t-body);
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
   animation: pop var(--dur-base) var(--ease);
-}
-
-.actionButton:active {
-  transform: translateY(var(--bevel-h));
-  box-shadow: none;
 }
 
 .actionSub {
@@ -434,16 +569,16 @@
   gap: var(--s-2) var(--s-3);
   max-width: 236px;
   padding: var(--s-3);
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--id-shadow);
   animation: pop var(--dur-base) var(--ease);
 }
 
 .runningLabel {
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 .doingText {
@@ -469,7 +604,7 @@
   text-transform: uppercase;
   /* Cream, not gold: the quest card's kicker is the gold one, and two gold
      kickers on one screen is what made the two cards read as one pair. */
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   /* Two words that mean one thing. Wrapped, they read as two lines of a
      list and the card grows a row it has no height for. */
   white-space: nowrap;
@@ -479,7 +614,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 800;
-  color: var(--c-cream);
+  color: var(--id-text);
   line-height: 1.15;
 }
 
@@ -492,8 +627,8 @@
   height: 44px;
   border-radius: 50%;
   color: var(--c-gold);
-  background: var(--c-night);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   animation: breathe 1.6s var(--ease) infinite;
 }
 
@@ -510,43 +645,18 @@
 /* The way out, in words: an unlabelled cross on a card that has just taken
    the controls away is not a friendly answer. */
 .stopButton {
+  composes: control secondary from '../ui/family.module.css';
   grid-area: stop;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  min-height: var(--touch-min);
   padding: 0 var(--s-3);
-  background: var(--c-night);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  color: var(--c-cream);
-  font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .stopButton:hover {
-    background: var(--c-night-line);
-  }
-}
-
-.stopButton:active {
-  transform: translateY(2px);
-}
-
-.stopButton:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: 2px;
 }
 
 .choiceFlavour {
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   font-style: italic;
 }
 
@@ -563,7 +673,7 @@
   position: absolute;
   font-family: var(--font-display);
   font-size: var(--t-small);
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .ringTrack {
@@ -582,7 +692,7 @@
 .sheetLine {
   margin: 0;
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 /*
@@ -608,33 +718,16 @@
 }
 
 .choice {
+  composes: row from '../ui/family.module.css';
   display: grid;
   grid-template-columns: 26px 1fr;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-3);
   text-align: left;
-  background: var(--c-night);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-m);
-  color: var(--c-cream);
-  font-family: var(--font-text);
   font-size: var(--t-small);
-  cursor: pointer;
   animation: rise var(--dur-base) var(--ease) backwards;
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .choice:hover {
-    background: var(--c-night-line);
-  }
-}
-
-.choice:active {
-  transform: translateY(2px);
 }
 
 .choiceNumber {
@@ -643,8 +736,8 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
+  background: var(--id-ink-3);
+  color: var(--id-text);
   font-family: var(--font-display);
   font-weight: 800;
 }
@@ -803,22 +896,6 @@
     display: none;
   }
 
-  .topLeft {
-    --corner-w: 196px;
-  }
-
-  /* The three meters side by side under the faces: icon and bar, no word,
-     and the icon pulled in tight so each bar keeps a readable length. */
-  .status .needs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-2);
-  }
-
-  .status .needRow > * {
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    gap: var(--s-1);
-  }
-
   /* The hour's colour already tints the HUD; the icon gives its room back,
      and the day, which turns over once a sitting, waits in the phone. */
   .chip .phaseIcon,
@@ -832,7 +909,7 @@
   }
 
   .actions > button {
-    max-width: 168px;
+    max-width: 150px;
   }
 
   .actionButton > span {
@@ -938,8 +1015,8 @@
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--radius-m);
-  background: var(--c-night);
-  color: var(--c-cream-soft);
+  background: var(--id-glass);
+  color: var(--id-text-soft);
 }
 
 /* The name takes the slack, so the mark sits on the right edge of every row. */
@@ -950,7 +1027,7 @@
 }
 
 .castDoing {
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   opacity: 0.8;
 }
 
@@ -972,8 +1049,8 @@
 
 .coinUp {
   transform: scale(1.1);
-  border-color: var(--c-gold);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+  border-color: var(--c-earned);
+  box-shadow: var(--id-shadow), var(--shadow-glow);
 }
 
 .coinDown {
@@ -991,12 +1068,12 @@
   padding: 2px var(--s-2);
   border: 2px solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: var(--c-night-deep);
+  background: var(--id-glass);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
   line-height: 1.2;
-  color: var(--c-gold);
+  color: var(--c-earned);
   pointer-events: none;
   animation: floatUp var(--dur-slower) var(--ease-out) forwards;
 }
@@ -1270,7 +1347,7 @@
 .phaseWord {
   display: none;
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1306,8 +1383,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   /* A thin ring of the roommate's own colour, so two arrows are told apart
      at a glance on a 360px screen. */
   box-shadow:
@@ -1337,7 +1414,7 @@
 /* Said out loud rather than left as an empty list. */
 .doingNone {
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   padding: var(--s-2) 0;
 }
 
@@ -1419,7 +1496,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: var(--c-night-deep);
+  background: var(--id-glass);
   opacity: 1;
   pointer-events: none;
   transition: opacity var(--dur-slow) var(--ease-io);
@@ -1469,4 +1546,213 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+
+/* --- the quiet material (the quality bar, 14 December) ------------------- */
+
+/*
+ * The founder: "no all this yellow and blue everywhere, make it feel
+ * experience". The reference he set draws its whole HUD in one dark
+ * see-through plate with a hairline edge, and the world carries the screen.
+ * So every surface the HUD stands on over the room takes that one material,
+ * written once here, last, so it wins over the older slab rules above.
+ * Colour is kept for meaning: gold marks the one thing to do, amber and
+ * coral a need in trouble, red an unread count. Nothing else is coloured.
+ */
+.card,
+.pill,
+.iconButton,
+.statusChip,
+.chip,
+.running {
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+.chip .pill {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .statusChip:hover {
+    background: var(--hud-glass-press);
+    border-color: color-mix(in srgb, var(--c-cream) 34%, transparent);
+  }
+}
+
+.statusChip:active {
+  transform: scale(0.95);
+  background: var(--hud-glass-press);
+  box-shadow: none;
+}
+
+.statusChipOpen {
+  border-color: color-mix(in srgb, var(--c-cream) 40%, transparent);
+}
+
+.statusCard {
+  background: var(--hud-glass-press);
+}
+
+/* The hour turns the plate a few percent, never repaints it. */
+.card::after,
+.pill::after {
+  opacity: calc(var(--phase-wash) * 0.5);
+}
+
+/*
+ * The one thing to do. Gold used to fill the whole pill; on a phone that was
+ * the brightest thing in the room. Now it is the plate with a gold hairline
+ * and a gold mark: still the one gold on the screen, no longer a sticker.
+ */
+.actionButton {
+  background: var(--hud-glass);
+  border: 1px solid color-mix(in srgb, var(--c-gold) 70%, transparent);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+  font-weight: 700;
+}
+
+.actionButton svg {
+  color: var(--c-gold);
+}
+
+.actionSub {
+  color: var(--hud-quiet);
+  opacity: 1;
+}
+
+.radial [data-testid='radial-centre'] {
+  background: var(--hud-glass);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
+}
+
+/* The needs, folded: quiet cream while they are fine, coloured only in trouble. */
+.miniFill {
+  background: var(--hud-quiet);
+}
+
+.mini {
+  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
+}
+
+.hideKeyOn {
+  border-color: color-mix(in srgb, var(--c-cream) 46%, transparent);
+  color: var(--hud-ink);
+}
+
+/*
+ * Held upright, which is the rotate card's size and never a layout, but a
+ * browser that does not report it turned must still not stack the two top
+ * corners on each other: the left line drops under the right one and wraps.
+ */
+@media (max-width: 600px) {
+  .topLeft {
+    top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+    width: auto;
+    max-width: calc(100vw - var(--s-3) * 2);
+    flex-wrap: wrap;
+  }
+}
+
+/* --- design system v2 (docs/BUILD-FLOW.md, ruling 4) ---------------------- */
+
+/*
+ * Smaller and sharper. Every key is drawn at `--key` (40, or 36 on a phone
+ * held sideways) and still answers a 44 px thumb: the invisible `::before`
+ * below is the rest of the target. Readings (the hour and the purse) are
+ * chips, `--chip` (28) high, because nothing presses them. Written last so
+ * it wins over the sizes above.
+ */
+.statusChip,
+.iconButton,
+.actionButton {
+  position: relative;
+}
+
+.statusChip::before,
+.iconButton::before,
+.actionButton::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
+  border-radius: inherit;
+}
+
+.statusChip {
+  height: var(--key);
+  gap: var(--s-1);
+  padding: 0 var(--s-1);
+}
+
+.iconButton,
+.actions .iconButton {
+  width: var(--key);
+  height: var(--key);
+}
+
+.topLeft,
+.topRight {
+  align-items: center;
+}
+
+.topRight {
+  right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2));
+}
+
+.chip {
+  height: var(--chip);
+  gap: var(--s-2);
+  padding: 0 var(--s-1);
+  border-radius: var(--radius-pill);
+}
+
+.faces > * + * {
+  margin-left: -12px;
+}
+
+.mini {
+  width: 5px;
+  height: 18px;
+}
+
+.actionButton {
+  min-height: var(--key);
+  max-width: 180px;
+  padding: 0 var(--s-3) 0 var(--s-2);
+  font-size: var(--t-small);
+}
+
+.actionButton > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The target's name under the verb was a second line, and a second line
+ * does not fit a 36 px key. The verb is the key; the target stays in the
+ * accessible name.
+ */
+.actionSub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

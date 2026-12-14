@@ -17,7 +17,7 @@
  */
 .pip {
   opacity: 0.74;
-  transition: opacity var(--motion-quick, 160ms) var(--ease-out, ease-out);
+  transition: opacity var(--motion-state) var(--ease-standard);
 }
 
 /* Touch has no hover, so a pip brightens only where a pointer can rest on it. */

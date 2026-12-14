@@ -12,10 +12,18 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ExtrudeGeometry, Shape, type Group, type Mesh } from 'three';
+import {
+  ExtrudeGeometry,
+  Matrix4,
+  Quaternion,
+  Shape,
+  Vector3,
+  type Group,
+  type InstancedMesh,
+} from 'three';
 import { RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
 import { tailwayPlatformShow, type TailwayDirection } from '@roomate/sim';
-import { Many, type Piece } from './parts.tsx';
+import { Many, UNIT_BOX, type Piece } from './parts.tsx';
 import { RAIL_TOP, STOP_X } from './Platforms.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 
@@ -208,29 +216,61 @@ export function Train({
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);
-  const leaves = useRef<(Mesh | null)[]>([]);
-  const body = useMemo(roofGeometry, []);
+  const leafMesh = useRef<InstancedMesh>(null);
+  const roof = useMemo(roofGeometry, []);
   const cars = line?.cars ?? 4;
-  /* Every car's fixed parts in one set of instanced meshes for the whole train. */
+  const centres = useMemo(() => carCentres(0, heading, cars), [heading, cars]);
+  /*
+   * Every car's parts, cabs and closed doors included, in one set of
+   * instanced meshes for the whole train: about a dozen draw calls a train.
+   */
   const parts = useMemo(() => {
     const one = carParts(true);
-    const centres = carCentres(0, heading, cars);
     const shift = (list: Piece[]): Piece[] =>
       centres.flatMap((cx) =>
         list.map((p): Piece => ({ ...p, at: [p.at[0] + cx, p.at[1], p.at[2]] })),
       );
+    const cabs = cabParts(centres, heading);
+    const closed = centres.flatMap((cx) =>
+      DOOR_X.map(
+        (dx): Piece => ({
+          at: [cx + dx, FLOOR + T.doorHeight / 2, -platformSide * (T.carWidth / 2 + 0.02)],
+          size: [T.doorWidth, T.doorHeight, 0.03],
+        }),
+      ),
+    );
+    const gangways = centres.slice(0, -1).map(
+      (cx): Piece => ({
+        at: [cx - heading * (T.carLength / 2 + T.gap / 2), FLOOR + 1.1, 0],
+        size: [T.gap + 0.1, 2.2, 1.6],
+      }),
+    );
     return {
-      shell: shift(one.shell),
-      windows: shift(one.windows),
-      frames: shift(one.frames),
-      stripe: shift(one.stripe),
+      shell: [...shift(one.shell), ...cabs.shell],
+      windows: [...shift(one.windows), ...cabs.glass],
+      frames: [...shift(one.frames), ...gangways],
+      stripe: [...shift(one.stripe), ...closed, ...cabs.stripe],
       bogies: shift(one.bogies),
       seats: shift(one.seats),
       poles: shift(one.poles),
       lights: shift(one.lights),
       floor: shift(one.floor),
+      lamps: cabs.lamps,
+      roofs: centres.map((cx): Piece => ({ at: [cx, 0, 0], size: [1, 1, 1] })),
     };
-  }, [heading, cars]);
+  }, [centres, heading, platformSide]);
+  /* The sliding leaves: two per doorway on the platform side, one instanced mesh. */
+  const leaves = useMemo(
+    () =>
+      centres.flatMap((cx) =>
+        DOOR_X.flatMap((dx) => [-1, 1].map((half) => ({ x: cx + dx + (half * T.doorWidth) / 4, half }))),
+      ),
+    [centres],
+  );
+  const leafMatrix = useMemo(() => new Matrix4(), []);
+  const leafSize = useMemo(() => new Vector3(T.doorWidth / 2, T.doorHeight, 0.04), []);
+  const leafAt = useMemo(() => new Vector3(), []);
+  const noTurn = useMemo(() => new Quaternion(), []);
   const stripeMaterial = useMemo(() => {
     const own = m.paint.clone();
     own.color.set(line?.colour ?? '#5f8a4c');
@@ -240,112 +280,64 @@ export function Train({
 
   useFrame(() => {
     const g = group.current;
-    if (g === null || line === undefined) return;
+    const doors = leafMesh.current;
+    if (g === null || doors === null || line === undefined) return;
     const show = parked
       ? { phase: 'board' as const, offsetMetres: 0, doors: 1 }
       : tailwayPlatformShow(line, 'central', direction, minuteRef.current);
     g.visible = show.phase !== 'empty';
+    if (!g.visible) return;
     g.position.x = heading * (STOP_X + show.offsetMetres);
     const opening = show.doors * (T.doorWidth / 2 - 0.05);
-    leaves.current.forEach((leaf, i) => {
-      if (leaf === null) return;
-      const half = i % 2 === 0 ? -1 : 1;
-      leaf.position.x = (leaf.userData['restX'] as number) + half * opening;
+    leaves.forEach((leaf, i) => {
+      leafAt.set(leaf.x + leaf.half * opening, FLOOR + T.doorHeight / 2, platformSide * (T.carWidth / 2 + 0.03));
+      leafMatrix.compose(leafAt, noTurn, leafSize);
+      doors.setMatrixAt(i, leafMatrix);
     });
+    doors.instanceMatrix.needsUpdate = true;
   });
 
   if (line === undefined) return null;
-  const centres = carCentres(0, heading, cars);
-  let leafIndex = 0;
   return (
     <group ref={group} position={[heading * STOP_X, 0, trackZ]}>
+      <Many pieces={parts.roofs} material={m.trainBody} geometry={roof} />
       <Many pieces={parts.shell} material={m.trainBody} />
       <Many pieces={parts.windows} material={m.trainWindow} castShadow={false} />
       <Many pieces={parts.frames} material={m.rubber} castShadow={false} />
       <Many pieces={parts.stripe} material={stripeMaterial} castShadow={false} />
-      <Many pieces={parts.bogies} material={m.rubber} />
+      <Many pieces={parts.bogies} material={m.rubber} castShadow={false} />
       <Many pieces={parts.seats} material={m.upholstery} castShadow={false} />
       <Many pieces={parts.poles} material={m.stainless} castShadow={false} />
       <Many pieces={parts.lights} material={m.lightPanel} castShadow={false} />
       <Many pieces={parts.floor} material={m.trainFloor} castShadow={false} />
-      {centres.map((x, car) => {
-        const isCab = car === 0 || car === cars - 1;
-        const nose = car === 0 ? heading : -heading;
-        return (
-          <group key={car} position={[x, 0, 0]}>
-            <mesh geometry={body} material={m.trainBody} castShadow receiveShadow />
-            {/* Doors: two leaves on the platform side, closed panels on the other. */}
-            {DOOR_X.map((dx) => (
-              <group key={dx}>
-                {[-1, 1].map((half) => {
-                  const restX = dx + (half * T.doorWidth) / 4;
-                  const index = leafIndex;
-                  leafIndex += 1;
-                  return (
-                    <mesh
-                      key={half}
-                      ref={(mesh) => {
-                        leaves.current[index] = mesh;
-                        if (mesh !== null) mesh.userData['restX'] = restX;
-                      }}
-                      position={[
-                        restX,
-                        FLOOR + T.doorHeight / 2,
-                        platformSide * (T.carWidth / 2 + 0.03),
-                      ]}
-                      material={stripeMaterial}
-                      castShadow
-                    >
-                      <boxGeometry args={[T.doorWidth / 2, T.doorHeight, 0.04]} />
-                    </mesh>
-                  );
-                })}
-                <mesh
-                  position={[dx, FLOOR + T.doorHeight / 2, -platformSide * (T.carWidth / 2 + 0.02)]}
-                  material={stripeMaterial}
-                >
-                  <boxGeometry args={[T.doorWidth, T.doorHeight, 0.03]} />
-                </mesh>
-              </group>
-            ))}
-            {/* Ends: a glazed, raked cab at each end of the train, gangways between. */}
-            {isCab ? (
-              <group position={[(nose * T.carLength) / 2, 0, 0]}>
-                <mesh
-                  position={[nose * 0.45, (SKIRT + ROOF) / 2 - 0.1, 0]}
-                  material={m.trainBody}
-                  castShadow
-                >
-                  <boxGeometry args={[0.9, ROOF - SKIRT - 0.4, T.carWidth - 0.2]} />
-                </mesh>
-                <mesh
-                  position={[nose * 0.75, FLOOR + 1.6, 0]}
-                  rotation={[0, 0, -nose * 0.32]}
-                  material={m.trainWindow}
-                >
-                  <boxGeometry args={[0.05, 1.3, T.carWidth - 0.45]} />
-                </mesh>
-                {[-0.95, 0.95].map((z) => (
-                  <mesh key={z} position={[nose * 0.92, FLOOR + 0.45, z]} material={m.lampHead}>
-                    <boxGeometry args={[0.04, 0.14, 0.32]} />
-                  </mesh>
-                ))}
-                <mesh position={[nose * 0.92, FLOOR + 0.62, 0]} material={stripeMaterial}>
-                  <boxGeometry args={[0.04, 0.16, T.carWidth - 0.5]} />
-                </mesh>
-              </group>
-            ) : null}
-            {car < cars - 1 && (
-              <mesh
-                position={[-heading * (T.carLength / 2 + T.gap / 2), FLOOR + 1.1, 0]}
-                material={m.rubber}
-              >
-                <boxGeometry args={[T.gap + 0.1, 2.2, 1.6]} />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
+      <Many pieces={parts.lamps} material={m.lampHead} castShadow={false} />
+      <instancedMesh
+        ref={leafMesh}
+        args={[UNIT_BOX, stripeMaterial, leaves.length]}
+        frustumCulled={false}
+      />
     </group>
   );
+}
+
+/** The two cabs: a nose block, the windscreen, headlamps and the line's band. */
+function cabParts(
+  centres: readonly number[],
+  heading: 1 | -1,
+): { shell: Piece[]; glass: Piece[]; lamps: Piece[]; stripe: Piece[] } {
+  const out = { shell: [] as Piece[], glass: [] as Piece[], lamps: [] as Piece[], stripe: [] as Piece[] };
+  const ends: [number, number][] = [];
+  const first = centres[0];
+  const last = centres[centres.length - 1];
+  if (first !== undefined) ends.push([first + (heading * T.carLength) / 2, heading]);
+  if (last !== undefined) ends.push([last - (heading * T.carLength) / 2, -heading]);
+  for (const [x, nose] of ends) {
+    out.shell.push({ at: [x + nose * 0.45, (SKIRT + ROOF) / 2 - 0.1, 0], size: [0.9, ROOF - SKIRT - 0.4, T.carWidth - 0.2] });
+    out.glass.push({ at: [x + nose * 0.91, FLOOR + 1.6, 0], size: [0.03, 1.2, T.carWidth - 0.45] });
+    for (const z of [-0.95, 0.95]) {
+      out.lamps.push({ at: [x + nose * 0.92, FLOOR + 0.45, z], size: [0.04, 0.14, 0.32] });
+    }
+    out.stripe.push({ at: [x + nose * 0.92, FLOOR + 0.62, 0], size: [0.04, 0.16, T.carWidth - 0.5] });
+  }
+  return out;
 }

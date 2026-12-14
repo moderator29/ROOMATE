@@ -252,7 +252,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           depth={P.width}
           thickness={0.3}
           material={m.concrete}
-          tile={3}
         />
       ))}
       <Slab
@@ -260,7 +259,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
         width={TRACK_END * 2}
         depth={CUT_FRONT - CUT_BACK}
         material={m.ballast}
-        tile={1.5}
       />
       {/* The strip of ground between the hall and the cutting. */}
       <Slab
@@ -279,7 +277,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           depth={CUT_FRONT - CUT_BACK + 1.4}
           thickness={STREET_OVER - PORTAL_SOFFIT}
           material={m.asphalt}
-          tile={6}
         />
       ))}
       <Many pieces={fences} material={m.glass} castShadow={false} />

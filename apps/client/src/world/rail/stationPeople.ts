@@ -31,84 +31,46 @@ const NORTH = Math.PI;
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 
+/**
+ * A calm, purposeful few (founder, 14 December: "don't make it crowded …
+ * make it organized neat"): every person is here for a reason, spaced out,
+ * and nobody stands in a doorway, a gate lane or on the crossing.
+ */
 function spots(interior: boolean): Spot[] {
   const out: Spot[] = [];
-  /* Concourse benches: about half the seats taken, never two side by side. */
-  const takenSeats = [
-    [-13, 0, -0.45],
-    [-10.9, 0, 0.45],
-    [-6.7, 0, -0.4],
-    [-13, 1, 0.5],
-    [-8.8, 1, -0.4],
-    [6, 0, 0.4],
-    [10.2, 0, -0.45],
-    [8.1, 1, 0.45],
-    [12.3, 1, -0.3],
-  ] as const;
-  for (const [x, row, dx] of takenSeats) {
-    out.push({
-      x: x + dx,
-      z: -7 - row * 2.6 + 0.05,
-      facing: 0,
-      activity: 'sitting',
-      seatY: SEAT_Y,
-    });
-  }
-  /* Under the board, looking up at it. */
-  for (const [x, z] of [
-    [-2.5, -9.6],
-    [1.8, -10.4],
-    [3.4, -9.2],
+  /* Concourse benches: a few seats taken, well apart. */
+  for (const [x, row] of [
+    [-12.6, 0],
+    [-8.4, 1],
+    [6.4, 0],
+    [10.6, 1],
   ] as const) {
-    out.push({ x, z, facing: NORTH, activity: 'standing' });
+    out.push({ x, z: -7 - row * 2.6 + 0.05, facing: 0, activity: 'sitting', seatY: SEAT_Y });
   }
-  /* A queue at the ticket machines, and at the kiosk. */
-  for (const [x, z] of [
-    [-30.1, -5],
-    [-29.2, -5.1],
-    [-30.1, -9.5],
-  ] as const) {
-    out.push({ x, z, facing: WEST, activity: 'queuing' });
-  }
-  for (const z of [-5.4, -4.4, -3.5]) out.push({ x: 21, z, facing: NORTH, activity: 'queuing' });
+  /* One looking up at the board, one at a ticket machine, one at the kiosk. */
+  out.push({ x: 1.8, z: -10.2, facing: NORTH, activity: 'standing' });
+  out.push({ x: -30.1, z: -6.5, facing: WEST, activity: 'queuing' });
+  out.push({ x: 21, z: -5.4, facing: NORTH, activity: 'queuing' });
   /* Staff by the wide gate. */
   const wide = -((Q.gates - 1) * Q.gateSpacing) / 2 + Q.gates * Q.gateSpacing + 1;
   out.push({ x: wide + 2.2, z: Q.gateLineZ + 2.2, facing: 0, activity: 'standing' });
-  /* Walking up to the gates. */
-  out.push({ x: -1.6, z: Q.gateLineZ + 2.6, facing: NORTH, activity: 'standing' });
 
-  /* The platforms: sitting on the benches, waiting behind the white line. */
+  /* The platforms: one on a bench and two waiting behind the white line, per island. */
   P.islands.forEach((z, i) => {
-    for (const x of [-35.5, -14.5, 5.6, 25.4]) {
-      out.push({ x, z: z + 0.05, facing: 0, activity: 'sitting', seatY: SEAT_Y });
-    }
-    for (const x of [-29.4, 21]) {
-      out.push({ x, z: z - 0.5, facing: 0, activity: 'sitting', seatY: SEAT_Y });
-    }
+    out.push({ x: i === 0 ? -14.5 : 5.6, z: z + 0.05, facing: 0, activity: 'sitting', seatY: SEAT_Y });
     for (const [x, side] of [
-      [12, 1],
-      [17, 1],
-      [31, -1],
-      [-4, -1],
-      [36, 1],
-      [-22, 1],
+      [14, 1],
+      [30, -1],
     ] as const) {
       const edge = z + side * (P.width / 2 - P.safetyLine - 0.5);
-      out.push({ x: x + i * 3, z: edge, facing: side > 0 ? 0 : NORTH, activity: 'standing' });
+      out.push({ x: x + i * 4, z: edge, facing: side > 0 ? 0 : NORTH, activity: 'standing' });
     }
   });
 
-  /* The forecourt: by the planters and at the crossing. */
-  for (const [x, z, facing, activity] of [
-    [-26, 15.4, NORTH, 'sitting'],
-    [26.5, 15.4, NORTH, 'sitting'],
-    [1.5, 24.6, 0, 'standing'],
-    [-1.2, 24.4, 0, 'standing'],
-    [-12, 8, EAST, 'talking'],
-    [-11, 8, WEST, 'talking'],
-  ] as const) {
-    out.push({ x, z, facing, activity, ...(activity === 'sitting' ? { seatY: SEAT_Y } : {}) });
-  }
+  /* The forecourt: one on a bench, two talking clear of the doors. */
+  out.push({ x: -24, z: 16.45, facing: NORTH, activity: 'sitting', seatY: SEAT_Y });
+  out.push({ x: -30, z: 8, facing: EAST, activity: 'talking' });
+  out.push({ x: -29, z: 8, facing: WEST, activity: 'talking' });
 
   /* Inside the first car of the train at platform 3, for the interior view. */
   if (interior) {
@@ -116,8 +78,6 @@ function spots(interior: boolean): Spot[] {
     for (const [x, side] of [
       [36, -1],
       [44, 1],
-      [46.5, -1],
-      [33, 1],
     ] as const) {
       out.push({
         x,

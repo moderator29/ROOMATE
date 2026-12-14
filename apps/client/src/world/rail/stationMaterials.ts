@@ -52,6 +52,12 @@ function doubleSided(material: MeshStandardMaterial): MeshStandardMaterial {
   return material;
 }
 
+function metres(map: Texture | null, across: number, up: number): Texture | null {
+  if (map === null) return null;
+  map.repeat.set(1 / across, 1 / up);
+  return map;
+}
+
 function tiled(map: Texture | null, metres: number): Texture | null {
   if (map === null) return null;
   map.repeat.set(1 / metres, 1 / metres);
@@ -116,19 +122,21 @@ export function useStationMaterials(night: boolean): StationMaterials {
       roughness: 0.4,
     });
     const facades = WALLS.map((wall, i) => {
-      const material = std(wall, 0.85, 0, facadeTexture(rgb(wall), 4, 6, 40 + i));
+      /* One repeat is four bays of 4.5 m by six storeys of 3.5 m, in metres. */
+      const material = std(wall, 0.85, 0, metres(facadeTexture(rgb(wall), 4, 6, 40 + i), 18, 21));
       if (night) {
-        material.emissiveMap = windowGlowTexture(4, 6, 40 + i);
+        material.emissiveMap = metres(windowGlowTexture(4, 6, 40 + i), 18, 21);
         material.emissive = new Color('#ffffff');
         material.emissiveIntensity = 1.3;
       }
       return material;
     });
     const towers = ['#7f8f9c', '#a9b2b8', '#5b6670'].map((tone, i) => {
-      const material = std(tone, 0.35, 0.3, facadeTexture(rgb(tone), 6, 12, 80 + i));
+      /* One repeat is six bays of 4 m by twelve storeys of 3.8 m. */
+      const material = std(tone, 0.35, 0.3, metres(facadeTexture(rgb(tone), 6, 12, 80 + i), 24, 45.6));
       material.envMapIntensity = 1.2;
       if (night) {
-        material.emissiveMap = windowGlowTexture(6, 12, 80 + i);
+        material.emissiveMap = metres(windowGlowTexture(6, 12, 80 + i), 24, 45.6);
         material.emissive = new Color('#ffffff');
         material.emissiveIntensity = 1.1;
       }

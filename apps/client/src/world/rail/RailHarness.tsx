@@ -19,6 +19,7 @@ import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
 import { Platforms, TRACKS } from './Platforms.tsx';
+import { StaticBatch } from './StaticBatch.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
 import { Train } from './Train.tsx';
@@ -268,10 +269,12 @@ function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): Rea
   const materials = useStationMaterials(night);
   return (
     <group>
-      <StationHall materials={materials} night={night} />
-      <Concourse materials={materials} minuteRef={minuteRef} minuteOfDay={minuteOfDay} />
-      <Platforms materials={materials} minuteRef={minuteRef} />
-      <Surroundings materials={materials} night={night} />
+      <StaticBatch key={night ? 'night' : 'day'}>
+        <StationHall materials={materials} night={night} />
+        <Concourse materials={materials} minuteRef={minuteRef} minuteOfDay={minuteOfDay} />
+        <Platforms materials={materials} minuteRef={minuteRef} />
+        <Surroundings materials={materials} night={night} />
+      </StaticBatch>
       {TRACKS.map((track, i) => (
         <Train
           key={track.platform}

@@ -3,7 +3,7 @@
  * draw call, and a slab with a texture repeated at its real size.
  */
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -15,7 +15,6 @@ import {
   type BufferGeometry,
   type InstancedMesh,
   type Material,
-  type Texture,
 } from 'three';
 
 /** One instance: centre, size, and a turn about the vertical. */
@@ -27,7 +26,8 @@ export interface Piece {
   readonly tilt?: number;
 }
 
-const UNIT_BOX = new BoxGeometry(1, 1, 1);
+/** The one unit box every box part scales; `StaticBatch` gives its faces UVs in metres. */
+export const UNIT_BOX = new BoxGeometry(1, 1, 1);
 const UNIT_ROD = new CylinderGeometry(0.5, 0.5, 1, 12);
 const UNIT_BALL = new IcosahedronGeometry(0.5, 2);
 
@@ -35,6 +35,8 @@ interface ManyProps {
   readonly pieces: readonly Piece[];
   readonly material: Material;
   readonly shape?: 'box' | 'rod' | 'ball';
+  /** A geometry of its own instead of a unit shape (a car roof): pieces then only place it. */
+  readonly geometry?: BufferGeometry;
   readonly castShadow?: boolean;
   readonly receiveShadow?: boolean;
 }
@@ -44,12 +46,13 @@ export function Many({
   pieces,
   material,
   shape = 'box',
+  geometry: own,
   castShadow = true,
   receiveShadow = true,
 }: ManyProps): React.JSX.Element | null {
   const ref = useRef<InstancedMesh>(null);
   const geometry: BufferGeometry =
-    shape === 'rod' ? UNIT_ROD : shape === 'ball' ? UNIT_BALL : UNIT_BOX;
+    own ?? (shape === 'rod' ? UNIT_ROD : shape === 'ball' ? UNIT_BALL : UNIT_BOX);
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (mesh === null) return;
@@ -87,39 +90,20 @@ interface SlabProps {
   readonly width: number;
   readonly depth: number;
   readonly thickness?: number;
+  /** Its texture tiles in metres, as every surface does once batched. */
   readonly material: Material;
-  /** Metres one repeat of the texture covers. */
-  readonly tile?: number;
-  readonly map?: Texture | null;
 }
 
-/** A level slab whose texture repeats at real scale. */
-export function Slab({
-  at,
-  width,
-  depth,
-  thickness = 0.2,
-  material,
-  tile = 4.8,
-  map = null,
-}: SlabProps): React.JSX.Element {
-  const own = useMemo(() => {
-    if (map === null) return material;
-    const copy = material.clone();
-    const repeated = map.clone();
-    repeated.repeat.set(width / tile, depth / tile);
-    repeated.needsUpdate = true;
-    (copy as Material & { map: Texture | null }).map = repeated;
-    return copy;
-  }, [material, map, width, depth, tile]);
+/** A level slab: a scaled unit box, so its texture tiles at real size once batched. */
+export function Slab({ at, width, depth, thickness = 0.2, material }: SlabProps): React.JSX.Element {
   return (
     <mesh
+      geometry={UNIT_BOX}
       position={[at[0], at[1] - thickness / 2, at[2]]}
-      material={own}
+      scale={[width, thickness, depth]}
+      material={material}
       receiveShadow
       castShadow={thickness > 0.3}
-    >
-      <boxGeometry args={[width, thickness, depth]} />
-    </mesh>
+    />
   );
 }

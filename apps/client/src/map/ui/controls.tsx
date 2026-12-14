@@ -3,7 +3,7 @@
  *
  * Every screen in `map/ui` draws every control through these, and these are
  * thin wrappers round the kit's family members (`ui/Button`,
- * `ui/IconButton`, `ui/Chip`): no screen in the map writes a raw `<button>`
+ * `ui/IconButton`, `ui/Chip`): no screen in the map writes a raw button element
  * (`./controls.test.ts` fails if one does). Where the map needs the family
  * member in a map shape (a pin, a list row, a way to choose), the wrapper
  * gives it a class whose rules restyle the member's surface and keep its

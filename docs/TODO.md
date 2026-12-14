@@ -136,6 +136,48 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       what it pays, the flow step by step, the props, the sounds, the test.
       Lands in `docs/design/` and feeds lanes 1, 2, 4 and 5.
 
+### Lane 7 — interiors, the quality bar (14 December evening)
+
+Owner: Lane 7. Order: no void, colliders, then the interior upgrade.
+
+- [x] **No void round any interior.** _Tested._ Every interior stands on a
+      storey of a real building on the Row: storeys below with windows, the
+      street, kerbs and road paint, the block opposite, trees and a terrace,
+      in haze (`packages/content/src/building/surround.ts`,
+      `apps/client/src/scene/surround.ts`, `Surround.tsx`). Evidence:
+      `tests/e2e/no-void.spec.ts` paints the background magenta and counts
+      it in six places at play and wide zoom; shots in
+      `docs/screens/interiors/`.
+- [x] **Windows with frames, glass and an outside.** _Implemented._ A
+      window on an outside wall now cuts a hole in it (`windowHoles` in
+      `Apartment.tsx`); four-member frame and translucent glass
+      (`props/kinds/walls.ts`). Outside walls carry a ceiling slab in section.
+- [x] **Every piece of floor furniture has a collider.** _Tested._ One rule in
+      `packages/content/src/apartment/footprint.ts`, used by the sim's
+      obstacle grid: floor furniture is solid unless it stands on somebody's
+      interaction point. Flat 3B's bathroom plant moved off the doorway.
+      Evidence: `footprint.test.ts`, the Flat 3B reachability tests.
+- [x] **Doorways drawn where the doors are.** _Implemented._ The client read a
+      wall opening's `at` as its start, while the sim and every door object read
+      it as the centre, so each doorway was drawn half a door off. The client
+      now reads it as the centre, and a full-height wall gets a door head at
+      2.1 m (`wallRuns` in `Apartment.tsx`).
+- [x] **The Mend's ward has its own wall.** _Implemented._ It is full height,
+      runs wall to wall, and has a doorway off the waiting room
+      (`mend-divide` in `city/hospital.ts`). Lane 9's review.
+- [ ] Handed to Lane 6: the wardrobe screenshot. The wardrobe is solid in the
+      data, so the founder's raccoon may be an AI roommate or the deployed old
+      build.
+- [ ] Two window entries in Number 14 (fifth floor, 2.6 m wide on a
+      rotation-90 wall; a 0.1 m west window) match no wall, so get no hole.
+- [ ] **Interior upgrade.** _Not started._ The modern clean homes look
+      (render, dark brick, glass rails), full-height walls with doors, rugs,
+      lamps, plants, working TVs. Flat 3B keeps its look.
+- [ ] **Mall, restaurant and club interiors** (master directive §6 and §8).
+      _Not started._
+- [ ] **Work kit on sockets.** _Needs improvement._ Belt drawn too low, boots
+      overstretched, tabard narrow, hard-hat ridge too sharp.
+
 ### Added 14 December afternoon: the world expansion directive
 
 Owner lane in brackets. Order follows his priorities: foundation, lived-in homes,

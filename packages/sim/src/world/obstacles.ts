@@ -4,7 +4,13 @@
  * validation, so both see exactly the same walls.
  */
 
-import type { InteriorDef, WallDef } from '@roomate/content';
+import {
+  MOVEMENT,
+  blocksWalking,
+  standSpots,
+  type InteriorDef,
+  type WallDef,
+} from '@roomate/content';
 import { boxBounds, type Bounds, type Obstacles } from './collision.js';
 
 /** A wall becomes a thin box along its run. Collision uses the full footprint. */
@@ -53,8 +59,10 @@ export function buildObstacles(apartment: InteriorDef): Obstacles {
     boxes.push(...wallBounds(wall));
   }
 
+  /* Every piece of floor furniture, whatever its entry says (`footprint.ts`). */
+  const spots = standSpots(apartment.objects);
   for (const object of apartment.objects) {
-    if (!object.solid) continue;
+    if (!blocksWalking(object, spots, MOVEMENT.radius)) continue;
     boxes.push(boxBounds(object));
   }
 

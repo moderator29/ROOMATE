@@ -33,7 +33,9 @@ import {
   ConeGeometry,
   CylinderGeometry,
   SphereGeometry,
+  Quaternion,
   TorusGeometry,
+  Vector3,
   type BufferGeometry,
 } from 'three';
 import { GARMENT_FIT, type GarmentCut } from '@roomate/content';
@@ -109,6 +111,7 @@ const SC = GARMENT_FIT.scarf;
 const BG = GARMENT_FIT.bag;
 const G = GARMENT_FIT.glasses;
 const TRIM = GARMENT_FIT.trimDepth;
+const K = GARMENT_FIT.kit;
 
 /**
  * The shell every body garment starts from.
@@ -308,6 +311,56 @@ function turnUps(length: number, radius: number = L.halfWidth): BufferGeometry[]
   ];
 }
 
+/** A cord from one point to another: a lanyard, a strap seen edge on. */
+function cord(from: Vec3, to: Vec3, radius: number): BufferGeometry {
+  const a = new Vector3(...from);
+  const b = new Vector3(...to);
+  const length = a.distanceTo(b);
+  const piece = new CylinderGeometry(radius, radius, length, 6, 1);
+  const turn = new Quaternion().setFromUnitVectors(
+    new Vector3(0, 1, 0),
+    b.clone().sub(a).normalize(),
+  );
+  piece.applyQuaternion(turn);
+  piece.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  return piece;
+}
+
+/*
+ * Work kit is drawn round the trunk in `B` and stretched by the scene to the
+ * trunk each raccoon measures: the origin is the middle of the trunk, `+z`
+ * is the front of the belly and `-z` the back. The top of a panel is where
+ * the trunk stops and the neck begins; the bottom drops past the hips.
+ */
+const KIT_TOP = B.halfHeight + K.rise;
+const KIT_BOTTOM = -B.halfHeight - K.drop;
+
+/** A flat panel lying on the front (+1) or the back (-1) of the trunk. */
+function panel(side: 1 | -1, width: number, top: number, bottom: number, x = 0): BufferGeometry {
+  return slab(width, top - bottom, K.panel, [
+    x,
+    (top + bottom) / 2,
+    side * (B.halfDepth + K.panel / 2),
+  ]);
+}
+
+/** A band right across a panel, front and back: the reflective stripe. */
+function stripe(y: number, width: number): BufferGeometry[] {
+  return [1, -1].map((side) =>
+    slab(width + 0.006, K.band, K.panel + 0.01, [0, y, side * (B.halfDepth + K.panel / 2)]),
+  );
+}
+
+/** A strap over each shoulder, from the front panel to the back one. */
+function shoulders(width: number, reach: number): BufferGeometry[] {
+  return [-1, 1].map((side) =>
+    slab(width, K.panel, B.halfDepth * 2 + K.panel * 2, [side * reach, KIT_TOP, 0]),
+  );
+}
+
+/** One foot of a pair, sole at the origin, toe towards +z. */
+const F = K.foot;
+
 /**
  * How each cut is put together.
  *
@@ -425,17 +478,24 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   }),
   /* A panel down the front, a loop over the neck, a pocket. The waist ties
      are behind the raccoon, where they are on a worn apron. */
-  apron: () => ({
-    main: [
-      slab(B.halfWidth * 1.15, 0.12, 0.028, [0, 0.07, B.halfDepth * 0.94]),
-      slab(B.halfWidth * 1.6, 0.19, 0.03, [0, -0.07, B.halfDepth * 0.94]),
-      ring(0.082, 0.014, [0, B.halfHeight + 0.045, B.halfDepth * 0.42], [0, 0, 0]),
-    ],
-    trim: [
-      band(0.018, B.halfHeight, 0.004, -0.012),
-      slab(B.halfWidth * 0.85, 0.07, 0.016, [0, -0.085, B.halfDepth * 0.94 + 0.016]),
-    ],
-  }),
+  apron: () => {
+    const front = B.halfDepth + K.panel / 2;
+    const waistY = -B.halfHeight * 0.2;
+    return {
+      main: [
+        panel(1, B.halfWidth * 1.1, KIT_TOP - 0.02, waistY),
+        panel(1, B.halfWidth * 1.6, waistY, KIT_BOTTOM - 0.06),
+        cord([-0.1, KIT_TOP - 0.03, front], [-0.06, KIT_TOP + 0.06, B.halfDepth * 0.4], 0.011),
+        cord([0.1, KIT_TOP - 0.03, front], [0.06, KIT_TOP + 0.06, B.halfDepth * 0.4], 0.011),
+      ],
+      trim: [
+        ...[-1, 1].map((side) =>
+          slab(0.016, 0.03, B.halfDepth * 2, [side * B.halfWidth * 0.8, waistY, -0.01]),
+        ),
+        slab(B.halfWidth * 0.85, 0.07, 0.014, [0, waistY - 0.1, front + K.panel / 2 + 0.006]),
+      ],
+    };
+  },
   /* Sleeveless, high-collared, two reflective bands right round it. */
   vest: () => ({
     main: [...torso(B.halfHeight * 0.92, 0.018)],
@@ -704,6 +764,142 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
         slab(0.072, 0.03, 0.038, [-0.055, tailY - SC.tail * 0.32, front], [0.12, 0, 0.05]),
         slab(0.072, 0.03, 0.038, [0.062, tailY - SC.tail * 0.32, front * 0.93], [0.12, 0, -0.05]),
       ],
+    };
+  },
+  /* A hard hat: a high shell, a short brim right round, a ridge over the
+     crown, and the dark headband just showing under the brim. */
+  hardHat: () => ({
+    main: [
+      dome(H.radius * 1.06, [0, -H.sink, 0]),
+      at(new CylinderGeometry(H.radius * 1.24, H.radius * 1.28, 0.02, SEG.round, 1), [
+        0,
+        -H.sink + 0.006,
+        0.012,
+      ]),
+      slab(0.04, 0.03, H.radius * 1.7, [0, -H.sink + H.radius * 1.02, 0]),
+    ],
+    trim: [ring(H.radius * 1.0, 0.012, [0, -H.sink - 0.006, 0])],
+  }),
+  /* A tabard: a panel front and back, joined over the shoulders and tied at
+     the sides, with two reflective bands right round. Open at the sides, as
+     a worn one is, so it never reads as a box round the body. */
+  tabard: () => {
+    const wide = B.halfWidth * 2 * 0.86;
+    return {
+      main: [
+        panel(1, wide, KIT_TOP, KIT_BOTTOM),
+        panel(-1, wide, KIT_TOP, KIT_BOTTOM),
+        ...shoulders(B.halfWidth * 0.5, B.halfWidth * 0.48),
+        ...[-1, 1].map((side) =>
+          slab(0.02, 0.03, B.halfDepth * 2 + K.panel, [side * wide * 0.5, -B.halfHeight * 0.4, 0]),
+        ),
+      ],
+      trim: [...stripe(B.halfHeight * 0.1, wide), ...stripe(-B.halfHeight * 0.75, wide)],
+    };
+  },
+  /* A coat worn open: a back, two fronts with a gap between them, sides,
+     lapels and two patch pockets. Sleeveless by design: a rigid sleeve
+     cannot follow an arm, and the raccoon's own sleeves show through. */
+  whiteCoat: () => {
+    const bottom = KIT_BOTTOM - K.coatSkirt;
+    const front = B.halfWidth * 0.82;
+    const frontX = B.halfWidth - front / 2 + 0.012;
+    return {
+      main: [
+        panel(-1, B.halfWidth * 2 + 0.03, KIT_TOP, bottom),
+        panel(1, front, KIT_TOP, bottom, -frontX),
+        panel(1, front, KIT_TOP, bottom, frontX),
+        ...[-1, 1].map((side) =>
+          slab(K.panel, KIT_TOP - bottom, B.halfDepth * 2 + K.panel * 2, [
+            side * (B.halfWidth + 0.012),
+            (KIT_TOP + bottom) / 2,
+            0,
+          ]),
+        ),
+        ...shoulders(B.halfWidth * 0.62, B.halfWidth * 0.58),
+      ],
+      trim: [
+        ...[-1, 1].map((side) =>
+          slab(
+            0.05,
+            0.13,
+            0.012,
+            [side * 0.06, KIT_TOP - 0.065, B.halfDepth + K.panel + 0.004],
+            [0, 0, side * -0.32],
+          ),
+        ),
+        ...[-1, 1].map((side) =>
+          slab(0.08, 0.07, 0.012, [side * frontX, bottom + 0.09, B.halfDepth + K.panel + 0.004]),
+        ),
+      ],
+    };
+  },
+  /* A staff card on a cord: two strands down from the neck to a plain card. */
+  lanyard: () => {
+    const front = B.halfDepth + K.panel * 2;
+    const cardY = KIT_TOP - K.card.drop;
+    return {
+      main: [
+        cord(
+          [-0.07, KIT_TOP + 0.05, B.halfDepth * 0.45],
+          [0, cardY + K.card.height / 2, front],
+          0.008,
+        ),
+        cord(
+          [0.07, KIT_TOP + 0.05, B.halfDepth * 0.45],
+          [0, cardY + K.card.height / 2, front],
+          0.008,
+        ),
+      ],
+      trim: [slab(K.card.width, K.card.height, 0.01, [0, cardY, front + 0.004])],
+    };
+  },
+  /* A leather belt right round, two pouches at the front, a hammer on one
+     hip and a buckle in the middle. */
+  toolBelt: () => {
+    const rx = K.waist.width / 2 + 0.012;
+    const rz = K.waist.depth / 2 + 0.012;
+    const belt = new CylinderGeometry(1, 1, K.waist.height, 16, 1, true);
+    belt.scale(rx, 1, rz);
+    return {
+      main: [
+        belt,
+        ...[-1, 1].map((side) =>
+          slab(0.09, 0.1, 0.05, [side * rx * 0.72, -0.055, rz * 0.78], [0, side * 0.62, 0]),
+        ),
+        tube(0.012, 0.16, [-rx - 0.012, -0.07, 0.02]),
+      ],
+      trim: [
+        slab(0.055, K.waist.height + 0.01, 0.014, [0, 0, rz + 0.004]),
+        slab(0.075, 0.026, 0.026, [-rx - 0.012, 0.012, 0.02]),
+      ],
+    };
+  },
+  /* A work boot: a chunky upper, a shaft up round the ankle, a dark sole
+     with a lip. The toe is a little higher than the heel, the way a boot
+     with a cap in it is. */
+  boots: () => ({
+    main: [
+      slab(F.width + 0.03, F.height * 0.7, F.length * 0.92, [0, F.sole + F.height * 0.35, 0.004]),
+      dome(F.width * 0.62, [0, F.sole + F.height * 0.3, F.length * 0.38]),
+      tube(F.width * 0.62, F.height * 0.8, [0, F.sole + F.height * 0.95, -F.length * 0.2]),
+    ],
+    trim: [
+      slab(F.width + 0.04, F.sole, F.length + 0.03, [0, F.sole / 2, 0.01]),
+      slab(F.width * 0.7, 0.018, 0.02, [0, F.sole + F.height * 0.72, F.length * 0.22]),
+    ],
+  }),
+  /* A clog: a thick pale sole and a rounded closed toe, open at the heel. */
+  clogs: () => {
+    const toe = new SphereGeometry(1, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2);
+    toe.scale((F.width + 0.03) / 2, F.height * 0.9, F.length * 0.42);
+    toe.translate(0, F.sole * 1.4, F.length * 0.12);
+    return {
+      main: [
+        toe,
+        slab(F.width + 0.02, 0.02, 0.02, [0, F.sole * 1.4 + F.height * 0.4, -F.length * 0.3]),
+      ],
+      trim: [slab(F.width + 0.04, F.sole * 1.4, F.length + 0.03, [0, F.sole * 0.7, 0.005])],
     };
   },
 };

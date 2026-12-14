@@ -669,8 +669,10 @@ export const MEND_SOUND = {
 /** The plan, in metres. */
 const WIDTH = 16;
 const DEPTH = 12;
-/** Where the low wall between the front room and the ward stands. */
+/** Where the wall between the front room and the ward stands. */
 const DIVIDE_X = 9;
+/** The ward's doorway in that wall, its centre measured from the north end. */
+const WARD_DOOR_AT = 9.4;
 /** Where the door is in the south wall, measured from its west end. */
 const DOOR_AT = 4.6;
 
@@ -692,13 +694,19 @@ const WALLS: readonly WallDef[] = [
     openings: [{ at: DOOR_AT, width: 1.8 }],
   },
   { id: 'mend-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
-  /* The ward's half-wall: low, so the camera sees the beds over it. */
+  /*
+   * The ward's own wall: full height, wall to wall, with a doorway off the
+   * waiting room. A ward is a room you go into, not a pen you look over
+   * (the quality bar's full-height walls, 14 December). It runs north to
+   * south, so the south-east camera sees down it, never through it.
+   */
   {
     id: 'mend-divide',
     from: [DIVIDE_X, 0],
-    to: [DIVIDE_X, 7.2],
-    kind: 'low',
+    to: [DIVIDE_X, DEPTH],
+    kind: 'exterior',
     thickness: 0.18,
+    openings: [{ at: WARD_DOOR_AT, width: 1.6 }],
   },
 ];
 
@@ -803,7 +811,7 @@ export const MEND_BED_ID = 'mend-bed-1';
  * wheelchair parked by them. The pharmacy is a counter against the west
  * wall, the glass medicine cabinets behind the pharmacist and the small
  * stock — pills, a thermometer, a first-aid case — on its top. The ward is
- * behind the low divide: three beds head-to-wall with a curtain screen
+ * behind its own wall: three beds head-to-wall with a curtain screen
  * between each, a drip stand and a cabinet at each, and in front of them the
  * exam bay — the exam bed, its stool, the monitor cart, the supply trolley
  * with the syringe and the stethoscope on it, the scales and the bin.

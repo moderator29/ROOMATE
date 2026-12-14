@@ -33,11 +33,15 @@ import { box, decal, placeParts, type Part, type PlacedPart } from './props/shap
 
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
+/** The top of a doorway in a full-height wall: a raccoon-sized door, 2.1 m. */
+const DOOR_HEAD = 2.1;
 /** Where the green wainscot stops, from docs/VISUAL_TARGET.md. */
 const RAIL_HEIGHT = 1.6;
 const RAIL_THICKNESS = 0.05;
 /** What a wall between the camera and the room is cut down to. */
 const CUT_HEIGHT = 0.16;
+/** The floor above, seen in section on the wall tops: how thick, how far in. */
+const CEILING = { slab: 0.22, reach: 0.2, colour: PROPS.steel } as const;
 
 interface WallRun {
   readonly key: string;
@@ -46,13 +50,28 @@ interface WallRun {
   readonly angle: number;
   readonly thickness: number;
   readonly height: number;
+  /**
+   * The part of the wall's height this run draws, when it is less than all
+   * of it: the piece under a window and the piece over it. Left out, the
+   * run is the whole wall from the floor to its top.
+   */
+  readonly band?: readonly [number, number];
+}
+
+/** A window cut right through a wall: where along it, how wide, sill to head. */
+export interface WallHole {
+  readonly wallId: string;
+  readonly at: number;
+  readonly width: number;
+  readonly bottom: number;
+  readonly top: number;
 }
 
 /**
  * A wall minus its doorways: each opening splits the wall into the solid runs
  * either side of it, so a doorway is a real gap rather than a painted-on one.
  */
-function wallRuns(wall: WallDef, cutLow: boolean): WallRun[] {
+function wallRuns(wall: WallDef, cutLow: boolean, holes: readonly WallHole[] = []): WallRun[] {
   const [x1, z1] = wall.from;
   const [x2, z2] = wall.to;
   const dx = x2 - x1;
@@ -66,27 +85,121 @@ function wallRuns(wall: WallDef, cutLow: boolean): WallRun[] {
   const angle = Math.atan2(-dz, dx);
   const height = cutLow ? CUT_HEIGHT : wall.kind === 'exterior' ? EXTERIOR_HEIGHT : LOW_HEIGHT;
 
-  const openings = [...(wall.openings ?? [])].sort((a, b) => a.at - b.at);
+  // An opening's `at` is its centre, as the sim's obstacle grid reads it and
+  // as every door object in the data is placed. Turned into start and end here.
+  const openings = [...(wall.openings ?? [])]
+    .map((o) => ({ start: o.at - o.width / 2, end: o.at + o.width / 2 }))
+    .sort((a, b) => a.start - b.start);
   const runs: WallRun[] = [];
   let cursor = 0;
   let index = 0;
-  for (const opening of [...openings, { at: length, width: 0 }]) {
-    const runLength = Math.min(opening.at, length) - cursor;
+  for (const opening of [...openings, { start: length, end: length }]) {
+    const runLength = Math.min(opening.start, length) - cursor;
     if (runLength > 0.01) {
-      const mid = cursor + runLength / 2;
+      const mine = cutLow ? [] : holes.filter((hole) => hole.wallId === wall.id);
+      for (const piece of aroundHoles(cursor, cursor + runLength, height, mine)) {
+        const mid = (piece.from + piece.to) / 2;
+        runs.push({
+          key: `${wall.id}-${index}`,
+          centre: [x1 + (dx / length) * mid, z1 + (dz / length) * mid],
+          length: piece.to - piece.from,
+          angle,
+          thickness: wall.thickness,
+          height,
+          ...(piece.band === undefined ? {} : { band: piece.band }),
+        });
+        index += 1;
+      }
+    }
+    // A doorway in a full-height wall stops at a door head, with wall over it,
+    // so it reads as a door and not a slot cut up to the ceiling.
+    const span = Math.min(opening.end, length) - Math.max(opening.start, 0);
+    if (!cutLow && height > DOOR_HEAD && span > 0.01) {
+      const mid = Math.max(opening.start, 0) + span / 2;
       runs.push({
-        key: `${wall.id}-${index}`,
+        key: `${wall.id}-head-${index}`,
         centre: [x1 + (dx / length) * mid, z1 + (dz / length) * mid],
-        length: runLength,
+        length: span,
         angle,
         thickness: wall.thickness,
         height,
+        band: [DOOR_HEAD, height],
       });
       index += 1;
     }
-    cursor = Math.min(opening.at + opening.width, length);
+    cursor = Math.max(cursor, Math.min(opening.end, length));
   }
   return runs;
+}
+
+/**
+ * One stretch of wall with its windows taken out: the solid stretches either
+ * side at full height, and under and over each window a stretch that only
+ * draws the band below the sill and the band above the head.
+ */
+function aroundHoles(
+  from: number,
+  to: number,
+  height: number,
+  holes: readonly WallHole[],
+): { from: number; to: number; band?: readonly [number, number] }[] {
+  const inside = holes
+    .filter((hole) => hole.at > from && hole.at + hole.width < to && hole.top < height)
+    .sort((a, b) => a.at - b.at);
+  const pieces: { from: number; to: number; band?: readonly [number, number] }[] = [];
+  let cursor = from;
+  for (const hole of inside) {
+    if (hole.at > cursor + 0.01) pieces.push({ from: cursor, to: hole.at });
+    const end = hole.at + hole.width;
+    pieces.push({ from: hole.at, to: end, band: [0, hole.bottom] });
+    pieces.push({ from: hole.at, to: end, band: [hole.top, height] });
+    cursor = end;
+  }
+  if (to > cursor + 0.01) pieces.push({ from: cursor, to });
+  return pieces;
+}
+
+/** How far a window may sit off its wall's line and still be cut into it. */
+const WINDOW_REACH = 0.35;
+
+/**
+ * The windows that go right through a wall, so the street outside shows
+ * through the glass.
+ *
+ * `docs/QUALITY-BAR.md`: windows with frames and glass in every room, and a
+ * real outside view. A window is matched to the full-height wall it sits on
+ * by its position and the way it runs; one that sits on no such wall (or on
+ * a wall cut down for the camera) stays a window drawn on the wall.
+ */
+export function windowHoles(
+  walls: readonly WallDef[],
+  objects: readonly InteriorObjectDef[],
+  cut: ReadonlySet<string>,
+): WallHole[] {
+  const holes: WallHole[] = [];
+  for (const o of objects) {
+    if (o.kind !== 'window') continue;
+    const turn = ((o.rotation % 180) + 180) % 180;
+    if ((turn !== 0 && turn !== 90) || o.width < o.depth) continue;
+    const alongX = turn === 0;
+    const bottom = o.elevation ?? 0;
+    for (const wall of walls) {
+      if (wall.kind !== 'exterior' || cut.has(wall.id)) continue;
+      const [fx, fz] = wall.from;
+      const [tx, tz] = wall.to;
+      const runsX = Math.abs(tz - fz) < 0.01;
+      const runsZ = Math.abs(tx - fx) < 0.01;
+      if (alongX ? !runsX : !runsZ) continue;
+      if (Math.abs(alongX ? o.z - fz : o.x - fx) > WINDOW_REACH) continue;
+      const length = Math.hypot(tx - fx, tz - fz);
+      const centre = ((o.x - fx) * (tx - fx) + (o.z - fz) * (tz - fz)) / length;
+      const at = centre - o.width / 2;
+      if (at < 0.05 || at + o.width > length - 0.05) continue;
+      holes.push({ wallId: wall.id, at, width: o.width, bottom, top: bottom + o.height });
+      break;
+    }
+  }
+  return holes;
 }
 
 interface Bounds {
@@ -119,7 +232,7 @@ function clipToBounds(wall: WallDef, bounds: Bounds): WallDef {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const openings = (wall.openings ?? [])
     .map((o) => ({ at: o.at - trimmedStart, width: o.width }))
-    .filter((o) => o.at + o.width > 0 && o.at < length);
+    .filter((o) => o.at + o.width / 2 > 0 && o.at - o.width / 2 < length);
   return { ...wall, from, to, openings };
 }
 
@@ -281,38 +394,52 @@ function wallParts(run: WallRun, finish: WallFinish): Part[] {
 
   const full = h > LOW_HEIGHT + 0.001;
   const rail = full ? Math.min(finish.dado, h - 0.4) : h - WALL_TRIM.cornice - RAIL_THICKNESS;
-  const upper = h - rail - RAIL_THICKNESS - WALL_TRIM.cornice;
-  const parts: Part[] = [
-    box(finish.lower, [0, rail / 2, 0], [l, rail, t]),
-    box(finish.trim, [0, rail + RAIL_THICKNESS / 2, 0], [l, RAIL_THICKNESS, t + 0.03]),
+  const [low, high] = run.band ?? [0, h];
+  /*
+   * Every layer of the wall as a span of height, each clipped to the band
+   * this run draws: a stretch under a window keeps its skirting and its
+   * lower finish, a stretch over one keeps its plaster and its cornice, and
+   * the rail lines up across the window because it is the same rail.
+   */
+  const layers: (readonly [string, number, number, number])[] = [
+    [finish.lower, 0, rail, t],
+    [finish.trim, rail, rail + RAIL_THICKNESS, t + 0.03],
     // Skirting at the floor and a cornice band at the top.
-    box(finish.trim, [0, WALL_TRIM.skirting / 2, 0], [l, WALL_TRIM.skirting, t + 0.035]),
-    box(finish.trim, [0, h - WALL_TRIM.cornice / 2, 0], [l, WALL_TRIM.cornice, t + 0.045]),
+    [finish.trim, 0, WALL_TRIM.skirting, t + 0.035],
+    [finish.trim, h - WALL_TRIM.cornice, h, t + 0.045],
+    [finish.upper, rail + RAIL_THICKNESS, h - WALL_TRIM.cornice, t],
   ];
-  if (upper > 0.01) {
-    parts.push(box(finish.upper, [0, rail + RAIL_THICKNESS + upper / 2, 0], [l, upper, t]));
-  }
   // A bumper rail stands proud of both faces, where a trolley would hit.
   if (finish.bumper !== undefined && finish.bumper.at < h - 0.1) {
-    parts.push(box(finish.bumper.colour, [0, finish.bumper.at, 0], [l, 0.07, t + 0.07]));
+    const { at, colour } = finish.bumper;
+    layers.push([colour, at - 0.035, at + 0.035, t + 0.07]);
   }
   // The wayfinding stripe, only on a wall tall enough to carry it.
   if (finish.stripe !== undefined && full) {
     const { at, height, colour } = finish.stripe;
-    parts.push(box(colour, [0, at, 0], [l, height, t + 0.012]));
+    layers.push([colour, at - height / 2, at + height / 2, t + 0.012]);
+  }
+  const parts: Part[] = [];
+  for (const [colour, from, to, depth] of layers) {
+    const bottom = Math.max(from, low);
+    const top = Math.min(to, high);
+    if (top - bottom > 0.005) {
+      parts.push(box(colour, [0, (bottom + top) / 2, 0], [l, top - bottom, depth]));
+    }
   }
   if (!finish.grooves) return parts;
   // Vertical panel grooves on the wainscot, as docs/VISUAL_TARGET.md asks:
   // a darker inset every half metre, cut through both faces.
-  const grooveTop = rail - WALL_TRIM.skirting;
+  const grooveBottom = Math.max(WALL_TRIM.skirting, low);
+  const grooveTop = Math.min(rail, high);
   const count = Math.floor(l / WALL_TRIM.grooveSpacing);
-  for (let i = 1; i <= count; i += 1) {
+  for (let i = 1; i <= count && grooveTop - grooveBottom > 0.01; i += 1) {
     const x = -l / 2 + (i * l) / (count + 1);
     parts.push(
       box(
         WALL_TRIM.grooveColour,
-        [x, WALL_TRIM.skirting + grooveTop / 2, 0],
-        [WALL_TRIM.grooveWidth, grooveTop, t + WALL_TRIM.grooveDepth],
+        [x, (grooveBottom + grooveTop) / 2, 0],
+        [WALL_TRIM.grooveWidth, grooveTop - grooveBottom, t + WALL_TRIM.grooveDepth],
       ),
     );
   }
@@ -376,11 +503,17 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
   /** The ones cut down to a lip, whose fixtures have to go with them. */
   const cutWalls = useMemo(() => walls.filter((wall) => occludes(wall, bounds)), [walls, bounds]);
 
+  /** The windows cut through a wall, so the street shows through them. */
+  const holes = useMemo(
+    () => windowHoles(walls, apartment.objects, new Set(cutWalls.map((wall) => wall.id))),
+    [walls, apartment.objects, cutWalls],
+  );
+
   const structure = useMemo<PlacedPart[]>(() => {
     const world = new Matrix4();
     const flat: Part[] = [...slab(bounds), ...visible.flatMap(roomFloor)];
     const placed = placeParts(flat, world);
-    const runs = walls.flatMap((wall) => wallRuns(wall, occludes(wall, bounds)));
+    const runs = walls.flatMap((wall) => wallRuns(wall, occludes(wall, bounds), holes));
     for (const run of runs) {
       placed.push(
         ...placeParts(
@@ -389,8 +522,44 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
         ),
       );
     }
+    /*
+     * The ceiling, cut. Over every wall the camera looks at rather than over,
+     * the slab of the floor above sits on the wall top and runs a little into
+     * the room, the way a section through a real building shows it. The rest
+     * of the ceiling is lifted away for the camera (`docs/QUALITY-BAR.md`:
+     * ceilings indoors, faded only for an overhead camera).
+     */
+    for (const wall of walls) {
+      if (wall.kind !== 'exterior' || occludes(wall, bounds)) continue;
+      const [x1, z1] = wall.from;
+      const [x2, z2] = wall.to;
+      const length = Math.hypot(x2 - x1, z2 - z1);
+      if (length < 0.05) continue;
+      placed.push(
+        ...placeParts(
+          [
+            /* Concrete in section, with the dark line the floor slab has. */
+            box(
+              CEILING.colour,
+              [0, EXTERIOR_HEIGHT + CEILING.slab / 2, 0],
+              [length + wall.thickness, CEILING.slab, wall.thickness + CEILING.reach * 2],
+            ),
+            ...[-1, 1].map((side) =>
+              box(
+                FLOOR.slabEdge,
+                [0, EXTERIOR_HEIGHT + 0.012, side * (CEILING.reach + wall.thickness / 2 + 0.002)],
+                [length + wall.thickness, 0.024, 0.01],
+              ),
+            ),
+          ],
+          new Matrix4()
+            .makeRotationY(Math.atan2(-(z2 - z1), x2 - x1))
+            .setPosition((x1 + x2) / 2, 0, (z1 + z2) / 2),
+        ),
+      );
+    }
     return placed;
-  }, [apartment.finish, bounds, visible, walls]);
+  }, [apartment.finish, bounds, visible, walls, holes]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));

@@ -144,6 +144,24 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
     fallbackForward: 0.16,
     upright: false,
   },
+  /*
+   * One foot each, for a pair of boots: a boot on each foot steps with it,
+   * where a pair hung on one foot walked the other through its own toe.
+   */
+  'foot-left': {
+    joints: ['mixamorigLeftFoot', 'mixamorig:LeftFoot', 'LeftFoot', 'foot_l'],
+    offset: [0, -0.06, 0.04],
+    fallbackHeight: 0,
+    fallbackForward: 0.03,
+    upright: true,
+  },
+  'foot-right': {
+    joints: ['mixamorigRightFoot', 'mixamorig:RightFoot', 'RightFoot', 'foot_r'],
+    offset: [0, -0.06, 0.04],
+    fallbackHeight: 0,
+    fallbackForward: 0.03,
+    upright: true,
+  },
   feet: {
     joints: ['mixamorigLeftFoot', 'mixamorig:LeftFoot', 'mixamorigHips', 'Hips', 'root'],
     offset: [0, 0, 0],
@@ -572,4 +590,93 @@ export function followFit(
   piece.quaternion.copy(TURNED);
   SHIFT.copy(offset).applyQuaternion(TURNED);
   piece.position.copy(POSITION).add(SHIFT);
+}
+
+/**
+ * The part of the body a piece of work kit is measured against.
+ *
+ * - `trunk`: the chest and belly, for a tabard, a coat, an apron, a lanyard.
+ * - `waist`: the top of the hips, for a belt.
+ * - `foot-left` / `foot-right`: one foot each, for a pair of boots.
+ */
+export type KitPart = 'trunk' | 'waist' | 'foot-left' | 'foot-right';
+
+/** The socket each part hangs from: the joint its measurement is taken against. */
+export const KIT_SOCKET: Readonly<Record<KitPart, string>> = {
+  trunk: 'chest',
+  waist: 'hips',
+  'foot-left': 'foot-left',
+  'foot-right': 'foot-right',
+};
+
+/** The bones whose skin counts as each part, besides the joint itself. */
+const KIT_BONES: Readonly<Record<KitPart, readonly string[]>> = {
+  trunk: TRUNK_BONES,
+  waist: ['mixamorigHips', 'mixamorig:Hips', 'Hips', 'hips'],
+  'foot-left': ['mixamorigLeftToeBase', 'mixamorig:LeftToeBase', 'LeftToeBase'],
+  'foot-right': ['mixamorigRightToeBase', 'mixamorig:RightToeBase', 'RightToeBase'],
+};
+
+/** How much of a skin weight makes a vertex part of the foot or the hips. */
+const LIMB_WEIGHT = 0.5;
+
+export interface KitFit {
+  /**
+   * From the joint to the piece's origin, in the character's space: the
+   * middle of the trunk, the top of the hips, or the sole under a foot.
+   */
+  readonly offset: Vec3;
+  /** Across, up and front to back, in metres, as measured. */
+  readonly size: Vec3;
+  /** The joint's turn in the pose this was measured in. See `HeadFit`. */
+  readonly bindTurn: Quaternion;
+}
+
+const kitCache = new Map<KitPart, WeakMap<object, KitFit | null>>();
+
+/**
+ * Where a piece of work kit sits on this raccoon, measured off his skin.
+ *
+ * The same instrument as `headFit` and `backFit`, for the same reason: a
+ * tabard at a fixed distance in front of the chest joint floats off a slim
+ * raccoon and disappears into a round one, and nineteen bodies are too many
+ * to tune by hand. The front is the furthest skin forward at any height —
+ * the belly, on most of the cast — so a flat panel lies on it rather than
+ * through it.
+ */
+export function kitFit(root: Object3D, joint: Object3D, part: KitPart): KitFit | null {
+  const mesh = firstSkinned(root);
+  if (mesh === null) return null;
+  let cache = kitCache.get(part);
+  if (cache === undefined) {
+    cache = new WeakMap();
+    kitCache.set(part, cache);
+  }
+  const known = cache.get(mesh.geometry);
+  if (known !== undefined) return known;
+  const weight = part === 'trunk' ? BACK_WEIGHT : LIMB_WEIGHT;
+  const cloud = boneCloud(mesh, root, joint, weight, KIT_BONES[part]);
+  if (cloud === null) {
+    cache.set(mesh.geometry, null);
+    return null;
+  }
+  const { xs, ys, zs, jointAt, bindTurn } = cloud;
+  const left = quantile([...xs], 0.05);
+  const right = quantile([...xs], 0.95);
+  /* The furthest skin forward and back, less a stray tuft. */
+  const front = quantile([...zs], 0.97);
+  const back = quantile([...zs], 0.03);
+  const low = quantile([...ys], part === 'trunk' ? 0.1 : 0.02);
+  const high = quantile([...ys], part === 'trunk' ? 0.9 : 0.97);
+  /* Where the piece's origin goes: the middle of the trunk, the top of the
+     hips where a belt is buckled, the sole of the foot. */
+  const originY =
+    part === 'trunk' ? (low + high) / 2 : part === 'waist' ? low + (high - low) * 0.8 : low;
+  const fit: KitFit = {
+    offset: [(left + right) / 2 - jointAt.x, originY - jointAt.y, (front + back) / 2 - jointAt.z],
+    size: [right - left, high - low, front - back],
+    bindTurn,
+  };
+  cache.set(mesh.geometry, fit);
+  return fit;
 }

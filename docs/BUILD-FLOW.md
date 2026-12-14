@@ -8,16 +8,16 @@ A modern city that looks like a high-end third-person city game, with our own ra
 
 ## What we match
 
-Study these before every scene. Each hand-back names the reference its screenshot sits beside.
+Study these before every scene. Board crops live in `docs/refs/benchmark/2026-12-14-high-gen/`, the others in `docs/refs/benchmark/2026-12-14-quality-bar/`. Districts and their kits: `docs/design/DISTRICT-KITS.md`. Lane 9's study per category: `docs/research/`. Each hand-back names the reference its screenshot sits beside.
 
-| Category (image 3, `ref-six-category-board.jpg`)                | Our references                                                             | Where it applies                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
-| City scale: broad, open, inhabited                              | `benchmark/2026-12-14-quality-bar/ref-skyline-boulevard.jpg`, video frames | Skyline from every street, the map, the opening   |
-| Street-level realism: detail, pedestrians, crossings, wet light | `ref-downtown-crossing.jpg`, video frames                                  | Every road and crossing                           |
-| Commercial district and public space                            | `ref-plaza-car.jpg`, `ref-plaza-signage.jpg`, `ref-plaza-bollards.jpg`     | Tower Quay, the plaza complex, the mall           |
-| Everyday neighbourhood streets                                  | `ref-residential-street.jpg`                                               | Mixed streets with homes and corner shops         |
-| Nightlife and restaurants                                       | `ref-night-corner-cafe.jpg`                                                | Restaurant rows, clubs, night lighting            |
-| Residential architecture                                        | **`benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`**           | **Every home. This is the ROOMATE architecture.** |
+| Category (image 3, `ref-six-category-board.jpg`)                | Our references                                                                                                    | Where it applies                                  |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| City scale: broad, open, inhabited                              | `high-gen/ref-board-city-scale.jpg`, `benchmark/2026-12-14-quality-bar/ref-skyline-boulevard.jpg`, video frames   | Skyline from every street, the map, the opening   |
+| Street-level realism: detail, pedestrians, crossings, wet light | `high-gen/ref-board-street-level.jpg`, `ref-downtown-crossing.jpg`, video frames                                  | Every road and crossing                           |
+| Commercial district and public space                            | `high-gen/ref-board-commercial-plaza.jpg`, `ref-plaza-car.jpg`, `ref-plaza-signage.jpg`, `ref-plaza-bollards.jpg` | Tower Quay, the plaza complex, the mall           |
+| Everyday neighbourhood streets                                  | `high-gen/ref-neighbourhood-evening.jpg` (warm evening, parked cars, hedges, mixed shops)                         | Mixed streets with homes and corner shops         |
+| Nightlife and restaurants                                       | `high-gen/ref-board-nightlife.jpg`, `ref-night-corner-cafe.jpg`                                                   | Restaurant rows, clubs, night lighting            |
+| Residential architecture                                        | **`benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`**                                                  | **Every home. This is the ROOMATE architecture.** |
 
 Our own and unchanged: the approved raccoons and their T-poses, barefoot by default, the humour, the game rules. **Never** another game's assets, names, logos or layouts. **Never** a real brand.
 
@@ -74,6 +74,27 @@ Our own and unchanged: the approved raccoons and their T-poses, barefoot by defa
 | **11 Commerce and brands (new)**           | The brand bible; the plaza complex (mall podium, food court, cinema, car park below, plaza above); restaurants, shops, cafes, bars and clubs, each stocked with workers and customers; signage and shopfronts; menus and stock through the real wallet                                             | `world/venue/` shopfronts and commerce, `content/brands/`, `content/shop.ts`, `content/city/` venues                    |
 | **12 Vehicles, traffic and parking (new)** | Vehicle set (CC0; Meshy only through Lane 3), traffic on roads with lights, parked cars, taxis and buses, the full lifecycle (walk up, door, sit, drive, park, exit), car parks and garages in use, fuel station, dealership                                                                       | `world/vehicle/`, `sim/vehicle`, `content/vehicle/`                                                                     |
 
+**Added 14 December late night: six more lanes** (`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, images in `docs/refs/benchmark/2026-12-14-next-gen/`):
+
+| Lane                               | Owns                                                                                                                                                                                                                                                                                                                                                   | Main folders                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| **13 Nightlife and entertainment** | The nightlife quarter (neon boulevard, club street), clubs with entry rules, queue, security, DJ booth, dance floor, bar and light shows, rooftop lounges, a live music venue, late-night food, an events system (discover, tickets through the wallet, attend). Clubs and bars move here from Lane 11; brand marks still come from Lane 11's pipeline | `world/nightlife/`, `content/nightlife/`, `sim/events` |
+| **14 Rail and transit network**    | Trains, a metro or monorail on viaducts, stations (architecture, ticket machines, departure boards, platforms, waiting areas), boarding, journeys and arrivals on a connected network, bus routes, stops and the bus terminal, the ferry. Trains, buses as a network and the ferry move here from Lanes 1 and 12                                       | `world/rail/`, `content/rail/`, `sim/transit`          |
+| **15 Map and navigation**          | The map as a product: city, district, local and destination levels, search, filters, nearby first, the place panel, real distance and time, "Go here", confirm, transport options computed from the real network, the journey flow and arrival. Owns the one destination registry the world and the map both read. The map moves here from Lane 5      | `map/`, `content/destinations.ts`, `sim/navigation`    |
+| **16 Sound and atmosphere**        | Ambience per district and per interior, traffic, rain and wind, shop and restaurant rooms, club music (original or properly licensed), stations and the airport, spatial audio, one sound intake with licences checked, the mix. Controls stay silent                                                                                                  | `audio/`, `content/audio.ts`, `assets/audio`           |
+| **17 City life**                   | Pedestrians with schedules and destinations, groups and families, delivery and maintenance workers, street vendors, security staff, people waiting for transport, reactions to events, birds and animals, crowd detail by distance. Crowds and animals move here from Lane 3; inside venues it uses Lane 1's people-in-a-place system                  | `world/life/`, `sim/ai/crowd`, `content/life/`         |
+| **18 Recreation and activities**   | Sports centre, football, basketball and tennis courts, gym workouts, swimming pools, beach and water activities, bowling, an arcade, cinema showings, parks activities, rooftop events, parachuting as a full experience (plane, jump, descent, landing)                                                                                               | `world/activity/`, `sim/activity`, `content/activity/` |
+
+**New districts** (Lane 2 lays them out, the owning lanes fill them), adding to the seven Riverside districts and keeping Market Row, Lampside, The Green, Saltmere and Number 14 as they are named:
+
+- an airport district with a tower, terminal, apron, rail link and car parks (Lanes 1, 14, 10);
+- a gated villa estate of modern homes with roof terraces and pools (Lane 10);
+- a nightlife quarter (Lane 13);
+- a pedestrian retail street with planters, umbrellas, kiosks and crowds (Lane 11);
+- a waterfront with a ferry pier and beach activities (Lanes 14, 18).
+
+**Machine rule for every lane:** this machine has 4 CPUs and 15 GB shared by every lane. Run every typecheck, lint, test, e2e and build through `tools/dev/heavy.sh` (two at a time across all lanes), and start `vite` only to shoot, then stop it.
+
 Folders shared by two lanes: the lane named first in the table edits them, and the other asks through the coordinator. When a lane needs a change in a folder it does not own, it says so in its hand-back. It never edits another lane's work in progress.
 
 ## Phases and gates
@@ -106,7 +127,7 @@ Folders shared by two lanes: the lane named first in the table edits them, and t
 2. Lane 9 writes a critique, and the lanes fix it.
 3. Only then does the founder see it.
 
-**Gate for every hand-back:**
+**Gate for every hand-back** (also: outdoor work shot by day and by night; draw calls, triangles and texture memory reported for the scene):
 
 - The coordinator opens the screenshots beside the named reference, and asks: **would anyone tell this is a life-sim from this frame?**
 - It is sent back if it has any of these:

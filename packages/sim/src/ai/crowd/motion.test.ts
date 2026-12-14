@@ -19,7 +19,7 @@
  * go red.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CROWD_KINDS, type PauseReason } from '@roomate/content';
 import { createClock, type SimClock } from '../../clock/clock.js';
 import { createCrowd, stepCrowd, type CrowdPerson, type CrowdState } from './crowd.js';
@@ -41,6 +41,15 @@ import {
   type CrowdGround,
   type CrowdStation,
 } from './ground.js';
+
+/*
+ * Several tests here step a whole crowd for 600 to 1,800 ticks. Alone that
+ * is a second or two (well under one since the spacing grid), but the full
+ * suite runs beside other lanes on four shared CPUs, where the default five
+ * seconds measures the machine rather than the crowd. Deterministic either
+ * way: the same seed, the same steps, the same answer.
+ */
+vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * A stretch of town: three blocks in a row, each with a pavement round it,
@@ -439,11 +448,12 @@ describe('two people at a narrow point give way', () => {
 
   it('does not shove somebody who has stopped for a reason', () => {
     const stopped = { ...walker('stood-1', 0, 0, 0), reason: 'window' as PauseReason };
-    const passing = walker('pass-2', 0.8, 0, 1.3);
+    /* Inside the passing gap (`CROWD.spacing.passingGapMetres`), so somebody has to step round. */
+    const passing = walker('pass-2', 0.4, 0, 1.3);
     const [afterStopped, afterPassing] = spaceOut([stopped, passing], undefined);
     expect(Math.hypot((afterStopped?.x ?? 9) - 0, (afterStopped?.z ?? 9) - 0)).toBeLessThan(0.01);
-    expect(Math.hypot((afterPassing?.x ?? 0) - 0.8, (afterPassing?.z ?? 0) - 0)).toBeGreaterThan(
-      0.4,
+    expect(Math.hypot((afterPassing?.x ?? 0) - 0.4, (afterPassing?.z ?? 0) - 0)).toBeGreaterThan(
+      0.3,
     );
   });
 

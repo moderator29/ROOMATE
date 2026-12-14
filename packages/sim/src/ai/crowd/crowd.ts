@@ -66,7 +66,7 @@ import {
 } from './routine.js';
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
-import { capStations } from './stationCap.js';
+import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -185,6 +185,11 @@ export interface CrowdState {
    * never jumped: a gap opens at walking pace.
    */
   readonly spread: Readonly<Record<string, SpreadOffset>>;
+  /**
+   * Who is standing at which post outside which station (`posts.ts`), so
+   * nobody already there is moved along by somebody arriving.
+   */
+  readonly posts: Readonly<Record<string, CrowdPost>>;
   readonly rng: RngState;
 }
 
@@ -220,6 +225,7 @@ export function createCrowd(
     queues: {},
     rejoining: [],
     spread: {},
+    posts: {},
     rng: createRng(seedFromString(`${seed}:crowd`)),
   };
 }
@@ -595,8 +601,8 @@ interface Candidate {
   readonly distance: number;
   /** The stop this span is heading for: what decides whether they are at work. */
   readonly stop: StopKind;
-  /** Standing at the end of the leg rather than on the way to it. */
-  readonly atStop: boolean;
+  /** Arrived and staying, rather than on the way: who needs a post. */
+  readonly staying: boolean;
   tier: CrowdTier;
 }
 
@@ -673,7 +679,7 @@ export function stepCrowd(
       pose,
       distance,
       stop: found.span.kind,
-      atStop: !found.walking,
+      staying: !found.walking,
       tier,
     });
   });
@@ -688,6 +694,58 @@ export function stepCrowd(
   nearOrder.slice(CROWD.tiers.nearBudget).forEach((candidate) => {
     candidate.tier = 'middle';
   });
+
+  /*
+   * Everybody who has arrived somewhere stands at a post, and a place that
+   * is full is a place they have gone inside (`posts.ts`). Somebody paused
+   * on the way — at a kerb, a window — joins a short line back along the
+   * way they came, so a busy corner is a line, not a knot. A mind gets a
+   * post as well, because a mind following its routine walks to the
+   * routine's own pose — so it walks to its post, rather than being put
+   * there.
+   */
+  const arrivals: Arrival[] = [];
+  for (const candidate of candidates) {
+    const { pose, citizen } = candidate;
+    if (candidate.staying) {
+      arrivals.push(stationArrival(state.ground, citizen.id, pose.span.to, pose.span.kind));
+    } else if (pose.reason !== null && candidate.tier === 'middle') {
+      arrivals.push(
+        waitArrival(state.ground, citizen.id, pose.x, pose.z, pose.heading, pose.reason),
+      );
+    }
+  }
+  const handed = assignPosts(arrivals, state.posts);
+  indoors += handed.inside.size;
+  /*
+   * The shift onto, off or between posts is carried in the eased offset
+   * rather than drawn as a jump: somebody who arrives at a door steps along
+   * to their post at the easing's own walking pace. Only for somebody who
+   * was drawn in the middle tier last step; anybody new to the street is
+   * simply where they are, and a mind walks itself.
+   */
+  const spreadIn: Record<string, SpreadOffset> = { ...state.spread };
+  const placed: Candidate[] = [];
+  for (const candidate of candidates) {
+    const id = candidate.citizen.id;
+    if (handed.inside.has(id)) continue;
+    const post = handed.posts[id];
+    const held = state.posts[id];
+    const pose = post === undefined ? candidate.pose : { ...candidate.pose, x: post.x, z: post.z };
+    if (candidate.tier === 'middle' && state.tiers[id] === 'middle') {
+      const fromX = held?.x ?? candidate.pose.x;
+      const fromZ = held?.z ?? candidate.pose.z;
+      const shiftX = fromX - pose.x;
+      const shiftZ = fromZ - pose.z;
+      if (Math.abs(shiftX) > 1e-6 || Math.abs(shiftZ) > 1e-6) {
+        const was = spreadIn[id] ?? { x: 0, z: 0 };
+        spreadIn[id] = { x: was.x + shiftX, z: was.z + shiftZ };
+      }
+    }
+    placed.push(pose === candidate.pose ? candidate : { ...candidate, pose });
+  }
+  candidates.length = 0;
+  candidates.push(...placed);
 
   const tiers: Record<string, CrowdTier> = {};
   for (const candidate of candidates) tiers[candidate.citizen.id] = candidate.tier;
@@ -809,37 +867,17 @@ export function stepCrowd(
       reason: pausing ? candidate.pose.reason : null,
     });
   }
-  /* A few at each stop; the rest browse the frontage either side (`stationCap.ts`). */
-  const walkers = candidates.filter(
-    (candidate) =>
-      candidate.atStop &&
-      candidate.pose.activity !== 'walking' &&
-      !(candidate.tier === 'near' && nearIds.has(candidate.citizen.id)),
-  );
-  const overflow = capStations(
-    state.ground,
-    walkers.map((candidate) => ({
-      stationId: candidate.pose.span.to.id,
-      arriveMinute: candidate.pose.span.arriveMinute,
-      index: candidate.citizen.index,
-    })),
-  );
   for (const candidate of candidates) {
     if (candidate.tier === 'near' && nearIds.has(candidate.citizen.id)) continue;
     const easing = blended.get(candidate.citizen.id);
-    const moved = overflow.get(candidate.citizen.index);
-    const clear = outOfBlocks(
-      blocks,
-      easing?.x ?? moved?.x ?? candidate.pose.x,
-      easing?.z ?? moved?.z ?? candidate.pose.z,
-    );
+    const clear = outOfBlocks(blocks, easing?.x ?? candidate.pose.x, easing?.z ?? candidate.pose.z);
     people.push({
       id: candidate.citizen.id,
       index: candidate.citizen.index,
       tier: 'middle',
       x: clear.x,
       z: clear.z,
-      facing: easing?.facing ?? moved?.facing ?? candidate.pose.facing,
+      facing: easing?.facing ?? candidate.pose.facing,
       /*
        * The pose's own speed, not the person's nominal pace: the walk plan
        * says how fast this metre of this walk is being covered, and the
@@ -906,13 +944,7 @@ export function stepCrowd(
     }
   }
 
-  const spaced = easeSpread(
-    people,
-    spaceOut(people, blocks),
-    state.spread,
-    input.dtSeconds,
-    blocks,
-  );
+  const spaced = easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks);
   const snapshot: CrowdSnapshot = {
     people: spaced.people,
     flows: [...flows.entries()]
@@ -937,6 +969,7 @@ export function stepCrowd(
       queues: work.queues,
       rejoining: stillRejoining,
       spread: spaced.spread,
+      posts: handed.posts,
       rng: work.rng,
     },
     snapshot,

@@ -116,6 +116,48 @@ describe('the sim clock across a reload', () => {
     expect(simNow()).toEqual(createClock());
   });
 
+  it('hands the flat its household and needs with the clock, not an empty home', () => {
+    const household = {
+      balance: 41_000,
+      cleanliness: 63,
+      rentPaidThroughDay: 7,
+      choresDone: 4,
+      lateFeesMinor: 0,
+    };
+    const needs = { hunger: 71, energy: 55, hygiene: 80, social: 40, sanity: 66 };
+    setClock(createClock(5, 18));
+    /* The flat wrote later than the last whole minute this file saw. */
+    disk.set(
+      'roomate.flat.v1',
+      JSON.stringify({ clock: { day: 5, minuteOfDay: 18 * 60 + 9.5 }, household, needs }),
+    );
+    reload();
+    const game = useGameStore.getState();
+    expect(formatClock(game.clock)).toBe('18:09');
+    expect(game.household).toEqual(household);
+    expect(game.needs).toEqual(needs);
+  });
+
+  it('picks up a flat save written before this file existed', () => {
+    disk.set(
+      'roomate.flat.v1',
+      JSON.stringify({
+        clock: { day: 8, minuteOfDay: 600 },
+        household: {
+          balance: 100,
+          cleanliness: 50,
+          rentPaidThroughDay: 7,
+          choresDone: 0,
+          lateFeesMinor: 0,
+        },
+        needs: { hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 },
+      }),
+    );
+    reload();
+    expect(useGameStore.getState().clock).toEqual({ day: 8, minuteOfDay: 600 });
+    expect(useGameStore.getState().household.balance).toBe(100);
+  });
+
   it('treats a damaged file as no file', () => {
     expect(
       parseSimClockSave({ clock: { day: 0, minuteOfDay: 5, savedAtMs: 1 }, holds: [] }),

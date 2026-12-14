@@ -16,9 +16,12 @@ import { CLOCK } from '@roomate/content';
 import { simClockSaveSchema, type SimClockSave } from '@roomate/shared';
 import {
   clockPhase,
+  createHousehold,
+  createNeeds,
   holdNights,
   holdStanding,
   isSaneSavedClock,
+  minuteCount,
   keepHold,
   restoreClock,
   saveClock,
@@ -30,6 +33,7 @@ import {
 } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled } from '../perf/stats.ts';
+import { readFlatSave, writeFlatSave } from './flatSave.ts';
 
 const STORAGE_KEY = 'roomate.simclock.v1';
 
@@ -155,12 +159,45 @@ export const useSimClockSave = create<SimClockSaveStore>((set, get) => ({
  */
 export function startSimClockSave(nowMs: () => number = Date.now): () => void {
   const saved = read();
+  const flat = readFlatSave();
   if (saved !== null) {
-    const restored = restoreClock(saved.clock, nowMs());
+    /*
+     * The flat keeps its own save of the day (`flatSave.ts`), written while
+     * the flat is on screen; this one is written wherever the clock moves.
+     * Whichever is later is the minute the player left on, and the time away
+     * is counted from this file's stamp, the only one that has one.
+     */
+    const left =
+      flat !== null && minuteCount(flat.clock) > minuteCount(saved.clock)
+        ? { ...saved.clock, day: flat.clock.day, minuteOfDay: flat.clock.minuteOfDay }
+        : saved.clock;
+    const restored = restoreClock(left, nowMs());
     const holds = saved.holds.filter((h) => holdStanding(h, restored.clock) !== 'lapsed');
     useSimClockSave.setState({ holds, restored, lastSaved: restored.clock });
-    useGameStore.getState().patch({ clock: restored.clock, phase: clockPhase(restored.clock) });
+    /*
+     * The household and the needs go in with the clock. The flat treats a
+     * started clock in the store as "the day is already running in this
+     * tab" and takes all three from the store, so handing it the clock alone
+     * would hand it an empty household.
+     */
+    useGameStore.getState().patch({
+      clock: restored.clock,
+      phase: clockPhase(restored.clock),
+      household: flat?.household ?? createHousehold(),
+      needs: flat?.needs ?? createNeeds(),
+    });
+    if (flat !== null) writeFlatSave({ ...flat, clock: restored.clock });
     write(restored.clock, holds, nowMs());
+  } else if (flat !== null) {
+    /* A save from before this file existed: the flat's own, with no stamp. */
+    useGameStore.getState().patch({
+      clock: flat.clock,
+      phase: clockPhase(flat.clock),
+      household: flat.household,
+      needs: flat.needs,
+    });
+    useSimClockSave.setState({ lastSaved: flat.clock });
+    write(flat.clock, [], nowMs());
   }
 
   const keep = (): void => {

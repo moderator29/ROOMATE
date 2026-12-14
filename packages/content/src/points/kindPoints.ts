@@ -136,6 +136,8 @@ export const KIND_POINTS: Readonly<Partial<Record<PieceKind, readonly KindPointD
   banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
   'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],
   'park-bench': [seatRow(BENCH_Y, 0.62, 0.08)],
+  /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
+  'gate-seats': [seatRow(0.46, 0.6, 0)],
   'dining-bench': [seatRow(SEAT_Y, 0.6, 0.05)],
   'picnic-table': [
     seat(BENCH_Y, { v: 1, dv: -0.15, facing: 180, row: { pitch: 0.62, inset: 0.1 } }),
@@ -254,6 +256,7 @@ export const KINDS_WITH_A_SEAT: readonly PieceKind[] = [
   'pouf',
   'park-chair',
   'waiting-bench',
+  'gate-seats',
   'wheelchair',
   'exam-stool',
   'exam-bed',

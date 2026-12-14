@@ -34,7 +34,7 @@ export interface RestoredClock {
  * the wallet already use (`day * 1440 + minuteOfDay`), so a hold can be
  * compared with any of them.
  */
-export function wholeMinute(clock: SimClock): number {
+export function minuteCount(clock: SimClock): number {
   return Math.floor(clock.day * CLOCK.minutesPerDay + clock.minuteOfDay);
 }
 
@@ -90,7 +90,7 @@ export function restoreClock(saved: SavedClock, nowMs: number): RestoredClock {
  */
 export function shouldSaveClock(last: SimClock | null, now: SimClock): boolean {
   if (last === null) return true;
-  const moved = wholeMinute(now) - wholeMinute(last);
+  const moved = minuteCount(now) - minuteCount(last);
   return moved >= CLOCK_SAVE.saveEveryMinutes || moved < 0;
 }
 
@@ -112,7 +112,7 @@ export interface ClockHold {
 export type HoldStanding = 'upcoming' | 'active' | 'lapsed';
 
 export function holdStanding(hold: ClockHold, clock: SimClock): HoldStanding {
-  const now = wholeMinute(clock);
+  const now = minuteCount(clock);
   if (now < hold.fromMinute) return 'upcoming';
   return now < hold.untilMinute ? 'active' : 'lapsed';
 }
@@ -132,7 +132,7 @@ export function holdNights(
 ): ClockHold | null {
   if (!Number.isInteger(nights) || nights < 1) return null;
   const dayStart = clock.day * CLOCK.minutesPerDay;
-  const fromMinute = Math.max(wholeMinute(clock), dayStart + checkInHour * 60);
+  const fromMinute = Math.max(minuteCount(clock), dayStart + checkInHour * 60);
   const untilMinute = dayStart + nights * CLOCK.minutesPerDay + checkOutHour * 60;
   return untilMinute > fromMinute ? { id, kind, fromMinute, untilMinute } : null;
 }

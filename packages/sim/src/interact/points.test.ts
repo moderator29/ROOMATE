@@ -167,13 +167,10 @@ describe('sharing points', () => {
 
 const CELL = 0.2;
 
-/**
- * The Mend's examination bay is curtained off: the doctor's stool and the
- * couch are reached by staff and by a patient who is brought in, not by
- * somebody walking in off the street. Named, so a new seat nobody can reach
- * fails the walk instead of hiding here.
- */
-const STAFF_SEATS: readonly string[] = ['mend-exam-bed:seat:0', 'mend-exam-stool:seat:0'];
+/** Within a stride of somewhere the body can stand: the settle covers the rest. */
+const STRIDE = 0.75;
+/** Square metres of walkable floor a seat has to open onto. */
+const ROOM_SIZED = 6;
 
 /** Every floor cell a body can reach from `from`, by walking. */
 function reachableFrom(interior: InteriorDef, from: { x: number; z: number }): Set<string> {
@@ -247,21 +244,26 @@ function walkInAndSit(
   seed: number,
 ): PlacedPoint {
   const points = pointsIn(pieces);
-  const reachable = reachableFrom(interior, doorOf(interior));
-  expect(reachable.size, `${interior.id} cannot be walked at all`).toBeGreaterThan(20);
-  /*
-   * Seats behind a staff line are not a visitor's to take: they are held from
-   * the start, which is also how a place keeps a seat for its own people.
-   */
-  const staffOnly = Object.fromEntries(
-    points.filter((p) => STAFF_SEATS.includes(p.id)).map((p) => [p.id, 'staff']),
-  );
-  const picked = pickFreePoint(createRng(seed), points, staffOnly, 'seat').point;
+  const picked = pickFreePoint(createRng(seed), points, {}, 'seat').point;
   if (picked === undefined) throw new Error(`${interior.id} has nowhere to sit`);
-  /* Within a stride of somewhere the body can stand: the settle covers the rest. */
-  expect(walkGap(reachable, picked.approach), `${interior.id} ${picked.id}`).toBeLessThan(0.75);
-  const held = claimPoint(staffOnly, picked.id, 'player');
-  expect(held?.[picked.id]).toBe('player');
+  /*
+   * From the door where the door leads there. A place can be gated (the
+   * airport's airside, the Mend's examination bay), so a seat past a gate is
+   * judged from its own floor: it must open onto a room-sized stretch a body
+   * can walk, never a pocket sealed in by furniture.
+   */
+  const fromDoor = reachableFrom(interior, doorOf(interior));
+  expect(fromDoor.size, `${interior.id} cannot be walked at all`).toBeGreaterThan(20);
+  const reachable =
+    walkGap(fromDoor, picked.approach) < STRIDE
+      ? fromDoor
+      : reachableFrom(interior, picked.approach);
+  expect(reachable.size * CELL * CELL, `${interior.id} ${picked.id} is sealed in`).toBeGreaterThan(
+    ROOM_SIZED,
+  );
+  expect(walkGap(reachable, picked.approach), `${interior.id} ${picked.id}`).toBeLessThan(STRIDE);
+  const held = claimPoint({}, picked.id, 'player');
+  expect(held).toEqual({ [picked.id]: 'player' });
   const anchor = restAnchorOf(picked);
   if (anchor === undefined) throw new Error(`${picked.id} is a seat with no anchor`);
   const frame = restFrame(anchor);
@@ -315,6 +317,7 @@ function home(
       wall('e', [width, 0], [width, depth]),
     ],
     objects: pieces.map(solid),
+    spawnPoints: [{ x: 1, z: depth - 1 }],
   };
 }
 

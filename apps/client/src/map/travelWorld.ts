@@ -8,17 +8,18 @@
  * place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, TRAVEL_MODES } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, TRAVEL_LANDING, TRAVEL_MODES } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import {
   ancestryOf,
   canAfford,
+  clearLanding,
   districtDoors,
   travelBetween,
   type PlaceNode,
   type TravelOption,
 } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
+import { MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from '../world/marketRow.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
 
@@ -69,7 +70,17 @@ export function targetFor(to: string): TravelTarget | null {
   }
   const id = asPlaceId(to);
   if (id === null) return null;
-  return travelTarget([...ancestryOf(id)], FACTS);
+  const target = travelTarget([...ancestryOf(id)], FACTS);
+  if (target === null || target.place !== SEED_DISTRICT) return target;
+  /*
+   * A block's arrival is written in the world graph, and the building on
+   * that spot was put there by the street generator, which never read it.
+   * Blocks D, G and H landed inside a building, with the camera inside its
+   * walls. The street is the one place with obstacles to stand clear of.
+   */
+  const standing = clearLanding(target.landing, MARKET_ROW_OBSTACLES, TRAVEL_LANDING);
+  if (standing === null) return null;
+  return { ...target, landing: { ...target.landing, x: standing.x, z: standing.z } };
 }
 
 /** Whether a place can be travelled to at all: open, and placeable. */

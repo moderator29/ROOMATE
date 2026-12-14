@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CLOCK, CLOCK_SAVE } from '@roomate/content';
 import { advanceMinutes, createClock, formatClock } from './clock.js';
 import {
-  wholeMinute,
+  minuteCount,
   clockAtMinute,
   holdNights,
   holdStanding,
@@ -65,8 +65,8 @@ describe('the saved sim clock', () => {
 
   it('gives every moment one absolute minute, and back', () => {
     const clock = advanceMinutes(createClock(4, 23), 75);
-    expect(clockAtMinute(wholeMinute(clock))).toEqual({ day: 5, minuteOfDay: 15 });
-    expect(wholeMinute(createClock(1, 0))).toBe(CLOCK.minutesPerDay);
+    expect(clockAtMinute(minuteCount(clock))).toEqual({ day: 5, minuteOfDay: 15 });
+    expect(minuteCount(createClock(1, 0))).toBe(CLOCK.minutesPerDay);
   });
 
   it('writes once a minute, and at once when the clock goes back', () => {

@@ -112,7 +112,7 @@ for (const proof of PROOF) {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
     const size = `${String(viewport.width)}x${String(viewport.height)}`;
-    const shot = (step: string): string => `${OUT}/game-${proof.model}-${step}-${size}.png`;
+    const shot = (step: string): string => `${OUT}/game-${proof.model}-${step}-${size}.jpg`;
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -143,7 +143,7 @@ for (const proof of PROOF) {
     await expect(page.getByTestId('yard-confirm')).toBeVisible();
     await page.getByTestId('yard-confirm-yes').click();
     await expect(page.getByTestId('yard-receipt')).toBeVisible();
-    await page.screenshot({ path: shot('1-bought') });
+    await page.screenshot({ path: shot('1-bought'), type: 'jpeg', quality: 84 });
     await page.getByTestId('yard-done').click();
     await expect(page.getByTestId(`owned-${proof.kind}`)).toBeVisible();
     expect(before - (await purse(page)), 'what the wallet lost').toBe(proof.priceMinor);
@@ -172,21 +172,21 @@ for (const proof of PROOF) {
     await walkTo(page, door, 0.9, 140);
     await expect(getIn).toBeVisible({ timeout: 20_000 });
     const onFoot = await statsOf(page);
-    await page.screenshot({ path: shot('2-kerb') });
+    await page.screenshot({ path: shot('2-kerb'), type: 'jpeg', quality: 84 });
 
     /* 4. On. */
     await getIn.click();
     await expect(page.getByTestId('drive-controls')).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(1500);
     const seated = await statsOf(page);
-    await page.screenshot({ path: shot('3-seated') });
+    await page.screenshot({ path: shot('3-seated'), type: 'jpeg', quality: 84 });
 
     /* 5. Ride: the stick held the way the nose points. */
     const held = keysFor(-1, 0);
     for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(2200);
     const moving = await statsOf(page);
-    await page.screenshot({ path: shot('4-riding') });
+    await page.screenshot({ path: shot('4-riding'), type: 'jpeg', quality: 84 });
     for (const key of held) await page.keyboard.up(key);
 
     /* 6. Brake and park. */
@@ -202,7 +202,7 @@ for (const proof of PROOF) {
     await getOut.click();
     await expect(page.getByTestId('drive-controls')).toHaveCount(0);
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: shot('5-parked') });
+    await page.screenshot({ path: shot('5-parked'), type: 'jpeg', quality: 84 });
     const after = await where(page);
 
     await writeFile(

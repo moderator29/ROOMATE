@@ -50,17 +50,29 @@ test('the collection in the studio', async ({ page }) => {
   const costs: Record<string, { triangles: number; drawCalls: number }> = {};
   for (const model of MODELS) {
     costs[`${model} hero`] = await open(page, `model=${model}&view=quarter`);
-    await page.screenshot({ path: `${OUT}/studio-${model}-quarter-${size}.png` });
+    await page.screenshot({
+      path: `${OUT}/studio-${model}-quarter-${size}.jpg`,
+      type: 'jpeg',
+      quality: 84,
+    });
     if (viewport.width < 1400) continue;
     for (const view of [...AROUND, ...CLOSE]) {
       await open(page, `model=${model}&view=${view}`);
-      await page.screenshot({ path: `${OUT}/studio-${model}-${view}-${size}.png` });
+      await page.screenshot({
+        path: `${OUT}/studio-${model}-${view}-${size}.jpg`,
+        type: 'jpeg',
+        quality: 84,
+      });
     }
     costs[`${model} near`] = await open(page, `model=${model}&view=quarter&tier=near`);
-    await page.screenshot({ path: `${OUT}/studio-${model}-quarter-near-${size}.png` });
+    await page.screenshot({
+      path: `${OUT}/studio-${model}-quarter-near-${size}.jpg`,
+      type: 'jpeg',
+      quality: 84,
+    });
   }
   costs['showroom'] = await open(page, 'at=showroom');
-  await page.screenshot({ path: `${OUT}/studio-showroom-${size}.png` });
+  await page.screenshot({ path: `${OUT}/studio-showroom-${size}.jpg`, type: 'jpeg', quality: 84 });
 
   await writeFile(`${OUT}/studio-costs-${size}.json`, `${JSON.stringify(costs, null, 2)}\n`);
   expect(errors, errors.join('\n')).toEqual([]);

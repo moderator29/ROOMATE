@@ -2371,6 +2371,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
 - **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
+
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
 - **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2

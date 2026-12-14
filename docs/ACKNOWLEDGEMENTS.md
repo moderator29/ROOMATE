@@ -66,6 +66,7 @@ a long reflection.
   `ref-plaza-car.jpg` and the `2026-12-14-vehicles-residential/` vehicle images; no
   boxes, no square or floating wheels, no real badge or grille.
 - **First task now:** the data contract, then the audit and shortlist.
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Read in full on 14 December: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md`

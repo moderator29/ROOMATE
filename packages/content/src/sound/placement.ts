@@ -9,6 +9,7 @@ import type { AudioLevelName } from '../audio.js';
 import type { BrandCategory } from '../brands/types.js';
 import type { PortalKind } from '../building/types.js';
 import type { EmitterClass } from '../soundscape/mix.js';
+import type { VehicleKindId } from '../transit/vehicles.js';
 
 // --- Footsteps -------------------------------------------------------------
 
@@ -325,4 +326,91 @@ export const BRAND_CATEGORY_BED: Readonly<Record<BrandCategory, VenueBed>> = {
     ],
     signature: 'Extractor hum, fryer, a late street at the door',
   },
+};
+
+// --- Vehicle engine sets ---------------------------------------------------------
+
+/** The three engine families the catalogue carries. */
+export type EngineSetId = 'car' | 'motorbike' | 'bus';
+
+/**
+ * One engine: an idle loop, a driving loop pitched by speed, the pull-away
+ * as a vehicle sets off, and the pass-by heard from the pavement. Lane 12
+ * and Lane 30 register these on their vehicles; `audio/EngineTone.tsx`
+ * plays them on the car the player drives.
+ */
+export interface EngineSet {
+  readonly idle: AudioLevelName;
+  readonly drive: AudioLevelName;
+  readonly pullAway: AudioLevelName;
+  readonly passBy: AudioLevelName;
+  /** The drive loop's rate at a standstill and at top speed. */
+  readonly rate: readonly [number, number];
+  /** Metres a second above which a stopped vehicle counts as pulling away. */
+  readonly setOff: number;
+}
+
+export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
+  car: {
+    idle: 'carIdle',
+    drive: 'carDrive',
+    pullAway: 'carPullAway',
+    passBy: 'carPass',
+    rate: [0.8, 1.35],
+    setOff: 1.2,
+  },
+  motorbike: {
+    idle: 'bikeIdle',
+    drive: 'bikeDrive',
+    pullAway: 'bikePullAway',
+    passBy: 'bikePass',
+    rate: [0.85, 1.4],
+    setOff: 1.2,
+  },
+  // A bus has no drive loop of its own: its idle, pitched up, is the diesel under way.
+  bus: {
+    idle: 'busIdle',
+    drive: 'busIdle',
+    pullAway: 'busPullAway',
+    passBy: 'busPass',
+    rate: [0.9, 1.5],
+    setOff: 0.8,
+  },
+};
+
+/** Which engine each vehicle kind has. A bicycle has none. */
+export const ENGINE_OF_KIND: Readonly<Record<VehicleKindId, EngineSetId | null>> = {
+  bicycle: null,
+  scooter: 'motorbike',
+  motorcycle: 'motorbike',
+  compact: 'car',
+  hatchback: 'car',
+  sedan: 'car',
+  family: 'car',
+  suv: 'car',
+  'large-suv': 'car',
+  pickup: 'car',
+  van: 'car',
+  delivery: 'bus',
+  coach: 'bus',
+  flagcar: 'car',
+};
+
+// --- Story mode: one cue per district (D-S2) ------------------------------------
+
+/**
+ * The cue a story journey plays, by the district it is heading for
+ * (`docs/design/STORY-SOUND.md` layer 4). Each is our own short piece on CC0
+ * instrument samples (`tools/audio/make-cues.ts`), looping, entered and left
+ * at any moment. A journey to a district with no cue of its own plays
+ * Market Row's, the city's home key.
+ */
+export const STORY_CUE: Readonly<Record<string, AudioLevelName>> = {
+  'market-row': 'storyCueMarketRow',
+  larkhill: 'storyCueLarkhill',
+  'old-lanes': 'storyCueOldLanes',
+  hillcrest: 'storyCueHillcrest',
+  'tower-quay': 'storyCueTowerQuay',
+  lampside: 'storyCueLampside',
+  'the-green': 'storyCueTheGreen',
 };

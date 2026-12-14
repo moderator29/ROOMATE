@@ -39,6 +39,7 @@ import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useSoundscape } from '../audio/useSoundscape.ts';
+import { useStoryCue } from '../audio/useStoryCue.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -220,6 +221,8 @@ export function Router(): React.JSX.Element {
    * cross-fade and a scene remount never restarts the city.
    */
   useSoundscape();
+  /* Story mode's score: one cue per district, over the city (D-S2). */
+  useStoryCue();
   /*
    * And the music: a bright bed over the menus, a calm one under play. On
    * the shell for the same reason as the street's, and because the bed has

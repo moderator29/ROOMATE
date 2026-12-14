@@ -7126,18 +7126,29 @@ through `apps/client/src/audio/bus.ts`.
 
 1. [x] Night bed for every district — Tested (above).
 2. [x] Crowd walla by density — Tested (above).
-3. [ ] **Brand-category beds sourced** (food first: fried chicken, burgers,
-       pizza; coffee; supermarket; pharmacy), into `BRAND_CATEGORY_BED` — Next.
-4. [ ] **Shoe footsteps from the feet model** — In progress: the table is
-       keyed by Lane 6's five kinds (`StepFootwear`) and `Footsteps` takes
-       `feet`; passing `feetOf(...)` waits for
-       `packages/sim/src/interact/feet.ts` to reach Cloud C.
-5. [ ] **Vehicle engine sets** (car, motorbike, bus: idle, pull-away,
-       pass-by), catalogued for Lane 12 and Lane 30 — Not started.
-6. [ ] **Story cue per district** (D-S2, `STORY-SOUND.md`) — Not started.
+3. [x] **Brand-category beds sourced** — Implemented: restaurant kitchen,
+       griddle, wok, fryer basket, espresso, café, supermarket, pharmacy and
+       bakery (CC0), placed as `venue` zone beds opened per brand category
+       (`useVenueSound`); the grocer plays its supermarket floor.
+4. [x] **Shoe footsteps from the feet model** — Implemented: `useFeet` reads
+       `feetOf` live in the flat and on the street; five foot kinds.
+5. [x] **Vehicle engine sets** — Implemented: car, motorbike, bus (idle,
+       drive, pull-away, pass-by), `ENGINE_OF_KIND` for every vehicle kind;
+       playing on the car the player drives (`EngineTone`).
+6. [x] **Story cue per district** — Implemented: seven cues written in
+       `make-cues.ts` on CC0 instrument samples, played over the city during a
+       journey (`useStoryCue`). A human listen is owed.
 7. [ ] **Every catalogue sound placed**: no "Planned" row left — Not started.
 8. [ ] **Intake with Lane 16** (Opus and loudness per class) and first-pack
        sizing with Lane 23 — Not started.
+9. [ ] **A day bed of its own for each district beyond the Row** (they borrow
+       the Row's street and the square's garden today) — Not started.
+10. [ ] **Lampside's club bass through the walls**, layered over its night,
+        once Lane 13's club sound is in the set — Blocked on Lane 13.
+11. [ ] **Traffic engines**: pass-bys and idles on Lane 12's moving cars and
+        buses through `ENGINE_SETS` — Not started (with Lane 12 / Lane 30).
+12. [ ] **A human listen**: walla for stray words, the seven story cues, the
+        engine mix — Not started (needs a person with speakers).
 
 - [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
       loops are in the pack).

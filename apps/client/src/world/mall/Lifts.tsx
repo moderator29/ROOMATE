@@ -21,6 +21,7 @@ import {
 } from 'three';
 import { MALL_LEVELS, MALL_LIFT, MALL_LIFTS, mallLevelY, type LiftDef } from '@roomate/content';
 import { callLift, liftAt, liftIndicator, stepLift, type LiftState } from '@roomate/sim';
+import { playAt } from '../../audio/engine/engine.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
 
@@ -171,10 +172,18 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     } else {
       idleSince.current = now;
     }
+    let arrivedAt: number | null = null;
     while (remaining > 1e-6) {
       const dt = Math.min(1 / 30, remaining);
-      next = stepLift(next, stops, dt, MALL_LIFT);
+      const stepped = stepLift(next, stops, dt, MALL_LIFT);
+      if (stepped.phase === 'opening' && next.phase !== 'opening') arrivedAt = stepped.y;
+      next = stepped;
       remaining -= dt;
+    }
+    /* The chime as the car comes level and its doors begin to part: a world sound at the doors. */
+    if (arrivedAt !== null) {
+      const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
+      playAt('liftDing', { x: doorX, y: arrivedAt + 2.4, z: lift.z });
     }
     state.current = next;
     desk.states.set(lift.id, next);

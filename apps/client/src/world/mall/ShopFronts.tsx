@@ -15,7 +15,7 @@
 import { useEffect, useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import {
-  BufferGeometry,
+  type BufferGeometry,
   DoubleSide,
   type Material,
   MeshBasicMaterial,
@@ -218,6 +218,9 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
         const contract = unitContract(unit);
         const { front, door } = contract;
         const alongX = front.nz !== 0;
+        const size: [number, number, number] = alongX
+          ? [door.width, door.height, 0.8]
+          : [0.8, door.height, door.width];
         return {
           id: unit.id,
           position: [
@@ -225,11 +228,7 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
             front.y + door.height / 2,
             front.z + front.nz * 0.4,
           ] as const,
-          size: (alongX ? [door.width, door.height, 0.8] : [0.8, door.height, door.width]) as [
-            number,
-            number,
-            number,
-          ],
+          size,
         };
       }),
     [],
@@ -258,12 +257,7 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
       {levels.map((level) => (
         <group key={level.level}>
           {[...level.parts.entries()].map(([key, geometry]) => (
-            <mesh
-              key={key}
-              geometry={geometry}
-              material={materialOf(key)}
-              receiveShadow
-            />
+            <mesh key={key} geometry={geometry} material={materialOf(key)} receiveShadow />
           ))}
           {level.shutters === null ? null : <mesh geometry={level.shutters} material={hoarding} />}
           {level.signs === null ? null : <mesh geometry={level.signs} material={signMaterial} />}

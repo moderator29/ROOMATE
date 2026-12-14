@@ -978,9 +978,17 @@ Done:
 
 Queue, in order:
 
-- [ ] **2. Shop units dressed** with their tenants (signs through Lane 11's
+- [x] **2. Shop units dressed** with their tenants (signs through Lane 11's
       pipeline, frame finish, fit-out by category) or shuttered with Glasswharf's
-      hoarding; browse and buy through the wallet — In progress.
+      hoarding; browse and buy through the wallet; leaf-card trees replace the
+      toys; lift chime — Tested (`packages/sim/src/mall/browse.test.ts`; a scripted
+      purchase in the harness; `docs/screens/mall/gallery-*`, `shopfront-*`,
+      `shop-bought-844x390.jpg`).
+- [ ] **2a. The mall in normal play**: a door from Glasswharf's plaza, or until the
+      plaza is placed a travel destination through Lane 15's registry, and the shops'
+      buy flow working in the real game on the player's own wallet — Not started; next.
+- [ ] **2b. Mall sound zones and escalator sound** — Blocked on Lane 16 (zone ids for
+      the mall in `soundscape/zones.ts`, `BUILDING_SOUND.escalator`).
 - [ ] **3. Rideable lifts and escalators on the one shared lift system** (Lane 10's
       kit plus `world/building/liftCar.ts`, `content/building/lift.ts`): call, doors,
       panel, moving car, chime, the right floor, NPCs riding; the player rides the

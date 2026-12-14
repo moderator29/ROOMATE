@@ -30,7 +30,7 @@ export const MALL_VIEWS: Readonly<Record<MallView, MallFraming>> = {
   cinema: { position: [-14, 12.8, 4], target: [-38, 12, -6], fov: 58 },
   lift: { position: [15.5, 2, 8], target: [25, 6.5, 0], fov: 60 },
   escalator: { position: [-28, 2.3, -5.4], target: [-8, 5, 0.5], fov: 58 },
-  gallery: { position: [2, 7.3, -8.2], target: [-26, 7.4, -11.2], fov: 60 },
+  gallery: { position: [4.2, 7.3, -9.7], target: [-26, 7.4, -11.4], fov: 60 },
   shopfront: { position: [-11.2, 1.9, 4.2], target: [-15.5, 2.5, 12], fov: 62 },
   parking: { position: [32.5, -3.6, -6.6], target: [24, -4.2, 1], fov: 60 },
 };

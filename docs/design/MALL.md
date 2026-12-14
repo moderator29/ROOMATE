@@ -291,3 +291,31 @@ coordinator), where §1 of the complex plan gives 4.5 m and 5.0 m.
   other slot holds a brand of exactly its category. `mall.test.ts` checks both.
 - A shuttered unit (`brandId: null`) shows a closed shutter and Glasswharf's own
   hoarding, never "coming soon".
+
+## 10. Shop units dressed (item 2)
+
+- **Signs** are Lane 11's: `signSvg` faces painted into one `signAtlas` per time
+  of day (`signTextures.ts`), one quad per unit on the fascia's sign zone and the
+  same sign on the back wall, read through the glass. Night swaps the atlas and
+  turns the signs' own light up.
+- **Fronts** keep the mall's fluted brass pilasters; inside them each tenant's
+  portal and threshold are in its `signage.finish` (painted ones in its primary).
+- **Fit-outs** by category (`shopFit.ts`), in the brand's palette and neutrals:
+  rails, folded tables and window figures for fashion and sportswear; shoe walls;
+  demo tables and a screen wall for electronics; shelving and gondolas for
+  pharmacy, beauty, books and the supermarket; counter, menu boards and tables
+  for cafes; counter, boards and a steel kitchen for Forkyard's counters; chairs
+  and mirrors for the barber; teller counter and cash machines for the bank;
+  machines for the gym; cabinets for the arcade; room sets for home; buckets for
+  the florist; poster cases and a desk for the cinema's frontage. A stand-in for
+  Lane 11's modules on Lane 7's kit, built against the same contract.
+- **Shuttered** units have a roller shutter behind the glass and Glasswharf's
+  hoarding: the name and a mark, no other words.
+- **Browse and buy**: pressing a doorway opens the shop's sheet (`ShopSheet.tsx`,
+  the design system's sheet, button and coin chip). It lists the brand's menu and
+  shelf lines at honest prices (`unitLines`); Buy calls `buyInUnit`, which refuses
+  another brand's line and otherwise goes through `buyItem` and the one wallet.
+  "In your bag. Paid 49." shows only after the purchase returned `ok`.
+- **Sound**: the lifts chime (`liftDing`, Lane 16's) at the doors as a car comes
+  level. Mall sound zones and the escalator's building sound wait for Lane 16's
+  zone table and `BUILDING_SOUND`.

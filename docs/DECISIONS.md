@@ -2466,3 +2466,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
 - **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
 - No new dependency.
+
+## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
+
+Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built in the sim and content with no owner, waiting on a ruling. Both come from the founder's own words, and he has delegated big decisions, so:
+
+- **The cat (`docs/design/PET.md`) goes ahead.** Tuesday, the Freeloader's cat in Flat 3B. Model and animations: Lane 3 (the only lane that spends Meshy, logged first), a real small cat that moves like one, at the approved raccoons' quality. Behaviour and surfaces (where it is, what it does, the mess on the household's numbers): Lane 3 with Lane 7 for its spots in the flat. No needs panel, no talking.
+- **The character spin (`docs/design/SPIN.md`) goes ahead.** One free spin per account, decided and stored on the server so it cannot be rigged (Lane 6 for the database rule and server check), a re-spin the player can ask for later on the same server rule, and the gallery where any character can be viewed and turned but not picked. Picking your own is shown as not available yet: no price, no purchase flow, until the founder rules on money. Screens: Cloud E Lane 35 on the new look.
+
+## 14 December late night: asset gallery, lamps, collection, object kinds (main coordinator, on delegation)
+
+- **The asset gallery stays neutral charcoal.** It is a developer tool behind a dev-only page, and charcoal is the neutral interface base anyway. It never ships in the production build.
+- **Lamp materials count.** Head and tail lamps count against a vehicle's material figure. The modeller folds them into the body's one emissive atlas, so a near-tier car stays at 4 materials. Why: the figure exists to bound draw calls, and a separate lamp material is a separate call.
+- **A player-facing "your things" collection goes ahead.** It shows owned vehicles, wearables and furniture, read from the server's records only (nothing shown as owned before the server settles). It lives in the phone, not as a new top-level screen. Screens: Cloud E Lane 35. Why: the founder asked for a frontend that shows everything the backend holds, and ownership already exists in the sim.
+- **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
+- **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.

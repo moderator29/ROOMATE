@@ -22,7 +22,7 @@
   background: var(--c-night-deep);
   color: var(--c-cream);
   text-align: center;
-  animation: fade var(--dur-slow) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
 /* A soft pool of light behind the handset: neutral, never gold. */
@@ -41,7 +41,7 @@
   position: relative;
   width: min(200px, 56vw);
   margin-bottom: var(--s-2);
-  animation: rise var(--dur-slower) var(--ease) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) backwards;
 }
 
 .mark svg {
@@ -56,7 +56,7 @@
   width: 180px;
   height: 180px;
   margin: var(--s-2) 0;
-  animation: rise var(--dur-slower) var(--ease) var(--stagger) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) var(--motion-stagger) backwards;
 }
 
 /*
@@ -116,7 +116,7 @@
   font-size: var(--t-title);
   font-weight: 700;
   color: var(--c-cream);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 2) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 2) backwards;
 }
 
 .line {
@@ -124,7 +124,7 @@
   font-size: var(--t-body);
   color: var(--c-cream-soft);
   max-width: 28ch;
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 3) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 3) backwards;
 }
 
 .action {
@@ -135,7 +135,7 @@
   gap: var(--s-2);
   width: min(280px, 78vw);
   margin-top: var(--s-5);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 4) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 4) backwards;
 }
 
 .hint {

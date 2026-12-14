@@ -33,7 +33,7 @@
   align-items: flex-start;
   gap: var(--s-3);
   padding: var(--s-5);
-  animation: arrive var(--dur-slow) var(--ease);
+  animation: arrive var(--motion-enter) var(--ease-enter);
 }
 
 /* The trouble's glyph, coral because coral means trouble; the ring is quiet. */

@@ -6,3 +6,4 @@ export * from './errands.js';
 export * from './routine.js';
 export * from './weather.js';
 export * from './crowd.js';
+export type { CrowdPost } from './posts.js';

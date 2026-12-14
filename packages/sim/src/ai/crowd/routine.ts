@@ -256,6 +256,12 @@ export interface RoutinePose extends PathPose {
    * alive, and stillness without one reads as broken.
    */
   readonly reason: PauseReason | null;
+  /**
+   * The way the walk itself runs here, radians, 0 is +Z: the path's own
+   * direction, whichever way a pause has turned the body. A line of people
+   * waiting at a kerb forms back along it (`posts.ts`).
+   */
+  readonly heading: number;
 }
 
 /**
@@ -343,6 +349,7 @@ export function poseInSpan(
       through: Math.min(1, walked / total),
       speed: at.speedMetresPerSecond * Math.max(0.01, paceScale),
       reason: at.reason,
+      heading: at.backwards ? along.facing + Math.PI : along.facing,
     };
   }
   const offset = standingOffset(citizen, span);
@@ -358,6 +365,7 @@ export function poseInSpan(
     through: Math.min(1, stayed / total),
     speed: 0,
     reason: null,
+    heading: span.to.facing,
   };
 }
 
@@ -389,6 +397,7 @@ export function poseAt(citizen: Citizen, plan: DayPlan, clock: SimClock): Routin
       through: 0,
       speed: 0,
       reason: null,
+      heading: home.facing,
     };
   }
   return poseInSpan(citizen, found.span, found.walking, clock.minuteOfDay);

@@ -2409,7 +2409,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
 
-
 ## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
 
 - **The map is a navigation product drawn from the world's own data.**
@@ -2519,4 +2518,3 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
-

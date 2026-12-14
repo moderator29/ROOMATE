@@ -155,7 +155,6 @@ Screens: `docs/screens/roads/`.
 | Two-wheel and bicycle anchors in the spec type                                                                                         | Not started                    | contract §4                                                                                                                               |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts`                                        | Needs improvement              | owner Lane 12, to swap onto the contract                                                                                                  |
 
-
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

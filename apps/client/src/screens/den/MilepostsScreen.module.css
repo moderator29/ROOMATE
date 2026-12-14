@@ -27,14 +27,12 @@
 }
 
 .stop {
+  composes: card from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
   animation: arrive var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * var(--stagger));
 }
@@ -45,14 +43,12 @@
 }
 
 .mark {
+  composes: tag from '../../ui/surface.module.css';
   display: grid;
   place-items: center;
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-pill);
-  background: var(--c-night-deep);
-  border: var(--outline-w) solid var(--c-night-edge);
   color: var(--c-cream-soft);
 }
 
@@ -91,7 +87,7 @@
   margin-top: var(--s-1);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .note {

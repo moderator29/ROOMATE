@@ -13,8 +13,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { j, t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import { t, type InteractionVerb } from '@roomate/content';
+import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
@@ -27,8 +27,9 @@ import { HudFlags } from './HudFlags.tsx';
 import { Nameplates } from './Nameplates.tsx';
 import { PairChips } from './PairChips.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
-import { NeedsPanel } from './NeedsPanel.tsx';
-import { RoommatePanel } from './RoommatePanel.tsx';
+import { HideHudKey } from './HideHudKey.tsx';
+import { useHudHidden } from './hudHidden.ts';
+import { StatusChip } from './StatusChip.tsx';
 import { QuestCard } from './QuestCard.tsx';
 import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
@@ -66,7 +67,6 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const [journeyOpen, setJourneyOpen] = useState(false);
   /* The column top left; the network bar stands in the slot under it. */
   const left = useRef<HTMLDivElement>(null);
-  useSlotBelow(left);
   /*
    * One thing at a time. While somebody is standing in front of you, or the
    * Journey card is open, the floating choices in the room are put away and
@@ -75,6 +75,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
    */
   const confronted = useGameStore((s) => s.confrontation !== null);
   const focused = confronted || journeyOpen;
+  /* The buttons put away for a look at the room (benchmark 05). */
+  const hidden = useHudHidden((s) => s.hidden);
+  useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);
   }, [confronted]);
@@ -150,23 +153,26 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <Curtain />
 
       {/*
-        Corners, not a bar. The founder's ruling is that nothing sits over the
-        middle of the room, and a strip running the width of a phone held
-        sideways was a slab over the top of it. So who is home and how the
-        player is doing sit in the top-left corner with the quest under them,
-        and the hour, the purse and the keys to the other screens sit in the
-        top-right corner beside the pause key. Everything between is room.
+        Corners, not a bar, and one key high (D-001, 14 December). Top left
+        is one line: who is home and how you are folded into a chip, then
+        the quest as a slim pill, then the slot Play together stands in
+        (`useSlotBelow` publishes where this line ends). Top right is the
+        hour and the purse, the screen keys and the key that puts all of it
+        away. Everything between is room.
       */}
-      <div className={styles.topLeft} ref={left} data-top-strip="">
-        <div className={cx(styles.card, styles.status)} data-testid="hud-strip">
-          <RoommatePanel />
-          <NeedsPanel />
+      {hidden ? null : (
+        <div className={styles.topLeft} ref={left} data-top-strip="">
+          <StatusChip
+            onJourney={() => {
+              setJourneyOpen(true);
+            }}
+          />
+          <div className={styles.cards} data-testid="hud-cards">
+            <StoryCardSlot quest={<QuestCard />} />
+            <AlertCard />
+          </div>
         </div>
-        <div className={styles.cards} data-testid="hud-cards">
-          <StoryCardSlot quest={<QuestCard />} />
-          <AlertCard />
-        </div>
-      </div>
+      )}
 
       <div className={styles.topRight} data-testid="hud-corner" data-top-strip="">
         {/*
@@ -176,43 +182,35 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           down with the left column. Settings does not — it is the way out,
           and a player who cannot pause during a confrontation is trapped.
         */}
-        {focused ? null : (
+        {focused || hidden ? null : (
           <>
             <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
               <ClockPill />
               <CoinPill />
             </div>
             <PhoneKey />
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={j('journey.open')}
-              onClick={() => {
-                setJourneyOpen(true);
-              }}
-              data-testid="journey-open"
-            >
-              <Route size={20} aria-hidden />
-            </button>
           </>
         )}
-        <button
-          type="button"
-          className={cx(styles.iconButton, styles.settingsButton)}
-          aria-label={t('hud.settings')}
-          onClick={onSettings}
-          disabled={onSettings === undefined}
-        >
-          <Settings size={20} aria-hidden />
-        </button>
+        {focused ? null : <HideHudKey />}
+        {hidden ? null : (
+          <button
+            type="button"
+            className={cx(styles.iconButton, styles.settingsButton)}
+            aria-label={t('hud.settings')}
+            onClick={onSettings}
+            disabled={onSettings === undefined}
+          >
+            <Settings size={18} aria-hidden />
+          </button>
+        )}
       </div>
 
       {/* No markup: it mirrors player settings the stylesheet needs. */}
       <HudFlags panel={panel} />
 
       {/* Names over heads, which the Den can switch off. */}
-      {nameplates ? <Nameplates /> : null}
-      <OffscreenMarkers />
+      {nameplates && !hidden ? <Nameplates /> : null}
+      {hidden ? null : <OffscreenMarkers />}
 
       <RoomTitle />
       {/* A roommate's small talk does not share the screen with an eviction. */}
@@ -220,16 +218,16 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       {/* The choices, beside the pair, in the world: lesson 8 of the
           experience references. `PairChips.tsx` says why they live there
           and not in a sheet. */}
-      {focused ? null : <PairChips game={game} />}
+      {focused || hidden ? null : <PairChips game={game} />}
 
-      <div className={styles.radial}>
+      <div className={cx(styles.radial, hidden && styles.away)}>
         <RadialMenu
           actions={actions}
           /* The key stands on the bottom bar, where an arc squeezes its top
              pills together, so the five stack straight up from it instead:
              a pill and a gap apart, and the first clear of the key. */
           column={48}
-          centreIcon={<Sparkles size={26} aria-hidden />}
+          centreIcon={<Sparkles size={20} aria-hidden />}
           centreLabel={t('hud.wheel.label')}
           /* One gold per screen: the contextual action pill beside this is
              the primary, so the wheel steps back to the panel colours. */
@@ -238,7 +236,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         />
       </div>
 
-      <div className={styles.actions} data-testid="hud-actions">
+      <div className={cx(styles.actions, hidden && styles.away)} data-testid="hud-actions">
         <EmoteButton game={game} />
         {/* The contextual panel while it is being proved against the flat,
             the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}

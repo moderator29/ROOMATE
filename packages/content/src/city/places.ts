@@ -196,6 +196,20 @@ export const SHOP_LOTS = {
 } as const;
 
 /**
+ * The lots Number 14 and the market hall actually stand on, in district
+ * metres, measured from the generated layout the way `SHOP_LOTS` is.
+ *
+ * `MARKET_ROW_ANCHORS` is where the generator is asked to put them; the
+ * generator snaps each to the nearest lot wide enough. Their blocks used to
+ * be declared as 44 by 34 slabs at the anchors, which put the market hall on
+ * the map 35 m from its door, across the street. The destination registry's
+ * test (`packages/world/src/navigation.test.ts`) fails if a door and its
+ * place drift apart again.
+ */
+export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
+export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as const;
+
+/**
  * The rest of the city, and the next city.
  *
  * These are `listed`: drawn on the map, named, with a line that says what
@@ -263,9 +277,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: HOME_BLOCK,
     name: 'The north block',
     line: 'Four streets round a courtyard nobody sweeps.',
-    position: { x: MARKET_ROW_ANCHORS.home.x, y: 0, z: MARKET_ROW_ANCHORS.home.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: HOME_LOT.x, y: 0, z: HOME_LOT.z },
+    size: { width: HOME_LOT.width, depth: HOME_LOT.depth },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -370,9 +384,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: MARKET_BLOCK,
     name: 'The market block',
     line: 'Stalls, crates and the smell of yesterday.',
-    position: { x: MARKET_ROW_ANCHORS.market.x, y: 0, z: MARKET_ROW_ANCHORS.market.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: MARKET_LOT.x, y: 0, z: MARKET_LOT.z },
+    size: { width: MARKET_LOT.width, depth: MARKET_LOT.depth },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -395,7 +409,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   {
     id: LAMPSIDE,
     name: 'Lampside',
-    line: 'Clubs, bars and late buses. Opens after Market Row.',
+    line: 'Clubs, bars, live music and late food. Being built.',
     position: { x: 380, y: 0, z: -260 },
     size: { width: 220, depth: 160 },
     arrival: { x: 0, z: 0, facing: SOUTH },

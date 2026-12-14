@@ -2181,6 +2181,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The first load is a cold session, measured, not summed from files.** The production build under `vite preview`, a fresh Chromium with an empty cache and service workers blocked, one tab: title, character studio, the flat. Each file is counted once, as a compressing host serves it (brotli for text, the file itself for media). Over 8 MB fails. The first screen's script (450 KB) is reported, not failed, until the title stops preloading the game chunks.
 - **CI gains a "Performance budgets" job.** The first load gates. The two CI scenes are measured and uploaded but do not fail the job yet, because Market Row was over its triangle budget on the day the harness landed; the step becomes a gate when the street's LOD work brings it under.
 - **`docs/perf/` is left out of Prettier.** It is written by the tools on every run; Prettier's reflow would make `format:check` fail after each measurement.
+- **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
+  - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
+  - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
 
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
@@ -2225,6 +2228,25 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Sourcing.** Paid models are shortlisted with price and licence, and wait for his word. Marketplace licences are checked one by one; "downloadable" is not a licence.
 - **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
 - **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
-- **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
-  - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
-  - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
+
+## 14 December 2026, late night: the box office's calendar (Lane 13)
+
+- **The flat's room keeps its own sim calendar for ticket sales.**
+  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
+    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
+    A night is judged past, on sale or sold out on that clock. The programme's seed is the
+    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
+  - Why: the sim clock is still the client's, and a clock the client reports could be
+    wound back to buy a sold-out night. The server has to own the calendar it sells on.
+    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
+    place to change.
+
+## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
+
+- **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
+  - What: buses every 15 to 30 sim minutes, the Copper Line, the Moss Line and the Glide every 20, the River Ferry every 30; the Saltmere Express every 120 and the Saltmere Ferry three times a day.
+  - Why: a timetable a player can read and actually catch; few vehicles to simulate and draw (seventeen in service across the whole network at the busiest minute, measured); and still frequent at game speed, because a sim minute is 1.5 real seconds, so a 20-minute headway is a train every 30 real seconds.
+- **14 Dec · The platform show is tuned per mode so it fits inside the headway.**
+  - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
+  - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
+- **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.

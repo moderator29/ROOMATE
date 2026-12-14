@@ -57,8 +57,14 @@ export const NIGHT_TICKETS = {
   onSaleDays: 7,
   /** Most tickets one player can hold for one night. */
   perPlayer: 1,
-  /** On a headline night the city buys faster. */
-  headlineBoost: 1.08,
+  /**
+   * On a headline night the city buys faster: fast enough to sell out, but
+   * only in about the last three sim hours before the doors (ruling, 14
+   * December), so move-in Friday's headline night is still buyable that
+   * afternoon. Sold out once lateShare minus the climb still owed, times
+   * this, reaches 1: (0.97 - 0.62 x 3/168) x 1.043 = 1.0.
+   */
+  headlineBoost: 1.043,
 } as const;
 
 /**

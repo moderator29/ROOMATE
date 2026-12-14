@@ -13,6 +13,9 @@
 
 import {
   AIRPORT,
+  AIRPORT_GATE_DESK_ID,
+  AIRPORT_PASS_GATE_ID,
+  CHECKIN_DESK_ID,
   HOSPITAL,
   MEND_DESK_ID,
   SOCIAL_VENUE,
@@ -30,6 +33,13 @@ import {
   type DistrictLayout,
   type Landing,
 } from '@roomate/world';
+
+/* Dev vantages that stand a raccoon at each counter of the flight flow. */
+const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
+  'airport-desk': CHECKIN_DESK_ID,
+  'airport-pass': AIRPORT_PASS_GATE_ID,
+  'airport-board': AIRPORT_GATE_DESK_ID,
+};
 
 /**
  * How far a counter sits out from the entrance, in metres.
@@ -197,13 +207,23 @@ function openPlace(
   }
   if (id === 'airport-checkin') {
     /* At the end of the check-in line, looking along it to the desks. */
-    return { place: AIRPORT, landing: { x: 13.6, z: 22.4, facing: (-3 * Math.PI) / 4 } };
+    return { place: AIRPORT, landing: { x: 12.4, z: 20.0, facing: (-3 * Math.PI) / 4 } };
   }
   if (id === 'airport-security') {
-    return { place: AIRPORT, landing: { x: 13.2, z: 22.6, facing: Math.PI / 2 } };
+    return { place: AIRPORT, landing: { x: 15.4, z: 21.4, facing: Math.PI / 2 } };
   }
   if (id === 'airport-gate') {
-    return { place: AIRPORT, landing: { x: 33.2, z: 26.5, facing: Math.PI } };
+    return { place: AIRPORT, landing: { x: 41.2, z: 19.6, facing: Math.PI } };
+  }
+  /* The three counters of the flight flow, standing where a raccoon is served. */
+  const served = AIRPORT_COUNTERS[id];
+  if (served !== undefined) {
+    const at = interiorAt(AIRPORT)?.objects.find((o) => o.id === served)?.interactAt;
+    if (at === undefined) return null;
+    return {
+      place: AIRPORT,
+      landing: { x: at.x, z: at.z, facing: (at.facing * Math.PI) / 180 },
+    };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

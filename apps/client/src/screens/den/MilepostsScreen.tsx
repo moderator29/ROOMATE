@@ -8,13 +8,13 @@
  */
 
 import { Check, Flag, MapPin } from 'lucide-react';
+import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { MILEPOSTS, formatNumber, t } from '@roomate/content';
 import { road, type RoadStop } from '@roomate/sim';
-import { EmptyState, Meter, Panel, Screen, cx, vars } from '../../ui/index.ts';
+import { EmptyState, Meter, Panel, cx, vars } from '../../ui/index.ts';
 import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
-import { SubHeader } from '../SubHeader.tsx';
 import { counted, milepostCounters } from './counters.ts';
 import styles from './MilepostsScreen.module.css';
 
@@ -65,17 +65,12 @@ export function MilepostsScreen(): React.JSX.Element {
   const ahead = stops.filter((stop) => !stop.done);
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('mileposts.title')}
+      onBack={() => {
+        back();
+      }}
       testId="mileposts-screen"
-      header={
-        <SubHeader
-          title={t('mileposts.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <p className={styles.note}>
         {t('mileposts.note')}
@@ -114,6 +109,6 @@ export function MilepostsScreen(): React.JSX.Element {
           </Panel>
         )}
       </div>
-    </Screen>
+    </ScreenSheet>
   );
 }

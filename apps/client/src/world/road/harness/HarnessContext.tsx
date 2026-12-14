@@ -90,62 +90,46 @@ function merge(boxes: readonly Box[], roof: boolean): BufferGeometry {
 }
 
 /** A façade tile: one bay wide and one storey high, a window in a wall. */
-function facadeTexture(
-  wall: string,
-  frame: string,
-  bay: number,
-  storey: number,
-  lit: boolean,
-): CanvasTexture {
+function facadeTexture(wall: string, frame: string, bay: number, storey: number): CanvasTexture {
   const w = 128;
   const h = Math.round((128 * storey) / bay);
   const canvas = document.createElement('canvas');
-  canvas.width = w * 4;
-  canvas.height = h * 4;
+  canvas.width = w;
+  canvas.height = h;
   const g = canvas.getContext('2d');
   if (g) {
-    for (let by = 0; by < 4; by += 1) {
-      for (let bx = 0; bx < 4; bx += 1) {
-        const ox = bx * w;
-        const oy = by * h;
-        g.fillStyle = lit ? '#000000' : wall;
-        g.fillRect(ox, oy, w, h);
-        const on = (bx * 3 + by * 5 + bx * by) % 7 < 2;
-        g.fillStyle = lit ? (on ? '#c98f4e' : '#000000') : frame;
-        g.fillRect(ox + w * 0.14, oy + h * 0.2, w * 0.72, h * 0.62);
-        if (!lit) {
-          g.fillStyle = '#26313a';
-          g.fillRect(ox + w * 0.17, oy + h * 0.23, w * 0.66, h * 0.56);
-          g.fillStyle = 'rgba(255,255,255,0.08)';
-          g.fillRect(ox + w * 0.17, oy + h * 0.23, w * 0.66, h * 0.12);
-        }
-      }
-    }
+    g.fillStyle = wall;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = frame;
+    g.fillRect(w * 0.14, h * 0.2, w * 0.72, h * 0.62);
+    g.fillStyle = '#1b2025';
+    g.fillRect(w * 0.17, h * 0.23, w * 0.66, h * 0.56);
   }
   const t = new CanvasTexture(canvas);
   t.wrapS = RepeatWrapping;
   t.wrapT = RepeatWrapping;
-  t.repeat.set(1 / (bay * 4), 1 / (storey * 4));
+  t.repeat.set(1 / bay, 1 / storey);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 8;
   return t;
 }
 
+/*
+ * Quiet on purpose: dark, plausible massing so a frame is judged on its
+ * road. The buildings themselves are Lane 10's.
+ */
 const STYLE = {
-  stone: { wall: '#b6ab98', frame: '#3b3a37', bay: 3.2, storey: 3.5 },
-  brick: { wall: '#8e5b45', frame: '#e7e0d2', bay: 3.0, storey: 3.2 },
-  glass: { wall: '#5e6d78', frame: '#20262b', bay: 1.6, storey: 3.5 },
-  duplex: { wall: '#ddd3c1', frame: '#1f2124', bay: 3.4, storey: 3.0 },
+  stone: { wall: '#6f6a62', frame: '#2c2b29', bay: 3.2, storey: 3.5 },
+  brick: { wall: '#5d4a42', frame: '#2a2725', bay: 3.0, storey: 3.2 },
+  glass: { wall: '#3f474d', frame: '#1c2024', bay: 1.6, storey: 3.5 },
+  duplex: { wall: '#bdb6a9', frame: '#1f2124', bay: 3.4, storey: 3.0 },
 } as const;
 
-function styleMaterial(style: keyof typeof STYLE, night: number): MeshStandardMaterial {
+function styleMaterial(style: keyof typeof STYLE): MeshStandardMaterial {
   const s = STYLE[style];
   return new MeshStandardMaterial({
-    map: facadeTexture(s.wall, s.frame, s.bay, s.storey, false),
-    emissiveMap: facadeTexture(s.wall, s.frame, s.bay, s.storey, true),
-    emissive: '#ffffff',
-    emissiveIntensity: night * 0.75,
-    roughness: style === 'glass' ? 0.25 : 0.85,
+    map: facadeTexture(s.wall, s.frame, s.bay, s.storey),
+    roughness: style === 'glass' ? 0.35 : 0.9,
     metalness: style === 'glass' ? 0.3 : 0,
   });
 }
@@ -160,47 +144,85 @@ function residentialLots(layout: RoadLayout): {
   readonly bases: Box[];
   readonly lawns: Box[];
   readonly hedges: Box[];
+  readonly drives: Box[];
 } {
   const houses: Box[] = [];
   const bases: Box[] = [];
   const lawns: Box[] = [];
   const hedges: Box[] = [];
+  const drives: Box[] = [];
+  const lotWidth = 20;
+  const yard = 7;
   for (const seg of layout.segments) {
     const cls = ROAD_CLASSES[seg.cls.id];
     const front = seg.halfWidth + KERB.width + cls.verge + cls.pavement;
-    const lot = 19;
-    for (let s = 8; s < seg.length - 8; s += lot) {
-      const { points, dirs } = resample(seg.centre, s, s + 0.01, 1);
-      const at = points[0] ?? p2(0, 0);
-      const d = dirs[0] ?? p2(1, 0);
-      const r = rightOf(d);
-      const rot = Math.atan2(d.z, d.x);
-      for (const side of [-1, 1]) {
-        const yard = 6;
-        const lawnC = add(at, scale(r, side * (front + yard / 2)));
-        lawns.push({ c: lawnC, w: lot - 4.2, d: yard, y0: 0, h: 0.12, rot });
-        const hedgeC = add(at, scale(r, side * (front + 0.6)));
-        hedges.push({ c: hedgeC, w: lot - 5.5, d: 0.8, y0: 0.1, h: 1.05, rot });
-        const houseC = add(at, scale(r, side * (front + yard + 5)));
-        bases.push({ c: houseC, w: 11, d: 10, y0: 0, h: 3.0, rot });
-        const upperC = add(houseC, scale(r, side * -0.6));
-        houses.push({ c: upperC, w: 12, d: 11, y0: 3.0, h: 3.2, rot });
+    const def = layout.network.segments.find((x) => x.id === seg.id);
+    /* A lot starts at each driveway; without driveways, lots run on a rhythm. */
+    const lots: { readonly at: number; readonly side: 1 | -1; readonly drive: number }[] =
+      def?.driveways && def.driveways.length > 0
+        ? def.driveways.map((d) => ({
+            at: d.along,
+            side: d.side === 'left' ? -1 : 1,
+            drive: d.width,
+          }))
+        : Array.from({ length: Math.max(0, Math.floor((seg.length - 16) / 19)) }, (_, k) => [
+            { at: 8 + k * 19, side: -1 as const, drive: 0 },
+            { at: 8 + k * 19, side: 1 as const, drive: 0 },
+          ]).flat();
+    for (const lot of lots) {
+      const centreAt =
+        lot.drive > 0 ? lot.at + lot.drive / 2 + (lotWidth - lot.drive) / 2 - 0.5 : lot.at;
+      const sample = (along: number): { at: P2; r: P2; rot: number } => {
+        const { points, dirs } = resample(seg.centre, along, along + 0.01, 1);
+        const d = dirs[0] ?? p2(1, 0);
+        return { at: points[0] ?? p2(0, 0), r: rightOf(d), rot: Math.atan2(d.z, d.x) };
+      };
+      const { at, r, rot } = sample(centreAt);
+      const side = lot.side;
+      const width = lot.drive > 0 ? lotWidth - lot.drive - 1.5 : lotWidth - 4;
+      lawns.push({
+        c: add(at, scale(r, side * (front + yard / 2))),
+        w: width,
+        d: yard,
+        y0: 0,
+        h: 0.12,
+        rot,
+      });
+      hedges.push({
+        c: add(at, scale(r, side * (front + 0.6))),
+        w: width - 1.2,
+        d: 0.8,
+        y0: 0.1,
+        h: 1.05,
+        rot,
+      });
+      const houseC = add(at, scale(r, side * (front + yard + 5)));
+      bases.push({ c: houseC, w: 11, d: 10, y0: 0, h: 3.0, rot });
+      houses.push({ c: add(houseC, scale(r, side * -0.6)), w: 12, d: 11, y0: 3.0, h: 3.2, rot });
+      if (lot.drive > 0) {
+        const dr = sample(lot.at);
+        drives.push({
+          c: add(dr.at, scale(dr.r, side * (front + (yard + 3) / 2))),
+          w: lot.drive,
+          d: yard + 3,
+          y0: 0,
+          h: 0.135,
+          rot: dr.rot,
+        });
       }
     }
   }
-  return { houses, bases, lawns, hedges };
+  return { houses, bases, lawns, hedges, drives };
 }
 
 export function HarnessContext({
   layout,
   massing,
-  night,
   residential,
 }: {
   readonly layout: RoadLayout;
   readonly massing: readonly Massing[];
   readonly lawns: readonly Lawn[];
-  readonly night: number;
   readonly residential: boolean;
 }): React.JSX.Element {
   const meshes = useMemo(() => {
@@ -211,6 +233,14 @@ export function HarnessContext({
       byStyle.set(m.style, list);
     }
     const lots = residential ? residentialLots(layout) : null;
+    const guardhouses: Box[] = layout.gates.map((g) => ({
+      c: p2(g.house.x, g.house.z),
+      w: g.house.width,
+      d: g.house.depth,
+      y0: 0.14,
+      h: 2.7,
+      rot: -g.house.rot,
+    }));
     /* A far skyline in the haze, so no view ends in nothing. */
     const skyline: Box[] = [];
     for (let i = 0; i < 48; i += 1) {
@@ -236,29 +266,31 @@ export function HarnessContext({
             bases: merge(lots.bases, false),
             lawns: merge(lots.lawns, true),
             hedges: merge(lots.hedges, true),
+            drives: merge(lots.drives, true),
           }
         : null,
       skyline: merge(skyline, true),
+      guardhouses: merge(guardhouses, true),
     };
   }, [layout, massing, residential]);
 
   const materials = useMemo(
     () => ({
-      stone: styleMaterial('stone', night),
-      brick: styleMaterial('brick', night),
-      glass: styleMaterial('glass', night),
-      duplex: styleMaterial('duplex', night),
+      stone: styleMaterial('stone'),
+      brick: styleMaterial('brick'),
+      glass: styleMaterial('glass'),
+      duplex: styleMaterial('duplex'),
       base: new MeshStandardMaterial({ color: '#3c3d40', roughness: 0.8 }),
       hedge: new MeshStandardMaterial({
         color: '#5b8a45',
         roughness: 0.95,
         map: roadMaterials().verge.map,
       }),
-      far: styleMaterial('glass', night),
+      far: styleMaterial('glass'),
       ground: new MeshStandardMaterial({ color: '#6d6a63', roughness: 0.95 }),
       field: new MeshStandardMaterial({ color: '#4f6338', roughness: 0.95 }),
     }),
-    [night],
+    [],
   );
 
   return (
@@ -291,9 +323,11 @@ export function HarnessContext({
           <mesh geometry={meshes.lots.bases} material={materials.base} castShadow receiveShadow />
           <mesh geometry={meshes.lots.lawns} material={roadMaterials().verge} receiveShadow />
           <mesh geometry={meshes.lots.hedges} material={materials.hedge} castShadow receiveShadow />
+          <mesh geometry={meshes.lots.drives} material={roadMaterials().kerb} receiveShadow />
         </>
       ) : null}
       <mesh geometry={meshes.skyline} material={materials.far} />
+      <mesh geometry={meshes.guardhouses} material={materials.base} castShadow receiveShadow />
     </group>
   );
 }

@@ -10,7 +10,7 @@
 
 import { useMemo } from 'react';
 import { RIVERSIDE_CENTRAL } from '@roomate/content';
-import { Many, Slab, type Piece } from './parts.tsx';
+import { Many, Slab, addBench, type BenchParts, type Piece } from './parts.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 import { DepartureBoard } from './Concourse.tsx';
 import { platformSignTexture } from './signTextures.ts';
@@ -90,13 +90,14 @@ function overhead(): { masts: Piece[]; arms: Piece[]; wires: Piece[] } {
 
 function islandParts(): {
   tactile: Piece[];
+  coping: Piece[];
   lines: Piece[];
   roofs: Piece[];
   soffits: Piece[];
   fascia: Piece[];
   columns: Piece[];
   strips: Piece[];
-  benches: Piece[];
+  benches: BenchParts;
   shelters: Piece[];
   bins: Piece[];
   help: Piece[];
@@ -108,13 +109,14 @@ function islandParts(): {
 } {
   const out = {
     tactile: [] as Piece[],
+    coping: [] as Piece[],
     lines: [] as Piece[],
     roofs: [] as Piece[],
     soffits: [] as Piece[],
     fascia: [] as Piece[],
     columns: [] as Piece[],
     strips: [] as Piece[],
-    benches: [] as Piece[],
+    benches: { frame: [], slats: [] } as BenchParts,
     shelters: [] as Piece[],
     bins: [] as Piece[],
     help: [] as Piece[],
@@ -127,6 +129,8 @@ function islandParts(): {
   const half = P.width / 2;
   P.islands.forEach((z, index) => {
     for (const side of [-1, 1]) {
+      /* The coping stone: a lighter lip that oversails the track by a hand's width. */
+      out.coping.push({ at: [0, -0.06, z + side * (half + 0.04)], size: [P.length, 0.12, 0.34] });
       const edge = z + side * (half - P.tactileWidth / 2);
       out.tactile.push({ at: [0, 0.006, edge], size: [P.length, 0.012, P.tactileWidth] });
       const line = z + side * (half - P.safetyLine);
@@ -155,15 +159,13 @@ function islandParts(): {
       out.columns.push({ at: [x, P.canopyHeight / 2, z], size: [0.28, P.canopyHeight, 0.28] });
     }
     for (const x of [-35, -15, 5, 25, 45]) {
-      out.benches.push({ at: [x, 0.45, z], size: [2.2, 0.06, 0.5] });
-      out.benches.push({ at: [x, 0.78, z - 0.24], size: [2.2, 0.44, 0.05] });
-      out.benches.push({ at: [x, 0.22, z], size: [0.08, 0.44, 0.4] });
+      addBench(out.benches, x, z, 2.2);
     }
     for (const x of [-30, 20]) {
       out.shelters.push({ at: [x, 1.25, z - 0.9], size: [4, 2.5, 0.04] });
       out.shelters.push({ at: [x - 2, 1.25, z - 0.3], size: [0.04, 2.5, 1.2] });
       out.shelters.push({ at: [x + 2, 1.25, z - 0.3], size: [0.04, 2.5, 1.2] });
-      out.benches.push({ at: [x, 0.45, z - 0.55], size: [3.6, 0.06, 0.45] });
+      addBench(out.benches, x, z - 0.6, 3.6);
     }
     for (const x of [-42, -2, 38]) {
       for (const dx of [0, 0.5, 1]) {
@@ -252,7 +254,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           depth={P.width}
           thickness={0.3}
           material={m.concrete}
-          tile={3}
         />
       ))}
       <Slab
@@ -260,7 +261,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
         width={TRACK_END * 2}
         depth={CUT_FRONT - CUT_BACK}
         material={m.ballast}
-        tile={1.5}
       />
       {/* The strip of ground between the hall and the cutting. */}
       <Slab
@@ -279,7 +279,6 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           depth={CUT_FRONT - CUT_BACK + 1.4}
           thickness={STREET_OVER - PORTAL_SOFFIT}
           material={m.asphalt}
-          tile={6}
         />
       ))}
       <Many pieces={fences} material={m.glass} castShadow={false} />
@@ -290,13 +289,15 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
       <Many pieces={wires.arms} material={m.darkMetal} castShadow={false} />
       <Many pieces={wires.wires} material={m.rubber} castShadow={false} />
       <Many pieces={island.tactile} material={m.tactile} castShadow={false} />
+      <Many pieces={island.coping} material={m.kerb} castShadow={false} />
       <Many pieces={island.lines} material={m.safety} castShadow={false} />
       <Many pieces={island.roofs} material={m.roof} />
       <Many pieces={island.soffits} material={m.soffit} castShadow={false} />
       <Many pieces={island.fascia} material={m.fascia} />
       <Many pieces={island.columns} material={m.steel} shape="rod" />
       <Many pieces={island.strips} material={m.lightPanel} castShadow={false} />
-      <Many pieces={island.benches} material={m.stainless} />
+      <Many pieces={island.benches.frame} material={m.stainless} />
+      <Many pieces={island.benches.slats} material={m.timber} />
       <Many pieces={island.shelters} material={m.glass} castShadow={false} />
       <Many pieces={island.bins} material={m.darkMetal} />
       <Many pieces={island.help} material={m.signBlue} />

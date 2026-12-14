@@ -78,7 +78,9 @@ test.describe('the main menu', () => {
     const short = (info.project.use.viewport?.height ?? 0) < 420;
     /* Visibility, not text: the line stays in the markup and is hidden by a
      * media query, which is what "not on a short screen" has to mean. */
-    const slogan = page.getByText('Slow is smooth. Smooth is fast.');
+    /* Scoped to the menu: the boot card signs the game with the same line,
+     * and it can still be leaving while the menu arrives. */
+    const slogan = page.getByTestId('home-screen').getByText('Slow is smooth. Smooth is fast.');
     if (short) {
       await expect(slogan).toBeHidden();
       return;

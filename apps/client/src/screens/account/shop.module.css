@@ -16,6 +16,7 @@
 
 /* The balance on the shop's header. Tabular, so it does not jump. */
 .purse {
+  composes: tag from '../../ui/surface.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -25,7 +26,4 @@
   font-size: var(--t-body);
   font-variant-numeric: tabular-nums;
   color: var(--c-cream);
-  background: var(--c-night);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-pill);
 }

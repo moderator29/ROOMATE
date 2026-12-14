@@ -62,13 +62,11 @@
 }
 
 .cause {
+  composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  border: 1px solid var(--c-night-line);
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream);

@@ -14,6 +14,7 @@
  */
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronRight, ChevronsRight, Coins } from 'lucide-react';
 import {
   CHAPTERS,
@@ -180,7 +181,11 @@ export function StoryStage(): React.JSX.Element | null {
   if (stage === null) return null;
   const deciding = stage.kind === 'decision';
 
-  return (
+  /*
+   * On the body, like the sheets: a scene that starts while a counter or a
+   * phone sheet is open has to play over it, not underneath it.
+   */
+  return createPortal(
     <div
       className={cx(styles.stage, deciding && styles.stageDeciding)}
       data-testid="story-stage"
@@ -225,6 +230,7 @@ export function StoryStage(): React.JSX.Element | null {
         </button>
       )}
       {deciding ? null : <span className={styles.tapHint}>{storyLine('tapOn')}</span>}
-    </div>
+    </div>,
+    document.body,
   );
 }

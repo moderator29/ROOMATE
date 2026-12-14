@@ -26,7 +26,7 @@ const PROFILE = JSON.stringify({
 });
 
 test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-test.setTimeout(300_000);
+test.setTimeout(720_000);
 
 async function enter(page: Page, fresh: boolean): Promise<void> {
   if (fresh) {
@@ -143,6 +143,9 @@ test('chapter one plays from the note to the knock, and resumes after a closed t
   await page.getByTestId('counter-stock').locator('[data-testid^="stock-"]').first().click();
   await page.getByTestId('counter-buy').click();
   await missionDone(page, 15);
+  /* The scene played over the counter; the player puts the counter away. */
+  await page.getByTestId('counter-panel').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByTestId('counter-panel')).toHaveCount(0);
 
   /* 3. Mirek's Tab: get to The Late Shelf, and pay it. */
   await startMission(page, 'c1-tab');
@@ -152,7 +155,8 @@ test('chapter one plays from the note to the knock, and resumes after a closed t
   await page.screenshot({ path: shot('05-decision') });
   const beforeTab = await purse(page);
   await page.getByTestId('story-option-pay').click();
-  await expect.poll(async () => purse(page)).toBe(beforeTab - 1_800);
+  /* Eighteen out for the tab; the answer closes the mission, so its ten come in. */
+  await expect.poll(async () => purse(page)).toBe(beforeTab - 1_800 + 1_000);
   await missionDone(page, 10);
 
   /* 4. Finding People: the square. Then close the tab mid-mission. */

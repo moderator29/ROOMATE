@@ -2013,3 +2013,11 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec evening · Rooms are separated by full-height walls with doors**, never low dividers, in every interior except Flat 3B until he rules on it.
 - **14 Dec evening · Messaging is an inbox first**: every conversation is listed, tapping one opens the direct message, and group chats have invites.
 - **14 Dec · Hotels design ruled** (`docs/design/HOTELS.md`). The lift becomes a shared building part with a simple controller, built by Lane 2. Number 14's curtain move switches to it once it is built. Hotels are built by Lane 1, as LANES.md queues them.
+
+## 14 December 2026: story missions (Lane 8)
+
+- **The story is a line, not a board.** One mission is offered at a time, in chapter order, from a pill in the HUD's top-left column. Free roam is never locked by it.
+- **The world reports, the sim decides.** Every way of getting somewhere (a door, a counter in reach, on foot to a doorstep or the square, a journey) is reported as the same `arrived` event; talking to a roommate and buying at a counter are reported the same way. Nothing on screen ticks an objective. If the objective asks for the place the raccoon already stands in, it counts at once, so nobody walks away and back to prove it.
+- **Money moves before it is named.** A reward is earned through the Jar and claimed in the save before the card says "+10 to the Jar"; a priced option (Mirek's tab) is checked with `canChoose`, then debited through the Jar, then reported. A reward a closed tab left owed is paid the next time the game is up.
+- **Story trust is real trust.** The story keeps its running total per roommate in its save and hands it to the flat's roommates on mount (they are rebuilt each session), then each new nudge as the difference.
+- **Scenes never trap.** One tap per line, Skip per scene, a decision can be put off with "Not yet" and comes back from the pill.

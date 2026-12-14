@@ -133,6 +133,10 @@ everyday play, social, travel, environment, story.
 - [ ] [6] In-game Help and Report into a real support queue; then the admin panel with roles and audit logs
 - [ ] [7] Designs for all of the above, the AI copilot, parachuting and other activities
 - [ ] [8] Story mode: story bible, chapters, missions, cinematic travel shots, saves
+  - Implemented (Lane 8): story bible, `docs/design/STORY-BIBLE.md`.
+  - Implemented (Lane 8): mission system. Rules in `packages/sim/src/story/missions.ts` (objectives, triggers, hours, progress, decisions with `canChoose` before any debit, owed-then-paid rewards, abandon to checkpoint, reconcile old saves); chapter one in `packages/content/src/story/`; zod-validated save `apps/client/src/state/storySave.ts`; client runner, pill, stage and sheet in `apps/client/src/story/missions/`. Tested: `missions.test.ts`, `story.test.ts`, e2e `tests/e2e/lane8-story.spec.ts` (chapter one end to end with a reload mid-mission). Shots: `docs/screens/story/`.
+  - In progress (Lane 8): cinematic travel shots and "Finding people" as beats, framed to `docs/QUALITY-BAR.md` (low camera down the street).
+  - Not started (Lane 8): chapters 2 to 6 and side stories; missions at The Mend, the construction site and the courthouse as Lanes 1 and 7 land them; replay of a finished chapter.
 
 ### Needs him (everything else is decided)
 

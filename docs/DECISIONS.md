@@ -2248,6 +2248,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Story mode is skippable.**
 
 <<<<<<< HEAD
+
 ## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
 
 - **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
@@ -2257,7 +2258,8 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
 - **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
 - **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
-=======
+  \=======
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2302,4 +2304,5 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
->>>>>>> 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0
+
+> > > > > > > 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0

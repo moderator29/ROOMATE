@@ -37,6 +37,8 @@
     box-shadow var(--motion-state) var(--ease-standard),
     filter var(--motion-state) var(--ease-standard),
     opacity var(--motion-state) var(--ease-standard);
+  min-height: var(--ctl-h);
+  padding: 0 var(--ctl-pad);
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
@@ -383,4 +385,75 @@
 .skip:disabled {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
+}
+
+/* ---------- Row ---------- */
+/*
+ * A pressable surface that holds more than a word: a list row, an option
+ * tile, an app tile, a place band, a story card. The same glass, edge and
+ * states as every control; its layout (columns, icon, two lines) stays the
+ * screen's own. 44 px is its floor, not its face: a row may be taller.
+ */
+.row {
+  position: relative;
+  min-height: var(--ctl-hit);
+  border: 1px solid var(--id-line);
+  border-radius: var(--ctl-radius);
+  background: var(--id-glass);
+  backdrop-filter: var(--id-glass-blur);
+  color: var(--id-text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: start;
+  box-shadow: var(--id-shadow);
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--id-glass-hover);
+    border-color: var(--id-line-strong);
+  }
+}
+
+.row:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: var(--id-shadow-press);
+}
+
+.row:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.row:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------- Shared states for rows and keys ---------- */
+
+/* Chosen: carried by a bright edge and a lifted face, never by gold. */
+.selected {
+  background: var(--id-ink-4);
+  border-color: var(--id-text);
+  box-shadow:
+    inset 0 0 0 1px var(--id-text),
+    var(--id-shadow);
+}
+
+/* There but not open now: a shut door, a closed counter. Still pressable,
+   so it can say why. */
+.shut {
+  opacity: 0.55;
+  border-style: dashed;
 }

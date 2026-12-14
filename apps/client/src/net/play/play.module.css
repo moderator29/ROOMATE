@@ -101,24 +101,7 @@
 }
 
 .chipButton {
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-.chipButton:hover {
-  background: var(--c-night-lift);
-}
-
-.chipButton:active {
-  transform: translateY(var(--lip-h));
-  box-shadow: 0 0 0 var(--c-ink);
-}
-
-.chipButton:disabled {
-  opacity: 0.5;
-  cursor: default;
+  composes: chip chipPressable from '../../ui/family.module.css';
 }
 
 .offline {

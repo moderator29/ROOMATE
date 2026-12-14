@@ -99,36 +99,18 @@
 }
 
 .row {
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--s-3);
   align-items: center;
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
-}
-
-.row:hover {
-  border-color: var(--c-night-edge);
-}
-
-.row:active {
-  transform: translateY(2px);
 }
 
 .picked {
-  border-color: var(--c-gold);
-  background: var(--c-night);
+  composes: selected from '../../ui/family.module.css';
 }
 
 .what {
@@ -229,29 +211,9 @@
 }
 
 .step {
+  composes: iconKey from '../../ui/family.module.css';
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--c-cream);
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
-}
-
-.step:hover:not(:disabled) {
-  background: var(--c-night);
-}
-
-.step:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.step:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .count {
@@ -286,8 +248,4 @@
     animation: none;
   }
 
-  .row:active,
-  .step:active {
-    transform: none;
-  }
 }

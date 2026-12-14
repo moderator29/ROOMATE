@@ -1,24 +1,12 @@
 .row {
+  composes: row from './family.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-2);
-  border-radius: var(--radius-m);
   text-align: left;
-  transition: background var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .row:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--c-cream) 7%, transparent);
-  }
-}
-
-.row:active:not(:disabled) {
-  background: color-mix(in srgb, var(--c-cream) 4%, transparent);
 }
 
 .text {
@@ -86,11 +74,3 @@
   width: 32px;
 }
 
-.row:active:not(:disabled) .on .knob {
-  transform: translateX(24px);
-}
-
-.row:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}

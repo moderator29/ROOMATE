@@ -4,28 +4,14 @@
  */
 
 .key {
+  composes: iconKey from './family.module.css';
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 0;
-  min-height: 52px;
-  padding: var(--s-1) 2px;
-  border-radius: var(--radius-key);
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--shadow-ambient);
   overflow: hidden;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
 }
 
 .key::before {
@@ -56,31 +42,3 @@
   text-overflow: ellipsis;
 }
 
-@media (hover: hover) {
-  .key:hover:not(:disabled) {
-    border-color: var(--c-gold);
-    background: var(--c-night-rise);
-  }
-}
-
-.key:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--c-night-deep),
-    var(--shadow-press);
-}
-
-.key:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--focus-ring);
-}
-
-.key:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  border-color: var(--c-night-line);
-  color: var(--c-cream-soft);
-  box-shadow: none;
-  transform: translateY(var(--lip-h));
-}

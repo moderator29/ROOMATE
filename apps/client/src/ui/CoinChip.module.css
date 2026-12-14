@@ -33,13 +33,10 @@
  * board draws. Negative margins keep the chip the size it looks.
  */
 .add {
+  composes: iconKey from './family.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
   margin: 0 -6px;
-  background: none;
-  border: none;
 }
 
 .plus {
@@ -54,30 +51,8 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-@media (hover: hover) {
-  .add:hover .plus {
-    filter: brightness(1.08);
-    box-shadow: var(--shadow-glow);
-  }
-}
-
-.add:active .plus {
-  transform: scale(0.88);
-}
-
-/* The ring goes round the gold disc, not round the invisible 44px square. */
-.add:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
 /*
  * Cream, not the usual gold: this disc is already gold, and a gold ring on a
  * gold button is no ring at all. The dark halo outside it keeps the cream
  * readable on the pale screens the chip also sits on.
  */
-.add:focus-visible .plus {
-  outline: 3px solid var(--c-cream);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 7px var(--c-ink);
-}

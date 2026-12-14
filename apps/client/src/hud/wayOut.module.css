@@ -72,27 +72,19 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 /* --- a way out ---------------------------------------------------------- */
 
 .row {
+  composes: row from '../ui/family.module.css';
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
   padding: var(--s-1) var(--s-2);
-  border: 0;
-  border-radius: calc(var(--radius-l) - var(--s-1));
-  background: transparent;
-  color: var(--c-cream);
   text-align: left;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
   animation: wayIn var(--dur-base) var(--ease) backwards;
 }
 
@@ -101,36 +93,15 @@
   box-shadow: inset 0 1px 0 var(--c-night-line);
 }
 
-@media (hover: hover) {
-  .row:hover:not(:disabled) {
-    background: var(--c-night-lift);
-  }
-}
-
-.row:active:not(:disabled) {
-  background: var(--c-night-lift);
-  transform: translateY(1px);
-}
-
-.row:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: -2px;
-}
-
-.row:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .tile {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   border-radius: var(--radius-s);
-  border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  border: 1px solid var(--id-line);
+  background: var(--id-glass);
+  color: var(--id-text);
 }
 
 /* The nearest way out: the row a thumb lands on, and the only gold here. */
@@ -140,14 +111,6 @@
 }
 
 /* A door that will not open keeps its row, quiet, and says why when tapped. */
-.shut .tile {
-  background: var(--c-night);
-  color: var(--c-cream-soft);
-}
-
-.shut .label {
-  color: var(--c-cream-soft);
-}
 
 .text {
   display: grid;
@@ -169,7 +132,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -204,4 +167,8 @@
   .refusal {
     animation: none;
   }
+}
+
+.shut {
+  composes: shut from '../ui/family.module.css';
 }

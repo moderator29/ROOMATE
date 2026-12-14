@@ -16,47 +16,18 @@
 /* ---------- The pill ---------- */
 
 .card {
+  composes: row from '../../ui/family.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
   /* 40 to the eye (BUILD-FLOW ruling 4); the ::after below makes it 44 to the thumb. */
-  min-height: 40px;
   max-width: 280px;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
-  border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-ink);
-  background: color-mix(in srgb, var(--c-ink) 92%, transparent);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
-  color: var(--c-cream);
   text-align: left;
   font: inherit;
-  cursor: pointer;
   pointer-events: auto;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    opacity var(--dur-base) var(--ease);
   animation: pillIn var(--dur-slow) var(--ease-back) both;
-}
-
-.card:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.card:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-ink);
-}
-
-.card:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.card:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 /* The touch area, two pixels past the drawn edge on every side. */
@@ -92,16 +63,16 @@
   height: 28px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
-  color: var(--c-cream);
+  color: var(--id-text);
   outline: 2px dashed var(--c-cream-soft);
   outline-offset: -5px;
 }
 
 /* Offered: the ring is the one key on the pill, and it breathes until pressed. */
 .ringPlay {
-  background: var(--c-cream);
-  color: var(--c-ink);
-  outline-color: var(--c-ink);
+  background: var(--id-glass);
+  color: var(--id-text);
+  outline-color: var(--id-text);
   padding-left: 2px;
   animation: ask var(--dur-pulse) var(--ease-io) infinite alternate;
 }
@@ -115,7 +86,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -126,7 +97,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 800;
-  color: var(--c-cream);
+  color: var(--id-text);
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -137,8 +108,8 @@
   flex: none;
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
-  background: var(--c-cream);
-  color: var(--c-ink);
+  background: var(--id-glass);
+  color: var(--id-text);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
@@ -160,7 +131,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 .sheetContext,
@@ -169,7 +140,7 @@
   font-family: var(--font-text);
   font-size: var(--t-body);
   line-height: var(--lh-body);
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .sheetObjective {
@@ -243,9 +214,9 @@
   margin: 0;
   padding: var(--s-1) var(--s-3);
   border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-cream);
-  color: var(--c-ink);
+  border: 1px solid var(--id-line);
+  background: var(--id-glass);
+  color: var(--id-text);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
@@ -261,7 +232,7 @@
   line-height: 1.02;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--c-cream);
+  color: var(--id-text);
   paint-order: stroke fill;
   -webkit-text-stroke: 6px var(--c-ink);
   text-shadow: 0 5px 0 var(--c-ink);
@@ -277,7 +248,7 @@
   font-size: var(--t-body);
   font-weight: 700;
   line-height: 1.3;
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .reward {
@@ -287,7 +258,7 @@
   margin: var(--s-1) 0 0;
   padding: var(--s-1) var(--s-4);
   border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   background: var(--c-gold);
   color: var(--c-ink);
   box-shadow:
@@ -336,8 +307,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--c-cream);
-  color: var(--c-ink);
+  background: var(--id-glass);
+  color: var(--id-text);
 }
 
 .lineWords {
@@ -351,7 +322,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   letter-spacing: 0.02em;
 }
 
@@ -360,7 +331,7 @@
   font-size: var(--t-heading);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .refusal {
@@ -372,7 +343,7 @@
 
 .onward {
   flex: none;
-  color: var(--c-cream);
+  color: var(--id-text);
   animation: nudge var(--dur-pulse) var(--ease-io) infinite alternate;
 }
 
@@ -389,28 +360,16 @@
 }
 
 .option {
+  composes: row from '../../ui/family.module.css';
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-1) var(--s-2);
-  min-height: 40px;
   padding: var(--s-1) var(--s-3);
-  border-radius: var(--radius-m);
-  border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-cream);
-  color: var(--c-ink);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
-  font-family: var(--font-display);
   font-size: var(--t-body);
-  font-weight: 800;
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
 }
 
 /* Drawn at 40, touched at 44; the skip is drawn at 36 and touched at 44. */
@@ -420,33 +379,14 @@
   inset: -2px;
 }
 
-.option:hover:not(:disabled) {
-  background: var(--c-cream-soft);
-}
-
-.option:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-ink);
-}
-
-.option:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.option:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .optionPriced {
   border-color: var(--c-cream);
 }
 
 .optionLater {
   background: color-mix(in srgb, var(--c-cream) 14%, var(--c-ink));
-  color: var(--c-cream);
-  border-color: var(--c-ink);
+  color: var(--id-text);
+  border-color: var(--id-line);
 }
 
 .optionLater:hover:not(:disabled) {
@@ -460,7 +400,7 @@
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
   background: var(--c-ink);
-  color: var(--c-cream);
+  color: var(--id-text);
   font-size: var(--t-small);
 }
 
@@ -487,7 +427,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   pointer-events: none;
 }
 

@@ -61,30 +61,10 @@
 }
 
 .place {
+  composes: row from '../../ui/family.module.css';
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s-1);
-}
-
-.place:hover:not(:disabled),
-.way:hover:not(:disabled) {
-  border-color: var(--c-night-edge);
-}
-
-.place:active:not(:disabled),
-.way:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.place[data-chosen='yes']:not(:disabled) {
-  border-color: var(--c-gold);
-  background: var(--c-night);
-}
-
-.place:disabled,
-.way:disabled {
-  opacity: 0.55;
-  cursor: default;
 }
 
 .placeName {
@@ -261,4 +241,8 @@
   .drop {
     animation-duration: 1ms;
   }
+}
+
+.way {
+  composes: row from '../../ui/family.module.css';
 }

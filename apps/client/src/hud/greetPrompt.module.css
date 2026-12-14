@@ -17,9 +17,9 @@
  */
 
 .greet {
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  border-color: var(--c-ink);
+  background: var(--id-glass);
+  color: var(--id-text);
+  border-color: var(--id-line);
   box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
 }
 
@@ -48,5 +48,5 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }

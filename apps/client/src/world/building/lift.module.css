@@ -29,41 +29,13 @@
 }
 
 .button {
+  composes: control secondary from '../../ui/family.module.css';
   display: inline-flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-4);
-  border: var(--outline-w) solid var(--c-gold-deep);
-  border-radius: var(--radius-pill);
-  background-color: var(--c-gold);
-  background-image: var(--sheen);
-  box-shadow: var(--shadow-card);
-  color: var(--c-gold-ink);
-  font-family: var(--font-display);
   font-size: var(--t-body);
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
   animation: liftRise var(--dur-base) var(--ease) backwards;
-}
-
-.button:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--c-gold) 88%, var(--c-cream));
-}
-
-.button:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
-}
-
-.button:disabled {
-  opacity: 0.55;
-  box-shadow: none;
-  cursor: default;
 }
 
 /* The car: the plate, on the charcoal the brand boards put gold on. */
@@ -82,26 +54,13 @@
 }
 
 .floor {
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: 46px 1fr 18px;
   gap: var(--s-3);
   align-items: center;
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid transparent;
-  border-radius: var(--radius-m);
-  background: var(--c-night-deep);
-  color: var(--c-cream);
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
-}
-
-.floor:active {
-  transform: translateY(1px);
 }
 
 .plate {

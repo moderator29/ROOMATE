@@ -190,6 +190,7 @@
 }
 
 .iconButton {
+  composes: control ghost from '../ui/family.module.css';
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -197,23 +198,6 @@
   min-width: 96px;
   min-height: var(--touch-min);
   padding: var(--s-2);
-  border-radius: var(--radius-m);
-  color: var(--c-cream);
-  text-shadow: 0 2px 8px color-mix(in srgb, var(--c-scrim) 80%, transparent);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
-}
-
-/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .iconButton:hover {
-    color: var(--c-gold);
-  }
-}
-
-.iconButton:active {
-  transform: translateY(3px);
 }
 
 .iconButton .glyph {

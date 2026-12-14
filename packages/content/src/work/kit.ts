@@ -24,6 +24,7 @@
 
 import { PALETTE, PROPS } from '../palette.js';
 import { WORKWEAR, type WorkwearId } from '../city/crowd.js';
+import { MEND_COLOURS } from '../city/hospital.js';
 import type { GarmentDef } from '../garments.js';
 import type { Outfit } from '../wearables.js';
 
@@ -45,6 +46,12 @@ export interface WorkKitDef extends GarmentDef {
 /** A pale sole and a reflective grey: the two colours kit shares. */
 const REFLECTIVE = PROPS.steel;
 const SOLE = PROPS.rug;
+
+/**
+ * A court gown's black. Not charcoal: a gown has to read as darker than a
+ * suit beside it, or the judge and the lawyers look like the gallery.
+ */
+const GOWN = '#23252b';
 
 /** Every piece of kit, issued at a door and handed back at the end of a shift. */
 export const WORK_KIT: readonly WorkKitDef[] = [
@@ -143,6 +150,59 @@ export const WORK_KIT: readonly WorkKitDef[] = [
     trim: PALETTE.trimWhite,
     rides: 'trunk',
   },
+  /*
+   * Added by Lane 22 for `docs/design/CAST-AT-WORK.md` §10. Every one is
+   * an existing cut in a new colour, so the scene draws it with no new
+   * geometry.
+   */
+  /* Doors, the night patrol: a dark tabard with one reflective band. */
+  {
+    itemId: 'kit-security-tabard',
+    cut: 'tabard',
+    slot: 'body',
+    colour: PROPS.charcoal,
+    trim: REFLECTIVE,
+    rides: 'trunk',
+  },
+  /* The kitchen: a white bib apron over the cook's own whites. */
+  {
+    itemId: 'kit-kitchen-apron',
+    cut: 'apron',
+    slot: 'body',
+    colour: PALETTE.trimWhite,
+    trim: PROPS.linen,
+    rides: 'trunk',
+  },
+  /*
+   * The Mend's nurses: a tunic in the Mend's teal, a shade lighter than the
+   * Night Nurse's own scrubs so the desk and the night shift read apart.
+   */
+  {
+    itemId: 'kit-mend-tunic',
+    cut: 'tabard',
+    slot: 'body',
+    colour: MEND_COLOURS.curtain,
+    trim: MEND_COLOURS.scrubs,
+    rides: 'trunk',
+  },
+  /* The court: a plain dark gown, a white band at the collar. No wig, ever. */
+  {
+    itemId: 'kit-court-gown',
+    cut: 'whiteCoat',
+    slot: 'body',
+    colour: GOWN,
+    trim: PALETTE.trimWhite,
+    rides: 'trunk',
+  },
+  /* The usher's gown: the same black, no band. */
+  {
+    itemId: 'kit-usher-gown',
+    cut: 'whiteCoat',
+    slot: 'body',
+    colour: GOWN,
+    trim: GOWN,
+    rides: 'trunk',
+  },
   /* The Night Nurse's shift shoes. */
   {
     itemId: 'kit-clogs',
@@ -170,7 +230,23 @@ export function isWorkKit(itemId: string): boolean {
  * The building site and the Mend are the two places the ruling of
  * 14 December names; the rest are the crowd's own roles.
  */
-export type CostumeId = WorkwearId | 'site-crew' | 'site-foreman' | 'mend-day' | 'mend-night';
+export type CostumeId =
+  | WorkwearId
+  | 'site-crew'
+  | 'site-foreman'
+  | 'site-visitor'
+  | 'site-security'
+  | 'mend-day'
+  | 'mend-night'
+  | 'mend-desk'
+  | 'door-security'
+  | 'kitchen'
+  | 'court-bench'
+  | 'court-usher'
+  | 'court-counsel'
+  | 'court-clerk'
+  | 'caretaker-belt'
+  | 'staff-pass';
 
 /**
  * The work costumes, as outfits.
@@ -199,6 +275,27 @@ export const WORK_COSTUMES: Readonly<Record<CostumeId, Outfit>> = {
   },
   'mend-day': { body: 'kit-white-coat', neck: 'kit-lanyard' },
   'mend-night': { neck: 'kit-lanyard', feet: 'kit-clogs' },
+  /* Anybody signed in at the site gate: the Boss on his visits. */
+  'site-visitor': {
+    head: 'kit-hard-hat-white',
+    body: 'kit-hi-vis',
+    feet: 'kit-safety-boots',
+  },
+  'site-security': { body: 'kit-security-tabard', feet: 'kit-safety-boots' },
+  'mend-desk': { body: 'kit-mend-tunic', neck: 'kit-lanyard' },
+  'door-security': { body: 'kit-security-tabard', neck: 'kit-lanyard' },
+  kitchen: { body: 'kit-kitchen-apron' },
+  'court-bench': { body: 'kit-court-gown' },
+  'court-usher': { body: 'kit-usher-gown' },
+  'court-counsel': { body: 'kit-court-gown', neck: 'kit-lanyard' },
+  'court-clerk': { body: 'kit-service-coat', neck: 'kit-lanyard' },
+  'caretaker-belt': { legs: 'kit-tool-belt' },
+  /*
+   * A plain staff card, for the cast whose own look already is the uniform:
+   * the lettings agent, the studio, the gym floor, the student, the
+   * co-working floor and the bank.
+   */
+  'staff-pass': { neck: 'kit-lanyard' },
 };
 
 /**
@@ -206,10 +303,11 @@ export const WORK_COSTUMES: Readonly<Record<CostumeId, Outfit>> = {
  *
  * Barefoot is the default (decision of 10 December), and the ruling of
  * 14 December allows exactly two exceptions: safety boots on the building
- * site, and clogs for the Night Nurse on shift. This is the one place that
+ * site — for everybody on it, the crew, the visitor and the night patrol —
+ * and clogs for the Night Nurse on shift. This is the one place that
  * says so, and the test holds every costume to it.
  */
 export const FOOTWEAR_ALLOWED: Readonly<Record<string, readonly CostumeId[]>> = {
-  'kit-safety-boots': ['site-crew', 'site-foreman'],
+  'kit-safety-boots': ['site-crew', 'site-foreman', 'site-visitor', 'site-security'],
   'kit-clogs': ['mend-night'],
 };

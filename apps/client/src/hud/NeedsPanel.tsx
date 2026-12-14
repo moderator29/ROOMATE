@@ -11,19 +11,14 @@
  * `NeedBar` changes colour, shows a warning mark and breathes on its own
  * once the need is in trouble.
  *
- * Crossing a line is also a moment, so the card says it once: a soft two-
- * note fall and a tick of haptic the first time a meter drops into the
- * complaint band, and the same figure a fifth lower when it drops into the
- * band that costs sanity every hour. Never on the way back up, and never
- * again while it stays down — a meter that alarms on a loop is a meter
- * players learn to ignore.
+ * Crossing a line is also a moment, said once: a soft two-note fall and a
+ * tick of haptic. That lives on the folded chip (`StatusChip.tsx`), which is
+ * always drawn, rather than here, which is only drawn while it is open.
  */
 
-import { useEffect, useRef } from 'react';
 import { Heart, Smile, Soup } from 'lucide-react';
-import { HUD_METERS, NEED_ALERT, type HudMeterKey } from '@roomate/content';
-import { haptic, NeedBar, needLevel, useCountUp, useFlashOnChange } from '../ui/index.ts';
-import { playSound } from '../audio/bus.ts';
+import { HUD_METERS, type HudMeterKey } from '@roomate/content';
+import { NeedBar, useCountUp, useFlashOnChange } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { vars } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
@@ -34,21 +29,6 @@ const ICON = {
   hunger: Soup,
   sanity: Smile,
 } as const satisfies Record<HudMeterKey, unknown>;
-
-function useCrossingSound(meterKey: HudMeterKey, value: number): void {
-  const was = useRef<ReturnType<typeof needLevel> | null>(null);
-
-  useEffect(() => {
-    const level = needLevel(value / 100);
-    const before = was.current;
-    was.current = level;
-    // Not on the first paint: arriving in a bad state is not falling into one.
-    if (before === null || level === before) return;
-    if (level === 'ok' || (before === 'empty' && level === 'low')) return;
-    playSound('needLow', level === 'empty' ? { rate: NEED_ALERT.criticalRate } : {});
-    haptic('tick');
-  }, [meterKey, value]);
-}
 
 export function NeedsPanel(): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
@@ -79,7 +59,6 @@ interface CountedNeedBarProps {
 
 function CountedNeedBar({ meterKey, label, value, step }: CountedNeedBarProps): React.JSX.Element {
   const shown = useCountUp(Math.round(value), 420);
-  useCrossingSound(meterKey, value);
   const moved = useFlashOnChange(Math.round(value), 520);
   const Icon = ICON[meterKey];
 

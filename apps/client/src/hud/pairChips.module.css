@@ -1,9 +1,7 @@
 /*
- * The chip stack that stands beside a pair of raccoons.
- *
- * Its own layer, like the bubbles and the reaction marks, because it is
- * placed by the projector inside the canvas rather than laid out by the
- * page. The layer itself takes no touches; the chips do.
+ * The choices for the roommate in front of you, docked at the right edge
+ * (`PairChips.tsx` says why they left the middle of the room). The layer
+ * itself takes no touches; the chips do.
  */
 
 .layer {
@@ -15,33 +13,33 @@
   z-index: 4;
 }
 
-.anchor {
+/*
+ * The dock: the right edge, under the top line and above the action bar,
+ * inside the outer quarter of the screen so it never stands over the room's
+ * middle or the raccoons in it. It is laid out by the page, not the camera.
+ */
+.dock {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-3));
+  width: min(240px, calc(25vw - var(--s-3)));
+  min-width: 176px;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
-  align-items: flex-start;
-  will-change: transform;
-  pointer-events: auto;
-  /* Hidden until the projector has put it somewhere: every world-anchored
-     element starts in the top left corner until its first frame. */
-  visibility: hidden;
+  align-items: flex-end;
+  overflow: hidden;
+  pointer-events: none;
   animation: chipsIn var(--dur-base) var(--ease);
 }
 
-/*
- * What actually holds the chips, so the stack can be slid back onto the
- * screen without fighting the projector, which rewrites the anchor's own
- * transform every frame. `--lift` is written by the component.
- */
 .hold {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
-  align-items: flex-start;
-  transform: translate(var(--slide, 0px), var(--lift, 0px));
+  align-items: flex-end;
+  max-width: 100%;
+  pointer-events: auto;
 }
 
 .kicker {
@@ -63,7 +61,8 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: var(--s-2);
+  align-items: flex-end;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -73,7 +72,8 @@
   display: flex;
   gap: var(--s-2);
   align-items: center;
-  min-height: 44px;
+  position: relative;
+  min-height: var(--key);
   width: 100%;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
   border: var(--outline-w) solid var(--c-ink);
@@ -95,8 +95,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--c-gold);
@@ -137,6 +137,104 @@
   box-shadow: none;
 }
 
+/*
+ * The quality bar, 14 December, and the neutral base at 19:00: no slab of
+ * cream with gold circles, and no list repainted per place either. The
+ * chips are the HUD's quiet charcoal plate everywhere; the place speaks
+ * through the mark and the rule down the chip's edge (`--theme-accent`,
+ * styles/themes.css).
+ */
+.chip {
+  border: 1px solid var(--hud-edge);
+  border-left: 3px solid var(--theme-accent);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  backdrop-filter: var(--hud-blur);
+  box-shadow: var(--shadow-ambient);
+  color: var(--hud-ink);
+}
+
+.mark {
+  background: none;
+  color: var(--theme-accent);
+}
+
+.why {
+  color: var(--hud-quiet);
+}
+
+.kicker {
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  color: var(--hud-quiet);
+}
+
+.kicker strong {
+  color: var(--hud-ink);
+}
+
+@media (hover: hover) {
+  .chip:hover:not(:disabled) {
+    border-color: var(--theme-accent);
+    background: var(--hud-glass-press);
+  }
+}
+
+.chip:active:not(:disabled) {
+  border-color: var(--theme-accent);
+  background: var(--hud-glass-press);
+  color: var(--hud-ink);
+}
+
+/*
+ * A phone held sideways (D-001): the stack was four 44 pixel rows and a
+ * kicker, two hundred pixels of cream standing in the middle of a room 390
+ * tall. So the chips run in rows instead, and a dimmed chip folds to its
+ * mark: its reason is still its name for a screen reader, and it keeps its
+ * place, so nothing moves under a thumb. Lighter, too: a charcoal plate
+ * rather than a slab of cream, so the room shows through.
+ */
+@media (max-height: 560px) {
+  .stack {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+  }
+
+  .stack > li {
+    flex: none;
+  }
+
+  .chip {
+    position: relative;
+    width: auto;
+    padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
+  }
+
+  .mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .shut {
+    justify-content: center;
+    width: var(--key);
+    padding: 0;
+  }
+
+  .why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kicker {
+    padding: 0 var(--s-2);
+  }
+}
+
 @keyframes chipsIn {
   from {
     opacity: 0;
@@ -147,4 +245,11 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+/* Drawn at `--key`, pressed at 44 (design system v2). */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
 }

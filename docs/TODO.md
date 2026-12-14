@@ -6,6 +6,69 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 34 — The Asset Gallery and the intake (14 December 2026, late night)
+
+Owner: Lane 34 (Cloud D). Data and rules: `assets/gallery/README.md`. Tools:
+`tools/assets/`. Page: `apps/client/assets.html` (dev server only). Branch
+`cloud-d/lane34-gallery`. Screens: `docs/screens/lane34-gallery/`.
+
+Done:
+
+- [x] **Register schema and approval guard** — **Tested**: `packages/shared/src/assetRegister.ts`,
+      `tools/guards/asset-register.test.ts`, `tools/assets/register.test.ts`. Only
+      `main-coordinator` approves; a hand-edited approval fails the build.
+- [x] **Ingest and status tools** — **Tested**: `pnpm assets:ingest` (idempotent, refuses a
+      second candidate for one source page), `pnpm assets:status` (pipeline rules,
+      conditional approvals with `--conditions`).
+- [x] **One preview renderer** — **Tested on five real files**: `pnpm assets:preview <file|folder>`
+      writes front, side, three-quarter and top views and `facts.json`.
+- [x] **Gallery page on design system v2** — **Tested** (`tests/e2e/asset-gallery-shots.spec.ts`,
+      four sizes, close crops, loading/empty/failed states): tree, search, filters, cards,
+      inspection panel with the 3D viewer, picture carousel for candidates with no file,
+      compare with linked cameras, pipeline, copyable commands.
+- [x] **Intake gate and bookkeeping** — **Tested** (unit): `pnpm assets:intake <id>` refuses
+      anything not approved by the main coordinator, then logs `ASSETS.csv`, `CREDITS.md`
+      and the production paths. The optimiser itself is Lane 23's.
+
+Queue, in order (the main coordinator's order: gallery, intake, approval register):
+
+- [ ] **1. Join the intake to Lane 23's script.** When its script and interface note land on
+      `claude/cloud-b-life`: point `INTAKE_SCRIPTS` at it, adapt the result parsing if its
+      output differs from the contract in `assets/gallery/README.md`, run one CC0 seed end to
+      end on a throwaway approval and revert the register. Proof: the command's output, the
+      `ASSETS.csv` row, the output file opened in the gallery viewer.
+- [ ] **2. Pre-intake checks in the gallery.** Show per candidate what the intake will check:
+      base at y = 0 and centred, +Y up, size against the raccoon, no real maker's name in node
+      or material names, texture weight. Reads `preview/facts.json`. Proof: unit tests on the
+      checks, a crop of the panel at the four sizes.
+- [ ] **3. A "Decisions waiting" view for the main coordinator.** One list of Shortlisted and
+      conditionally approved candidates, grouped by slot, each with its four angles and the
+      approve / reject commands, so a review session is one page. Proof: four sizes and crops.
+- [ ] **4. Slot view: what replaces what.** Group candidates by `replaces`, show the current
+      placeholder's screenshot beside its candidates, and flag slots with no candidate, using
+      `docs/research/2026-12-14-quality-gaps.md` as the list of slots. Proof: four sizes.
+- [ ] **5. The founder's list.** A generated `docs/design/ASSET-PURCHASE-LIST.md` (paid and
+      account-only candidates: name, link, price, licence, why), rebuilt by a command from the
+      register, with a guard that it is current. Proof: the file and the guard.
+- [ ] **6. Draco and KTX2 in the viewer and the preview booth.** The decoders ship with three;
+      serve them from the dev plugin so a compressed production file can be inspected after the
+      intake. Node-side Draco reading needs `draco3d` (a new dependency: `docs/DECISIONS.md`
+      line first). Proof: a Draco file and a KTX2 file rendered by `pnpm assets:preview`.
+- [ ] **7. Animated and rigged candidates.** Clip buttons and a scrubber in the viewer, skeleton
+      overlay, clip names and lengths in the facts. Proof: a rigged CC0 model played in the
+      viewer, four sizes.
+- [ ] **8. Production view.** For Approved and later statuses: the production file beside the
+      candidate in compare (before and after the intake), with triangles, bytes and LODs.
+      Proof: one asset through the whole pipeline, compare shot.
+- [ ] **9. Review marks on the pictures.** The coordinator's quality observations pinned to a
+      saved angle (a numbered dot and a line of text), stored in the register. Proof: schema
+      test, four sizes.
+- [ ] **10. Duplicate and near-duplicate warning.** Same creator and near-identical name or
+      triangle count across two source sites is flagged at ingest, so two lanes do not source
+      one model twice from two marketplaces. Proof: unit tests.
+- [ ] **11. Proposed, not built: an in-game "collection" view.** Proposal in `docs/IDEAS.md`
+      (14 December, Lane 34). Waits for the main coordinator's yes.
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

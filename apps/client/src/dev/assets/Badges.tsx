@@ -49,9 +49,9 @@ export function LicenceBadge({ asset }: { readonly asset: AssetEntry }): React.J
         ? 'Commercial use with a credit'
         : 'Not cleared for the game as it stands';
   return (
-    <span className={styles.licence} data-kind={kind} title={meaning}>
+    <span className={styles.licence} data-kind={kind} title={`${asset.licence.name}: ${meaning}`}>
       <Icon size={16} aria-hidden />
-      {asset.licence.name}
+      <span className={styles.clip}>{asset.licence.name}</span>
     </span>
   );
 }

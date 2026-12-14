@@ -14,6 +14,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const OUT = 'docs/screens/lane34-gallery';
 const FIRST = 'ph-sofa-02';
 const SECOND = 'ph-sofa-01';
+/** Conditionally approved, and its file needs an account: pictures only. */
+const NO_FILE = 'veh-sf-futuristic-suv-b312a1';
 
 function watch(page: Page): string[] {
   const errors: string[] = [];
@@ -114,6 +116,24 @@ test.describe('asset gallery', () => {
     await page.getByText('Move it along').scrollIntoViewIfNeeded();
     await page.getByText('Reject', { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/inspect-decision-${testInfo.project.name}.png` });
+    expect(errors).toEqual([]);
+  });
+
+  test('a candidate with pictures but no file says why, and shows the pictures', async ({
+    page,
+  }, testInfo) => {
+    const errors = watch(page);
+    await page.goto(`/assets.html#asset=${NO_FILE}`);
+    await expect(page.getByTestId('inspector')).toBeVisible();
+    await expect(page.getByTestId('no-file')).toHaveText('File not fetched: needs an account');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Next picture' }).click();
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/inspect-no-file-${testInfo.project.name}.png` });
+
+    await page.getByText('Conditions', { exact: true }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${OUT}/inspect-conditional-${testInfo.project.name}.png` });
     expect(errors).toEqual([]);
   });
 

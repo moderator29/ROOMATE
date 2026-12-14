@@ -131,7 +131,10 @@ export function escortStep(
 
   if (state.phase === 'lead' && player !== null) {
     if (distance(at, player) > input.waitBeyond) {
-      return { state, pose: { ...at, speed: 0, busy: false, facing: facingTo(at, player, at.facing) } };
+      return {
+        state,
+        pose: { ...at, speed: 0, busy: false, facing: facingTo(at, player, at.facing) },
+      };
     }
     const target = route[state.leg];
     if (target === undefined) return escortStep({ phase: 'arrived', leg: 0 }, input);
@@ -144,7 +147,10 @@ export function escortStep(
   }
 
   if (state.phase === 'arrived' && player !== null) {
-    return { state, pose: { ...at, speed: 0, busy: false, facing: facingTo(at, player, at.facing) } };
+    return {
+      state,
+      pose: { ...at, speed: 0, busy: false, facing: facingTo(at, player, at.facing) },
+    };
   }
 
   /* Return: the rest of the route, then back to where the loop left off. */

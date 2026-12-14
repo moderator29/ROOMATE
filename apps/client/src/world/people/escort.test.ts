@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEND_CROWD } from '@roomate/content';
+import { insideObject } from './crowdPlan.ts';
 import { escortStep, type EscortPose, type EscortState, type Point } from './escort.ts';
 
 const ROUTE = MEND_CROWD.escort?.routes['bed'] ?? [];
@@ -73,5 +74,24 @@ describe('a nurse who leads you to the bed', () => {
     expect(back.state.phase).toBe('rounds');
     expect(back.pose.x).toBeCloseTo(HOME.x, 5);
     expect(back.pose.z).toBeCloseTo(HOME.z, 5);
+  });
+});
+
+describe('the routes an escort knows', () => {
+  it('runs every leg clear of the furniture', () => {
+    for (const [name, route] of Object.entries(MEND_CROWD.escort?.routes ?? {})) {
+      for (let i = 1; i < route.length; i++) {
+        const a = route[i - 1];
+        const b = route[i];
+        if (a === undefined || b === undefined) continue;
+        for (let k = 0; k <= 20; k++) {
+          const x = a.x + ((b.x - a.x) * k) / 20;
+          const z = a.z + ((b.z - a.z) * k) / 20;
+          for (const o of MEND_CROWD.interior.objects) {
+            if (o.solid) expect(insideObject(o, x, z, 0.15), `${name}: ${o.id}`).toBe(false);
+          }
+        }
+      }
+    }
   });
 });

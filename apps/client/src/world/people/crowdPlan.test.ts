@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AIRPORT_CROWD,
-  CROWD_SPACING,
-  MEND_CROWD,
-  type PlaceCrowdDef,
-} from '@roomate/content';
+import { AIRPORT_CROWD, CROWD_SPACING, MEND_CROWD, type PlaceCrowdDef } from '@roomate/content';
 import { insideObject, placeVisitors } from './crowdPlan.ts';
 
 const CROWDS: readonly [string, PlaceCrowdDef][] = [
@@ -22,7 +17,9 @@ describe.each(CROWDS)('the people in %s', (_, crowd) => {
 
   it('only stands a visitor when every seat they would take is full', () => {
     const objects = new Map(crowd.interior.objects.map((o) => [o.id, o] as const));
-    const taken = new Set(placed.flatMap((p) => (p.kind === 'seat' ? [`${p.objectId}#${p.seat}`] : [])));
+    const taken = new Set(
+      placed.flatMap((p) => (p.kind === 'seat' ? [`${p.objectId}#${p.seat}`] : [])),
+    );
     for (const p of placed) {
       if (p.kind !== 'stand') continue;
       for (const id of p.visitor.seats) {
@@ -61,7 +58,11 @@ describe('a seat before standing', () => {
     const crowd: PlaceCrowdDef = {
       ...MEND_CROWD,
       walkers: [],
-      visitors: anchors.map((_, i) => ({ id: `v${i}`, model: 'student', seats: ['mend-bench-front'] })),
+      visitors: anchors.map((_, i) => ({
+        id: `v${i}`,
+        model: 'student',
+        seats: ['mend-bench-front'],
+      })),
     };
     const seats = placeVisitors(crowd).flatMap((p) => (p.kind === 'seat' ? [p.seat] : []));
     expect(seats.length).toBe(anchors.length);

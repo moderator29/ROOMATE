@@ -56,7 +56,12 @@ interface Point {
 const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Whether a point is inside an object's footprint, turned with it, grown by `margin`. */
-export function insideObject(object: InteriorObjectDef, x: number, z: number, margin: number): boolean {
+export function insideObject(
+  object: InteriorObjectDef,
+  x: number,
+  z: number,
+  margin: number,
+): boolean {
   const angle = (object.rotation * Math.PI) / 180;
   const dx = x - object.x;
   const dz = z - object.z;
@@ -84,13 +89,14 @@ function seatFor(
   return null;
 }
 
-function roomToStand(
-  spot: Point,
-  standing: readonly Point[],
-  def: PlaceCrowdDef,
-): boolean {
+function roomToStand(spot: Point, standing: readonly Point[], def: PlaceCrowdDef): boolean {
   const { interior } = def;
-  if (spot.x < 0.3 || spot.z < 0.3 || spot.x > interior.width - 0.3 || spot.z > interior.depth - 0.3) {
+  if (
+    spot.x < 0.3 ||
+    spot.z < 0.3 ||
+    spot.x > interior.width - 0.3 ||
+    spot.z > interior.depth - 0.3
+  ) {
     return false;
   }
   if (interior.objects.some((o) => o.solid && insideObject(o, spot.x, spot.z, FURNITURE_MARGIN))) {
@@ -108,7 +114,11 @@ export function placeVisitors(def: PlaceCrowdDef): Placement[] {
   const sat: Point[] = [];
   const standing: Point[] = [
     ...def.posted.map((p) => ({ x: p.x, z: p.z })),
-    ...def.walkers.flatMap((w) => w.stops.filter((s) => s.pause > 0).map((s) => ({ x: s.x, z: s.z }))),
+    ...def.walkers.flatMap((w) =>
+      w.stops.filter((s) => s.pause > 0).map((s) => ({ x: s.x, z: s.z })),
+    ),
+    /* A queue's places are taken even while its customers shuffle along. */
+    ...(def.queues ?? []).flatMap((q) => [q.served, ...q.line].map((p) => ({ x: p.x, z: p.z }))),
   ];
   const out: Placement[] = [];
 

@@ -24,15 +24,10 @@
  * behind the hall; south and east are low, like every interior in the game.
  */
 
-import type {
-  InteriorDef,
-  InteriorObjectDef,
-  WallDef,
-  WallFinish,
-} from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, WallDef, WallFinish } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
-import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
+import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 
 const WIDTH = 44;
 const DEPTH = 34;
@@ -216,7 +211,14 @@ function rowSeats(
   });
 }
 
-function seatRow(id: string, room: AirRoom, x: number, z: number, width: number, rotation: number): Piece {
+function seatRow(
+  id: string,
+  room: AirRoom,
+  x: number,
+  z: number,
+  width: number,
+  rotation: number,
+): Piece {
   return {
     id,
     kind: 'gate-seats',
@@ -281,20 +283,18 @@ const LANDSIDE: readonly Piece[] = [
     height: 0.55,
     solid: true,
   },
-  ...DESK_X.map(
-    (x, i): Piece => ({
-      id: `air-desk-${i + 1}`,
-      kind: 'checkin-desk',
-      room: 'air-landside',
-      x,
-      z: CHECKIN_Z,
-      width: 2.2,
-      depth: 0.8,
-      height: 1.05,
-      solid: true,
-      interactAt: { x, z: CHECKIN_Z + 1.05, facing: 180 },
-    }),
-  ),
+  ...DESK_X.map((x, i): Piece => ({
+    id: `air-desk-${i + 1}`,
+    kind: 'checkin-desk',
+    room: 'air-landside',
+    x,
+    z: CHECKIN_Z,
+    width: 2.2,
+    depth: 0.8,
+    height: 1.05,
+    solid: true,
+    interactAt: { x, z: CHECKIN_Z + 1.05, facing: 180 },
+  })),
   /* The queue: two belted lines in front of the desks, people between them. */
   {
     id: 'air-queue-front',
@@ -331,20 +331,18 @@ const LANDSIDE: readonly Piece[] = [
     rotation: 90,
     elevation: 1.05,
   },
-  ...[23.4, 24.8, 26.2].map(
-    (z, i): Piece => ({
-      id: `air-kiosk-${i + 1}`,
-      kind: 'checkin-kiosk',
-      room: 'air-landside',
-      x: 16.2,
-      z,
-      width: 0.62,
-      depth: 0.5,
-      height: 1.55,
-      rotation: -90,
-      solid: true,
-    }),
-  ),
+  ...[23.4, 24.8, 26.2].map((z, i): Piece => ({
+    id: `air-kiosk-${i + 1}`,
+    kind: 'checkin-kiosk',
+    room: 'air-landside',
+    x: 16.2,
+    z,
+    width: 0.62,
+    depth: 0.5,
+    height: 1.55,
+    rotation: -90,
+    solid: true,
+  })),
   {
     id: AIRPORT_INFO_ID,
     kind: 'info-desk',
@@ -568,19 +566,17 @@ const AIRSIDE: readonly Piece[] = [
     [33.4, 28.6],
     [36.4, 28.9],
     [39.6, 28.6],
-  ].map(
-    ([x, z], i): Piece => ({
-      id: `air-cafe-table-${i + 1}`,
-      kind: 'cafe-table',
-      room: 'air-airside',
-      x: x ?? 0,
-      z: z ?? 0,
-      width: 0.8,
-      depth: 0.8,
-      height: 0.74,
-      solid: true,
-    }),
-  ),
+  ].map(([x, z], i): Piece => ({
+    id: `air-cafe-table-${i + 1}`,
+    kind: 'cafe-table',
+    room: 'air-airside',
+    x: x ?? 0,
+    z: z ?? 0,
+    width: 0.8,
+    depth: 0.8,
+    height: 0.74,
+    solid: true,
+  })),
   {
     id: 'air-tree-gate',
     kind: 'potted-tree',
@@ -609,33 +605,28 @@ const AIRSIDE: readonly Piece[] = [
 
 const GLASS_PANEL = 4.4;
 const GLASS: readonly Piece[] = [
-  ...Array.from(
-    { length: WIDTH / GLASS_PANEL },
-    (_, i): Piece => ({
-      id: `air-glass-${i + 1}`,
-      kind: 'curtain-wall',
-      room: i * GLASS_PANEL < SECURITY_X ? 'air-landside' : 'air-airside',
-      x: GLASS_PANEL * (i + 0.5),
-      z: GLASS_Z,
-      width: GLASS_PANEL,
-      depth: 0.16,
-      height: 3.4,
-      solid: false,
-    }),
-  ),
-  ...[4.4, 13.2, 22, 30.8, 39.6].map(
-    (x, i): Piece => ({
-      id: `air-column-${i + 1}`,
-      kind: 'terminal-column',
-      room: x < SECURITY_X ? 'air-landside' : 'air-airside',
-      x,
-      z: GLASS_Z + 0.4,
-      width: 0.46,
-      depth: 0.46,
-      height: 3.4,
-      solid: true,
-    }),
-  ),
+  ...Array.from({ length: WIDTH / GLASS_PANEL }, (_, i): Piece => ({
+    id: `air-glass-${i + 1}`,
+    kind: 'curtain-wall',
+    room: i * GLASS_PANEL < SECURITY_X ? 'air-landside' : 'air-airside',
+    x: GLASS_PANEL * (i + 0.5),
+    z: GLASS_Z,
+    width: GLASS_PANEL,
+    depth: 0.16,
+    height: 3.4,
+    solid: false,
+  })),
+  ...[4.4, 13.2, 22, 30.8, 39.6].map((x, i): Piece => ({
+    id: `air-column-${i + 1}`,
+    kind: 'terminal-column',
+    room: x < SECURITY_X ? 'air-landside' : 'air-airside',
+    x,
+    z: GLASS_Z + 0.4,
+    width: 0.46,
+    depth: 0.46,
+    height: 3.4,
+    solid: true,
+  })),
 ];
 
 /* ------------------------------------------------------------------ apron */
@@ -771,18 +762,16 @@ const APRON: readonly Piece[] = [
     [41.9, 12.6],
     [26.2, 12.8],
     [3.2, 13.2],
-  ].map(
-    ([x, z], i): Piece => ({
-      id: `air-cone-${i + 1}`,
-      kind: 'traffic-cone',
-      room: 'air-apron',
-      x: x ?? 0,
-      z: z ?? 0,
-      width: 0.3,
-      depth: 0.3,
-      height: 0.45,
-    }),
-  ),
+  ].map(([x, z], i): Piece => ({
+    id: `air-cone-${i + 1}`,
+    kind: 'traffic-cone',
+    room: 'air-apron',
+    x: x ?? 0,
+    z: z ?? 0,
+    width: 0.3,
+    depth: 0.3,
+    height: 0.45,
+  })),
   /* Across the apron: a hangar and the tower, against the sky-painted wall. */
   {
     id: 'air-hangar',
@@ -866,23 +855,8 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
   },
   { id: 'agent-3', model: 'influencer', x: 8.8, z: 16.55, facing: 0, busy: true },
   { id: 'agent-4', model: 'nurse', x: 11.4, z: 16.55, facing: 0, busy: false },
-  /* Being served at desks one and three. */
-  { id: 'pax-desk-1', model: 'banker', x: 3.6, z: 18.35, facing: 180, busy: true },
+  /* Being served at desk three; desk one serves the queue (`AIRPORT_QUEUES`). */
   { id: 'pax-desk-3', model: 'techbro', x: 8.8, z: 18.35, facing: 180, busy: false },
-  /* The queue, between the belts, everyone facing the desks. */
-  { id: 'pax-q-1', model: 'student', x: 11.0, z: 20.15, facing: 270, busy: false },
-  { id: 'pax-q-2', model: 'gymbro', x: 9.6, z: 20.15, facing: 270, busy: true },
-  {
-    id: 'pax-q-3',
-    model: 'cook',
-    x: 8.2,
-    z: 20.15,
-    facing: 270,
-    busy: false,
-    build: { height: 0.92, girth: 1.04 },
-  },
-  { id: 'pax-q-4', model: 'musician', x: 6.7, z: 20.15, facing: 270, busy: true },
-  { id: 'pax-q-5', model: 'nightowl', x: 5.2, z: 20.15, facing: 270, busy: false },
   /* Ada at the information desk. */
   { id: 'ada', model: 'billpayer', x: 9.6, z: 27.1, facing: 0, busy: true },
   /* At a kiosk. */
@@ -946,16 +920,14 @@ const GATE_PASSENGERS: readonly CharacterId[] = [
 ];
 
 export const AIRPORT_VISITORS: readonly VisitorDef[] = [
-  ...GATE_PASSENGERS.map(
-    (model, i): VisitorDef => ({
-      id: `gate-pax-${i + 1}`,
-      model,
-      /* Spread along the rows rather than filling one from the end. */
-      seats: [...GATE_ROWS.slice(i % GATE_ROWS.length), ...GATE_ROWS.slice(0, i % GATE_ROWS.length)],
-      stand: { x: 27 + i * 1.1, z: 15.1, facing: 180 },
-      busy: i % 3 === 0,
-    }),
-  ),
+  ...GATE_PASSENGERS.map((model, i): VisitorDef => ({
+    id: `gate-pax-${i + 1}`,
+    model,
+    /* Spread along the rows rather than filling one from the end. */
+    seats: [...GATE_ROWS.slice(i % GATE_ROWS.length), ...GATE_ROWS.slice(0, i % GATE_ROWS.length)],
+    stand: { x: 27 + i * 1.1, z: 15.1, facing: 180 },
+    busy: i % 3 === 0,
+  })),
   {
     id: 'hall-pax-1',
     model: 'caretaker',
@@ -1048,10 +1020,40 @@ export const AIRPORT_COPY = {
   },
 } as const;
 
+/**
+ * The check-in line. It runs between the belts, its front at the west end
+ * where the belts stop, and desk one calls the next customer: served, they
+ * walk off east past the desks and round the end of the belts, and join the
+ * back again. Five wait while one is served.
+ */
+export const AIRPORT_QUEUES: readonly QueueDef[] = [
+  {
+    id: 'checkin-line',
+    served: { x: 3.6, z: 18.4, facing: 180 },
+    line: [2.9, 4.4, 5.9, 7.4, 8.9].map((x) => ({ x, z: 20.15 })),
+    leave: [
+      { x: 4.8, z: 18.85 },
+      { x: 12.6, z: 18.95 },
+      { x: 12.6, z: 20.15 },
+    ],
+    people: [
+      { id: 'pax-q-0', model: 'banker' },
+      { id: 'pax-q-1', model: 'nightowl' },
+      { id: 'pax-q-2', model: 'musician' },
+      { id: 'pax-q-3', model: 'cook', build: { height: 0.92, girth: 1.04 } },
+      { id: 'pax-q-4', model: 'gymbro' },
+      { id: 'pax-q-5', model: 'student' },
+    ],
+    serveSeconds: 14,
+    pace: 1.0,
+  },
+];
+
 /** Everyone in the terminal, for `world/people/`. */
 export const AIRPORT_CROWD: PlaceCrowdDef = {
   interior: RIVERSIDE_INTL,
   posted: AIRPORT_STANDERS,
   walkers: AIRPORT_WALKERS,
   visitors: AIRPORT_VISITORS,
+  queues: AIRPORT_QUEUES,
 };

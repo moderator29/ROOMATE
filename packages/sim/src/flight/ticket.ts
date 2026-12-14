@@ -104,7 +104,12 @@ export function buyAtDesk(input: {
   readonly rng: RngState;
   readonly current: Ticket | null;
 }):
-  | { readonly ok: true; readonly ticket: Ticket; readonly chargeMinor: number; readonly rng: RngState }
+  | {
+      readonly ok: true;
+      readonly ticket: Ticket;
+      readonly chargeMinor: number;
+      readonly rng: RngState;
+    }
   | { readonly ok: false; readonly reason: DeskRefusal } {
   const { departure, cabin, holdBag, now } = input;
   if (input.current !== null && input.current.departsAt > now) {
@@ -126,7 +131,8 @@ export function buyAtDesk(input: {
   rng = rowRoll.state;
   const letterRoll = nextInt(rng, 6);
   rng = letterRoll.state;
-  const row = cabin === 'economy' ? 5 + (rowRoll.value % (FLIGHTS.jetRows - 4)) : 1 + (rowRoll.value % 4);
+  const row =
+    cabin === 'economy' ? 5 + (rowRoll.value % (FLIGHTS.jetRows - 4)) : 1 + (rowRoll.value % 4);
   const seat = `${row}${'ABCDEF'[letterRoll.value] ?? 'A'}`;
   /* Front rows board first, then the back of the cabin forward. */
   const group: Ticket['group'] = cabin !== 'economy' ? 1 : row >= 20 ? 2 : row >= 12 ? 3 : 4;
@@ -160,7 +166,9 @@ export type GateRefusal = 'no-ticket' | 'departed';
 export function passSecurity(
   ticket: Ticket | null,
   now: number,
-): { readonly ok: true; readonly ticket: Ticket } | { readonly ok: false; readonly reason: GateRefusal } {
+):
+  | { readonly ok: true; readonly ticket: Ticket }
+  | { readonly ok: false; readonly reason: GateRefusal } {
   if (ticket === null) return { ok: false, reason: 'no-ticket' };
   if (now >= ticket.departsAt) return { ok: false, reason: 'departed' };
   return { ok: true, ticket: { ...ticket, cleared: true } };

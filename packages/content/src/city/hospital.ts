@@ -476,7 +476,6 @@ export interface RoundsDef {
   readonly stops: readonly RoundStop[];
 }
 
-
 /**
  * The doctor and the ward nurse, on their rounds.
  *
@@ -571,17 +570,13 @@ export const MEND_VISITORS: readonly VisitorDef[] = [
       ['patient-4', 'shopkeeper'],
       ['patient-5', 'rider'],
     ] as const
-  ).map(
-    ([id, model]): VisitorDef => ({
-      id,
-      model,
-      seats: ['mend-bench-front', 'mend-bench-back', 'mend-bench-side'],
-      stand: { x: 1.3, z: 8.6, facing: 90 },
-    }),
-  ),
+  ).map(([id, model]): VisitorDef => ({
+    id,
+    model,
+    seats: ['mend-bench-front', 'mend-bench-back', 'mend-bench-side'],
+    stand: { x: 1.3, z: 8.6, facing: 90 },
+  })),
 ];
-
-
 
 /* -------------------------------------------------------------------- copy */
 
@@ -1675,10 +1670,13 @@ export const MEND_CROWD: PlaceCrowdDef = {
     pace: 1.05,
     waitBeyond: 2.2,
     routes: {
-      /* Round the end of the half-wall, down the aisle, to the side of bed one. */
+      /*
+       * Between the side bench and the vending machine, round the end of the
+       * half-wall, down the aisle, to the side of bed one.
+       */
       bed: [
-        { x: 7.6, z: 9.3 },
-        { x: 10.2, z: 8.7 },
+        { x: 7.6, z: 8.1 },
+        { x: 9.8, z: 8.0 },
         { x: 11.3, z: 5.8 },
         { x: 11.3, z: 3.5 },
       ],

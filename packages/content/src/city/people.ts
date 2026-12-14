@@ -7,6 +7,24 @@
  * wait, and (R-23) a member of staff who can lead the player somewhere. The
  * rules that apply to all of them live in the client's `world/people/` and
  * read these numbers, so spacing and seating are fixed in one place.
+ *
+ * To put people in a new place (a restaurant, a shop, a station):
+ *
+ * 1. Give the interior's seats `restAt` anchors (the same anchors a player
+ *    sits on). Counters and tills get an `interactAt`.
+ * 2. Write one `PlaceCrowdDef` beside the interior:
+ *    - `posted`: staff at a post (`busy` for working paws), people served;
+ *    - `walkers`: loops of stops (`RoundsDef`), staff on rounds, a cleaner;
+ *    - `visitors`: who waits, with the seats they would take, best first,
+ *      and a standing spot for when those are full;
+ *    - `queues`: lines at a counter that keep moving (`QueueDef`);
+ *    - `escort`: which walker leads the player, and the routes they know.
+ * 3. Draw it: `<PlacePeople crowd={MY_CROWD} />` while the player is in the
+ *    place, passing `lead={{ route, player }}` while the player needs leading.
+ *
+ * The client's tests check every crowd for double-booked seats, clumps,
+ * people in furniture, and queue and escort paths through furniture; add the
+ * new crowd to their lists (`world/people/*.test.ts`).
  */
 
 import type { CharacterId } from '../characters.js';
@@ -60,12 +78,48 @@ export interface EscortDef {
   readonly routes: Readonly<Record<string, readonly { readonly x: number; readonly z: number }[]>>;
 }
 
+/** A point on the floor, in the interior's metres. */
+export interface FloorPoint {
+  readonly x: number;
+  readonly z: number;
+}
+
+/**
+ * Customers who queue to be served, and keep queueing: the one at the
+ * counter is served for `serveSeconds`, walks away along `leave`, and the
+ * rest step up a place. The one who left comes back round to the end of the
+ * line, so a queue of five stays a queue of five and is always moving.
+ */
+export interface QueueDef {
+  readonly id: string;
+  /** Where the customer being served stands, and which way they face (degrees). */
+  readonly served: FloorPoint & { readonly facing: number };
+  /** The places in the line, the front first. Each faces the one ahead. */
+  readonly line: readonly FloorPoint[];
+  /**
+   * The way out from `served` and round to the back of the line, as clear
+   * straight legs. The last leg ends at the last place anyone is waiting in.
+   */
+  readonly leave: readonly FloorPoint[];
+  /** At most `line.length` people: one at the counter, the rest in line. */
+  readonly people: readonly {
+    readonly id: string;
+    readonly model: CharacterId;
+    readonly build?: { readonly height: number; readonly girth: number };
+  }[];
+  readonly serveSeconds: number;
+  /** Metres a second when stepping up or walking off. */
+  readonly pace: number;
+}
+
 export interface PlaceCrowdDef {
   readonly interior: InteriorDef;
   /** At a post or a set place in a queue: staff, and the people being served. */
   readonly posted: readonly StanderDef[];
   readonly walkers: readonly RoundsDef[];
   readonly visitors: readonly VisitorDef[];
+  /** Lines at counters, desks and tills. Left out: nobody queues here. */
+  readonly queues?: readonly QueueDef[];
   readonly escort?: EscortDef;
 }
 

@@ -12,6 +12,7 @@
  */
 
 import {
+  AIRPORT,
   HOSPITAL,
   MEND_DESK_ID,
   SOCIAL_VENUE,
@@ -189,6 +190,16 @@ function openPlace(
   if (id === 'the-mend-bed') {
     /* At the foot of bed one, where a called patient is sent. */
     return { place: HOSPITAL, landing: { x: 10.5, z: 3.1, facing: Math.PI } };
+  }
+  /* Riverside International: the hall, security, and the gate with the jet beyond. */
+  if (id === 'airport') {
+    return { place: AIRPORT, landing: { x: 8.6, z: 29.5, facing: Math.PI } };
+  }
+  if (id === 'airport-security') {
+    return { place: AIRPORT, landing: { x: 13.2, z: 22.6, facing: Math.PI / 2 } };
+  }
+  if (id === 'airport-gate') {
+    return { place: AIRPORT, landing: { x: 33.2, z: 26.5, facing: Math.PI } };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

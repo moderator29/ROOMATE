@@ -258,7 +258,10 @@ export function FlatGame({
    */
   const clockStarted = bedClock.day !== 1 || bedClock.minuteOfDay !== 0;
   const called =
-    inMend && mendStay !== null && clockStarted && stayStage(mendStay, simMinute(bedClock)) === 'called';
+    inMend &&
+    mendStay !== null &&
+    clockStarted &&
+    stayStage(mendStay, simMinute(bedClock)) === 'called';
   const mendLead = useMemo<LeadRequest | null>(
     () => (called ? { route: 'bed', player: motion } : null),
     [called],

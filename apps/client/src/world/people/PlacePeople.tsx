@@ -13,12 +13,13 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import type { PlaceCrowdDef, RoundsDef, StanderDef } from '@roomate/content';
+import type { PlaceCrowdDef, QueueDef, RoundsDef, StanderDef } from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
 import { placeVisitors, type Placement } from './crowdPlan.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
+import { queuePose } from './queue.ts';
 
 /** How quickly a walker turns onto a new heading, per second. */
 const TURN_RATE = 7;
@@ -67,7 +68,43 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
       },
     };
   }, [place]);
-  return <CharacterRig characterId={place.visitor.model} motion={motion} build={place.visitor.build} />;
+  return (
+    <CharacterRig characterId={place.visitor.model} motion={motion} build={place.visitor.build} />
+  );
+}
+
+/** One customer in a queue, placed from the clock by `queue.ts`. */
+function Queuer({
+  def,
+  index,
+}: {
+  readonly def: QueueDef;
+  readonly index: number;
+}): React.JSX.Element | null {
+  const clock = useRef(0);
+  const start = queuePose(def, index, 0);
+  const motion = useRef<Motion>({
+    x: start.x,
+    z: start.z,
+    facing: start.facing,
+    speed: 0,
+    action: start.busy ? 'stand-use' : null,
+  });
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    clock.current += dt;
+    const pose = queuePose(def, index, clock.current);
+    const m = motion.current;
+    m.x = pose.x;
+    m.z = pose.z;
+    m.speed = pose.speed;
+    m.action = pose.busy ? 'stand-use' : null;
+    const turn = Math.atan2(Math.sin(pose.facing - m.facing), Math.cos(pose.facing - m.facing));
+    m.facing += turn * MathUtils.clamp(dt * TURN_RATE, 0, 1);
+  });
+  const who = def.people[index];
+  if (who === undefined) return null;
+  return <CharacterRig characterId={who.model} motion={motion} build={who.build} />;
 }
 
 /** Where the player is, and where an escort is taking them. Null: nobody is being led. */
@@ -156,6 +193,9 @@ export function PlacePeople({
       {placed.map((place) => (
         <Visitor key={place.visitor.id} place={place} />
       ))}
+      {(crowd.queues ?? []).flatMap((queue) =>
+        queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} />),
+      )}
       {crowd.walkers.map((def, i) => (
         <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} />
       ))}

@@ -60,9 +60,21 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       a hips-to-head tilt of 7 degrees with the clip playing (debug read-out).
 - [ ] The Mend at the quality bar: real materials, light and depth once
       Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
-- [ ] The airport, new: outside drop-off, doors, check-in desks, bag drop,
-      security arch and trays, departures board, shops, gate, rows of seats
-      with travellers sitting, boarding. Characters walk in, queue, sit, board.
+- [~] **People in a place (R-22/R-23), foundation for Lanes 7 and 11** — In
+  progress (Lane 1, 14 Dec night). One `PlacePeople` component and one
+  `PlaceCrowdDef` shape (`packages/content/src/city/people.ts`): - [x] posted staff; visitors who take a free seat before standing, with
+  a gap left between strangers while seats allow
+  (`world/people/crowdPlan.ts`); - [x] a density cap and minimum gap for anyone standing
+  (`CROWD_SPACING`); - [x] walkers on loops; one can be an escort who fetches the player,
+  leads, waits when they fall behind, and goes back
+  (`world/people/escort.ts`); - [x] customers who queue and keep moving: served, walk off, the line
+  steps up (`world/people/queue.ts`); - [x] the Mend moved onto it (`MEND_CROWD`; the nurse leads a called
+  patient to bed one); the airport uses it (`AIRPORT_CROWD`); - [x] tests: crowdPlan, escort, queue, rounds; - [ ] seen working in the running game at four sizes.
+- [ ] Vehicles moved to Lane 12 (14 Dec night): lifecycle, bicycle,
+      motorcycle journey, parking and garages. Lane 1 had none in progress.
+- [~] The airport, new: outside drop-off, doors, check-in desks, bag drop,
+  security arch and trays, departures board, shops, gate, rows of seats
+  with travellers sitting, boarding. Characters walk in, queue, sit, board.
 - [ ] Each flow plays in story mode (the character doing it by itself, quick,
       with its own sounds).
 

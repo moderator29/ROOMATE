@@ -113,7 +113,7 @@ test('the Overnight by day and by night', async ({ page }, info) => {
     await open(page, vantage.at, vantage.hour);
     const place = await page.getAttribute('[data-testid=play-screen]', 'data-place');
     seen.push({ ...vantage, place, ...(await counters(page)), errors: [...errors] });
-    await page.screenshot({ path: `${OUT}/${vantage.file}-${size}.png` });
+    await page.screenshot({ path: `${OUT}/${vantage.file}-${size}.jpg` });
   }
   await writeFile(`${OUT}/overnight-${size}.json`, `${JSON.stringify({ size, seen }, null, 2)}\n`);
   for (const frame of seen) expect(frame['errors'], String(frame['file'])).toEqual([]);
@@ -133,7 +133,7 @@ test('checking in moves the purse by exactly the quote, once', async ({ page }, 
   const button = page.getByTestId('overnight-checkin-double');
   await button.click();
   await expect(page.getByTestId('overnight-key')).toBeVisible();
-  await page.screenshot({ path: `${OUT}/checked-in-844x390.png` });
+  await page.screenshot({ path: `${OUT}/checked-in-844x390.jpg` });
   const after = await page.evaluate(() => {
     const raw = window.localStorage.getItem('roomate.profile.v2');
     return raw === null ? -1 : (JSON.parse(raw) as { coinsMinor: number }).coinsMinor;
@@ -160,7 +160,7 @@ test('the lift, from the lobby to the ninth floor and up to the roof pool', asyn
   await expect(page.getByTestId('lift-panel')).toBeVisible();
   await expect(page.getByTestId('lift-floor-G')).toHaveAttribute('data-state', 'here');
   await expect(page.getByTestId('lift-floor-9')).toHaveAttribute('data-state', 'open');
-  await page.screenshot({ path: `${OUT}/lift-panel-${size}.png` });
+  await page.screenshot({ path: `${OUT}/lift-panel-${size}.jpg` });
 
   /* A floor the card does not open answers, and nothing moves. */
   await page.getByTestId('lift-floor-5').click();
@@ -169,13 +169,13 @@ test('the lift, from the lobby to the ninth floor and up to the roof pool', asyn
   await page.getByTestId('lift-floor-9').dispatchEvent('click');
   await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/f9$/u);
   await page.waitForTimeout(6000);
-  await page.screenshot({ path: `${OUT}/lift-arrive-9-${size}.png` });
+  await page.screenshot({ path: `${OUT}/lift-arrive-9-${size}.jpg` });
 
   await page.getByTestId('lift-call').click();
   await page.getByTestId('lift-floor-R').dispatchEvent('click');
   await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/roof$/u);
   await page.waitForTimeout(6000);
-  await page.screenshot({ path: `${OUT}/lift-arrive-roof-${size}.png` });
+  await page.screenshot({ path: `${OUT}/lift-arrive-roof-${size}.jpg` });
 });
 
 test('held upright, the game asks to be turned', async ({ page }, info) => {
@@ -183,5 +183,5 @@ test('held upright, the game asks to be turned', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.goto('/?at=the-overnight&hours=15#play');
   await page.waitForTimeout(8000);
-  await page.screenshot({ path: `${OUT}/rotate-card-390x844.png` });
+  await page.screenshot({ path: `${OUT}/rotate-card-390x844.jpg` });
 });

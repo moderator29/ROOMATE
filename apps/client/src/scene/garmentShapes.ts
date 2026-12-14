@@ -337,7 +337,11 @@ const KIT_BOTTOM = -B.halfHeight - K.drop;
 
 /** A flat panel lying on the front (+1) or the back (-1) of the trunk. */
 function panel(side: 1 | -1, width: number, top: number, bottom: number, x = 0): BufferGeometry {
-  return slab(width, top - bottom, K.panel, [x, (top + bottom) / 2, side * (B.halfDepth + K.panel / 2)]);
+  return slab(width, top - bottom, K.panel, [
+    x,
+    (top + bottom) / 2,
+    side * (B.halfDepth + K.panel / 2),
+  ]);
 }
 
 /** A band right across a panel, front and back: the reflective stripe. */
@@ -767,10 +771,11 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   hardHat: () => ({
     main: [
       dome(H.radius * 1.06, [0, -H.sink, 0]),
-      at(
-        new CylinderGeometry(H.radius * 1.24, H.radius * 1.28, 0.02, SEG.round, 1),
-        [0, -H.sink + 0.006, 0.012],
-      ),
+      at(new CylinderGeometry(H.radius * 1.24, H.radius * 1.28, 0.02, SEG.round, 1), [
+        0,
+        -H.sink + 0.006,
+        0.012,
+      ]),
       slab(0.04, 0.03, H.radius * 1.7, [0, -H.sink + H.radius * 1.02, 0]),
     ],
     trim: [ring(H.radius * 1.0, 0.012, [0, -H.sink - 0.006, 0])],
@@ -835,8 +840,16 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
     const cardY = KIT_TOP - K.card.drop;
     return {
       main: [
-        cord([-0.07, KIT_TOP + 0.05, B.halfDepth * 0.45], [0, cardY + K.card.height / 2, front], 0.008),
-        cord([0.07, KIT_TOP + 0.05, B.halfDepth * 0.45], [0, cardY + K.card.height / 2, front], 0.008),
+        cord(
+          [-0.07, KIT_TOP + 0.05, B.halfDepth * 0.45],
+          [0, cardY + K.card.height / 2, front],
+          0.008,
+        ),
+        cord(
+          [0.07, KIT_TOP + 0.05, B.halfDepth * 0.45],
+          [0, cardY + K.card.height / 2, front],
+          0.008,
+        ),
       ],
       trim: [slab(K.card.width, K.card.height, 0.01, [0, cardY, front + 0.004])],
     };
@@ -852,13 +865,7 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       main: [
         belt,
         ...[-1, 1].map((side) =>
-          slab(
-            0.09,
-            0.1,
-            0.05,
-            [side * rx * 0.72, -0.055, rz * 0.78],
-            [0, side * 0.62, 0],
-          ),
+          slab(0.09, 0.1, 0.05, [side * rx * 0.72, -0.055, rz * 0.78], [0, side * 0.62, 0]),
         ),
         tube(0.012, 0.16, [-rx - 0.012, -0.07, 0.02]),
       ],
@@ -888,7 +895,10 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
     toe.scale((F.width + 0.03) / 2, F.height * 0.9, F.length * 0.42);
     toe.translate(0, F.sole * 1.4, F.length * 0.12);
     return {
-      main: [toe, slab(F.width + 0.02, 0.02, 0.02, [0, F.sole * 1.4 + F.height * 0.4, -F.length * 0.3])],
+      main: [
+        toe,
+        slab(F.width + 0.02, 0.02, 0.02, [0, F.sole * 1.4 + F.height * 0.4, -F.length * 0.3]),
+      ],
       trim: [slab(F.width + 0.04, F.sole * 1.4, F.length + 0.03, [0, F.sole * 0.7, 0.005])],
     };
   },

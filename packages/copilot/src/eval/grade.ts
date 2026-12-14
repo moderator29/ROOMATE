@@ -12,6 +12,7 @@
  */
 
 import {
+  brandById,
   COPILOT_CONTROLS,
   COPILOT_ENGINE_TUNING,
   ODD_JOBS,
@@ -42,6 +43,8 @@ function resolves(source: string, id: string, places: PlaceSource): boolean {
       return COPILOT_CONTROLS.some((c) => c.id === id);
     case 'travel':
       return TRAVEL_MODES.some((m) => m.id === id);
+    case 'brand':
+      return brandById(id) !== undefined;
     case 'economy':
     case 'wallet':
       return id !== '';

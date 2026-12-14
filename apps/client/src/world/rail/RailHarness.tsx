@@ -190,7 +190,7 @@ export function RailHarness(): React.JSX.Element {
   return (
     <div className="harness">
       <Canvas
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
         camera={{ near: 0.1, far: 1600 }}
         gl={{

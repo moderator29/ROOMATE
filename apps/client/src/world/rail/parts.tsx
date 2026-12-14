@@ -8,6 +8,7 @@ import {
   BoxGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
+  PlaneGeometry,
   Matrix4,
   Quaternion,
   Euler,
@@ -28,6 +29,8 @@ export interface Piece {
 
 /** The one unit box every box part scales; `StaticBatch` gives its faces UVs in metres. */
 export const UNIT_BOX = new BoxGeometry(1, 1, 1);
+/** A unit plane facing +z, for signs and screens placed as pieces (size x and y; turn to face). */
+export const UNIT_PLANE = new PlaneGeometry(1, 1);
 const UNIT_ROD = new CylinderGeometry(0.5, 0.5, 1, 12);
 const UNIT_BALL = new IcosahedronGeometry(0.5, 2);
 
@@ -106,4 +109,32 @@ export function Slab({ at, width, depth, thickness = 0.2, material }: SlabProps)
       castShadow={thickness > 0.3}
     />
   );
+}
+
+/** A station bench's parts: a steel frame and timber slats, kept apart so each takes its own material. */
+export interface BenchParts {
+  readonly frame: Piece[];
+  readonly slats: Piece[];
+}
+
+/**
+ * One bench, facing +z, centred on (x, z): two end frames with armrests and
+ * a rail under the seat, three seat slats and two back slats. Seat height
+ * 0.45 m, the height the seated people in `stationPeople` sit at.
+ */
+export function addBench(into: BenchParts, x: number, z: number, length: number): void {
+  const half = length / 2 - 0.06;
+  for (const end of [-half, half]) {
+    into.frame.push({ at: [x + end, 0.22, z], size: [0.05, 0.44, 0.42] });
+    into.frame.push({ at: [x + end, 0.64, z + 0.02], size: [0.06, 0.04, 0.44] });
+    into.frame.push({ at: [x + end, 0.55, z + 0.2], size: [0.04, 0.2, 0.04] });
+    into.frame.push({ at: [x + end, 0.68, z - 0.22], size: [0.04, 0.5, 0.04] });
+  }
+  into.frame.push({ at: [x, 0.38, z - 0.05], size: [length - 0.1, 0.04, 0.05] });
+  for (const dz of [-0.15, 0, 0.15]) {
+    into.slats.push({ at: [x, 0.45, z + dz], size: [length, 0.04, 0.12] });
+  }
+  for (const y of [0.66, 0.84]) {
+    into.slats.push({ at: [x, y, z - 0.23], size: [length, 0.12, 0.035] });
+  }
 }

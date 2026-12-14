@@ -2237,7 +2237,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
-
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
 - **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2

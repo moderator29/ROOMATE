@@ -3,6 +3,40 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 7 — The high-gen reorganisation (14 December 2026, night)
+
+Read in full, line by line: `docs/BUILD-FLOW.md`, the night section of `docs/LANES.md`,
+and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. I looked at
+`boss-standing-on-ward-bed.jpg` and `ref-modern-duplex-street.jpg` beside our Mend and
+Flat 3B. The ward reads as a life-sim. It has low dividers at player height, flat
+colours, striped curtain boxes and one material per colour. The architecture
+reference is the opposite: cream and charcoal, big black-framed glass, clean lines.
+
+- **Ownership:** the interior kit and every interior built on it. Fans, AC and the
+  comfort logic move here from Lane 2. Also people at work, costumes, the
+  construction-site workers and the courtroom inside. The courthouse building and the
+  site structure are Lane 10's; shop and restaurant interiors are Lane 11's, on my kit.
+- **Foundation hand-back:** the interior kit.
+  - Full-height walls between rooms, with doors.
+  - Big black-framed windows with glass and a view out (never a void).
+  - Ceilings with light fittings.
+  - Generated PBR floors.
+  - Modern furniture, rugs, lamps and plants.
+  - TVs that show a picture when on; fans and AC with a pure comfort rule.
+  - Colliders on everything.
+  - Flat 3B and the Mend ward rebuilt with it, first.
+- **Dependencies:** Lane 3's scale table (`content/world/scale.ts`). Until it lands
+  the kit uses a 2.8 m ceiling and a 2.2 m door, in one place so the switch is one
+  line. Lane 3 owns the lie pose: I leave bed anchors as they are. Lane 2's render
+  pipeline: the kit's floors and walls adopt it when it lands.
+- **Publishing the kit early:** Lane 11 builds on it. Its data shape
+  (`InteriorDef.style`, wall kind `partition`, the style table) lands in the first
+  commit, before the furniture.
+- **The test I hold myself to:** would anyone tell this frame is a life-sim? Every
+  interior is shot at the four playing sizes, beside `ref-modern-duplex-street.jpg`
+  for homes and the quality-bar frames for venues, and reviewed before each hand-back.
+- **First task now:** the kit's data and wall system, then Flat 3B.
+
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
 Read in full on 14 December: QUALITY-BAR.md with the 19:00 addition, the master directive

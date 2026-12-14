@@ -7,7 +7,14 @@
  * the player's own car all drive the same object.
  */
 
-import { type BufferGeometry, Float32BufferAttribute, Group, Mesh, PlaneGeometry } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  Float32BufferAttribute,
+  Group,
+  Mesh,
+  PlaneGeometry,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   makerLook,
@@ -22,7 +29,7 @@ import { buildFaces } from './face.ts';
 import { inlayColour } from './identity/badge.ts';
 import { buildInterior } from './interior.ts';
 import { buildLamps } from './lamps.ts';
-import type { Pieces } from './loft.ts';
+import { addPiece, type Pieces } from './loft.ts';
 import { type Detail, type Slot, vehicleMaterials, type VehicleMaterials } from './materials.ts';
 import { Surface } from './surface.ts';
 import { fleetNumber } from './textures.ts';
@@ -99,6 +106,14 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
   buildFaces(pieces, surface, shape, maker, bible.badge, detail);
   buildTrim(pieces, surface, shape, detail);
   buildInterior(pieces, shape, detail);
+  if (design.roofSign === true) {
+    // The taxi's lit roof sign, a hand's width above the roof.
+    const { cabin } = design;
+    const z = (cabin.screenTopZ + cabin.roofRearZ) / 2;
+    const sign = new BoxGeometry(0.56, 0.15, 0.24);
+    sign.translate(0, shape.roofAt(z) + 0.09, z);
+    addPiece(pieces, 'sign', sign);
+  }
 
   const group = new Group();
   group.name = design.id;

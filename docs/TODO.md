@@ -42,6 +42,13 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 9. [ ] Welcome hello step: the WebGL raccoon takes seconds in software rendering; show `RaccoonMark` until the stage reports ready. Proof: welcome shot at 1.4 s shows him.
 10. [ ] Title: a returning player sees "Continue" with the day and their raccoon's name; a new player sees "Start". Proof: title and title-new shots.
 11. [ ] Settings on a phone: Lane 5's Slider kit is tall; ask Lane 5 for a compact slider row, or a short-screen variant. Proof: sound pane fits 390 px with all five sliders.
+12. [ ] The coordinator's bar of 14 December night: material and depth on every shell screen (v2 glass with subtle grain, layered surfaces, soft light), the live world or real 3D art behind the title, loading, creator and pause, staggered entrances mirrored on Lane 25's `--motion-*` names through a local seam. Reuse `screens/lifekit/` (LifeLayout, LifeSection, Figure) for settings and the Den once it moves into Lane 5's kit. Proof: before and after shots of title, loading, creator, pause.
+13. [ ] Character spin (`docs/design/SPIN.md`): one spin per account, the reveal moment (real 3D approved raccoons, studio light, real motion), re-spin later, a gallery to view and turn every character but not pick; "pick your own" says "not available yet" with no price. Lane 6 owns the server rule. Proof: spin, reveal, gallery and locked-pick shots at four sizes.
+14. [ ] "Your things" inside the phone: owned vehicles, wearables and furniture read from the server's records only (nothing owned before the server settles it), real 3D thumbnails behind one shared thumbnail seam (Lane 30's preview pipeline; one renderer with Lane 36), a viewer you can turn by drag or swipe, loading, empty (one line and a way to the shop), error with retry. Proof: four sizes, each state.
+15. [ ] Help "report a problem": the look of Lane 6's report flow as a side sheet. Proof: report sheet shots, sent and failed states.
+16. [ ] The "saved to your account" mark and the save-conflict card (with Lane 6). Proof: both shot over the title and the Den.
+17. [ ] A streak chip on the morning recap (IDENTITY.md §7: off-white, gold only at a milestone). Proof: recap shot with a streak and at a milestone.
+18. [ ] Check `docs/design/BACKEND-FRONTEND-PARITY.md` after each merge for rows naming Lane 35 or §1, §2, §5, and queue each. Reshoot every row Cloud C touches once it lands.
 
 **Old-look leftovers in this area (tick as they pass)**
 

@@ -74,6 +74,7 @@ export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';
 export * from './vehicle/models/index.js';
 export * from './rail/index.js';
+export * from './coast/rail.js';
 export * from './larder/index.js';
 export * from './work/index.js';
 export * from './life/index.js';

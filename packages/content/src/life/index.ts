@@ -13,3 +13,4 @@ export { NIGHT_OUT, TIN_LANTERN_PLACE } from './nightlife.js';
 export { AWAY_A_WHILE, NEIGHBOUR_ROW, NIGHT_CLASS, THE_WATCHHOUSE } from './laid-in.js';
 export * from './spells.js';
 export * from './copy.js';
+export * from './placement.js';

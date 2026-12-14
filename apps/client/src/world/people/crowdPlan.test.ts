@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIRPORT_CROWD, CROWD_SPACING, MEND_CROWD, type PlaceCrowdDef } from '@roomate/content';
+import { AIRPORT_CROWD, MEND_CROWD, PEOPLE_PLACEMENT, type PlaceCrowdDef } from '@roomate/content';
 import { castFor, insideObject, placeVisitors } from './crowdPlan.ts';
 
 const CROWDS: readonly [string, PlaceCrowdDef][] = [
@@ -37,8 +37,10 @@ describe.each(CROWDS)('the people in %s', (_, crowd) => {
     for (const p of placed) {
       if (p.kind !== 'stand') continue;
       const others = standing.filter((o) => o.x !== p.x || o.z !== p.z);
-      const near = others.filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < CROWD_SPACING.radius);
-      expect(near.length).toBeLessThan(CROWD_SPACING.maxNear + 1);
+      const near = others.filter(
+        (o) => Math.hypot(o.x - p.x, o.z - p.z) < PEOPLE_PLACEMENT.indoor.radius,
+      );
+      expect(near.length).toBeLessThan(PEOPLE_PLACEMENT.indoor.maxNear + 1);
       for (const o of crowd.interior.objects) {
         if (o.solid) expect(insideObject(o, p.x, p.z, 0), `${p.visitor.id} in ${o.id}`).toBe(false);
       }

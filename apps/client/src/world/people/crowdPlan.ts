@@ -8,16 +8,20 @@
  *    on, in order. First they look for a seat with nobody sat right beside it,
  *    the way strangers leave a gap; then for any free seat at all.
  * 2. **A density cap.** With every seat full they stand at their spot, but
- *    not where `CROWD_SPACING.maxNear` people already stand within its
+ *    not where `PEOPLE_PLACEMENT.indoor.maxNear` people already stand within its
  *    radius, nor closer than `minGap` to anyone. A crowded spot is moved a
  *    little way round; a spot with no room nearby means they wait elsewhere
  *    and are not drawn at all.
+ *
+ * Both rules live in `packages/sim/src/ai/place/placement.ts` and are shared
+ * with the street crowd's posts, so a pavement terrace and a waiting room
+ * follow one rule; this file is the adapter that knows about interiors.
  *
  * Pure and deterministic: the same place gives the same crowd every time.
  */
 
 import {
-  CROWD_SPACING,
+  PEOPLE_PLACEMENT,
   CROWD_STAND_INS,
   type CharacterId,
   type InteriorObjectDef,
@@ -25,6 +29,7 @@ import {
   type RestAnchor,
   type VisitorDef,
 } from '@roomate/content';
+import { seatFirst, standAt } from '@roomate/sim';
 
 export type Placement =
   | {
@@ -43,8 +48,6 @@ export type Placement =
       readonly facing: number;
     };
 
-/** Two strangers leave a seat between them when they can: anchors closer than this are neighbours. */
-const NEIGHBOUR = 0.75;
 /** How far a standing spot may be moved round to find room, in metres. */
 const NUDGES = [0.8, 1.4] as const;
 /** A standing visitor keeps this clear of the edge of any furniture. */
@@ -54,8 +57,6 @@ interface Point {
   readonly x: number;
   readonly z: number;
 }
-
-const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Whether a point is inside an object's footprint, turned with it, grown by `margin`. */
 export function insideObject(
@@ -77,36 +78,32 @@ function seatFor(
   objects: ReadonlyMap<string, InteriorObjectDef>,
   taken: ReadonlySet<string>,
   sat: readonly Point[],
-  wantGap: boolean,
 ): { objectId: string; seat: number; anchor: RestAnchor } | null {
-  for (const objectId of visitor.seats) {
-    const anchors = objects.get(objectId)?.restAt ?? [];
-    for (let seat = 0; seat < anchors.length; seat += 1) {
-      const anchor = anchors[seat];
-      if (anchor === undefined || taken.has(`${objectId}#${seat}`)) continue;
-      if (wantGap && sat.some((other) => distance(other, anchor) < NEIGHBOUR)) continue;
-      return { objectId, seat, anchor };
-    }
-  }
-  return null;
+  const options = visitor.seats.flatMap((objectId) =>
+    (objects.get(objectId)?.restAt ?? []).map((anchor, seat) => ({
+      key: `${objectId}#${seat}`,
+      x: anchor.x,
+      z: anchor.z,
+      objectId,
+      seat,
+      anchor,
+    })),
+  );
+  const chosen = seatFirst(options, taken, sat, PEOPLE_PLACEMENT.indoor);
+  return chosen === null
+    ? null
+    : { objectId: chosen.objectId, seat: chosen.seat, anchor: chosen.anchor };
 }
 
-function roomToStand(spot: Point, standing: readonly Point[], def: PlaceCrowdDef): boolean {
+/** Off the floor's edge or inside a piece of furniture: nobody stands there. */
+function blockedIn(def: PlaceCrowdDef): (spot: Point) => boolean {
   const { interior } = def;
-  if (
+  return (spot) =>
     spot.x < 0.3 ||
     spot.z < 0.3 ||
     spot.x > interior.width - 0.3 ||
-    spot.z > interior.depth - 0.3
-  ) {
-    return false;
-  }
-  if (interior.objects.some((o) => o.solid && insideObject(o, spot.x, spot.z, FURNITURE_MARGIN))) {
-    return false;
-  }
-  if (standing.some((other) => distance(other, spot) < CROWD_SPACING.minGap)) return false;
-  const near = standing.filter((other) => distance(other, spot) < CROWD_SPACING.radius).length;
-  return near < CROWD_SPACING.maxNear;
+    spot.z > interior.depth - 0.3 ||
+    interior.objects.some((o) => o.solid && insideObject(o, spot.x, spot.z, FURNITURE_MARGIN));
 }
 
 /** Every waiting visitor's place, in the order they arrived. */
@@ -123,10 +120,10 @@ export function placeVisitors(def: PlaceCrowdDef): Placement[] {
     ...(def.queues ?? []).flatMap((q) => [q.served, ...q.line].map((p) => ({ x: p.x, z: p.z }))),
   ];
   const out: Placement[] = [];
+  const blocked = blockedIn(def);
 
   for (const visitor of def.visitors) {
-    const seat =
-      seatFor(visitor, objects, taken, sat, true) ?? seatFor(visitor, objects, taken, sat, false);
+    const seat = seatFor(visitor, objects, taken, sat);
     if (seat !== null) {
       taken.add(`${seat.objectId}#${seat.seat}`);
       sat.push(seat.anchor);
@@ -144,8 +141,8 @@ export function placeVisitors(def: PlaceCrowdDef): Placement[] {
         })),
       ),
     ];
-    const spot = tries.find((t) => roomToStand(t, standing, def));
-    if (spot === undefined) continue;
+    const spot = standAt(tries, standing, PEOPLE_PLACEMENT.indoor, blocked);
+    if (spot === null) continue;
     standing.push(spot);
     out.push({ kind: 'stand', visitor, x: spot.x, z: spot.z, facing: stand.facing });
   }

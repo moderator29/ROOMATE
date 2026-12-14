@@ -2396,6 +2396,23 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers.**
+  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+
+
+> > > > > > > origin/claude/cloud-a-city
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2456,6 +2473,8 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+  <<<<<<< HEAD
+  \=======
 
 ## 14 December 2026, late night: Lane 21, roads
 
@@ -2488,3 +2507,4 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
+> > > > > > > origin/claude/cloud-a-city

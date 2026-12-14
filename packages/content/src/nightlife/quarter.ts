@@ -51,6 +51,8 @@ export interface QuarterBuilding {
    * (the baths, the theatre).
    */
   readonly groundFloor?: 'shops' | 'blank';
+  /** False where a face carries something big (the event screen): no balconies. */
+  readonly balconies?: boolean;
 }
 
 /** A venue's front: where its door, sign and light are. */
@@ -154,6 +156,7 @@ export const QUARTER_BUILDINGS: readonly QuarterBuilding[] = [
     wash: '#ff2e93',
     street: ['south'],
     lit: 0.5,
+    balconies: false,
   },
   // South side of the Parade.
   {

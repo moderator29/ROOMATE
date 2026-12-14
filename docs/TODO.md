@@ -1795,9 +1795,24 @@ everyday play, social, travel, environment, story.
 - [ ] [8] Story mode: story bible, chapters, missions, cinematic travel shots, saves
   - Implemented (Lane 8): story bible, `docs/design/STORY-BIBLE.md`.
   - Implemented (Lane 8): mission system. Rules in `packages/sim/src/story/missions.ts` (objectives, triggers, hours, progress, decisions with `canChoose` before any debit, owed-then-paid rewards, abandon to checkpoint, reconcile old saves); chapter one in `packages/content/src/story/`; zod-validated save `apps/client/src/state/storySave.ts`; client runner, pill, stage and sheet in `apps/client/src/story/missions/`. Tested: `missions.test.ts`, `story.test.ts`, e2e `tests/e2e/lane8-story.spec.ts` (chapter one end to end with a reload mid-mission). Shots: `docs/screens/story/`.
-  - In progress (Lane 8): cinematic travel shots and "Finding people" as beats, framed to `docs/QUALITY-BAR.md` (low camera down the street).
-  - Needs improvement (Lane 8): story screens are sized to BUILD-FLOW ruling 4 by hand (40 px controls, 44 px touch); move them onto Lane 5's design system v2 when it lands.
-  - Needs improvement (Lane 8): `docs/design/STORY-MODE.md` and the journey StoryChip (`apps/client/src/story/StoryChip.tsx`) predate the neutral base; restyle with the cinematic shots.
+  - Implemented (Lane 8): one card in the flat's card column (`StoryCardSlot`): a story mission in progress takes the quest card's slot; the offer always shows on the street. Fixes the 19% HUD ruling.
+  - Implemented (Lane 8): skipping. Skip takes a line; holding it, or Skip scene, takes the scene; a skip always stops at a choice and runs the scene's effects by the same rules. e2e in `lane8-story.spec.ts`.
+  - Implemented (Lane 8): "Finding people" as beats (`packages/sim/src/story/finding.ts`, `apps/client/src/story/FindingChip.tsx`): the find is ticked only when the room answered; the failure and its retry sit on the last beat.
+  - Implemented (Lane 8): the beat ring (`BeatRing.tsx`) shared by the journey chip and the finding chip; the journey chip restyled on neutral surfaces.
+  - Implemented (Lane 8): the story camera director (`apps/client/src/story/cinema/`): walk, arrive and scene shots as poses (`storyCameraPose`), the raccoon walking itself to a landing on the same street, and the thrown arc and ground ring.
+  - In progress (Lane 8 with Lane 3): the camera rig reading `storyCameraPose` each frame and easing onto it. Until Lane 3 wires it, the shots are cued but the play camera stays.
+  - Needs improvement (Lane 8): move the story screens onto Lane 25's identity parts and Lane 5's design system v2 when they land, and re-shoot.
+  - Needs improvement (Lane 8): story sound cues D-S2 and D-S4 through Lane 16's engine when it lands; until then the existing story accents play through the current bus.
+  - Queue (Lane 8, deep-queue ruling, in order):
+    1. Chapter two missions in the new places: the mall (Lane 20), the rail network (Lane 14), the nightlife quarter (Lane 13), the Mend and the airport, each through the real wallet and real arrivals.
+    2. Cutscenes on Lane 3's camera director: scene, walk and arrive shots eased by the rig, with letterbox and eased cuts.
+    3. Story cards, sheet, stage and skip keys on Lane 25's identity parts, with close-crop proof at the four sizes.
+    4. Recap screens: a chapter-done recap of choices, trust moved and coins really paid.
+    5. Voice and sound beats with Lane 16: district cues (D-S2), chimes and subtitle chips (D-S4).
+    6. A chapter select: replay a finished chapter without touching the save's rewards.
+    7. Story choices you can see in the world, with Lane 32 (W-21).
+    8. Keep the story on the newest look: re-shoot and restyle whenever the identity or world look changes.
+    9. With Lane 4 (PARITY §7, `docs/design/BACKEND-FRONTEND-PARITY.md`): decide whether story moments are stored in memories, and record the decision.
   - Not started (Lane 8): chapters 2 to 6 and side stories, set in Lane 10, 11 and 12's new places as they land; missions at The Mend, the construction site and the courthouse as Lanes 1 and 7 land them; replay of a finished chapter.
 
 ### Lane 17 — City life (14 December late night)

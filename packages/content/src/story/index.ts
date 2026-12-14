@@ -8,6 +8,7 @@ import type { Speaker } from './types.js';
 
 export * from './types.js';
 export * from './chapterOne.js';
+export * from './cinema.js';
 
 /** The name printed over a line, or null for the player's own lines. */
 export function speakerName(speaker: Speaker): string | null {
@@ -32,6 +33,8 @@ export const STORY_COPY = {
   play: 'Play',
   resume: 'Carry on',
   skip: 'Skip',
+  skipScene: 'Skip scene',
+  skipHold: 'Skip. Hold to skip the scene',
   next: 'Next',
   done: 'Done',
   close: 'Not yet',
@@ -74,3 +77,6 @@ export const STORY_ARRIVE_M = 6;
 
 /** How often the street is asked whether the raccoon has got there, in ms. */
 export const STORY_ARRIVE_POLL_MS = 250;
+
+/** How long Skip is held to take the whole scene rather than one line. */
+export const STORY_SKIP_HOLD_MS = 550;

@@ -16,7 +16,22 @@
  * or resume is not finished").
  */
 
-import { expect, test, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/** Shots are committed as JPEG, at most 1280 wide (14 December, the disk ruling). */
+const SHOT_MAX_W = 1280;
+
+async function snap(
+  target: Page | Locator,
+  path: string,
+  options: { readonly clip?: { x: number; y: number; width: number; height: number } } = {},
+): Promise<void> {
+  const jpeg = { path, type: 'jpeg', quality: 80, scale: 'css' } as const;
+  if ('mouse' in target) await target.screenshot({ ...jpeg, ...options });
+  else await target.screenshot(jpeg);
+  execFileSync('convert', [path, '-resize', `${String(SHOT_MAX_W)}x>`, '-quality', '80', path]);
+}
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -136,18 +151,18 @@ test('chapter one opens: the note, a roommate, and the fridge', async ({ page },
   /* 1. A Key and a Note: the title card, the note, then talk to a roommate. */
   const offer = page.getByTestId('story-offer');
   await expect(offer).toHaveAttribute('data-mission', 'c1-key-and-note', { timeout: 30_000 });
-  await page.screenshot({ path: shot('01-offer') });
+  await snap(page, shot('01-offer'));
   await offer.click();
   await expect(page.getByTestId('story-title')).toBeVisible();
   await page.waitForTimeout(700);
-  await page.screenshot({ path: shot('02-title') });
+  await snap(page, shot('02-title'));
   await page.getByTestId('story-stage').click({ position: { x: 200, y: 160 } });
   await expect(page.getByTestId('story-line')).toBeVisible();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: shot('03-line') });
+  await snap(page, shot('03-line'));
   await tapThrough(page);
   await expect(page.getByTestId('story-card')).toHaveAttribute('data-mission', 'c1-key-and-note');
-  await page.screenshot({ path: shot('04-objective') });
+  await snap(page, shot('04-objective'));
 
   await travel(page, 'flat-3b');
   const hello = page.getByTestId('pair-chip-greet');
@@ -179,10 +194,16 @@ test("Mirek's tab: a decision with a real price", async ({ page }, info) => {
 
   /* Picked up at the shop's own door, which already counts as arriving. */
   await travel(page, 'late-shelf');
-  await startMission(page, 'c1-tab');
+  const offer = page.getByTestId('story-offer');
+  await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 30_000 });
+  await page.waitForTimeout(400);
+  await snap(page, shot('05a-offer-at-the-shop'));
+  await offer.click();
+  await expect(page.getByTestId('story-title')).toBeVisible();
+  await page.getByTestId('story-skip-scene').click();
   await expect(page.getByTestId('story-decision')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: shot('05-decision') });
+  await snap(page, shot('05-decision'));
   const beforeTab = await purse(page);
   await page.getByTestId('story-option-pay').click();
   /* Eighteen out for the tab; the answer closes the mission, so its ten come in. */
@@ -226,7 +247,7 @@ test('chapter one closes: the square, a closed tab, and home before the knock', 
   await expect(page.getByTestId('story-done')).toContainText('Chapter 1 done');
   await expect(page.getByTestId('story-reward')).toContainText('+25');
   await page.waitForTimeout(800);
-  await page.screenshot({ path: shot('06-chapter-done') });
+  await snap(page, shot('06-chapter-done'));
   await page.getByTestId('story-stage').click({ position: { x: 200, y: 160 } });
   await expect(page.getByTestId('story-card')).toHaveCount(0);
   await expect(page.getByTestId('story-offer')).toHaveCount(0);
@@ -240,23 +261,130 @@ test('the story scenes at this size', async ({ page }, info) => {
   await travel(page, 'market-hall');
   const offer = page.getByTestId('story-offer');
   await expect(offer).toBeVisible({ timeout: 30_000 });
-  await page.screenshot({ path: shot('01-offer') });
+  await snap(page, shot('01-offer'));
   await offer.click();
   await expect(page.getByTestId('story-title')).toBeVisible();
   await page.waitForTimeout(700);
-  await page.screenshot({ path: shot('02-title') });
+  await snap(page, shot('02-title'));
   await page.getByTestId('story-stage').click({ position: { x: 200, y: 160 } });
   await expect(page.getByTestId('story-line')).toBeVisible();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: shot('03-line') });
+  await snap(page, shot('03-line'));
   await page.getByTestId('story-skip-scene').click();
   await expect(page.getByTestId('story-card')).toBeVisible();
-  await page.screenshot({ path: shot('04-objective') });
+  await snap(page, shot('04-objective'));
   await page.getByTestId('story-card').click();
   /* A mission you cannot leave still opens its card; it just has no Leave. */
   await expect(page.getByTestId('story-sheet')).toBeVisible();
   await expect(page.getByTestId('story-abandon')).toHaveCount(0);
   await page.waitForTimeout(400);
-  await page.screenshot({ path: shot('07-sheet') });
+  await snap(page, shot('07-sheet'));
+  expect(errors).toEqual([]);
+});
+
+interface SavedStory {
+  readonly active: { readonly id: string; readonly opened: boolean } | null;
+  readonly paid: readonly string[];
+}
+
+/** The story save as the game wrote it, for checking what a skip kept. */
+async function savedStory(page: Page): Promise<SavedStory> {
+  const raw = await page.evaluate(() => localStorage.getItem('roomate.story.v1'));
+  if (raw === null) return { active: null, paid: [] };
+  const parsed: unknown = JSON.parse(raw);
+  const story = parsed as Partial<SavedStory>;
+  return { active: story.active ?? null, paid: story.paid ?? [] };
+}
+
+test('every scene can be skipped, a line or a whole scene, and a skip stops at a choice', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await enter(page);
+  await travel(page, 'market-hall');
+
+  /* Skip takes one stage: the title card goes and the first line is up. */
+  const offer = page.getByTestId('story-offer');
+  await expect(offer).toHaveAttribute('data-mission', 'c1-key-and-note', { timeout: 30_000 });
+  await offer.click();
+  await expect(page.getByTestId('story-title')).toBeVisible();
+  await page.getByTestId('story-skip-line').click();
+  await expect(page.getByTestId('story-line')).toBeVisible();
+  const first = await page.getByTestId('story-line').textContent();
+
+  /* Holding Skip takes the rest of the scene, and the opening still counts. */
+  const key = page.getByTestId('story-skip-line');
+  const box = await key.boundingBox();
+  if (box === null) throw new Error('The Skip key is not on screen.');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+  await expect(page.getByTestId('story-stage')).toHaveCount(0);
+  expect(first?.length ?? 0).toBeGreaterThan(0);
+  await expect(page.getByTestId('story-card')).toHaveAttribute('data-mission', 'c1-key-and-note');
+  expect((await savedStory(page)).active).toMatchObject({ id: 'c1-key-and-note', opened: true });
+
+  expect(errors).toEqual([]);
+});
+
+test('skipping a scene with a choice in it stops at the choice, and pays nothing early', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await enter(page, storySave(['c1-key-and-note', 'c1-fridge']));
+  await travel(page, 'late-shelf');
+  const offer = page.getByTestId('story-offer');
+  await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 30_000 });
+  const before = await purse(page);
+  await offer.click();
+  await expect(page.getByTestId('story-title')).toBeVisible();
+  await page.getByTestId('story-skip-scene').click();
+  /* The opening is gone and the shop counts as reached; the tab waits for an answer. */
+  await expect(page.getByTestId('story-decision')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('story-skip-scene')).toHaveCount(0);
+  await expect(page.getByTestId('story-skip-line')).toHaveCount(0);
+  expect(await purse(page)).toBe(before);
+  expect((await savedStory(page)).paid).not.toContain('c1-tab');
+  expect(errors).toEqual([]);
+});
+
+test('the two waits are told as beats: the walk and finding people', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  const shot = (name: string): string => `docs/screens/story/${info.project.name}-${name}.jpg`;
+  await enter(page);
+  await travel(page, 'market-hall');
+  await expect(page.getByTestId('go-story')).toHaveCount(0, { timeout: 60_000 });
+
+  /* Out of doors nobody has answered: the search runs as beats, never ticked. */
+  const finding = page.getByTestId('net-here');
+  await expect(finding).toHaveAttribute('data-finding', /walking|holding|failed/, {
+    timeout: 30_000,
+  });
+  await snap(finding, shot('08-finding-crop'));
+  await snap(page, shot('08-finding'));
+  expect(await finding.getAttribute('data-finding')).not.toBe('found');
+
+  /* A walk across the district: the chip, the walk shot, the raccoon going. */
+  await page.getByTestId('go-key').click();
+  await page.getByTestId('go-to-fairlight-square').click();
+  const chip = page.getByTestId('go-story');
+  await expect(chip).toBeVisible({ timeout: 15_000 });
+  /* The walk is a few real seconds: crop the chip out of one frame rather
+     than asking for it twice and finding it already landed. */
+  const box = await chip.boundingBox();
+  await snap(page, shot('09-walk'));
+  if (box !== null) {
+    const pad = 8;
+    await snap(page, shot('09-walk-crop'), {
+      clip: {
+        x: Math.max(0, box.x - pad),
+        y: Math.max(0, box.y - pad),
+        width: box.width + pad * 2,
+        height: box.height + pad * 2,
+      },
+    });
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-story-shot', /walk|arrive/);
   expect(errors).toEqual([]);
 });

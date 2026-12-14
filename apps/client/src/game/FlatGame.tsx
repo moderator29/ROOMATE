@@ -111,6 +111,7 @@ import {
   useStoryTrust,
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
+import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -245,7 +246,12 @@ export function FlatGame({
         if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
           return { ...own, x: 0, z: 0 };
         }
-        if (!inFlat) return own;
+        if (!inFlat) {
+          /* A journey playing on this street walks the raccoon itself; the
+             stick still wins the moment it is pushed. */
+          if (Math.hypot(own.x, own.z) > 0) return own;
+          return storySteer(motion.current) ?? own;
+        }
         const auto = game.autoWalk();
         if (auto === null) return own;
         if (Math.hypot(own.x, own.z) >= APPROACH.cancelTilt) {
@@ -400,6 +406,7 @@ export function FlatGame({
   /* The story hears where the raccoon gets to, and the flat hears the story. */
   useStoryWhereabouts({ place, at: motion, counter });
   useStoryTrust(game);
+  useStoryTravel(place, outside, motion);
 
   /**
    * One purchase, sent as an intent.
@@ -506,6 +513,7 @@ export function FlatGame({
             motionRef={motion}
           >
             <PlayPresence motion={motion} projector />
+            <StoryArc from={motion} />
           </StreetScene>
         ) : (
           <HouseScene

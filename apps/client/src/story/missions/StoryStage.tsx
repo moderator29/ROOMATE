@@ -13,21 +13,25 @@
  * really took in, and says "waiting" when it has not.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, ChevronsRight, Coins } from 'lucide-react';
 import {
   CHAPTERS,
+  SEED_DISTRICT,
+  STORY_SKIP_HOLD_MS,
   formatCoinsFull,
   speakerName,
   storyLine,
   type DecisionDef,
 } from '@roomate/content';
 import { missionById } from '@roomate/sim';
-import { cx, feedback } from '../../ui/index.ts';
+import { cx, feedback, vars } from '../../ui/index.ts';
 import { useProfile } from '../../state/profile.ts';
 import { priceLabel, useStoryRunner, type Stage } from './runner.ts';
 import { StoryFace } from './StoryFace.tsx';
+import { usePlace } from '../../world/place/placeStore.ts';
+import { useStoryDirector } from '../cinema/director.ts';
 import styles from './missions.module.css';
 
 function decisionOf(id: string): DecisionDef | null {
@@ -167,6 +171,101 @@ function Done({ stage }: { readonly stage: Extract<Stage, { kind: 'done' }> }): 
   );
 }
 
+/**
+ * Skip, two ways (the founder: "make the story mode skippable"). A tap on
+ * Skip takes one line; holding it takes the scene, as does Skip scene. Both
+ * run the scene's effects through the runner's own rules and both stop at a
+ * choice, which is never made for the player.
+ */
+function SkipKeys({
+  onLine,
+  onScene,
+}: {
+  readonly onLine: () => void;
+  readonly onScene: () => void;
+}): React.JSX.Element {
+  const timer = useRef<number | null>(null);
+  const downAt = useRef<number | null>(null);
+  const fired = useRef(false);
+  const [holding, setHolding] = useState(false);
+
+  const release = (): void => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    downAt.current = null;
+    setHolding(false);
+  };
+  /*
+   * Letting go: a hold that lasted long enough takes the scene even if the
+   * timer has not run yet. A busy phone can run a timer late, and the
+   * player's thumb is the clock that matters.
+   */
+  const letGo = (): void => {
+    const held = downAt.current === null ? 0 : performance.now() - downAt.current;
+    const pending = timer.current !== null;
+    release();
+    if (pending && held >= STORY_SKIP_HOLD_MS) {
+      fired.current = true;
+      onScene();
+    }
+  };
+  useEffect(() => release, []);
+
+  return (
+    <div
+      className={styles.skips}
+      style={vars({ '--skip-hold': `${String(STORY_SKIP_HOLD_MS)}ms` })}
+    >
+      <button
+        type="button"
+        className={styles.skip}
+        data-holding={holding ? 'true' : 'false'}
+        aria-label={storyLine('skipHold')}
+        onPointerDown={() => {
+          fired.current = false;
+          downAt.current = performance.now();
+          setHolding(true);
+          timer.current = window.setTimeout(() => {
+            timer.current = null;
+            fired.current = true;
+            setHolding(false);
+            onScene();
+          }, STORY_SKIP_HOLD_MS);
+        }}
+        onPointerUp={letGo}
+        onPointerLeave={release}
+        onPointerCancel={release}
+        onClick={(event) => {
+          event.stopPropagation();
+          /* The hold already took the scene; the click that ends it is not a second skip. */
+          if (fired.current) {
+            fired.current = false;
+            return;
+          }
+          onLine();
+        }}
+        data-testid="story-skip-line"
+      >
+        <span className={styles.holdFill} aria-hidden="true" />
+        <ChevronRight className={styles.skipLabel} size={15} strokeWidth={2.8} aria-hidden="true" />
+        <span className={styles.skipLabel}>{storyLine('skip')}</span>
+      </button>
+      <button
+        type="button"
+        className={styles.skip}
+        onClick={(event) => {
+          event.stopPropagation();
+          onScene();
+        }}
+        data-testid="story-skip-scene"
+      >
+        <ChevronsRight size={15} strokeWidth={2.8} aria-hidden="true" />
+        {storyLine('skipScene')}
+      </button>
+    </div>
+  );
+}
+
 export function StoryStage(): React.JSX.Element | null {
   const stage = useStoryRunner((s) => s.queue[0] ?? null);
   const advance = useStoryRunner((s) => s.advance);
@@ -177,6 +276,19 @@ export function StoryStage(): React.JSX.Element | null {
   useEffect(() => {
     payOwed();
   }, [payOwed]);
+
+  /*
+   * The scene shot, out of doors only: level and close on the speaker. In
+   * the flat the walls are cut for one bearing, and a lens in front of the
+   * raccoon would stand outside the building.
+   */
+  const speaking = stage !== null && stage.kind !== 'card';
+  const outdoors = usePlace((s) => s.place === SEED_DISTRICT);
+  useEffect(() => {
+    const director = useStoryDirector.getState();
+    if (speaking && outdoors) director.cue('scene');
+    else if (director.shot === 'scene') director.clear();
+  }, [speaking, outdoors]);
 
   if (stage === null) return null;
   const deciding = stage.kind === 'decision';
@@ -215,20 +327,7 @@ export function StoryStage(): React.JSX.Element | null {
         {stage.kind === 'done' ? <Done stage={stage} /> : null}
       </div>
 
-      {deciding || stage.kind === 'done' ? null : (
-        <button
-          type="button"
-          className={styles.skip}
-          onClick={(event) => {
-            event.stopPropagation();
-            skip();
-          }}
-          data-testid="story-skip-scene"
-        >
-          <ChevronsRight size={15} strokeWidth={2.8} aria-hidden="true" />
-          {storyLine('skip')}
-        </button>
-      )}
+      {deciding || stage.kind === 'done' ? null : <SkipKeys onLine={advance} onScene={skip} />}
       {deciding ? null : <span className={styles.tapHint}>{storyLine('tapOn')}</span>}
     </div>,
     document.body,

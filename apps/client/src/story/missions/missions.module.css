@@ -24,11 +24,12 @@
   min-height: 40px;
   max-width: 280px;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
-  border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-ink);
-  background: color-mix(in srgb, var(--c-ink) 92%, transparent);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
-  color: var(--c-cream);
+  border-radius: var(--hud-radius);
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -45,8 +46,8 @@
 }
 
 .card:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-ink);
+  transform: scale(0.97);
+  background: var(--hud-glass-press);
 }
 
 .card:disabled {
@@ -476,11 +477,21 @@
   font-weight: 700;
 }
 
-.skip {
+/*
+ * Two ways out, in the top bar: Skip takes one line (held, the scene), and
+ * Skip scene takes the scene. Both stop at a choice.
+ */
+.skips {
   position: absolute;
   top: calc(var(--bar-h) / 2);
   right: calc(var(--safe-right) + var(--s-4));
   transform: translateY(-50%);
+  display: flex;
+  gap: var(--s-2);
+}
+
+.skip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -505,11 +516,37 @@
   box-shadow: var(--focus-ring);
 }
 
+/* The hold: a fill that runs across the Skip key while it is held down. */
+.holdFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--c-cream) 28%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.skip[data-holding='true'] .holdFill {
+  transform: scaleX(1);
+  transition: transform var(--skip-hold) linear;
+}
+
+.skipLabel {
+  position: relative;
+}
+
+/*
+ * In the lower bar's right corner: the top bar's right corner is the skip
+ * keys', and the line box covers the lower bar's left and middle. A choice
+ * (which uses the right edge) hides the hint.
+ */
 .tapHint {
   position: absolute;
-  top: calc(var(--bar-h) / 2);
-  left: calc(var(--safe-left) + var(--s-4));
-  transform: translateY(-50%);
+  bottom: calc(var(--bar-h) / 2);
+  right: calc(var(--safe-right) + var(--s-4));
+  transform: translateY(50%);
+  white-space: nowrap;
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
@@ -619,11 +656,28 @@
 }
 
 /*
- * While a scene plays, the chips that float beside a roommate stand down:
- * they are drawn above the HUD, so the stage's dim never reached them, and
- * a bright "Wind up" beside a title card is noise. Back the moment it ends.
+ * A story beat has the whole screen: every piece of HUD fades out over the
+ * base duration when the stage comes up, and comes back on its own
+ * transition when it goes (Lane 9's critique: the HUD showed through and was
+ * clipped by the letterbox). The stage is on the body, so this is the one
+ * place that can see both.
  */
-:global(html):has([data-testid='story-stage']) [data-testid='pair-chips'] {
+:global(html):has([data-testid='story-stage'])
+  :global(
+    :is(
+      [data-testid='hud'],
+      [data-testid='street-hud'],
+      [data-testid='joystick'],
+      [data-testid='play-net'],
+      [data-testid='play-net-keys'],
+      [data-testid='go-slot'],
+      [data-testid='go-trip'],
+      [data-testid='counter-prompt'],
+      [data-testid='place-title'],
+      [data-testid='pair-chips'],
+      [data-testid='pause-button']
+    )
+  ) {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease);

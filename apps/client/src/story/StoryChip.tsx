@@ -7,7 +7,8 @@
  * walk you are on, and one line about it.
  *
  * Built for a phone held sideways, which is 390 px tall, so it is a chip and
- * not a card: a name, a row of stretch marks, a line, and a skip. It reads
+ * not a card: the beat ring (`BeatRing.tsx`, shared with "Finding people"),
+ * the place and the stretch count, a line, and a skip. It reads
  * with the sound off — the line and the marks carry the whole story, and the
  * three accents in `storyBeat` / `storyNext` / `storyArrive` are the second
  * telling, never the only one.
@@ -18,7 +19,7 @@
 
 import { ChevronsRight } from 'lucide-react';
 import { j } from '@roomate/content';
-import { cx, vars } from '../ui/index.ts';
+import { BeatRing } from './BeatRing.tsx';
 import styles from './story.module.css';
 
 export interface StoryChipProps {
@@ -44,7 +45,8 @@ export function StoryChip({
   onSkip,
   testId,
 }: StoryChipProps): React.JSX.Element {
-  const marks = Array.from({ length: Math.max(1, total) }, (_, i) => i);
+  /* A beat at its very end shows its tick for the moment before the next. */
+  const ring = progress >= 0.97 ? 'done' : 'running';
 
   return (
     <div
@@ -56,28 +58,17 @@ export function StoryChip({
       data-beat={String(index)}
       data-beats={String(total)}
     >
-      <p className={styles.head}>
-        <span className={styles.place}>{place}</span>
-        <span className={styles.count}>{j('journey.go.beat', { done: index + 1, total })}</span>
-      </p>
-
-      <ol className={styles.marks} aria-hidden="true">
-        {marks.map((i) => (
-          <li
-            key={i}
-            className={cx(styles.mark, i < index && styles.passed, i === index && styles.walking)}
-            style={
-              i === index
-                ? vars({ '--run': String(Math.min(1, Math.max(0, progress))) })
-                : undefined
-            }
-          >
-            <span className={styles.markFill} />
-          </li>
-        ))}
-      </ol>
-
-      {line === null ? null : <p className={styles.line}>{line}</p>}
+      {/* Keyed by the stretch, so each beat arrives with its own entrance. */}
+      <span key={index} className={styles.beat}>
+        <BeatRing progress={progress} state={ring} />
+        <span className={styles.words}>
+          <span className={styles.head}>
+            <span className={styles.place}>{place}</span>
+            <span className={styles.count}>{j('journey.go.beat', { done: index + 1, total })}</span>
+          </span>
+          {line === null ? null : <span className={styles.line}>{line}</span>}
+        </span>
+      </span>
 
       <button type="button" className={styles.skip} onClick={onSkip} data-testid="story-skip">
         <ChevronsRight size={15} strokeWidth={2.8} aria-hidden="true" />

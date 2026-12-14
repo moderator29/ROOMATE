@@ -1,7 +1,18 @@
 # Story mode: the game plays the boring part
 
-**Status:** design, 10 December. Foundation may be built now; the visual
-treatment waits for the founder's big prompt and its images.
+**Status:** built, 14 December (Lane 8). Design written 10 December.
+
+- **Built:**
+  - the beats and the copy (§3.1);
+  - the journey chip and the "Finding people" chip, on one beat ring, on neutral surfaces (§2, §2b);
+  - skipping a line, or a whole scene, which always stops at a choice (§3.2);
+  - the thrown arc and the ground ring;
+  - the raccoon walking itself to a landing on the same street;
+  - the story camera's shots, as poses in `apps/client/src/story/cinema/`.
+- **Waiting:**
+  - Lane 3's camera rig reading those poses;
+  - Lane 16's engine for the district cues.
+- **Superseded:** the palette note in §2 ("ours is the green reference"). Story screens follow the 14 December neutral base and the new identity as it lands.
 
 ---
 

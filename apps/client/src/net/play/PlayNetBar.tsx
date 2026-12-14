@@ -4,10 +4,11 @@
  * Two pieces, in two corners, because a reading and a control are two
  * different things and one row of both ran into the middle of the screen:
  *
- * - **the chip**, at the end of the HUD's top line — who else is here, or
- *   a small offline key that retries (Lane 9's R-19 review: the words took
- *   a whole row on a 390 pixel screen), or, in the flat with nobody
- *   invited, "Play together";
+ * - **the chip**, at the end of the HUD's top line — who else is here;
+ *   while nobody has answered yet, the search told as story beats
+ *   (`story/FindingChip.tsx`), which on a phone held sideways is a key
+ *   showing only the beat ring, and is itself the retry key if the search
+ *   fails; or, in the flat with nobody invited, "Play together";
  * - **the keys**, in the top-right corner under the hour — chat and the
  *   live microphone once there is a room, **invite** in the flat, which
  *   copies the link to it, and **Send Coin** while another raccoon is
@@ -18,12 +19,13 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Coins, Link2, RotateCw, Users, WifiOff } from 'lucide-react';
+import { Coins, Link2, Users } from 'lucide-react';
 import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useNet, requestRetry } from '../NetProvider.tsx';
 import { useNetStore } from '../store.ts';
+import { FindingChip, useFindingShown } from '../../story/FindingChip.tsx';
 import { timerWork } from './toastTimers.ts';
 import { shareLink } from '../config.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
@@ -138,6 +140,9 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
   const [coinTo, setCoinTo] = useState<string | null>(null);
 
   const connected = status === 'connected';
+  const offline = status === 'failed' || (status === 'idle' && failure !== null);
+  /* Until somebody answers, the wait is told as the raccoon's own search. */
+  const finding = useFindingShown(status, offline);
   const others = roommates.filter((mate) => !mate.isYou && mate.connected).length;
   const inFlat = isPrivateFlat(place);
   const alone = inFlat && !hosting && flatCode === null;
@@ -173,31 +178,15 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
         <span className={styles.words}>{mp('net.open')}</span>
       </button>
     );
-  } else if (status === 'failed' || (status === 'idle' && failure !== null)) {
-    chip = (
-      <button
-        type="button"
-        className={cx(styles.chip, styles.chipButton, styles.offline)}
-        onClick={requestRetry}
-        aria-label={mp('net.offline.retry')}
-        title={mp('net.offline.retry')}
-        data-testid="net-offline"
-      >
-        <WifiOff size={18} aria-hidden />
-        <span className={styles.words}>{mp('net.offline')}</span>
-        <RotateCw size={16} aria-hidden />
-      </button>
-    );
+  } else if (finding) {
+    chip = <FindingChip status={status} failed={offline} onRetry={requestRetry} />;
   } else {
-    const words = connected
-      ? others === 0
+    const words =
+      others === 0
         ? mp('net.alone')
         : others === 1
           ? mp('net.here.one')
-          : mp('net.here.n', { count: others })
-      : status === 'reconnecting'
-        ? mp('net.reconnecting')
-        : mp('net.connecting');
+          : mp('net.here.n', { count: others });
     chip = (
       <span
         className={styles.chip}
@@ -209,7 +198,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
       >
         <Users size={18} aria-hidden />
         <span className={styles.words}>{words}</span>
-        <span className={cx(styles.dot, connected ? styles.dotOn : styles.dotWait)} aria-hidden />
+        <span className={cx(styles.dot, styles.dotOn)} aria-hidden />
       </span>
     );
   }

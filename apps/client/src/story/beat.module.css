@@ -1,0 +1,111 @@
+/*
+ * The beat ring (STORY-MODE.md §2): a dashed ring that fills clockwise as
+ * the beat runs, a green fill and a tick when it is done, flashing once.
+ * Neutral surfaces (the 14 December 19:00 ruling): cream on near-black,
+ * with green only for a beat that really happened.
+ */
+
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--c-cream);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Clockwise from twelve o'clock. */
+  transform: rotate(-90deg);
+}
+
+.track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c-cream) 45%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 2.6 2.4;
+}
+
+.fill {
+  fill: none;
+  stroke: var(--c-cream);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: var(--beat-length);
+  stroke-dashoffset: var(--beat-left);
+  transition: stroke-dashoffset var(--dur-fast) linear;
+}
+
+.icon {
+  position: relative;
+}
+
+/* Done: a solid green disc with a cream tick, flashed once. */
+.done {
+  background: var(--c-jade-fill);
+  animation: beatFlash var(--dur-slow) var(--ease) both;
+}
+
+.done .track,
+.done .fill {
+  stroke: var(--c-jade-fill);
+}
+
+/* Holding: the beat is spent and the wait is not, so the ring breathes. */
+.holding .fill {
+  animation: beatBreathe 1.2s var(--ease) infinite alternate;
+}
+
+/* Failed: no tick, ever. The ring turns soft and carries the retry mark. */
+.failed .track {
+  stroke-dasharray: none;
+  stroke: color-mix(in srgb, var(--c-coral-text) 70%, transparent);
+}
+
+.failed .fill {
+  stroke: transparent;
+}
+
+.failed {
+  color: var(--c-coral-text);
+}
+
+@keyframes beatFlash {
+  0% {
+    transform: scale(0.7);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-jade) 70%, transparent);
+  }
+  60% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-jade) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes beatBreathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done,
+  .holding .fill {
+    animation: none;
+  }
+
+  .fill {
+    transition: none;
+  }
+}

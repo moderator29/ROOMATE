@@ -1,21 +1,39 @@
 /*
  * The journey chip: short, on an edge, and out of the middle of the screen.
  *
- * Sized for 390 px of height, so every number here is a small one. The
- * stretch marks are a row rather than a ring because a row of four reads at
- * a glance on a phone and a ring of four reads as a clock.
+ * The reference chip's language (STORY-MODE.md §2) on the HUD's own glass
+ * (design system v2: `--hud-glass`, `--hud-edge`, `--hud-radius`): the beat
+ * ring on the left, chunky rounded type, a skip drawn at 36 and touched at
+ * 44.
  */
 
 .chip {
-  display: grid;
-  gap: var(--s-1);
-  width: min(240px, 46vw);
-  padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-key);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: min(320px, 52vw);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
   animation: storyIn var(--dur-base) var(--ease);
+}
+
+.beat {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  flex: 1;
+  animation: beatIn var(--dur-base) var(--ease);
+}
+
+.words {
+  display: grid;
+  min-width: 0;
 }
 
 @keyframes storyIn {
@@ -29,8 +47,20 @@
   }
 }
 
+@keyframes beatIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .chip {
+  .chip,
+  .beat {
     animation: none;
   }
 }
@@ -39,14 +69,15 @@
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
-  margin: 0;
+  min-width: 0;
 }
 
 .place {
   flex: 1;
+  min-width: 0;
   font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -59,78 +90,46 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* --- the stretches ------------------------------------------------------ */
-
-.marks {
-  display: flex;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mark {
-  flex: 1;
-  height: 5px;
-  border-radius: var(--radius-s);
-  background: var(--c-night-deep);
-  overflow: hidden;
-}
-
-.markFill {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--c-gold);
-}
-
-.passed .markFill {
-  width: 100%;
-  background: var(--c-jade);
-}
-
-/* The one being walked fills as the beat runs, and never jumps backwards. */
-.walking .markFill {
-  width: calc(var(--run) * 100%);
-  transition: width var(--dur-fast) linear;
-}
-
-/* --- the words ---------------------------------------------------------- */
-
 .line {
-  margin: 0;
   font-size: var(--t-small);
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--c-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* --- the way out of watching -------------------------------------------- */
+/* --- the way out of watching: silent, as every control is ------------- */
 
 .skip {
-  display: flex;
+  position: relative;
+  flex: none;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: var(--s-1);
-  min-height: 44px;
-  margin-top: var(--s-1);
-  padding: 0 var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-s);
-  background: var(--c-night-deep);
-  color: var(--c-cream-soft);
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: transparent;
+  color: var(--c-cream);
   font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   transition:
     background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease);
 }
 
+.skip::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
 .skip:hover {
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  background: color-mix(in srgb, var(--c-cream) 12%, transparent);
 }
 
 .skip:active {
@@ -140,4 +139,14 @@
 .skip:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/*
+ * While a journey plays, the counter you were standing at is behind you:
+ * its prompt stands down so the journey chip is the one thing in the corner.
+ */
+:global(html):has([data-testid='go-trip']) :global([data-testid='counter-prompt']) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease);
 }

@@ -255,15 +255,25 @@ export const useStoryRunner = create<StoryRunner>((set, get) => {
     },
 
     skip: () => {
-      const [stage] = get().queue;
+      const queue = get().queue;
+      const [stage] = queue;
       if (stage === undefined) return;
-      /* A decision is not skipped, it is put off: it is the player's to make. */
+      /*
+       * A skip stops at a choice: a decision is the player's to make, so it
+       * is never skipped past and never chosen for them. Everything before
+       * it in the scene goes; the scene's effects run through the same rule
+       * a tap would have run them by (`opened` for an opening's last line).
+       */
+      if (stage.kind === 'decision') return;
       const scene = stage.scene;
-      const dropped = get().queue.filter((one) => one.scene === scene);
-      const rest = get().queue.filter((one) => one.scene !== scene);
+      const ask = queue.findIndex((one) => one.scene === scene && one.kind === 'decision');
+      const dropped = queue.filter((one, at) => one.scene === scene && (ask === -1 || at < ask));
+      const rest = queue.filter((one) => !dropped.includes(one));
       set({ queue: rest, refusal: null });
       const opens = dropped.find((one) => one.kind === 'line' && one.opens !== null);
-      if (opens !== undefined) opened();
+      if (opens !== undefined && !rest.some((one) => one.scene === scene && one.kind === 'line')) {
+        opened();
+      }
     },
 
     choose: (decisionId, optionId) => {

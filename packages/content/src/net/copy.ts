@@ -10,10 +10,6 @@
 import type { CoinRefusal } from '@roomate/shared';
 
 export const NET_COPY = {
-  'net.offline': 'Playing offline',
-  'net.offline.retry': 'Try to connect',
-  'net.connecting': 'Finding people',
-  'net.reconnecting': 'Back in a moment',
   'net.alone': 'Just you here',
   'net.here.one': '1 other here',
   'net.here.n': '{count} others here',

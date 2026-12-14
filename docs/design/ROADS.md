@@ -191,6 +191,23 @@ the main road (4000 K), 8 m every 24 m on the shopping street (2700 K), 6 m ever
 
 ---
 
+## 5b. The furniture line: a neat street
+
+The founder, 14 December: "make it organized neat street". Everything that
+stands on a footway stands on **one line** (`FURNITURE_LINE.zoneOffset`, 0.55 m
+behind the kerb face, on the verge where there is one), on **one even rhythm**
+per class (15 m main, 12 m shopping, 14 m homes, 11 m side, 10 m gated), at the
+same distances along both kerbs so the two sides line up. Lamps take every
+other slot (both kerbs on lit streets, alternating kerbs in the homes); the
+other slots are open for trees (Lane 28), benches, bins, bollards and cabinets.
+
+**Keep-clear zones** (`FURNITURE_LINE.keepClear`): a crossing with its dropped
+kerbs plus 2 m, a driveway with its ramps plus 1 m, 1.5 m either side of a door
+the buildings hand in, and 3 m from a junction mouth. A slot in a zone is left
+**empty**, never nudged, so the rhythm stays even. The footway behind the line is
+the clear walking line, at least 1.5 m. `furniture.test.ts` fails if any slot
+lands in a zone or leaves the rhythm.
+
 ## 6. Budgets (harness, measured with `renderer.info`, 14 December)
 
 Whole frame, including the harness's stand-in buildings, sky and lamps; the

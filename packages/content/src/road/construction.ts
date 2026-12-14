@@ -123,7 +123,7 @@ export const ROAD_GEOMETRY = {
 } as const;
 
 /**
- * Street lighting by road class: column height, spacing along the kerb,
+ * Street lighting by road class: column height (spacing is the furniture rhythm),
  * how far the arm reaches over the road, and the lamp's colour. Colour
  * temperatures are the district cards' (`docs/design/DISTRICT-KITS.md`):
  * warm 2700 K on the shopping street, 3000 K in the homes, a cooler 4000 K
@@ -132,7 +132,6 @@ export const ROAD_GEOMETRY = {
 export const STREETLIGHT = {
   main: {
     height: 10,
-    spacing: 30,
     reach: 1.6,
     colour: '#fff0dc',
     intensity: 190,
@@ -141,7 +140,6 @@ export const STREETLIGHT = {
   },
   commercial: {
     height: 8,
-    spacing: 24,
     reach: 1.2,
     colour: '#ffcf96',
     intensity: 120,
@@ -150,7 +148,6 @@ export const STREETLIGHT = {
   },
   residential: {
     height: 6,
-    spacing: 28,
     reach: 0.9,
     colour: '#ffd9ad',
     intensity: 150,
@@ -159,7 +156,6 @@ export const STREETLIGHT = {
   },
   side: {
     height: 6,
-    spacing: 22,
     reach: 0.6,
     colour: '#ffcf96',
     intensity: 120,
@@ -168,17 +164,38 @@ export const STREETLIGHT = {
   },
   gated: {
     height: 4.5,
-    spacing: 20,
     reach: 0.4,
     colour: '#ffe0bd',
     intensity: 80,
     range: 11,
     bothSides: false,
   },
-  /** Metres back from the kerb face to the column's centre. */
-  setBack: 0.55,
   /** The lamp's cone: light within this cosine of straight down. */
   coneCos: 0.05,
   /** The sun's elevation, in degrees, below which the lamps are lit. */
   onBelowSunDeg: 4,
+} as const;
+
+/**
+ * The furniture zone: one line along the kerb where lamps, trees, benches,
+ * bins and bollards stand, on one even rhythm, so the footway behind them is a
+ * clear walking line. The founder's ruling, 14 December: "make it organized
+ * neat street". A slot that lands in a keep-clear zone is left empty rather
+ * than moved, so the rhythm never breaks.
+ */
+export const FURNITURE_LINE = {
+  /** Metres from the kerb face to the line the furniture stands on (on the verge where there is one). */
+  zoneOffset: 0.55,
+  /** One slot every so many metres, the same on both kerbs so they line up. Lamps take every other slot. */
+  rhythm: { main: 15, commercial: 12, residential: 14, side: 11, gated: 10 },
+  /** Nothing stands this close (metres, along the kerb) to these. */
+  keepClear: {
+    crossing: 2.0,
+    driveway: 1.0,
+    door: 1.5,
+    /** From the start and end of a segment, where the junction corner begins. */
+    junctionMouth: 3.0,
+  },
+  /** The footway left clear behind the furniture line, in metres. */
+  clearWalk: 1.5,
 } as const;

@@ -1500,13 +1500,7 @@
       "intendedUse": "Drain and manhole covers set into the road",
       "replaces": null,
       "qualityNotes": "Good cast-iron cover, but the word WATER is cast into it in English, which breaks the no-country rule; it would need a new normal map. 6,301 triangles is far too many for a flat disc: bake to a decal. Not shortlisted as is.",
-      "previews": [
-        "assets/gallery/candidates/ph-water-manhole-cover/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-water-manhole-cover/preview/close.webp",
-        "assets/gallery/candidates/ph-water-manhole-cover/preview/front.webp",
-        "assets/gallery/candidates/ph-water-manhole-cover/preview/side.webp",
-        "assets/gallery/candidates/ph-water-manhole-cover/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-water-manhole-cover/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-water-manhole-cover/ph-water-manhole-cover.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1571,13 +1565,7 @@
       "intendedUse": "Street utility cabinets on pavements",
       "replaces": null,
       "qualityNotes": "Believable galvanised cabinet, but it carries English DANGER stickers and stencilled numbers. Needs a clean retexture before it could be used. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-utility-box-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-utility-box-01/preview/close.webp",
-        "assets/gallery/candidates/ph-utility-box-01/preview/front.webp",
-        "assets/gallery/candidates/ph-utility-box-01/preview/side.webp",
-        "assets/gallery/candidates/ph-utility-box-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-utility-box-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-utility-box-01/ph-utility-box-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1805,13 +1793,7 @@
       "intendedUse": "Back-alley bins",
       "replaces": null,
       "qualityNotes": "Two dented galvanised bins, one heavily rusted. Reads as an alley in decline, which is not the look. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-metal-trash-can/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-metal-trash-can/preview/close.webp",
-        "assets/gallery/candidates/ph-metal-trash-can/preview/front.webp",
-        "assets/gallery/candidates/ph-metal-trash-can/preview/side.webp",
-        "assets/gallery/candidates/ph-metal-trash-can/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-metal-trash-can/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-metal-trash-can/ph-metal-trash-can.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1877,11 +1859,7 @@
       "replaces": null,
       "qualityNotes": "A chipped concrete barrier block, 23,822 triangles for a simple slab. Too heavy and too battered. Not shortlisted.",
       "previews": [
-        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/close.webp",
-        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/front.webp",
-        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/side.webp",
-        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/top.webp"
+        "assets/gallery/candidates/ph-concrete-road-barrier-02/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-concrete-road-barrier-02/ph-concrete-road-barrier-02.glb",
       "status": "discovered",
@@ -1947,13 +1925,7 @@
       "intendedUse": "Entrance gate for a traditional mansion",
       "replaces": null,
       "qualityNotes": "Ornate wrought-iron double gate, well made, 38,140 triangles. Traditional rather than the modern estate gate of W-12. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-large-iron-gate/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-large-iron-gate/preview/close.webp",
-        "assets/gallery/candidates/ph-large-iron-gate/preview/front.webp",
-        "assets/gallery/candidates/ph-large-iron-gate/preview/side.webp",
-        "assets/gallery/candidates/ph-large-iron-gate/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-large-iron-gate/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-large-iron-gate/ph-large-iron-gate.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2025,13 +1997,7 @@
       "intendedUse": "Closed-shop shutters at night",
       "replaces": null,
       "qualityNotes": "Two roller shutters, 552 triangles each, very cheap. One carries graffiti lettering; the plain one is usable, the graffiti one is not (text). Low detail close up. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-rollershutter-door/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-rollershutter-door/preview/close.webp",
-        "assets/gallery/candidates/ph-rollershutter-door/preview/front.webp",
-        "assets/gallery/candidates/ph-rollershutter-door/preview/side.webp",
-        "assets/gallery/candidates/ph-rollershutter-door/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-rollershutter-door/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-rollershutter-door/ph-rollershutter-door.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2096,13 +2062,7 @@
       "intendedUse": "Cameras on shopfronts and car parks",
       "replaces": null,
       "qualityNotes": "Clean white bullet camera on a bracket; fine, but 13,571 triangles for a detail the size of a shoe. Worth it only with a low LOD. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-security-camera-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-security-camera-01/preview/close.webp",
-        "assets/gallery/candidates/ph-security-camera-01/preview/front.webp",
-        "assets/gallery/candidates/ph-security-camera-01/preview/side.webp",
-        "assets/gallery/candidates/ph-security-camera-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-security-camera-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-security-camera-01/ph-security-camera-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -2231,11 +2191,7 @@
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
       "qualityNotes": "A kit of old plastered apartment facade modules (windows, doors, balconies, pipes). Shown exploded, as it ships. 266,269 triangles and a worn European period look: wrong style for the ruled modern family and far over budget (8.5 MB as a 1K GLB, so the file is not committed). Useful only to study how a facade kit is cut. Not shortlisted.",
       "previews": [
-        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/close.webp",
-        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/front.webp",
-        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/side.webp",
-        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/top.webp"
+        "assets/gallery/candidates/ph-modular-urban-apartments-facade/preview/three-quarter.webp"
       ],
       "candidateFile": null,
       "status": "discovered",

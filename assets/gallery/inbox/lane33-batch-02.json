@@ -812,10 +812,10 @@
       "qualityNotes": "Haworthia in a white ceramic pot with gravel. Excellent at any distance and only 6,097 triangles.",
       "previews": [
         "assets/gallery/candidates/ph-potted-plant-04/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp",
         "assets/gallery/candidates/ph-potted-plant-04/preview/front.webp",
         "assets/gallery/candidates/ph-potted-plant-04/preview/side.webp",
-        "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp"
+        "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
       "status": "shortlisted",
@@ -973,13 +973,7 @@
       "intendedUse": "Footstool for a traditional lounge",
       "replaces": null,
       "qualityNotes": "Dark brown leather ottoman, well made, 4,240 triangles. Heavy traditional look; does not sit with the modern pieces. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-ottoman-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-ottoman-01/preview/close.webp",
-        "assets/gallery/candidates/ph-ottoman-01/preview/front.webp",
-        "assets/gallery/candidates/ph-ottoman-01/preview/side.webp",
-        "assets/gallery/candidates/ph-ottoman-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-ottoman-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-ottoman-01/ph-ottoman-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1044,13 +1038,7 @@
       "intendedUse": "Period sofa for an antique shop or a themed bar",
       "replaces": "The red box sofa in Flat 3B (apps/client/src/scene/props/kinds/living.ts)",
       "qualityNotes": "Black buttoned chesterfield-style settee on red cabriole legs. Good model, wrong century for the homes. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-sofa-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/close.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/front.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/side.webp",
-        "assets/gallery/candidates/ph-sofa-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-sofa-02/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-sofa-02/ph-sofa-02.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1115,13 +1103,7 @@
       "intendedUse": "Period sofa for a traditional mansion",
       "replaces": "The red box sofa in Flat 3B (apps/client/src/scene/props/kinds/living.ts)",
       "qualityNotes": "Carved leather and brocade three-seater with scatter cushions. Ornate and dated; the opposite of the modern living rooms in the references. Poly Haven has no modern sofa at all: the sofa has to come from elsewhere (see the needs-account list) or be modelled. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-sofa-03/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-sofa-03/preview/close.webp",
-        "assets/gallery/candidates/ph-sofa-03/preview/front.webp",
-        "assets/gallery/candidates/ph-sofa-03/preview/side.webp",
-        "assets/gallery/candidates/ph-sofa-03/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-sofa-03/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-sofa-03/ph-sofa-03.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1186,13 +1168,7 @@
       "intendedUse": "Dining chair for a traditional restaurant",
       "replaces": null,
       "qualityNotes": "High-back buttoned brown leather dining chair. 22,013 triangles for one chair, and a heavy steakhouse look. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-dining-chair-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-dining-chair-02/preview/close.webp",
-        "assets/gallery/candidates/ph-dining-chair-02/preview/front.webp",
-        "assets/gallery/candidates/ph-dining-chair-02/preview/side.webp",
-        "assets/gallery/candidates/ph-dining-chair-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-dining-chair-02/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-dining-chair-02/ph-dining-chair-02.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1257,13 +1233,7 @@
       "intendedUse": "Bar stool for a rustic pub",
       "replaces": null,
       "qualityNotes": "Dark turned-wood bar stool with a low back rail. Rustic; 14,373 triangles. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-bar-chair-round-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-bar-chair-round-01/preview/close.webp",
-        "assets/gallery/candidates/ph-bar-chair-round-01/preview/front.webp",
-        "assets/gallery/candidates/ph-bar-chair-round-01/preview/side.webp",
-        "assets/gallery/candidates/ph-bar-chair-round-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-bar-chair-round-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-bar-chair-round-01/ph-bar-chair-round-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1328,13 +1298,7 @@
       "intendedUse": "Side table for a traditional lounge",
       "replaces": null,
       "qualityNotes": "Dark hexagonal-cabinet side table on thin metal legs; dated. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-round-wooden-table-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-02/preview/close.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-02/preview/front.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-02/preview/side.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-round-wooden-table-02/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-02/ph-round-wooden-table-02.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1399,13 +1363,7 @@
       "intendedUse": "Back-office desk in the clinic, depot or police desk",
       "replaces": null,
       "qualityNotes": "Mid-century grey steel tanker desk. Believable for a back office, but drab. Not shortlisted for homes.",
-      "previews": [
-        "assets/gallery/candidates/ph-metal-office-desk/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-metal-office-desk/preview/close.webp",
-        "assets/gallery/candidates/ph-metal-office-desk/preview/front.webp",
-        "assets/gallery/candidates/ph-metal-office-desk/preview/side.webp",
-        "assets/gallery/candidates/ph-metal-office-desk/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-metal-office-desk/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-metal-office-desk/ph-metal-office-desk.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1485,11 +1443,7 @@
       "replaces": null,
       "qualityNotes": "A plain black frame with an empty black panel; nothing in it. A box does the same job. Not shortlisted.",
       "previews": [
-        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/close.webp",
-        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/front.webp",
-        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/side.webp",
-        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/top.webp"
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-hanging-picture-frame-01/ph-hanging-picture-frame-01.glb",
       "status": "discovered",
@@ -1562,13 +1516,7 @@
       "intendedUse": "Wall clock for kitchens and offices",
       "replaces": null,
       "qualityNotes": "Clean steel-rim wall clock, 3,658 triangles; it shows a small maker's mark on the dial, which would have to be painted out. Not shortlisted until then.",
-      "previews": [
-        "assets/gallery/candidates/ph-wall-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-wall-clock/preview/close.webp",
-        "assets/gallery/candidates/ph-wall-clock/preview/front.webp",
-        "assets/gallery/candidates/ph-wall-clock/preview/side.webp",
-        "assets/gallery/candidates/ph-wall-clock/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-wall-clock/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-wall-clock/ph-wall-clock.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1633,13 +1581,7 @@
       "intendedUse": "Floor vase",
       "replaces": null,
       "qualityNotes": "Tall white square-section vase; plain to the point of being a box. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-ceramic-vase-03/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-ceramic-vase-03/preview/close.webp",
-        "assets/gallery/candidates/ph-ceramic-vase-03/preview/front.webp",
-        "assets/gallery/candidates/ph-ceramic-vase-03/preview/side.webp",
-        "assets/gallery/candidates/ph-ceramic-vase-03/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-ceramic-vase-03/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-ceramic-vase-03/ph-ceramic-vase-03.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1704,13 +1646,7 @@
       "intendedUse": "Empty terracotta pot for gardens and balconies",
       "replaces": null,
       "qualityNotes": "Weathered terracotta pot, convincing, 3,080 triangles; empty, and rather stained. Fine as garden clutter. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-planter-pot-clay/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-planter-pot-clay/preview/close.webp",
-        "assets/gallery/candidates/ph-planter-pot-clay/preview/front.webp",
-        "assets/gallery/candidates/ph-planter-pot-clay/preview/side.webp",
-        "assets/gallery/candidates/ph-planter-pot-clay/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-planter-pot-clay/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-planter-pot-clay/ph-planter-pot-clay.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -1761,13 +1697,7 @@
       "intendedUse": "Stylised sofa",
       "replaces": null,
       "qualityNotes": "808 triangles. Rounded yellow two-seater with blue cushions. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-couch-pillows/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-couch-pillows/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-couch-pillows/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-couch-pillows/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-couch-pillows/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-couch-pillows/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-couch-pillows/kk-furn-couch-pillows.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -1818,13 +1748,7 @@
       "intendedUse": "Stylised armchair",
       "replaces": null,
       "qualityNotes": "614 triangles. Matches the couch. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-armchair-pillows/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-armchair-pillows/kk-furn-armchair-pillows.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -1875,13 +1799,7 @@
       "intendedUse": "Stylised double bed",
       "replaces": null,
       "qualityNotes": "540 triangles. Timber headboard, blue duvet, two pillows. The only free beds found that are not antique. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-bed-double-a/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-bed-double-a/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-bed-double-a/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-bed-double-a/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-bed-double-a/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-bed-double-a/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-bed-double-a/kk-furn-bed-double-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -1932,13 +1850,7 @@
       "intendedUse": "Stylised single bed",
       "replaces": null,
       "qualityNotes": "474 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-bed-single-a/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-bed-single-a/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-bed-single-a/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-bed-single-a/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-bed-single-a/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-bed-single-a/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-bed-single-a/kk-furn-bed-single-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -1990,11 +1902,7 @@
       "replaces": null,
       "qualityNotes": "1,018 triangles. Comes dressed with a frame, a box and a cactus, which is the set dressing gap 5 asks for. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/top.webp"
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/kk-furn-cabinet-medium-decorated.glb",
       "status": "discovered",
@@ -2047,11 +1955,7 @@
       "replaces": null,
       "qualityNotes": "482 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/top.webp"
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/kk-furn-shelf-b-large-decorated.glb",
       "status": "discovered",
@@ -2104,11 +2008,7 @@
       "replaces": null,
       "qualityNotes": "168 triangles. Barely more than the box it would replace.",
       "previews": [
-        "assets/gallery/candidates/kk-furn-table-medium-long/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-table-medium-long/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-table-medium-long/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-table-medium-long/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-table-medium-long/preview/top.webp"
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-furn-table-medium-long/kk-furn-table-medium-long.glb",
       "status": "discovered",
@@ -2160,13 +2060,7 @@
       "intendedUse": "Stylised coffee table",
       "replaces": null,
       "qualityNotes": "276 triangles. Barely more than a box.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-table-low/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-table-low/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-table-low/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-table-low/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-table-low/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-table-low/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-table-low/kk-furn-table-low.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2217,13 +2111,7 @@
       "intendedUse": "Stylised dining chair",
       "replaces": null,
       "qualityNotes": "308 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-chair-a-wood/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-chair-a-wood/kk-furn-chair-a-wood.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2274,13 +2162,7 @@
       "intendedUse": "Stylised floor lamp",
       "replaces": null,
       "qualityNotes": "320 triangles. Very close to the lamp already in Flat 3B.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-lamp-standing/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-lamp-standing/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-lamp-standing/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-lamp-standing/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-lamp-standing/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-lamp-standing/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-lamp-standing/kk-furn-lamp-standing.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2331,13 +2213,7 @@
       "intendedUse": "Stylised table lamp",
       "replaces": null,
       "qualityNotes": "392 triangles.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-lamp-table/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-lamp-table/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-lamp-table/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-lamp-table/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-lamp-table/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-lamp-table/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-lamp-table/kk-furn-lamp-table.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2388,13 +2264,7 @@
       "intendedUse": "Stylised rug",
       "replaces": null,
       "qualityNotes": "44 triangles. A flat yellow slab; no pattern.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-rug-rectangle-a/kk-furn-rug-rectangle-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2446,11 +2316,7 @@
       "replaces": null,
       "qualityNotes": "60 triangles. Empty white frame.",
       "previews": [
-        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/top.webp"
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-furn-pictureframe-large-a/kk-furn-pictureframe-large-a.glb",
       "status": "discovered",
@@ -2502,13 +2368,7 @@
       "intendedUse": "Stylised potted cactus",
       "replaces": null,
       "qualityNotes": "448 triangles. Cute; would sit well on a shelf even in a more detailed room.",
-      "previews": [
-        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/close.webp",
-        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/front.webp",
-        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/side.webp",
-        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-furn-cactus-medium-a/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-furn-cactus-medium-a/kk-furn-cactus-medium-a.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2560,11 +2420,7 @@
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "2,398 triangles. Mint retro fridge, the most characterful piece in the pack. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/top.webp"
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-rest-fridge-a-decorated/kk-rest-fridge-a-decorated.glb",
       "status": "discovered",
@@ -2616,13 +2472,7 @@
       "intendedUse": "Stylised oven",
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "542 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
-      "previews": [
-        "assets/gallery/candidates/kk-rest-oven/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-oven/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-oven/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-oven/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-oven/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-rest-oven/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-rest-oven/kk-rest-oven.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2674,11 +2524,7 @@
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "2,270 triangles. Pans with food on lit rings: useful for the cooking interaction. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/top.webp"
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-rest-stove-multi-decorated/kk-rest-stove-multi-decorated.glb",
       "status": "discovered",
@@ -2731,11 +2577,7 @@
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "686 triangles. Modular with the other counters. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/top.webp"
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/kk-rest-kitchencounter-sink-backsplash.glb",
       "status": "discovered",
@@ -2788,11 +2630,7 @@
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "1,456 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
       "previews": [
-        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/top.webp"
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/kk-rest-kitchencounter-straight-a-decorated.glb",
       "status": "discovered",
@@ -2844,13 +2682,7 @@
       "intendedUse": "Stylised extractor hood",
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "204 triangles.",
-      "previews": [
-        "assets/gallery/candidates/kk-rest-extractorhood/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-extractorhood/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-extractorhood/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-extractorhood/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-extractorhood/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-rest-extractorhood/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-rest-extractorhood/kk-rest-extractorhood.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2901,13 +2733,7 @@
       "intendedUse": "Stylised wall cabinet",
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "156 triangles. A white box with two knobs.",
-      "previews": [
-        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-rest-kitchencabinet/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-rest-kitchencabinet/kk-rest-kitchencabinet.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
@@ -2958,13 +2784,7 @@
       "intendedUse": "Kitchen clutter",
       "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
       "qualityNotes": "880 triangles.",
-      "previews": [
-        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/three-quarter.webp",
-        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/close.webp",
-        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/front.webp",
-        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/side.webp",
-        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kk-rest-dishrack-plates/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kk-rest-dishrack-plates/kk-rest-dishrack-plates.glb",
       "status": "discovered",
       "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."

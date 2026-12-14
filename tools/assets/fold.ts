@@ -78,6 +78,15 @@ export function foldBatch(
       refuse(candidate.id, `the source page is already registered as "${sameSource.id}"`);
       continue;
     }
+    const refreshing =
+      existing !== undefined &&
+      (options.refresh === 'all' || options.refresh?.has(candidate.id) === true);
+    if (existing !== undefined && !refreshing) {
+      // Once ingested, the register is the record: an unchanged entry is not
+      // re-checked against pictures the diet may since have trimmed.
+      result.unchanged.push(candidate.id);
+      continue;
+    }
     const missing = candidate.previews.filter(
       (path) => !path.startsWith('assets/gallery/') || !options.fileExists(path),
     );
@@ -92,13 +101,8 @@ export function foldBatch(
     }
 
     if (existing !== undefined) {
-      const wanted = options.refresh === 'all' || options.refresh?.has(candidate.id) === true;
-      if (wanted) {
-        assets[sameId] = { ...existing, ...facts(candidate) };
-        result.refreshed.push(candidate.id);
-      } else {
-        result.unchanged.push(candidate.id);
-      }
+      assets[sameId] = { ...existing, ...facts(candidate) };
+      result.refreshed.push(candidate.id);
       continue;
     }
 

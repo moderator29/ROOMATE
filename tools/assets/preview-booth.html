@@ -46,6 +46,8 @@
         side: { dir: [1, 0.14, 0], up: [0, 1, 0] },
         'three-quarter': { dir: [0.74, 0.46, 0.9], up: [0, 1, 0] },
         top: { dir: [0, 1, 0.0001], up: [0, 0, -1] },
+        /* Half the distance, aimed a little above the middle: materials and edges. */
+        close: { dir: [0.74, 0.46, 0.9], up: [0, 1, 0], zoom: 0.5, lift: 0.12 },
       };
 
       const renderer = new THREE.WebGLRenderer({
@@ -146,13 +148,16 @@
         renderer.setClearColor(0x000000, transparent ? 0 : 1);
         renderer.setPixelRatio(1);
         renderer.setSize(pixels, pixels, true);
-        const distance = (radius / Math.sin(THREE.MathUtils.degToRad(FOV / 2))) * 1.06;
+        const distance =
+          (radius / Math.sin(THREE.MathUtils.degToRad(FOV / 2))) * 1.06 * (spec.zoom ?? 1);
         const dir = new THREE.Vector3(...spec.dir).normalize();
-        camera.position.copy(centre).addScaledVector(dir, distance);
+        const aim = centre.clone();
+        aim.y += radius * (spec.lift ?? 0);
+        camera.position.copy(aim).addScaledVector(dir, distance);
         camera.up.set(...spec.up);
         camera.near = distance / 100;
         camera.far = distance * 10;
-        camera.lookAt(centre);
+        camera.lookAt(aim);
         camera.updateProjectionMatrix();
         renderer.render(scene, camera);
         return renderer.domElement.toDataURL('image/png');

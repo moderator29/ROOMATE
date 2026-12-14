@@ -529,13 +529,7 @@
       "intendedUse": "For Lane 20's mall. Bench with a back",
       "replaces": null,
       "qualityNotes": "A red painted farmhouse settle with a shelf under the seat, 630 triangles. It has a back, but it is rustic kitchen furniture, not a mall bench. Not shortlisted. ph-modular-street-seating (batch 1) is the better base: modern slats and steel, with arm rests; a back would have to be added.",
-      "previews": [
-        "assets/gallery/candidates/ph-painted-wooden-bench/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-painted-wooden-bench/preview/close.webp",
-        "assets/gallery/candidates/ph-painted-wooden-bench/preview/front.webp",
-        "assets/gallery/candidates/ph-painted-wooden-bench/preview/side.webp",
-        "assets/gallery/candidates/ph-painted-wooden-bench/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-painted-wooden-bench/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-painted-wooden-bench/ph-painted-wooden-bench.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -601,11 +595,7 @@
       "replaces": null,
       "qualityNotes": "The white stacking plastic garden chair, accurately modelled, 3,356 triangles. It reads as a cheap street cafe, not a modern food court. Not shortlisted. ph-outdoor-table-chair-set-01 (batch 3) is the better free table-and-chair set.",
       "previews": [
-        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/close.webp",
-        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/front.webp",
-        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/side.webp",
-        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/top.webp"
+        "assets/gallery/candidates/ph-plastic-monobloc-chair-01/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-plastic-monobloc-chair-01/ph-plastic-monobloc-chair-01.glb",
       "status": "discovered",
@@ -671,13 +661,7 @@
       "intendedUse": "For Lane 20's mall. Food-court table",
       "replaces": null,
       "qualityNotes": "Dark mahogany pedestal table with a turned column. Traditional dining room, not food court. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-round-wooden-table-01/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-01/preview/close.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-01/preview/front.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-01/preview/side.webp",
-        "assets/gallery/candidates/ph-round-wooden-table-01/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-round-wooden-table-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-01/ph-round-wooden-table-01.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -742,13 +726,7 @@
       "intendedUse": "For Lane 20's mall. Planter trough",
       "replaces": null,
       "qualityNotes": "Rough timber trough, empty; rustic. A mall planter is smooth stone or steel and is quicker to build than to source. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-planter-box-02/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-planter-box-02/preview/close.webp",
-        "assets/gallery/candidates/ph-planter-box-02/preview/front.webp",
-        "assets/gallery/candidates/ph-planter-box-02/preview/side.webp",
-        "assets/gallery/candidates/ph-planter-box-02/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-planter-box-02/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-planter-box-02/ph-planter-box-02.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
@@ -813,13 +791,7 @@
       "intendedUse": "For Lane 20's mall. Raised planter",
       "replaces": null,
       "qualityNotes": "Rough timber raised bed on legs; allotment, not mall. Not shortlisted.",
-      "previews": [
-        "assets/gallery/candidates/ph-planter-box-03/preview/three-quarter.webp",
-        "assets/gallery/candidates/ph-planter-box-03/preview/close.webp",
-        "assets/gallery/candidates/ph-planter-box-03/preview/front.webp",
-        "assets/gallery/candidates/ph-planter-box-03/preview/side.webp",
-        "assets/gallery/candidates/ph-planter-box-03/preview/top.webp"
-      ],
+      "previews": ["assets/gallery/candidates/ph-planter-box-03/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-planter-box-03/ph-planter-box-03.glb",
       "status": "discovered",
       "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."

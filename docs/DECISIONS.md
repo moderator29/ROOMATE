@@ -2506,3 +2506,14 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+## 14 December 2026, late night: the gallery's preview policy (Cloud D coordinator)
+
+- **Shortlisted or decided** candidates keep four studio views and a close view at 800 px
+  `.webp`, 90 kB for the set. **Discovered-only** candidates keep one three-quarter view at
+  480 px, 15 kB. Reason: the gallery must stay under 15 MB in git and pictures were most of it.
+- Enforced by `pnpm assets:diet` and by the register guard, per candidate and in total.
+  `pnpm assets:preview` writes the five views inside the budget, including the booth's own
+  close view, so a separate close-crop tool is not needed.
+- Applied on the day: 119 candidates re-encoded or pruned, Lane 30's viewer captures
+  included; the folder went from 12.2 MB to 6.5 MB in git.

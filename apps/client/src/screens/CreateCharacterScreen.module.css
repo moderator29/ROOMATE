@@ -313,6 +313,7 @@
 }
 
 .nameInput {
+  composes: well from '../ui/surface.module.css';
   flex: 1 1 auto;
   min-width: 0;
   min-height: var(--touch-min);
@@ -321,10 +322,6 @@
   font-size: var(--t-body);
   font-weight: 700;
   color: var(--c-cream);
-  background: var(--c-night-deep);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-key);
-  box-shadow: var(--shadow-press);
 }
 
 .nameInput::placeholder {
@@ -351,6 +348,7 @@
 }
 
 .stepperValue {
+  composes: well from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   min-height: var(--touch-min);
@@ -360,10 +358,6 @@
   font-weight: 800;
   color: var(--c-gold);
   text-align: center;
-  background: var(--c-night-deep);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-key);
-  box-shadow: var(--shadow-press);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

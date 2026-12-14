@@ -40,9 +40,22 @@
   }
 }
 
-/* Out of the flat, with nothing published, the row takes the top corner. */
-.barHigh {
-  top: var(--hud-left-end, calc(var(--safe-top) + var(--s-3)));
+/*
+ * In the flat the chip stands at the end of the HUD's top-left line, so
+ * Play together and the quest read as one slim row (D-001). The fallbacks
+ * are where the line ends before the HUD has measured itself.
+ */
+.barLine {
+  top: var(--hud-line-top, calc(var(--safe-top) + var(--s-2)));
+  left: var(--hud-line-end, calc(var(--safe-left) + 360px));
+  max-width: none;
+}
+
+@media (max-width: 600px) {
+  .barLine {
+    top: var(--hud-left-end, calc(var(--safe-top) + 112px));
+    left: calc(var(--safe-left) + var(--s-3));
+  }
 }
 
 /*
@@ -86,18 +99,19 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  position: relative;
   gap: var(--s-2);
-  min-height: var(--touch-min);
+  min-height: var(--key);
   padding: 0 var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-key);
-  background: var(--c-night);
-  box-shadow: 0 var(--lip-h) 0 var(--c-ink);
-  color: var(--c-cream);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  color: var(--hud-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);
   white-space: nowrap;
-  overflow: hidden;
 }
 
 .chipButton {
@@ -107,13 +121,22 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.chipButton:hover {
-  background: var(--c-night-lift);
+@media (hover: hover) {
+  .chipButton:hover {
+    background: var(--hud-glass-press);
+  }
+}
+
+/* Drawn at `--key`, pressed at 44 (design system v2). */
+.chipButton::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
 }
 
 .chipButton:active {
-  transform: translateY(var(--lip-h));
-  box-shadow: 0 0 0 var(--c-ink);
+  transform: scale(0.95);
+  box-shadow: none;
 }
 
 .chipButton:disabled {
@@ -122,8 +145,56 @@
 }
 
 .offline {
-  border-color: var(--c-ink);
+  justify-content: center;
+  min-width: var(--key);
+  padding: 0 var(--s-2);
+  gap: var(--s-1);
   color: var(--c-cream-soft);
+}
+
+/*
+ * Offline is a reading, not news: a small key with the cut-off mark and
+ * the retry arrow, its words kept for a screen reader and a pointer's
+ * title. It never takes a row of its own.
+ */
+.offline .words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * On a phone held sideways the chip is a key: the icon and the dot, with
+ * the words kept for a screen reader. The top line has room for one more
+ * key, not for a sentence.
+ */
+@media (max-height: 560px) {
+  .chip {
+    position: relative;
+    justify-content: center;
+    min-width: var(--key);
+    padding: 0 var(--s-2);
+  }
+
+  .words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The buttons put away for a look at the room. */
+:global(html[data-hud='hidden']) .bar,
+:global(html[data-hud='hidden']) .keys {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .dot {

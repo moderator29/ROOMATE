@@ -106,7 +106,7 @@ const LIFT_LABEL: Readonly<Record<string, string>> = {
 };
 
 const LIFT_NOTE: Readonly<Record<string, string>> = {
-  [OVERNIGHT_LOBBY]: 'Lobby',
+  [OVERNIGHT_LOBBY]: 'Ground floor, reception',
   [OVERNIGHT_FLOOR_9]: 'Ninth floor',
   [OVERNIGHT_ROOF]: 'Roof and pool',
 };

@@ -682,7 +682,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   },
   {
     id: OVERNIGHT,
-    name: 'The Overnight',
+    /* The brand's house on the Row; the brand's own name is the bible's. */
+    name: 'The Overnight, Market Row',
     line: 'Twelve floors of hotel and a pool on top.',
     position: { x: OVERNIGHT_LOT.x, y: 0, z: OVERNIGHT_LOT.z },
     size: { width: OVERNIGHT_LOT.width, depth: OVERNIGHT_LOT.depth },

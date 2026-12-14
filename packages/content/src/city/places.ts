@@ -112,6 +112,18 @@ export const DEALER = `${DEALER_BLOCK}/short-lease`;
  * face a player looks at on the walk there. The illness chapter's
  * `THE_MEND_PLACE` hook names this place.
  */
+/**
+ * Riverside International, at the edge of the home city.
+ *
+ * Its own district, because an airport is a place you are driven to rather
+ * than a door on a street: the cab ride is the way in (`docs/design/AIRPORT.md`
+ * §7, steps 12 to 14). One block, one building, and the building is the
+ * terminal, with an inside drawn from `packages/content/src/flight/terminal.ts`.
+ */
+export const AIRPORT_DISTRICT = `${SEED_CITY}/airport-edge`;
+export const AIRPORT_BLOCK = `${AIRPORT_DISTRICT}/terminal-block`;
+export const AIRPORT = `${AIRPORT_BLOCK}/riverside-international`;
+
 export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
 export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
 /** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
@@ -123,7 +135,7 @@ export const HOSPITAL_ANCHOR = { x: -36, z: -40 } as const;
 export const HOSPITAL_LOT = { x: -36.2, z: -40.5, width: 16, depth: 10.3 } as const;
 
 /**
- * The Lantern: the city hotel, on the same north street as the Mend.
+ * The Overnight: the city hotel, on the same north street as the Mend.
  *
  * `docs/design/LEISURE.md` §3 and `docs/design/HOTELS.md` §4. HOTELS.md puts
  * it in Tower Quay, which nobody can walk yet, so it stands on the Row's
@@ -135,19 +147,19 @@ export const HOSPITAL_LOT = { x: -36.2, z: -40.5, width: 16, depth: 10.3 } as co
  *
  * Inside, three floors are built: the lobby on the ground, the guest floor
  * on the ninth with room 904 off it, and the roof with its pool. The lift
- * plate in `leisure/lantern.ts` names every other floor and says why it is
+ * plate in `leisure/overnight.ts` names every other floor and says why it is
  * shut.
  */
-export const LANTERN_BLOCK = `${SEED_DISTRICT}/block-j`;
-export const LANTERN = `${LANTERN_BLOCK}/the-lantern`;
-export const LANTERN_LOBBY = `${LANTERN}/f0`;
-export const LANTERN_FLOOR_9 = `${LANTERN}/f9`;
-export const LANTERN_ROOM_904 = `${LANTERN_FLOOR_9}/room-904`;
-export const LANTERN_ROOF = `${LANTERN}/roof`;
-/** Where the Lantern wants to stand: the generator takes the nearest lot. */
-export const LANTERN_ANCHOR = { x: 18.5, z: -40 } as const;
+export const OVERNIGHT_BLOCK = `${SEED_DISTRICT}/block-j`;
+export const OVERNIGHT = `${OVERNIGHT_BLOCK}/the-overnight`;
+export const OVERNIGHT_LOBBY = `${OVERNIGHT}/f0`;
+export const OVERNIGHT_FLOOR_9 = `${OVERNIGHT}/f9`;
+export const OVERNIGHT_ROOM_904 = `${OVERNIGHT_FLOOR_9}/room-904`;
+export const OVERNIGHT_ROOF = `${OVERNIGHT}/roof`;
+/** Where the Overnight wants to stand: the generator takes the nearest lot. */
+export const OVERNIGHT_ANCHOR = { x: 18.5, z: -40 } as const;
 /** The lot it stands on once widened, measured from the generated layout. */
-export const LANTERN_LOT = { x: 18.7, z: -40.5, width: 18, depth: 10.3 } as const;
+export const OVERNIGHT_LOT = { x: 18.7, z: -40.5, width: 18, depth: 10.3 } as const;
 
 /**
  * Fairlight Square, and the venue standing on it.
@@ -607,6 +619,33 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
   },
   {
+    id: AIRPORT_DISTRICT,
+    name: 'Airport Edge',
+    line: 'Runways, hangars and the long glass terminal.',
+    position: { x: 820, y: 0, z: -640 },
+    size: { width: 320, depth: 220 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_BLOCK,
+    name: 'The terminal',
+    line: 'Drop-off under the canopy, then the doors.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 60, depth: 40 },
+    arrival: { x: 7, z: 36, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT,
+    name: 'Riverside International',
+    line: 'Check in, drop the bag, sit at the gate.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 7, z: 32.4, facing: NORTH },
+    status: 'open',
+  },
+  {
     id: DEALER_BLOCK,
     name: 'The end of the Row',
     line: 'Wheels along the kerb, and a kettle going inside.',
@@ -626,33 +665,33 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     venue: { kind: 'dealer', ref: 'market-row-dealer' },
   },
   /*
-   * The Lantern, the city hotel (`docs/design/LEISURE.md`). The block and
+   * The Overnight, the city hotel (`docs/design/LEISURE.md`). The block and
    * the building are walked to; the lobby, the ninth floor, room 904 and
    * the roof are walked into. Room 904 is `open` like any place with an
    * interior: whether its door opens is the key card's business, decided in
    * `packages/sim/src/stay`, not the map's.
    */
   {
-    id: LANTERN_BLOCK,
-    name: 'The Lantern corner',
+    id: OVERNIGHT_BLOCK,
+    name: 'The Overnight corner',
     line: 'A gold canopy, a doorman, and a pool on the roof.',
-    position: { x: LANTERN_LOT.x, y: 0, z: LANTERN_LOT.z },
-    size: { width: LANTERN_LOT.width, depth: LANTERN_LOT.depth },
-    arrival: { x: LANTERN_LOT.x, z: LANTERN_LOT.z + 7, facing: NORTH },
+    position: { x: OVERNIGHT_LOT.x, y: 0, z: OVERNIGHT_LOT.z },
+    size: { width: OVERNIGHT_LOT.width, depth: OVERNIGHT_LOT.depth },
+    arrival: { x: OVERNIGHT_LOT.x, z: OVERNIGHT_LOT.z + 7, facing: NORTH },
     status: 'open',
   },
   {
-    id: LANTERN,
-    name: 'The Lantern',
+    id: OVERNIGHT,
+    name: 'The Overnight',
     line: 'Twelve floors of hotel and a pool on top.',
-    position: { x: LANTERN_LOT.x, y: 0, z: LANTERN_LOT.z },
-    size: { width: LANTERN_LOT.width, depth: LANTERN_LOT.depth },
-    arrival: { x: LANTERN_LOT.x, z: LANTERN_LOT.z + 7, facing: NORTH },
+    position: { x: OVERNIGHT_LOT.x, y: 0, z: OVERNIGHT_LOT.z },
+    size: { width: OVERNIGHT_LOT.width, depth: OVERNIGHT_LOT.depth },
+    arrival: { x: OVERNIGHT_LOT.x, z: OVERNIGHT_LOT.z + 7, facing: NORTH },
     status: 'open',
   },
   {
-    id: LANTERN_LOBBY,
-    name: 'The Lantern lobby',
+    id: OVERNIGHT_LOBBY,
+    name: 'The Overnight lobby',
     line: 'Marble, a long desk, and somebody always checking in.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 18, depth: 13 },
@@ -660,7 +699,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
   },
   {
-    id: LANTERN_FLOOR_9,
+    id: OVERNIGHT_FLOOR_9,
     name: 'Ninth floor',
     line: 'A long carpet, quiet doors, a tray outside one.',
     position: { x: 0, y: 9 * FLOOR_HEIGHT, z: 0 },
@@ -669,7 +708,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
   },
   {
-    id: LANTERN_ROOM_904,
+    id: OVERNIGHT_ROOM_904,
     name: 'Room 904',
     line: 'A big bed, a city view, a minibar with opinions.',
     position: { x: 0, y: 9 * FLOOR_HEIGHT, z: 0 },
@@ -678,8 +717,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     status: 'open',
   },
   {
-    id: LANTERN_ROOF,
-    name: 'The Lantern roof',
+    id: OVERNIGHT_ROOF,
+    name: 'The Overnight roof',
     line: 'Pool, loungers, a bar, and the whole Row below.',
     position: { x: 0, y: 12 * FLOOR_HEIGHT, z: 0 },
     size: { width: 24, depth: 18 },

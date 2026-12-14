@@ -1,5 +1,5 @@
 /**
- * The Lantern, the city hotel, as data: the lobby, the ninth floor, room
+ * The Overnight, the city hotel, as data: the lobby, the ninth floor, room
  * 904 and the roof with its pool (`docs/design/LEISURE.md` §3).
  *
  * Laid out the way every interior in the game is: north and west walls full
@@ -30,7 +30,7 @@ import type {
   RestAnchor,
   WallDef,
 } from '../apartment/types.js';
-import { LANTERN_ROOF_FINISH, LANTERN_WALL_FINISH } from './colours.js';
+import { OVERNIGHT_ROOF_FINISH, OVERNIGHT_WALL_FINISH } from './colours.js';
 
 /** One object, with the fields every entry repeats filled in. */
 interface Piece {
@@ -126,7 +126,7 @@ const LOBBY_D = 13;
 /** The lift lobby's stub wall, off the north wall. */
 const LIFT_HALL_X = 12;
 /** The street doors, centre of the opening in the south wall. */
-export const LANTERN_DOOR_AT = 7.2;
+export const OVERNIGHT_DOOR_AT = 7.2;
 
 const LOBBY_WALLS: readonly WallDef[] = [
   { id: 'lobby-north', from: [0, 0], to: [LOBBY_W, 0], kind: 'exterior', thickness: 0.22 },
@@ -137,7 +137,7 @@ const LOBBY_WALLS: readonly WallDef[] = [
     to: [LOBBY_W, LOBBY_D],
     kind: 'low',
     thickness: 0.22,
-    openings: [{ at: LANTERN_DOOR_AT, width: 2.6 }],
+    openings: [{ at: OVERNIGHT_DOOR_AT, width: 2.6 }],
   },
   { id: 'lobby-east', from: [LOBBY_W, 0], to: [LOBBY_W, LOBBY_D], kind: 'low', thickness: 0.22 },
   {
@@ -156,28 +156,28 @@ const LOBBY_ROOMS: readonly InteriorRoomDef[] = [
 ];
 
 /** The object ids the rest of the game reaches for. */
-export const LANTERN_IDS = {
-  desk: 'lantern-desk',
-  streetDoor: 'lantern-door-street',
-  luggageDoor: 'lantern-door-luggage',
-  liftLobbyA: 'lift-lantern-g-a',
-  liftLobbyB: 'lift-lantern-g-b',
-  liftFloorA: 'lift-lantern-9-a',
-  liftFloorB: 'lift-lantern-9-b',
-  liftRoofA: 'lift-lantern-r-a',
-  liftRoofB: 'lift-lantern-r-b',
-  door904: 'lantern-door-904',
-  roomDoor: 'lantern-904-door',
-  bed: 'lantern-904-bed',
-  bar: 'lantern-roof-bar',
-  floorStair: 'lantern-door-fire-9',
-  roofStair: 'lantern-door-fire-roof',
+export const OVERNIGHT_IDS = {
+  desk: 'overnight-desk',
+  streetDoor: 'overnight-door-street',
+  luggageDoor: 'overnight-door-luggage',
+  liftLobbyA: 'lift-overnight-g-a',
+  liftLobbyB: 'lift-overnight-g-b',
+  liftFloorA: 'lift-overnight-9-a',
+  liftFloorB: 'lift-overnight-9-b',
+  liftRoofA: 'lift-overnight-r-a',
+  liftRoofB: 'lift-overnight-r-b',
+  door904: 'overnight-door-904',
+  roomDoor: 'overnight-904-door',
+  bed: 'overnight-904-bed',
+  bar: 'overnight-roof-bar',
+  floorStair: 'overnight-door-fire-9',
+  roofStair: 'overnight-door-fire-roof',
 } as const;
 
 const LOBBY_PIECES: readonly Piece[] = [
   /* --- Reception: the long desk, the mark behind it, the staff zone. --- */
   {
-    id: LANTERN_IDS.desk,
+    id: OVERNIGHT_IDS.desk,
     kind: 'reception-desk',
     room: 'lobby-hall',
     x: 3.6,
@@ -187,7 +187,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     interactAt: { x: 4.6, z: 2.9, facing: 180 },
   },
   {
-    id: 'lantern-emblem',
+    id: 'overnight-emblem',
     kind: 'hotel-emblem',
     room: 'lobby-hall',
     x: 3.6,
@@ -196,7 +196,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 1.35,
   },
   {
-    id: 'lantern-encoder',
+    id: 'overnight-encoder',
     kind: 'card-encoder',
     room: 'lobby-hall',
     x: 5.2,
@@ -205,7 +205,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 1.05,
   },
   {
-    id: 'lantern-desk-screen',
+    id: 'overnight-desk-screen',
     kind: 'laptop',
     room: 'lobby-hall',
     x: 2.4,
@@ -215,7 +215,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     rotation: 180,
   },
   {
-    id: 'lantern-desk-plant',
+    id: 'overnight-desk-plant',
     kind: 'plant',
     room: 'lobby-hall',
     x: 6.5,
@@ -225,7 +225,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   },
   /* The east end of the staff zone, closed by the brochure case. */
   {
-    id: 'lantern-brochures',
+    id: 'overnight-brochures',
     kind: 'display-case',
     room: 'lobby-hall',
     x: 7.35,
@@ -234,7 +234,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-queue',
+    id: 'overnight-queue',
     kind: 'queue-belt',
     room: 'lobby-hall',
     x: 7.7,
@@ -244,7 +244,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   },
   /* --- Concierge, by the lifts. --- */
   {
-    id: 'lantern-concierge',
+    id: 'overnight-concierge',
     kind: 'desk',
     room: 'lobby-hall',
     x: 9.6,
@@ -253,7 +253,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-concierge-lamp',
+    id: 'overnight-concierge-lamp',
     kind: 'table-lamp',
     room: 'lobby-hall',
     x: 10.1,
@@ -262,7 +262,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 0.85,
   },
   {
-    id: LANTERN_IDS.luggageDoor,
+    id: OVERNIGHT_IDS.luggageDoor,
     kind: 'door',
     room: 'lobby-hall',
     x: 11.1,
@@ -274,7 +274,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   },
   /* --- The middle: a sculpture under the chandelier, a rug, an entrance mat. --- */
   {
-    id: 'lantern-sculpture',
+    id: 'overnight-sculpture',
     kind: 'sculpture',
     room: 'lobby-hall',
     x: 6.4,
@@ -283,7 +283,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-chandelier',
+    id: 'overnight-chandelier',
     kind: 'chandelier',
     room: 'lobby-hall',
     x: 6.4,
@@ -292,25 +292,25 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 1.95,
   },
   {
-    id: 'lantern-mat',
+    id: 'overnight-mat',
     kind: 'carpet',
     room: 'lobby-hall',
-    x: LANTERN_DOOR_AT,
+    x: OVERNIGHT_DOOR_AT,
     z: 12.1,
     size: [2.8, 1.4, 0.01],
   },
   {
-    id: LANTERN_IDS.streetDoor,
+    id: OVERNIGHT_IDS.streetDoor,
     kind: 'door',
     room: 'lobby-hall',
-    x: LANTERN_DOOR_AT,
+    x: OVERNIGHT_DOOR_AT,
     z: LOBBY_D - 0.16,
     size: [0.12, 2.4, 2.1],
     rotation: 90,
-    interactAt: { x: LANTERN_DOOR_AT, z: LOBBY_D - 1.3, facing: 0 },
+    interactAt: { x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.3, facing: 0 },
   },
   {
-    id: 'lantern-trolley',
+    id: 'overnight-trolley',
     kind: 'luggage-trolley',
     room: 'lobby-hall',
     x: 10.2,
@@ -319,7 +319,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-case-lobby',
+    id: 'overnight-case-lobby',
     kind: 'suitcase',
     room: 'lobby-hall',
     x: 9.2,
@@ -328,7 +328,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   },
   /* --- The seating group on the west side, under the windows. --- */
   {
-    id: 'lantern-rug',
+    id: 'overnight-rug',
     kind: 'carpet',
     room: 'lobby-hall',
     x: 2.6,
@@ -336,7 +336,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     size: [3.6, 3.4, 0.01],
   },
   {
-    id: 'lantern-sofa',
+    id: 'overnight-sofa',
     kind: 'sofa',
     room: 'lobby-hall',
     x: 0.75,
@@ -350,7 +350,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     ],
   },
   {
-    id: 'lantern-coffee-table',
+    id: 'overnight-coffee-table',
     kind: 'coffee-table',
     room: 'lobby-hall',
     x: 2.3,
@@ -360,7 +360,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-armchair-a',
+    id: 'overnight-armchair-a',
     kind: 'armchair',
     room: 'lobby-hall',
     x: 3.9,
@@ -372,7 +372,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: -90,
   }),
   seat({
-    id: 'lantern-armchair-b',
+    id: 'overnight-armchair-b',
     kind: 'armchair',
     room: 'lobby-hall',
     x: 3.9,
@@ -384,7 +384,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: -90,
   }),
   {
-    id: 'lantern-side-table',
+    id: 'overnight-side-table',
     kind: 'side-table',
     room: 'lobby-hall',
     x: 0.55,
@@ -393,7 +393,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-side-lamp',
+    id: 'overnight-side-lamp',
     kind: 'table-lamp',
     room: 'lobby-hall',
     x: 0.55,
@@ -402,7 +402,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 0.55,
   },
   {
-    id: 'lantern-window-west-a',
+    id: 'overnight-window-west-a',
     kind: 'window',
     room: 'lobby-hall',
     x: 0.11,
@@ -411,7 +411,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: SILL,
   },
   {
-    id: 'lantern-window-west-b',
+    id: 'overnight-window-west-b',
     kind: 'window',
     room: 'lobby-hall',
     x: 0.11,
@@ -420,7 +420,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: SILL,
   },
   {
-    id: 'lantern-picture-north',
+    id: 'overnight-picture-north',
     kind: 'picture',
     room: 'lobby-hall',
     x: 8.6,
@@ -429,7 +429,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     elevation: 1.3,
   },
   {
-    id: 'lantern-tree-sw',
+    id: 'overnight-tree-sw',
     kind: 'potted-tree',
     room: 'lobby-hall',
     x: 0.7,
@@ -438,7 +438,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-tree-se',
+    id: 'overnight-tree-se',
     kind: 'potted-tree',
     room: 'lobby-hall',
     x: 11.3,
@@ -447,7 +447,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-bin-lobby',
+    id: 'overnight-bin-lobby',
     kind: 'pedal-bin',
     room: 'lobby-hall',
     x: 0.45,
@@ -456,7 +456,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-sign-lifts',
+    id: 'overnight-sign-lifts',
     kind: 'wayfinding-sign',
     room: 'lobby-hall',
     x: 11.4,
@@ -466,7 +466,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   },
   /* --- The lift lobby. --- */
   {
-    id: LANTERN_IDS.liftLobbyA,
+    id: OVERNIGHT_IDS.liftLobbyA,
     kind: 'lift',
     room: 'lobby-lifts',
     x: 13.6,
@@ -476,7 +476,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     interactAt: { x: 13.6, z: 1.4, facing: 180 },
   },
   {
-    id: LANTERN_IDS.liftLobbyB,
+    id: OVERNIGHT_IDS.liftLobbyB,
     kind: 'lift',
     room: 'lobby-lifts',
     x: 16.3,
@@ -486,7 +486,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     interactAt: { x: 16.3, z: 1.4, facing: 180 },
   },
   {
-    id: 'lantern-lift-tree',
+    id: 'overnight-lift-tree',
     kind: 'potted-tree',
     room: 'lobby-lifts',
     x: 12.6,
@@ -495,7 +495,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-lift-bin',
+    id: 'overnight-lift-bin',
     kind: 'pedal-bin',
     room: 'lobby-lifts',
     x: 17.6,
@@ -504,7 +504,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-lift-ottoman',
+    id: 'overnight-lift-ottoman',
     kind: 'ottoman',
     room: 'lobby-lifts',
     x: 15.0,
@@ -516,7 +516,7 @@ const LOBBY_PIECES: readonly Piece[] = [
   }),
   /* --- The lounge, where guests wait for a taxi or read. --- */
   {
-    id: 'lantern-lounge-rug',
+    id: 'overnight-lounge-rug',
     kind: 'carpet',
     room: 'lobby-lounge',
     x: 15.0,
@@ -524,7 +524,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     size: [5.0, 6.0, 0.01],
   },
   {
-    id: 'lantern-cafe-table-a',
+    id: 'overnight-cafe-table-a',
     kind: 'cafe-table',
     room: 'lobby-lounge',
     x: 14.0,
@@ -533,7 +533,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-cafe-chair-a1',
+    id: 'overnight-cafe-chair-a1',
     kind: 'chair',
     room: 'lobby-lounge',
     x: 13.25,
@@ -545,7 +545,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: 90,
   }),
   seat({
-    id: 'lantern-cafe-chair-a2',
+    id: 'overnight-cafe-chair-a2',
     kind: 'chair',
     room: 'lobby-lounge',
     x: 14.75,
@@ -557,7 +557,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: -90,
   }),
   {
-    id: 'lantern-cafe-table-b',
+    id: 'overnight-cafe-table-b',
     kind: 'cafe-table',
     room: 'lobby-lounge',
     x: 16.6,
@@ -566,7 +566,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-cafe-chair-b1',
+    id: 'overnight-cafe-chair-b1',
     kind: 'chair',
     room: 'lobby-lounge',
     x: 15.85,
@@ -578,7 +578,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: 90,
   }),
   seat({
-    id: 'lantern-lounge-armchair',
+    id: 'overnight-lounge-armchair',
     kind: 'armchair',
     room: 'lobby-lounge',
     x: 16.8,
@@ -590,7 +590,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     facing: -90,
   }),
   {
-    id: 'lantern-lounge-lamp',
+    id: 'overnight-lounge-lamp',
     kind: 'lamp',
     room: 'lobby-lounge',
     x: 17.5,
@@ -599,7 +599,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-lounge-tree',
+    id: 'overnight-lounge-tree',
     kind: 'potted-tree',
     room: 'lobby-lounge',
     x: 17.3,
@@ -610,17 +610,17 @@ const LOBBY_PIECES: readonly Piece[] = [
 ];
 
 /** The ground floor: street doors, the desk, the lifts and the lounge. */
-export const LANTERN_LOBBY_INTERIOR: InteriorDef = {
-  id: 'lantern-lobby',
-  name: 'The Lantern lobby',
-  finish: LANTERN_WALL_FINISH,
+export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
+  id: 'overnight-lobby',
+  name: 'The Overnight lobby',
+  finish: OVERNIGHT_WALL_FINISH,
   width: LOBBY_W,
   depth: LOBBY_D,
   cellSize: 0.25,
   rooms: LOBBY_ROOMS,
   walls: LOBBY_WALLS,
   objects: LOBBY_PIECES.map(piece),
-  spawnPoints: [{ x: LANTERN_DOOR_AT, z: LOBBY_D - 1.6 }],
+  spawnPoints: [{ x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.6 }],
 };
 
 /* ============================================================ NINTH FLOOR */
@@ -651,7 +651,7 @@ export const FLOOR_9_DOORS = [
 ] as const;
 
 function guestDoor(number: string, x: number): readonly Piece[] {
-  const id = number === '904' ? LANTERN_IDS.door904 : `lantern-door-${number}`;
+  const id = number === '904' ? OVERNIGHT_IDS.door904 : `overnight-door-${number}`;
   return [
     {
       id,
@@ -665,7 +665,7 @@ function guestDoor(number: string, x: number): readonly Piece[] {
       interactAt: { x, z: 1.25, facing: 180 },
     },
     {
-      id: `lantern-reader-${number}`,
+      id: `overnight-reader-${number}`,
       kind: 'card-reader',
       room: 'f9-corridor',
       x: x + 0.72,
@@ -678,7 +678,7 @@ function guestDoor(number: string, x: number): readonly Piece[] {
 
 const FLOOR_PIECES: readonly Piece[] = [
   {
-    id: LANTERN_IDS.liftFloorA,
+    id: OVERNIGHT_IDS.liftFloorA,
     kind: 'lift',
     room: 'f9-lifts',
     x: 1.2,
@@ -688,7 +688,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     interactAt: { x: 1.2, z: 1.4, facing: 180 },
   },
   {
-    id: LANTERN_IDS.liftFloorB,
+    id: OVERNIGHT_IDS.liftFloorB,
     kind: 'lift',
     room: 'f9-lifts',
     x: 3.3,
@@ -698,7 +698,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     interactAt: { x: 3.3, z: 1.4, facing: 180 },
   },
   {
-    id: LANTERN_IDS.floorStair,
+    id: OVERNIGHT_IDS.floorStair,
     kind: 'door',
     room: 'f9-lifts',
     x: 0.16,
@@ -708,7 +708,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     interactAt: { x: 1.2, z: 3.2, facing: -90 },
   },
   {
-    id: 'lantern-f9-sign',
+    id: 'overnight-f9-sign',
     kind: 'wayfinding-sign',
     room: 'f9-corridor',
     x: 5.0,
@@ -717,7 +717,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-f9-runner',
+    id: 'overnight-f9-runner',
     kind: 'carpet',
     room: 'f9-corridor',
     x: 11.3,
@@ -726,7 +726,7 @@ const FLOOR_PIECES: readonly Piece[] = [
   },
   ...FLOOR_9_DOORS.flatMap((door) => guestDoor(door.number, door.x)),
   {
-    id: 'lantern-hanger-902',
+    id: 'overnight-hanger-902',
     kind: 'door-hanger',
     room: 'f9-corridor',
     x: 6.75,
@@ -735,7 +735,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     elevation: 0.95,
   },
   {
-    id: 'lantern-housekeeping',
+    id: 'overnight-housekeeping',
     kind: 'housekeeping-trolley',
     room: 'f9-corridor',
     x: 14.4,
@@ -744,7 +744,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-tray-908',
+    id: 'overnight-tray-908',
     kind: 'cup-tray',
     room: 'f9-corridor',
     x: 16.9,
@@ -752,7 +752,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     size: [0.5, 0.36, 0.08],
   },
   {
-    id: 'lantern-ice-machine',
+    id: 'overnight-ice-machine',
     kind: 'drinks-machine',
     room: 'f9-corridor',
     x: 17.5,
@@ -762,7 +762,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-f9-console',
+    id: 'overnight-f9-console',
     kind: 'side-table',
     room: 'f9-lifts',
     x: 2.3,
@@ -771,7 +771,7 @@ const FLOOR_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-f9-flowers',
+    id: 'overnight-f9-flowers',
     kind: 'plant',
     room: 'f9-lifts',
     x: 2.3,
@@ -779,24 +779,22 @@ const FLOOR_PIECES: readonly Piece[] = [
     size: [0.34, 0.34, 0.45],
     elevation: 0.75,
   },
-  ...[8.0, 11.2, 14.0].map(
-    (x, i): Piece => ({
-      id: `lantern-f9-picture-${String(i)}`,
-      kind: 'picture',
-      room: 'f9-corridor',
-      x,
-      z: 0.13,
-      size: [0.7, 0.05, 0.55],
-      elevation: 1.35,
-    }),
-  ),
+  ...[8.0, 11.2, 14.0].map((x, i): Piece => ({
+    id: `overnight-f9-picture-${String(i)}`,
+    kind: 'picture',
+    room: 'f9-corridor',
+    x,
+    z: 0.13,
+    size: [0.7, 0.05, 0.55],
+    elevation: 1.35,
+  })),
 ];
 
 /** The ninth floor: two lifts, a long carpet, four doors, one of them yours. */
-export const LANTERN_FLOOR_9_INTERIOR: InteriorDef = {
-  id: 'lantern-floor-9',
+export const OVERNIGHT_FLOOR_9_INTERIOR: InteriorDef = {
+  id: 'overnight-floor-9',
   name: 'Ninth floor',
-  finish: LANTERN_WALL_FINISH,
+  finish: OVERNIGHT_WALL_FINISH,
   width: FLOOR_W,
   depth: FLOOR_D,
   cellSize: 0.25,
@@ -852,7 +850,7 @@ const BED_Z = 4.0;
 
 const ROOM_PIECES: readonly Piece[] = [
   {
-    id: LANTERN_IDS.bed,
+    id: OVERNIGHT_IDS.bed,
     kind: 'bed',
     room: 'r904-bedroom',
     x: BED_X,
@@ -866,7 +864,7 @@ const ROOM_PIECES: readonly Piece[] = [
   },
   ...[BED_Z - 1.3, BED_Z + 1.3].flatMap((z, i): Piece[] => [
     {
-      id: `lantern-904-bedside-${String(i)}`,
+      id: `overnight-904-bedside-${String(i)}`,
       kind: 'side-table',
       room: 'r904-bedroom',
       x: 3.38,
@@ -875,7 +873,7 @@ const ROOM_PIECES: readonly Piece[] = [
       solid: true,
     },
     {
-      id: `lantern-904-lamp-${String(i)}`,
+      id: `overnight-904-lamp-${String(i)}`,
       kind: 'table-lamp',
       room: 'r904-bedroom',
       x: 3.38,
@@ -885,7 +883,7 @@ const ROOM_PIECES: readonly Piece[] = [
     },
   ]),
   {
-    id: 'lantern-904-rug',
+    id: 'overnight-904-rug',
     kind: 'carpet',
     room: 'r904-bedroom',
     x: 5.8,
@@ -893,7 +891,7 @@ const ROOM_PIECES: readonly Piece[] = [
     size: [2.6, 2.8, 0.01],
   },
   {
-    id: 'lantern-904-tv-stand',
+    id: 'overnight-904-tv-stand',
     kind: 'tv-stand',
     room: 'r904-bedroom',
     x: 8.2,
@@ -903,7 +901,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-tv',
+    id: 'overnight-904-tv',
     kind: 'tv',
     room: 'r904-bedroom',
     x: 8.2,
@@ -913,7 +911,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: 0.55,
   },
   {
-    id: 'lantern-904-window',
+    id: 'overnight-904-window',
     kind: 'window',
     room: 'r904-bedroom',
     x: 7.0,
@@ -922,7 +920,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: SILL,
   },
   {
-    id: 'lantern-904-desk',
+    id: 'overnight-904-desk',
     kind: 'desk',
     room: 'r904-bedroom',
     x: 5.0,
@@ -931,7 +929,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-904-chair',
+    id: 'overnight-904-chair',
     kind: 'chair',
     room: 'r904-bedroom',
     x: 5.0,
@@ -942,7 +940,7 @@ const ROOM_PIECES: readonly Piece[] = [
     facing: 180,
   }),
   {
-    id: 'lantern-904-desk-lamp',
+    id: 'overnight-904-desk-lamp',
     kind: 'table-lamp',
     room: 'r904-bedroom',
     x: 5.45,
@@ -951,7 +949,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: 0.75,
   },
   seat({
-    id: 'lantern-904-armchair',
+    id: 'overnight-904-armchair',
     kind: 'armchair',
     room: 'r904-bedroom',
     x: 7.9,
@@ -963,7 +961,7 @@ const ROOM_PIECES: readonly Piece[] = [
     facing: -135,
   }),
   {
-    id: 'lantern-904-minibar',
+    id: 'overnight-904-minibar',
     kind: 'fridge',
     room: 'r904-bedroom',
     x: 3.45,
@@ -972,7 +970,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-kettle',
+    id: 'overnight-904-kettle',
     kind: 'kettle',
     room: 'r904-bedroom',
     x: 3.35,
@@ -981,7 +979,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: 0.85,
   },
   {
-    id: 'lantern-904-mug',
+    id: 'overnight-904-mug',
     kind: 'mug',
     room: 'r904-bedroom',
     x: 3.6,
@@ -990,7 +988,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: 0.85,
   },
   {
-    id: 'lantern-904-bin',
+    id: 'overnight-904-bin',
     kind: 'pedal-bin',
     room: 'r904-bedroom',
     x: 6.0,
@@ -999,7 +997,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-slippers',
+    id: 'overnight-904-slippers',
     kind: 'slippers',
     room: 'r904-bedroom',
     x: 4.6,
@@ -1007,7 +1005,7 @@ const ROOM_PIECES: readonly Piece[] = [
     size: [0.32, 0.28, 0.06],
   },
   {
-    id: 'lantern-904-lamp-floor',
+    id: 'overnight-904-lamp-floor',
     kind: 'lamp',
     room: 'r904-bedroom',
     x: 8.2,
@@ -1016,7 +1014,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-picture',
+    id: 'overnight-904-picture',
     kind: 'picture',
     room: 'r904-bedroom',
     x: PART_X + 0.09,
@@ -1027,7 +1025,7 @@ const ROOM_PIECES: readonly Piece[] = [
   },
   /* The entrance: the wardrobe, the luggage rack and the case, the mirror. */
   {
-    id: 'lantern-904-wardrobe',
+    id: 'overnight-904-wardrobe',
     kind: 'wardrobe',
     room: 'r904-entry',
     x: 0.36,
@@ -1037,7 +1035,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-904-rack',
+    id: 'overnight-904-rack',
     kind: 'ottoman',
     room: 'r904-entry',
     x: 0.4,
@@ -1049,7 +1047,7 @@ const ROOM_PIECES: readonly Piece[] = [
     facing: 90,
   }),
   {
-    id: 'lantern-904-case',
+    id: 'overnight-904-case',
     kind: 'suitcase',
     room: 'r904-entry',
     x: 0.4,
@@ -1059,7 +1057,7 @@ const ROOM_PIECES: readonly Piece[] = [
     rotation: 90,
   },
   {
-    id: 'lantern-904-mirror',
+    id: 'overnight-904-mirror',
     kind: 'mirror',
     room: 'r904-entry',
     x: PART_X - 0.09,
@@ -1069,7 +1067,7 @@ const ROOM_PIECES: readonly Piece[] = [
     rotation: 90,
   },
   {
-    id: LANTERN_IDS.roomDoor,
+    id: OVERNIGHT_IDS.roomDoor,
     kind: 'door',
     room: 'r904-entry',
     x: ROOM_DOOR_AT,
@@ -1080,7 +1078,7 @@ const ROOM_PIECES: readonly Piece[] = [
   },
   /* The bathroom. */
   {
-    id: 'lantern-904-shower',
+    id: 'overnight-904-shower',
     kind: 'shower',
     room: 'r904-bath',
     x: 0.55,
@@ -1089,7 +1087,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-basin',
+    id: 'overnight-904-basin',
     kind: 'basin',
     room: 'r904-bath',
     x: 1.55,
@@ -1098,7 +1096,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-bath-mirror',
+    id: 'overnight-904-bath-mirror',
     kind: 'mirror',
     room: 'r904-bath',
     x: 1.55,
@@ -1107,7 +1105,7 @@ const ROOM_PIECES: readonly Piece[] = [
     elevation: 1.05,
   },
   {
-    id: 'lantern-904-toilet',
+    id: 'overnight-904-toilet',
     kind: 'toilet',
     room: 'r904-bath',
     x: 2.55,
@@ -1116,7 +1114,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-towels',
+    id: 'overnight-904-towels',
     kind: 'towel-stack',
     room: 'r904-bath',
     x: 2.6,
@@ -1125,7 +1123,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-904-toiletries',
+    id: 'overnight-904-toiletries',
     kind: 'bottle',
     room: 'r904-bath',
     x: 1.8,
@@ -1136,10 +1134,10 @@ const ROOM_PIECES: readonly Piece[] = [
 ];
 
 /** Room 904: a double, a city view, a bathroom, and a minibar. */
-export const LANTERN_ROOM_904_INTERIOR: InteriorDef = {
-  id: 'lantern-room-904',
+export const OVERNIGHT_ROOM_904_INTERIOR: InteriorDef = {
+  id: 'overnight-room-904',
   name: 'Room 904',
-  finish: LANTERN_WALL_FINISH,
+  finish: OVERNIGHT_WALL_FINISH,
   width: ROOM_W,
   depth: ROOM_D,
   cellSize: 0.25,
@@ -1161,7 +1159,7 @@ const CABIN_BOTTOM = 12.5;
 /** Where the bar's screen wall ends and the glass-railed parapet begins. */
 const BAR_WALL_END = 13;
 /** The pool, centre and size. */
-export const LANTERN_POOL = { x: 13.5, z: 9.0, width: 10.0, depth: 4.6, coping: 0.3 } as const;
+export const OVERNIGHT_POOL = { x: 13.5, z: 9.0, width: 10.0, depth: 4.6, coping: 0.3 } as const;
 
 const ROOF_WALLS: readonly WallDef[] = [
   { id: 'roof-north-house', from: [0, 0], to: [HOUSE, 0], kind: 'exterior', thickness: 0.22 },
@@ -1247,7 +1245,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
   const roomId = `roof-cabin-${tag}`;
   return [
     {
-      id: `lantern-locker-${tag}`,
+      id: `overnight-locker-${tag}`,
       kind: 'locker',
       room: roomId,
       x: 0.33,
@@ -1257,7 +1255,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       solid: true,
     },
     seat({
-      id: `lantern-bench-${tag}`,
+      id: `overnight-bench-${tag}`,
       kind: 'ottoman',
       room: roomId,
       x: 1.75,
@@ -1269,7 +1267,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       facing: -90,
     }),
     {
-      id: `lantern-cabin-shower-${tag}`,
+      id: `overnight-cabin-shower-${tag}`,
       kind: 'shower',
       room: roomId,
       x: 3.85,
@@ -1278,7 +1276,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       solid: true,
     },
     {
-      id: `lantern-cabin-mirror-${tag}`,
+      id: `overnight-cabin-mirror-${tag}`,
       kind: 'mirror',
       room: roomId,
       x: 2.3,
@@ -1287,7 +1285,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       elevation: 1.0,
     },
     {
-      id: `lantern-cabin-towels-${tag}`,
+      id: `overnight-cabin-towels-${tag}`,
       kind: 'towel-stack',
       room: roomId,
       x: 3.9,
@@ -1296,7 +1294,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       solid: true,
     },
     {
-      id: `lantern-cabin-bin-${tag}`,
+      id: `overnight-cabin-bin-${tag}`,
       kind: 'pedal-bin',
       room: roomId,
       x: 2.9,
@@ -1310,7 +1308,7 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
 const ROOF_PIECES: readonly Piece[] = [
   /* --- The lift house and the landing. --- */
   {
-    id: LANTERN_IDS.liftRoofA,
+    id: OVERNIGHT_IDS.liftRoofA,
     kind: 'lift',
     room: 'roof-landing',
     x: 1.2,
@@ -1320,7 +1318,7 @@ const ROOF_PIECES: readonly Piece[] = [
     interactAt: { x: 1.2, z: HOUSE + 1.4, facing: 180 },
   },
   {
-    id: LANTERN_IDS.liftRoofB,
+    id: OVERNIGHT_IDS.liftRoofB,
     kind: 'lift',
     room: 'roof-landing',
     x: 3.3,
@@ -1330,7 +1328,7 @@ const ROOF_PIECES: readonly Piece[] = [
     interactAt: { x: 3.3, z: HOUSE + 1.4, facing: 180 },
   },
   {
-    id: LANTERN_IDS.roofStair,
+    id: OVERNIGHT_IDS.roofStair,
     kind: 'door',
     room: 'roof-bar',
     x: HOUSE + 0.16,
@@ -1340,7 +1338,7 @@ const ROOF_PIECES: readonly Piece[] = [
     interactAt: { x: HOUSE + 1.1, z: 2.6, facing: -90 },
   },
   {
-    id: 'lantern-sign-cabins',
+    id: 'overnight-sign-cabins',
     kind: 'wayfinding-sign',
     room: 'roof-pool',
     x: 5.0,
@@ -1352,7 +1350,7 @@ const ROOF_PIECES: readonly Piece[] = [
   ...cabin('b', CABIN_MID),
   /* --- The bar under its pergola. --- */
   {
-    id: 'lantern-pergola',
+    id: 'overnight-pergola',
     kind: 'pergola',
     room: 'roof-bar',
     x: BAR.x,
@@ -1360,7 +1358,7 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [7.6, 4.3, 2.55],
   },
   {
-    id: 'lantern-bottles',
+    id: 'overnight-bottles',
     kind: 'bottle-shelf',
     room: 'roof-bar',
     x: BAR.x,
@@ -1369,7 +1367,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: LANTERN_IDS.bar,
+    id: OVERNIGHT_IDS.bar,
     kind: 'bar-counter',
     room: 'roof-bar',
     x: BAR.x,
@@ -1379,7 +1377,7 @@ const ROOF_PIECES: readonly Piece[] = [
     interactAt: { x: BAR.x + 1.9, z: BAR.z + 1.45, facing: 180 },
   },
   {
-    id: 'lantern-bar-fridge',
+    id: 'overnight-bar-fridge',
     kind: 'fridge',
     room: 'roof-bar',
     x: BAR.x - 2.55,
@@ -1389,7 +1387,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-bar-cupboard',
+    id: 'overnight-bar-cupboard',
     kind: 'cupboard',
     room: 'roof-bar',
     x: BAR.x + 2.55,
@@ -1400,7 +1398,7 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   ...[-1.5, -0.5, 0.5].map((dx, i) =>
     seat({
-      id: `lantern-bar-stool-${String(i)}`,
+      id: `overnight-bar-stool-${String(i)}`,
       kind: 'bar-stool',
       room: 'roof-bar',
       x: BAR.x + dx,
@@ -1410,19 +1408,17 @@ const ROOF_PIECES: readonly Piece[] = [
       facing: 180,
     }),
   ),
-  ...[-2.4, 0, 2.4].map(
-    (dx, i): Piece => ({
-      id: `lantern-bar-pendant-${String(i)}`,
-      kind: 'pendant-lamp',
-      room: 'roof-bar',
-      x: BAR.x + dx,
-      z: 2.9,
-      size: [0.4, 0.4, 0.5],
-      elevation: 1.95,
-    }),
-  ),
+  ...[-2.4, 0, 2.4].map((dx, i): Piece => ({
+    id: `overnight-bar-pendant-${String(i)}`,
+    kind: 'pendant-lamp',
+    room: 'roof-bar',
+    x: BAR.x + dx,
+    z: 2.9,
+    size: [0.4, 0.4, 0.5],
+    elevation: 1.95,
+  })),
   {
-    id: 'lantern-bar-menu',
+    id: 'overnight-bar-menu',
     kind: 'menu-board',
     room: 'roof-bar',
     x: 12.2,
@@ -1431,7 +1427,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-cafe-table-roof-a',
+    id: 'overnight-cafe-table-roof-a',
     kind: 'cafe-table',
     room: 'roof-bar',
     x: 14.6,
@@ -1444,7 +1440,7 @@ const ROOF_PIECES: readonly Piece[] = [
     { x: 15.35, facing: -90 },
   ].map(({ x, facing }, i) =>
     seat({
-      id: `lantern-roof-chair-a${String(i)}`,
+      id: `overnight-roof-chair-a${String(i)}`,
       kind: 'chair',
       room: 'roof-bar',
       x,
@@ -1457,7 +1453,7 @@ const ROOF_PIECES: readonly Piece[] = [
     }),
   ),
   {
-    id: 'lantern-cafe-table-roof-b',
+    id: 'overnight-cafe-table-roof-b',
     kind: 'cafe-table',
     room: 'roof-bar',
     x: 17.4,
@@ -1470,7 +1466,7 @@ const ROOF_PIECES: readonly Piece[] = [
     { x: 18.15, facing: -90 },
   ].map(({ x, facing }, i) =>
     seat({
-      id: `lantern-roof-chair-b${String(i)}`,
+      id: `overnight-roof-chair-b${String(i)}`,
       kind: 'chair',
       room: 'roof-bar',
       x,
@@ -1483,7 +1479,7 @@ const ROOF_PIECES: readonly Piece[] = [
     }),
   ),
   {
-    id: 'lantern-towel-cart',
+    id: 'overnight-towel-cart',
     kind: 'towel-stack',
     room: 'roof-bar',
     x: 20.6,
@@ -1492,7 +1488,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-bed-north',
+    id: 'overnight-bed-north',
     kind: 'planter-bed',
     room: 'roof-bar',
     x: 18.8,
@@ -1501,7 +1497,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-rail-north',
+    id: 'overnight-rail-north',
     kind: 'glass-rail',
     room: 'roof-bar',
     x: 18.5,
@@ -1511,24 +1507,24 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   /* --- The pool and its edge. --- */
   {
-    id: 'lantern-pool',
+    id: 'overnight-pool',
     kind: 'pool',
     room: 'roof-pool',
-    x: LANTERN_POOL.x,
-    z: LANTERN_POOL.z,
-    size: [LANTERN_POOL.width, LANTERN_POOL.depth, 0.3],
+    x: OVERNIGHT_POOL.x,
+    z: OVERNIGHT_POOL.z,
+    size: [OVERNIGHT_POOL.width, OVERNIGHT_POOL.depth, 0.3],
     solid: true,
   },
   {
-    id: 'lantern-pool-ladder',
+    id: 'overnight-pool-ladder',
     kind: 'pool-ladder',
     room: 'roof-pool',
     x: 17.4,
-    z: LANTERN_POOL.z - LANTERN_POOL.depth / 2 - 0.05,
+    z: OVERNIGHT_POOL.z - OVERNIGHT_POOL.depth / 2 - 0.05,
     size: [0.6, 0.4, 0.95],
   },
   {
-    id: 'lantern-pool-shower',
+    id: 'overnight-pool-shower',
     kind: 'pool-shower',
     room: 'roof-pool',
     x: 6.0,
@@ -1537,7 +1533,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-pool-sign-west',
+    id: 'overnight-pool-sign-west',
     kind: 'pool-sign',
     room: 'roof-pool',
     x: 6.0,
@@ -1546,7 +1542,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-pool-sign-east',
+    id: 'overnight-pool-sign-east',
     kind: 'pool-sign',
     room: 'roof-pool',
     x: 19.4,
@@ -1555,20 +1551,18 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   ...[7.0, 8.4, 9.8, 11.2].map((z, i) =>
-    lounger(`lantern-lounger-east-${String(i)}`, 'roof-pool', 21.4, z, -90),
+    lounger(`overnight-lounger-east-${String(i)}`, 'roof-pool', 21.4, z, -90),
   ),
-  ...[7.7, 10.5].map(
-    (z, i): Piece => ({
-      id: `lantern-parasol-east-${String(i)}`,
-      kind: 'parasol',
-      room: 'roof-pool',
-      x: 23.2,
-      z,
-      size: [2.2, 2.2, 2.3],
-    }),
-  ),
+  ...[7.7, 10.5].map((z, i): Piece => ({
+    id: `overnight-parasol-east-${String(i)}`,
+    kind: 'parasol',
+    room: 'roof-pool',
+    x: 23.2,
+    z,
+    size: [2.2, 2.2, 2.3],
+  })),
   {
-    id: 'lantern-bed-east',
+    id: 'overnight-bed-east',
     kind: 'planter-bed',
     room: 'roof-pool',
     x: 23.3,
@@ -1578,20 +1572,18 @@ const ROOF_PIECES: readonly Piece[] = [
   },
   /* --- The terrace: loungers facing the water, the stepped deck, lights. --- */
   ...[6.4, 8.2, 10.0, 11.8, 13.6].map((x, i) =>
-    lounger(`lantern-lounger-south-${String(i)}`, 'roof-terrace', x, 14.2, 180),
+    lounger(`overnight-lounger-south-${String(i)}`, 'roof-terrace', x, 14.2, 180),
   ),
-  ...[7.3, 10.9].map(
-    (x, i): Piece => ({
-      id: `lantern-parasol-south-${String(i)}`,
-      kind: 'parasol',
-      room: 'roof-terrace',
-      x,
-      z: 15.6,
-      size: [2.2, 2.2, 2.3],
-    }),
-  ),
+  ...[7.3, 10.9].map((x, i): Piece => ({
+    id: `overnight-parasol-south-${String(i)}`,
+    kind: 'parasol',
+    room: 'roof-terrace',
+    x,
+    z: 15.6,
+    size: [2.2, 2.2, 2.3],
+  })),
   {
-    id: 'lantern-steps',
+    id: 'overnight-steps',
     kind: 'deck-steps',
     room: 'roof-terrace',
     x: 19.6,
@@ -1599,19 +1591,31 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [7.6, 4.2, 1.2],
     solid: true,
     restAt: [
-      ...[-2.6, -0.9, 0.9, 2.6].map(
-        (dx): RestAnchor => ({ x: 19.6 + dx, z: 14.15, surfaceY: 0.4, facing: 180, pose: 'sit' }),
-      ),
-      ...[-2.0, 0.2, 2.4].map(
-        (dx): RestAnchor => ({ x: 19.6 + dx, z: 15.55, surfaceY: 0.8, facing: 180, pose: 'sit' }),
-      ),
-      ...[-1.2, 1.4].map(
-        (dx): RestAnchor => ({ x: 19.6 + dx, z: 16.95, surfaceY: 1.2, facing: 180, pose: 'sit' }),
-      ),
+      ...[-2.6, -0.9, 0.9, 2.6].map((dx): RestAnchor => ({
+        x: 19.6 + dx,
+        z: 14.15,
+        surfaceY: 0.4,
+        facing: 180,
+        pose: 'sit',
+      })),
+      ...[-2.0, 0.2, 2.4].map((dx): RestAnchor => ({
+        x: 19.6 + dx,
+        z: 15.55,
+        surfaceY: 0.8,
+        facing: 180,
+        pose: 'sit',
+      })),
+      ...[-1.2, 1.4].map((dx): RestAnchor => ({
+        x: 19.6 + dx,
+        z: 16.95,
+        surfaceY: 1.2,
+        facing: 180,
+        pose: 'sit',
+      })),
     ],
   },
   {
-    id: 'lantern-bed-south',
+    id: 'overnight-bed-south',
     kind: 'planter-bed',
     room: 'roof-terrace',
     x: 10.0,
@@ -1620,7 +1624,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-tree-terrace',
+    id: 'overnight-tree-terrace',
     kind: 'potted-tree',
     room: 'roof-terrace',
     x: 15.3,
@@ -1629,7 +1633,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-tree-east',
+    id: 'overnight-tree-east',
     kind: 'potted-tree',
     room: 'roof-terrace',
     x: 23.3,
@@ -1641,35 +1645,31 @@ const ROOF_PIECES: readonly Piece[] = [
     { x: 5.0, z: 12.95 },
     { x: 23.4, z: 5.9 },
     { x: 15.6, z: 17.3 },
-  ].map(
-    ({ x, z }, i): Piece => ({
-      id: `lantern-roof-lamp-${String(i)}`,
-      kind: 'park-lamp',
-      room: z < 5.5 ? 'roof-bar' : z < CABIN_BOTTOM ? 'roof-pool' : 'roof-terrace',
-      x,
-      z,
-      size: [0.3, 0.3, 2.4],
-      solid: true,
-    }),
-  ),
+  ].map(({ x, z }, i): Piece => ({
+    id: `overnight-roof-lamp-${String(i)}`,
+    kind: 'park-lamp',
+    room: z < 5.5 ? 'roof-bar' : z < CABIN_BOTTOM ? 'roof-pool' : 'roof-terrace',
+    x,
+    z,
+    size: [0.3, 0.3, 2.4],
+    solid: true,
+  })),
   ...[
     { x: 12.4, z: 4.9, roomId: 'roof-bar' },
     { x: 16.4, z: 13.1, roomId: 'roof-terrace' },
     { x: 5.0, z: 6.0, roomId: 'roof-pool' },
-  ].map(
-    ({ x, z, roomId }, i): Piece => ({
-      id: `lantern-roof-bin-${String(i)}`,
-      kind: 'park-bin',
-      room: roomId,
-      x,
-      z,
-      size: [0.45, 0.45, 0.8],
-      solid: true,
-    }),
-  ),
+  ].map(({ x, z, roomId }, i): Piece => ({
+    id: `overnight-roof-bin-${String(i)}`,
+    kind: 'park-bin',
+    room: roomId,
+    x,
+    z,
+    size: [0.45, 0.45, 0.8],
+    solid: true,
+  })),
   /* --- The roof garden in the south-west corner. --- */
   {
-    id: 'lantern-lawn',
+    id: 'overnight-lawn',
     kind: 'lawn',
     room: 'roof-garden',
     x: 2.25,
@@ -1677,7 +1677,7 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [4.1, 5.1, 0.02],
   },
   {
-    id: 'lantern-roof-sculpture',
+    id: 'overnight-roof-sculpture',
     kind: 'sculpture',
     room: 'roof-garden',
     x: 2.2,
@@ -1686,7 +1686,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   seat({
-    id: 'lantern-garden-bench',
+    id: 'overnight-garden-bench',
     kind: 'park-bench',
     room: 'roof-garden',
     x: 2.25,
@@ -1698,7 +1698,7 @@ const ROOF_PIECES: readonly Piece[] = [
     facing: 180,
   }),
   {
-    id: 'lantern-bed-garden',
+    id: 'overnight-bed-garden',
     kind: 'planter-bed',
     room: 'roof-garden',
     x: 0.65,
@@ -1707,7 +1707,7 @@ const ROOF_PIECES: readonly Piece[] = [
     solid: true,
   },
   {
-    id: 'lantern-rail-west',
+    id: 'overnight-rail-west',
     kind: 'glass-rail',
     room: 'roof-garden',
     x: 0.11,
@@ -1718,10 +1718,10 @@ const ROOF_PIECES: readonly Piece[] = [
 ];
 
 /** The roof: a park round a pool, a bar under a pergola, the Row below. */
-export const LANTERN_ROOF_INTERIOR: InteriorDef = {
-  id: 'lantern-roof',
-  name: 'The Lantern roof',
-  finish: LANTERN_ROOF_FINISH,
+export const OVERNIGHT_ROOF_INTERIOR: InteriorDef = {
+  id: 'overnight-roof',
+  name: 'The Overnight roof',
+  finish: OVERNIGHT_ROOF_FINISH,
   width: ROOF_W,
   depth: ROOF_D,
   cellSize: 0.25,
@@ -1732,4 +1732,4 @@ export const LANTERN_ROOF_INTERIOR: InteriorDef = {
 };
 
 /** Where the bartender stands, behind the counter. */
-export const LANTERN_BAR_STAFF_AT = { x: BAR.x, z: 1.05 } as const;
+export const OVERNIGHT_BAR_STAFF_AT = { x: BAR.x, z: 1.05 } as const;

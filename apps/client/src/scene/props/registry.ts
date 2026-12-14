@@ -24,6 +24,7 @@ import * as cafe from './kinds/cafe.ts';
 import * as recreation from './kinds/recreation.ts';
 import * as hospital from './kinds/hospital.ts';
 import * as leisure from './kinds/leisure.ts';
+import * as airport from './kinds/airport.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -209,13 +210,41 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   locker: leisure.locker,
   'card-encoder': leisure.cardEncoder,
   'card-reader': leisure.cardReader,
-  'luggage-trolley': leisure.luggageTrolley,
   'housekeeping-trolley': leisure.housekeepingTrolley,
   suitcase: leisure.suitcase,
   'door-hanger': leisure.doorHanger,
   chandelier: leisure.chandelier,
   'hotel-emblem': leisure.hotelEmblem,
   carpet: leisure.carpet,
+  /** Riverside International: the terminal, the gate and the apron. */
+  'checkin-desk': airport.checkinDesk,
+  'checkin-backdrop': airport.checkinBackdrop,
+  'bag-belt': airport.bagBelt,
+  'departures-board': airport.departuresBoard,
+  'checkin-kiosk': airport.checkinKiosk,
+  'info-desk': airport.infoDesk,
+  'sliding-door': airport.slidingDoor,
+  'pass-gate': airport.passGate,
+  'tray-table': airport.trayTable,
+  'xray-tunnel': airport.xrayTunnel,
+  'security-arch': airport.securityArch,
+  'gate-seats': airport.gateSeats,
+  'gate-desk': airport.gateDesk,
+  'gate-totem': airport.gateTotem,
+  'curtain-wall': airport.curtainWall,
+  'terminal-column': airport.terminalColumn,
+  'luggage-trolley': airport.luggageTrolley,
+  'shop-shelf': airport.shopShelf,
+  aircraft: airport.aircraft,
+  'boarding-bridge': airport.boardingBridge,
+  'apron-tug': airport.apronTug,
+  'baggage-cart': airport.baggageCart,
+  'belt-loader': airport.beltLoader,
+  'fuel-truck': airport.fuelTruck,
+  'apron-marking': airport.apronMarking,
+  'traffic-cone': airport.trafficCone,
+  hangar: airport.hangar,
+  'control-tower': airport.controlTower,
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,

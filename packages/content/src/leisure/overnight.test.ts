@@ -2,24 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { INTERIORS, PORTALS, interiorAt, liftPlateAt, stopAt } from '../building/index.js';
 import { blocksWalking, standSpots } from '../apartment/footprint.js';
 import {
-  LANTERN_FLOOR_9,
-  LANTERN_LOBBY,
-  LANTERN_ROOF,
-  LANTERN_ROOM_904,
+  OVERNIGHT_FLOOR_9,
+  OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+  OVERNIGHT_ROOM_904,
   SEED_PLACES,
 } from '../city/places.js';
 import { MARKET_ROW } from '../city/market-row.js';
-import { LANTERN_IDS, LANTERN_POOL } from './lantern.js';
-import { LANTERN_KEYED_DOORS, LANTERN_STOPS } from './lift.js';
-import { LANTERN_GUESTS, LANTERN_STAFF } from './people.js';
-import { LANTERN_COPY, THE_LANTERN } from './stay.js';
+import { OVERNIGHT_IDS, OVERNIGHT_POOL } from './overnight.js';
+import { OVERNIGHT_KEYED_DOORS, OVERNIGHT_STOPS } from './lift.js';
+import { OVERNIGHT_GUESTS, OVERNIGHT_STAFF } from './people.js';
+import { OVERNIGHT_COPY, THE_OVERNIGHT } from './stay.js';
+import { OVERNIGHT_COLOURS } from './colours.js';
+import { brandById } from '../brands/index.js';
 
-const PLACES = [LANTERN_LOBBY, LANTERN_FLOOR_9, LANTERN_ROOM_904, LANTERN_ROOF];
+const PLACES = [OVERNIGHT_LOBBY, OVERNIGHT_FLOOR_9, OVERNIGHT_ROOM_904, OVERNIGHT_ROOF];
 const words = (line: string): number => line.split(/\s+/).filter(Boolean).length;
 
-describe('the Lantern on the Row', () => {
+describe('the Overnight on the Row', () => {
   it('stands as a twelve-storey landmark with a place for every floor it draws', () => {
-    const landmark = MARKET_ROW.landmarks.find((entry) => entry.id === 'the-lantern');
+    const landmark = MARKET_ROW.landmarks.find((entry) => entry.id === 'the-overnight');
     expect(landmark?.floors).toBe(12);
     const ids = new Set(SEED_PLACES.map((place) => place.id));
     for (const place of PLACES) {
@@ -29,17 +31,17 @@ describe('the Lantern on the Row', () => {
   });
 
   it('can be walked into from the street and out again', () => {
-    expect(PORTALS.find((p) => p.id === 'street-lantern')?.to).toBe(LANTERN_LOBBY);
-    expect(PORTALS.find((p) => p.id === 'lantern-out')?.from).toBe(LANTERN_LOBBY);
+    expect(PORTALS.find((p) => p.id === 'street-overnight')?.to).toBe(OVERNIGHT_LOBBY);
+    expect(PORTALS.find((p) => p.id === 'overnight-out')?.from).toBe(OVERNIGHT_LOBBY);
   });
 });
 
-describe('the Lantern’s lifts', () => {
+describe('the Overnight’s lifts', () => {
   it('shows every storey on the plate, top first, and says why each shut one is shut', () => {
-    expect(LANTERN_STOPS.map((stop) => stop.level)).toEqual([
+    expect(OVERNIGHT_STOPS.map((stop) => stop.level)).toEqual([
       12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
     ]);
-    for (const stop of LANTERN_STOPS) {
+    for (const stop of OVERNIGHT_STOPS) {
       if (stop.place !== null) continue;
       expect(words(stop.shutLine ?? ''), `${stop.name}`).toBeGreaterThan(0);
       expect(words(stop.shutLine ?? '')).toBeLessThanOrEqual(12);
@@ -47,7 +49,7 @@ describe('the Lantern’s lifts', () => {
   });
 
   it('rides between every pair of served floors from both cars', () => {
-    const served = LANTERN_STOPS.filter((stop) => stop.place !== null);
+    const served = OVERNIGHT_STOPS.filter((stop) => stop.place !== null);
     for (const from of served) {
       for (const to of served) {
         if (from === to) continue;
@@ -60,28 +62,28 @@ describe('the Lantern’s lifts', () => {
   });
 
   it('finds its own plate from any of its floors, and Number 14 keeps its own', () => {
-    for (const place of [LANTERN_LOBBY, LANTERN_FLOOR_9, LANTERN_ROOF]) {
-      expect(liftPlateAt(place)).toBe(LANTERN_STOPS);
+    for (const place of [OVERNIGHT_LOBBY, OVERNIGHT_FLOOR_9, OVERNIGHT_ROOF]) {
+      expect(liftPlateAt(place)).toBe(OVERNIGHT_STOPS);
       expect(stopAt(place)).not.toBeNull();
     }
   });
 
   it('never makes a ride longer than the cap', () => {
-    for (const portal of PORTALS.filter((p) => p.id.startsWith('lantern-lift'))) {
+    for (const portal of PORTALS.filter((p) => p.id.startsWith('overnight-lift'))) {
       expect(portal.seconds).toBeLessThanOrEqual(3.6);
       expect(portal.seconds).toBeGreaterThan(0.9);
     }
   });
 });
 
-describe('the Lantern’s rooms', () => {
+describe('the Overnight’s rooms', () => {
   it('keys room 904’s door, and only that one', () => {
-    expect(Object.keys(LANTERN_KEYED_DOORS)).toEqual(['lantern-904-in']);
-    expect(PORTALS.find((p) => p.id === 'lantern-904-in')?.objectId).toBe(LANTERN_IDS.door904);
+    expect(Object.keys(OVERNIGHT_KEYED_DOORS)).toEqual(['overnight-904-in']);
+    expect(PORTALS.find((p) => p.id === 'overnight-904-in')?.objectId).toBe(OVERNIGHT_IDS.door904);
   });
 
   it('makes every lounger, step and seat somewhere a guest can be', () => {
-    for (const slot of LANTERN_GUESTS) {
+    for (const slot of OVERNIGHT_GUESTS) {
       if (slot.spot.kind !== 'seat') continue;
       const { objectId, seat } = slot.spot;
       const owner = Object.values(INTERIORS)
@@ -93,24 +95,24 @@ describe('the Lantern’s rooms', () => {
   });
 
   it('puts every swimmer in the water, clear of the edge', () => {
-    const halfW = LANTERN_POOL.width / 2 - LANTERN_POOL.coping - 0.3;
-    const halfD = LANTERN_POOL.depth / 2 - LANTERN_POOL.coping - 0.3;
-    for (const slot of LANTERN_GUESTS) {
+    const halfW = OVERNIGHT_POOL.width / 2 - OVERNIGHT_POOL.coping - 0.3;
+    const halfD = OVERNIGHT_POOL.depth / 2 - OVERNIGHT_POOL.coping - 0.3;
+    for (const slot of OVERNIGHT_GUESTS) {
       if (slot.spot.kind !== 'swim') continue;
-      expect(Math.abs(slot.spot.x - LANTERN_POOL.x), slot.id).toBeLessThanOrEqual(halfW);
-      expect(Math.abs(slot.spot.z - LANTERN_POOL.z), slot.id).toBeLessThanOrEqual(halfD);
+      expect(Math.abs(slot.spot.x - OVERNIGHT_POOL.x), slot.id).toBeLessThanOrEqual(halfW);
+      expect(Math.abs(slot.spot.z - OVERNIGHT_POOL.z), slot.id).toBeLessThanOrEqual(halfD);
     }
   });
 
   it('gives no two guests the same seat', () => {
-    const seats = LANTERN_GUESTS.flatMap((slot) =>
+    const seats = OVERNIGHT_GUESTS.flatMap((slot) =>
       slot.spot.kind === 'seat' ? [`${slot.spot.objectId}#${String(slot.spot.seat)}`] : [],
     );
     expect(new Set(seats).size).toBe(seats.length);
   });
 
   it('stands no member of staff inside furniture', () => {
-    for (const member of LANTERN_STAFF) {
+    for (const member of OVERNIGHT_STAFF) {
       const interior = interiorAt(member.place);
       if (interior === null) throw new Error(member.place);
       const spots = standSpots(interior.objects);
@@ -127,7 +129,7 @@ describe('the Lantern’s rooms', () => {
   });
 
   it('holds the pool, its loungers, towels, bins, signs and a bar on the roof', () => {
-    const kinds = new Set(interiorAt(LANTERN_ROOF)?.objects.map((object) => object.kind));
+    const kinds = new Set(interiorAt(OVERNIGHT_ROOF)?.objects.map((object) => object.kind));
     for (const kind of [
       'pool',
       'pool-ladder',
@@ -147,7 +149,7 @@ describe('the Lantern’s rooms', () => {
   });
 });
 
-describe('the Lantern’s words', () => {
+describe('the Overnight’s words', () => {
   it('keeps every line to twelve words', () => {
     const lines: string[] = [];
     const walk = (value: unknown): void => {
@@ -155,13 +157,35 @@ describe('the Lantern’s words', () => {
       else if (Array.isArray(value)) value.forEach(walk);
       else if (value !== null && typeof value === 'object') Object.values(value).forEach(walk);
     };
-    walk(LANTERN_COPY);
-    walk(THE_LANTERN.rooms.map((room) => [room.line, room.shutLine ?? '']));
+    walk(OVERNIGHT_COPY);
+    walk(THE_OVERNIGHT.rooms.map((room) => [room.line, room.shutLine ?? '']));
     for (const line of lines) expect(words(line), line).toBeLessThanOrEqual(12);
   });
 
   it('prices everything in whole minor units', () => {
-    for (const room of THE_LANTERN.rooms) expect(Number.isInteger(room.nightMinor)).toBe(true);
-    for (const item of THE_LANTERN.bar) expect(Number.isInteger(item.priceMinor)).toBe(true);
+    for (const room of THE_OVERNIGHT.rooms) expect(Number.isInteger(room.nightMinor)).toBe(true);
+    for (const item of THE_OVERNIGHT.bar) expect(Number.isInteger(item.priceMinor)).toBe(true);
+  });
+});
+
+describe('the Overnight is the bible’s hotel, not a fork of it', () => {
+  const brand = brandById('the-overnight');
+
+  it('charges the bible’s night and pours the bible’s menu', () => {
+    const night = brand?.services?.find((line) => line.id === 'the-overnight-night');
+    expect(night).toBeDefined();
+    expect(THE_OVERNIGHT.rooms.find((room) => room.id === 'double')?.nightMinor).toBe(
+      night?.priceMinor,
+    );
+    expect(THE_OVERNIGHT.bar.map((item) => [item.id, item.priceMinor])).toEqual(
+      (brand?.menu ?? []).map((line) => [line.id, line.priceMinor]),
+    );
+    expect(THE_OVERNIGHT.name).toBe(brand?.name);
+  });
+
+  it('paints in the bible’s plum, brass and cream', () => {
+    expect(OVERNIGHT_COLOURS.plum).toBe(brand?.palette.primary);
+    expect(OVERNIGHT_COLOURS.brass).toBe(brand?.palette.secondary);
+    expect(OVERNIGHT_COLOURS.glow).toBe(brand?.palette.accent);
   });
 });

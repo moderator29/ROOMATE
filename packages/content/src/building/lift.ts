@@ -18,7 +18,7 @@
  */
 
 import { GROUND_FLOOR, HOME_FLOOR, TOP_FLOOR } from '../city/places.js';
-import { LANTERN_LIFT_INDICATORS, LANTERN_STOPS } from '../leisure/lift.js';
+import { OVERNIGHT_LIFT_INDICATORS, OVERNIGHT_STOPS } from '../leisure/lift.js';
 
 export interface LiftStopDef {
   /** Storeys above the ground. The ground floor is 0. */
@@ -91,7 +91,7 @@ export const LIFT_INDICATORS: Readonly<Record<string, string>> = {
   'lift-ground': 'G',
   'lift-third': '3',
   'lift-fifth': '5',
-  ...LANTERN_LIFT_INDICATORS,
+  ...OVERNIGHT_LIFT_INDICATORS,
 };
 
 /**
@@ -99,7 +99,7 @@ export const LIFT_INDICATORS: Readonly<Record<string, string>> = {
  * belongs to exactly one, so the plate a panel shows is found by the floor
  * the raccoon is standing on.
  */
-export const LIFT_PLATES: readonly (readonly LiftStopDef[])[] = [NUMBER_14_STOPS, LANTERN_STOPS];
+export const LIFT_PLATES: readonly (readonly LiftStopDef[])[] = [NUMBER_14_STOPS, OVERNIGHT_STOPS];
 
 /** The plate of the building whose lift stops at this place, or Number 14's. */
 export function liftPlateAt(place: string): readonly LiftStopDef[] {

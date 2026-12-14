@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { LANTERN_COPY, THE_LANTERN, coins } from '@roomate/content';
+import { OVERNIGHT_COPY, THE_OVERNIGHT, coins } from '@roomate/content';
 import { openWallet, type SimClock } from '@roomate/sim';
 import {
   STAY_REFUSALS,
@@ -17,14 +17,14 @@ import {
 import { barServe, deskCheckIn } from './hotelDesk.js';
 
 const EVENING: SimClock = { day: 4, minuteOfDay: 17 * 60 };
-const NIGHT = THE_LANTERN.rooms.find((room) => room.id === 'double')?.nightMinor ?? 0;
+const NIGHT = THE_OVERNIGHT.rooms.find((room) => room.id === 'double')?.nightMinor ?? 0;
 
 const desk = (balance: number, extra: Partial<Parameters<typeof deskCheckIn>[0]> = {}) =>
   deskCheckIn({
     wallet: openWallet('ada', balance),
     stays: [],
     roomStays: [],
-    hotelId: 'the-lantern',
+    hotelId: 'the-overnight',
     roomType: 'double',
     nights: 2,
     requestId: 'q1',
@@ -49,7 +49,7 @@ describe('deskCheckIn', () => {
     expect(answer.ok).toBe(false);
     if (answer.ok) return;
     expect(stayRefusedSchema.parse(answer.message).code).toBe('short');
-    expect(answer.message.reason).toBe(LANTERN_COPY.refusal.short);
+    expect(answer.message.reason).toBe(OVERNIGHT_COPY.refusal.short);
     expect(answer.message.shortByMinor).toBe(NIGHT);
   });
 
@@ -71,12 +71,12 @@ describe('deskCheckIn', () => {
 
 describe('barServe', () => {
   it('charges the menu price and remembers the request', () => {
-    const item = THE_LANTERN.bar[1];
+    const item = THE_OVERNIGHT.bar[1];
     if (item === undefined) throw new Error('no menu');
     const answer = barServe({
       wallet: openWallet('ada', coins(50)),
       served: [],
-      hotelId: 'the-lantern',
+      hotelId: 'the-overnight',
       itemId: item.id,
       requestId: 'd1',
       clock: { day: 4, minuteOfDay: 21 * 60 },
@@ -89,8 +89,8 @@ describe('barServe', () => {
     const answer = barServe({
       wallet: openWallet('ada', coins(50)),
       served: [],
-      hotelId: 'the-lantern',
-      itemId: 'iced-tea',
+      hotelId: 'the-overnight',
+      itemId: 'the-overnight-room-tea',
       requestId: 'd2',
       clock: { day: 4, minuteOfDay: 8 * 60 },
     });
@@ -101,7 +101,7 @@ describe('barServe', () => {
 describe('the intents on the wire', () => {
   it('carries no price and no room number, and rejects anything malformed', () => {
     const ok = stayCheckInIntentSchema.safeParse({
-      hotelId: 'the-lantern',
+      hotelId: 'the-overnight',
       roomType: 'double',
       nights: 1,
       requestId: 'x',
@@ -111,19 +111,19 @@ describe('the intents on the wire', () => {
     expect(ok.success && 'priceMinor' in ok.data).toBe(false);
     expect(ok.success && 'roomNumber' in ok.data).toBe(false);
     for (const bad of [
-      { hotelId: 'The Lantern', roomType: 'double', nights: 1, requestId: 'x' },
-      { hotelId: 'the-lantern', roomType: 'double', nights: 0, requestId: 'x' },
-      { hotelId: 'the-lantern', roomType: 'double', nights: 1.5, requestId: 'x' },
-      { hotelId: 'the-lantern', roomType: 'double', nights: 1 },
+      { hotelId: 'The Overnight', roomType: 'double', nights: 1, requestId: 'x' },
+      { hotelId: 'the-overnight', roomType: 'double', nights: 0, requestId: 'x' },
+      { hotelId: 'the-overnight', roomType: 'double', nights: 1.5, requestId: 'x' },
+      { hotelId: 'the-overnight', roomType: 'double', nights: 1 },
     ]) {
       expect(stayCheckInIntentSchema.safeParse(bad).success).toBe(false);
     }
-    expect(barOrderIntentSchema.safeParse({ hotelId: 'the-lantern', itemId: 'X' }).success).toBe(
+    expect(barOrderIntentSchema.safeParse({ hotelId: 'the-overnight', itemId: 'X' }).success).toBe(
       false,
     );
   });
 
   it('names every refusal the sim can give', () => {
-    expect([...STAY_REFUSALS].sort()).toEqual(Object.keys(LANTERN_COPY.refusal).sort());
+    expect([...STAY_REFUSALS].sort()).toEqual(Object.keys(OVERNIGHT_COPY.refusal).sort());
   });
 });

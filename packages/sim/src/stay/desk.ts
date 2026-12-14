@@ -12,7 +12,7 @@
  */
 
 import {
-  LANTERN_COPY,
+  OVERNIGHT_COPY,
   STAY,
   hotelById,
   type HotelId,
@@ -160,7 +160,7 @@ export type CheckInResult =
 const refuse = (code: StayRefusal, shortMinor = 0): CheckInResult => ({
   ok: false,
   code,
-  reason: LANTERN_COPY.refusal[code],
+  reason: OVERNIGHT_COPY.refusal[code],
   shortMinor,
 });
 

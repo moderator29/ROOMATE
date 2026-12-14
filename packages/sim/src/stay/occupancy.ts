@@ -2,7 +2,7 @@
  * Who is in a place at an hour: staff lead, seats first, never past the cap.
  *
  * The people-in-a-place rules of `docs/BUILD-FLOW.md` (Lane 1), run over the
- * Lantern's data in `packages/content/src/leisure/people.ts`:
+ * Overnight's data in `packages/content/src/leisure/people.ts`:
  *
  * 1. **Staff lead.** A place's staff on duty are placed before any guest,
  *    and an area with nobody on duty in its place takes no guests at all.
@@ -48,7 +48,9 @@ export function staffOnDuty(
   place: string,
   hour: number,
 ): readonly StaffDef[] {
-  return staff.filter((member) => member.place === place && withinHours(hour, member.from, member.to));
+  return staff.filter(
+    (member) => member.place === place && withinHours(hour, member.from, member.to),
+  );
 }
 
 export interface PlaceCrowd {

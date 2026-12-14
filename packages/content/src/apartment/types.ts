@@ -26,7 +26,11 @@ export interface Rect {
  * How a room's floor is laid. Boards in the living areas, tile in the wet
  * rooms and on the balcony, as the in-game board and references 03 and 05 do.
  */
-export type FloorKind = 'board' | 'tile';
+/**
+ * `stone` is a terminal's polished slab floor and `asphalt` an apron or a
+ * yard: both drawn with a highlight on them rather than flat colour.
+ */
+export type FloorKind = 'board' | 'tile' | 'stone' | 'asphalt';
 
 /**
  * How warm a room's light reads. The flat has one sun and one fill, so this
@@ -330,7 +334,8 @@ export type ObjectKind =
    * the stepped deck people sit on, planted beds and a lawn on a roof, the
    * pergola over a bar, a glass rail on a parapet, the changing-room
    * lockers, and the hotel's own small things — the key-card encoder and
-   * the reader on every door, the luggage and housekeeping trolleys, a
+   * the reader on every door, the housekeeping trolley (the porter's cart is
+   * the airport's `luggage-trolley`), a
    * suitcase, a do-not-disturb hanger, a chandelier, and the hotel's mark.
    */
   | 'pool'
@@ -348,13 +353,45 @@ export type ObjectKind =
   | 'locker'
   | 'card-encoder'
   | 'card-reader'
-  | 'luggage-trolley'
   | 'housekeeping-trolley'
   | 'suitcase'
   | 'door-hanger'
   | 'chandelier'
   | 'hotel-emblem'
   | 'carpet'
+  /**
+   * Riverside International, `packages/content/src/flight/terminal.ts`, from
+   * `docs/design/AIRPORT.md` §8: the hall, check-in, security, the gate, the
+   * glass and the apron beyond it. Every carrier mark is our own.
+   */
+  | 'checkin-desk'
+  | 'checkin-backdrop'
+  | 'bag-belt'
+  | 'departures-board'
+  | 'checkin-kiosk'
+  | 'info-desk'
+  | 'sliding-door'
+  | 'pass-gate'
+  | 'tray-table'
+  | 'xray-tunnel'
+  | 'security-arch'
+  | 'gate-seats'
+  | 'gate-desk'
+  | 'gate-totem'
+  | 'curtain-wall'
+  | 'terminal-column'
+  | 'luggage-trolley'
+  | 'shop-shelf'
+  | 'aircraft'
+  | 'boarding-bridge'
+  | 'apron-tug'
+  | 'baggage-cart'
+  | 'belt-loader'
+  | 'fuel-truck'
+  | 'apron-marking'
+  | 'traffic-cone'
+  | 'hangar'
+  | 'control-tower'
   /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it

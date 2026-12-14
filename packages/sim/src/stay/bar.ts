@@ -1,13 +1,13 @@
 /**
  * The roof bar: one order, priced from content, paid through the wallet.
  *
- * Pure, like the desk. The menu and its prices are `THE_LANTERN.bar`; the
+ * Pure, like the desk. The menu and its prices are `THE_OVERNIGHT.bar`; the
  * hours are `STAY`. A request id makes a double tap pour one drink: the
  * caller keeps the ids it has served and hands them back in.
  */
 
 import {
-  LANTERN_COPY,
+  OVERNIGHT_COPY,
   STAY,
   hotelById,
   type BarItemDef,
@@ -50,7 +50,7 @@ export type BarOrderResult =
 const refuse = (code: StayRefusal, shortMinor = 0): BarOrderResult => ({
   ok: false,
   code,
-  reason: LANTERN_COPY.refusal[code],
+  reason: OVERNIGHT_COPY.refusal[code],
   shortMinor,
 });
 

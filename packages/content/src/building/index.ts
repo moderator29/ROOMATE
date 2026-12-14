@@ -10,16 +10,17 @@
 import { FLAT_3B } from '../apartment/flat-3b.js';
 import type { InteriorDef } from '../apartment/types.js';
 import {
+  AIRPORT,
   GROCER,
   HOSPITAL,
   SOCIAL_VENUE,
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
-  LANTERN_FLOOR_9,
-  LANTERN_LOBBY,
-  LANTERN_ROOF,
-  LANTERN_ROOM_904,
+  OVERNIGHT_FLOOR_9,
+  OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+  OVERNIGHT_ROOM_904,
   NEIGHBOUR_3A,
   NEIGHBOUR_3C,
   NEIGHBOUR_5C,
@@ -29,15 +30,20 @@ import {
 import { GREEN_CRATE } from '../city/grocer.js';
 import { THE_LONG_NIGHT } from '../city/social-venue.js';
 import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
+/*
+ * No portal out: an airport is left the way it is reached, by cab from the
+ * map's Go, never through a door onto a street it is not on.
+ */
+import { RIVERSIDE_INTL } from '../flight/terminal.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
 import { PORTAL_TIMING, flights, liftRide } from './timing.js';
 import {
-  LANTERN_FLOOR_9_INTERIOR,
-  LANTERN_LOBBY_INTERIOR,
-  LANTERN_PORTALS,
-  LANTERN_ROOF_INTERIOR,
-  LANTERN_ROOM_904_INTERIOR,
+  OVERNIGHT_FLOOR_9_INTERIOR,
+  OVERNIGHT_LOBBY_INTERIOR,
+  OVERNIGHT_PORTALS,
+  OVERNIGHT_ROOF_INTERIOR,
+  OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
 
 export * from './types.js';
@@ -59,12 +65,21 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
-  /* The Lantern, the city hotel: `docs/design/LEISURE.md`. Lane 27. */
-  [LANTERN_LOBBY]: LANTERN_LOBBY_INTERIOR,
-  [LANTERN_FLOOR_9]: LANTERN_FLOOR_9_INTERIOR,
-  [LANTERN_ROOM_904]: LANTERN_ROOM_904_INTERIOR,
-  [LANTERN_ROOF]: LANTERN_ROOF_INTERIOR,
+  /* The Overnight, the city hotel: `docs/design/LEISURE.md`. Lane 27. */
+  [OVERNIGHT_LOBBY]: OVERNIGHT_LOBBY_INTERIOR,
+  [OVERNIGHT_FLOOR_9]: OVERNIGHT_FLOOR_9_INTERIOR,
+  [OVERNIGHT_ROOM_904]: OVERNIGHT_ROOM_904_INTERIOR,
+  [OVERNIGHT_ROOF]: OVERNIGHT_ROOF_INTERIOR,
+  /* Riverside International, reached by cab. */
+  [AIRPORT]: RIVERSIDE_INTL,
 };
+
+/**
+ * Places that are left the way they are reached: by a journey from the map,
+ * priced and confirmed, never by a door. An airport stands at the edge of
+ * the city; a door from its hall onto Market Row would be a free cab.
+ */
+export const LEFT_BY_JOURNEY: readonly string[] = [AIRPORT];
 
 export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;
@@ -347,8 +362,8 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
-  // ---- The Lantern, the city hotel ----
-  ...LANTERN_PORTALS,
+  // ---- The Overnight, the city hotel ----
+  ...OVERNIGHT_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

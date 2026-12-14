@@ -11,7 +11,7 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { THE_LANTERN } from '@roomate/content';
+import { THE_OVERNIGHT } from '@roomate/content';
 import {
   checkIn,
   keyOpens,
@@ -30,7 +30,7 @@ const STORAGE_KEY = 'roomate.stays.v1';
 const staySchema = z.object({
   ref: z.string().max(120),
   requestId: z.string().max(80),
-  hotelId: z.literal('the-lantern'),
+  hotelId: z.literal('the-overnight'),
   roomType: z.enum(['double', 'corner-suite']),
   roomNumber: z.string().max(8),
   fromDay: z.number().int(),
@@ -113,7 +113,7 @@ export const useStay = create<StayStore>((set, get) => {
         stays: get().stays,
         /* Offline, the only guest whose stays this device knows is the player. */
         hotelStays: get().stays,
-        hotelId: THE_LANTERN.id,
+        hotelId: THE_OVERNIGHT.id,
         roomType,
         nights,
         at,
@@ -129,7 +129,7 @@ export const useStay = create<StayStore>((set, get) => {
     order: (itemId, at, requestId) => {
       const done = pourAtHotelBar({
         wallet: purse(),
-        hotelId: THE_LANTERN.id,
+        hotelId: THE_OVERNIGHT.id,
         itemId,
         at,
         requestId,
@@ -141,9 +141,9 @@ export const useStay = create<StayStore>((set, get) => {
       return done;
     },
 
-    opens: (roomNumber, at) => keyOpens(get().stays, THE_LANTERN.id, roomNumber, at),
+    opens: (roomNumber, at) => keyOpens(get().stays, THE_OVERNIGHT.id, roomNumber, at),
 
-    live: (at) => liveStayAt(get().stays, THE_LANTERN.id, at),
+    live: (at) => liveStayAt(get().stays, THE_OVERNIGHT.id, at),
 
     setAsleep: (asleep) => {
       set({ asleep });

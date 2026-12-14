@@ -1,5 +1,5 @@
 /**
- * What a stay at the Lantern costs and what the hotel says, as data
+ * What a stay at the Overnight costs and what the hotel says, as data
  * (`docs/design/LEISURE.md` §5, `docs/design/HOTELS.md` §6 and §11).
  *
  * Every price is in minor units through `coins`, and every rule that reads
@@ -9,9 +9,10 @@
  */
 
 import { coins } from '../money.js';
+import { RIVAL_BRANDS } from '../brands/rivals.js';
 import type { NeedKey } from '../needs.js';
 
-export type HotelId = 'the-lantern';
+export type HotelId = 'the-overnight';
 export type RoomTypeId = 'double' | 'corner-suite';
 
 export interface RoomTypeDef {
@@ -65,66 +66,63 @@ export const STAY = {
   bedSanityPerMinute: 0.03,
 } as const;
 
-export const THE_LANTERN: HotelDef = {
-  id: 'the-lantern',
-  name: 'The Lantern',
+/**
+ * The Overnight is Lane 11's hotel brand (`brands/rivals.ts`), so its
+ * prices and its menu are read from the bible and never typed again here:
+ * a night is the brand's `night` service, the roof bar pours the brand's
+ * menu. What this file adds is only what the bible has no field for — which
+ * rooms are built, and what a drink does to the raccoon who has it.
+ */
+const BRAND = RIVAL_BRANDS.find((brand) => brand.id === 'the-overnight');
+const NIGHT = BRAND?.services?.find((line) => line.id === 'the-overnight-night');
+
+/** What each menu line does, by the bible's own line id. Small, never a cure. */
+const BAR_EFFECTS: Readonly<Record<string, Partial<Record<NeedKey, number>>>> = {
+  'the-overnight-breakfast': { hunger: 22, sanity: 2 },
+  'the-overnight-room-tea': { hunger: 3, sanity: 4 },
+};
+
+export const THE_OVERNIGHT: HotelDef = {
+  id: 'the-overnight',
+  name: BRAND?.name ?? 'The Overnight',
   rooms: [
     {
       id: 'double',
       name: 'Double room',
-      line: 'Big bed, city view, a minibar with opinions.',
-      nightMinor: coins(480),
+      line: 'Big bed, city view, clean sheets, nobody else’s dishes.',
+      nightMinor: NIGHT?.priceMinor ?? 0,
       rooms: ['904'],
     },
     {
       id: 'corner-suite',
       name: 'Corner suite',
       line: 'Two rooms, a bath with a view, a person.',
-      nightMinor: coins(1200),
+      /* The bible prices one night; a suite is two rooms' worth and a view. */
+      nightMinor: (NIGHT?.priceMinor ?? 0) * 3,
       rooms: [],
-      shutLine: 'The suites are being repainted. Gold, apparently.',
+      shutLine: 'The suites are being repainted. Plum, apparently.',
     },
   ],
-  bar: [
-    {
-      id: 'sparkling-water',
-      name: 'Sparkling water',
-      priceMinor: coins(6),
-      needDeltas: { hunger: 1 },
-    },
-    {
-      id: 'iced-tea',
-      name: 'Iced tea, lemon',
-      priceMinor: coins(9),
-      needDeltas: { hunger: 2, sanity: 2 },
-    },
-    {
-      id: 'lantern-spritz',
-      name: 'Lantern spritz',
-      priceMinor: coins(18),
-      needDeltas: { sanity: 6, social: 3 },
-    },
-    {
-      id: 'club-sandwich',
-      name: 'Club sandwich',
-      priceMinor: coins(24),
-      needDeltas: { hunger: 18 },
-    },
-  ],
+  bar: (BRAND?.menu ?? []).map((line) => ({
+    id: line.id,
+    name: line.name,
+    priceMinor: line.priceMinor,
+    needDeltas: BAR_EFFECTS[line.id] ?? {},
+  })),
 };
 
-export const HOTELS: readonly HotelDef[] = [THE_LANTERN];
+export const HOTELS: readonly HotelDef[] = [THE_OVERNIGHT];
 
 export function hotelById(id: string): HotelDef | undefined {
   return HOTELS.find((hotel) => hotel.id === id);
 }
 
-/** What the Lantern says. Twelve words or fewer a line; `stay.test.ts` holds it. */
-export const LANTERN_COPY = {
+/** What the Overnight says. Twelve words or fewer a line; `stay.test.ts` holds it. */
+export const OVERNIGHT_COPY = {
   deskPrompt: 'Reception',
-  deskTitle: 'The Lantern, reception',
+  deskTitle: 'The Overnight, reception',
   greeting: [
-    'Good evening. Or afternoon. Welcome to the Lantern.',
+    'Good evening. Or afternoon. Welcome to the Overnight.',
     'Checking in? Lovely. Lifts are on your right.',
     'Welcome. The pool is on the roof, the bar too.',
   ],
@@ -160,4 +158,4 @@ export const LANTERN_COPY = {
 } as const;
 
 /** Why a desk or a bar said no. The sim names it, the copy says it. */
-export type StayRefusal = keyof typeof LANTERN_COPY.refusal;
+export type StayRefusal = keyof typeof OVERNIGHT_COPY.refusal;

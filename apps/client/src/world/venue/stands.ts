@@ -12,6 +12,7 @@
  */
 
 import {
+  AIRPORT,
   HOSPITAL,
   MEND_DESK_ID,
   SOCIAL_VENUE,
@@ -22,7 +23,7 @@ import {
   type VenueDef,
 } from '@roomate/content';
 import { mendFrontStand } from '../hospital/mendFront.ts';
-import { lanternStand } from '../leisure/lanternStands.ts';
+import { overnightStand } from '../leisure/overnightStands.ts';
 import {
   facingRadians,
   radiansFromDegrees,
@@ -169,7 +170,7 @@ function openPlace(
       },
     };
   }
-  if (id.startsWith('the-lantern')) return lanternStand(layout, id);
+  if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);
     if (stand === null) return null;
@@ -191,6 +192,20 @@ function openPlace(
   if (id === 'the-mend-bed') {
     /* At the foot of bed one, where a called patient is sent. */
     return { place: HOSPITAL, landing: { x: 10.5, z: 3.1, facing: Math.PI } };
+  }
+  /* Riverside International: the hall, security, and the gate with the jet beyond. */
+  if (id === 'airport') {
+    return { place: AIRPORT, landing: { x: 8.6, z: 29.5, facing: Math.PI } };
+  }
+  if (id === 'airport-checkin') {
+    /* At the end of the check-in line, looking along it to the desks. */
+    return { place: AIRPORT, landing: { x: 13.6, z: 22.4, facing: (-3 * Math.PI) / 4 } };
+  }
+  if (id === 'airport-security') {
+    return { place: AIRPORT, landing: { x: 13.2, z: 22.6, facing: Math.PI / 2 } };
+  }
+  if (id === 'airport-gate') {
+    return { place: AIRPORT, landing: { x: 33.2, z: 26.5, facing: Math.PI } };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

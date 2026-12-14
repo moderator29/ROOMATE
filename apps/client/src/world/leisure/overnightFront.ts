@@ -1,12 +1,12 @@
 /**
- * The Lantern's street front: a bronze canopy with a lit lantern-gold
- * underside, glass doors in a brass frame, a planter and a bench either
- * side, and the lantern blade at the kerb.
+ * The Overnight's street front, as the brand bible describes it: a plum
+ * canopy to the kerb with a lit cream underside, glass doors in a brass
+ * frame, a planter either side, and the brand's blade at the kerb.
  *
  * Built in the street's own kit parts, in the wall-local frame the Mend's
  * front uses (`hospital/mendFront.ts`), so it costs no draw call the street
  * does not already pay. Everything stays under three metres, where the
- * street camera looks (`LANTERN_FRONT`).
+ * street camera looks (`OVERNIGHT_FRONT`).
  *
  * Matching `ref-tower-lobby-rooftop-pool.jpg` for the materials (cream
  * stone, bronze, brass, warm light from inside) and the ROOMATE
@@ -14,7 +14,7 @@
  * flat canopy with a thin dark edge.
  */
 
-import { LANTERN_COLOURS as C, LANTERN_FRONT as F, PROPS } from '@roomate/content';
+import { OVERNIGHT_COLOURS as C, OVERNIGHT_FRONT as F, PROPS } from '@roomate/content';
 import {
   rotationOf,
   type BuildingRecord,
@@ -53,13 +53,13 @@ function piece(
   };
 }
 
-function lantern(layout: DistrictLayout): BuildingRecord | undefined {
-  return layout.buildings.find((building) => building.landmarkId === 'the-lantern');
+function overnight(layout: DistrictLayout): BuildingRecord | undefined {
+  return layout.buildings.find((building) => building.landmarkId === 'the-overnight');
 }
 
 /** The dressed front of the hotel, or nothing in a district without one. */
-export function lanternFrontInstances(layout: DistrictLayout): readonly KitInstance[] {
-  const hotel = lantern(layout);
+export function overnightFrontInstances(layout: DistrictLayout): readonly KitInstance[] {
+  const hotel = overnight(layout);
   if (hotel === undefined) return [];
   const wall = hotel.depth / 2;
   const width = Math.min(F.canopyWidth, hotel.width - 1);
@@ -71,15 +71,15 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
       hotel,
       { u: 0, y: F.canopyAt + F.canopyThick / 2, v: v(F.canopyReach / 2) },
       { sx: width, sy: F.canopyThick, sz: F.canopyReach },
-      C.bronze,
+      C.plum,
     ),
-    /* The lit underside: a warm band the whole width, the hotel's lantern. */
+    /* The lit underside: a warm cream band the whole width. */
     piece(
       'glow',
       hotel,
       { u: 0, y: F.canopyAt - 0.01, v: v(F.canopyReach / 2) },
       { sx: width - 0.4, sy: 0.02, sz: F.canopyReach - 0.4 },
-      C.lantern,
+      C.glow,
     ),
     /* A brass fascia under the front edge. */
     piece(
@@ -93,7 +93,11 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
       piece(
         'post',
         hotel,
-        { u: side * (width / 2 - F.postInset), y: F.canopyAt / 2, v: v(F.canopyReach - F.postInset) },
+        {
+          u: side * (width / 2 - F.postInset),
+          y: F.canopyAt / 2,
+          v: v(F.canopyReach - F.postInset),
+        },
         { sx: F.postThick, sy: F.canopyAt, sz: F.postThick },
         C.bronze,
       ),
@@ -104,7 +108,13 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
   const doors = [
     piece('door', hotel, { u: 0, y: 1.1, v: v(0.05) }, { sx: 3.4, sy: 2.2, sz: 0.14 }, C.bronze),
     ...[-1, 0, 1].map((k) =>
-      piece('window', hotel, { u: k * 1.07, y: 1.05, v: v(0.14) }, { sx: 1.0, sy: 1.95, sz: 0.03 }, PROPS.glowWarm),
+      piece(
+        'window',
+        hotel,
+        { u: k * 1.07, y: 1.05, v: v(0.14) },
+        { sx: 1.0, sy: 1.95, sz: 0.03 },
+        PROPS.glowWarm,
+      ),
     ),
     piece('band', hotel, { u: 0, y: 2.25, v: v(0.12) }, { sx: 3.6, sy: 0.08, sz: 0.06 }, C.brass),
   ];
@@ -127,7 +137,7 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
     ),
   ]);
 
-  /* The blade at the kerb end: a bronze post, a lantern-gold plate, lit both sides. */
+  /* The blade at the kerb end: a bronze post, a plum plate, a lit cream heart to it. */
   const bladeU = width / 2 + 0.6;
   const blade = [
     piece(
@@ -142,7 +152,7 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
       hotel,
       { u: bladeU, y: F.bladeAt, v: v(F.bladeOut) },
       { sx: F.blade * 0.7, sy: F.blade, sz: 0.12 },
-      C.lantern,
+      C.plum,
       Math.PI / 2,
     ),
     piece(
@@ -150,7 +160,7 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
       hotel,
       { u: bladeU, y: F.bladeAt, v: v(F.bladeOut) },
       { sx: 0.16, sy: F.blade * 0.45, sz: 0.16 },
-      PROPS.glowWarm,
+      C.glow,
     ),
   ];
 
@@ -158,13 +168,13 @@ export function lanternFrontInstances(layout: DistrictLayout): readonly KitInsta
 }
 
 /**
- * Where a raccoon arriving at the Lantern's front is put down, and which
+ * Where a raccoon arriving at the Overnight's front is put down, and which
  * way he looks: on the forecourt off the canopy's corner, facing the doors.
  */
-export function lanternFrontStand(
+export function overnightFrontStand(
   layout: DistrictLayout,
 ): { readonly x: number; readonly z: number; readonly facing: number } | null {
-  const hotel = lantern(layout);
+  const hotel = overnight(layout);
   if (hotel === undefined) return null;
   const angle = rotationOf(hotel.facing);
   const sin = Math.sin(angle);

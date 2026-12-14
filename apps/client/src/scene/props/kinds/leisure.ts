@@ -1,11 +1,12 @@
 /**
- * Hotels and pools: the Lantern's own pieces (`docs/design/LEISURE.md` §6).
+ * Hotels and pools: the Overnight's own pieces (`docs/design/LEISURE.md` §6).
  *
  * Same rules as every builder beside this one: parts in the object's own
  * space, X and Z from the middle of the footprint and Y up from its
  * underside, in the game's chunky matte kit, with colour from `PALETTE`,
- * `PROPS` and the hotel's own short list (`LANTERN_COLOURS`). Nothing is
- * written on anything: a sign is a pictogram, the mark is a lantern.
+ * `PROPS` and the hotel's own short list (`OVERNIGHT_COLOURS`). Nothing is
+ * written on anything: a sign is a pictogram, the mark is the brand's own
+ * drawing from Lane 11's bible.
  *
  * **Swappable on purpose.** Lane 31 is building the shared pool kit (W-06)
  * and the roof-park kit (W-11), and Lane 33 sources professional props for
@@ -19,7 +20,13 @@
  * `ref-tower-lobby-rooftop-pool.jpg` (pale paving, a glass rail, brass).
  */
 
-import { LANTERN_COLOURS as C, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import {
+  OVERNIGHT_COLOURS as C,
+  PALETTE,
+  PROPS,
+  brandById,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { ball, box, cone, cylinder, decal, lightPool, round, type Part } from '../shapes.tsx';
 
 /** The water and its edge. Coping all round, the water set just below it. */
@@ -32,7 +39,9 @@ export function pool(o: InteriorObjectDef): Part[] {
   const innerD = d - lip * 2;
   const parts: Part[] = [
     /* The coping: four slabs of pale stone, a hand above the deck. */
-    ...[-1, 1].map((side) => box(PROPS.tilePale, [0, top / 2, (side * (d - lip)) / 2], [w, top, lip])),
+    ...[-1, 1].map((side) =>
+      box(PROPS.tilePale, [0, top / 2, (side * (d - lip)) / 2], [w, top, lip]),
+    ),
     ...[-1, 1].map((side) =>
       box(PROPS.tilePale, [(side * (w - lip)) / 2, top / 2, 0], [lip, top, innerD]),
     ),
@@ -51,9 +60,14 @@ export function pool(o: InteriorObjectDef): Part[] {
     /* Underwater lights along the long sides: painted glow, brighter at night. */
     ...[-1, 1].flatMap((side) =>
       [-0.3, 0, 0.3].map((k) =>
-        box(PROPS.glowCool, [k * innerW, waterY - 0.02, side * (innerD / 2 - 0.02)], [0.24, 0.05, 0.02], {
-          surface: 'glow',
-        }),
+        box(
+          PROPS.glowCool,
+          [k * innerW, waterY - 0.02, side * (innerD / 2 - 0.02)],
+          [0.24, 0.05, 0.02],
+          {
+            surface: 'glow',
+          },
+        ),
       ),
     ),
   ];
@@ -156,7 +170,11 @@ export function lounger(o: InteriorObjectDef): Part[] {
   for (const sx of [-1, 1] as const) {
     for (const sz of [-1, 1] as const) {
       parts.push(
-        box(C.bronze, [(sx * (w - 0.08)) / 2, (seat - 0.08) / 2, sz * (d / 2 - 0.12)], [0.05, seat - 0.08, 0.05]),
+        box(
+          C.bronze,
+          [(sx * (w - 0.08)) / 2, (seat - 0.08) / 2, sz * (d / 2 - 0.12)],
+          [0.05, seat - 0.08, 0.05],
+        ),
       );
     }
   }
@@ -220,9 +238,14 @@ export function deckSteps(o: InteriorObjectDef): Part[] {
     /* Board joints across the tread, and the warm strip under the nose. */
     for (let k = 1; k < 4; k += 1) {
       parts.push(
-        box(PALETTE.woodWarm, [0, top + 0.002, -d / 2 + run * i + (k * run) / 4], [w, 0.004, 0.02], {
-          surface: 'floor',
-        }),
+        box(
+          PALETTE.woodWarm,
+          [0, top + 0.002, -d / 2 + run * i + (k * run) / 4],
+          [w, 0.004, 0.02],
+          {
+            surface: 'floor',
+          },
+        ),
       );
     }
     parts.push(
@@ -340,7 +363,11 @@ export function locker(o: InteriorObjectDef): Part[] {
     const x = -w / 2 + colW * (c + 0.5);
     for (const half of [0.25, 0.75]) {
       parts.push(
-        box(c % 2 === 0 ? C.marble : PROPS.applianceWhite, [x, h * half, d / 2 + 0.005], [colW - 0.03, h / 2 - 0.04, 0.01]),
+        box(
+          c % 2 === 0 ? C.marble : PROPS.applianceWhite,
+          [x, h * half, d / 2 + 0.005],
+          [colW - 0.03, h / 2 - 0.04, 0.01],
+        ),
         box(C.brass, [x + colW * 0.25, h * half + 0.12, d / 2 + 0.012], [0.04, 0.05, 0.01]),
       );
     }
@@ -354,7 +381,7 @@ export function cardEncoder(o: InteriorObjectDef): Part[] {
   return [
     round(PROPS.charcoal, [0, h / 2, 0], [w, h, d]),
     box(PROPS.glowCool, [0, h + 0.002, d * 0.1], [w * 0.6, 0.004, 0.02], { surface: 'glow' }),
-    box(C.lantern, [w * 0.3, h * 0.6, d / 2 + 0.003], [0.03, 0.03, 0.006], { surface: 'glow' }),
+    box(C.glow, [w * 0.3, h * 0.6, d / 2 + 0.003], [0.03, 0.03, 0.006], { surface: 'glow' }),
     box(PALETTE.trimWhite, [-w * 0.1, h + 0.02, -d * 0.15], [w * 0.45, 0.004, 0.06]),
   ];
 }
@@ -368,26 +395,6 @@ export function cardReader(o: InteriorObjectDef): Part[] {
       surface: 'glow',
     }),
   ];
-}
-
-/** The porter's brass luggage cart, with a case and a bag aboard. */
-export function luggageTrolley(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const parts: Part[] = [
-    box(C.carpet, [0, 0.14, 0], [w, 0.05, d]),
-    /* The arch: two uprights and the bar over the top. */
-    ...[-1, 1].map((side) => cylinder(C.brass, [(side * w) / 2, h / 2 + 0.07, 0], [0.025, 0.025, h - 0.14])),
-    cylinder(C.brass, [0, h, 0], [0.025, 0.025, w], { turn: [0, 0, Math.PI / 2] }),
-    /* Cases on the deck. */
-    round(PALETTE.woodWarm, [0, 0.45, -d * 0.18], [w * 0.7, 0.55, 0.22]),
-    round(PROPS.linenDeep, [0, 0.34, d * 0.2], [w * 0.6, 0.35, 0.3]),
-  ];
-  for (const sx of [-1, 1] as const) {
-    for (const sz of [-1, 1] as const) {
-      parts.push(cylinder(PROPS.charcoal, [(sx * w) / 2 - sx * 0.08, 0.06, (sz * d) / 2 - sz * 0.1], [0.06, 0.06, 0.04], { turn: [0, 0, Math.PI / 2] }));
-    }
-  }
-  return parts;
 }
 
 /** The housekeeping cart: linen in the top, towels on shelves, a bag on the end. */
@@ -421,12 +428,12 @@ export function suitcase(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** The do-not-disturb hanger on a door handle: a lantern-gold card, no words. */
+/** The do-not-disturb hanger on a door handle: a plum card with a cream moon, no words. */
 export function doorHanger(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
-    box(C.lantern, [0, h / 2, 0], [w, h, d]),
-    box(PROPS.charcoal, [0, h * 0.55, d / 2 + 0.002], [w * 0.5, w * 0.5, 0.004]),
+    box(C.plum, [0, h / 2, 0], [w, h, d]),
+    box(C.glow, [0, h * 0.55, d / 2 + 0.002], [w * 0.5, w * 0.5, 0.004]),
   ];
 }
 
@@ -450,25 +457,43 @@ export function chandelier(o: InteriorObjectDef): Part[] {
 }
 
 /**
- * The Lantern's mark on the wall behind the desk: a lantern drawn in brass
- * on a bronze plate, with the flame lit. The name stays on the street front.
+ * The Overnight's mark on the wall behind the desk, drawn from the brand
+ * bible's own shapes (`brandById('the-overnight').mark`: a bed seen from
+ * the foot, two pillows, a brass headboard) in the bible's own colours, on
+ * a bronze plate. One drawing, read from one place: never redrawn here.
+ * The name stays on the street front, in letters, where landmarks carry it.
  */
 export function hotelEmblem(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const cx = 0;
-  const cy = h / 2;
-  const f = d / 2 + 0.01;
-  return [
-    box(C.bronze, [0, cy, 0], [w, h, d]),
-    box(C.brass, [cx, cy + h * 0.32, f], [w * 0.16, 0.05, 0.02]),
-    box(C.brass, [cx, cy + h * 0.38, f], [0.03, h * 0.12, 0.02]),
-    box(C.brass, [cx, cy - h * 0.02, f], [w * 0.26, h * 0.5, 0.02]),
-    box(C.bronze, [cx, cy - h * 0.02, f + 0.005], [w * 0.2, h * 0.42, 0.02]),
-    ball(C.lantern, [cx, cy - h * 0.04, f + 0.02], h * 0.1, { surface: 'glow' }),
-    box(C.brass, [cx, cy - h * 0.3, f], [w * 0.3, 0.05, 0.02]),
-    /* A brass rule either side, the hotel's own trim. */
-    ...[-1, 1].map((side) => box(C.brass, [side * w * 0.36, cy, f], [w * 0.2, 0.02, 0.02])),
-  ];
+  const brand = brandById('the-overnight');
+  const parts: Part[] = [box(C.bronze, [0, h / 2, 0], [w, h, d])];
+  if (brand === undefined) return parts;
+  const side = Math.min(w, h) * 0.9;
+  const unit = side / 100;
+  const face = d / 2;
+  const fill: Readonly<Record<string, string>> = {
+    primary: C.plum,
+    secondary: C.brass,
+    accent: C.glow,
+    paper: C.towel,
+    ink: C.bronze,
+  };
+  brand.mark.shapes.forEach((shape, i) => {
+    if (shape.shape !== 'rect') return;
+    const x = (shape.x + shape.w / 2 - 50) * unit;
+    const y = h / 2 + (50 - (shape.y + shape.h / 2)) * unit;
+    parts.push(
+      box(
+        fill[shape.fill] ?? C.brass,
+        [x, y, face + 0.005 + i * 0.004],
+        [shape.w * unit, shape.h * unit, 0.008],
+        {
+          surface: shape.fill === 'accent' ? 'glow' : 'solid',
+        },
+      ),
+    );
+  });
+  return parts;
 }
 
 /** A runner or a rug in the hotel's deep red, with a brass-coloured border. */

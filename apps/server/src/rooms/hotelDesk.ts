@@ -11,18 +11,8 @@
  * office gives: a clock a client reports is a clock a client can wind back.
  */
 
-import {
-  checkIn,
-  pourAtHotelBar,
-  type HotelStay,
-  type SimClock,
-  type Wallet,
-} from '@roomate/sim';
-import type {
-  BarServedMessage,
-  StayCheckedInMessage,
-  StayRefusedMessage,
-} from '@roomate/shared';
+import { checkIn, pourAtHotelBar, type HotelStay, type SimClock, type Wallet } from '@roomate/sim';
+import type { BarServedMessage, StayCheckedInMessage, StayRefusedMessage } from '@roomate/shared';
 
 export interface DeskInput {
   readonly wallet: Wallet;

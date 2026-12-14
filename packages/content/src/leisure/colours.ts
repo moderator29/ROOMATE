@@ -1,12 +1,16 @@
 /**
- * The Lantern's own colours, declared once (`docs/design/LEISURE.md` §6).
+ * The Overnight's own colours, declared once (`docs/design/LEISURE.md` §6).
+ *
+ * The Overnight is the hotel brand in Lane 11's bible
+ * (`packages/content/src/brands/rivals.ts`, `docs/world/BRANDS.md`): plum,
+ * brass and a warm cream. Those three are the bible's own values, and
+ * `overnight.test.ts` fails the build if they drift from it.
  *
  * Everything else in the hotel is `PALETTE` and `PROPS`, so the lobby
  * belongs to the same game as the flat. These are the few a hotel and a
  * roof pool need that the flat never did: warm cream stone, the brass of a
  * hotel desk, the dark bronze of a modern window frame, pool water in two
- * depths, a sun-bleached deck, towel stripes, and the hotel's own lantern
- * gold. A test in `apps/client/src/scene/props/leisure.test.ts` fails on
+ * depths, a sun-bleached deck, and towel stripes. A test in `apps/client/src/scene/props/leisure.test.ts` fails on
  * any colour that is in none of the three lists.
  *
  * What it is matching (CLAUDE.md §5): `ref-tower-lobby-rooftop-pool.jpg`
@@ -15,17 +19,19 @@
  * seats and the planting; `ref-lake-resort-pool.jpg` for the cream
  * parasols, the grey-green loungers and the teal water.
  */
-export const LANTERN_COLOURS = {
+export const OVERNIGHT_COLOURS = {
   /** Cream stone cladding, the ROOMATE architecture's light material. */
   stone: '#e4dccb',
   /** A warmer veined cream for the lobby's lower walls. */
   marble: '#ece4d4',
-  /** Brass trim on the desk, the rails and the lift doors. */
-  brass: '#c9a45c',
+  /** Brass trim on the desk, the rails and the lift doors: the brand's secondary. */
+  brass: '#c9a96e',
   /** Dark bronze: window frames, the parapet cap, lounger frames. */
   bronze: '#3e3a35',
-  /** The lantern gold of the mark and the canopy's underside. */
-  lantern: '#f2b544',
+  /** The brand's plum: the canopy, the blazers, key-card sleeves, the hanger. */
+  plum: '#3d2c5e',
+  /** The brand's warm cream: the canopy's lit underside, the lit mark. */
+  glow: '#f2e2b1',
   /** Pool water: the deep body and the lighter shallow band and ripples. */
   water: '#2f9fb3',
   waterLight: '#7fd0dc',
@@ -50,31 +56,31 @@ export const LANTERN_COLOURS = {
  * The walls of the lobby, the corridor and the room: cream stone to a brass
  * rail, warm plaster above, no grooves — a hotel, not the flat's panelling.
  */
-export const LANTERN_WALL_FINISH = {
-  lower: LANTERN_COLOURS.marble,
-  upper: LANTERN_COLOURS.plaster,
-  trim: LANTERN_COLOURS.brass,
+export const OVERNIGHT_WALL_FINISH = {
+  lower: OVERNIGHT_COLOURS.marble,
+  upper: OVERNIGHT_COLOURS.plaster,
+  trim: OVERNIGHT_COLOURS.brass,
   dado: 1.15,
   grooves: false,
 } as const;
 
 /** The roof's parapet and the cabins on it: stone, with the bronze cap. */
-export const LANTERN_ROOF_FINISH = {
-  lower: LANTERN_COLOURS.stone,
-  upper: LANTERN_COLOURS.stone,
-  trim: LANTERN_COLOURS.bronze,
+export const OVERNIGHT_ROOF_FINISH = {
+  lower: OVERNIGHT_COLOURS.stone,
+  upper: OVERNIGHT_COLOURS.stone,
+  trim: OVERNIGHT_COLOURS.bronze,
   dado: 0.9,
   grooves: false,
 } as const;
 
 /**
- * The Lantern's street front, in metres against the raccoon's 1.1 m.
+ * The Overnight's street front, in metres against the raccoon's 1.1 m.
  *
  * Under three metres for the reason `MEND_FRONT` gives: the street camera
  * cuts the world off about there, so the canopy and the mark come down to
  * where a phone held sideways looks.
  */
-export const LANTERN_FRONT = {
+export const OVERNIGHT_FRONT = {
   canopyAt: 2.3,
   canopyReach: 2.6,
   canopyWidth: 8.4,
@@ -82,7 +88,7 @@ export const LANTERN_FRONT = {
   valanceDrop: 0.4,
   postThick: 0.16,
   postInset: 0.35,
-  /** The lantern blade at the kerb end of the canopy. */
+  /** The brand blade at the kerb end of the canopy. */
   bladePost: 2.6,
   bladeAt: 2.0,
   blade: 0.8,

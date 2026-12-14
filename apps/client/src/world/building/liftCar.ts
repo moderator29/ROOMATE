@@ -2,7 +2,7 @@
  * What the lift's panel offers from the floor the raccoon is standing on.
  *
  * Pure, and tested on its own: the panel is a list of rows, each row is a
- * floor of the building (Number 14, or the Lantern), and every row is in exactly one of three states — the
+ * floor of the building (Number 14, or the Overnight), and every row is in exactly one of three states — the
  * floor you are on, a floor the car will take you to, or a floor it will
  * not, with the reason it will not. There is no fourth state and there is no
  * row without an answer, which is the whole point: CLAUDE.md §6 forbids a

@@ -23,14 +23,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AIRPORT,
+  AIRPORT_CROWD,
   APPROACH,
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
-  LANTERN_COPY,
-  LANTERN_IDS,
-  LANTERN_KEYED_DOORS,
-  LANTERN_ROOM_904,
+  OVERNIGHT_COPY,
+  OVERNIGHT_IDS,
+  OVERNIGHT_KEYED_DOORS,
+  OVERNIGHT_ROOM_904,
+  MEND_CROWD,
   SEED_DISTRICT,
   interiorAt,
   levelOf,
@@ -42,7 +45,7 @@ import {
   type VenueDef,
   venueById,
 } from '@roomate/content';
-import { buildObstacles, restFrame, simMinute, type MoverState } from '@roomate/sim';
+import { buildObstacles, restFrame, simMinute, stayStage, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -68,15 +71,15 @@ import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
-import { MendPeople } from '../world/hospital/MendPeople.tsx';
+import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
 import { WardTone } from '../world/hospital/WardTone.tsx';
-import { LanternPeople } from '../world/leisure/LanternPeople.tsx';
-import { LanternVisit } from '../world/leisure/LanternVisit.tsx';
-import { isLanternPlace } from '../world/leisure/lanternPlaces.ts';
+import { OvernightPeople } from '../world/leisure/OvernightPeople.tsx';
+import { OvernightVisit } from '../world/leisure/OvernightVisit.tsx';
+import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
@@ -106,7 +109,7 @@ import {
 } from '../story/missions/index.ts';
 
 /** The hotel bed's pillow, where the player lies in room 904. */
-const HOTEL_BED = interiorAt(LANTERN_ROOM_904)?.objects.find((o) => o.id === LANTERN_IDS.bed)
+const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed)
   ?.restAt?.[0];
 const HOTEL_BED_REST = HOTEL_BED === undefined ? null : restFrame(HOTEL_BED);
 
@@ -153,7 +156,8 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
-  const inLantern = isLanternPlace(place);
+  const inOvernight = isOvernightPlace(place);
+  const inAirport = place === AIRPORT;
   const interior = interiorAt(place) ?? FLAT_3B;
 
   /*
@@ -235,7 +239,7 @@ export function FlatGame({
           return { ...own, x: 0, z: 0 };
         }
         /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
-        if (inLantern && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
+        if (inOvernight && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
         if (!inFlat) return own;
         const auto = game.autoWalk();
         if (auto === null) return own;
@@ -247,7 +251,7 @@ export function FlatGame({
       },
       setStick: input.setStick,
     }),
-    [input, game, inFlat, inMend, inLantern],
+    [input, game, inFlat, inMend, inOvernight],
   );
 
   // The camera and the world tags read this every frame; it must not go
@@ -271,7 +275,21 @@ export function FlatGame({
   const mendStay = useMend((s) => s.stay);
   const bedClock = useGameStore((s) => s.clock);
   const inBed = inMend && MEND_BED_REST !== null && mendLying(mendStay, bedClock);
-  const hotelAsleep = useStay((s) => s.asleep) && place === LANTERN_ROOM_904;
+  /*
+   * Once the desk calls him, the nurse on her rounds comes for him and walks
+   * him to bed one. Before the flat's clock starts there is no stage to read.
+   */
+  const clockStarted = bedClock.day !== 1 || bedClock.minuteOfDay !== 0;
+  const called =
+    inMend &&
+    mendStay !== null &&
+    clockStarted &&
+    stayStage(mendStay, simMinute(bedClock)) === 'called';
+  const mendLead = useMemo<LeadRequest | null>(
+    () => (called ? { route: 'bed', player: motion } : null),
+    [called],
+  );
+  const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
   const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
   const playerAction = lying ? 'lie' : flatAction;
   const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
@@ -413,13 +431,13 @@ export function FlatGame({
        * the stay, and nothing else (`packages/sim/src/stay`). A refused card
        * rattles the handle and says why; a live one lets the door open.
        */
-      const keyed = LANTERN_KEYED_DOORS[portal.id];
+      const keyed = OVERNIGHT_KEYED_DOORS[portal.id];
       if (keyed !== undefined) {
         const stays = useStay.getState();
         const at = { day: clock.day, minuteOfDay: clock.minuteOfDay };
         if (!stays.opens(keyed, at)) {
           playSound('latch');
-          refuse(stays.live(at) === null ? LANTERN_COPY.noStay : LANTERN_COPY.noKey);
+          refuse(stays.live(at) === null ? OVERNIGHT_COPY.noStay : OVERNIGHT_COPY.noKey);
           return;
         }
       }
@@ -540,17 +558,20 @@ export function FlatGame({
             {inMend ? (
               <>
                 {/* The Mend has its own people and its own sound. */}
-                <MendPeople />
+                <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
                 <WardTone motion={motion} />
               </>
-            ) : inLantern ? (
+            ) : inOvernight ? (
               <>
-                {/* The Lantern's staff and the guests the hour puts there. */}
-                <LanternPeople place={place} />
+                {/* The Overnight's staff and the guests the hour puts there. */}
+                <OvernightPeople place={place} />
                 <RoomTone motion={motion} />
               </>
             ) : (
-              <RoomTone motion={motion} />
+              <>
+                {inAirport ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}
+                <RoomTone motion={motion} />
+              </>
             )}
             <PlayPresence motion={motion} projector={!inFlat} />
           </HouseScene>
@@ -603,8 +624,8 @@ export function FlatGame({
         {inMend && !driving ? (
           <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
         ) : null}
-        {inLantern && !driving ? (
-          <LanternVisit
+        {inOvernight && !driving ? (
+          <OvernightVisit
             place={place}
             at={motion}
             clock={clock}

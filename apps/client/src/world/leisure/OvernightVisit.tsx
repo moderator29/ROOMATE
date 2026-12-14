@@ -1,5 +1,5 @@
 /**
- * Staying at the Lantern, on screen: the desk, the key card, the roof bar
+ * Staying at the Overnight, on screen: the desk, the key card, the roof bar
  * and the bed in room 904.
  *
  * The flow is a real hotel's (`docs/design/HOTELS.md` §6). Walk up to the
@@ -18,14 +18,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BedDouble, ConciergeBell, GlassWater, KeyRound } from 'lucide-react';
 import {
-  LANTERN_COPY,
-  LANTERN_IDS,
-  LANTERN_LOBBY,
-  LANTERN_ROOF,
-  LANTERN_ROOM_904,
-  LANTERN_STAFF,
+  OVERNIGHT_COPY,
+  OVERNIGHT_IDS,
+  OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+  OVERNIGHT_ROOM_904,
+  OVERNIGHT_STAFF,
   STAY,
-  THE_LANTERN,
+  THE_OVERNIGHT,
   formatCoinsFull,
   interiorAt,
   type RoomTypeDef,
@@ -37,7 +37,7 @@ import { useStay } from '../../state/stay.ts';
 import { playSound } from '../../audio/bus.ts';
 import type { GameApi } from '../../game/types.ts';
 import promptStyles from '../venue/prompt.module.css';
-import styles from './lantern.module.css';
+import styles from './overnight.module.css';
 
 const REACH = 1.6;
 const POLL_MS = 125;
@@ -48,28 +48,28 @@ function standAt(place: string, objectId: string): { x: number; z: number } | nu
   return interiorAt(place)?.objects.find((o) => o.id === objectId)?.interactAt ?? null;
 }
 
-const DESK = standAt(LANTERN_LOBBY, LANTERN_IDS.desk);
-const BAR = standAt(LANTERN_ROOF, LANTERN_IDS.bar);
-const BED = standAt(LANTERN_ROOM_904, LANTERN_IDS.bed);
+const DESK = standAt(OVERNIGHT_LOBBY, OVERNIGHT_IDS.desk);
+const BAR = standAt(OVERNIGHT_ROOF, OVERNIGHT_IDS.bar);
+const BED = standAt(OVERNIGHT_ROOM_904, OVERNIGHT_IDS.bed);
 
 function nearest(place: string, x: number, z: number): Spot {
   const near = (at: { x: number; z: number } | null): boolean =>
     at !== null && Math.hypot(at.x - x, at.z - z) <= REACH;
-  if (place === LANTERN_LOBBY && near(DESK)) return 'desk';
-  if (place === LANTERN_ROOF && near(BAR)) return 'bar';
-  if (place === LANTERN_ROOM_904 && near(BED)) return 'bed';
+  if (place === OVERNIGHT_LOBBY && near(DESK)) return 'desk';
+  if (place === OVERNIGHT_ROOF && near(BAR)) return 'bar';
+  if (place === OVERNIGHT_ROOM_904 && near(BED)) return 'bed';
   return null;
 }
 
-const RECEPTIONIST = LANTERN_STAFF.find((member) => member.id === 'lantern-receptionist-a');
-const BARTENDER = LANTERN_STAFF.find((member) => member.id === 'lantern-bartender');
+const RECEPTIONIST = OVERNIGHT_STAFF.find((member) => member.id === 'overnight-receptionist-a');
+const BARTENDER = OVERNIGHT_STAFF.find((member) => member.id === 'overnight-bartender');
 
 /** A fresh id for one press, so a double tap is one purchase. */
 function pressId(prefix: string): string {
   return `${prefix}-${String(Date.now())}-${String(Math.floor(performance.now()))}`;
 }
 
-export interface LanternVisitProps {
+export interface OvernightVisitProps {
   readonly place: string;
   readonly at: { readonly current: { readonly x: number; readonly z: number } };
   readonly clock: SimClock;
@@ -77,13 +77,13 @@ export interface LanternVisitProps {
   readonly game: GameApi;
 }
 
-export function LanternVisit({
+export function OvernightVisit({
   place,
   at,
   clock,
   coinsMinor,
   game,
-}: LanternVisitProps): React.JSX.Element {
+}: OvernightVisitProps): React.JSX.Element {
   const stays = useStay((s) => s.stays);
   const asleep = useStay((s) => s.asleep);
   const setAsleep = useStay((s) => s.setAsleep);
@@ -96,7 +96,7 @@ export function LanternVisit({
 
   const when = { day: clock.day, minuteOfDay: clock.minuteOfDay };
   const live = useMemo(
-    () => liveStayAt(stays, THE_LANTERN.id, { day: clock.day, minuteOfDay: clock.minuteOfDay }),
+    () => liveStayAt(stays, THE_OVERNIGHT.id, { day: clock.day, minuteOfDay: clock.minuteOfDay }),
     [stays, clock.day, clock.minuteOfDay],
   );
 
@@ -117,7 +117,7 @@ export function LanternVisit({
     if (spot === null) setOpen(null);
   }, [spot]);
   useEffect(() => {
-    if (place !== LANTERN_ROOM_904 && asleep) setAsleep(false);
+    if (place !== OVERNIGHT_ROOM_904 && asleep) setAsleep(false);
   }, [place, asleep, setAsleep]);
 
   /* A night in the bed: every sim minute asleep puts energy back. */
@@ -137,14 +137,14 @@ export function LanternVisit({
   return (
     <>
       {live !== null ? (
-        <div className={styles.chip} data-testid="lantern-key" role="status">
+        <div className={styles.chip} data-testid="overnight-key" role="status">
           <span className={styles.chipIcon} aria-hidden>
             <KeyRound size={18} strokeWidth={2.4} />
           </span>
           <span className={styles.chipText}>
-            <span className={styles.kicker}>{LANTERN_COPY.keyKicker}</span>
+            <span className={styles.kicker}>{OVERNIGHT_COPY.keyKicker}</span>
             <span className={styles.chipLine}>
-              {`${LANTERN_COPY.keyChip} ${live.roomNumber}, floor 9`}
+              {`${OVERNIGHT_COPY.keyChip} ${live.roomNumber}, floor 9`}
             </span>
           </span>
         </div>
@@ -152,9 +152,9 @@ export function LanternVisit({
 
       {spot === 'desk' && open === null ? (
         <Prompt
-          testId="lantern-desk-prompt"
+          testId="overnight-desk-prompt"
           icon={<ConciergeBell size={20} strokeWidth={2.4} aria-hidden />}
-          label={LANTERN_COPY.deskPrompt}
+          label={OVERNIGHT_COPY.deskPrompt}
           note={RECEPTIONIST?.name ?? ''}
           onPress={() => {
             setSaid(null);
@@ -165,9 +165,9 @@ export function LanternVisit({
 
       {spot === 'bar' && open === null ? (
         <Prompt
-          testId="lantern-bar-prompt"
+          testId="overnight-bar-prompt"
           icon={<GlassWater size={20} strokeWidth={2.4} aria-hidden />}
-          label={LANTERN_COPY.barPrompt}
+          label={OVERNIGHT_COPY.barPrompt}
           note={BARTENDER?.name ?? ''}
           onPress={() => {
             setSaid(null);
@@ -178,14 +178,14 @@ export function LanternVisit({
 
       {spot === 'bed' ? (
         <Prompt
-          testId="lantern-bed-prompt"
+          testId="overnight-bed-prompt"
           icon={<BedDouble size={20} strokeWidth={2.4} aria-hidden />}
-          label={asleep ? LANTERN_COPY.getUp : LANTERN_COPY.sleep}
+          label={asleep ? OVERNIGHT_COPY.getUp : OVERNIGHT_COPY.sleep}
           note="Room 904"
           onPress={() => {
             if (!asleep) {
               playSound('bed');
-              toast(LANTERN_COPY.sleeping, 'info');
+              toast(OVERNIGHT_COPY.sleeping, 'info');
             }
             setAsleep(!asleep);
           }}
@@ -194,11 +194,11 @@ export function LanternVisit({
 
       <Sheet
         open={open === 'desk'}
-        title={LANTERN_COPY.deskTitle}
+        title={OVERNIGHT_COPY.deskTitle}
         onClose={() => {
           setOpen(null);
         }}
-        testId="lantern-desk"
+        testId="overnight-desk"
       >
         <DeskBody
           clock={clock}
@@ -213,19 +213,19 @@ export function LanternVisit({
             }
             /* The encoder beeps only once the purse has moved. */
             if (!done.repeat) playSound('till');
-            setSaid(LANTERN_COPY.checkedIn);
-            toast(LANTERN_COPY.checkedIn, 'success');
+            setSaid(OVERNIGHT_COPY.checkedIn);
+            toast(OVERNIGHT_COPY.checkedIn, 'success');
           }}
         />
       </Sheet>
 
       <Sheet
         open={open === 'bar'}
-        title={LANTERN_COPY.barTitle}
+        title={OVERNIGHT_COPY.barTitle}
         onClose={() => {
           setOpen(null);
         }}
-        testId="lantern-bar"
+        testId="overnight-bar"
       >
         <BarBody
           clock={clock}
@@ -241,7 +241,7 @@ export function LanternVisit({
               playSound('till');
               game.awayNeeds(done.item.needDeltas);
             }
-            setSaid(`${done.item.name}. ${LANTERN_COPY.served}`);
+            setSaid(`${done.item.name}. ${OVERNIGHT_COPY.served}`);
           }}
         />
       </Sheet>
@@ -296,7 +296,7 @@ function DeskBody({
 }): React.JSX.Element {
   const [nights, setNights] = useState(1);
   const greeting = useMemo(() => {
-    const lines = LANTERN_COPY.greeting;
+    const lines = OVERNIGHT_COPY.greeting;
     return lines[clock.day % lines.length] ?? lines[0];
   }, [clock.day]);
   return (
@@ -304,23 +304,23 @@ function DeskBody({
       <div className={styles.keeper}>
         <div className={styles.who}>
           <p className={styles.name}>{RECEPTIONIST?.name}</p>
-          <p className={styles.said} data-testid="lantern-said">
+          <p className={styles.said} data-testid="overnight-said">
             {said ?? greeting}
           </p>
         </div>
-        <CoinChip amountMinor={coinsMinor} testId="lantern-purse" />
+        <CoinChip amountMinor={coinsMinor} testId="overnight-purse" />
       </div>
 
       {staying ? null : (
-        <div className={styles.nights} role="group" aria-label={LANTERN_COPY.nights}>
-          <span className={styles.nightsLabel}>{LANTERN_COPY.nights}</span>
+        <div className={styles.nights} role="group" aria-label={OVERNIGHT_COPY.nights}>
+          <span className={styles.nightsLabel}>{OVERNIGHT_COPY.nights}</span>
           {Array.from({ length: STAY.maxNights }, (_, i) => i + 1).map((n) => (
             <button
               key={n}
               type="button"
               className={styles.night}
               aria-pressed={n === nights}
-              data-testid={`lantern-nights-${String(n)}`}
+              data-testid={`overnight-nights-${String(n)}`}
               onClick={() => {
                 tap();
                 setNights(n);
@@ -333,7 +333,7 @@ function DeskBody({
       )}
 
       <ul className={styles.rooms}>
-        {THE_LANTERN.rooms.map((room) => (
+        {THE_OVERNIGHT.rooms.map((room) => (
           <RoomCard
             key={room.id}
             room={room}
@@ -364,11 +364,11 @@ function RoomCard({
   readonly staying: boolean;
   readonly onCheckIn: (roomType: string, nights: number) => void;
 }): React.JSX.Element {
-  const priced = quoteRoom(THE_LANTERN.id, room.id, nights, clock);
+  const priced = quoteRoom(THE_OVERNIGHT.id, room.id, nights, clock);
   const total = priced.ok ? priced.quote.totalMinor : 0;
   const short = total > coinsMinor;
   return (
-    <li className={styles.room} data-testid={`lantern-room-${room.id}`}>
+    <li className={styles.room} data-testid={`overnight-room-${room.id}`}>
       <div className={styles.roomHead}>
         <span className={styles.roomName}>{room.name}</span>
         <span className={styles.roomPrice}>{`${formatCoinsFull(room.nightMinor)} a night`}</span>
@@ -382,13 +382,13 @@ function RoomCard({
           </li>
           {priced.quote.earlyMinor > 0 ? (
             <li className={styles.line}>
-              <span>{LANTERN_COPY.earlyFee}</span>
+              <span>{OVERNIGHT_COPY.earlyFee}</span>
               <span>{formatCoinsFull(priced.quote.earlyMinor)}</span>
             </li>
           ) : null}
           <li className={styles.total}>
-            <span>{LANTERN_COPY.total}</span>
-            <span data-testid={`lantern-total-${room.id}`}>{formatCoinsFull(total)}</span>
+            <span>{OVERNIGHT_COPY.total}</span>
+            <span data-testid={`overnight-total-${room.id}`}>{formatCoinsFull(total)}</span>
           </li>
         </ul>
       ) : null}
@@ -401,9 +401,9 @@ function RoomCard({
           onClick={() => {
             onCheckIn(room.id, nights);
           }}
-          testId={`lantern-checkin-${room.id}`}
+          testId={`overnight-checkin-${room.id}`}
         >
-          {short ? LANTERN_COPY.short : LANTERN_COPY.checkIn}
+          {short ? OVERNIGHT_COPY.short : OVERNIGHT_COPY.checkIn}
         </Button>
       ) : null}
     </li>
@@ -427,14 +427,14 @@ function BarBody({
       <div className={styles.keeper}>
         <div className={styles.who}>
           <p className={styles.name}>{BARTENDER?.name}</p>
-          <p className={styles.said} data-testid="lantern-bar-said">
-            {said ?? (pouring ? LANTERN_COPY.barGreeting : LANTERN_COPY.barClosed)}
+          <p className={styles.said} data-testid="overnight-bar-said">
+            {said ?? (pouring ? OVERNIGHT_COPY.barGreeting : OVERNIGHT_COPY.barClosed)}
           </p>
         </div>
-        <CoinChip amountMinor={coinsMinor} testId="lantern-bar-purse" />
+        <CoinChip amountMinor={coinsMinor} testId="overnight-bar-purse" />
       </div>
       <ul className={styles.menu}>
-        {THE_LANTERN.bar.map((item) => {
+        {THE_OVERNIGHT.bar.map((item) => {
           const short = item.priceMinor > coinsMinor;
           return (
             <li key={item.id} className={styles.menuRow}>
@@ -446,7 +446,7 @@ function BarBody({
                 onClick={() => {
                   onOrder(item.id);
                 }}
-                testId={`lantern-order-${item.id}`}
+                testId={`overnight-order-${item.id}`}
               >
                 {formatCoinsFull(item.priceMinor)}
               </Button>

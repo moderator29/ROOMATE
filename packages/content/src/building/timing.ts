@@ -1,6 +1,6 @@
 /**
  * The time a crossing costs, kept apart from the portal table so every
- * building's portals — Number 14's and the Lantern's — read one set of
+ * building's portals — Number 14's and the Overnight's — read one set of
  * numbers without importing the table they are part of.
  */
 /**
@@ -21,10 +21,8 @@ export const PORTAL_TIMING = {
   liftPerFloor: 0.3,
 } as const;
 
-
 /** A climb of `n` flights, rounded to the hundredth. */
-export const flights = (n: number): number =>
-  Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
+export const flights = (n: number): number => Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
 
 /**
  * The longest a ride ever takes. A tall building's car speeds up on a long

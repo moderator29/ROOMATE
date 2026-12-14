@@ -46,7 +46,7 @@ import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
-import { StoryPill } from '../story/missions/index.ts';
+import { StoryCardSlot } from '../story/missions/index.ts';
 
 export interface HudProps {
   readonly game: GameApi;
@@ -163,8 +163,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           <NeedsPanel />
         </div>
         <div className={styles.cards} data-testid="hud-cards">
-          <QuestCard />
-          <StoryPill />
+          <StoryCardSlot quest={<QuestCard />} />
           <AlertCard />
         </div>
       </div>

@@ -2005,3 +2005,7 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
   - (a) named landmarks (the school gate, the airport, hotels, shop fronts) carry their invented names in letters, because he asked for the school's name on its gate. Generic street signs stay pictograms and numerals. Every name is invented and global.
   - (b) Riverside has five districts joined by a Ring Road: Market Row (kept as it is), Larkhill, the Old Lanes, Hillcrest and Tower Quay.
 - **14 Dec · Weather design ruled** (Lane 7, `docs/design/WEATHER.md`). He asked for snow, summer, sudden rain and strong sun, felt in the scene and in the characters. The old crowd.ts rule "palette and density, never particles" is retired. Palette and density stay as the base layer, and rain, snow and lightning particles go on top, each cut back by device tier. The existing three weathers become aliases inside the wider eleven, and day one stays clear.
+- **14 Dec · Vehicles design ruled** (Lane 7, `docs/design/VEHICLES.md`). He asked for cool cars from public sources, plus police, ambulance and fire vehicles, with enter, drive and park flows. So:
+  - (a) the four hero cars (coupe, supercar, sports four-by-four, convertible) are designed in house. If Meshy is used for a body, only Lane 3 spends it, logged before the spend. Every other car is CC0, with the licence checked on its own page. No real badge or logo.
+  - (b) fuel and charging are a light running cost. Charging at home goes on the home bill.
+  - (c) no traffic fines in this version: a horn and a humour line instead.

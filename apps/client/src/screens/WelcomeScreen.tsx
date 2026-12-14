@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { House, Shirt, UserRoundCheck } from 'lucide-react';
+import { ChevronsRight, House, Shirt, UserRoundCheck } from 'lucide-react';
 import { CHARACTERS, t } from '@roomate/content';
 import { Button, NightCity, RaccoonMark, Wordmark, tap } from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -52,11 +52,25 @@ export function WelcomeScreen(): React.JSX.Element | null {
 
   return (
     <div className={styles.welcome} data-testid="welcome-screen" data-step={step.id}>
-      <NightCity variant="strip" />
+      <NightCity />
+      <span className={styles.scrim} aria-hidden="true" />
 
       <header className={styles.head}>
-        <Wordmark width={240} />
+        <Wordmark width={180} compact />
       </header>
+
+      {/* Skip sits where every skip in the game sits: top right, one word. */}
+      <div className={styles.skip}>
+        <Button
+          variant="ghost"
+          size="s"
+          onClick={skip}
+          icon={<ChevronsRight size={18} aria-hidden="true" />}
+          testId="welcome-skip"
+        >
+          {t('welcome.skip')}
+        </Button>
+      </div>
 
       <div className={styles.stage}>
         {step.id === 'hello' ? (
@@ -69,19 +83,19 @@ export function WelcomeScreen(): React.JSX.Element | null {
 
         {step.id === 'account' ? (
           <span className={styles.badge}>
-            <UserRoundCheck size={44} strokeWidth={2.4} />
+            <UserRoundCheck className="art" size={40} strokeWidth={1.75} aria-hidden="true" />
           </span>
         ) : null}
 
         {step.id === 'character' ? (
           <span className={styles.badge}>
-            <Shirt size={44} strokeWidth={2.4} />
+            <Shirt className="art" size={40} strokeWidth={1.75} aria-hidden="true" />
           </span>
         ) : null}
 
         {step.id === 'world' ? (
           <span className={styles.badge}>
-            <House size={44} strokeWidth={2.4} />
+            <House className="art" size={40} strokeWidth={1.75} aria-hidden="true" />
           </span>
         ) : null}
 
@@ -100,7 +114,7 @@ export function WelcomeScreen(): React.JSX.Element | null {
         ) : null}
       </div>
 
-      <div className={styles.card}>
+      <div key={step.id} className={styles.card}>
         <ol className={styles.dots} aria-label={t('welcome.progress')}>
           {Array.from({ length: WELCOME_STEP_COUNT }, (_unused, index) => (
             <li
@@ -145,10 +159,6 @@ export function WelcomeScreen(): React.JSX.Element | null {
             {t('welcome.account.later')}
           </Button>
         ) : null}
-
-        <button type="button" className={styles.skip} onClick={skip} data-testid="welcome-skip">
-          {t('welcome.skip')}
-        </button>
       </div>
     </div>
   );

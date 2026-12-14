@@ -6,6 +6,59 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
+
+Inventory §1, §2 and §5 on Lane 5's v2 kit; Lane 25's families go on when they land.
+Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180x820 and
+1440x900 into `docs/screens/lane35/after/`, looked at beside its reference.
+
+**Done this hand-back (v2 kit)**
+
+- [x] 1.1 Boot: hairline progress, slogan said once, identity night only, no overshoot.
+- [x] 1.2 Scene loading: the loading identity (mark, running hairline), not a spinner on black.
+- [x] 1.3 Rotate card: neutral ground, hairline handset with a level horizon inside.
+- [x] 1.4 Title: stage-lit flat, column of type and keys on the left, raccoon on the right, ghost links on the bottom edge; no gold.
+- [x] 1.5 Welcome: side-sheet steps over the flat, segmented progress, Skip top right.
+- [x] 1.6 Account card: overshoot removed (it was already on the surface family).
+- [x] 1.7 Home: the flat as the hero press, quiet rows beside it, hotbar along the foot.
+- [x] 1.8 Join gate on the kit (Field, Chip, Button); connection banner and failure panel neutral; words in copy.
+- [x] 1.9 Error screen: float over a scrim, coral glyph, retry as the light key.
+- [x] 1.10 Sub-header back key at `--key` with reach; top bar avatar 40.
+- [x] 2.1 Creator and studio: charcoal studio, violet and the gold ribbon gone (`content/stage.ts` neutral).
+- [x] 5.2 Settings: category rail and one pane; Ambience and Voices sliders (backend parity: the buses existed with no control).
+- [x] 5.3 Den rows on the flat row family, earned gold only on the level and nights.
+- [x] 5.1 Pause cards: v2 hover and press, no gold edges.
+
+**Queue, in order (each with its proof)**
+
+1. [ ] 2.3 Wardrobe: preview stage larger, slots as a compact rail, empty state with a real shop thumbnail. Proof: wardrobe shots at four sizes, empty and wearing.
+2. [ ] 2.4 Profile and Stats: one hero card in the Den's style, achievements as a dense grid with locked and earned states. Proof: profile and stats shots, a locked and an earned badge.
+3. [ ] 5.4 Mileposts and Lights Out: milepost track and the night card on v2, earned gold on the reached posts only. Proof: mileposts shot, Lights Out shot via `?recap`.
+4. [ ] 5.6 Day and week recap, last night card, save notice: grade chip on the neutral base, rows on the row family. Proof: `?recap` and `?recap=week` shots.
+5. [ ] 5.5 Help, ask, report, safety: look only (Lane 6 owns the flow); Ask screen on the panel family, report sheet as a side sheet. Proof: ask shot, chat safety shot.
+6. [ ] 2.2 Raccoon preview card and RaccoonMark: check every use sits on the neutral studio. Proof: crops of the preview in title, welcome, home, den.
+7. [ ] Night: every §1/§2/§5 surface under `html[data-hour='night']` once Lane 25's night tokens land. Proof: a night set of shots.
+8. [ ] Lane 25 swap: compose `family.module.css` on the raw buttons added here (home hero and rows, settings tabs, den rows) and move icons to `ui/icons`. Proof: identity guard green, shots unchanged or better.
+9. [ ] Welcome hello step: the WebGL raccoon takes seconds in software rendering; show `RaccoonMark` until the stage reports ready. Proof: welcome shot at 1.4 s shows him.
+10. [ ] Title: a returning player sees "Continue" with the day and their raccoon's name; a new player sees "Start". Proof: title and title-new shots.
+11. [ ] Settings on a phone: Lane 5's Slider kit is tall; ask Lane 5 for a compact slider row, or a short-screen variant. Proof: sound pane fits 390 px with all five sliders.
+12. [ ] The coordinator's bar of 14 December night: material and depth on every shell screen (v2 glass with subtle grain, layered surfaces, soft light), the live world or real 3D art behind the title, loading, creator and pause, staggered entrances mirrored on Lane 25's `--motion-*` names through a local seam. Reuse `screens/lifekit/` (LifeLayout, LifeSection, Figure) for settings and the Den once it moves into Lane 5's kit. Proof: before and after shots of title, loading, creator, pause.
+13. [ ] Character spin (`docs/design/SPIN.md`): one spin per account, the reveal moment (real 3D approved raccoons, studio light, real motion), re-spin later, a gallery to view and turn every character but not pick; "pick your own" says "not available yet" with no price. Lane 6 owns the server rule. Proof: spin, reveal, gallery and locked-pick shots at four sizes.
+14. [ ] "Your things" inside the phone: owned vehicles, wearables and furniture read from the server's records only (nothing owned before the server settles it), real 3D thumbnails behind one shared thumbnail seam (Lane 30's preview pipeline; one renderer with Lane 36), a viewer you can turn by drag or swipe, loading, empty (one line and a way to the shop), error with retry. Proof: four sizes, each state.
+15. [ ] Help "report a problem": the look of Lane 6's report flow as a side sheet. Proof: report sheet shots, sent and failed states.
+16. [ ] The "saved to your account" mark and the save-conflict card (with Lane 6). Proof: both shot over the title and the Den.
+17. [ ] A streak chip on the morning recap (IDENTITY.md §7: off-white, gold only at a milestone). Proof: recap shot with a streak and at a milestone.
+18. [ ] Check `docs/design/BACKEND-FRONTEND-PARITY.md` after each merge for rows naming Lane 35 or §1, §2, §5, and queue each. Reshoot every row Cloud C touches once it lands.
+
+**Old-look leftovers in this area (tick as they pass)**
+
+- [x] Purple skyline strip behind the welcome card.
+- [x] Gold ribbon banner on the creator; violet glows on the title, welcome and creator studio.
+- [x] Gold "DECIDE." and the swash on the title tagline.
+- [x] 2 px ink-outlined join panel and gold net button with a lip.
+- [ ] Wardrobe, profile, stats, mileposts, ask: still v1 layout sizes (queue 1–5).
+- [ ] `ui/Wordmark.tsx` itself (gold bevel, wood banner): identity, kept; Lane 25 to rule if the mark is redrawn.
+
 ## Lane 36 — Life screens and places (Cloud E, 14 December 2026, night)
 
 Inventory §6 and §7 (plus 3.22 prompts and 3.23 Mend) onto design system v2, then Lane 25's

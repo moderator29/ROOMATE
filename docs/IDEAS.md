@@ -1970,3 +1970,11 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+### Lane 26 (homes by price tier), 14 December late night
+
+1. **Material swap per home in the kit** (Lane 7, small): apply `materialSwap(interior.id)` where `Scenery` paints, so one prop set gives every home its own materials. Biggest single visual gain for every home after Flat 3B.
+2. **A viewing camera for homes** (Lane 3, medium): on arrival, a slow three-second glide across the room before the follow camera takes over, so a home is shown like a listing.
+3. **Window light that follows the hour** (Lane 7 or Lane 2, small): the glazed wall's floor pool moves and warms with the sun, so the studio's balcony glass reads as glass.
+4. **Home tours in the Go sheet** (Lane 15, small): homes grouped by tier with the weekly figure, so the ladder is visible before the Homes app exists.
+5. **Lived-in drift** (Lane 32, W-10, medium): mugs and the laptop move between the table, the sofa arm and the balcony through the week, read from the sim clock.

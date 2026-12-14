@@ -568,3 +568,12 @@ night-bed ruling.
 - **Visual-quality duty.** Sound has no picture; screenshots only where a visible change
   exists. None in this hand-back.
 - **First task.** The catalogue and a first sourced set playing in the game. Done.
+
+## Lane 26 — Homes by price tier (Cloud C, 14 December 2026, late night)
+
+- **Ownership:** every home interior except Flat 3B: the price ladder, the five showcase homes' interiors, their furnishing and set dressing, their tests. `packages/content/src/homes/`, `docs/design/HOMES.md` Part A, `docs/screens/lane26/`.
+- **Deliverables:** the tier document; the five showcase homes (high-rise studio first, then the penthouse, the Larkhill bungalow and duplex, The Crest), each furnished down to the small things, with colliders and no void.
+- **Dependencies:** Lane 7 (kit: materials per home, floor finishes, new kinds), Lane 10 (shells), Lane 28 (planting), Lane 21 (estate roads), Lane 3 and Lane 32 (sit, sleep, cook in any interior, W-07), Lane 31 (W-03, W-06, W-11, W-12), Lane 33 (approved assets).
+- **Testing duty:** vitest for furnishing, colliders and reach; Playwright no-void probe and shots at the four sizes by day and night for every home.
+- **Visual-quality duty:** every home shot beside its named reference and sent back by me if it reads as a toy box.
+- **First task:** Studio 12A, Tern House (done, materials blocked on the kit), then the Tower Nine penthouse.

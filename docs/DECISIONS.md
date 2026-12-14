@@ -2026,3 +2026,4 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
   - The draw-call budget is re-measured per tier by a cost harness, not assumed.
   - Quaternius assets are used only from packs whose own page says CC0. The paid tier waits for the founder.
   - Hero cars may use Meshy (Lane 3 spends, within the +500 allowance, logged first).
+- **14 Dec 20:00 · Riverside has seven districts.** The five from STREETS.md (Market Row, Larkhill, the Old Lanes, Hillcrest, Tower Quay) plus Lampside (nightlife) and The Green (park, lake and courts), joined by the Ring Road. Lampside and The Green are established names and are kept; nothing is renamed. `docs/design/DISTRICT-KITS.md` is the per-district visual spec, and Lane 2 turns it into a typed `districtKit` table. Health signs never use a cross: the red cross is a protected emblem.

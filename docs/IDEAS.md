@@ -376,3 +376,33 @@ play. The original wording is in the archive.
 - **System:** police station, safety, events. **Lane:** 1 writes it with Lane 9's help.
 - **Depends on:** nothing. **Effort:** S. **Impact:** high for that one place.
 - **Player gets:** a police station that belongs to ROOMATE's world.
+
+---
+
+## Incoming from the lanes (not yet ranked)
+
+Ideas lanes add after a job land here, word for word, and Lane 9 ranks them into the
+queue above at its next round. Lane 9's first read is in italics under each block.
+
+### 14 December — Lane 1, the Mend visit
+
+- **A shared "people in a place" component.** `MendPeople` (sitters on rest
+  anchors plus walkers on rounds) is exactly what the airport, the station
+  and the hotel lobby need. Lift it to `world/people/` with the sitters and
+  rounds passed in as data. Small; saves each place a copy.
+- **Queue numbers that move.** The now-serving board and the ticket machine
+  could show the player's own ticket number and step through the numbers as
+  the list moves. Small, and it makes the wait readable at a glance.
+- **A nurse walks the player to the bed.** When called, Pip leaves her round,
+  stops beside the player and leads the way to bed one. Medium; the rounds
+  planner already walks clear legs.
+- **The sim clock saved with the game.** A reload starts the flat's clock over;
+  the Mend now rebases a stay, but rent, shifts and flights all want one clock
+  that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
+- **Get-well card in Papers.** The paid bill lands in the phone as a receipt
+  with the itemised lines, so a player can see where 162 coins went. Small.
+
+_Lane 9: the shared people component and the saved sim clock are the two with the
+widest reach (every place with a crowd, and every system with a deadline). Both are
+likely high impact at the next ranking; the clock is a prerequisite for R-04's
+opening hours and R-15's daily events being honest across a reload._

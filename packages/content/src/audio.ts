@@ -156,6 +156,14 @@ export const AUDIO_LEVELS = {
   stallCall1: 0.34,
   stallCall2: 0.34,
   keys: 0.3,
+
+  /*
+   * --- The Mend. Its own bed instead of the flat's, the monitors in the
+   * ward, and the chime that calls the next number in the waiting room.
+   */
+  toneWard: 0.3,
+  monitorBeep: 0.16,
+  callChime: 0.3,
 } as const satisfies Record<string, number>;
 
 export type AudioLevelName = keyof typeof AUDIO_LEVELS;

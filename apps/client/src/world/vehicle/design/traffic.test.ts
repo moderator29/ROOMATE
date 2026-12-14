@@ -35,9 +35,9 @@ describe('the traffic field', () => {
     expect(field.near).toHaveLength(0);
   });
 
-  it('draws a whole street of every model in seven calls at most', () => {
+  it('draws a whole street of every model in three calls at most', () => {
     field.update(new Vector3(0, 1.5, -500), cars);
     // One batched draw per surface, whatever the models, plus the shadows.
-    expect(field.drawCalls()).toBeLessThanOrEqual(7);
+    expect(field.drawCalls()).toBeLessThanOrEqual(3);
   });
 });

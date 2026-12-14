@@ -1,11 +1,11 @@
 /**
  * Traffic at distance: every designed vehicle at its middle and far levels,
- * batched, so a street of fifty cars of every model costs seven draw calls.
+ * batched, so a street of fifty cars of every model costs three draw calls.
  *
  * Each model is built once per level and baked: its wheels, lamps and trim
- * are frozen into a handful of merged surfaces — the paint (one colour per
- * car, from its maker's range), the glass, everything else in its own
- * colours, the front lamps, the rear lamps and a taxi's roof sign. A car
+ * are frozen into two merged surfaces — the paint (one colour per car, from
+ * its maker's range) and everything else (glass, trim, wheels and every
+ * lamp, each vertex carrying its own colour, finish and glow). A car
  * near the camera is drawn by its own `buildVehicle` group (wheels that
  * turn, its own lamps); past `midFromM` it joins the field, and past
  * `farFromM` it drops to the silhouette. Lane 12 owns where cars go; it
@@ -22,6 +22,7 @@ import {
   type Material,
   Matrix4,
   Mesh,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
@@ -47,40 +48,107 @@ export interface TrafficCar {
   readonly paint: number;
 }
 
-type Surface = 'paint' | 'glass' | 'body' | 'front' | 'rear' | 'sign';
-const SURFACES: readonly Surface[] = ['paint', 'glass', 'body', 'front', 'rear', 'sign'];
+type Surface = 'paint' | 'body';
+const SURFACES: readonly Surface[] = ['paint', 'body'];
 
-const SURFACE_OF: Partial<Readonly<Record<Slot, Surface | null>>> = {
-  paint: 'paint',
-  glass: 'glass',
-  lens: null,
+/** Which of the lamp glows a lamp slot takes, in the body's one material. */
+const LAMP_OF: Partial<Readonly<Record<Slot, Lamp>>> = {
   head: 'front',
   drl: 'front',
   tail: 'rear',
   brake: 'rear',
   reverse: 'rear',
   sign: 'sign',
-  shadow: null,
-  headliner: null,
 };
+type Lamp = 'front' | 'rear' | 'sign';
+const LAMP_INDEX: Readonly<Record<Lamp, number>> = { front: 0, rear: 1, sign: 2 };
+/** A lamp's unlit lens and the colour it glows. */
+const LAMP_LOOK: Readonly<Record<Lamp, { readonly base: string; readonly glow: string }>> = {
+  front: { base: '#eef2ff', glow: '#f4f6ff' },
+  rear: { base: '#5a0a0c', glow: '#ff1622' },
+  sign: { base: '#f3e2b0', glow: '#ffc94a' },
+};
+const GLASS = { base: '#25313a', metalness: 0.65, roughness: 0.07 };
+/** Slots the field never draws: inner lenses, the cabin's lining, the near car's own shadow. */
+const SKIPPED: ReadonlySet<string> = new Set(['lens', 'shadow', 'headliner']);
 
-/** The shared materials of the whole field: six, whatever the street. */
-function fieldMaterials(): Readonly<Record<Surface, MeshStandardMaterial>> {
-  const lamp = (colour: string, glow: string): MeshStandardMaterial =>
-    new MeshStandardMaterial({
-      color: colour,
-      emissive: glow,
-      emissiveIntensity: 0.3,
-      roughness: 0.3,
-    });
-  return {
-    paint: new MeshStandardMaterial({ color: '#ffffff', metalness: 0.45, roughness: 0.28 }),
-    glass: new MeshStandardMaterial({ color: '#25313a', metalness: 0.65, roughness: 0.07 }),
-    body: new MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.55 }),
-    front: lamp('#eef2ff', '#f4f6ff'),
-    rear: lamp('#5a0a0c', '#ff1622'),
-    sign: lamp('#f3e2b0', '#ffc94a'),
+/**
+ * Everything but the paint in one material: each vertex carries its own
+ * colour, metalness and roughness, and a lamp's vertices their glow and
+ * which lamp they are, so the glass, the trim, the wheels and every lamp
+ * are one draw. `lamps` holds the front, rear and sign glow, set by
+ * `setLamps`.
+ */
+function bodyMaterial(lamps: { value: Vector3 }): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ vertexColors: true });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLamps = lamps;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute vec2 finish;
+attribute vec3 glow;
+attribute float lamp;
+uniform vec3 uLamps;
+varying vec2 vFinish;
+varying vec3 vGlow;`,
+      )
+      .replace(
+        '#include <color_vertex>',
+        `#include <color_vertex>
+vFinish = finish;
+float lampGlow = lamp < -0.5 ? 0.0 : lamp < 0.5 ? uLamps.x : lamp < 1.5 ? uLamps.y : uLamps.z;
+vGlow = glow * lampGlow;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec2 vFinish;
+varying vec3 vGlow;`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = vFinish.y;`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+metalnessFactor = vFinish.x;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+totalEmissiveRadiance += vGlow;`,
+      );
   };
+  material.customProgramCacheKey = () => 'traffic-body';
+  return material;
+}
+
+/** The shared materials of the whole field: two, whatever the street. */
+function fieldMaterials(lamps: { value: Vector3 }): Readonly<Record<Surface, Material>> {
+  return {
+    // A clear coat even at the middle distance: one material for the whole
+    // street, so its cost is paid once (Lane 9's critique, "a clear coat").
+    paint: new MeshPhysicalMaterial({
+      color: '#ffffff',
+      metalness: 0.45,
+      roughness: 0.3,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.08,
+    }),
+    body: bodyMaterial(lamps),
+  };
+}
+
+/** Fills one attribute of `count` vertices with the same value. */
+function constant(count: number, value: readonly number[]): Float32BufferAttribute {
+  const data = new Float32Array(count * value.length);
+  for (let i = 0; i < count; i += 1) data.set(value, i * value.length);
+  return new Float32BufferAttribute(data, value.length);
 }
 
 /** A model's surfaces at one level, baked into model space. */
@@ -88,12 +156,14 @@ function bake(design: VehicleDesign, detail: Detail): Map<Surface, BufferGeometr
   const car = buildVehicle(design, { detail });
   car.group.updateMatrixWorld(true);
   const parts = new Map<Surface, BufferGeometry[]>();
+  const colour = new Color();
+  const glow = new Color();
   car.group.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     const mesh = o as Mesh;
-    const slot = mesh.name as Slot;
-    const surface = slot in SURFACE_OF ? SURFACE_OF[slot] : 'body';
-    if (surface === null || surface === undefined) return;
+    const slot = mesh.name;
+    if (SKIPPED.has(slot)) return;
+    const surface: Surface = slot === 'paint' ? 'paint' : 'body';
     const source = mesh.geometry;
     const g = (source.index === null ? source.clone() : source.toNonIndexed()).applyMatrix4(
       mesh.matrixWorld,
@@ -102,13 +172,30 @@ function bake(design: VehicleDesign, detail: Detail): Map<Surface, BufferGeometr
       if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
     }
     if (surface === 'body') {
-      // Everything else keeps its own colour, carried in the vertices.
-      const material = mesh.material as Material & { color?: Color };
-      const c = material.color ?? new Color('#202022');
+      // Everything else keeps its own colour and finish, carried in the vertices.
       const n = g.getAttribute('position').count;
-      const colours = new Float32Array(n * 3);
-      for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
-      g.setAttribute('color', new Float32BufferAttribute(colours, 3));
+      const lamp = slot in LAMP_OF ? LAMP_OF[slot as Slot] : undefined;
+      const material = mesh.material as Material & {
+        color?: Color;
+        metalness?: number;
+        roughness?: number;
+      };
+      let finish = [material.metalness ?? 0.35, material.roughness ?? 0.55];
+      glow.setRGB(0, 0, 0);
+      if (lamp !== undefined) {
+        colour.set(LAMP_LOOK[lamp].base);
+        glow.set(LAMP_LOOK[lamp].glow);
+        finish = [0, 0.3];
+      } else if (slot === 'glass') {
+        colour.set(GLASS.base);
+        finish = [GLASS.metalness, GLASS.roughness];
+      } else {
+        colour.copy(material.color ?? colour.set('#202022'));
+      }
+      g.setAttribute('color', constant(n, [colour.r, colour.g, colour.b]));
+      g.setAttribute('finish', constant(n, finish));
+      g.setAttribute('glow', constant(n, [glow.r, glow.g, glow.b]));
+      g.setAttribute('lamp', constant(n, [lamp === undefined ? -1 : LAMP_INDEX[lamp]]));
     }
     const list = parts.get(surface);
     if (list === undefined) parts.set(surface, [g]);
@@ -137,7 +224,7 @@ interface Layer {
 }
 
 /**
- * The street's traffic at the middle and far distance, in seven draw calls
+ * The street's traffic at the middle and far distance, in three draw calls
  * whatever the street holds: one `BatchedMesh` per surface carries every
  * model at both levels, and one instanced card carries every shadow. Made
  * once for the models a street can show and room for `capacity` cars;
@@ -148,7 +235,9 @@ export class TrafficField {
   private readonly layers = new Map<Surface, Layer>();
   private readonly designs: ReadonlySet<VehicleDesign>;
   private readonly shadow: InstancedMesh;
-  private readonly materials = fieldMaterials();
+  /** The front, rear and sign glow of every car in the field. */
+  private readonly lamps = { value: new Vector3(LAMP_GLOW.drl.off * 0.4, LAMP_GLOW.tail.off, 0.3) };
+  private readonly materials = fieldMaterials(this.lamps);
   private readonly matrix = new Matrix4();
   private readonly turn = new Quaternion();
   private readonly up = new Vector3(0, 1, 0);
@@ -190,7 +279,6 @@ export class TrafficField {
       mesh.name = `traffic:${surface}`;
       mesh.castShadow = surface === 'paint';
       mesh.perObjectFrustumCulled = true;
-      mesh.sortObjects = surface === 'glass';
       const ids = new Map<VehicleDesign, Partial<Record<Level, number>>>();
       for (const [design, levels] of baked) {
         const entry: Partial<Record<Level, number>> = {};
@@ -288,17 +376,19 @@ export class TrafficField {
         const instance = layer.instances[i];
         if (instance !== undefined) layer.mesh.setVisibleAt(instance, false);
       }
+      // An empty layer is not drawn at all, so a street with no car in the
+      // field costs nothing.
+      layer.mesh.visible = layer.used > 0;
     }
     this.shadow.count = placed;
+    this.shadow.visible = placed > 0;
     this.shadow.instanceMatrix.needsUpdate = true;
   }
 
   /** Every car's lamps at once: headlamps after dark, brake lamps in a queue. */
   setLamps(state: TrafficLamps): void {
-    this.materials.front.emissiveIntensity = state.lights
-      ? LAMP_GLOW.head.on
-      : LAMP_GLOW.drl.off * 0.4;
-    this.materials.rear.emissiveIntensity = state.brake
+    this.lamps.value.x = state.lights ? LAMP_GLOW.head.on : LAMP_GLOW.drl.off * 0.4;
+    this.lamps.value.y = state.brake
       ? LAMP_GLOW.brake.on
       : state.lights
         ? LAMP_GLOW.tail.on
@@ -307,7 +397,7 @@ export class TrafficField {
 
   /** Draw calls this field costs now: one per surface with a car in it, plus the shadows. */
   drawCalls(): number {
-    let calls = 1;
+    let calls = this.shadow.visible ? 1 : 0;
     for (const layer of this.layers.values()) if (layer.used > 0) calls += 1;
     return calls;
   }

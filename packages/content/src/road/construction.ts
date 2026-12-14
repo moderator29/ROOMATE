@@ -22,6 +22,42 @@ export const KERB = {
   dropRamp: 0.9,
   /** The gutter channel's width, laid in front of the kerb face. */
   gutterWidth: 0.3,
+  /** A driveway's dropped kerb keeps a slightly higher lip than a crossing's. */
+  drivewayHeight: 0.025,
+} as const;
+
+/** Drainage: gullies in the gutter and manholes in the carriageway. */
+export const DRAINAGE = {
+  /** A gully grate every so many metres along each kerb. */
+  gullySpacing: 24,
+  /** The grate itself: along the kerb, and out from it. */
+  gully: { length: 0.75, width: 0.42 },
+  /** Kept clear of crossings, driveways and junction mouths by this much. */
+  gullyClear: 2.5,
+  /** A manhole in the middle of a lane every so many metres, and one per junction. */
+  manholeSpacing: 46,
+  manholeRadius: 0.32,
+  /** How far a cover stands proud of, or sinks into, the asphalt. */
+  coverLift: 0.006,
+} as const;
+
+/** A turning head at the end of a cul-de-sac. */
+export const TURNING_HEAD = {
+  /** Default kerb radius when a node asks for one without a size. */
+  radius: 9,
+  /** Kerb steps round the full circle. */
+  steps: 48,
+  /** The small arc easing each kerb of the street into the head. */
+  fillet: 4,
+} as const;
+
+/** A gated entry's barrier. */
+export const GATE = {
+  /** Barrier pivot post and arm. */
+  postHeight: 1.05,
+  armHeight: 0.95,
+  /** Guardhouse slot (Lane 10 builds it): footprint behind the kerb. */
+  house: { width: 3.2, depth: 2.6 },
 } as const;
 
 /** The footway itself. */
@@ -59,6 +95,12 @@ export const MARKINGS = {
   bay: { length: 5.6, width: 0.1, tick: 0.5 },
   /** An arrow on an approach lane, nose to tail. */
   arrow: { length: 5.0, width: 1.2, back: 6 },
+  /** Box hatching: the stripes' width and their spacing. */
+  hatch: { width: 0.15, pitch: 2.0, border: 0.2 },
+  /** Double yellow lines along a kerb, and their gap. */
+  noWaiting: { width: 0.1, gap: 0.1, fromKerb: 0.25 },
+  /** A loading bay's yellow border. */
+  loading: { width: 0.15 },
   /** Paint colours, in sRGB. Real road paint, not palette paint. */
   white: '#e8e6dc',
   yellow: '#d8ae3a',

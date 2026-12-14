@@ -38,22 +38,49 @@ Screens: `docs/screens/roads/`.
 - [ ] Needs improvement: generated textures stand in for Lane 2's CC0 sets
       (KTX2, Lane 23). Hook ready.
 
-**Group 2: drains, edges and estate roads (next)**
+**Group 2: drains, edges and estate roads**
 
-- [ ] Gullies every 20 to 30 m on the low side, manholes, inset plaza drains.
-- [ ] Driveways and dropped kerbs; parking bays and loading zones; box hatching.
-- [ ] Estate roads for the residential showcase: curved roads, cul-de-sac
-      turning heads, gated entries with a guardhouse slot, driveways.
+- [x] Gully grates in the gutter every 24 m, kept off crossings and driveways;
+      manholes in lanes and junctions. Tested (`layout.test.ts` "drains"), shot
+      (`docs/screens/roads/junction-*`).
+- [x] Driveways with dropped kerbs (25 mm lip, concrete crossover over the
+      verge, no tactile). Tested ("an estate road"), shot (`estate-*`).
+- [x] Marked bays and double yellow lines by rule on shopping streets; loading
+      boxes as data. Shot (`junction-top`).
+- [x] Box hatching at junctions that ask for it, clipped to the junction.
+      Tested, shot.
+- [x] Estate roads: curved gated road, barrier and guardhouse slot, turning
+      head with filleted kerbs. Tested, shot (`estate-*`).
+- [x] Approved CC0 textures (Poly Haven `clean_asphalt`, `concrete_pavement_02`)
+      as KTX2, streamed after first load, generated maps as fallback. Logged in
+      `ASSETS.csv`. Shot.
+- [ ] Needs improvement: the approved granite tile and grate are not used (tile
+      reads as dark paving; grate has a maker's lettering). Ask Lane 33 for a
+      plain kerb granite and a plain grate.
 
-**Group 3: furniture and signals**
+**Queue, in order (owner Lane 21)**
 
-- [ ] Signal poles and mast arms showing `signalAt`; push buttons; signs
-      (pictograms and numerals); bus shelters; bollards; benches; bins;
-      utility cabinets; bike racks; planters and tree-pit slots (Lane 28);
-      railings. Cars on the road with wheels down (Lane 12's set).
-
-**Group 4: bridges and the elevated road** on the deck generator shared with
-Lane 14 (R-43). **Group 5: roundabouts.**
+1. [ ] Fold Lane 2's ground pass (`packages/world/src/district/kit.ts`,
+       `street.ts`, `ROAD_GROUND`) into the kit: districts draw through
+       `<RoadKit>` (the adapter), one road system, not two.
+2. [ ] The road network across the 3600 by 2400 m city and its twelve districts
+       (`content/city/riverside-layout.ts`), streamed by district.
+3. [ ] Traffic lights on poles and mast arms, heads driven by `signalAt`, push
+       buttons and pedestrian heads at crossings; signal lights in the road's
+       light uniforms (red reflections in the wet).
+4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
+       Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
+       railings; furniture placed by rule.
+5. [ ] Streetlights from the approved Poly Haven `street_lamp_01`/`_02`,
+       decimated, replacing the primitive columns.
+6. [ ] Roundabouts: central island, splitter islands, give-way markings.
+7. [ ] The deck generator (`world/road/deck/`, ROADS.md §8) with Lane 14;
+       bridges and the elevated road on it.
+8. [ ] Cars standing on the road with wheels down (Lane 12's set) in the
+       harness and in parking bays.
+9. [ ] Night lighting through Lane 2's pipeline (bloom on lamp heads).
+10. [ ] Tree pits and planting slots, filled once Lane 28 delivers.
+11. [ ] Footstep surfaces from the kit's layout (with Lane 16).
 
 **Old-look leftovers in the street (owner Lane 21 unless named)**
 

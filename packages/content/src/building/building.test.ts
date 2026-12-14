@@ -71,7 +71,10 @@ describe('the portals between them', () => {
       expect(interior, `${portal.id}: ${portal.from} has no interior`).not.toBeNull();
       const object = interior?.objects.find((candidate) => candidate.id === portal.objectId);
       expect(object, `${portal.id}: no ${portal.objectId} in ${portal.from}`).toBeDefined();
-      expect(object?.interactAt, `${portal.id}: ${portal.objectId} has nowhere to stand`).toBeDefined();
+      expect(
+        object?.interactAt,
+        `${portal.id}: ${portal.objectId} has nowhere to stand`,
+      ).toBeDefined();
     }
   });
 
@@ -161,7 +164,8 @@ describe('the lift’s own plate', () => {
       for (const to of served) {
         if (from === to) continue;
         const ride = PORTALS.find(
-          (portal) => portal.kind === 'lift' && portal.from === from.place && portal.to === to.place,
+          (portal) =>
+            portal.kind === 'lift' && portal.from === from.place && portal.to === to.place,
         );
         expect(ride, `no lift from ${from.name} to ${to.name}`).toBeDefined();
       }

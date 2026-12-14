@@ -33,7 +33,13 @@
  * for the whole flat — see `mergeParts` in `../shapes.tsx`.
  */
 
-import { PALETTE, PROPS, containerFor, type CavityDef, type InteriorObjectDef } from '@roomate/content';
+import {
+  PALETTE,
+  PROPS,
+  containerFor,
+  type CavityDef,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part, type PartExtra } from '../shapes.tsx';
 
 /**
@@ -255,12 +261,9 @@ function doorFronts(depth: number, height: number, faceX: number, base: number):
       // the sheet's cupboard fronts all have a soft edge catching the light.
       round(PROPS.applianceShade, [faceX, base + height / 2, z], [0.028, tall, wide]),
       // The upright bar of `handle`, laid on its side along the run.
-      cylinder(
-        PROPS.steel,
-        [faceX + out, base + height - 0.13, z],
-        [0.024, 0.024, wide * 0.5],
-        { turn: [Math.PI / 2, 0, 0] },
-      ),
+      cylinder(PROPS.steel, [faceX + out, base + height - 0.13, z], [0.024, 0.024, wide * 0.5], {
+        turn: [Math.PI / 2, 0, 0],
+      }),
     );
   }
   return parts;
@@ -428,11 +431,11 @@ export function kettle(o: InteriorObjectDef): Part[] {
         turn: [0, swing, 0],
       }),
     ),
-    cylinder(PROPS.charcoal, [bar, (foot + bodyTop) / 2 + h * 0.06, -bar], [
-      w * 0.065,
-      w * 0.065,
-      h * 0.52,
-    ]),
+    cylinder(
+      PROPS.charcoal,
+      [bar, (foot + bodyTop) / 2 + h * 0.06, -bar],
+      [w * 0.065, w * 0.065, h * 0.52],
+    ),
   ];
 }
 

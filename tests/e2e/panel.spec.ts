@@ -219,7 +219,9 @@ test('More holds the rest of it, reasons and all', async ({ page }, info) => {
   const sheet = page.getByTestId('panel-sheet');
   await expect(sheet).toBeVisible({ timeout: 10_000 });
   /* Something is in it: More that opens on nothing is the empty panel. */
-  await expect(sheet.locator('[data-testid="panel-row"], [data-testid="panel-refused"]').first()).toBeVisible();
+  await expect(
+    sheet.locator('[data-testid="panel-row"], [data-testid="panel-refused"]').first(),
+  ).toBeVisible();
   await page.screenshot({ path: `${OUT}/panel-more-${size}.png` });
 
   /* Nothing in here is a dead control: a row that cannot be taken is not a

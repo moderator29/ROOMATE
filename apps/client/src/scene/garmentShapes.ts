@@ -72,7 +72,15 @@ function tube(radius: number, length: number, place: Vec3, turn?: Vec3, taper = 
 /** Half a ball: a hood, the crown of a hat, a bobble. */
 function dome(radius: number, place: Vec3, full = false) {
   return at(
-    new SphereGeometry(radius, SEG.round, SEG.dome, 0, Math.PI * 2, 0, full ? Math.PI : Math.PI / 2),
+    new SphereGeometry(
+      radius,
+      SEG.round,
+      SEG.dome,
+      0,
+      Math.PI * 2,
+      0,
+      full ? Math.PI : Math.PI / 2,
+    ),
     place,
   );
 }
@@ -183,7 +191,12 @@ function hem(halfHeight: number, grow = 0): BufferGeometry {
  * millimetres proud of the garment instead of poking out of its waist like
  * a shelf.
  */
-function band(halfHeight: number, shellHalfHeight: number, grow: number, y: number): BufferGeometry {
+function band(
+  halfHeight: number,
+  shellHalfHeight: number,
+  grow: number,
+  y: number,
+): BufferGeometry {
   const taper = 0.95 - (0.05 * y) / shellHalfHeight;
   const rx = (B.halfWidth + grow) * taper;
   const rz = (B.halfDepth + grow) * taper;
@@ -223,11 +236,12 @@ function lid(y: number, up = 1): BufferGeometry {
 
 /** The band of a crossbody bag, from one shoulder to the opposite hip. */
 function sash(): BufferGeometry {
-  return ring(B.halfWidth * 1.02, BG.strap * 0.42, [0, BG.halfHeight * 0.2, B.halfDepth], [
-    Math.PI / 2,
-    0,
-    0.62,
-  ]);
+  return ring(
+    B.halfWidth * 1.02,
+    BG.strap * 0.42,
+    [0, BG.halfHeight * 0.2, B.halfDepth],
+    [Math.PI / 2, 0, 0.62],
+  );
 }
 
 /**
@@ -265,11 +279,12 @@ function arms(): BufferGeometry[] {
 
 /** The glass itself, a disc inside the rim. */
 function lens(side: number, radius: number): BufferGeometry {
-  return tube(radius * 0.94, G.rim * 0.5, [side * G.halfWidth * 0.52, 0, G.stand], [
-    Math.PI / 2,
-    0,
-    0,
-  ]);
+  return tube(
+    radius * 0.94,
+    G.rim * 0.5,
+    [side * G.halfWidth * 0.52, 0, G.stand],
+    [Math.PI / 2, 0, 0],
+  );
 }
 
 /** A leg either side, from the waist down. */
@@ -345,7 +360,13 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       slab(0.07, 0.055, 0.02, [0.085, 0.03, B.halfDepth + 0.022]),
     ],
     trim: [
-      slab(B.halfWidth * 1.5, 0.04, 0.055, [0, B.halfHeight + 0.012, B.halfDepth * 0.34], [0.3, 0, 0]),
+      slab(
+        B.halfWidth * 1.5,
+        0.04,
+        0.055,
+        [0, B.halfHeight + 0.012, B.halfDepth * 0.34],
+        [0.3, 0, 0],
+      ),
       slab(0.022, (B.halfHeight + 0.008) * 2, 0.02, [0, 0, B.halfDepth + 0.018]),
       ...cuffs(S.long, SHOULDER, S.radius * 1.1),
     ],
@@ -494,10 +515,11 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   /* A cloth wrapped round the head and knotted at the back. No bobble. */
   softHat: () => ({
     main: [
-      at(
-        new SphereGeometry(H.radius * 0.94, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2),
-        [0, -H.sink - 0.012, 0],
-      ).scale(1, 0.82, 1),
+      at(new SphereGeometry(H.radius * 0.94, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2), [
+        0,
+        -H.sink - 0.012,
+        0,
+      ]).scale(1, 0.82, 1),
     ],
     trim: [
       dome(H.radius * 0.3, [0, -H.sink + 0.01, -H.radius * 0.88], true),
@@ -559,12 +581,11 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       lid(BG.halfHeight * 0.85),
       lid(-BG.halfHeight * 0.85, -1),
       /* The front pocket, proud of the outside, with a border all round. */
-      slab(
-        BG.halfWidth * 2 * BG.pocket,
-        BG.halfHeight * 0.72,
-        BG.hardware * 2.2,
-        [0, -BG.halfHeight * 0.42, -BG.depth - BG.hardware],
-      ),
+      slab(BG.halfWidth * 2 * BG.pocket, BG.halfHeight * 0.72, BG.hardware * 2.2, [
+        0,
+        -BG.halfHeight * 0.42,
+        -BG.depth - BG.hardware,
+      ]),
       /* A strap over each shoulder, and the grab loop on top. */
       ...straps(),
       ring(
@@ -662,9 +683,7 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       slab(G.halfWidth * 2, G.lens * 2.1, G.rim * 1.6, [0, 0, G.stand]),
       ring(H.radius * 0.94, G.rim * 1.2, [0, 0, G.stand - H.radius * 0.96]),
     ],
-    trim: [
-      slab(G.halfWidth * 1.8, G.lens * 1.5, G.rim, [0, 0, G.stand + G.rim]),
-    ],
+    trim: [slab(G.halfWidth * 1.8, G.lens * 1.5, G.rim, [0, 0, G.stand + G.rim])],
   }),
   /* A loop round the throat and two tails down the front, banded in the
      second colour the way the sheet stripes its own. */

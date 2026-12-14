@@ -13,7 +13,12 @@
  */
 
 import { z } from 'zod';
-import { characterIdSchema, playerNameSchema, roomCodeSchema, sessionIdSchema } from './protocol.js';
+import {
+  characterIdSchema,
+  playerNameSchema,
+  roomCodeSchema,
+  sessionIdSchema,
+} from './protocol.js';
 
 /** The room name for a shared public place: the street, the square, a shop. */
 export const PLACE_ROOM = 'place';

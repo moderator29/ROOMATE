@@ -93,10 +93,9 @@ describe('the street’s own parked cars', () => {
       for (const record of LAYOUT.dressing) {
         if (record.kind !== 'car') continue;
         const away = Math.hypot(record.x - door.entrance.x, record.z - door.entrance.z);
-        expect(
-          away,
-          `a car is parked on ${door.place ?? door.id}'s doorstep`,
-        ).toBeGreaterThan(MARKET_ROW.grid.pavement + 3);
+        expect(away, `a car is parked on ${door.place ?? door.id}'s doorstep`).toBeGreaterThan(
+          MARKET_ROW.grid.pavement + 3,
+        );
       }
     }
   });

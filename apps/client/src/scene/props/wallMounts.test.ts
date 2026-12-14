@@ -12,7 +12,9 @@ import { hiddenOnCutWalls, WALL_MOUNTED } from './wallMounts.ts';
 
 const SOUTH: WallDef = { id: 'wall-south', from: [0, 9], to: [12, 9], kind: 'low', thickness: 0.2 };
 
-function object(over: Partial<InteriorObjectDef> & Pick<InteriorObjectDef, 'id' | 'kind'>): InteriorObjectDef {
+function object(
+  over: Partial<InteriorObjectDef> & Pick<InteriorObjectDef, 'id' | 'kind'>,
+): InteriorObjectDef {
   return {
     room: 'living',
     x: 6,
@@ -43,14 +45,46 @@ describe('hiddenOnCutWalls', () => {
   });
 
   it('keeps the sofa standing against the cut wall', () => {
-    const sofa = object({ id: 'sofa', kind: 'sofa', width: 2, depth: 0.9, height: 0.8, solid: true });
+    const sofa = object({
+      id: 'sofa',
+      kind: 'sofa',
+      width: 2,
+      depth: 0.9,
+      height: 0.8,
+      solid: true,
+    });
     expect(hiddenOnCutWalls([sofa], [SOUTH]).size).toBe(0);
   });
 
   it('takes what was standing on a dropped shelf with it', () => {
-    const shelf = object({ id: 'shelf-south', kind: 'shelf', width: 1.2, depth: 0.3, height: 0.05, elevation: 1.68 });
-    const mug = object({ id: 'mug-shelf', kind: 'mug', x: 6.2, z: 8.9, width: 0.1, depth: 0.1, height: 0.1, elevation: 1.73 });
-    const floorMug = object({ id: 'mug-table', kind: 'mug', x: 3, z: 3, width: 0.1, depth: 0.1, height: 0.1, elevation: 0.75 });
+    const shelf = object({
+      id: 'shelf-south',
+      kind: 'shelf',
+      width: 1.2,
+      depth: 0.3,
+      height: 0.05,
+      elevation: 1.68,
+    });
+    const mug = object({
+      id: 'mug-shelf',
+      kind: 'mug',
+      x: 6.2,
+      z: 8.9,
+      width: 0.1,
+      depth: 0.1,
+      height: 0.1,
+      elevation: 1.73,
+    });
+    const floorMug = object({
+      id: 'mug-table',
+      kind: 'mug',
+      x: 3,
+      z: 3,
+      width: 0.1,
+      depth: 0.1,
+      height: 0.1,
+      elevation: 0.75,
+    });
     const hidden = hiddenOnCutWalls([shelf, mug, floorMug], [SOUTH]);
     expect(hidden).toEqual(new Set(['shelf-south', 'mug-shelf']));
   });

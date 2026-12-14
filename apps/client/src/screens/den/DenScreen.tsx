@@ -16,12 +16,7 @@
 
 import { useState } from 'react';
 import { Flame, ShieldCheck } from 'lucide-react';
-import {
-  MILEPOSTS,
-  formatNumber,
-  t,
-  type DenRow,
-} from '@roomate/content';
+import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
 import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
 import { Button, Meter, Panel, Screen, Sheet, cx } from '../../ui/index.ts';
 import { ProgressRing } from '../../hud/ProgressRing.tsx';
@@ -76,9 +71,7 @@ export function DenScreen(): React.JSX.Element {
       case 'version':
         return t('settings.about.build');
       case 'handle':
-        return handle === null
-          ? t('den.read.unset')
-          : t('den.read.handle', { handle });
+        return handle === null ? t('den.read.unset') : t('den.read.handle', { handle });
       case 'daysPlayed':
         return t('den.read.daysPlayed', { days: formatNumber(profile.stats.daysSurvived) });
       case 'level':
@@ -208,7 +201,10 @@ export function DenScreen(): React.JSX.Element {
                 >
                   {handle ?? t('den.unnamed')}
                 </span>
-                <span className={cx(styles.nights, !alive && styles.lapsed)} data-testid="den-nights">
+                <span
+                  className={cx(styles.nights, !alive && styles.lapsed)}
+                  data-testid="den-nights"
+                >
                   <Flame size={14} strokeWidth={2.8} aria-hidden="true" />
                   {profile.streak.days === 0
                     ? t('den.nights.none')
@@ -232,12 +228,12 @@ export function DenScreen(): React.JSX.Element {
                   })}
                 />
                 {/*
-                  * The number alone. The word under it was 11px — below the
-                  * 14px floor CLAUDE.md sets — and a 72px ring has no room
-                  * for both at a legible size. Nothing is lost: the ring
-                  * carries "Level N" as its own label for a screen reader,
-                  * and the bar beneath it is labelled in full.
-                  */}
+                 * The number alone. The word under it was 11px — below the
+                 * 14px floor CLAUDE.md sets — and a 72px ring has no room
+                 * for both at a legible size. Nothing is lost: the ring
+                 * carries "Level N" as its own label for a screen reader,
+                 * and the bar beneath it is labelled in full.
+                 */}
                 <span className={styles.ringNumber} aria-hidden="true">
                   {formatNumber(bar.level)}
                 </span>

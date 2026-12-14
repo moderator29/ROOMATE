@@ -41,7 +41,7 @@ none, and I will not borrow any real country's.
 everywhere in the world. It must not contain any real country's police
 force, uniform, rank, badge, vehicle livery, legal procedure, court, flag,
 crest, motto or place name. No real-world insignia of any kind, and no logos.
-Someone playing this anywhere on earth should recognise the *idea* — someone
+Someone playing this anywhere on earth should recognise the _idea_ — someone
 official turned up, there were consequences — without recognising their own
 country, or anybody else's. Invent it the way the game's money is invented:
 the currency is simply the **Coin**, and that is all it is.
@@ -118,8 +118,8 @@ For each of the six, give me **all** of the following, in this order:
 1. **`id`** — one lowercase word, no spaces, no punctuation. It becomes a
    filename.
 2. **Name** — the character's title in the game, in the style of the
-   existing cast: *The Boss*, *The Bill-Payer*, *The Freeloader*, *The
-   Delivery Rider*, *The Shopkeeper*, *The Caretaker*, *The Meter Man*. Note
+   existing cast: _The Boss_, _The Bill-Payer_, _The Freeloader_, _The
+   Delivery Rider_, _The Shopkeeper_, _The Caretaker_, _The Meter Man_. Note
    the pattern: "The" plus a role, never a personal name.
 3. **Who they are** — two sentences, in the game's warm comic voice.
 4. **One line they say too often** — twelve words or fewer, funny, and
@@ -193,7 +193,7 @@ something is ambiguous, choose the funnier and more ordinary option.
    them over. They go into `docs/refs/characters/roster/` as
    `tpose-09-<id>.png` onwards.
 3. Each becomes a job in `tools/meshy/make-characters.ts` on the **`met`**
-   tier: the four clips a character you *meet* actually plays — `idle`,
+   tier: the four clips a character you _meet_ actually plays — `idle`,
    `walk`, `lean`, `stand-use`. 33 credits each, 198 for all six, against
    222 remaining. That is the whole budget, so six is the number.
 4. Meshy returns a rigged, animated `.glb` per character. They are

@@ -1,8 +1,8 @@
 # The honest platform audit — 2026-12-09
 
-> The founder, 9 December: *"get one agent check entire platform and be very
-> honest don't just think what we have is okay"* and *"research if it's 200
-> items or more tell me and get it real"*.
+> The founder, 9 December: _"get one agent check entire platform and be very
+> honest don't just think what we have is okay"_ and _"research if it's 200
+> items or more tell me and get it real"_.
 >
 > This document answers the first half. `docs/prompts/experience-sheets-brief.md`
 > answers the second. **The number is 315 new items, 60 of them already
@@ -29,7 +29,7 @@ project.
 
 ### 0.1 The game is not multiplayer, and the deploy command removes it
 
-`CLAUDE.md` line 3 opens: *"3D multiplayer browser life sim."* The shipped
+`CLAUDE.md` line 3 opens: _"3D multiplayer browser life sim."_ The shipped
 game has no networking in it at all.
 
 The whole network layer lives behind a second HTML entry, `net.html`, and
@@ -37,7 +37,7 @@ that entry is **excluded from the production build on purpose**:
 
 - `apps/client/vite.config.ts:39` — `const withHarness = process.env['ROOMATE_HARNESS'] !== 'off'`
 - `apps/client/vite.config.ts:42-45` — `net` is added to the Rollup inputs only `if (withHarness)`
-- `apps/client/vite.config.ts:35` — the comment says `build:web` sets `ROOMATE_HARNESS=off` and *"which is the command Vercel runs"*
+- `apps/client/vite.config.ts:35` — the comment says `build:web` sets `ROOMATE_HARNESS=off` and _"which is the command Vercel runs"_
 
 `NetGame` is reachable from exactly one place — `apps/client/src/net/main.tsx:19`,
 the harness page. The game shell (`apps/client/src/app/Router.tsx`) never
@@ -55,8 +55,8 @@ present, because the player never sees the page it lives on.**
 
 ### 0.2 Three of the four districts are four lines of data each
 
-The founder's brief asked whether the districts *"differ in content, or are
-one experience with different scenery"*. Neither. Three of them do not exist.
+The founder's brief asked whether the districts _"differ in content, or are
+one experience with different scenery"_. Neither. Three of them do not exist.
 
 `packages/content/src/city/places.ts:341-366` is the whole of Lampside, The
 Green and Saltmere: an id, a name, a one-line blurb, an x/z position, a width
@@ -68,13 +68,14 @@ Only `SEED_DISTRICT` (Market Row) is generated:
 `apps/client/src/world/marketRow.ts:14` — `generateDistrict(MARKET_ROW)` is
 called once, on one constant. There is no second call anywhere in the client.
 
-This is *correct per the directive* — `docs/DIRECTIVE.md` §17 says deeper
+This is _correct per the directive_ — `docs/DIRECTIVE.md` §17 says deeper
 before wider and names this exact decision. The honest part is that it means
 **ROOMATE has one district, one street, one building, five interiors and
 seven shops**, and any document or plan that speaks of four districts is
 describing a map legend, not a game.
 
 Interiors that exist, in full — this is the entire set:
+
 - `packages/content/src/apartment/flat-3b.ts` — Flat 3B
 - `packages/content/src/building/number-14.ts:187` — ground floor landing
 - `packages/content/src/building/number-14.ts:257` — third floor landing
@@ -95,17 +96,17 @@ This is the one that should change the next piece of work.
 Measured directly out of the glTF files (`node`, JSON chunk, animation and
 node names):
 
-| File | Clips | Count |
-|---|---|---|
-| `boss.glb` | idle, walk, run, sit, lie, scrub, reach, stand-use, lean, eat | 10 |
-| `billpayer.glb` | same ten | 10 |
-| `freeloader.glb` | same ten | 10 |
-| `caretaker.glb` | idle, walk, stand-use, lean | **4** |
-| `cook.glb` | idle, walk, stand-use, lean | **4** |
-| `meterreader.glb` | idle, walk, stand-use, lean | **4** |
-| `rider.glb` | idle, walk, stand-use, lean | **4** |
-| `server.glb` | idle, walk, stand-use, lean | **4** |
-| `shopkeeper.glb` | idle, walk, stand-use, lean | **4** |
+| File              | Clips                                                         | Count |
+| ----------------- | ------------------------------------------------------------- | ----- |
+| `boss.glb`        | idle, walk, run, sit, lie, scrub, reach, stand-use, lean, eat | 10    |
+| `billpayer.glb`   | same ten                                                      | 10    |
+| `freeloader.glb`  | same ten                                                      | 10    |
+| `caretaker.glb`   | idle, walk, stand-use, lean                                   | **4** |
+| `cook.glb`        | idle, walk, stand-use, lean                                   | **4** |
+| `meterreader.glb` | idle, walk, stand-use, lean                                   | **4** |
+| `rider.glb`       | idle, walk, stand-use, lean                                   | **4** |
+| `server.glb`      | idle, walk, stand-use, lean                                   | **4** |
+| `shopkeeper.glb`  | idle, walk, stand-use, lean                                   | **4** |
 
 Three facts follow, and all three are load-bearing:
 
@@ -121,19 +122,19 @@ Three facts follow, and all three are load-bearing:
 2. **Six of the nine characters cannot sit down.** The civic cast has no
    `sit`, no `lie`, no `run`, no `scrub`, no `reach`, no `eat`. A shopkeeper
    can stand, walk, use something and lean. The reference index's lesson 4
-   (four of fifteen references) is *several different things happening at
-   once in one room* — six of our nine characters can do two of them.
+   (four of fifteen references) is _several different things happening at
+   once in one room_ — six of our nine characters can do two of them.
 
 3. **The rig cannot make a face.** `boss.glb` has 30 nodes and they are all
    torso and limb bones: `Hips, Spine, Spine1, Spine2, Neck, Head,
-   HeadTop_End, headfront, Shoulders, Arms, ForeArms, Hands,
-   HandMiddle4 (one tip each), UpLegs, Legs, Feet, ToeBase, Toe_End`. No
+HeadTop_End, headfront, Shoulders, Arms, ForeArms, Hands,
+HandMiddle4 (one tip each), UpLegs, Legs, Feet, ToeBase, Toe_End`. No
    jaw, no eyes, no brow, no ears, **no tail bone**, no fingers, and
    `morph targets: 0`.
 
    So "expressive characters" cannot mean expression on the face. It can
    only mean (a) body silhouette from the 28 usable bones, and (b) marks
-   drawn above the head. That is *lucky*, because above-the-head is exactly
+   drawn above the head. That is _lucky_, because above-the-head is exactly
    what nine of the founder's fifteen references teach
    (`docs/refs/experience/00-REFERENCE-INDEX.md`, lesson 1) — but it is luck,
    not a plan, and it needs writing down before anybody briefs a face.
@@ -151,12 +152,12 @@ under the 12,000 in `CLAUDE.md` §9 with 1,450 to spare.
 
 ## 1. The four districts
 
-| District | Content | Honest status |
-|---|---|---|
+| District   | Content                                                                                        | Honest status                                 |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | Market Row | one generated layout, 8 blocks, 7 venues, 1 building with 3 of 6 floors, 1 built shop interior | **partially implemented** — the only district |
-| Lampside | `places.ts:341-348`: a name, a line, a position, a size | **missing** |
-| The Green | `places.ts:350-357`: a name, a line, a position, a size | **missing** |
-| Saltmere | `places.ts:359-366`: a name, a line, a position, a size | **missing** |
+| Lampside   | `places.ts:341-348`: a name, a line, a position, a size                                        | **missing**                                   |
+| The Green  | `places.ts:350-357`: a name, a line, a position, a size                                        | **missing**                                   |
+| Saltmere   | `places.ts:359-366`: a name, a line, a position, a size                                        | **missing**                                   |
 
 They are honestly labelled `'listed'` and the map draws them as named tiles
 with a reason for being shut, which is the mechanism the world directive
@@ -207,7 +208,7 @@ it does not go out of doors.
 Triangles, since a frame rate cannot be quoted: the street draws **419k–445k
 by day and 416k–429k at night** at 844x390
 (`docs/screens/street/cost-844x390.json`). Nine raccoons at 10,550 each is
-95k, so the street's geometry is where the triangles are, and more *copies*
+95k, so the street's geometry is where the triangles are, and more _copies_
 of an existing shape are the cheap kind of growth.
 
 The flat measures roughly 125–139 and **has no published budget at all** —
@@ -238,6 +239,7 @@ the grocer has an inside (`places.ts:76-78`, and the single `InteriorDef` in
 
 Two separate character systems, at two fidelities, which is a real
 architectural fact and not a criticism:
+
 - The rigged glTF raccoons: `apps/client/src/scene/CharacterRig.tsx` (578
   lines), skinned, mixer-driven, gesture-layered.
 - The instanced crowd: `apps/client/src/world/life/Crowd.tsx` — capsule
@@ -248,8 +250,8 @@ architectural fact and not a criticism:
 The crowd's only behaviour is `AgentActivity` at
 `packages/sim/src/ai/types.ts:15` — **`'idle' | 'walking' | 'using'`**.
 Three states for the whole population. Nobody in the city can sit, talk,
-watch, queue, react or gather. `docs/STUDY.md` says *"a background character
-without a verb is scenery"*; by its own test, the entire crowd is scenery
+watch, queue, react or gather. `docs/STUDY.md` says _"a background character
+without a verb is scenery"_; by its own test, the entire crowd is scenery
 that walks.
 
 Four crowd kinds exist (`crowd.ts:623-704`): raccoon (weight 30), townsfolk
@@ -278,17 +280,17 @@ loop it already has — today a raccoon arrives at a chair and is simply in the
 31 files in `apps/client/public/assets/audio/`, totalling about 420 KB. Six
 room tones, seven footstep variants, a day grade, and the interface set.
 
-| Layer | File | Mounted where | Honest status |
-|---|---|---|---|
-| Footsteps, 4 surfaces, walk + run | `audio/Footsteps.tsx` | flat only (`FlatGame.tsx:437`, `NetGame.tsx:116`) | **working indoors, missing outdoors** |
-| Room tone, per room | `audio/RoomTone.tsx` | flat only (`FlatGame.tsx:438`) | working |
-| Street bed, by hour and weather | `audio/useCityTone.ts` | the shell (`Router.tsx:205`) | **working** |
-| Rain bed | same, `cityTone.ts:66` | the shell | working |
-| Reverb per room | `audio/reverb.ts` | — | working |
-| Interface sounds, 12 | `audio/sounds.ts` | throughout | working |
-| Voices, barks, any character sound | — | — | **missing entirely** |
-| Venue ambience, crowd murmur | — | — | **missing** |
-| Music | — | — | **missing** |
+| Layer                              | File                   | Mounted where                                     | Honest status                         |
+| ---------------------------------- | ---------------------- | ------------------------------------------------- | ------------------------------------- |
+| Footsteps, 4 surfaces, walk + run  | `audio/Footsteps.tsx`  | flat only (`FlatGame.tsx:437`, `NetGame.tsx:116`) | **working indoors, missing outdoors** |
+| Room tone, per room                | `audio/RoomTone.tsx`   | flat only (`FlatGame.tsx:438`)                    | working                               |
+| Street bed, by hour and weather    | `audio/useCityTone.ts` | the shell (`Router.tsx:205`)                      | **working**                           |
+| Rain bed                           | same, `cityTone.ts:66` | the shell                                         | working                               |
+| Reverb per room                    | `audio/reverb.ts`      | —                                                 | working                               |
+| Interface sounds, 12               | `audio/sounds.ts`      | throughout                                        | working                               |
+| Voices, barks, any character sound | —                      | —                                                 | **missing entirely**                  |
+| Venue ambience, crowd murmur       | —                      | —                                                 | **missing**                           |
+| Music                              | —                      | —                                                 | **missing**                           |
 
 The silence that matters for the founder's ask: **a social game with no
 voice at all.** Not speech — a bark, a hum, a laugh pip under a reaction
@@ -303,14 +305,14 @@ The brief said to assume more documents are wrong. Three are.
 
 The table at the end, dated 2026-12-08:
 
-| It says | What is actually there |
-|---|---|
-| "Sound — **Not started.**" | 31 audio files, a bus with per-room reverb and a day grade, footsteps on four surfaces, six room tones, and a street bed driven by the hour and the weather. `apps/client/src/audio/` is 1,180 lines across 15 files. |
-| "City density and traffic — **Weakest.** A kerb, a pavement, one vehicle." | Traffic with lanes (`apps/client/src/world/transit/traffic.ts` → `packages/sim/src/transit/traffic.ts`, 592 lines), a parked fleet, a drivable vehicle, an instanced crowd of four kinds, and seven street-furniture pieces. It is now among the *strongest* parts of the build. |
-| "We have night; we have nothing else." | Three weathers with fog, lamp and crowd-density effects: `packages/content/src/city/crowd.ts:390-443`. |
+| It says                                                                    | What is actually there                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Sound — **Not started.**"                                                 | 31 audio files, a bus with per-room reverb and a day grade, footsteps on four surfaces, six room tones, and a street bed driven by the hour and the weather. `apps/client/src/audio/` is 1,180 lines across 15 files.                                                            |
+| "City density and traffic — **Weakest.** A kerb, a pavement, one vehicle." | Traffic with lanes (`apps/client/src/world/transit/traffic.ts` → `packages/sim/src/transit/traffic.ts`, 592 lines), a parked fleet, a drivable vehicle, an instanced crowd of four kinds, and seven street-furniture pieces. It is now among the _strongest_ parts of the build. |
+| "We have night; we have nothing else."                                     | Three weathers with fog, lamp and crowd-density effects: `packages/content/src/city/crowd.ts:390-443`.                                                                                                                                                                           |
 
-The same file's §A says *"Our street has a kerb and one vehicle"* and
-*"right now our street is a stage set with nothing behind it."* Both were
+The same file's §A says _"Our street has a kerb and one vehicle"_ and
+_"right now our street is a stage set with nothing behind it."_ Both were
 true when written and are not true now. A lane briefed off this file would
 rebuild things that exist.
 
@@ -320,15 +322,15 @@ street and the sound are unstarted.
 
 ### 7.2 `docs/prompts/asset-sheets-brief.md` — the prop counts are stale
 
-- Line 13: *"The sofa in the flat is seven primitives."* Still true
+- Line 13: _"The sofa in the flat is seven primitives."_ Still true
   (`apps/client/src/scene/props/kinds/living.ts`).
-- The briefing I was given said *"~45 object kinds across ~1,300 lines"*.
+- The briefing I was given said _"~45 object kinds across ~1,300 lines"_.
   The registry has **48** (`apps/client/src/scene/props/registry.ts:22-77`,
   47 kinds plus `mess`, which fans out to 15 states) and `kinds/` is **2,242
   lines**, not 1,300. The file has grown 70% past the number being quoted
   at lanes.
-- Line 28: *"222 credits remain and 198 are earmarked for the six civic
-  characters."* The six civic characters are **built and in the repo**
+- Line 28: _"222 credits remain and 198 are earmarked for the six civic
+  characters."_ The six civic characters are **built and in the repo**
   (`caretaker, cook, meterreader, rider, server, shopkeeper`, all dated
   7 December). The credit sentence is describing a plan that has already
   happened, and nothing in the repo says what the balance is now. Anybody
@@ -350,18 +352,18 @@ Both came from the coordinator, both were offered as verified, and **one of
 them is out of date.** Recording it because the standing rule is that a
 load-bearing claim is worth nothing until somebody opens the file.
 
-- *"A personality is four numbers of per-hour need drift and nothing else —
-  no dialogue, no reactions, no gestures, no behaviour."* **Half true.**
+- _"A personality is four numbers of per-hour need drift and nothing else —
+  no dialogue, no reactions, no gestures, no behaviour."_ **Half true.**
   The file is four numbers. But `packages/content/src/temperament.ts` is 286
   lines of per-personality dialogue, tone and worth, and
   `packages/content/src/interactions.ts:185-195` already weights the idle
   gestures by personality and is wired. §11.1 has the detail.
-- *"`packages/sim/src/ai/memory.ts` holds grievances only: a bounded
-  decaying list, with no memory of a good moment."* **Out of date.** Fondness
+- _"`packages/sim/src/ai/memory.ts` holds grievances only: a bounded
+  decaying list, with no memory of a good moment."_ **Out of date.** Fondness
   is in that file — `liveFondness`, `fondnessCount`, `addFondness`,
   `hasFondness`, `memoryBalance` at lines 101-150 — and its own comment at
   line 90 says so in the past tense. What is true, and worse, is that
-  nothing in the game ever *calls* `addFondness`. §11.1.
+  nothing in the game ever _calls_ `addFondness`. §11.1.
 
 The pattern worth naming: on this project the documents and the briefings
 run behind the code, not ahead of it. Four of the five stale claims found
@@ -373,20 +375,21 @@ costs a lane a day.
 
 ### 7.5 One rule the repo already breaks, for the coordinator to settle, not me
 
-My own brief carried the rule: *"No text, letters, numbers, logos or brands
+My own brief carried the rule: _"No text, letters, numbers, logos or brands
 baked into any geometry — a glyph cut into geometry is a language and a
-language is a country."*
+language is a country."_
 
 The repo cuts glyphs into geometry in two places, on purpose, with a comment
 explaining why:
+
 - `packages/content/src/building/neighbours.ts:169-174` — `DOOR_PLATES`:
   `'3A'`, `'3B'`, `'3C'`, `'5C'`, built as blocks by `numberPlate` at
   `apps/client/src/scene/props/kinds/walls.ts:313-343` via `plateGlyph`.
 - `packages/content/src/building/lift.ts:89-93` — `LIFT_INDICATORS`:
   `'G'`, `'3'`, `'5'`, built at
   `apps/client/src/scene/props/kinds/building.ts:178,199`. The comment at
-  `lift.ts:85-88` argues the case: *"the one place in the building a number
-  is worth reading."*
+  `lift.ts:85-88` argues the case: _"the one place in the building a number
+  is worth reading."_
 
 Nothing guards it: `tools/guards/naming.test.ts` reads documents for product
 names, and `packages/world/src/neutrality.test.ts` bans countries, cities,
@@ -403,7 +406,7 @@ glyph anywhere.
 **About 72 screen and screen-part files, 13,819 lines**
 (`apps/client/src/screens/`). The router has 31 routes
 (`apps/client/src/app/Router.tsx:56-...`) and the comment at line 55 says
-*"Every route has one; there is no fallback"*, which checked out.
+_"Every route has one; there is no fallback"_, which checked out.
 
 None of them is a lorem-ipsum shell. I looked for the usual tells — no
 "coming soon", no debug strings, `EmptyState` used properly with real
@@ -416,7 +419,7 @@ Two are honestly named wrong:
   `useHouseholdTable()` (line 43) and ranks the three roommates of your own
   flat on chores, coins, days and tidiness. There is no other player in it
   and no server call. `docs/DIRECTIVE.md` §6 asks for ranking that is
-  *"competitive between players"*. This is a household scoreboard with a
+  _"competitive between players"_. This is a household scoreboard with a
   trophy icon on it. **Status: working as built, mislabelled against the
   directive.**
 - **`FriendsScreen.tsx` is a household list.** `useHousehold()` at line 80,
@@ -426,7 +429,7 @@ Two are honestly named wrong:
 
 ## 9. Multiplayer
 
-See §0.1 for the fact that it is not shipped. What it *would* synchronise,
+See §0.1 for the fact that it is not shipped. What it _would_ synchronise,
 if it were, is small and worth knowing before anyone plans on it —
 `apps/server/src/rooms/schema.ts` in full:
 
@@ -477,11 +480,11 @@ cheapest to fix — no art, no design, no new simulation.
 
 ### 11.1 The personality-and-memory response engine is orphaned
 
-I was told this session that *"a personality in
+I was told this session that _"a personality in
 `packages/content/src/personalities.ts` is four numbers of per-hour need
 drift and nothing else — no dialogue, no reactions, no gestures, no
-behaviour"*, and that *"`packages/sim/src/ai/memory.ts` holds grievances
-only… with no memory of a good moment"*. I checked both. **Half of it is
+behaviour"_, and that _"`packages/sim/src/ai/memory.ts` holds grievances
+only… with no memory of a good moment"_. I checked both. **Half of it is
 right and half of it is out of date**, and the true version is more
 interesting than either.
 
@@ -490,6 +493,7 @@ drift numbers. That file is tuning and nothing else
 (`packages/content/src/personalities.ts:27-62`).
 
 **But a personality is not only that file.** Three other things read it:
+
 - `packages/content/src/interactions.ts:185-195` — `GESTURES.byPersonality`
   weights the six idle gestures. A messy raccoon scratches; a hustler cannot
   stand still. **Wired and working.**
@@ -503,28 +507,28 @@ drift numbers. That file is tuning and nothing else
 **And `memory.ts` holds fondness.** `liveFondness`, `fondnessCount`,
 `addFondness`, `hasFondness` and `memoryBalance`
 (`packages/sim/src/ai/memory.ts:101-150`). The comment at line 90 even says
-it in the past tense: *"now that was all memory was: a bounded, decaying
-list of complaints."* So the good-moment half exists.
+it in the past tense: _"now that was all memory was: a bounded, decaying
+list of complaints."_ So the good-moment half exists.
 
 **Here is the actual problem.** Grep every symbol for a caller outside its
 own file and its own test:
 
-| Symbol | Called from |
-|---|---|
-| `addGrievance` | `packages/sim/src/ai/agents.ts` — **wired** |
-| `hasGrievance` | `packages/sim/src/ai/agents.ts` — **wired** |
+| Symbol               | Called from                                  |
+| -------------------- | -------------------------------------------- |
+| `addGrievance`       | `packages/sim/src/ai/agents.ts` — **wired**  |
+| `hasGrievance`       | `packages/sim/src/ai/agents.ts` — **wired**  |
 | `adjustRelationship` | `agents.ts`, `ai/crowd/crowd.ts` — **wired** |
-| `respondTo` | **nothing. Its own test, and two comments.** |
-| `moodAfter` | **nothing.** |
-| `fondnessFrom` | **nothing.** |
-| `addFondness` | **nothing but `respond.test.ts`.** |
-| `memoryBalance` | **nothing but `respond.test.ts`.** |
+| `respondTo`          | **nothing. Its own test, and two comments.** |
+| `moodAfter`          | **nothing.**                                 |
+| `fondnessFrom`       | **nothing.**                                 |
+| `addFondness`        | **nothing but `respond.test.ts`.**           |
+| `memoryBalance`      | **nothing but `respond.test.ts`.**           |
 
 `packages/sim/src/index.ts:35` exports the whole of `respond.js` to the
 world and no client file, no screen, no HUD and no server room imports it.
 
 **So the honest statement, which is neither the directive's nor the one I
-was handed:** the simulation remembers a slight and acts on it; it *can*
+was handed:** the simulation remembers a slight and acts on it; it _can_
 remember a kindness and **nothing in the game ever records one**. 286 lines
 of personality dialogue are written, tested and unreachable. A roommate has
 a temperament, a tone and an answer for every approach, and there is no
@@ -545,8 +549,8 @@ of the new brief.
 
 ## 12. The one thing worth building that needs no art at all
 
-Lesson 7 of the reference index (reference 16): *the game states why a
-character acted, in one plain line beside the act.*
+Lesson 7 of the reference index (reference 16): _the game states why a
+character acted, in one plain line beside the act._
 
 **It needs nothing drawn, and since this audit began another lane has
 written the simulation half too.** `packages/sim/src/ai/reason.ts:96` —
@@ -555,6 +559,7 @@ raccoon's own personality. **Its only caller is its own test.** So the item
 is no longer "build it": it is "connect it".
 
 Every input already exists:
+
 - the need that fired: `packages/sim/src/ai/decide.ts` scores from need
   pressure, hour, personality and mood
 - the grievance that coloured it: `packages/sim/src/ai/memory.ts`, wired
@@ -583,17 +588,17 @@ done this week, it should be this one.**
 
 ## 13. The number, in one place
 
-| | Items |
-|---|---|
-| Already briefed by `docs/prompts/asset-sheets-brief.md` | 450 |
-| — of those, drawn and in `docs/refs/props/` | 165 |
-| — of those, built as prop kinds | 48 |
-| **Genuinely new, not covered by that brief** | **255** |
-| Gross visual material the game needs | **705** |
+|                                                         | Items   |
+| ------------------------------------------------------- | ------- |
+| Already briefed by `docs/prompts/asset-sheets-brief.md` | 450     |
+| — of those, drawn and in `docs/refs/props/`             | 165     |
+| — of those, built as prop kinds                         | 48      |
+| **Genuinely new, not covered by that brief**            | **255** |
+| Gross visual material the game needs                    | **705** |
 
 The 255 is 17 sheets of 15, and it is not more props. It is poses, marks,
 people, seating modules, staging plates and venue plans — the five
 categories the 450-prop brief explicitly does not contain. The working is in
 `docs/prompts/experience-sheets-brief.md` §0, including which of the existing
-30 batches already cover social-venue *fittings* (batches 17, 18, 19 and 29
+30 batches already cover social-venue _fittings_ (batches 17, 18, 19 and 29
 — 60 items) so that nobody briefs them twice.

@@ -21,28 +21,28 @@ has something to compile against. If Lane D would rather own it, move it into
 type MapLevel = 'world' | 'city' | 'district' | 'building';
 
 interface MapPlace {
-  id: string;                 // stable, unique across the world
-  kind: string;               // 'city' | 'district' | 'building' | 'unit' | 'room' | ...
-  level: MapLevel;            // which view this place belongs to
-  parentId: string | null;    // the place it sits inside
-  name: string;               // player-facing, already localised by the source
-  line: string;               // one line, twelve words or fewer
-  reachable: boolean;         // false means scenery, never a destination
-  rect: { x: [number, number]; z: [number, number] } | null;  // footprint on the parent's plan
-  at: { x: number; z: number } | null;                        // a point, when there is no footprint
-  hasInside: boolean;         // true when this place can be opened
+  id: string; // stable, unique across the world
+  kind: string; // 'city' | 'district' | 'building' | 'unit' | 'room' | ...
+  level: MapLevel; // which view this place belongs to
+  parentId: string | null; // the place it sits inside
+  name: string; // player-facing, already localised by the source
+  line: string; // one line, twelve words or fewer
+  reachable: boolean; // false means scenery, never a destination
+  rect: { x: [number, number]; z: [number, number] } | null; // footprint on the parent's plan
+  at: { x: number; z: number } | null; // a point, when there is no footprint
+  hasInside: boolean; // true when this place can be opened
 }
 
 interface MapView {
   level: MapLevel;
-  parent: MapPlace | null;    // the place being looked inside
-  width: number;              // plan extents, in the units the rects use
+  parent: MapPlace | null; // the place being looked inside
+  width: number; // plan extents, in the units the rects use
   depth: number;
   places: readonly MapPlace[];
 }
 
 interface MapSource {
-  levels(): readonly MapLevel[];                                  // only levels you can populate
+  levels(): readonly MapLevel[]; // only levels you can populate
   view(level: MapLevel, parentId?: string | null): MapView | null; // null when there is nothing
 }
 ```
@@ -82,16 +82,16 @@ screen changes when it lands.
 being written, so the adapter is now a known, small piece of work rather than
 a guess. The mapping, field by field:
 
-| `MapPlace` | from `PlaceNode` |
-| --- | --- |
-| `id` | `id` (the full path) |
-| `kind` | `kind` — `city`, `district`, `block`, `building`, `floor`, `unit`, `room` |
-| `parentId` | `parent` |
-| `name`, `line` | `name`, `line` |
-| `reachable` | `status === 'open'` |
-| `rect` | `position` and `size`: `x: [position.x - size.width / 2, position.x + size.width / 2]`, same for `z` with `size.depth` |
-| `at` | `position`, for a place with no footprint |
-| `hasInside` | `children.length > 0` |
+| `MapPlace`     | from `PlaceNode`                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `id` (the full path)                                                                                                   |
+| `kind`         | `kind` — `city`, `district`, `block`, `building`, `floor`, `unit`, `room`                                              |
+| `parentId`     | `parent`                                                                                                               |
+| `name`, `line` | `name`, `line`                                                                                                         |
+| `reachable`    | `status === 'open'`                                                                                                    |
+| `rect`         | `position` and `size`: `x: [position.x - size.width / 2, position.x + size.width / 2]`, same for `z` with `size.depth` |
+| `at`           | `position`, for a place with no footprint                                                                              |
+| `hasInside`    | `children.length > 0`                                                                                                  |
 
 `status: 'listed'` is drawn, dimmed, with its own line, and is never offered
 as a destination: that is how a hundred destinations exist with ten built.
@@ -101,12 +101,12 @@ missing.
 The view's level comes from the **parent's** kind, because a view is the
 inside of one place:
 
-| parent kind | `MapLevel` | what the view holds |
-| --- | --- | --- |
-| `country` | `world` | cities |
-| `city` | `city` | districts |
-| `district`, `block` | `district` | blocks, buildings, businesses |
-| `building`, `floor`, `unit` | `building` | floors, units, rooms |
+| parent kind                 | `MapLevel` | what the view holds           |
+| --------------------------- | ---------- | ----------------------------- |
+| `country`                   | `world`    | cities                        |
+| `city`                      | `city`     | districts                     |
+| `district`, `block`         | `district` | blocks, buildings, businesses |
+| `building`, `floor`, `unit` | `building` | floors, units, rooms          |
 
 `levels()` returns only the levels whose parents actually exist in the graph,
 so an empty City view can never be offered.
@@ -137,7 +137,7 @@ one would be the "empty destination marker" the directive forbids.
 
 ## Neighbouring contracts
 
-- **Shop.** Lane D owns the market as a *place*; Lane B owns the shopping
+- **Shop.** Lane D owns the market as a _place_; Lane B owns the shopping
   interface. One catalogue, one wallet: the catalogue is content data
   (`SHOP_ITEMS`), and the player's purse is `coinsMinor` in
   `apps/client/src/state/profile.ts`. A market place should sell from the

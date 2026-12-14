@@ -113,10 +113,7 @@ export function editsApart(a: string, b: string): number {
  * Returns the trusted name, so the sheet can say which player the typed name
  * is pretending to be rather than only that something is wrong.
  */
-export function lookalikeContact(
-  known: readonly Contact[],
-  typed: string,
-): Contact | undefined {
+export function lookalikeContact(known: readonly Contact[], typed: string): Contact | undefined {
   const name = normaliseUsername(typed);
   // The exact match is checked across the whole list first. Checking it
   // inside the loop meant a busier near-miss earlier in the list accused a

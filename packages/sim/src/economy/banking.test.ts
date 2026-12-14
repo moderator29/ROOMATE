@@ -54,7 +54,12 @@ describe('asking for coins', () => {
 
 describe('paying a request', () => {
   it('moves the coins and marks it paid', () => {
-    const r = payRequest(pending(500), openWallet('tinroof', 2_000, AT), openWallet('pebble', 0), AT);
+    const r = payRequest(
+      pending(500),
+      openWallet('tinroof', 2_000, AT),
+      openWallet('pebble', 0),
+      AT,
+    );
     expect(r.ok).toBe(true);
     if (!r.ok) throw new Error(r.reason);
     expect(r.payer.balanceMinor).toBe(1_500);
@@ -65,7 +70,12 @@ describe('paying a request', () => {
   it('CANNOT BE PAID TWICE', () => {
     // The invariant that costs a player real coins if it is wrong: a tap
     // that double-fires must not pay twice.
-    const first = payRequest(pending(500), openWallet('tinroof', 2_000, AT), openWallet('pebble', 0), AT);
+    const first = payRequest(
+      pending(500),
+      openWallet('tinroof', 2_000, AT),
+      openWallet('pebble', 0),
+      AT,
+    );
     expect(first.ok).toBe(true);
     if (!first.ok) throw new Error(first.reason);
 
@@ -96,7 +106,12 @@ describe('paying a request', () => {
   });
 
   it('refuses when the wallets are not the ones named on it', () => {
-    const r = payRequest(pending(500), openWallet('nobody_here', 9_000, AT), openWallet('pebble', 0), AT);
+    const r = payRequest(
+      pending(500),
+      openWallet('nobody_here', 9_000, AT),
+      openWallet('pebble', 0),
+      AT,
+    );
     expect(r.ok).toBe(false);
     if (r.ok) throw new Error('should have been refused');
     expect(r.reason).toBe(BANK_REFUSAL.notYours);
@@ -108,7 +123,12 @@ describe('turning a request down and taking it back', () => {
     const declined = declineRequest(pending());
     if (!declined.ok) throw new Error(declined.reason);
     expect(declined.request.status).toBe('declined');
-    const after = payRequest(declined.request, openWallet('tinroof', 9_000, AT), openWallet('pebble', 0), AT);
+    const after = payRequest(
+      declined.request,
+      openWallet('tinroof', 9_000, AT),
+      openWallet('pebble', 0),
+      AT,
+    );
     expect(after.ok).toBe(false);
   });
 
@@ -116,7 +136,10 @@ describe('turning a request down and taking it back', () => {
     const cancelled = cancelRequest(pending());
     if (!cancelled.ok) throw new Error(cancelled.reason);
     expect(cancelled.request.status).toBe('cancelled');
-    expect(payRequest(cancelled.request, openWallet('tinroof', 9_000, AT), openWallet('pebble', 0), AT).ok).toBe(false);
+    expect(
+      payRequest(cancelled.request, openWallet('tinroof', 9_000, AT), openWallet('pebble', 0), AT)
+        .ok,
+    ).toBe(false);
   });
 
   it('lapses after a week, and not before', () => {

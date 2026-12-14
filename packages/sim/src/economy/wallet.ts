@@ -26,13 +26,7 @@
 
 /** Why money moved. The interface groups the ledger by these. */
 export type TxnKind =
-  | 'earn'
-  | 'spend'
-  | 'transfer-out'
-  | 'transfer-in'
-  | 'refund'
-  | 'rent'
-  | 'bill';
+  'earn' | 'spend' | 'transfer-out' | 'transfer-in' | 'refund' | 'rent' | 'bill';
 
 /** Which kinds put coins in rather than taking them out. */
 const INCOMING: ReadonlySet<TxnKind> = new Set<TxnKind>(['earn', 'transfer-in', 'refund']);
@@ -275,10 +269,7 @@ export function historyWith(wallet: Wallet, username: string): readonly Txn[] {
 export function ledgerBalances(wallet: Wallet): boolean {
   let running = 0;
   for (const txn of wallet.ledger) {
-    const signed =
-      isIncoming(txn.kind)
-        ? txn.amountMinor
-        : -txn.amountMinor;
+    const signed = isIncoming(txn.kind) ? txn.amountMinor : -txn.amountMinor;
     running += signed;
     if (txn.balanceAfter !== running) return false;
   }

@@ -119,7 +119,10 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
           </span>
           {formatCoinsFull(ECONOMY.rentAmount)}
         </span>
-        <span className={cx(styles.when, pressing && styles.whenSoon)} data-testid="pause-rent-when">
+        <span
+          className={cx(styles.when, pressing && styles.whenSoon)}
+          data-testid="pause-rent-when"
+        >
           {whenLine(reading.dueIn, reading.late)}
         </span>
       </div>

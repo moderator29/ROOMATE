@@ -30,7 +30,9 @@ export function PhoneKey(): React.JSX.Element {
     <button
       type="button"
       className={cx(styles.iconButton, own.key)}
-      aria-label={unread > 0 ? `${t('phone.open')}, ${t('phone.unread', { count: unread })}` : t('phone.open')}
+      aria-label={
+        unread > 0 ? `${t('phone.open')}, ${t('phone.unread', { count: unread })}` : t('phone.open')
+      }
       onClick={() => {
         feedback('open');
         show();

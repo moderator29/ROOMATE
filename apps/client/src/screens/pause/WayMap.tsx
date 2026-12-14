@@ -12,7 +12,6 @@
  * the player.
  */
 
-
 import { ChevronRight } from 'lucide-react';
 import { feedback } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';
@@ -67,4 +66,3 @@ export function WayMap({ onLeave }: WayMapProps): React.JSX.Element {
     </div>
   );
 }
-

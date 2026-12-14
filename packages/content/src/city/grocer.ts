@@ -340,11 +340,7 @@ export const GREEN_CRATE: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [
-    ...shelving(),
-    ...goods(VENUE === undefined ? [] : venueStock(VENUE)),
-    ...FITTINGS,
-  ],
+  objects: [...shelving(), ...goods(VENUE === undefined ? [] : venueStock(VENUE)), ...FITTINGS],
   /* Just inside the door, looking into the shop. Arrival is the place's. */
   spawnPoints: [{ x: 5.2, z: 8.2 }],
 };

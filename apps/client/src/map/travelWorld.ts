@@ -8,11 +8,7 @@
  * place that knows which places the renderer can actually mount.
  */
 
-import {
-  INTERIORS,
-  SEED_DISTRICT,
-  TRAVEL_MODES,
-} from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, TRAVEL_MODES } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import {
   ancestryOf,
@@ -146,7 +142,11 @@ export interface TravelChoice {
  * priced, and refused with a reason, because a fare you cannot pay yet is
  * information and a hidden one is a mystery.
  */
-export function choicesFor(from: string, to: string, balanceMinor: number): readonly TravelChoice[] {
+export function choicesFor(
+  from: string,
+  to: string,
+  balanceMinor: number,
+): readonly TravelChoice[] {
   const modes = TRAVEL_MODES.filter((mode) => modeRuns(mode, from));
   const id = asPlaceId(from);
   const target = asPlaceId(to);
@@ -170,11 +170,7 @@ export function choicesFor(from: string, to: string, balanceMinor: number): read
  * Null when nothing runs from here to there, which is a different sentence
  * from a fare of nothing and has to stay distinguishable.
  */
-export function cheapestWay(
-  from: string,
-  to: string,
-  balanceMinor: number,
-): TravelChoice | null {
+export function cheapestWay(from: string, to: string, balanceMinor: number): TravelChoice | null {
   let best: TravelChoice | null = null;
   for (const choice of choicesFor(from, to, balanceMinor)) {
     if (!choice.offered) continue;

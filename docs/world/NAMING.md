@@ -24,16 +24,16 @@ is never called two things.
 
 ### Money
 
-| Our name | What it is | Never call it |
-| --- | --- | --- |
-| **the Jar** | The wallet screen. The balance lives here. | Wallet, Purse, Balance |
-| **Send** | Coins to another player, by username. | Transfer, Pay |
-| **Ask** | A request for coins from another player. | Request |
-| **the Stash** | Money put by, out of reach of impulse. | Bank, Savings |
-| **the Trail** | The history of every movement, by day. | History, Transactions |
+| Our name          | What it is                                 | Never call it          |
+| ----------------- | ------------------------------------------ | ---------------------- |
+| **the Jar**       | The wallet screen. The balance lives here. | Wallet, Purse, Balance |
+| **Send**          | Coins to another player, by username.      | Transfer, Pay          |
+| **Ask**           | A request for coins from another player.   | Request                |
+| **the Stash**     | Money put by, out of reach of impulse.     | Bank, Savings          |
+| **the Trail**     | The history of every movement, by day.     | History, Transactions  |
 | **Standing jobs** | Payments that repeat: rent, subscriptions. | Standing orders, Bills |
-| **Papers** | The documents a life needs. | Documents, ID |
-| **Coin** | The currency. Invented, global, no symbol. | Any real currency |
+| **Papers**        | The documents a life needs.                | Documents, ID          |
+| **Coin**          | The currency. Invented, global, no symbol. | Any real currency      |
 
 There is no **top-up** and there never will be. Nothing in ROOMATE costs real
 money, so there is no screen that sells coins. The Jar only ever fills with
@@ -43,29 +43,29 @@ someone editing one file.
 
 ### The player
 
-| Our name | What it is | Never call it |
-| --- | --- | --- |
-| **Lights Out** | The card that sums up a day, read before bed. | Wrap the day, Daily summary |
-| **Mileposts** | The milestones already passed, in order. | Your road, Journey |
-| **Nights in** | The run of days played in a row. | Streak |
-| **the Den** | The profile screen: who this raccoon is. | Profile, Account |
-| **the Den book** | Family and who came before. | Legacy, Family tree |
-| **Look** | The character's appearance and outfit. | Avatar, Skin |
-| **Put it down** | Choosing the corner a bought thing stands in. | Place mode, Decorate, Build |
+| Our name         | What it is                                    | Never call it               |
+| ---------------- | --------------------------------------------- | --------------------------- |
+| **Lights Out**   | The card that sums up a day, read before bed. | Wrap the day, Daily summary |
+| **Mileposts**    | The milestones already passed, in order.      | Your road, Journey          |
+| **Nights in**    | The run of days played in a row.              | Streak                      |
+| **the Den**      | The profile screen: who this raccoon is.      | Profile, Account            |
+| **the Den book** | Family and who came before.                   | Legacy, Family tree         |
+| **Look**         | The character's appearance and outfit.        | Avatar, Skin                |
+| **Put it down**  | Choosing the corner a bought thing stands in. | Place mode, Decorate, Build |
 
 ### Work
 
-| Our name | What it is | Never call it |
-| --- | --- | --- |
-| **Work** | The screen that lists what pays today. | Jobs, Careers, Employment |
-| **a shift** | One worked session at a site, at an hour, for a rate. | A gig, a task |
-| **a beat** | One small decision inside a shift. | A minigame, a round |
-| **Odd jobs** | Small one-off errands that need no paperwork. | Side hustle, Microtask |
-| **the Roster** | Standing work: signed on, paid daily, expects you. | Standing jobs, A contract |
-| **the payslip** | What a shift came to, every deduction shown. | Receipt, Summary |
+| Our name        | What it is                                            | Never call it             |
+| --------------- | ----------------------------------------------------- | ------------------------- |
+| **Work**        | The screen that lists what pays today.                | Jobs, Careers, Employment |
+| **a shift**     | One worked session at a site, at an hour, for a rate. | A gig, a task             |
+| **a beat**      | One small decision inside a shift.                    | A minigame, a round       |
+| **Odd jobs**    | Small one-off errands that need no paperwork.         | Side hustle, Microtask    |
+| **the Roster**  | Standing work: signed on, paid daily, expects you.    | Standing jobs, A contract |
+| **the payslip** | What a shift came to, every deduction shown.          | Receipt, Summary          |
 
-**Standing jobs** above are payments that repeat *out* of the Jar. **The
-Roster** is work that repeats *into* it. They are different things and they
+**Standing jobs** above are payments that repeat _out_ of the Jar. **The
+Roster** is work that repeats _into_ it. They are different things and they
 keep different names, so a screen cannot borrow one for the other.
 
 No employer in ROOMATE is a company with a brand. Work happens at a place
@@ -74,28 +74,28 @@ corner — and a job is named after the work, never after who owns it.
 
 ### The world
 
-| Our name | What it is |
-| --- | --- |
-| **the Flat** | Where the player lives. Flat 3B to start. |
-| **the Block** | The building the flat is in, with its neighbours. |
-| **the Round** | One district, walkable end to end. |
-| **the Map** | Four levels: World, City, District, Building. Choosing a place **starts travel**. |
-| **the Frame** | The camera's five stops. Not the map. See `WORLD-DIRECTIVE.md` §2. |
-| **the Larder** | The kitchen screen: what is in, what to cook, what to buy. |
-| **the Shelf** | Dry storage. Holds fourteen things. |
-| **the Chiller** | Cold storage. Holds ten, and keeps them three times as long. |
+| Our name        | What it is                                                                        |
+| --------------- | --------------------------------------------------------------------------------- |
+| **the Flat**    | Where the player lives. Flat 3B to start.                                         |
+| **the Block**   | The building the flat is in, with its neighbours.                                 |
+| **the Round**   | One district, walkable end to end.                                                |
+| **the Map**     | Four levels: World, City, District, Building. Choosing a place **starts travel**. |
+| **the Frame**   | The camera's five stops. Not the map. See `WORLD-DIRECTIVE.md` §2.                |
+| **the Larder**  | The kitchen screen: what is in, what to cook, what to buy.                        |
+| **the Shelf**   | Dry storage. Holds fourteen things.                                               |
+| **the Chiller** | Cold storage. Holds ten, and keeps them three times as long.                      |
 
 ### Life beyond the flat
 
-| Our name | What it is | Never call it |
-| --- | --- | --- |
-| **a Spell** | One stretch of life that takes a raccoon out of the ordinary: ill, out, away, studying. | An event, an episode, a quest |
-| **Life** | The screen: what is catching up with you, what is on tonight, and who is helping. | Status, Health, Activities |
-| **looking after** | What the others do for a raccoon in a Spell. It counts. | Caring, nursing, healing |
-| **the Mend** | Where a properly ill raccoon is seen and kept a day. | A hospital, a clinic, a surgery |
-| **the Tin Lantern** | A room over a shop, sticky floor, one good song. | A club, a bar, a venue name |
-| **the Watchhouse** | A bench, a blanket and a cup of tea, after an incident. | Any real force, station or agency |
-| **the Night Class** | Two evenings a week over the market hall, with an exam. | A school, a college, a university |
+| Our name            | What it is                                                                              | Never call it                     |
+| ------------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
+| **a Spell**         | One stretch of life that takes a raccoon out of the ordinary: ill, out, away, studying. | An event, an episode, a quest     |
+| **Life**            | The screen: what is catching up with you, what is on tonight, and who is helping.       | Status, Health, Activities        |
+| **looking after**   | What the others do for a raccoon in a Spell. It counts.                                 | Caring, nursing, healing          |
+| **the Mend**        | Where a properly ill raccoon is seen and kept a day.                                    | A hospital, a clinic, a surgery   |
+| **the Tin Lantern** | A room over a shop, sticky floor, one good song.                                        | A club, a bar, a venue name       |
+| **the Watchhouse**  | A bench, a blanket and a cup of tea, after an incident.                                 | Any real force, station or agency |
+| **the Night Class** | Two evenings a week over the market hall, with an exam.                                 | A school, a college, a university |
 
 No institution in ROOMATE is a real one. A place a Spell happens at is
 invented, reads international, and is named for what it does.

@@ -99,7 +99,9 @@ describe('memory moves the answer', () => {
 
   it('warms an answer that a good moment is remembered behind', () => {
     const cold = respondTo(input('hustler', 'greet'));
-    const fond = respondTo(input('hustler', 'greet', { fondness: [GOOD, { ...GOOD, objectId: 'kettle' }] }));
+    const fond = respondTo(
+      input('hustler', 'greet', { fondness: [GOOD, { ...GOOD, objectId: 'kettle' }] }),
+    );
     expect(TONE_LADDER.indexOf(fond.tone)).toBeGreaterThan(TONE_LADDER.indexOf(cold.tone));
     expect(fond.warmth).toBeGreaterThan(cold.warmth);
   });
@@ -127,7 +129,9 @@ describe('the loop: a good moment is kept', () => {
     const kept = fondnessFrom(warm, 'gift', 'player', 'mug', 4);
     expect(kept).not.toBeNull();
     expect(kept?.kind).toBe('gave-a-gift');
-    expect(fondnessFrom(respondTo(input('nightowl', 'greet')), 'greet', 'player', '', 4)).toBeNull();
+    expect(
+      fondnessFrom(respondTo(input('nightowl', 'greet')), 'greet', 'player', '', 4),
+    ).toBeNull();
   });
 
   it('does not file a gift that was taken badly', () => {
@@ -154,7 +158,10 @@ describe('determinism and bounds', () => {
   it('gives the same answer twice for the same minute, and varies by minute', () => {
     expect(respondTo(input('chill', 'greet')).line).toBe(respondTo(input('chill', 'greet')).line);
     const spread = new Set(
-      Array.from({ length: 40 }, (_, at) => respondTo(input('chill', 'greet', { minute: 600 + at })).line),
+      Array.from(
+        { length: 40 },
+        (_, at) => respondTo(input('chill', 'greet', { minute: 600 + at })).line,
+      ),
     );
     expect(spread.size).toBeGreaterThan(1);
   });

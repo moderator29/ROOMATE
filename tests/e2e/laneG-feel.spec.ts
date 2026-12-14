@@ -132,9 +132,10 @@ test.describe('game feel', () => {
       travelled(turn[0]!, turn[turn.length - 1]!),
       `turn frames: ${JSON.stringify(turn)}`,
     ).toBeGreaterThan(0.05);
-    expect(turn.every((frame) => frame.pose !== 'idle'), `turn frames: ${JSON.stringify(turn)}`).toBe(
-      true,
-    );
+    expect(
+      turn.every((frame) => frame.pose !== 'idle'),
+      `turn frames: ${JSON.stringify(turn)}`,
+    ).toBe(true);
 
     // --- The stop. The stick is let go while he is at walking pace. ---
     await page.keyboard.down('ArrowUp');
@@ -162,16 +163,14 @@ test.describe('game feel', () => {
     const near = await cameraDistance(page);
     await page.keyboard.press('-');
     const out = await film(page, 'camera-out', size, 3, 700);
-    expect(
-      out[out.length - 1]!.distance,
-      `camera out: ${JSON.stringify(out)}`,
-    ).toBeGreaterThan(near);
+    expect(out[out.length - 1]!.distance, `camera out: ${JSON.stringify(out)}`).toBeGreaterThan(
+      near,
+    );
     await page.keyboard.press('+');
     const back = await film(page, 'camera-in', size, 3, 700);
-    expect(
-      back[back.length - 1]!.distance,
-      `camera in: ${JSON.stringify(back)}`,
-    ).toBeLessThan(out[out.length - 1]!.distance);
+    expect(back[back.length - 1]!.distance, `camera in: ${JSON.stringify(back)}`).toBeLessThan(
+      out[out.length - 1]!.distance,
+    );
 
     // Printed so the numbers behind the frames are in the run's own log.
     console.log(

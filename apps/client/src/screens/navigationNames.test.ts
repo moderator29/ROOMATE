@@ -107,7 +107,9 @@ describe('navigation names', () => {
     const dangling = WAYS.flatMap((group) =>
       group.ways.filter((way) => WAY_TARGETS[way.id] === undefined).map((way) => way.label),
     );
-    expect(dangling, `ways on the pause map with no route behind them: ${dangling.join(', ')}`)
-      .toEqual([]);
+    expect(
+      dangling,
+      `ways on the pause map with no route behind them: ${dangling.join(', ')}`,
+    ).toEqual([]);
   });
 });

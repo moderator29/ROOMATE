@@ -94,9 +94,7 @@ describe('one answer about what a bought thing is', () => {
   it('prefers the corner shop where a thing is on both lists', () => {
     // `coffee-table` is in the showroom; nothing should answer twice with
     // two different prices.
-    const both = PLACEABLES.map((def) => def.itemId).filter(
-      (id) => buyable(id) !== undefined,
-    );
+    const both = PLACEABLES.map((def) => def.itemId).filter((id) => buyable(id) !== undefined);
     for (const id of both) {
       const one = buyable(id);
       const two = buyable(id);

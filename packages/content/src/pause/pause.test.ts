@@ -19,8 +19,7 @@ import { WAYS } from './ways.js';
  * characters and cannot tell a guard from a breach. Two guards watching the
  * same rule should not fail each other.
  */
-const CURRENCY =
-  /[\u0024\u20AC\u00A3\u00A5\u20A9\u20B9\u00A2\u20BD\u20BA\u20A6]/u;
+const CURRENCY = /[\u0024\u20AC\u00A3\u00A5\u20A9\u20B9\u00A2\u20BD\u20BA\u20A6]/u;
 /** Anything pictographic. The interface uses Lucide and the game's own art. */
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 

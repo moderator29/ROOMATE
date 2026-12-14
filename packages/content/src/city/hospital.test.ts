@@ -21,7 +21,9 @@ function everyLine(): string[] {
     ...one.lines.farewell,
   ]);
   const copy = [
-    ...Object.values(MEND_COPY).flatMap((value: unknown) => (typeof value === 'string' ? [value] : [])),
+    ...Object.values(MEND_COPY).flatMap((value: unknown) =>
+      typeof value === 'string' ? [value] : [],
+    ),
     ...Object.values(MEND_COPY.refusal),
     ...Object.values(MEND_COPY.bill),
   ];

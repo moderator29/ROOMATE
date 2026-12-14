@@ -106,7 +106,10 @@ test.describe('Escape on a keyboard', () => {
 
     /* By what the button says, not by a test id: the tile's id carries the
      * line's own number, which belongs to the bag and not to this test. */
-    await page.getByRole('button', { name: /^Look at /i }).first().click();
+    await page
+      .getByRole('button', { name: /^Look at /i })
+      .first()
+      .click();
     const sheet = page.getByTestId('inventory-sheet');
     await expect(sheet).toBeVisible();
 

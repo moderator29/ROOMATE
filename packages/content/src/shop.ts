@@ -460,7 +460,6 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
   },
 ];
 
-
 export function getShopItem(id: string): ShopItemDef | undefined {
   return SHOP_ITEMS.find((item) => item.id === id);
 }

@@ -49,7 +49,7 @@ his expressions and enjoy his animations.
 **A — proportions.** Review height, body proportions, head-to-body
 ratio, leg and arm length, shoulder width, torso, foot size, facial
 proportions, silhouette and animation proportions. Increase overall
-height and presence *modestly* where the current implementation reads
+height and presence _modestly_ where the current implementation reads
 too small. Do not scale indiscriminately, do not stretch vertically, do
 not produce oversized heads, short legs or distorted anatomy. Keep the
 ROOMATE raccoon identity.
@@ -71,8 +71,8 @@ checking every animation, collision capsule, navigation path, seating
 position, door interaction and multiplayer sync.
 
 **D — default presentation.** On entering gameplay the framing should
-say: *this is my character, I am controlling this character inside this
-world.* Offer zoom controls, but make the default excellent without the
+say: _this is my character, I am controlling this character inside this
+world._ Offer zoom controls, but make the default excellent without the
 player touching anything.
 
 **E — acceptance tests.** Before-and-after screenshots of: full-body
@@ -87,13 +87,13 @@ Verified by running the real functions in
 `apps/client/src/scene/cameraFraming.ts` against the tuning in
 `packages/content/src/palette.ts`:
 
-| viewport | framedWidth wants | camera sits at | raccoon | % of height | bound by |
-|---|---|---|---|---|---|
-| phone 844x390 | 4.03 m | **10.00 m** | 60.6 px | **15.5%** | `distanceNear` |
-| phone-small 780x360 | 4.03 m | 10.00 m | 56.0 px | 15.5% | `distanceNear` |
-| tablet 1180x820 | 6.06 m | 10.00 m | 127.4 px | 15.5% | `distanceNear` |
-| desktop 1440x900 | 5.45 m | 10.00 m | 139.9 px | 15.5% | `distanceNear` |
-| upright 390x844 | 18.88 m | 12.00 m | 99.3 px | 11.8% | `distanceMid` |
+| viewport            | framedWidth wants | camera sits at | raccoon  | % of height | bound by       |
+| ------------------- | ----------------- | -------------- | -------- | ----------- | -------------- |
+| phone 844x390       | 4.03 m            | **10.00 m**    | 60.6 px  | **15.5%**   | `distanceNear` |
+| phone-small 780x360 | 4.03 m            | 10.00 m        | 56.0 px  | 15.5%       | `distanceNear` |
+| tablet 1180x820     | 6.06 m            | 10.00 m        | 127.4 px | 15.5%       | `distanceNear` |
+| desktop 1440x900    | 5.45 m            | 10.00 m        | 139.9 px | 15.5%       | `distanceNear` |
+| upright 390x844     | 18.88 m           | 12.00 m        | 99.3 px  | 11.8%       | `distanceMid`  |
 
 **`CAMERA.framedWidth: 5.5` is dead on every playing size.** On all four
 landscape viewports `distanceForAspect` clamps to the `distanceNear`
@@ -174,11 +174,11 @@ bins, street signs, bus stops, parking, building directories, apartment
 nameplates, noticeboards, interior decoration. Every detail visually
 coherent.
 
-*Constraint from `CLAUDE.md` §5 that bites hardest here: no
+_Constraint from `CLAUDE.md` §5 that bites hardest here: no
 country-specific setting, currency, slang, flags or landmarks, and
 `tools/guards/naming.test.ts` plus `packages/world/src/neutrality.test.ts`
 fail the build on a breach. Any sign, poster or notice is geometry or
-texture with no real-world text.*
+texture with no real-world text._
 
 ---
 
@@ -203,7 +203,7 @@ resolve disagreements. Contextual, animated, connected to real state.
 
 ## 5. Multiplayer as the reason to choose ROOMATE
 
-The target line: *"Come online. Let's meet in ROOMATE."*
+The target line: _"Come online. Let's meet in ROOMATE."_
 
 **A — shared homes.** Visiting, house rules, guest permissions, shared
 activities, group photographs, household events, cooking together,
@@ -369,9 +369,9 @@ memories.
 generate fake photographs unrelated to the player's real experience.**
 Privacy controls for shared images.
 
-*Engineering note: a WebGL drawing buffer is cleared once composited, so
+_Engineering note: a WebGL drawing buffer is cleared once composited, so
 a canvas readback returns blank. A real in-game camera has to render to
-a target deliberately, not scrape the canvas after the fact.*
+a target deliberately, not scrape the canvas after the fact._
 
 ---
 
@@ -414,8 +414,8 @@ ambient city sound, UI feedback, music and interaction sounds. Spatial
 audio where appropriate. Independent volume settings and accessibility
 options.
 
-*Known open items: the street has no footsteps and no room tone, and
-footstep cadence does not follow speed.*
+_Known open items: the street has no footsteps and no room tone, and
+footstep cadence does not follow speed._
 
 ---
 

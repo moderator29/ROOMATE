@@ -86,7 +86,6 @@ export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
           </div>
         );
       })}
-
     </div>
   );
 }

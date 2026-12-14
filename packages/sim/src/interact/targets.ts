@@ -88,11 +88,7 @@ function rankOf(index: number): ActionRank {
  * offered, and tapping it walks the raccoon over and does the thing when
  * they arrive — one tap, not a tap and a refusal.
  */
-function stateOf(
-  def: InteractionDef,
-  input: TargetsInput,
-  targetId: string,
-): ActionState {
+function stateOf(def: InteractionDef, input: TargetsInput, targetId: string): ActionState {
   const running = input.running;
   if (running !== null && running.targetId === targetId && running.actionId === def.id) {
     return { kind: 'running', progress: Math.min(1, Math.max(0, running.progress)) };

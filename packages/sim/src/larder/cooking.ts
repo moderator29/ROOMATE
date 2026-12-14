@@ -258,7 +258,10 @@ export function cook(
 }
 
 /** What one portion of a graded meal gives. Used by the tile and by eating. */
-export function portionValue(def: RecipeDef, grade: MealGrade): {
+export function portionValue(
+  def: RecipeDef,
+  grade: MealGrade,
+): {
   readonly hunger: number;
   readonly sanity: number;
 } {

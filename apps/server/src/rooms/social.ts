@@ -234,10 +234,7 @@ export function affordableGifts(balanceMinor: number, left: number): readonly Gi
 }
 
 /** Decide one spoken line. Says carry no money, so the floor is a cooldown. */
-export function reviewSay(
-  speaker: SocialState,
-  now: number,
-): { readonly ok: true } | Refused {
+export function reviewSay(speaker: SocialState, now: number): { readonly ok: true } | Refused {
   if (!elapsed(speaker.lastSayAt, now, GIFT_GUARD.sayCooldownMs)) {
     return { ok: false, code: 'too-soon' };
   }

@@ -7,13 +7,7 @@
  */
 
 import { ShoppingBasket } from 'lucide-react';
-import {
-  catalogueItem,
-  foodTagPhrase,
-  formatList,
-  larderText,
-  recipe,
-} from '@roomate/content';
+import { catalogueItem, foodTagPhrase, formatList, larderText, recipe } from '@roomate/content';
 import type { ShoppingList } from '@roomate/sim';
 import { Button, CoinChip, EmptyState, Panel } from '../../ui/index.ts';
 import { kitchenName } from './larderStore.ts';
@@ -48,14 +42,10 @@ export function BuyList({ list, onBuy }: BuyListProps): React.JSX.Element {
       {list.entries.map((entry) => (
         <Panel key={entry.tag} testId={`buy-${entry.tag}`}>
           <div className={styles.buy}>
-            <h3 className={styles.recipeName}>
-              {foodTagPhrase(entry.tag, entry.count)}
-            </h3>
+            <h3 className={styles.recipeName}>{foodTagPhrase(entry.tag, entry.count)}</h3>
             <p className={styles.recipeLine}>
               {larderText('larder.list.for', {
-                name: formatList(
-                  entry.forRecipes.map((id) => recipe(id)?.name ?? id).slice(0, 3),
-                ),
+                name: formatList(entry.forRecipes.map((id) => recipe(id)?.name ?? id).slice(0, 3)),
               })}
             </p>
             <ul className={styles.picks}>

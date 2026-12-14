@@ -8,11 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-  actIntentSchema,
-  interactionTargetSchema,
-  type InteractionTarget,
-} from './interaction.js';
+import { actIntentSchema, interactionTargetSchema, type InteractionTarget } from './interaction.js';
 
 const FRIDGE: InteractionTarget = {
   id: 'fridge',

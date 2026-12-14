@@ -26,8 +26,8 @@ Do **not** turn the game into:
 - photorealism that makes our characters look like somebody else's game
 - any new art direction that fights the existing one
 
-**The test:** someone comparing before and after should *immediately
-recognise the same game and the same art direction*. The difference should
+**The test:** someone comparing before and after should _immediately
+recognise the same game and the same art direction_. The difference should
 be that it now looks significantly more polished, clearer and more
 professionally produced.
 
@@ -37,7 +37,7 @@ lighting and animation are weak. ROOMATE needs both.
 
 > A note for whoever reads this next, so §0 is not misread. Our raccoons are
 > modelled and furred; most of the world around them is not. Giving a roof
-> its pitch, a wheel its roundness or a bench its shape is *not* a change of
+> its pitch, a wheel its roundness or a bench its shape is _not_ a change of
 > art direction — it is the same art direction, executed. What §0 forbids is
 > swapping the look: a new palette, a new camera, a new character design, a
 > different rendering idiom. Build what is already there, properly.

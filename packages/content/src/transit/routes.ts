@@ -170,18 +170,16 @@ const KERB_LINES: Readonly<Record<string, string>> = {
 };
 
 export const KERB_DESTINATIONS: readonly KerbDestination[] = [
-  ...LOOP_ROUTE.stops.slice(1).map(
-    (stop): KerbDestination => ({
-      id: stop.id,
-      name: stop.name,
-      line: KERB_LINES[stop.id] ?? stop.name,
-      placeId: stop.placeId,
-      x: stop.x,
-      z: stop.z,
-      served: ['flag', 'loop'],
-      walkable: true,
-    }),
-  ),
+  ...LOOP_ROUTE.stops.slice(1).map((stop): KerbDestination => ({
+    id: stop.id,
+    name: stop.name,
+    line: KERB_LINES[stop.id] ?? stop.name,
+    placeId: stop.placeId,
+    x: stop.x,
+    z: stop.z,
+    served: ['flag', 'loop'],
+    walkable: true,
+  })),
   {
     id: 'row-end',
     name: 'Row End',

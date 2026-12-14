@@ -12,7 +12,7 @@ rather than a nice-to-have. She is the right call.
 
 ## One writing note, and then it is settled
 
-The founder's line was *"ladies like to tell people what to do."* The instinct
+The founder's line was _"ladies like to tell people what to do."_ The instinct
 is right — the flat needs somebody giving orders — but "bossy because she is a
 woman" is the flattest version of that joke and it is the one every player has
 already heard. It is also the one that travels worst, and this game launches
@@ -33,10 +33,10 @@ you only meet needs the `met` tier at 33.
 
 222 credits remain.
 
-| | credits |
-| --- | --- |
-| Boss Lady, `full` tier, playable | 51 |
-| Civic cast, `met` tier | 33 each |
+|                                  | credits |
+| -------------------------------- | ------- |
+| Boss Lady, `full` tier, playable | 51      |
+| Civic cast, `met` tier           | 33 each |
 
 **51 + five civic characters = 216 of 222.** So she costs the sixth civic
 character, and that is the right trade: she stands on the home page where every

@@ -84,12 +84,7 @@ export function HandleSheet({ open, onClose }: HandleSheetProps): React.JSX.Elem
           <Button variant="secondary" block onClick={onClose} testId="den-handle-cancel">
             {t('den.handle.cancel')}
           </Button>
-          <Button
-            block
-            disabled={draft.trim() === ''}
-            onClick={keep}
-            testId="den-handle-save"
-          >
+          <Button block disabled={draft.trim() === ''} onClick={keep} testId="den-handle-save">
             {t('den.handle.save')}
           </Button>
         </div>

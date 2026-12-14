@@ -18,9 +18,7 @@ export function applianceInReach(
   id: ApplianceId,
 ): boolean {
   const def = appliance(id);
-  return nearby.some(
-    (entry) => entry.objectId === def.objectId && entry.distance <= def.reach,
-  );
+  return nearby.some((entry) => entry.objectId === def.objectId && entry.distance <= def.reach);
 }
 
 /** The best appliance in reach, heat first, or undefined when none is. */

@@ -175,6 +175,8 @@ describe('mileposts', () => {
   });
 
   it('has nothing left to show once the road is walked', () => {
-    expect(nextStop(road(stops, { rentPaid: 9, choresDone: 99, stashMinor: 999_999 }))).toBeUndefined();
+    expect(
+      nextStop(road(stops, { rentPaid: 9, choresDone: 99, stashMinor: 999_999 })),
+    ).toBeUndefined();
   });
 });

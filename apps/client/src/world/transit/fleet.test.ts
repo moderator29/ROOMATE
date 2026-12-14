@@ -49,11 +49,12 @@ function facesOf(geometry: BufferGeometry): {
     const b = points[index.getX(i + 1)];
     const c = points[index.getX(i + 2)];
     if (a === undefined || b === undefined || c === undefined) continue;
-    const normal = new Vector3()
-      .subVectors(b, a)
-      .cross(new Vector3().subVectors(c, a))
-      .normalize();
-    const centre = new Vector3().add(a).add(b).add(c).multiplyScalar(1 / 3);
+    const normal = new Vector3().subVectors(b, a).cross(new Vector3().subVectors(c, a)).normalize();
+    const centre = new Vector3()
+      .add(a)
+      .add(b)
+      .add(c)
+      .multiplyScalar(1 / 3);
     out.push({ centre, normal });
   }
   return out;
@@ -71,7 +72,10 @@ function meshes(capacity: number): FleetMeshes {
   return made as FleetMeshes;
 }
 
-function poseAt(mesh: InstancedMesh | null, index: number): {
+function poseAt(
+  mesh: InstancedMesh | null,
+  index: number,
+): {
   readonly position: Vector3;
   readonly scale: Vector3;
   readonly rotation: Quaternion;

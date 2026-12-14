@@ -59,14 +59,22 @@
   border-radius: var(--radius-pill);
   background:
     var(--sheen),
-    linear-gradient(to right, var(--c-gold) var(--fill), color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill));
+    linear-gradient(
+      to right,
+      var(--c-gold) var(--fill),
+      color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill)
+    );
 }
 
 .input::-moz-range-track {
   height: 12px;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--c-gold) var(--fill), color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill));
+  background: linear-gradient(
+    to right,
+    var(--c-gold) var(--fill),
+    color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill)
+  );
 }
 
 .input::-webkit-slider-thumb {

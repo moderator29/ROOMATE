@@ -26,10 +26,7 @@ const parked = layout.dressing.filter((piece) => piece.kind === 'car');
 const WIDEST = Math.max(...VEHICLE_KINDS.map((kind) => kind.width));
 
 /** Distance from a point to a lane's centre line, as a segment not a line. */
-function toLane(
-  point: { readonly x: number; readonly z: number },
-  lane: TrafficLane,
-): number {
+function toLane(point: { readonly x: number; readonly z: number }, lane: TrafficLane): number {
   const dx = lane.toX - lane.fromX;
   const dz = lane.toZ - lane.fromZ;
   const lengthSquared = dx * dx + dz * dz;

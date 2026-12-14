@@ -132,7 +132,9 @@ describe('planPanel', () => {
   it('gives the gold to the first row that can be pressed, and only one', () => {
     const plan = planPanel(
       [
-        target('bar', [action('order', 'primary', { kind: 'cannot', line: 'You are 40 Coin short.' })]),
+        target('bar', [
+          action('order', 'primary', { kind: 'cannot', line: 'You are 40 Coin short.' }),
+        ]),
         target('sink', [action('wash', 'primary')], { distance: 2 }),
       ],
       TALL_ROWS,

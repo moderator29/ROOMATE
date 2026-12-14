@@ -3569,7 +3569,7 @@ Five, in the order I would do them. None needs a credit or a new drawing.
 
 9. **A live portrait for your own raccoon.** `RaccoonMark` shows a baked
    PNG, so the face in the corner of every screen is wearing nothing the
-   player bought. Rendering one small canvas *once* when the outfit changes
+   player bought. Rendering one small canvas _once_ when the outfit changes
    and caching the data URL would give the player their own raccoon, in
    their own hat, everywhere the interface shows a face. Medium: the booth
    already measures and frames; it would need the worn pieces mounted in

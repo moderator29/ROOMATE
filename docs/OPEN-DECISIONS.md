@@ -19,19 +19,19 @@ language and a language is a country (`CLAUDE.md` §5). **The repository
 already breaks it in two places deliberately, and the returned art broke
 it in a third.**
 
-| Where | What | File |
-|---|---|---|
-| Door numbers | `3A` `3B` `3C` `5C` extruded as geometry | `packages/content/src/building/neighbours.ts:169` |
-| Lift buttons | `G` `3` `5` extruded as geometry | `packages/content/src/building/lift.ts:89` |
-| Living-room sign | `GOOD VIBES` cut into wall geometry | `apps/client/src/scene/props/kinds/walls.ts:190` |
-| Reaction marks | an actual `!` and `?` set in a typeface | returned batch A |
+| Where            | What                                     | File                                              |
+| ---------------- | ---------------------------------------- | ------------------------------------------------- |
+| Door numbers     | `3A` `3B` `3C` `5C` extruded as geometry | `packages/content/src/building/neighbours.ts:169` |
+| Lift buttons     | `G` `3` `5` extruded as geometry         | `packages/content/src/building/lift.ts:89`        |
+| Living-room sign | `GOOD VIBES` cut into wall geometry      | `apps/client/src/scene/props/kinds/walls.ts:190`  |
+| Reaction marks   | an actual `!` and `?` set in a typeface  | returned batch A                                  |
 
 **No guard catches any of it.** `naming.test.ts` reads documents for
 product names; `neutrality.test.ts` bans countries, cities, currencies
 and carriers. Neither catches a letter extruded into a door.
 
 **My recommendation, and the reasoning.** Split it by whether the glyph
-is *wayfinding* or *decoration*:
+is _wayfinding_ or _decoration_:
 
 - **Keep the door numbers and lift buttons.** A floor number is how a
   building is navigated, it is numeric rather than linguistic, and the
@@ -73,7 +73,7 @@ money and real time, and I will not start it without a yes.
 **Production ships no multiplayer.** `NetGame` is imported nowhere
 outside `src/net/`; the whole net layer lives behind a second page,
 `net.html`, which `build:web` strips — and `build:web` is the command
-Vercel runs. What it *would* sync is per-player position, facing, speed,
+Vercel runs. What it _would_ sync is per-player position, facing, speed,
 level, coins, host flag, and the fridge door. Not the clock, weather,
 mess, chores, needs, NPCs or any other door.
 
@@ -113,8 +113,8 @@ one number, it changes no geometry, and it cannot affect the street.
 
 ## A6. The branch, and 247 commits not on main
 
-The founder's point, in his own words: *"I keep seeing demo wallet demo
-this and demo that we not demoing we building a game."*
+The founder's point, in his own words: _"I keep seeing demo wallet demo
+this and demo that we not demoing we building a game."_
 
 Two separate things, and he is right about one of them.
 

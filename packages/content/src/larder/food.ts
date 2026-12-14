@@ -99,12 +99,7 @@ const BY_CATEGORY: Readonly<
 /** Which categories are food at all. Anything else is not eaten. */
 const FOOD_CATEGORIES: readonly CatalogueCategory[] = ['produce', 'pantry', 'readymade', 'drink'];
 
-function food(
-  id: string,
-  keepsDays: number,
-  rawHunger: number,
-  tags: readonly FoodTag[],
-): FoodDef {
+function food(id: string, keepsDays: number, rawHunger: number, tags: readonly FoodTag[]): FoodDef {
   return { id, keepsDays, rawHunger, tags };
 }
 

@@ -9,12 +9,12 @@ build against. It outranks your lane's own plan. Where it disagrees with
 **Open `docs/refs/founder/` before you touch any of this.** Four shots from
 his phone and desktop:
 
-| File | What he is pointing at |
-| --- | --- |
+| File                           | What he is pointing at                        |
+| ------------------------------ | --------------------------------------------- |
 | `01-flat-fridge-doing-now.png` | The fridge, and the DOING NOW ring he circled |
-| `02-street-cars-wrong.png` | "things called car that don't look like" |
-| `03-street-empty.png` | A street with nothing happening on it |
-| `04-camera-too-far.png` | Zoomed so far out the raccoon is gone |
+| `02-street-cars-wrong.png`     | "things called car that don't look like"      |
+| `03-street-empty.png`          | A street with nothing happening on it         |
+| `04-camera-too-far.png`        | Zoomed so far out the raccoon is gone         |
 
 His words, because the exact phrasing carries the brief:
 
@@ -52,9 +52,9 @@ opened because the raccoon never went to it.
 - An action is offered only when the raccoon is in reach of the object.
 - Out of reach, the verb is **not greyed out and silent** — it says what to
   do, and the game shows the way: a marked spot on the floor where the
-  raccoon must stand, and a direction to it. His words: *"it should tell
+  raccoon must stand, and a direction to it. His words: _"it should tell
   them to go close and a direction stuffs on the floor to the right place
-  should show"*.
+  should show"_.
 - Tapping a far object **walks the raccoon there and then acts**. One tap,
   not a tap followed by a failure.
 - The floor marker is the `interactAt` that already exists on every object.
@@ -142,13 +142,13 @@ the street. So the cost of a feature is the number of distinct (shape,
 material) pairs it adds, and nothing else — which makes every line below
 arithmetic rather than a guess.
 
-| What | Calls | Where the number comes from |
-| --- | --- | --- |
-| The district, measured | 26–29 | `docs/screens/street/cost-844x390.json`, day and night, two locations |
-| The whole vehicle fleet | 8 | `FLEET_PARTS` in `apps/client/src/world/transit/fleet.ts`, inside the measured figure above |
-| Crowd hair | +1 | built, and it costs 0 on a street of raccoons |
-| Work clothes | +1 | built, and it costs 0 at an hour nobody is on duty |
-| **Standing spend** | **~34 of 40** | |
+| What                    | Calls         | Where the number comes from                                                                 |
+| ----------------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| The district, measured  | 26–29         | `docs/screens/street/cost-844x390.json`, day and night, two locations                       |
+| The whole vehicle fleet | 8             | `FLEET_PARTS` in `apps/client/src/world/transit/fleet.ts`, inside the measured figure above |
+| Crowd hair              | +1            | built, and it costs 0 on a street of raccoons                                               |
+| Work clothes            | +1            | built, and it costs 0 at an hour nobody is on duty                                          |
+| **Standing spend**      | **~34 of 40** |                                                                                             |
 
 The crowd's own share of that, as arithmetic rather than as memory: ten
 per-person meshes plus one per head shape in use, which is **13 draw calls
@@ -212,12 +212,12 @@ screen in the game should be reachable from it.
 ## 10. Nothing on screen may lie
 
 The six tabs in the flat — Shop, Inventory, Map, Friends, Ranks, Events —
-answered with a joke. *"Your pockets: one receipt, half a biscuit."* *"You
-are fourth of three."* Behind every one of them sat a real screen, between
+answered with a joke. _"Your pockets: one receipt, half a biscuit."_ _"You
+are fourth of three."_ Behind every one of them sat a real screen, between
 277 and 562 lines, reading real data. The sheet simply never opened them.
 
 The founder tapped the tiles and got the gag back. His words:
-*"nothing pull infos and flow look at the reaction when click"*.
+_"nothing pull infos and flow look at the reaction when click"_.
 
 The rule, and it is absolute:
 
@@ -266,7 +266,7 @@ the server exists.
   to you. Nothing ships here without that floor. Say what you have built.
 
 **About the game he named.** He pointed at one of the reference titles this
-project was shown at the start. The brief is its *mechanic*: that the
+project was shown at the start. The brief is its _mechanic_: that the
 characters around you are real people, that you deal with them directly, and
 that money moves between players. Build that.
 

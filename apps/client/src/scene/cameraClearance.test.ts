@@ -45,12 +45,7 @@ function lensHeight(
   const view = CAMERA_VIEWS[viewId];
   const framing = framingAt(position, width / height);
   const pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
-  const framed = clampDistance(
-    framing.distance * push * view.distanceScale,
-    pitch,
-    focusY,
-    height,
-  );
+  const framed = clampDistance(framing.distance * push * view.distanceScale, pitch, focusY, height);
   return focusY + Math.sin(pitch * DEG) * framed;
 }
 

@@ -24,11 +24,7 @@ export interface JourneyCardProps {
 }
 
 /** On the way. No cancel: a journey in flight cannot be undone. */
-export function JourneyCard({
-  journey,
-  placeName,
-  fromName,
-}: JourneyCardProps): React.JSX.Element {
+export function JourneyCard({ journey, placeName, fromName }: JourneyCardProps): React.JSX.Element {
   const view = journeyView(journey);
   const riding = journey.plan.modeId === 'walk' ? t('travel.walking') : t('travel.riding');
   return (
@@ -64,11 +60,7 @@ export interface ArrivalCardProps {
 }
 
 /** Arrived: a real arrival in the world, with the bill for it. */
-export function ArrivalCard({
-  arrival,
-  onWalkIn,
-  onStay,
-}: ArrivalCardProps): React.JSX.Element {
+export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): React.JSX.Element {
   const heading = arrival.inside
     ? t('travel.arrived', { place: arrival.name })
     : t('travel.arrived.door', { place: arrival.name });

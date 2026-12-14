@@ -42,9 +42,17 @@ export function FoodRow({
   const gone = life.state === 'spoiled';
 
   return (
-    <li className={styles.row} data-state={life.state} data-testid={`larder-line-${String(line.id)}`}>
+    <li
+      className={styles.row}
+      data-state={life.state}
+      data-testid={`larder-line-${String(line.id)}`}
+    >
       <span className={styles.rowIcon} aria-hidden="true">
-        {meal === undefined ? <Package size={20} strokeWidth={2.4} /> : <Soup size={20} strokeWidth={2.4} />}
+        {meal === undefined ? (
+          <Package size={20} strokeWidth={2.4} />
+        ) : (
+          <Soup size={20} strokeWidth={2.4} />
+        )}
       </span>
       <span className={styles.rowBody}>
         <span className={styles.rowName}>{kitchenName(line.itemId)}</span>

@@ -41,7 +41,12 @@ export function Wallet({ onOpenJar }: WalletProps): React.JSX.Element {
       <p className={styles.rent} data-rent={days <= 1 ? 'soon' : undefined}>
         {rent}
       </p>
-      <button type="button" className={styles.walletRow} onClick={onOpenJar} data-testid="phone-open-jar">
+      <button
+        type="button"
+        className={styles.walletRow}
+        onClick={onOpenJar}
+        data-testid="phone-open-jar"
+      >
         <span>
           <span className={styles.rowTitle}>{t('phone.wallet.open')}</span>
           <span className={styles.rowLine}>{t('phone.wallet.ledger')}</span>

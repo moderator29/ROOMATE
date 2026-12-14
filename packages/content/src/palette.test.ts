@@ -91,6 +91,8 @@ describe('the street reads as a street', () => {
      * The dashes, the gutter and the crossing are only worth drawing if they
      * carry. Checked against the road it is painted on, not against white.
      */
-    expect(luminance(MARKET_ROW.palette.paint) / luminance(MARKET_ROW.palette.road)).toBeGreaterThan(4);
+    expect(
+      luminance(MARKET_ROW.palette.paint) / luminance(MARKET_ROW.palette.road),
+    ).toBeGreaterThan(4);
   });
 });

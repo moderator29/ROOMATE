@@ -3,15 +3,15 @@
 Proposal, 10 December 2026. Written for the founder to rule on. Nothing here
 is built.
 
-His instruction, in his own words: *"the player is the character too so if I'm
-character the boss that means I'm the boss"*, the game *"should auto pick it
-for users"*, there is *"a spin for it"*, *"only 1 times for each account"*,
-you *"can spin later to if user want to change character"*, make it *"hard to
-pick easy ones"*, each character has *"what they do"* and *"different balance
-like account balance"*, make it *"never able to rig"*, and picking your own
+His instruction, in his own words: _"the player is the character too so if I'm
+character the boss that means I'm the boss"_, the game _"should auto pick it
+for users"_, there is _"a spin for it"_, _"only 1 times for each account"_,
+you _"can spin later to if user want to change character"_, make it _"hard to
+pick easy ones"_, each character has _"what they do"_ and _"different balance
+like account balance"_, make it _"never able to rig"_, and picking your own
 should be a paid thing that for now shows as not yet available, while any
-player can still *"view all characters move them sides ways looks but can't
-pick anyone"*.
+player can still _"view all characters move them sides ways looks but can't
+pick anyone"_.
 
 ---
 
@@ -25,7 +25,7 @@ than letting you shop for one.
 
 It also fixes a problem the picker has today. Nineteen characters on a
 carousel is a menu, and a menu invites optimisation: a new player reads the
-taglines, guesses which is strongest, and picks that. Being *given* The
+taglines, guesses which is strongest, and picks that. Being _given_ The
 Freeloader and having to make rent anyway is a better first hour than
 choosing The Boss because he sounded best. The constraint is the comedy.
 
@@ -48,20 +48,20 @@ bad things follow at once:
 
 **The fix is simple and it costs nothing: rarity buys _distinctiveness_, not
 advantage.** Every character is winnable and every character is funny. What
-changes is the *shape* of your problem, not its difficulty.
+changes is the _shape_ of your problem, not its difficulty.
 
 Worked through the existing roster:
 
-| Character | Starts with | Starts owing | The life it gives you |
-| --- | --- | --- | --- |
-| The Boss | The most Coin in the flat | Everyone expects him to cover things; bonds start cold because nobody likes the boss | Rich and resented. Easy money, hard people. |
-| The Bill-Payer | Steady Coin, good standing | The bills are *his* name | Comfortable and responsible. The flat leans on him. |
-| The Freeloader | Almost nothing | Nothing at all | Broke and free. Nobody expects anything, so nothing is a betrayal. |
-| The Night Owl | Middling | Out of step with the flat's hours | Lives when others sleep. Quiet shifts, lonely days. |
-| The Crypto Degen | Wildly uneven | His own past decisions | Feast and famine, self-inflicted. |
+| Character        | Starts with                | Starts owing                                                                         | The life it gives you                                              |
+| ---------------- | -------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| The Boss         | The most Coin in the flat  | Everyone expects him to cover things; bonds start cold because nobody likes the boss | Rich and resented. Easy money, hard people.                        |
+| The Bill-Payer   | Steady Coin, good standing | The bills are _his_ name                                                             | Comfortable and responsible. The flat leans on him.                |
+| The Freeloader   | Almost nothing             | Nothing at all                                                                       | Broke and free. Nobody expects anything, so nothing is a betrayal. |
+| The Night Owl    | Middling                   | Out of step with the flat's hours                                                    | Lives when others sleep. Quiet shifts, lonely days.                |
+| The Crypto Degen | Wildly uneven              | His own past decisions                                                               | Feast and famine, self-inflicted.                                  |
 
 The Boss being rare is right — not because he is strongest, but because he is
-the most *wanted*, and being him is its own trap. That is a far better reason
+the most _wanted_, and being him is its own trap. That is a far better reason
 to be rare, and it is honest.
 
 **The test to hold this to:** for every character, name the thing that is
@@ -74,6 +74,7 @@ the rarity is unfair.
 and the proof is cheap.
 
 **Before you spin**, the server:
+
 1. draws a secret value for your account;
 2. publishes `commit = hash(secret)` to the client and stores it.
 
@@ -120,8 +121,8 @@ This is the part that carries real-world risk, so it gets a clear line.
 Why the line matters: a paid draw with a random outcome is a loot box.
 Several countries restrict or ban them outright, several more require the
 odds to be published, and the app stores have their own rules on top. This
-game is stated to launch globally. Taking payment only for a *named,
-guaranteed* character keeps us entirely outside all of that, and it is also
+game is stated to launch globally. Taking payment only for a _named,
+guaranteed_ character keeps us entirely outside all of that, and it is also
 simply a fairer deal — the player gets precisely what they paid for.
 
 This also matches what he actually described: picking your own is the paid
@@ -171,9 +172,9 @@ nineteen distinct lives is what makes yours feel like one of many rather than
 the only one. Side-scrolling, each one turnable, tagline and life-shape
 readable, yours marked as yours.
 
-**One conflict to flag.** He asked that picking show *"coming soon"*.
-`CLAUDE.md` §6 forbids exactly that phrase: *"No lorem ipsum, 'Coming soon'
-filler, test strings or debug text in any screen a player can see."* His
+**One conflict to flag.** He asked that picking show _"coming soon"_.
+`CLAUDE.md` §6 forbids exactly that phrase: _"No lorem ipsum, 'Coming soon'
+filler, test strings or debug text in any screen a player can see."_ His
 intent is sound — the state is real, not filler, because the feature is
 genuinely coming and genuinely paid. So the state gets built properly, with
 the price shown and the game's own voice on it, rather than the banned words.

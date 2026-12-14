@@ -5,9 +5,9 @@
 > nothing in `docs/TODO.md`, and commits the project to nothing.
 >
 > It exists because `docs/LIFE-EVENTS.md` §7.2 names one piece of work that
-> can be done without growing a gate: *design the scene primitive first,
+> can be done without growing a gate: _design the scene primitive first,
 > because it is the one thing all six areas share and the one thing that
-> cannot be retrofitted cheaply.* This is that design, written so a
+> cannot be retrofitted cheaply._ This is that design, written so a
 > developer could build from it and so the founder can decide whether it is
 > worth a gate — with the size of the work stated plainly in §10 rather
 > than implied to be cheap.
@@ -24,8 +24,8 @@ to be built.
 §4.4.** `LIFE-EVENTS.md` was written against the tree as it stood and says
 health is not modelled, absence cannot be expressed, and a quest cannot run
 in stages. Since then — commits `7079dbd`, `f235a23`, `f9217ca`, recorded in
-`docs/DECISIONS.md` under *2026-12-07 — Life beyond the flat is one system:
-a Spell* — `packages/content/src/life/` and `packages/sim/src/life/` landed.
+`docs/DECISIONS.md` under _2026-12-07 — Life beyond the flat is one system:
+a Spell_ — `packages/content/src/life/` and `packages/sim/src/life/` landed.
 A **Spell** is a stretch of life that takes a raccoon out of the ordinary:
 a stack of stages, each running a number of sim days, each bending the needs
 (`needRate`, `needGain`), each declaring `awayFromFlat`, handing on to
@@ -42,7 +42,7 @@ A stage is a stretch of weather, not a sequence of moments. It has no place
 you walk to, no cast standing in it, no clip that plays, no order of events.
 
 **That is the gap, and it is narrower and sharper than `LIFE-EVENTS.md`
-thought.** A scene is the *inside* of a stage. The design below is built on
+thought.** A scene is the _inside_ of a stage. The design below is built on
 the Spell, not beside it. (§3 states the division as a rule.)
 
 **0.2 There are seven events, not twenty-five.**
@@ -68,8 +68,8 @@ pure function in `packages/sim`, and decided by the server. It does not own
 consequences: a scene emits an outcome id, and the Spell or the director it
 belongs to turns that into coins, needs and bonds through machinery that
 already exists. Its whole job is to be the thing the founder asked for —
-*"characters should physically visit the relevant locations, interact with
-other characters and experience visible consequences"* — and to make the
+_"characters should physically visit the relevant locations, interact with
+other characters and experience visible consequences"_ — and to make the
 alternative impossible to write by accident.
 
 The test it has to pass: **an arrest written against this primitive cannot
@@ -371,20 +371,40 @@ export type SceneOrder =
       readonly drive: boolean;
     }
   /** Play this on them; `hold` keeps the last frame. */
-  | { readonly kind: 'clip'; readonly actor: ActorRef; readonly clip: string; readonly hold: boolean }
+  | {
+      readonly kind: 'clip';
+      readonly actor: ActorRef;
+      readonly clip: string;
+      readonly hold: boolean;
+    }
   /** This actor is under the scene's control: their agent stands down. */
   | { readonly kind: 'lock'; readonly actor: ActorRef }
   | { readonly kind: 'release'; readonly actor: ActorRef }
   /** Set this character's absence running (§7). */
   | { readonly kind: 'away'; readonly actor: ActorRef; readonly placeKey: PlaceKey }
   /** Summon this visitor from this place (§8). */
-  | { readonly kind: 'summon'; readonly visitorId: string; readonly from: PlaceKey; readonly characterId: string };
+  | {
+      readonly kind: 'summon';
+      readonly visitorId: string;
+      readonly from: PlaceKey;
+      readonly characterId: string;
+    };
 
 /** What the client is told, so it can draw and sound the beat. */
 export type SceneCue =
-  | { readonly kind: 'line'; readonly who: string; readonly line: string; readonly mark: string | null }
+  | {
+      readonly kind: 'line';
+      readonly who: string;
+      readonly line: string;
+      readonly mark: string | null;
+    }
   | { readonly kind: 'wait'; readonly line: string | null; readonly minutes: number }
-  | { readonly kind: 'choose'; readonly beatId: string; readonly prompt: string; readonly options: readonly { readonly id: string; readonly label: string }[] }
+  | {
+      readonly kind: 'choose';
+      readonly beatId: string;
+      readonly prompt: string;
+      readonly options: readonly { readonly id: string; readonly label: string }[];
+    }
   | { readonly kind: 'outcome'; readonly name: string; readonly line: string };
 
 export interface SceneStep {
@@ -407,7 +427,9 @@ export interface SceneWorld {
   /** Where an actor is, in the scene place's local metres, or null. */
   readonly positionOf: (actor: ActorRef) => { readonly x: number; readonly z: number } | null;
   /** The landing for a crossing from `from` into the scene's place. */
-  readonly landingFrom: (from: PlaceKey) => { readonly x: number; readonly z: number; readonly facing: number } | null;
+  readonly landingFrom: (
+    from: PlaceKey,
+  ) => { readonly x: number; readonly z: number; readonly facing: number } | null;
   /** Walking minutes between two places, for an honest `wait` (§8.3). */
   readonly minutesBetween: (from: PlaceKey, to: PlaceKey) => number;
   /** True when this actor is in the scene's place and able to act. */
@@ -468,7 +490,7 @@ Because two places that can move a balance is how a balance stops adding up.
 Spell's endings are the one place a Spell's consequences live; the
 director's `resolveChoice` is the one place an event's do. A scene that
 could also award coins would be a third, and the first time a scene inside a
-Spell stage paid out *and* its ending paid out, somebody would get paid
+Spell stage paid out _and_ its ending paid out, somebody would get paid
 twice for being arrested.
 
 `SceneOutcomeDef.effects` exists for the standalone case only — a scene that
@@ -487,7 +509,7 @@ runner.
    `HouseEventDef`. One new field on the director's candidate list, one new
    branch in `DirectorStep.fired`. This is the landlord at the door.
 
-Nothing else may start a scene. In particular a *client* may not.
+Nothing else may start a scene. In particular a _client_ may not.
 
 ---
 
@@ -495,13 +517,13 @@ Nothing else may start a scene. In particular a *client* may not.
 
 ### 4.1 Packages
 
-| What | Where | Why |
-| --- | --- | --- |
-| `SceneDef` and its parts, the scene data, the copy | `packages/content/src/scenes/` | Content, beside `packages/content/src/life/`. Tuning numbers live in content, never in system code (`CLAUDE.md` §8). |
-| `stepScene`, `beginScene`, `chooseInScene`, `SceneRun` | `packages/sim/src/scenes/` | Game rules live in `packages/sim` and never import from `apps/`. |
-| Scene intents and the scene cue on the wire | `packages/shared/src/protocol.ts` | The wire contract already lives there and must not depend on content data. |
-| The scene runner's host: ticking it, applying its orders | `apps/server/src/rooms/HouseRoom.ts` | The server decides everything (§6). |
-| Drawing cues, the subtitle strip, the choice sheet | `apps/client/src/screens/scene/` | Beside `apps/client/src/screens/life/`, which is the same shape of screen. |
+| What                                                     | Where                                | Why                                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `SceneDef` and its parts, the scene data, the copy       | `packages/content/src/scenes/`       | Content, beside `packages/content/src/life/`. Tuning numbers live in content, never in system code (`CLAUDE.md` §8). |
+| `stepScene`, `beginScene`, `chooseInScene`, `SceneRun`   | `packages/sim/src/scenes/`           | Game rules live in `packages/sim` and never import from `apps/`.                                                     |
+| Scene intents and the scene cue on the wire              | `packages/shared/src/protocol.ts`    | The wire contract already lives there and must not depend on content data.                                           |
+| The scene runner's host: ticking it, applying its orders | `apps/server/src/rooms/HouseRoom.ts` | The server decides everything (§6).                                                                                  |
+| Drawing cues, the subtitle strip, the choice sheet       | `apps/client/src/screens/scene/`     | Beside `apps/client/src/screens/life/`, which is the same shape of screen.                                           |
 
 ### 4.2 The import rule, and the one real constraint
 
@@ -551,6 +573,7 @@ burned. A scene with a hole in its cast is worse than a scene that did not
 happen, because the player watches somebody talk to nobody.
 
 Binding rules:
+
 - `player` binds to the session the scene is about.
 - `resident` binds to a roommate who is present and **not absent** (§7).
 - `cast` binds to a `CharacterId`; if they are already in the place, they
@@ -570,8 +593,8 @@ beat is done when `chooseInScene` has been called. Then the run moves to
 
 Two or more scenes never run at once in one flat. The Spell framework
 already refuses a second Spell while one runs (`beginSpell` returns `busy`),
-and the same rule holds here for the same reason: *trouble in ROOMATE
-queues, it does not stack.*
+and the same rule holds here for the same reason: _trouble in ROOMATE
+queues, it does not stack._
 
 ### 5.3 Stalling: the property that makes this safe
 
@@ -667,9 +690,9 @@ z.object({
   runId: z.string(),
   defId: z.string(),
   beatId: z.string(),
-  cue: sceneCueSchema,            // the discriminated union from §2.6
-  cast: z.record(z.string(), z.string()),  // role id -> actor id, for labels
-})
+  cue: sceneCueSchema, // the discriminated union from §2.6
+  cast: z.record(z.string(), z.string()), // role id -> actor id, for labels
+});
 ```
 
 The client renders the cue, draws the subtitle, offers the buttons, plays the
@@ -778,11 +801,11 @@ Then four call sites read it, and that is the entire change:
    decide, do not do chores, and do not hold reservations — `releaseAll` on
    the step that opens the absence.
 2. `interactionTargets` omits them, and the roommate panel shows their card
-   greyed with the absence's own line: *"At the Mend. Back Thursday."*
+   greyed with the absence's own line: _"At the Mend. Back Thursday."_
    Honest, in the game's own words, never "unavailable".
 3. `beginScene` will not bind an absent resident to a role.
-4. The day's recap and the chore board show the burden: *"Nobody did the
-   bins. That was his."*
+4. The day's recap and the chore board show the burden: _"Nobody did the
+   bins. That was his."_
 
 ### 7.4 What the flat's chores and rent do while they are gone
 
@@ -807,14 +830,14 @@ somebody else.
 
 ## 8. Summoning an NPC on cue
 
-The founder's example, as a mechanism: *two officers leave the station, walk
-to Number 14, and leave with somebody.*
+The founder's example, as a mechanism: _two officers leave the station, walk
+to Number 14, and leave with somebody._
 
 ### 8.1 Why not the crowd system
 
 `packages/sim/src/ai/crowd/` is deliberately the wrong shape for this, and it
 is worth being precise about why rather than bending it. A crowd citizen's
-position is *a pure function of the citizen and the clock* — `poseInSpan` over
+position is _a pure function of the citizen and the clock_ — `poseInSpan` over
 a ring of `RoutineSpan`s built once by `buildDayPlan`. That is what makes the
 far tier free and what makes 600 citizens cost nothing. A summoned officer is
 the exact opposite: their path depends on something that happened, their
@@ -867,7 +890,7 @@ Three facts make this cheap:
 the host, which already knows how to do this —
 `packages/sim/src/travel/journey.ts` and `destinations.ts` cost travel for the
 player. So the `wait` beat between the summon and the arrival is the real
-walk, and the scene can say *"They are about eleven minutes away"* and be
+walk, and the scene can say _"They are about eleven minutes away"_ and be
 telling the truth. A magic number here would be the first lie in the system
 and the first thing a player would catch.
 
@@ -876,22 +899,22 @@ and the first thing a player would catch.
 With the primitive above, the founder's example is a data file. Sketched
 briefly, to prove the vocabulary is sufficient and for no other reason:
 
-| Beat | Body | `maxMinutes` |
-| --- | --- | --- |
-| `summon` | `set` a flag; the `summoned` role's binding emitted the order at `beginScene` | 1 |
-| `wait-for-them` | `wait`, `minutes: minutesBetween(watchhouse, flat)` | *that, plus slack* |
-| `knock` | `say`, who `officer-a`: *"Afternoon. Is there a Number 14 in?"* | 2 |
-| `answer-door` | `walk`, who `subject`, `drive: false`, to the door anchor | 10, `onStall: 'they-let-themselves-in'` |
-| `they-arrive` | `arrive`, who `officer-a`, through the landing | 3 |
-| `the-clipboard` | `clip`, who `officer-b`, `clip: 'check'`, `hold: true` | 3 |
-| `what-now` | `choose`: *Come quietly* / *Explain about the bins* / *Blame the flat* | 60, `onStall: 'stalled'` |
-| `taken-away` | `exit`, who `subject`, `takesAway: true` | 4 |
-| outcome `at-the-watchhouse` | `handOn: 'questioning'` — a Spell stage with `awayFromFlat: true` | — |
+| Beat                        | Body                                                                          | `maxMinutes`                            |
+| --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| `summon`                    | `set` a flag; the `summoned` role's binding emitted the order at `beginScene` | 1                                       |
+| `wait-for-them`             | `wait`, `minutes: minutesBetween(watchhouse, flat)`                           | _that, plus slack_                      |
+| `knock`                     | `say`, who `officer-a`: _"Afternoon. Is there a Number 14 in?"_               | 2                                       |
+| `answer-door`               | `walk`, who `subject`, `drive: false`, to the door anchor                     | 10, `onStall: 'they-let-themselves-in'` |
+| `they-arrive`               | `arrive`, who `officer-a`, through the landing                                | 3                                       |
+| `the-clipboard`             | `clip`, who `officer-b`, `clip: 'check'`, `hold: true`                        | 3                                       |
+| `what-now`                  | `choose`: _Come quietly_ / _Explain about the bins_ / _Blame the flat_        | 60, `onStall: 'stalled'`                |
+| `taken-away`                | `exit`, who `subject`, `takesAway: true`                                      | 4                                       |
+| outcome `at-the-watchhouse` | `handOn: 'questioning'` — a Spell stage with `awayFromFlat: true`             | —                                       |
 
 Nothing in that table is grim, nothing is graphic, nobody is restrained, and
 the worst that happens is a long wait on a hard bench and a flat with the
 washing up still in it. That is the tone note holding, and it holds because
-the beats are *tedious and funny* rather than because anything was softened
+the beats are _tedious and funny_ rather than because anything was softened
 afterwards.
 
 ---
@@ -911,15 +934,15 @@ only cast member. So:
 
 Which of the seven get better, honestly:
 
-| Event | As a scene | Worth it? |
-| --- | --- | --- |
-| `landlord-knock` | He is `cast: landlord`, he `arrive`s through the landing, he says his line in the doorway with the clipboard clip, and the choice is made to his face. The one event in the file that is most obviously a scene pretending to be a card. | **Yes.** The clearest single win in the game for the least work. |
-| `upstairs-drilling` | A `wait` beat with the sound of it, then the choice. The unseen neighbour upstairs is a `summoned` role you never bind — which is a nice piece of restraint, not a gap. | **Some.** Mostly a sound and a beat, but the beat is the joke. |
-| `flat-argument` | The complaining roommate `walk`s to you, says the line, and you answer them rather than a card. It is already a consequence and never random, which is what a scene wants. | **Yes.** The best test of a scene driving a *roommate* rather than a visitor. |
-| `parcel-arrives` | A `rider` arrives, hands it over, leaves. | **Some.** Charming, cheap, and nothing hangs on it. |
-| `bins-full` | Walk to the bins, look at the bins, choose. | **No.** The card is fine. Making you walk to the bins to be asked about the bins is worse. |
-| `leftovers-gone` | Open the fridge, find nothing, choose. | **No.** Same. |
-| `sofa-coins` | Find coins in the sofa. | **No.** It is a nice small moment and a scene would inflate it. |
+| Event               | As a scene                                                                                                                                                                                                                               | Worth it?                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `landlord-knock`    | He is `cast: landlord`, he `arrive`s through the landing, he says his line in the doorway with the clipboard clip, and the choice is made to his face. The one event in the file that is most obviously a scene pretending to be a card. | **Yes.** The clearest single win in the game for the least work.                           |
+| `upstairs-drilling` | A `wait` beat with the sound of it, then the choice. The unseen neighbour upstairs is a `summoned` role you never bind — which is a nice piece of restraint, not a gap.                                                                  | **Some.** Mostly a sound and a beat, but the beat is the joke.                             |
+| `flat-argument`     | The complaining roommate `walk`s to you, says the line, and you answer them rather than a card. It is already a consequence and never random, which is what a scene wants.                                                               | **Yes.** The best test of a scene driving a _roommate_ rather than a visitor.              |
+| `parcel-arrives`    | A `rider` arrives, hands it over, leaves.                                                                                                                                                                                                | **Some.** Charming, cheap, and nothing hangs on it.                                        |
+| `bins-full`         | Walk to the bins, look at the bins, choose.                                                                                                                                                                                              | **No.** The card is fine. Making you walk to the bins to be asked about the bins is worse. |
+| `leftovers-gone`    | Open the fridge, find nothing, choose.                                                                                                                                                                                                   | **No.** Same.                                                                              |
+| `sofa-coins`        | Find coins in the sofa.                                                                                                                                                                                                                  | **No.** It is a nice small moment and a scene would inflate it.                            |
 
 **Three of seven get better, two get a little better, two get worse.** That
 is the honest answer, and it is an argument for the primitive rather than
@@ -935,7 +958,7 @@ primitive must not become is a rule that everything is a scene.
 cost is content rather than architecture. I disagree, narrowly, and this is
 the one place I am arguing with the document I was told to build from.
 
-School is the right *content* pilot and the wrong *primitive* pilot. A
+School is the right _content_ pilot and the wrong _primitive_ pilot. A
 timetable, lessons, assignments and a graduation is a lot of writing that
 exercises the Spell framework far more than the scene one, and most of its
 beats are `wait` and `say`. It would prove that scenes can be written; it
@@ -968,21 +991,21 @@ somebody else's lane.
 For the founder, so this is a decision and not a shrug. One gate, one lane,
 and I would not put it in a gate with anything else:
 
-| Piece | Work |
-| --- | --- |
-| Types in `packages/content/src/scenes/` and `packages/sim/src/scenes/types.ts` | Half a day. It is the design above, typed. |
-| `beginScene`, `stepScene`, `chooseInScene`, `resolveUnwatched` | **Two to three days.** The clock-driven advance, the stall rule and the branch resolution are where the real thinking is, and they need the same density of unit tests `spell.ts` and `director.ts` have. |
-| `SceneWorld` wired to `packages/world` in the host | A day. The pattern exists in `travel/arrival.ts`; the lookups are new. |
-| Orders applied to movers and agents; the `lock` / `release` path | **Two days, and the riskiest item here.** Standing an agent down mid-plan, giving it a scene's waypoints, and handing it back without it resuming a stale goal is exactly the kind of thing that works in a test and looks wrong on screen. Budget a day of just watching it. |
-| Visitor summon, arrival through a portal, draw on the crowd path | A day and a half. |
-| Protocol intents, zod schemas, `HouseRoom` wiring, the `scene` sim event | A day. The extension points are already there and documented. |
-| Client: subtitle strip, choice sheet, floor marker, the outcome card | **Two days**, and it must be designed for 844x390 from the first pixel. A subtitle strip and a choice sheet on a 390-pixel-tall screen, as a side sheet and not a bottom one, is a real UI problem and not a trivial one. |
-| `landlord-knock` rewritten as a scene, plus `sceneFromEvent` for the rest | Half a day. |
-| Tests: unit, a Playwright run of the whole scene, four screen sizes, the re-audit | **Two days.** A scene is a sequence, so an end-to-end test of one is slower to write than anything else in this list. |
+| Piece                                                                             | Work                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types in `packages/content/src/scenes/` and `packages/sim/src/scenes/types.ts`    | Half a day. It is the design above, typed.                                                                                                                                                                                                                                    |
+| `beginScene`, `stepScene`, `chooseInScene`, `resolveUnwatched`                    | **Two to three days.** The clock-driven advance, the stall rule and the branch resolution are where the real thinking is, and they need the same density of unit tests `spell.ts` and `director.ts` have.                                                                     |
+| `SceneWorld` wired to `packages/world` in the host                                | A day. The pattern exists in `travel/arrival.ts`; the lookups are new.                                                                                                                                                                                                        |
+| Orders applied to movers and agents; the `lock` / `release` path                  | **Two days, and the riskiest item here.** Standing an agent down mid-plan, giving it a scene's waypoints, and handing it back without it resuming a stale goal is exactly the kind of thing that works in a test and looks wrong on screen. Budget a day of just watching it. |
+| Visitor summon, arrival through a portal, draw on the crowd path                  | A day and a half.                                                                                                                                                                                                                                                             |
+| Protocol intents, zod schemas, `HouseRoom` wiring, the `scene` sim event          | A day. The extension points are already there and documented.                                                                                                                                                                                                                 |
+| Client: subtitle strip, choice sheet, floor marker, the outcome card              | **Two days**, and it must be designed for 844x390 from the first pixel. A subtitle strip and a choice sheet on a 390-pixel-tall screen, as a side sheet and not a bottom one, is a real UI problem and not a trivial one.                                                     |
+| `landlord-knock` rewritten as a scene, plus `sceneFromEvent` for the rest         | Half a day.                                                                                                                                                                                                                                                                   |
+| Tests: unit, a Playwright run of the whole scene, four screen sizes, the re-audit | **Two days.** A scene is a sequence, so an end-to-end test of one is slower to write than anything else in this list.                                                                                                                                                         |
 
 **Nine to twelve working days for one person, and I would quote twelve.** Not
 cheap. Cheaper than six bespoke one-offs, and it is the only item in
-`LIFE-EVENTS.md` whose cost *falls* the earlier it is done, because
+`LIFE-EVENTS.md` whose cost _falls_ the earlier it is done, because
 everything built against the card machine in the meantime has to be revisited
 when it lands.
 
@@ -1041,7 +1064,7 @@ scene's outcome never depends on being watched" is the only defensible rule
 for a shared flat — otherwise closing your tab is a way of avoiding an
 arrest. But it means a player can be told, on loading, that a whole scene
 happened to them and here is what it cost. That is a notification, which is
-the thing the founder ruled out. I think the answer is that the *recap* of an
+the thing the founder ruled out. I think the answer is that the _recap_ of an
 unwatched scene must be good — the day recap already exists and is the right
 place — but I am describing a mitigation rather than a solution.
 
@@ -1063,8 +1086,8 @@ number is fifteen.
 ## 12. In one paragraph, for the founder
 
 Our event system is a card machine and our Spell system is a calendar. Both
-are good. Between them there is no way to say *"this happens here, with
-these people, in this order"*, which is the exact thing you asked for when
+are good. Between them there is no way to say _"this happens here, with
+these people, in this order"_, which is the exact thing you asked for when
 you said these should be interactive experiences and not notifications. A
 **scene** is that missing word: a place, a cast, an ordered list of beats,
 and an outcome it hands back to machinery that already exists. It is

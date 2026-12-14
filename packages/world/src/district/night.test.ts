@@ -35,14 +35,20 @@ describe('a window keeps its own hours', () => {
       expect(phase).toBeLessThan(1);
     }
     const again = buildingParts(
-      layout.buildings[0] ?? (() => { throw new Error('no building'); })(),
+      layout.buildings[0] ??
+        (() => {
+          throw new Error('no building');
+        })(),
       'near',
       MARKET_ROW.palette.glass,
       MARKET_ROW.palette.nightGlow,
     );
     expect(again).toEqual(
       buildingParts(
-        layout.buildings[0] ?? (() => { throw new Error('no building'); })(),
+        layout.buildings[0] ??
+          (() => {
+            throw new Error('no building');
+          })(),
         'near',
         MARKET_ROW.palette.glass,
         MARKET_ROW.palette.nightGlow,

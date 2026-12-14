@@ -156,5 +156,5 @@ export function loopStopsBetween(fromId: string, toId: string): number {
   const toIndex = stopIndexOf(LOOP_ROUTE, toId);
   if (fromIndex < 0 || toIndex < 0) return 0;
   const count = LOOP_ROUTE.stops.length;
-  return ((toIndex - fromIndex) % count + count) % count;
+  return (((toIndex - fromIndex) % count) + count) % count;
 }

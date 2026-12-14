@@ -75,7 +75,6 @@ const UNIT_BOX = new BoxGeometry(1, 1, 1);
 /** A twenty-faced blob: a tree crown, a planter's planting, a lamp fitting. */
 const BLOB = new IcosahedronGeometry(0.5, 0);
 
-
 /**
  * A box with its edges taken off.
  *
@@ -122,9 +121,15 @@ function chamferedBox(bevel: number): BufferGeometry {
       for (const k of signs) {
         const base = positions.length / 3;
         positions.push(
-          (i * 0.5), (j * inner), (k * inner),
-          (i * inner), (j * 0.5), (k * inner),
-          (i * inner), (j * inner), (k * 0.5),
+          i * 0.5,
+          j * inner,
+          k * inner,
+          i * inner,
+          j * 0.5,
+          k * inner,
+          i * inner,
+          j * inner,
+          k * 0.5,
         );
         uvs.push(
           k * inner + 0.5,
@@ -275,12 +280,24 @@ function hippedRoof(): BufferGeometry {
   const ridge = 0.22;
   const positions = new Float32Array([
     // The four eaves corners, then the two ends of the ridge.
-    -0.5, -0.5, -0.5,
-    0.5, -0.5, -0.5,
-    0.5, -0.5, 0.5,
-    -0.5, -0.5, 0.5,
-    0, 0.5, -ridge,
-    0, 0.5, ridge,
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5,
+    -0.5,
+    -0.5,
+    0.5,
+    -0.5,
+    0.5,
+    -0.5,
+    -0.5,
+    0.5,
+    0,
+    0.5,
+    -ridge,
+    0,
+    0.5,
+    ridge,
   ]);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));

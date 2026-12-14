@@ -67,20 +67,20 @@ export function RoommatePanel(): React.JSX.Element {
         ) : null}
 
         {/*
-          * The cast, in a row, one mark each.
-          *
-          * Lesson 11 of the founder's experience references, and the reason
-          * the sheet is one list rather than two: it used to draw the shared
-          * roster panel and then the same three names again underneath, so a
-          * phone held sideways showed the heading twice and the line-up not
-          * at all. One row per roommate — face, name, what they are up to,
-          * and how you stand — fits the short screen `CLAUDE.md` §3 asks us
-          * to design for.
-          *
-          * The mark is `castMark`'s, read off what they really remember
-          * about the player. It is drawn in our own art, never a glyph from
-          * a font: §6.
-          */}
+         * The cast, in a row, one mark each.
+         *
+         * Lesson 11 of the founder's experience references, and the reason
+         * the sheet is one list rather than two: it used to draw the shared
+         * roster panel and then the same three names again underneath, so a
+         * phone held sideways showed the heading twice and the line-up not
+         * at all. One row per roommate — face, name, what they are up to,
+         * and how you stand — fits the short screen `CLAUDE.md` §3 asks us
+         * to design for.
+         *
+         * The mark is `castMark`'s, read off what they really remember
+         * about the player. It is drawn in our own art, never a glyph from
+         * a font: §6.
+         */}
         <ul className={styles.castList} data-testid="roommate-doing">
           {roommates.map((mate) => (
             <li key={mate.id}>

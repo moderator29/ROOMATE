@@ -7,12 +7,7 @@
     "district": "Market Row",
     "opensAt": "06:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Register",
-      "See a doctor",
-      "Collect medicine",
-      "Check health"
-    ],
+    "verbs": ["Register", "See a doctor", "Collect medicine", "Check health"],
     "regular": {
       "name": "Mara",
       "line": "Human receptionist. Knows who arrived first."
@@ -26,12 +21,7 @@
     "district": "Market Row",
     "opensAt": "08:00",
     "closesAt": "18:00",
-    "verbs": [
-      "Deposit Coins",
-      "Withdraw Coins",
-      "Transfer Coins",
-      "Check balance"
-    ],
+    "verbs": ["Deposit Coins", "Withdraw Coins", "Transfer Coins", "Check balance"],
     "regular": {
       "name": "Bram",
       "line": "Raccoon clerk. Keeps every receipt."
@@ -45,12 +35,7 @@
     "district": "Market Row",
     "opensAt": "08:00",
     "closesAt": "21:00",
-    "verbs": [
-      "Borrow a book",
-      "Read",
-      "Return a book",
-      "Use a desk"
-    ],
+    "verbs": ["Borrow a book", "Read", "Return a book", "Use a desk"],
     "regular": {
       "name": "Ivo",
       "line": "Human librarian. Dislikes folded pages."
@@ -64,12 +49,7 @@
     "district": "Market Row",
     "opensAt": "05:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Lift weights",
-      "Run on a treadmill",
-      "Stretch",
-      "Train with a coach"
-    ],
+    "verbs": ["Lift weights", "Run on a treadmill", "Stretch", "Train with a coach"],
     "regular": {
       "name": "Kett",
       "line": "Dog trainer. Counts every repetition."
@@ -83,12 +63,7 @@
     "district": "Market Row",
     "opensAt": "09:00",
     "closesAt": "20:00",
-    "verbs": [
-      "Get a haircut",
-      "Change hairstyle",
-      "Browse styles",
-      "Book a chair"
-    ],
+    "verbs": ["Get a haircut", "Change hairstyle", "Browse styles", "Book a chair"],
     "regular": {
       "name": "Nell",
       "line": "Human stylist. Rarely impressed."
@@ -102,10 +77,7 @@
     "district": "Market Row",
     "opensAt": "07:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Report an incident",
-      "Ask for directions"
-    ],
+    "verbs": ["Report an incident", "Ask for directions"],
     "regular": {
       "name": "Pell",
       "line": "Human officer. Has a very small desk."
@@ -119,10 +91,7 @@
     "district": "Market Row",
     "opensAt": "06:00",
     "closesAt": "22:00",
-    "verbs": [
-      "Check delivery notices",
-      "Ask about a parcel"
-    ],
+    "verbs": ["Check delivery notices", "Ask about a parcel"],
     "regular": {
       "name": "Tuck",
       "line": "Raccoon porter. Knows every loading bay."
@@ -136,12 +105,7 @@
     "district": "Lampside",
     "opensAt": "00:00",
     "closesAt": "23:59",
-    "verbs": [
-      "Buy a ticket",
-      "Check departures",
-      "Board a bus",
-      "Plan a journey"
-    ],
+    "verbs": ["Buy a ticket", "Check departures", "Board a bus", "Plan a journey"],
     "regular": {
       "name": "Orla",
       "line": "Human dispatcher. Knows the delays."
@@ -155,12 +119,7 @@
     "district": "Lampside",
     "opensAt": "10:00",
     "closesAt": "02:00",
-    "verbs": [
-      "Withdraw Coins",
-      "Deposit Coins",
-      "Transfer Coins",
-      "Check transactions"
-    ],
+    "verbs": ["Withdraw Coins", "Deposit Coins", "Transfer Coins", "Check transactions"],
     "regular": {
       "name": "Venn",
       "line": "Human teller. Prefers quiet customers."
@@ -174,12 +133,7 @@
     "district": "Lampside",
     "opensAt": "19:00",
     "closesAt": "05:00",
-    "verbs": [
-      "Dance",
-      "Order a drink",
-      "Meet someone",
-      "Join the crowd"
-    ],
+    "verbs": ["Dance", "Order a drink", "Meet someone", "Join the crowd"],
     "regular": {
       "name": "Rook",
       "line": "Raccoon DJ. Never explains the playlist."
@@ -193,12 +147,7 @@
     "district": "Lampside",
     "opensAt": "17:00",
     "closesAt": "04:00",
-    "verbs": [
-      "Order a drink",
-      "Sit at the bar",
-      "Talk to regulars",
-      "Play a bar game"
-    ],
+    "verbs": ["Order a drink", "Sit at the bar", "Talk to regulars", "Play a bar game"],
     "regular": {
       "name": "Doss",
       "line": "Dog bartender. Remembers every order."
@@ -212,12 +161,7 @@
     "district": "Lampside",
     "opensAt": "07:00",
     "closesAt": "01:00",
-    "verbs": [
-      "Order a meal",
-      "Buy a drink",
-      "Sit by the window",
-      "Meet a friend"
-    ],
+    "verbs": ["Order a meal", "Buy a drink", "Sit by the window", "Meet a friend"],
     "regular": {
       "name": "Sella",
       "line": "Human cook. Keeps the place running."
@@ -231,10 +175,7 @@
     "district": "Lampside",
     "opensAt": "06:00",
     "closesAt": "23:59",
-    "verbs": [
-      "Report a disturbance",
-      "Ask for assistance"
-    ],
+    "verbs": ["Report a disturbance", "Ask for assistance"],
     "regular": {
       "name": "Hobb",
       "line": "Human officer. Has heard every excuse."
@@ -248,10 +189,7 @@
     "district": "Lampside",
     "opensAt": "10:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Ask for a repair",
-      "Check a job notice"
-    ],
+    "verbs": ["Ask for a repair", "Check a job notice"],
     "regular": {
       "name": "Mott",
       "line": "Raccoon mechanic. Keeps spare parts everywhere."
@@ -265,12 +203,7 @@
     "district": "The Green",
     "opensAt": "07:00",
     "closesAt": "22:00",
-    "verbs": [
-      "Register",
-      "See a doctor",
-      "Collect medicine",
-      "Check health"
-    ],
+    "verbs": ["Register", "See a doctor", "Collect medicine", "Check health"],
     "regular": {
       "name": "Edda",
       "line": "Human nurse. Keeps the windows open."
@@ -284,12 +217,7 @@
     "district": "The Green",
     "opensAt": "00:00",
     "closesAt": "23:59",
-    "verbs": [
-      "Buy a ticket",
-      "Check departures",
-      "Board a bus",
-      "Plan a journey"
-    ],
+    "verbs": ["Buy a ticket", "Check departures", "Board a bus", "Plan a journey"],
     "regular": {
       "name": "Nim",
       "line": "Dog attendant. Watches the timetable."
@@ -303,12 +231,7 @@
     "district": "The Green",
     "opensAt": "05:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Walk the paths",
-      "Sit on a bench",
-      "Feed the birds",
-      "Meet a friend"
-    ],
+    "verbs": ["Walk the paths", "Sit on a bench", "Feed the birds", "Meet a friend"],
     "regular": {
       "name": "Aven",
       "line": "Human groundskeeper. Picks up after everyone."
@@ -322,12 +245,7 @@
     "district": "The Green",
     "opensAt": "06:00",
     "closesAt": "22:00",
-    "verbs": [
-      "Play a match",
-      "Join a team",
-      "Practise shooting",
-      "Watch a game"
-    ],
+    "verbs": ["Play a match", "Join a team", "Practise shooting", "Watch a game"],
     "regular": {
       "name": "Brin",
       "line": "Raccoon coach. Takes friendly matches seriously."
@@ -341,12 +259,7 @@
     "district": "The Green",
     "opensAt": "08:00",
     "closesAt": "20:00",
-    "verbs": [
-      "Attend a lecture",
-      "Take a class",
-      "Sit an exam",
-      "Read the noticeboard"
-    ],
+    "verbs": ["Attend a lecture", "Take a class", "Sit an exam", "Read the noticeboard"],
     "regular": {
       "name": "Teren",
       "line": "Human lecturer. Uses the whole board."
@@ -360,10 +273,7 @@
     "district": "The Green",
     "opensAt": "06:00",
     "closesAt": "19:00",
-    "verbs": [
-      "Check work notices",
-      "Ask for a tool"
-    ],
+    "verbs": ["Check work notices", "Ask for a tool"],
     "regular": {
       "name": "Pip",
       "line": "Dog grounds worker. Guards the wheelbarrow."
@@ -377,10 +287,7 @@
     "district": "The Green",
     "opensAt": "06:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Wash clothes",
-      "Use a dryer"
-    ],
+    "verbs": ["Wash clothes", "Use a dryer"],
     "regular": {
       "name": "Ludo",
       "line": "Human attendant. Knows which machine works."
@@ -394,12 +301,7 @@
     "district": "Saltmere",
     "opensAt": "05:00",
     "closesAt": "01:00",
-    "verbs": [
-      "Buy a ticket",
-      "Check crossings",
-      "Board a ferry",
-      "Plan a journey"
-    ],
+    "verbs": ["Buy a ticket", "Check crossings", "Board a ferry", "Plan a journey"],
     "regular": {
       "name": "Caro",
       "line": "Human ticket clerk. Watches the tide."
@@ -413,12 +315,7 @@
     "district": "Saltmere",
     "opensAt": "08:00",
     "closesAt": "17:00",
-    "verbs": [
-      "Deposit Coins",
-      "Withdraw Coins",
-      "Transfer Coins",
-      "Check balance"
-    ],
+    "verbs": ["Deposit Coins", "Withdraw Coins", "Transfer Coins", "Check balance"],
     "regular": {
       "name": "Dren",
       "line": "Raccoon teller. Keeps the counter spotless."
@@ -432,12 +329,7 @@
     "district": "Saltmere",
     "opensAt": "07:00",
     "closesAt": "20:00",
-    "verbs": [
-      "Repair equipment",
-      "Learn a trade",
-      "Take a work order",
-      "Collect a repair"
-    ],
+    "verbs": ["Repair equipment", "Learn a trade", "Take a work order", "Collect a repair"],
     "regular": {
       "name": "Vara",
       "line": "Human craftworker. Measures twice."
@@ -451,12 +343,7 @@
     "district": "Saltmere",
     "opensAt": "06:00",
     "closesAt": "21:00",
-    "verbs": [
-      "Order a meal",
-      "Buy a drink",
-      "Sit outside",
-      "Meet a neighbour"
-    ],
+    "verbs": ["Order a meal", "Buy a drink", "Sit outside", "Meet a neighbour"],
     "regular": {
       "name": "Oren",
       "line": "Dog server. Knows the regulars by sound."
@@ -470,12 +357,7 @@
     "district": "Saltmere",
     "opensAt": "05:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Lift weights",
-      "Run on a treadmill",
-      "Stretch",
-      "Train with a coach"
-    ],
+    "verbs": ["Lift weights", "Run on a treadmill", "Stretch", "Train with a coach"],
     "regular": {
       "name": "Kelm",
       "line": "Human trainer. Keeps a strict timetable."
@@ -489,10 +371,7 @@
     "district": "Saltmere",
     "opensAt": "06:00",
     "closesAt": "23:00",
-    "verbs": [
-      "Report an incident",
-      "Claim lost property"
-    ],
+    "verbs": ["Report an incident", "Claim lost property"],
     "regular": {
       "name": "Sorn",
       "line": "Human officer. Labels everything."
@@ -506,10 +385,7 @@
     "district": "Saltmere",
     "opensAt": "06:00",
     "closesAt": "22:00",
-    "verbs": [
-      "Check cargo notices",
-      "Ask about a delivery"
-    ],
+    "verbs": ["Check cargo notices", "Ask about a delivery"],
     "regular": {
       "name": "Rell",
       "line": "Raccoon dockworker. Knows every crate."

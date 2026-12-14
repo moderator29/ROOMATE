@@ -28,7 +28,7 @@ The founder is not asking for more additions. He is asking for the product
 in section 3 to exist. The difference between those two is the whole gap
 between where we are and where this is going.
 
-**So: no more lone buttons.** A piece of work from here lands a *flow* — a
+**So: no more lone buttons.** A piece of work from here lands a _flow_ — a
 thing a player starts, moves through, and finishes, with money or time or a
 relationship different at the end of it.
 
@@ -48,7 +48,7 @@ Everything below serves these. They are the founder's own, in his order.
    friendships, messages, relationships, routines — and the freedom to
    ignore all of it.
 4. **Presentation.** Landscape gameplay. Premium menus. Character creation.
-   2D *and* 3D interfaces. Beautiful transitions. Camera controls.
+   2D _and_ 3D interfaces. Beautiful transitions. Camera controls.
    Navigation that is organised rather than improvised.
 5. **Development discipline.** Coordinated agents, one persistent
    architecture, a frontend that improves continuously, and a real way of
@@ -105,8 +105,8 @@ Urban character interactions. Modern city environments. Deep character
 creation. Residential interiors with real materials.
 
 **The lesson, in one line:** character detail and environment detail have to
-arrive together. *A beautiful character walking through an empty city is not
-enough.* That sentence describes our build exactly, and it is why density
+arrive together. _A beautiful character walking through an empty city is not
+enough._ That sentence describes our build exactly, and it is why density
 sits above modelling on every list we keep.
 
 ### C. A connected open world
@@ -237,6 +237,7 @@ and recreation.
 which is the test of whether the architecture is real:
 
 > A character buys a television.
+>
 > 1. the shop records the purchase
 > 2. the wallet is debited
 > 3. an order is created
@@ -259,18 +260,18 @@ most of them do not yet talk to each other across a single player action.
 
 ## 5. Money, properly
 
-| System | What a player does |
-| --- | --- |
-| Wallet | see the balance, receive, send |
-| Bank | accounts, transfers, statements |
-| Employment | apply, interview, work, get paid |
-| Freelancing | take a gig, finish it, get paid |
-| Housing | rent, deposit, pay the landlord |
-| Shopping | buy goods and services |
-| Bills | power, water, connection, the rest |
-| Travel | tickets, fares, somewhere to stay |
-| Social | send a gift, split a bill |
-| Business | own a shop, employ somebody, take income |
+| System      | What a player does                       |
+| ----------- | ---------------------------------------- |
+| Wallet      | see the balance, receive, send           |
+| Bank        | accounts, transfers, statements          |
+| Employment  | apply, interview, work, get paid         |
+| Freelancing | take a gig, finish it, get paid          |
+| Housing     | rent, deposit, pay the landlord          |
+| Shopping    | buy goods and services                   |
+| Bills       | power, water, connection, the rest       |
+| Travel      | tickets, fares, somewhere to stay        |
+| Social      | send a gift, split a bill                |
+| Business    | own a shop, employ somebody, take income |
 
 **The phone is the central part of the game**, and the wallet lives on it.
 
@@ -483,15 +484,15 @@ every message, and a price is resolved server-side from its own data.
 
 ## 17. The development order
 
-| # | What to establish |
-| --- | --- |
-| 1 | Landscape presentation, camera, character creation, world navigation |
-| 2 | A beautiful connected residential district: buildings, roads, vehicles, interiors |
-| 3 | A working interaction engine, NPC routines, social behaviour |
-| 4 | Phone, profiles, messaging, wallet, economic transactions |
-| 5 | Shops, jobs, furniture delivery, property ownership |
-| 6 | Lodging, transport, terminals, long-distance travel |
-| 7 | Multiplayer, companions, events, deeper social systems |
+| #   | What to establish                                                                 |
+| --- | --------------------------------------------------------------------------------- |
+| 1   | Landscape presentation, camera, character creation, world navigation              |
+| 2   | A beautiful connected residential district: buildings, roads, vehicles, interiors |
+| 3   | A working interaction engine, NPC routines, social behaviour                      |
+| 4   | Phone, profiles, messaging, wallet, economic transactions                         |
+| 5   | Shops, jobs, furniture delivery, property ownership                               |
+| 6   | Lodging, transport, terminals, long-distance travel                               |
+| 7   | Multiplayer, companions, events, deeper social systems                            |
 
 **And the two warnings that go with it, which matter more than the order:**
 

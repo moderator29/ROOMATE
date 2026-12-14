@@ -7,12 +7,7 @@ import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { AccountPanel, useSession } from '../auth/index.ts';
 import { useWalletInStep } from '../lib/wallet.ts';
-import {
-  BalancePanel,
-  HoldingsPanel,
-  LedgerPanel,
-  PostPanel,
-} from './account/WalletPanels.tsx';
+import { BalancePanel, HoldingsPanel, LedgerPanel, PostPanel } from './account/WalletPanels.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './ProfileScreen.module.css';
 
@@ -110,12 +105,7 @@ export function ProfileScreen(): React.JSX.Element {
           </div>
         </div>
         <div className={styles.xp}>
-          <Meter
-            label="Experience"
-            value={bar.fraction}
-            showValue
-            tone="gold"
-          />
+          <Meter label="Experience" value={bar.fraction} showValue tone="gold" />
         </div>
       </Panel>
 

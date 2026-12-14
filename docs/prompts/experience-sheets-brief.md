@@ -5,7 +5,7 @@
 >
 > Written 9 December, after the founder sent two sets of references on
 > social staging — fifteen, then eight more — and asked for the real number. `docs/prompts/asset-sheets-brief.md`
-> already covers 450 *objects* in 30 sheets. **This file covers nothing that
+> already covers 450 _objects_ in 30 sheets. **This file covers nothing that
 > file covers.** It covers the eleven categories that file explicitly does
 > not contain, and which the game now needs more than it needs more furniture.
 >
@@ -18,8 +18,8 @@
 
 ## 0. The number, with the working shown
 
-The founder asked: *"research if it's 200 items or more tell me and get it
-real"*. **It is 315, and 60 of the 315 is already specified.** A number
+The founder asked: _"research if it's 200 items or more tell me and get it
+real"_. **It is 315, and 60 of the 315 is already specified.** A number
 without a denominator is a boast, so here is the whole fraction and every
 step of the arithmetic.
 
@@ -34,38 +34,38 @@ bar counter or a disco ball. Nothing below asks for a prop at all.
 **What is genuinely missing**, measured in
 `docs/PLATFORM-AUDIT-2026-12-09.md`:
 
-| Gap, measured | What exists today | Sheets | Items | State |
-|---|---|---|---|---|
-| A. Social poses for the rig | 10 clips on 3 characters, 4 on 6; **0 social**; `AnimHint` is 7 chore postures | 3 | 45 | to write |
-| B. Above-head marks: reactions | 4 Lucide icons (alert, question, heart, zzz); lesson 1 appears in 9 of 15 of the first set | 1 | 15 | **written** — `batch-A-reaction-marks.md` |
-| B. Above-head marks: speech and thought containers | `SpeechLayer` draws a CSS bubble; one shape | 1 | 15 | **written** — `batch-B-speech-and-thought-shapes.md` |
-| B. Floor marks under an active character (lesson 9, ref 18) | **nothing**; `decal` exists and is unused for this | 1 | 15 | **written** — `batch-C-activity-floor-marks.md` |
-| B. Interaction chip icons (lesson 8, ref 17) | **nothing**; no interaction menu of any shape | 1 | 15 | **written** — `batch-D-interaction-chip-icons.md` |
-| C. The non-raccoon population | 4 crowd kinds, 3 head shapes, **0 reference art**, heads invented in code | 2 | 30 | to write |
-| D. Seating and counter modules | individual chairs and counters; **no composed set at 45°** | 2 | 30 | to write |
-| E. Group staging plates | **nothing**; lessons 2, 4, 5 and 10 have no reference in the repo | 2 | 30 | to write |
-| F. Venue interiors, composed | 1 built shop interior; **0 social venues** | 2 | 30 | to write |
-| G. Garments worn on a body | batch 11 is 15 garments laid flat and empty | 1 | 15 | to write |
-| H. A room dressed for an occasion (lesson 3) | batch 29 is the objects, not the arrangement | 1 | 15 | to write |
-| I. The street at night and in the rain | 3 weathers drive sky, fog, lamps, crowd — **none of it drawn** | 1 | 15 | to write |
-| J. Market Row's social corner | the Row has 7 venues and all 7 sell things | 1 | 15 | to write |
-| K. Relationship marks for a roster row (lesson 11, ref 22) | 5 bond bands in data, **0 marks** | 1 | 15 | to write |
-| L. What floats over a place (ref 23) | venues are found by walking into them | 1 | 15 | to write |
-| | | **21** | **315** | |
+| Gap, measured                                               | What exists today                                                                          | Sheets | Items   | State                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | ------- | ---------------------------------------------------- |
+| A. Social poses for the rig                                 | 10 clips on 3 characters, 4 on 6; **0 social**; `AnimHint` is 7 chore postures             | 3      | 45      | to write                                             |
+| B. Above-head marks: reactions                              | 4 Lucide icons (alert, question, heart, zzz); lesson 1 appears in 9 of 15 of the first set | 1      | 15      | **written** — `batch-A-reaction-marks.md`            |
+| B. Above-head marks: speech and thought containers          | `SpeechLayer` draws a CSS bubble; one shape                                                | 1      | 15      | **written** — `batch-B-speech-and-thought-shapes.md` |
+| B. Floor marks under an active character (lesson 9, ref 18) | **nothing**; `decal` exists and is unused for this                                         | 1      | 15      | **written** — `batch-C-activity-floor-marks.md`      |
+| B. Interaction chip icons (lesson 8, ref 17)                | **nothing**; no interaction menu of any shape                                              | 1      | 15      | **written** — `batch-D-interaction-chip-icons.md`    |
+| C. The non-raccoon population                               | 4 crowd kinds, 3 head shapes, **0 reference art**, heads invented in code                  | 2      | 30      | to write                                             |
+| D. Seating and counter modules                              | individual chairs and counters; **no composed set at 45°**                                 | 2      | 30      | to write                                             |
+| E. Group staging plates                                     | **nothing**; lessons 2, 4, 5 and 10 have no reference in the repo                          | 2      | 30      | to write                                             |
+| F. Venue interiors, composed                                | 1 built shop interior; **0 social venues**                                                 | 2      | 30      | to write                                             |
+| G. Garments worn on a body                                  | batch 11 is 15 garments laid flat and empty                                                | 1      | 15      | to write                                             |
+| H. A room dressed for an occasion (lesson 3)                | batch 29 is the objects, not the arrangement                                               | 1      | 15      | to write                                             |
+| I. The street at night and in the rain                      | 3 weathers drive sky, fog, lamps, crowd — **none of it drawn**                             | 1      | 15      | to write                                             |
+| J. Market Row's social corner                               | the Row has 7 venues and all 7 sell things                                                 | 1      | 15      | to write                                             |
+| K. Relationship marks for a roster row (lesson 11, ref 22)  | 5 bond bands in data, **0 marks**                                                          | 1      | 15      | to write                                             |
+| L. What floats over a place (ref 23)                        | venues are found by walking into them                                                      | 1      | 15      | to write                                             |
+|                                                             |                                                                                            | **21** | **315** |                                                      |
 
 ### The fraction, plainly
 
-| | Items |
-|---|---|
-| **New visual material ROOMATE needs and has not got** | **315** |
-| — of that, **already specified** in four batch files | **60** |
-| — of that, **still to be written**, and written below | **255** |
-| | |
-| Already briefed by `asset-sheets-brief.md` (props) | 450 |
-| — of those, drawn and filed in `docs/refs/props/` | 165 (11 of 30 sheets) |
-| — of those, built as prop kinds in the game | 48 |
-| **Gross visual material ROOMATE needs, both briefs** | **765** |
-| **Gross drawn so far** | **165, or 22%** |
+|                                                       | Items                 |
+| ----------------------------------------------------- | --------------------- |
+| **New visual material ROOMATE needs and has not got** | **315**               |
+| — of that, **already specified** in four batch files  | **60**                |
+| — of that, **still to be written**, and written below | **255**               |
+|                                                       |                       |
+| Already briefed by `asset-sheets-brief.md` (props)    | 450                   |
+| — of those, drawn and filed in `docs/refs/props/`     | 165 (11 of 30 sheets) |
+| — of those, built as prop kinds in the game           | 48                    |
+| **Gross visual material ROOMATE needs, both briefs**  | **765**               |
+| **Gross drawn so far**                                | **165, or 22%**       |
 
 **So the honest answer to the founder's question: far more than 200. 315
 new, of which 60 is written and 255 is in this file; 765 across both briefs;
@@ -79,7 +79,7 @@ the sheets. It is the building.
 
 **One item in the whole manifest costs no art at all**, and it may be the
 most valuable thing in either reference set: lesson 7, reference 16 — the
-game saying *why* a character acted, in one line beside the act. The
+game saying _why_ a character acted, in one line beside the act. The
 simulation already computes the need that fired and the grievance that
 coloured it. There is nothing to draw. See
 `docs/PLATFORM-AUDIT-2026-12-09.md` §12.
@@ -133,6 +133,7 @@ thousand copies of a colour already uploaded are free.** The street measures
 37 by day and 39 at night against a budget of 40 — one call from its
 ceiling. The flat measures about 125–139 and has no published budget.
 Therefore:
+
 - Sheets 1–3 (poses) and batches A, B, D (marks and chip icons): **zero new
   draw calls.** Bones for the poses, DOM over the canvas for the marks.
 - Batch C (floor marks): **one instanced colour per activity state**, and
@@ -167,7 +168,7 @@ Identical in spirit to `asset-sheets-brief.md`'s block, with the grid rules
 loosened only where a sheet is poses or marks rather than objects. **Attach
 a screenshot of the game itself to the first message of every new chat**, as
 that file instructs, and use the same framing line. For the sheets below,
-attach a *street* frame rather than the flat where the sheet is outdoors —
+attach a _street_ frame rather than the flat where the sheet is outdoors —
 `docs/screens/lane2/` holds the Row at 844x390.
 
 === COPY FROM HERE ===
@@ -237,7 +238,7 @@ reading left to right, top to bottom.
 > > hips, the curve of the spine, where the head is pointing, how the arms
 > > are held. The face carries nothing.
 
-## Sheet 1 — talking, listening, agreeing *(FIRST: unlocks the demo)*
+## Sheet 1 — talking, listening, agreeing _(FIRST: unlocks the demo)_
 
 === COPY FROM HERE ===
 1 standing, talking, one arm open at the waist, weight on one hip. 2 standing,
@@ -333,7 +334,7 @@ both arms full, chin lifted to see past the load.
 >   itself is geometry, not art. **Note what these fifteen icons commit us
 >   to:** greet, chat, compliment, joke, tease, hug, high five, give a gift,
 >   ask a favour, invite, apologise, confront, share food, dance together,
->   take a photo. That is fifteen social *verbs*, and
+>   take a photo. That is fifteen social _verbs_, and
 >   `packages/sim/src/ai/types.ts:15` currently offers three activities —
 >   `'idle' | 'walking' | 'using'`. The icons are ahead of the simulation by
 >   fifteen verbs, and that gap is the real work behind this art.
@@ -345,8 +346,8 @@ both arms full, chin lifted to see past the load.
 
 # GROUP C — Everyone who is not a raccoon (sheets 6–7, 30 items)
 
-> The directive, 8 December: *the raccoons are who you can be, and a street
-> with only raccoons on it is unfinished.* The data already agrees — five
+> The directive, 8 December: _the raccoons are who you can be, and a street
+> with only raccoons on it is unfinished._ The data already agrees — five
 > crowd kinds over three head shapes. **No reference art exists for any of
 > them**; the heads were invented in code at
 > `apps/client/src/world/life/body.ts:696`, and the audit found no sheet,
@@ -357,7 +358,7 @@ both arms full, chin lifted to see past the load.
 > street has one spare. So sheet 6 asks for heads that are variations on
 > shapes the street already uploads, and says so.
 
-## Sheet 6 — the heads of the townsfolk *(FIRST: unlocks the demo)*
+## Sheet 6 — the heads of the townsfolk _(FIRST: unlocks the demo)_
 
 === COPY FROM HERE ===
 Fifteen heads only, no bodies, each one a simple chunky low-poly head on a
@@ -539,7 +540,7 @@ some standing, some crouched, all facing out.
 
 > The game has **one** built shop interior and **zero** social venues. The
 > 450-prop brief has the fittings for a bar, a cafe, a restaurant and a gym;
-> what it has not got is a room. Each item here is a *zone* of a venue — the
+> what it has not got is a room. Each item here is a _zone_ of a venue — the
 > unit a lane lays down and repeats — not a whole floor plan, because a whole
 > plan cannot be cropped out of a grid cell and built.
 >
@@ -627,11 +628,11 @@ loose shirt and rolled trousers.
 
 ## Sheet 15 — an ordinary room dressed for an occasion
 
-> Lesson 3 of the reference index: *a room is converted by its props, not
-> rebuilt.* Three of the fifteen references are an ordinary living room with
+> Lesson 3 of the reference index: _a room is converted by its props, not
+> rebuilt._ Three of the fifteen references are an ordinary living room with
 > balloons and confetti in it. Our flat is already built the right way for
 > this — props dropped in through `extras` — so what is missing is not a
-> balloon but the *dressing plan*: where it goes, how much of it, and what
+> balloon but the _dressing plan_: where it goes, how much of it, and what
 > the morning after looks like.
 
 === COPY FROM HERE ===
@@ -696,7 +697,7 @@ inside it. 15 a doorway at night with a single light over it and a mat on the
 step.
 === COPY TO HERE ===
 
-## Sheet 17 — Market Row's own social corner *(FIRST: unlocks the demo)*
+## Sheet 17 — Market Row's own social corner _(FIRST: unlocks the demo)_
 
 > The Row has seven venues and all seven sell things. One street-corner
 > place to sit is the smallest thing that turns a parade of shops into
@@ -756,9 +757,9 @@ one light over the door.
 > mark that states their relationship state. One glance, one fact per
 > character.
 >
-> **This is not batch A.** Batch A is a *reaction* — what somebody feels
+> **This is not batch A.** Batch A is a _reaction_ — what somebody feels
 > about the thing that just happened, shown for a few seconds over their
-> head. These are *standing* marks: where somebody sits with you, shown on a
+> head. These are _standing_ marks: where somebody sits with you, shown on a
 > row in a screen, unchanged until the relationship changes. Different
 > lifetime, different place, different reading.
 >
@@ -801,7 +802,7 @@ meaning somebody holding one thing against you.
 >
 > **Costed, and it is the tightest cost in this file.** The street measures
 > 39 of 40 draw calls at night. A floating marker over a building is
-> *geometry in the scene*, not a DOM overlay, so it is not free: it must be
+> _geometry in the scene_, not a DOM overlay, so it is not free: it must be
 > one instanced mesh in a colour the Row already uploads, with the shape
 > carrying the meaning instead of the colour. The sheet says so, and that is
 > why all fifteen below are silhouettes rather than pictures.

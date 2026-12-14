@@ -55,12 +55,7 @@ export interface Point3 {
   readonly z: number;
 }
 
-function inside(
-  blocker: CameraBlocker,
-  point: Point3,
-  margin: number,
-  headroom: number,
-): boolean {
+function inside(blocker: CameraBlocker, point: Point3, margin: number, headroom: number): boolean {
   return (
     point.y < blocker.top + headroom &&
     point.x > blocker.minX - margin &&

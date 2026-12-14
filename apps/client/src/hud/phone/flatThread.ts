@@ -128,7 +128,13 @@ export function flatThread(facts: FlatFacts): readonly FlatMessage[] {
 
   const mark = choreMark(facts.choresDone);
   if (mark !== null) {
-    say(`chores-${String(mark)}`, chaser, t('phone.msg.chores', { count: mark }), SENT_AT.chores, facts.day);
+    say(
+      `chores-${String(mark)}`,
+      chaser,
+      t('phone.msg.chores', { count: mark }),
+      SENT_AT.chores,
+      facts.day,
+    );
   }
 
   return out.sort((a, b) => a.day - b.day || a.minute - b.minute);

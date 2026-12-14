@@ -18,13 +18,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
-import {
-  PALETTE,
-  PROPS,
-  SQUARE_GROUND,
-  SQUARE_SURFACE_Y,
-  squareObjects,
-} from '@roomate/content';
+import { PALETTE, PROPS, SQUARE_GROUND, SQUARE_SURFACE_Y, squareObjects } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { Scenery } from '../scene/props/Prop.tsx';
 import { decal, disc, placeParts, type Part, type PlacedPart } from '../scene/props/shapes.tsx';
@@ -95,9 +89,7 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
   const square = layout.square;
   const centre = useMemo(
     () =>
-      square === null
-        ? null
-        : { x: square.x + square.width / 2, z: square.z + square.depth / 2 },
+      square === null ? null : { x: square.x + square.width / 2, z: square.z + square.depth / 2 },
     [square],
   );
   const objects = useMemo(() => (square === null ? [] : squareObjects(square)), [square]);

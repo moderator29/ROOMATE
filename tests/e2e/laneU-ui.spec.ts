@@ -113,10 +113,7 @@ test.describe('the component kit', () => {
     await mkdir(OUT, { recursive: true });
   });
 
-  test('every state, on the controls a player meets most', async ({
-    page,
-    context,
-  }, testInfo) => {
+  test('every state, on the controls a player meets most', async ({ page, context }, testInfo) => {
     const size = testInfo.project.name;
     // Upright is not a layout: the rotate card is the only thing it proves,
     // and the kit is only ever drawn on a screen held sideways.
@@ -197,7 +194,8 @@ test.describe('the component kit', () => {
         );
         if (!text) continue;
         const size = Number.parseFloat(getComputedStyle(node).fontSize);
-        if (size < floor) bad.push(`${node.className} ${String(size)}px: ${node.innerText.slice(0, 28)}`);
+        if (size < floor)
+          bad.push(`${node.className} ${String(size)}px: ${node.innerText.slice(0, 28)}`);
       }
       return bad;
     }, TEXT_FLOOR_PX);
@@ -209,7 +207,9 @@ test.describe('the component kit', () => {
         const box = node.getBoundingClientRect();
         if (box.width === 0 && box.height === 0) continue;
         if (box.width + 0.5 < floor || box.height + 0.5 < floor) {
-          bad.push(`${node.className} ${String(Math.round(box.width))}x${String(Math.round(box.height))}`);
+          bad.push(
+            `${node.className} ${String(Math.round(box.width))}x${String(Math.round(box.height))}`,
+          );
         }
       }
       return bad;

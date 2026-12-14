@@ -25,7 +25,7 @@ export function legMetres(route: TransitRoute, fromIndex: number): number {
   const count = route.stops.length;
   if (count < 2) return 0;
   const from = route.stops[((fromIndex % count) + count) % count];
-  const to = route.stops[((fromIndex + 1) % count + count) % count];
+  const to = route.stops[(((fromIndex + 1) % count) + count) % count];
   if (from === undefined || to === undefined) return 0;
   return gap(from, to);
 }
@@ -34,7 +34,7 @@ export function legMetres(route: TransitRoute, fromIndex: number): number {
 export function metresBetween(route: TransitRoute, fromIndex: number, toIndex: number): number {
   const count = route.stops.length;
   if (count < 2) return 0;
-  const hops = ((toIndex - fromIndex) % count + count) % count;
+  const hops = (((toIndex - fromIndex) % count) + count) % count;
   let metres = 0;
   for (let step = 0; step < hops; step += 1) metres += legMetres(route, fromIndex + step);
   return metres;
@@ -44,7 +44,7 @@ export function metresBetween(route: TransitRoute, fromIndex: number, toIndex: n
 export function stopsBetween(route: TransitRoute, fromIndex: number, toIndex: number): number {
   const count = route.stops.length;
   if (count < 2) return 0;
-  return ((toIndex - fromIndex) % count + count) % count;
+  return (((toIndex - fromIndex) % count) + count) % count;
 }
 
 /** Sim minutes in the vehicle, including the kerbs it stands at on the way. */
@@ -98,7 +98,11 @@ export function departuresFrom(
 }
 
 /** Real seconds a player waits at the kerb for the next one, as sim minutes. */
-export function waitMinutesAt(route: TransitRoute, stopIndex: number, minute: number): number | null {
+export function waitMinutesAt(
+  route: TransitRoute,
+  stopIndex: number,
+  minute: number,
+): number | null {
   const next = departuresFrom(route, stopIndex, minute, 1)[0];
   return next === undefined ? null : next.inMinutes;
 }

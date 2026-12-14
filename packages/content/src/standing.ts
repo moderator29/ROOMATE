@@ -67,12 +67,7 @@ export const STANDING_CRITERIA: readonly StandingCriterionDef[] = [
 ];
 
 export type RankTierId =
-  | 'sofa-sleeper'
-  | 'spare-key'
-  | 'fair-share'
-  | 'flat-favourite'
-  | 'house-proud'
-  | 'lease-legend';
+  'sofa-sleeper' | 'spare-key' | 'fair-share' | 'flat-favourite' | 'house-proud' | 'lease-legend';
 
 export interface RankTierDef {
   readonly id: RankTierId;

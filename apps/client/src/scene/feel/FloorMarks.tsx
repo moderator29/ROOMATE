@@ -24,11 +24,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import {
-  GOAL_FLOOR_MARK,
-  VERB_FLOOR_MARK,
-  type FloorMarkId,
-} from '@roomate/content';
+import { GOAL_FLOOR_MARK, VERB_FLOOR_MARK, type FloorMarkId } from '@roomate/content';
 import { composeMatrix, mergeParts, placeParts, type MergedMesh } from '../props/shapes.tsx';
 import { materialFor } from '../props/materials.ts';
 import { useGameStore, type AgentView } from '../../game/store.ts';

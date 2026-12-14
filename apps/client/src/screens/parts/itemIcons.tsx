@@ -41,7 +41,12 @@ import {
   Umbrella,
   Wrench,
 } from 'lucide-react';
-import { catalogueItem, getShopItem, type CatalogueCategory, type ShopItemDef } from '@roomate/content';
+import {
+  catalogueItem,
+  getShopItem,
+  type CatalogueCategory,
+  type ShopItemDef,
+} from '@roomate/content';
 
 /**
  * The shop's drawings.

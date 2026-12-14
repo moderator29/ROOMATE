@@ -26,7 +26,9 @@ const PROFILE = JSON.stringify({
 const OUT = 'docs/screens/phone';
 
 async function openFlat(page: Page): Promise<void> {
-  await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`);
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
+  );
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
@@ -43,7 +45,9 @@ test.describe('the phone', () => {
    */
   test.setTimeout(300_000);
 
-  test('opens from the key, shows the flat thread, and puts itself away', async ({ page }, info) => {
+  test('opens from the key, shows the flat thread, and puts itself away', async ({
+    page,
+  }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
     const size = `${String(view.width)}x${String(view.height)}`;

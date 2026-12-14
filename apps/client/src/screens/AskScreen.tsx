@@ -97,7 +97,7 @@ export function AskScreen(): React.JSX.Element {
     >
       <Panel title={t('ask.form.heading')} testId="ask-form">
         <div className={styles.form}>
-  <Field
+          <Field
             label={t('ask.who.label')}
             value={who}
             onChange={setWho}
@@ -211,10 +211,7 @@ export function AskScreen(): React.JSX.Element {
 }
 
 /** Drop one row's refusal once it has gone through. */
-function drop(
-  was: Readonly<Record<number, string>>,
-  id: number,
-): Readonly<Record<number, string>> {
+function drop(was: Readonly<Record<number, string>>, id: number): Readonly<Record<number, string>> {
   const next = { ...was };
   delete next[id];
   return next;

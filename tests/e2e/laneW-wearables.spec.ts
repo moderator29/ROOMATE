@@ -177,7 +177,8 @@ async function costOf(page: Page): Promise<{ drawCalls: number; triangles: numbe
     .poll(
       async () =>
         page.evaluate(
-          () => (window.__roomatePerf as unknown as Record<string, number> | undefined)?.drawCalls ?? 0,
+          () =>
+            (window.__roomatePerf as unknown as Record<string, number> | undefined)?.drawCalls ?? 0,
         ),
       { timeout: 60_000 },
     )
@@ -188,9 +189,7 @@ async function costOf(page: Page): Promise<{ drawCalls: number; triangles: numbe
   });
 }
 
-test('a raccoon wears the sheet, and the flat still fits its budget', async ({
-  browser,
-}, info) => {
+test('a raccoon wears the sheet, and the flat still fits its budget', async ({ browser }, info) => {
   /* Ten pages of a software-rendered flat, at up to 2880x1640 once the
      device scale factor is applied, on a machine with no GPU. */
   test.setTimeout(1_800_000);

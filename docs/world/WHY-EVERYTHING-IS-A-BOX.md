@@ -59,12 +59,12 @@ So:
 
 Measured 8 December at 844x390, from `docs/screens/street/cost-844x390.json`:
 
-| View | Draw calls | Triangles |
-|---|---|---|
-| day, corner shop | 22 | 150,572 |
-| day, market stalls | 23 | 127,372 |
-| night, corner shop | 24 | 164,492 |
-| night, market stalls | 25 | 145,792 |
+| View                 | Draw calls | Triangles |
+| -------------------- | ---------- | --------- |
+| day, corner shop     | 22         | 150,572   |
+| day, market stalls   | 23         | 127,372   |
+| night, corner shop   | 24         | 164,492   |
+| night, market stalls | 25         | 145,792   |
 
 The budget is 40. **We have fifteen draw calls spare**, which is fifteen new
 shapes across the whole district, and we have been spending none of them.

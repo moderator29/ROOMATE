@@ -228,7 +228,6 @@ label. 4 glass jar with a lid. 5 roll of kitchen paper. 6 bar of soap in a dish.
 14 board game box with a blank lid. 15 pile of unopened post, blank envelopes.
 === COPY TO HERE ===
 
-
 ## Batch 13 — mess, damage and things that need fixing
 
 > A chore game needs the dirty version as much as the clean one. These are the

@@ -102,9 +102,7 @@ test('the kitchen, at this size', async ({ page }) => {
      screen anyway. The preview has no player and no HUD, which is what
      makes it the frame the props can be judged in. */
   for (const frame of FRAMES) {
-    await page.goto(
-      `/?room&debug=1&focus=${frame.focus}&distance=${String(frame.distance)}`,
-    );
+    await page.goto(`/?room&debug=1&focus=${frame.focus}&distance=${String(frame.distance)}`);
     await expect(page.getByTestId('house-scene')).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(3000);
     await page.screenshot({ path: `${OUT}/${frame.name}-${size}.png` });

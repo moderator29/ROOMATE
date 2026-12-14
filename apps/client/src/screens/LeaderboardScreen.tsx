@@ -1,13 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  Brush,
-  CalendarCheck,
-  Coins,
-  Crown,
-  Medal,
-  SprayCan,
-  Trophy,
-} from 'lucide-react';
+import { Brush, CalendarCheck, Coins, Crown, Medal, SprayCan, Trophy } from 'lucide-react';
 import {
   RANK_TIERS,
   STANDING_CRITERIA,
@@ -107,7 +99,9 @@ export function LeaderboardScreen(): React.JSX.Element {
           onBack={() => {
             back();
           }}
-          right={<Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>}
+          right={
+            <Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>
+          }
         />
       }
       nav={

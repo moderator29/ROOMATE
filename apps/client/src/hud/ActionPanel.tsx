@@ -28,16 +28,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import {
-  Car,
-  DoorOpen,
-  Footprints,
-  Hand,
-  MoreHorizontal,
-  Store,
-  UserRound,
-  X,
-} from 'lucide-react';
+import { Car, DoorOpen, Footprints, Hand, MoreHorizontal, Store, UserRound, X } from 'lucide-react';
 import { ACTION_COPY, PANEL_COPY, t } from '@roomate/content';
 import type { InteractionKind } from '@roomate/shared';
 import { Sheet, tap } from '../ui/index.ts';
@@ -160,31 +151,31 @@ function Row({
 
   return (
     <div className={styles.rowWrap}>
-    <button
-      type="button"
-      className={cx(styles.row, styles.ready)}
-      data-testid="panel-row"
-      data-lead={lead ? 'true' : undefined}
-      onClick={() => {
-        tap();
-        onAct(row);
-      }}
-    >
-      <span className={cx(styles.tile, lead ? styles.leadTile : undefined)}>
-        {row.walk ? <Footprints size={20} strokeWidth={2.6} aria-hidden /> : KIND_ICON[row.kind]}
-      </span>
-      <span className={styles.text}>
-        <span className={styles.label}>{row.label}</span>
-        <span className={styles.under}>
-          <span className={styles.underName}>{under}</span>
-          {row.walk ? <span className={styles.walkTag}>{PANEL_COPY.walk}</span> : null}
+      <button
+        type="button"
+        className={cx(styles.row, styles.ready)}
+        data-testid="panel-row"
+        data-lead={lead ? 'true' : undefined}
+        onClick={() => {
+          tap();
+          onAct(row);
+        }}
+      >
+        <span className={cx(styles.tile, lead ? styles.leadTile : undefined)}>
+          {row.walk ? <Footprints size={20} strokeWidth={2.6} aria-hidden /> : KIND_ICON[row.kind]}
         </span>
-      </span>
-      {minutes === null || trailing !== undefined ? null : (
-        <span className={styles.minutes}>{minutes}</span>
-      )}
-    </button>
-    {trailing}
+        <span className={styles.text}>
+          <span className={styles.label}>{row.label}</span>
+          <span className={styles.under}>
+            <span className={styles.underName}>{under}</span>
+            {row.walk ? <span className={styles.walkTag}>{PANEL_COPY.walk}</span> : null}
+          </span>
+        </span>
+        {minutes === null || trailing !== undefined ? null : (
+          <span className={styles.minutes}>{minutes}</span>
+        )}
+      </button>
+      {trailing}
     </div>
   );
 }
@@ -195,10 +186,7 @@ export function ActionPanel({ game }: ActionPanelProps): React.JSX.Element | nul
   const short = useIsShort();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const plan = useMemo(
-    () => planPanel(targets, short ? SHORT_ROWS : TALL_ROWS),
-    [targets, short],
-  );
+  const plan = useMemo(() => planPanel(targets, short ? SHORT_ROWS : TALL_ROWS), [targets, short]);
 
   /*
    * A phone held sideways has one rung here and it is 56 pixels deep.

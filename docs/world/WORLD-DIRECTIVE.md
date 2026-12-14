@@ -21,8 +21,8 @@ No empty map. No destination markers that open nothing. No building that is
 only an exterior. Every place we ship is enterable and does something, or it
 is not shipped yet and says so honestly through `status: 'listed'`.
 
-Judge every piece of world work by: *can the player walk in, do a thing, come
-out changed, and want to come back?*
+Judge every piece of world work by: _can the player walk in, do a thing, come
+out changed, and want to come back?_
 
 ---
 
@@ -33,13 +33,13 @@ Stated outright by the founder, and it corrects what the lead wrote earlier:
 > "Do not confuse the existing camera zoom with a world map. They are
 > different systems."
 
-| | Camera | Map |
-| --- | --- | --- |
-| Answers | "What am I looking at?" | "Where am I, and where could I go?" |
-| Lives in | the 3D scene | a screen over it |
-| Operated by | pinch, wheel, drag | tapping a place |
-| Result | the view changes | **travel begins** |
-| Owner | Lane A | Lane B |
+|             | Camera                  | Map                                 |
+| ----------- | ----------------------- | ----------------------------------- |
+| Answers     | "What am I looking at?" | "Where am I, and where could I go?" |
+| Lives in    | the 3D scene            | a screen over it                    |
+| Operated by | pinch, wheel, drag      | tapping a place                     |
+| Result      | the view changes        | **travel begins**                   |
+| Owner       | Lane A                  | Lane B                              |
 
 The five camera levels and the four map levels are **parallel ladders over
 the same address**, not the same ladder. The camera never initiates travel;
@@ -89,13 +89,13 @@ one straightforward.
 
 ## 4. The first city: five districts
 
-| # | District | Holds |
-| --- | --- | --- |
-| 01 | **Home** | Apartment blocks, houses, compounds, entrances, corridors, stairs, lifts, parking, gardens, benches |
-| 02 | **Market** | Supermarkets, grocers, clothing, shoes, electronics, furniture, pharmacy, salon, barber, restaurants, cafés, bakery, roadside vendors |
-| 03 | **Downtown** | Offices, banks, co-working, company offices, careers |
-| 04 | **Nightlife** | Clubs, bars, lounges, cinemas, event and music venues, dance floors |
-| 05 | **Recreation** | Parks, beaches, waterfronts, sports, pools, gardens, community centres, playgrounds |
+| #   | District       | Holds                                                                                                                                 |
+| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | **Home**       | Apartment blocks, houses, compounds, entrances, corridors, stairs, lifts, parking, gardens, benches                                   |
+| 02  | **Market**     | Supermarkets, grocers, clothing, shoes, electronics, furniture, pharmacy, salon, barber, restaurants, cafés, bakery, roadside vendors |
+| 03  | **Downtown**   | Offices, banks, co-working, company offices, careers                                                                                  |
+| 04  | **Nightlife**  | Clubs, bars, lounges, cinemas, event and music venues, dance floors                                                                   |
+| 05  | **Recreation** | Parks, beaches, waterfronts, sports, pools, gardens, community centres, playgrounds                                                   |
 
 Plus **transport** threaded through all five: roads, parking, bus stops, taxi
 ranks, terminals, crossings, signs, lights, vehicles.
@@ -232,8 +232,8 @@ reinventing anything.
 
 The directive asks for a first city "inspired by the atmosphere and character
 of Lagos". `CLAUDE.md` §5 forbids a country-specific setting, currency, slang,
-flag or landmark, and the founder has separately said the reference game is *a
-reference game*, not our setting — ours is the world, "way bigger and more
+flag or landmark, and the founder has separately said the reference game is _a
+reference game_, not our setting — ours is the world, "way bigger and more
 dense".
 
 These are reconciled the way the repo already decided, and no differently:
@@ -254,7 +254,7 @@ Money stays symbol-free — coins, minor units, no `$ € £ ₦ ¥`. There is a
 ## 13. Build order
 
 1. **Upgrade the flat.** Camera, interactions, animations, NPC behaviour,
-   environmental detail. Keep what works. *(In flight: Lanes A and C.)*
+   environmental detail. Keep what works. _(In flight: Lanes A and C.)_
 2. **The building and its neighbourhood.** Entrances, corridors, stairs,
    outdoor areas, pavements, neighbouring buildings.
 3. **The first commercial street.** A few genuinely functional shops,

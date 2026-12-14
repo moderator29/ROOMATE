@@ -21,7 +21,14 @@ const RNG = createRng(42);
 
 describe('the desk', () => {
   it('charges the quick way its listed price and seats you within its window', () => {
-    const done = admit({ tierId: 'seen-now', now: NOON, needs: RUN_DOWN, purseMinor: coins(500), rng: RNG, current: null });
+    const done = admit({
+      tierId: 'seen-now',
+      now: NOON,
+      needs: RUN_DOWN,
+      purseMinor: coins(500),
+      rng: RNG,
+      current: null,
+    });
     expect(done.ok).toBe(true);
     if (!done.ok) return;
     expect(done.chargeMinor).toBe(coins(140));
@@ -32,7 +39,14 @@ describe('the desk', () => {
   });
 
   it('lets anybody on the free list, coins or none, and makes them wait for it', () => {
-    const done = admit({ tierId: 'wait-your-turn', now: NOON, needs: RUN_DOWN, purseMinor: 0, rng: RNG, current: null });
+    const done = admit({
+      tierId: 'wait-your-turn',
+      now: NOON,
+      needs: RUN_DOWN,
+      purseMinor: 0,
+      rng: RNG,
+      current: null,
+    });
     expect(done.ok).toBe(true);
     if (!done.ok) return;
     expect(done.chargeMinor).toBe(0);
@@ -42,8 +56,22 @@ describe('the desk', () => {
   });
 
   it('rolls the same wait from the same seed, and a different one after', () => {
-    const a = admit({ tierId: 'wait-your-turn', now: NOON, needs: RUN_DOWN, purseMinor: 0, rng: RNG, current: null });
-    const b = admit({ tierId: 'wait-your-turn', now: NOON, needs: RUN_DOWN, purseMinor: 0, rng: RNG, current: null });
+    const a = admit({
+      tierId: 'wait-your-turn',
+      now: NOON,
+      needs: RUN_DOWN,
+      purseMinor: 0,
+      rng: RNG,
+      current: null,
+    });
+    const b = admit({
+      tierId: 'wait-your-turn',
+      now: NOON,
+      needs: RUN_DOWN,
+      purseMinor: 0,
+      rng: RNG,
+      current: null,
+    });
     expect(a).toEqual(b);
     if (!a.ok) return;
     expect(a.rng).not.toEqual(RNG);
@@ -54,21 +82,52 @@ describe('the desk', () => {
     expect(admit({ ...base, tierId: 'vip' })).toEqual({ ok: false, reason: 'unknown-tier' });
     const first = admit({ ...base, tierId: 'seen-now' });
     if (!first.ok) throw new Error('should admit');
-    expect(admit({ ...base, tierId: 'seen-now', current: first.visit })).toEqual({ ok: false, reason: 'already-in' });
-    expect(admit({ ...base, tierId: 'seen-now', needs: WELL })).toEqual({ ok: false, reason: 'well-enough' });
-    expect(admit({ ...base, tierId: 'seen-now', purseMinor: coins(139) })).toEqual({ ok: false, reason: 'short' });
+    expect(admit({ ...base, tierId: 'seen-now', current: first.visit })).toEqual({
+      ok: false,
+      reason: 'already-in',
+    });
+    expect(admit({ ...base, tierId: 'seen-now', needs: WELL })).toEqual({
+      ok: false,
+      reason: 'well-enough',
+    });
+    expect(admit({ ...base, tierId: 'seen-now', purseMinor: coins(139) })).toEqual({
+      ok: false,
+      reason: 'short',
+    });
   });
 
   it('admits again once the last visit is over', () => {
-    const first = admit({ tierId: 'seen-now', now: NOON, needs: RUN_DOWN, purseMinor: coins(500), rng: RNG, current: null });
+    const first = admit({
+      tierId: 'seen-now',
+      now: NOON,
+      needs: RUN_DOWN,
+      purseMinor: coins(500),
+      rng: RNG,
+      current: null,
+    });
     if (!first.ok) throw new Error('should admit');
     const later = { day: 4, minuteOfDay: 0 };
-    expect(admit({ tierId: 'seen-now', now: later, needs: RUN_DOWN, purseMinor: coins(500), rng: first.rng, current: first.visit }).ok).toBe(true);
+    expect(
+      admit({
+        tierId: 'seen-now',
+        now: later,
+        needs: RUN_DOWN,
+        purseMinor: coins(500),
+        rng: first.rng,
+        current: first.visit,
+      }).ok,
+    ).toBe(true);
   });
 });
 
 describe('a visit, over sim time', () => {
-  const visit: MendVisit = { tier: 'seen-now', queuedAt: 1000, seenAt: 1015, doneAt: 1075, chargedMinor: coins(140) };
+  const visit: MendVisit = {
+    tier: 'seen-now',
+    queuedAt: 1000,
+    seenAt: 1015,
+    doneAt: 1075,
+    chargedMinor: coins(140),
+  };
 
   it('waits, treats, and is done', () => {
     expect(mendPhase(visit, 1000)).toBe('waiting');
@@ -124,14 +183,30 @@ describe('the pharmacy', () => {
   it('allows one dose of each a day, and another tomorrow', () => {
     const first = dispense('sleep-drops', NOON, purse, {});
     if (!first.ok) throw new Error('should sell');
-    expect(dispense('sleep-drops', NOON, purse, first.doses)).toEqual({ ok: false, reason: 'taken-today' });
+    expect(dispense('sleep-drops', NOON, purse, first.doses)).toEqual({
+      ok: false,
+      reason: 'taken-today',
+    });
     expect(dispense('calming-tea', NOON, purse, first.doses).ok).toBe(true);
-    expect(dispense('sleep-drops', { day: NOON.day + 1, minuteOfDay: NOON.minuteOfDay }, purse, first.doses).ok).toBe(true);
+    expect(
+      dispense(
+        'sleep-drops',
+        { day: NOON.day + 1, minuteOfDay: NOON.minuteOfDay },
+        purse,
+        first.doses,
+      ).ok,
+    ).toBe(true);
   });
 
   it('refuses a shut counter, an unknown name and a short purse', () => {
-    expect(dispense('fever-sachet', { day: 1, minuteOfDay: 3 * 60 }, purse, {})).toEqual({ ok: false, reason: 'shut' });
-    expect(dispense('moon-dust', NOON, purse, {})).toEqual({ ok: false, reason: 'unknown-medicine' });
+    expect(dispense('fever-sachet', { day: 1, minuteOfDay: 3 * 60 }, purse, {})).toEqual({
+      ok: false,
+      reason: 'shut',
+    });
+    expect(dispense('moon-dust', NOON, purse, {})).toEqual({
+      ok: false,
+      reason: 'unknown-medicine',
+    });
     expect(dispense('first-aid-case', NOON, coins(84), {})).toEqual({ ok: false, reason: 'short' });
   });
 

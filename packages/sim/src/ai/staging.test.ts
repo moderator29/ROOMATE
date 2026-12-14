@@ -45,10 +45,7 @@ describe('a pair, anchored', () => {
 
   it('stands them the tuned distance apart, centred on the anchor', () => {
     const [left, right] = pairAnchors(ANCHOR);
-    expect(Math.hypot(left.x - right.x, left.z - right.z)).toBeCloseTo(
-      PAIR_STAGING.apartMetres,
-      6,
-    );
+    expect(Math.hypot(left.x - right.x, left.z - right.z)).toBeCloseTo(PAIR_STAGING.apartMetres, 6);
     expect((left.x + right.x) / 2).toBeCloseTo(ANCHOR.x, 6);
     expect((left.z + right.z) / 2).toBeCloseTo(ANCHOR.z, 6);
   });

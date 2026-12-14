@@ -92,8 +92,8 @@ never bought with real money and nothing in this game is a loot box.
 A messaging surface inside the game: threads, unread marks, someone
 typing. Flatmates, friends, your landlord, the person whose shift you
 covered. **Messages arrive while you are doing something else**, and the
-game's own events arrive in the same place — *your rent cleared*, *she
-paid you back*, *the shop wants someone Saturday*.
+game's own events arrive in the same place — _your rent cleared_, _she
+paid you back_, _the shop wants someone Saturday_.
 
 This is the connective tissue of the whole product. Reference `31` for
 how a conversation offers choices rather than a list.
@@ -108,7 +108,7 @@ References `26`, `28`, `30`, `35`, `concepts/03`, `concepts/07`.
 
 ### 3.6 People who are not you, and are not all raccoons
 
-The cast you *play* is raccoon. The city is not. Townsfolk — people,
+The cast you _play_ is raccoon. The city is not. Townsfolk — people,
 dogs — built from **our own rig, our own proportions, our own shader**,
 different head, different outfit. Never imported at another fidelity.
 
@@ -164,9 +164,9 @@ These outrank ambition. Every one has bitten us already.
 
 - **Global.** No country, city, currency, flag, landmark, language or
   region, anywhere, ever — including in a concept image's caption. One of
-  his own concept tiles arrived labelled with a continent; the *density*
+  his own concept tiles arrived labelled with a continent; the _density_
   is the reference, the label is not. `packages/world/src/neutrality
-  .test.ts` enforces it.
+.test.ts` enforces it.
 - **No other game's name in this repository.** Not in code, not in a
   comment, not in a commit message, not in a filename.
   `tools/guards/naming.test.ts` enforces it.
@@ -179,8 +179,8 @@ These outrank ambition. Every one has bitten us already.
 
 ## 6. How to use this file
 
-Before starting anything, ask: *which pillar is this, and does it pass all
-seven tests?* If it is not a pillar, it is probably not the next thing. If
+Before starting anything, ask: _which pillar is this, and does it pass all
+seven tests?_ If it is not a pillar, it is probably not the next thing. If
 it fails a test, it is not finished.
 
 And the founder's own rule, which is the best line anyone has written

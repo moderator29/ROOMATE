@@ -7,10 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapPlace } from '@roomate/content';
 import { isStack } from './stacked.ts';
 
-function place(
-  id: string,
-  rect: { x: [number, number]; z: [number, number] } | null,
-): MapPlace {
+function place(id: string, rect: { x: [number, number]; z: [number, number] } | null): MapPlace {
   return {
     id,
     kind: 'floor',

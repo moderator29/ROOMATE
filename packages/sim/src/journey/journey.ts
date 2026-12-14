@@ -129,8 +129,7 @@ export function achievementTally(
    * `Milestone` shape and the card wants the Milepost itself.
    */
   const latestId = passed[0]?.milestone.id;
-  const latest =
-    latestId === undefined ? undefined : all.find((stop) => stop.id === latestId);
+  const latest = latestId === undefined ? undefined : all.find((stop) => stop.id === latestId);
   const total = ids.length;
   return {
     done: passed.length,

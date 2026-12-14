@@ -22,7 +22,7 @@ six images look like. This one says what to learn.
 **Study: open-world city density, traffic, pedestrians, map and interiors.**
 A street is not a road with cars on it. It is parked cars at uneven
 spacings, queued traffic, marked crossings on every arm, lamp posts, street
-trees, bins, bollards, people crossing *and* people walking the pavement in
+trees, bins, bollards, people crossing _and_ people walking the pavement in
 both directions. Reference `27`. Our street has a kerb and one vehicle.
 
 **Study: city infrastructure and urban planning.** Streets that connect to
@@ -30,7 +30,7 @@ something. A junction implies four destinations. A bus stop implies a
 route. Right now our street is a stage set with nothing behind it.
 
 **Study: urban environments, city interactions and mobility.** Things on a
-street you can *use*, not only walk past: a bench, a bin, a cash point, a
+street you can _use_, not only walk past: a bench, a bin, a cash point, a
 stall, a crossing button. Every one is a verb.
 
 **Study: roads, vehicles and large-scale environments.** Vehicles that
@@ -49,7 +49,7 @@ idles. A background character without a verb is scenery.
 
 **Study: environmental storytelling.** The room says what happened without
 a line of text. Washing up left in a sink. A bag by the door. A chair
-pulled out. We have props; we do not yet have *evidence*.
+pulled out. We have props; we do not yet have _evidence_.
 
 **Study: character personalities and unexpected social stories.** The
 moments players screenshot are the ones the designer did not script: two
@@ -60,7 +60,7 @@ in new machinery.
 **Study: life systems, homes, social interactions.** Needs that argue with
 each other. Hungry and broke. Tired and the bed is taken.
 
-**Study: character simulation.** A character who is *doing* a thing, with
+**Study: character simulation.** A character who is _doing_ a thing, with
 weight and follow-through, not a model standing on an animation.
 
 ## C. Interiors: rooms worth being in
@@ -131,15 +131,15 @@ else.
 
 Measured against this list, as of 2026-12-08:
 
-| Area | Where we are |
-| --- | --- |
-| City density and traffic | **Weakest.** A kerb, a pavement, one vehicle. |
-| People and routines | Roommates have real routines. The street has almost nobody. |
-| Interiors | Flat 3B is furnished. Nothing is cluttered, nothing is tall. |
-| Transport | A cost and a fade. No terminal, no queue, no journey. |
-| Crowds and services | A keeper behind a counter, alone. |
-| Play and surprise | Not started. |
-| Sound | Not started. |
+| Area                     | Where we are                                                 |
+| ------------------------ | ------------------------------------------------------------ |
+| City density and traffic | **Weakest.** A kerb, a pavement, one vehicle.                |
+| People and routines      | Roommates have real routines. The street has almost nobody.  |
+| Interiors                | Flat 3B is furnished. Nothing is cluttered, nothing is tall. |
+| Transport                | A cost and a fade. No terminal, no queue, no journey.        |
+| Crowds and services      | A keeper behind a counter, alone.                            |
+| Play and surprise        | Not started.                                                 |
+| Sound                    | Not started.                                                 |
 
 He is right that this is not level ten. The gap is **density, light,
 clutter and verbs** — and none of those four is expensive. They are cheaper

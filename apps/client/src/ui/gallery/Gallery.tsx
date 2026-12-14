@@ -311,8 +311,8 @@ export function Gallery(): React.JSX.Element {
 
       <Row title="Pointer states">
         <p className={styles.note}>
-          The four states section 6 asks for, on the controls a player meets most. Hover and
-          pressed are forced by tests/e2e/laneU-ui.spec.ts; by hand they want a pointer.
+          The four states section 6 asks for, on the controls a player meets most. Hover and pressed
+          are forced by tests/e2e/laneU-ui.spec.ts; by hand they want a pointer.
         </p>
         <div className={styles.states}>
           {STATE_COLUMNS.map((column) => (
@@ -661,11 +661,7 @@ export function Gallery(): React.JSX.Element {
           {/* A line long enough to wrap, because a short one hid the fault:
             the spiky shape used to clip the words as well as its own
             background, and the last two words were sliced off. */}
-          <SpeechBubble
-            text="You woke me for that. For that."
-            tone="shout"
-            testId="shout-bubble"
-          />
+          <SpeechBubble text="You woke me for that. For that." tone="shout" testId="shout-bubble" />
           <SpeechBubble
             text="Everyone is asleep. Mind the floor."
             tone="whisper"

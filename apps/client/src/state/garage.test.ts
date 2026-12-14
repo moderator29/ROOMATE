@@ -63,9 +63,7 @@ describe('the garage', () => {
     const before = useProfile.getState().coinsMinor;
     expect(useGarage.getState().buy(first.id, AT, 'press-a').ok).toBe(true);
     expect(useGarage.getState().buy(second.id, AT, 'press-b').ok).toBe(true);
-    expect(useProfile.getState().coinsMinor).toBe(
-      before - first.priceMinor - second.priceMinor,
-    );
+    expect(useProfile.getState().coinsMinor).toBe(before - first.priceMinor - second.priceMinor);
     expect(useGarage.getState().garage.vehicles).toHaveLength(2);
   });
 

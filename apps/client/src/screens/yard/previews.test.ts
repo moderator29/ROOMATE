@@ -48,5 +48,4 @@ describe('showroom stills', () => {
       expect(statSync(`${DIR}${kind.id}.png`).size).toBeLessThan(80_000);
     }
   });
-
 });

@@ -72,11 +72,7 @@ export async function mergeClips(
         copy.addSampler(target);
       }
       copy.addChannel(
-        base
-          .createAnimationChannel()
-          .setTargetNode(node)
-          .setTargetPath(path)
-          .setSampler(target),
+        base.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(target),
       );
     }
     have.add(clip.getName());

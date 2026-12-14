@@ -9,12 +9,7 @@
  * live in, as they do on the in-game board.
  */
 
-import {
-  INTERIORS,
-  PROPS,
-  type InteriorObjectDef,
-  type RoomWarmth,
-} from '@roomate/content';
+import { INTERIORS, PROPS, type InteriorObjectDef, type RoomWarmth } from '@roomate/content';
 
 /**
  * Every interior the game can draw, read once: the builders only ever see an

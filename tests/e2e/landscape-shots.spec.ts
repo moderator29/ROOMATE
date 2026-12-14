@@ -28,7 +28,9 @@ test('the flat, at this size', async ({ page }, info) => {
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
 
-  await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`);
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
+  );
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();

@@ -62,10 +62,7 @@ export function giftById(id: string): GiftDef | undefined {
 }
 
 /** The largest gift there is, for the screens that state the ceiling. */
-export const LARGEST_GIFT_MINOR = GIFTS.reduce(
-  (top, gift) => Math.max(top, gift.amountMinor),
-  0,
-);
+export const LARGEST_GIFT_MINOR = GIFTS.reduce((top, gift) => Math.max(top, gift.amountMinor), 0);
 
 /**
  * The floor under player-to-player dealing, in numbers.

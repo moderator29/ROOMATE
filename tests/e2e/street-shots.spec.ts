@@ -115,8 +115,6 @@ const HOURS = [
   { name: 'night', hour: 21.5 },
 ] as const;
 
-
-
 interface Cost {
   readonly drawCalls: number;
   readonly triangles: number;

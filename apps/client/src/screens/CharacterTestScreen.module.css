@@ -10,8 +10,17 @@
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   background:
-    radial-gradient(ellipse 70% 40% at 50% 86%, color-mix(in srgb, var(--c-gold) 13%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 96% 62% at 50% 92%, var(--c-night-rise) 0%, var(--c-night) 58%, var(--c-night-floor) 100%);
+    radial-gradient(
+      ellipse 70% 40% at 50% 86%,
+      color-mix(in srgb, var(--c-gold) 13%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 96% 62% at 50% 92%,
+      var(--c-night-rise) 0%,
+      var(--c-night) 58%,
+      var(--c-night-floor) 100%
+    );
   animation: stageIn var(--dur-slow) var(--ease) backwards;
 }
 

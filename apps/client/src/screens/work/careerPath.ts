@@ -27,6 +27,8 @@ import { SHIFTS, type ShiftDef } from '@roomate/content';
 export function nextRung(shift: ShiftDef, all: readonly ShiftDef[] = SHIFTS): ShiftDef | null {
   const above = all
     .filter((other) => other.payMinor > shift.payMinor)
-    .sort((a, b) => (a.payMinor === b.payMinor ? a.id.localeCompare(b.id) : a.payMinor - b.payMinor));
+    .sort((a, b) =>
+      a.payMinor === b.payMinor ? a.id.localeCompare(b.id) : a.payMinor - b.payMinor,
+    );
   return above[0] ?? null;
 }

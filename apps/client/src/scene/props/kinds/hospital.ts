@@ -20,7 +20,13 @@
  * Front is +Z in every builder, as it is everywhere in the kit.
  */
 
-import { MEND_COLOURS, PALETTE, PROPS, mendStaffAt, type InteriorObjectDef } from '@roomate/content';
+import {
+  MEND_COLOURS,
+  PALETTE,
+  PROPS,
+  mendStaffAt,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part, type Vec3 } from '../shapes.tsx';
 
 const C = MEND_COLOURS;
@@ -84,7 +90,9 @@ export function receptionDesk(o: InteriorObjectDef): Part[] {
     box(PROPS.charcoal, [w * 0.25, h + 0.04, -d * 0.15], [0.18, 0.04, 0.14]),
     box(PROPS.charcoal, [w * 0.25, h + 0.12, -d * 0.15], [0.04, 0.14, 0.04]),
     box(PROPS.charcoal, [w * 0.25, h + 0.3, -d * 0.12], [0.46, 0.3, 0.04]),
-    box(PROPS.screen, [w * 0.25, h + 0.3, -d * 0.12 + 0.025], [0.4, 0.24, 0.01], { surface: 'glow' }),
+    box(PROPS.screen, [w * 0.25, h + 0.3, -d * 0.12 + 0.025], [0.4, 0.24, 0.01], {
+      surface: 'glow',
+    }),
     cylinder(PROPS.pot, [-w * 0.36, h + 0.08, -d * 0.1], [0.09, 0.07, 0.16]),
     ball(PROPS.leaf, [-w * 0.36, h + 0.24, -d * 0.1], 0.13),
   ];
@@ -148,7 +156,9 @@ export function pharmacyCounter(o: InteriorObjectDef): Part[] {
   const colours = [C.mint, PROPS.paper, C.scrubs, PROPS.linenBlue];
   for (let i = 0; i < 6; i += 1) {
     const x = -w * 0.38 + (i * w * 0.76) / 5;
-    parts.push(box(colours[i % colours.length] ?? C.mint, [x, h * 0.5, d / 2 - 0.08], [0.16, 0.14, 0.1]));
+    parts.push(
+      box(colours[i % colours.length] ?? C.mint, [x, h * 0.5, d / 2 - 0.08], [0.16, 0.14, 0.1]),
+    );
   }
   return parts;
 }
@@ -171,11 +181,11 @@ export function medicineCabinet(o: InteriorObjectDef): Part[] {
       const x = -w * 0.34 + (i * w * 0.68) / 3;
       const tall = i % 2 === 0 ? 0.16 : 0.11;
       parts.push(
-        box(colours[(i + row) % colours.length] ?? PROPS.paper, [x, y + tall / 2 + 0.01, 0.02], [
-          0.14,
-          tall,
-          0.12,
-        ]),
+        box(
+          colours[(i + row) % colours.length] ?? PROPS.paper,
+          [x, y + tall / 2 + 0.01, 0.02],
+          [0.14, tall, 0.12],
+        ),
       );
     }
   });
@@ -253,9 +263,14 @@ export function stethoscope(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < segments; i += 1) {
     const a = (i / segments) * Math.PI * 2;
     parts.push(
-      box(PROPS.charcoal, [Math.cos(a) * w * 0.3, 0.008, Math.sin(a) * d * 0.3], [w * 0.26, 0.014, 0.016], {
-        turn: [0, -a + Math.PI / 2, 0],
-      }),
+      box(
+        PROPS.charcoal,
+        [Math.cos(a) * w * 0.3, 0.008, Math.sin(a) * d * 0.3],
+        [w * 0.26, 0.014, 0.016],
+        {
+          turn: [0, -a + Math.PI / 2, 0],
+        },
+      ),
     );
   }
   parts.push(cylinder(PROPS.steel, [w * 0.42, 0.012, d * 0.3], [0.04, 0.04, 0.024]));
@@ -291,8 +306,12 @@ export function hospitalBed(o: InteriorObjectDef): Part[] {
   ];
   // Side rails along the top half, a pole at each corner, castors underneath.
   for (const side of [-1, 1]) {
-    parts.push(box(PROPS.steel, [side * (w / 2 - 0.02), deck + 0.22, -d * 0.12], [0.03, 0.03, d * 0.5]));
-    parts.push(box(PROPS.steel, [side * (w / 2 - 0.02), deck + 0.12, -d * 0.12], [0.02, 0.2, 0.02]));
+    parts.push(
+      box(PROPS.steel, [side * (w / 2 - 0.02), deck + 0.22, -d * 0.12], [0.03, 0.03, d * 0.5]),
+    );
+    parts.push(
+      box(PROPS.steel, [side * (w / 2 - 0.02), deck + 0.12, -d * 0.12], [0.02, 0.2, 0.02]),
+    );
     for (const end of [-1, 1]) {
       const x = side * (w / 2 - 0.08);
       const z = end * (d / 2 - 0.1);
@@ -319,11 +338,12 @@ export function wardCurtain(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < folds; i += 1) {
     const x = -w / 2 + 0.05 + pitch * (i + 0.5);
     parts.push(
-      box(i % 2 === 0 ? C.curtain : C.mint, [x, h * 0.54, i % 2 === 0 ? 0.02 : -0.02], [
-        pitch + 0.01,
-        h * 0.82,
-        0.025,
-      ], { surface: 'leaf' }),
+      box(
+        i % 2 === 0 ? C.curtain : C.mint,
+        [x, h * 0.54, i % 2 === 0 ? 0.02 : -0.02],
+        [pitch + 0.01, h * 0.82, 0.025],
+        { surface: 'leaf' },
+      ),
     );
   }
   return parts;
@@ -384,7 +404,8 @@ export function examBed(o: InteriorObjectDef): Part[] {
     box(PROPS.steel, [0, 0.12, 0], [w * 0.9, 0.03, 0.04]),
   ];
   for (const x of [-w * 0.42, w * 0.42]) {
-    for (const z of [-d * 0.36, d * 0.36]) parts.push(pole([x, 0.08, z], deck - 0.14), castor(x, z));
+    for (const z of [-d * 0.36, d * 0.36])
+      parts.push(pole([x, 0.08, z], deck - 0.14), castor(x, z));
   }
   return parts;
 }
@@ -399,9 +420,14 @@ export function examStool(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < 5; i += 1) {
     const a = (i / 5) * Math.PI * 2;
     parts.push(
-      box(PROPS.charcoal, [Math.sin(a) * w * 0.22, 0.06, Math.cos(a) * w * 0.22], [0.03, 0.03, w * 0.44], {
-        turn: [0, a, 0],
-      }),
+      box(
+        PROPS.charcoal,
+        [Math.sin(a) * w * 0.22, 0.06, Math.cos(a) * w * 0.22],
+        [0.03, 0.03, w * 0.44],
+        {
+          turn: [0, a, 0],
+        },
+      ),
       castor(Math.sin(a) * w * 0.44, Math.cos(a) * w * 0.44, 0.025),
     );
   }
@@ -439,7 +465,8 @@ export function monitorCart(o: InteriorObjectDef): Part[] {
       }),
     );
   }
-  for (const x of [-w * 0.4, w * 0.4]) for (const z of [-d * 0.4, d * 0.4]) parts.push(castor(x, z, 0.035));
+  for (const x of [-w * 0.4, w * 0.4])
+    for (const z of [-d * 0.4, d * 0.4]) parts.push(castor(x, z, 0.035));
   return parts;
 }
 
@@ -461,7 +488,9 @@ export function wheelchair(o: InteriorObjectDef): Part[] {
   for (const side of [-1, 1]) {
     const x = side * w * 0.44;
     parts.push(
-      cylinder(PROPS.charcoal, [x, big, -d * 0.05], [big, big, 0.04], { turn: [0, 0, Math.PI / 2] }),
+      cylinder(PROPS.charcoal, [x, big, -d * 0.05], [big, big, 0.04], {
+        turn: [0, 0, Math.PI / 2],
+      }),
       cylinder(PROPS.steel, [x, big, -d * 0.05], [big * 0.25, big * 0.25, 0.05], {
         turn: [0, 0, Math.PI / 2],
       }),
@@ -494,7 +523,8 @@ export function supplyTrolley(o: InteriorObjectDef): Part[] {
     cylinder(PALETTE.accent, [w * 0.4, h + 0.07, -d * 0.05], [0.03, 0.03, 0.14]),
   ];
   for (const x of [-w / 2 + 0.03, w / 2 - 0.03]) {
-    for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) parts.push(pole([x, 0.08, z], h - 0.1), castor(x, z, 0.035));
+    for (const z of [-d / 2 + 0.03, d / 2 - 0.03])
+      parts.push(pole([x, 0.08, z], h - 0.1), castor(x, z, 0.035));
   }
   return parts;
 }
@@ -547,27 +577,44 @@ export function staff(o: InteriorObjectDef): Part[] {
     round(trim, [0.08, 0.03, 0.03], [0.14, 0.06, 0.2]),
     // Body, the V of fur at the neck, arms.
     round(outfit, [0, legs + body / 2, 0], [0.36, body, 0.24]),
-    box(fur, [0, legs + body * 0.86, 0.121], [0.1, body * 0.24, 0.01], { turn: [0, 0, Math.PI / 4] }),
+    box(fur, [0, legs + body * 0.86, 0.121], [0.1, body * 0.24, 0.01], {
+      turn: [0, 0, Math.PI / 4],
+    }),
     round(outfit, [-0.22, legs + body * 0.68, 0], [0.1, body * 0.5, 0.12]),
     round(outfit, [0.22, legs + body * 0.68, 0], [0.1, body * 0.5, 0.12]),
     round(fur, [-0.23, legs + body * 0.3, 0.02], [0.08, body * 0.36, 0.1]),
     round(fur, [0.23, legs + body * 0.3, 0.02], [0.08, body * 0.36, 0.1]),
     // Head: fur, a pale muzzle, the mask, the nose, the ears.
     ball(fur, [0, headY, 0], headR, { scale: [1.15, 0.95, 1] }),
-    ball(trim === PROPS.paper ? PROPS.linen : PROPS.linen, [0, headY - headR * 0.35, headR * 0.7], headR * 0.42, {
-      scale: [1.2, 0.8, 0.8],
-    }),
+    ball(
+      trim === PROPS.paper ? PROPS.linen : PROPS.linen,
+      [0, headY - headR * 0.35, headR * 0.7],
+      headR * 0.42,
+      {
+        scale: [1.2, 0.8, 0.8],
+      },
+    ),
     box(maskColour, [0, headY + headR * 0.08, headR * 0.86], [headR * 1.8, headR * 0.42, 0.03]),
     ball(PROPS.charcoal, [0, headY - headR * 0.2, headR * 1.02], headR * 0.12),
     cone(fur, [-headR * 0.72, headY + headR * 0.9, 0], [headR * 0.34, headR * 0.6]),
     cone(fur, [headR * 0.72, headY + headR * 0.9, 0], [headR * 0.34, headR * 0.6]),
     // Round dark glasses over the mask, as the roster nurse wears them.
-    cylinder(PROPS.charcoal, [-headR * 0.4, headY + headR * 0.1, headR * 0.92], [headR * 0.3, headR * 0.3, 0.02], {
-      turn: [Math.PI / 2, 0, 0],
-    }),
-    cylinder(PROPS.charcoal, [headR * 0.4, headY + headR * 0.1, headR * 0.92], [headR * 0.3, headR * 0.3, 0.02], {
-      turn: [Math.PI / 2, 0, 0],
-    }),
+    cylinder(
+      PROPS.charcoal,
+      [-headR * 0.4, headY + headR * 0.1, headR * 0.92],
+      [headR * 0.3, headR * 0.3, 0.02],
+      {
+        turn: [Math.PI / 2, 0, 0],
+      },
+    ),
+    cylinder(
+      PROPS.charcoal,
+      [headR * 0.4, headY + headR * 0.1, headR * 0.92],
+      [headR * 0.3, headR * 0.3, 0.02],
+      {
+        turn: [Math.PI / 2, 0, 0],
+      },
+    ),
     // The ringed tail, off to one side behind.
     round(fur, [0.2, legs * 0.8, -0.16], [0.12, 0.12, 0.3], { turn: [0.5, 0.5, 0] }),
     round(maskColour, [0.24, legs * 0.95, -0.24], [0.125, 0.06, 0.125], { turn: [0.5, 0.5, 0] }),
@@ -575,9 +622,15 @@ export function staff(o: InteriorObjectDef): Part[] {
   if (nurse) {
     parts.push(
       // The stethoscope round the neck, and its chest piece.
-      box(PROPS.charcoal, [-0.09, legs + body * 0.78, 0.125], [0.02, body * 0.4, 0.01], { turn: [0, 0, 0.3] }),
-      box(PROPS.charcoal, [0.09, legs + body * 0.78, 0.125], [0.02, body * 0.4, 0.01], { turn: [0, 0, -0.3] }),
-      cylinder(PROPS.steel, [0.12, legs + body * 0.52, 0.13], [0.03, 0.03, 0.02], { turn: [Math.PI / 2, 0, 0] }),
+      box(PROPS.charcoal, [-0.09, legs + body * 0.78, 0.125], [0.02, body * 0.4, 0.01], {
+        turn: [0, 0, 0.3],
+      }),
+      box(PROPS.charcoal, [0.09, legs + body * 0.78, 0.125], [0.02, body * 0.4, 0.01], {
+        turn: [0, 0, -0.3],
+      }),
+      cylinder(PROPS.steel, [0.12, legs + body * 0.52, 0.13], [0.03, 0.03, 0.02], {
+        turn: [Math.PI / 2, 0, 0],
+      }),
       // The badge on the chest.
       box(PROPS.applianceWhite, [-0.1, legs + body * 0.5, 0.125], [0.07, 0.09, 0.01]),
     );

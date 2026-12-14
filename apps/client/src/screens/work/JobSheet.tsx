@@ -68,9 +68,7 @@ export function JobSheet({ shift, onClose }: JobSheetProps): React.JSX.Element |
         <h3 className={styles.jobHeading}>{tw('work.job.standing')}</h3>
         <div data-testid={`job-standing-${shift.id}`}>
           {here.shiftsWorked === 0 ? (
-            <p className={styles.meta}>
-              {tw('work.job.standing.new', { place: shift.placeName })}
-            </p>
+            <p className={styles.meta}>{tw('work.job.standing.new', { place: shift.placeName })}</p>
           ) : (
             <p className={styles.meta}>
               {tw('work.job.standing.at', {
@@ -119,9 +117,7 @@ export function JobSheet({ shift, onClose }: JobSheetProps): React.JSX.Element |
           {shift.needsLevel === undefined
             ? tw('work.job.level.none')
             : tw(
-                standing.level >= shift.needsLevel
-                  ? 'work.job.level.have'
-                  : 'work.job.level.need',
+                standing.level >= shift.needsLevel ? 'work.job.level.have' : 'work.job.level.need',
                 {
                   needs: formatNumber(shift.needsLevel),
                   level: formatNumber(standing.level),

@@ -182,27 +182,27 @@ PLAYER JOURNEYS AND UPDATE THE ROADMAP WITH EVIDENCE.
 building a second one beside it.** What was found by reading the code, not by
 assuming:
 
-| The directive asks for | What already exists | Status |
-|---|---|---|
-| "NPCs must have lives outside player interactions" | `packages/sim/src/ai/crowd/routine.ts` — every citizen's day is a ring of spans, walk to a stop, stay, walk on, bounded by the sim clock. Position is a pure function of citizen and hour, so a person 100 m away costs nothing until asked about | **Implemented.** Extend it; do not replace it |
-| "A real character personality system" | `packages/content/src/interactions.ts` `GESTURES.byPersonality` — four personalities already bend behaviour: chill shifts and yawns, messy scratches and flicks its tail, hustler is restless and never yawns, nightowl looks about and yawns most. Consumed by `packages/sim/src/interact/gesture.ts` `personalityMultiplier` | **Implemented, thin.** Four traits, one behaviour each. Widen the traits, keep the spine |
-| "A ROOMATE MOMENTS system" | `memories` table: kinds photo, milestone, party, friendship, achievement, with `is_private` and an optional `event_id` | **Implemented (schema).** The record exists; nothing writes to it yet |
-| "Funny notifications with personality" | `notifications` table: 21 kinds and a `weight` of milestone, important, ordinary or system — which is exactly the "moments have different scales" the directive asks for | **Implemented (schema).** Only `welcome` is written so far |
-| "Parties, invitations, shared activities" | `events` (party, dinner, visit, competition, performance, market), `invites` with pending/accepted/declined/withdrawn, `households` with a six-character join code | **Implemented (schema).** No interface, no world connection |
-| "Humour must never obscure prices or payment" | Proven: `buy_item`, `sell_item`, `send_coin`, all atomic, all server-priced, every wallet reconciling with its ledger | **Tested** |
+| The directive asks for                             | What already exists                                                                                                                                                                                                                                                                                                            | Status                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| "NPCs must have lives outside player interactions" | `packages/sim/src/ai/crowd/routine.ts` — every citizen's day is a ring of spans, walk to a stop, stay, walk on, bounded by the sim clock. Position is a pure function of citizen and hour, so a person 100 m away costs nothing until asked about                                                                              | **Implemented.** Extend it; do not replace it                                            |
+| "A real character personality system"              | `packages/content/src/interactions.ts` `GESTURES.byPersonality` — four personalities already bend behaviour: chill shifts and yawns, messy scratches and flicks its tail, hustler is restless and never yawns, nightowl looks about and yawns most. Consumed by `packages/sim/src/interact/gesture.ts` `personalityMultiplier` | **Implemented, thin.** Four traits, one behaviour each. Widen the traits, keep the spine |
+| "A ROOMATE MOMENTS system"                         | `memories` table: kinds photo, milestone, party, friendship, achievement, with `is_private` and an optional `event_id`                                                                                                                                                                                                         | **Implemented (schema).** The record exists; nothing writes to it yet                    |
+| "Funny notifications with personality"             | `notifications` table: 21 kinds and a `weight` of milestone, important, ordinary or system — which is exactly the "moments have different scales" the directive asks for                                                                                                                                                       | **Implemented (schema).** Only `welcome` is written so far                               |
+| "Parties, invitations, shared activities"          | `events` (party, dinner, visit, competition, performance, market), `invites` with pending/accepted/declined/withdrawn, `households` with a six-character join code                                                                                                                                                             | **Implemented (schema).** No interface, no world connection                              |
+| "Humour must never obscure prices or payment"      | Proven: `buy_item`, `sell_item`, `send_coin`, all atomic, all server-priced, every wallet reconciling with its ledger                                                                                                                                                                                                          | **Tested**                                                                               |
 
 So the fun work is mostly **wiring and widening**, not new architecture. That
 is good news and it changes the order of work.
 
 ## What genuinely does not exist
 
-| Gap | Evidence | Consequence |
-|---|---|---|
-| No account screens at all | nothing matching auth, login, account or sign in under `apps/client/src` | **Nobody can reach any of the above.** This is the blocker under everything |
-| Wallet, shop and profile screens are frontend-only | `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`, `state/profile.ts`, `CoinPill`, `CoinChip`, `Coins` exist and none reads a real balance | The economy works and no player can see it |
-| Production ships no multiplayer | `vite.config.ts` builds `net.html` only when `ROOMATE_HARNESS` is not `off`; `build:web` sets it `off`; `NetGame` is imported nowhere outside `src/net/` | Multiplayer is a harness, not a game |
-| Nothing writes a notification or a memory | only `open_wallet_for_profile` inserts one | The moment system has a mouth and no voice |
-| No NPC memory of a player | `routine.ts` is stateless by design, which is why it is cheap | "The neighbour remembered yesterday" needs a store that is not the routine |
+| Gap                                                | Evidence                                                                                                                                                               | Consequence                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| No account screens at all                          | nothing matching auth, login, account or sign in under `apps/client/src`                                                                                               | **Nobody can reach any of the above.** This is the blocker under everything |
+| Wallet, shop and profile screens are frontend-only | `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`, `state/profile.ts`, `CoinPill`, `CoinChip`, `Coins` exist and none reads a real balance | The economy works and no player can see it                                  |
+| Production ships no multiplayer                    | `vite.config.ts` builds `net.html` only when `ROOMATE_HARNESS` is not `off`; `build:web` sets it `off`; `NetGame` is imported nowhere outside `src/net/`               | Multiplayer is a harness, not a game                                        |
+| Nothing writes a notification or a memory          | only `open_wallet_for_profile` inserts one                                                                                                                             | The moment system has a mouth and no voice                                  |
+| No NPC memory of a player                          | `routine.ts` is stateless by design, which is why it is cheap                                                                                                          | "The neighbour remembered yesterday" needs a store that is not the routine  |
 
 ## The spine
 
@@ -227,26 +227,26 @@ Built on dependency, not on enthusiasm. Each phase unblocks the next.
 forgotten password. Until these exist nothing else is reachable by a player.
 Then wire the three existing economy screens to the proven functions, so the
 first thing a real account sees is a real balance of 500 Coin and the welcome
-notification that already fires. *Owner: Agent 2 (frontend). Depends on:
-nothing. This is the first vertical slice that proves the whole stack.*
+notification that already fires. _Owner: Agent 2 (frontend). Depends on:
+nothing. This is the first vertical slice that proves the whole stack._
 
 **P1 — the moment channel.** Make something other than signup write a
 notification and a memory: money received, a purchase, an invite. The schema
 and its weights exist; this is wiring. Done once, every later system gets its
-voice free. *Owner: coordinator plus Agent 2.*
+voice free. _Owner: coordinator plus Agent 2._
 
 **P2 — widen personality.** Add traits to `GESTURES.byPersonality` and give
 `routine.ts` citizens a visible errand, so two NPCs can have a situation
 between them with no player involved. The directive is right that contrast is
 what is funny: a serious shopkeeper and a dramatic customer beats two jokers.
-*Owner: Agent 1 (world). Depends on: nothing. Can start now.*
+_Owner: Agent 1 (world). Depends on: nothing. Can start now._
 
 **P3 — multiplayer for real.** Mount `NetGame` in the production build, put
 identity behind it, and build the one flow the references say matters most:
 going to visit someone is a place in the world you walk to, not a menu
 (`docs/refs/multiplayer/`, reference 02). Then named access levels on your
 flat (reference 05) and empty seats as invite buttons (reference 08).
-*Owner: Agent 1 and Agent 2 together. Depends on: P0.*
+_Owner: Agent 1 and Agent 2 together. Depends on: P0._
 
 **P4 — NPC memory.** A small table of meaningful encounters only, never
 movement. This is what makes "the neighbour remembered" possible, and it must

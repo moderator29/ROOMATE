@@ -280,7 +280,13 @@ export function Phone(): React.JSX.Element | null {
           ) : null}
 
           {app === 'messages' ? <Messages thread={thread} /> : null}
-          {app === 'wallet' ? <Wallet onOpenJar={() => { leave('jar'); }} /> : null}
+          {app === 'wallet' ? (
+            <Wallet
+              onOpenJar={() => {
+                leave('jar');
+              }}
+            />
+          ) : null}
         </div>
       </div>
     </>,

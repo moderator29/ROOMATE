@@ -18,12 +18,7 @@
 
 import { createPortal } from 'react-dom';
 import { ScrollText } from 'lucide-react';
-import {
-  formatCoinsFull,
-  formatPercent,
-  j,
-  type ConfrontationDef,
-} from '@roomate/content';
+import { formatCoinsFull, formatPercent, j, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
 import { Button, ChoiceButton, RaccoonMark, vars } from '../../ui/index.ts';
 import styles from './confrontation.module.css';

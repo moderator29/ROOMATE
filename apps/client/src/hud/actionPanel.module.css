@@ -302,7 +302,6 @@
   font-weight: 800;
 }
 
-
 .moreRow {
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);

@@ -119,6 +119,8 @@ test('a vehicle stops for a raccoon standing in the road', async ({ page }) => {
   await expect
     .poll(async () => readNumber(page, 'harness-waiting'), { timeout: 45_000 })
     .toBeGreaterThan(0);
-  await page.screenshot({ path: `${OUT}/traffic-stopped-${String(page.viewportSize()?.width)}.png` });
+  await page.screenshot({
+    path: `${OUT}/traffic-stopped-${String(page.viewportSize()?.width)}.png`,
+  });
   expect(errors).toEqual([]);
 });

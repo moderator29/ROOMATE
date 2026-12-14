@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allowed, daysLeft, documentValid, expiringSoon, lapsed } from './papers.js';
 
-
 const HELD = { id: 'transit-pass', issuedDay: 10 };
 
 describe('going out of date', () => {

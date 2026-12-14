@@ -106,16 +106,16 @@ checks pass. Gate 2 stages do not begin until the founder approves Gate 1.
 
 ## G1-8 — Deploy and proof pack
 
-|                         |                                                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|                         |                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Scope**               | Client on Vercel, server on Railway, both from GitHub on push to main; `docs/PROOF.md` with the live link, measurements and an honest real-versus-placeholder list. |
-| **Dependencies**        | All of G1.                                                                                                                                                         |
-| **Technical approach**  | Per `docs/TODO.md` 02.9. One environment variable, `VITE_SERVER_URL`. Two-browser test against the live link.                                                      |
+| **Dependencies**        | All of G1.                                                                                                                                                          |
+| **Technical approach**  | Per `docs/TODO.md` 02.9. One environment variable, `VITE_SERVER_URL`. Two-browser test against the live link.                                                       |
 | **Files affected**      | Deployment configuration, `docs/PROOF.md`, `docs/TODO.md`.                                                                                                          |
-| **Acceptance criteria** | Two phones join the same flat from the link and see each other move. Measurements recorded.                                                                        |
-| **Testing**             | Playwright against `E2E_BASE_URL` pointed at production.                                                                                                           |
-| **Regression checks**   | `/health` reachable; CORS correct from the production origin.                                                                                                      |
-| **Approval**            | **Gate 1 approval. Stop here and wait.** `RAILWAY_TOKEN` is still outstanding (`docs/TODO.md`).                                                                    |
+| **Acceptance criteria** | Two phones join the same flat from the link and see each other move. Measurements recorded.                                                                         |
+| **Testing**             | Playwright against `E2E_BASE_URL` pointed at production.                                                                                                            |
+| **Regression checks**   | `/health` reachable; CORS correct from the production origin.                                                                                                       |
+| **Approval**            | **Gate 1 approval. Stop here and wait.** `RAILWAY_TOKEN` is still outstanding (`docs/TODO.md`).                                                                     |
 
 ---
 

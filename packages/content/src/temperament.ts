@@ -100,129 +100,194 @@ export interface ResponseDef {
  * every interruption and is genuinely moved by a gift; the Night owl is
  * pleased by company and hates being woken for it.
  */
-export const RESPONSES: Readonly<Record<PersonalityId, Readonly<Record<ApproachKind, ResponseDef>>>> =
-  {
-    chill: {
-      greet: {
-        baseTone: 'wry',
-        warmth: 3,
-        trust: 0,
-        mood: 2,
-        lines: ['Hey. You are blocking the light.', 'Alright. Sit down, you are fine.', 'Oh, hello. I had forgotten you lived here.'],
-      },
-      gift: {
-        baseTone: 'warm',
-        warmth: 9,
-        trust: 2,
-        mood: 6,
-        lines: ['You did not have to. I am glad you did.', 'Look at that. Put it there.', 'That is kind. I will not forget it.'],
-      },
-      favour: {
-        baseTone: 'warm',
-        warmth: 8,
-        trust: 4,
-        mood: 4,
-        lines: ['You washed up. I noticed. I am noting it.', 'Sink is empty. You are a good one.', 'That was mine and you did it anyway.'],
-      },
-      prank: {
-        baseTone: 'wry',
-        warmth: -3,
-        trust: -1,
-        mood: -2,
-        lines: ['Very funny. Still funny. Nearly.', 'I will allow it. Once.', 'Right. I am too relaxed to fight you.'],
-      },
+export const RESPONSES: Readonly<
+  Record<PersonalityId, Readonly<Record<ApproachKind, ResponseDef>>>
+> = {
+  chill: {
+    greet: {
+      baseTone: 'wry',
+      warmth: 3,
+      trust: 0,
+      mood: 2,
+      lines: [
+        'Hey. You are blocking the light.',
+        'Alright. Sit down, you are fine.',
+        'Oh, hello. I had forgotten you lived here.',
+      ],
     },
-    messy: {
-      greet: {
-        baseTone: 'warm',
-        warmth: 5,
-        trust: 0,
-        mood: 4,
-        lines: ['There you are. Step over that.', 'Hello! Mind the pile, it is load bearing.', 'Good, company. Sit anywhere that is not damp.'],
-      },
-      gift: {
-        baseTone: 'delighted',
-        warmth: 10,
-        trust: 1,
-        mood: 9,
-        lines: ['For me? I will lose this immediately.', 'Oh that is lovely. Where do I put it.', 'You are my favourite. Today you are.'],
-      },
-      favour: {
-        baseTone: 'flat',
-        warmth: 4,
-        trust: 1,
-        mood: 2,
-        lines: ['You moved my things. I had a system.', 'Cleaned it, did you. It was not finished.', 'Thanks. I knew where everything was.'],
-      },
-      prank: {
-        baseTone: 'delighted',
-        warmth: 2,
-        trust: -2,
-        mood: 5,
-        lines: ['That was excellent. I am doing that back.', 'Ha! Right. War, then.', 'You are worse than me. Finally.'],
-      },
+    gift: {
+      baseTone: 'warm',
+      warmth: 9,
+      trust: 2,
+      mood: 6,
+      lines: [
+        'You did not have to. I am glad you did.',
+        'Look at that. Put it there.',
+        'That is kind. I will not forget it.',
+      ],
     },
-    hustler: {
-      greet: {
-        baseTone: 'flat',
-        warmth: 2,
-        trust: 0,
-        mood: 0,
-        lines: ['Make it quick, I am on something.', 'Hello. Is this about the rent?', 'Yes? Walk with me, I am busy.'],
-      },
-      gift: {
-        baseTone: 'warm',
-        warmth: 12,
-        trust: 4,
-        mood: 7,
-        lines: ['Nobody gives me things. Nobody.', 'That is going straight in my coat.', 'Right. I owe you one, and I pay.'],
-      },
-      favour: {
-        baseTone: 'warm',
-        warmth: 10,
-        trust: 6,
-        mood: 3,
-        lines: ['You did my chore. That is an hour back.', 'Good. That is one thing off me.', 'You carried that. I will remember it.'],
-      },
-      prank: {
-        baseTone: 'sharp',
-        warmth: -8,
-        trust: -4,
-        mood: -7,
-        lines: ['I do not have time for this.', 'That cost me ten minutes. Ten.', 'Do it again and we are not friends.'],
-      },
+    favour: {
+      baseTone: 'warm',
+      warmth: 8,
+      trust: 4,
+      mood: 4,
+      lines: [
+        'You washed up. I noticed. I am noting it.',
+        'Sink is empty. You are a good one.',
+        'That was mine and you did it anyway.',
+      ],
     },
-    nightowl: {
-      greet: {
-        baseTone: 'warm',
-        warmth: 6,
-        trust: 1,
-        mood: 5,
-        lines: ['Finally, somebody awake. Stay a bit.', 'Hello, you. The kettle is still warm.', 'Good. I was talking to the fridge again.'],
-      },
-      gift: {
-        baseTone: 'warm',
-        warmth: 8,
-        trust: 2,
-        mood: 6,
-        lines: ['At this hour? You are a saint.', 'Oh, lovely. I will open it at three.', 'That is thoughtful. Sit, sit.'],
-      },
-      favour: {
-        baseTone: 'wry',
-        warmth: 6,
-        trust: 3,
-        mood: 3,
-        lines: ['You tidied. In daylight. Show off.', 'I was going to do that. Tonight.', 'Kind of you. I had it under control.'],
-      },
-      prank: {
-        baseTone: 'sharp',
-        warmth: -6,
-        trust: -2,
-        mood: -8,
-        lines: ['I had just got to sleep. Just.', 'You woke me for that. For that.', 'Not now. Honestly, not now.'],
-      },
+    prank: {
+      baseTone: 'wry',
+      warmth: -3,
+      trust: -1,
+      mood: -2,
+      lines: [
+        'Very funny. Still funny. Nearly.',
+        'I will allow it. Once.',
+        'Right. I am too relaxed to fight you.',
+      ],
     },
-  };
+  },
+  messy: {
+    greet: {
+      baseTone: 'warm',
+      warmth: 5,
+      trust: 0,
+      mood: 4,
+      lines: [
+        'There you are. Step over that.',
+        'Hello! Mind the pile, it is load bearing.',
+        'Good, company. Sit anywhere that is not damp.',
+      ],
+    },
+    gift: {
+      baseTone: 'delighted',
+      warmth: 10,
+      trust: 1,
+      mood: 9,
+      lines: [
+        'For me? I will lose this immediately.',
+        'Oh that is lovely. Where do I put it.',
+        'You are my favourite. Today you are.',
+      ],
+    },
+    favour: {
+      baseTone: 'flat',
+      warmth: 4,
+      trust: 1,
+      mood: 2,
+      lines: [
+        'You moved my things. I had a system.',
+        'Cleaned it, did you. It was not finished.',
+        'Thanks. I knew where everything was.',
+      ],
+    },
+    prank: {
+      baseTone: 'delighted',
+      warmth: 2,
+      trust: -2,
+      mood: 5,
+      lines: [
+        'That was excellent. I am doing that back.',
+        'Ha! Right. War, then.',
+        'You are worse than me. Finally.',
+      ],
+    },
+  },
+  hustler: {
+    greet: {
+      baseTone: 'flat',
+      warmth: 2,
+      trust: 0,
+      mood: 0,
+      lines: [
+        'Make it quick, I am on something.',
+        'Hello. Is this about the rent?',
+        'Yes? Walk with me, I am busy.',
+      ],
+    },
+    gift: {
+      baseTone: 'warm',
+      warmth: 12,
+      trust: 4,
+      mood: 7,
+      lines: [
+        'Nobody gives me things. Nobody.',
+        'That is going straight in my coat.',
+        'Right. I owe you one, and I pay.',
+      ],
+    },
+    favour: {
+      baseTone: 'warm',
+      warmth: 10,
+      trust: 6,
+      mood: 3,
+      lines: [
+        'You did my chore. That is an hour back.',
+        'Good. That is one thing off me.',
+        'You carried that. I will remember it.',
+      ],
+    },
+    prank: {
+      baseTone: 'sharp',
+      warmth: -8,
+      trust: -4,
+      mood: -7,
+      lines: [
+        'I do not have time for this.',
+        'That cost me ten minutes. Ten.',
+        'Do it again and we are not friends.',
+      ],
+    },
+  },
+  nightowl: {
+    greet: {
+      baseTone: 'warm',
+      warmth: 6,
+      trust: 1,
+      mood: 5,
+      lines: [
+        'Finally, somebody awake. Stay a bit.',
+        'Hello, you. The kettle is still warm.',
+        'Good. I was talking to the fridge again.',
+      ],
+    },
+    gift: {
+      baseTone: 'warm',
+      warmth: 8,
+      trust: 2,
+      mood: 6,
+      lines: [
+        'At this hour? You are a saint.',
+        'Oh, lovely. I will open it at three.',
+        'That is thoughtful. Sit, sit.',
+      ],
+    },
+    favour: {
+      baseTone: 'wry',
+      warmth: 6,
+      trust: 3,
+      mood: 3,
+      lines: [
+        'You tidied. In daylight. Show off.',
+        'I was going to do that. Tonight.',
+        'Kind of you. I had it under control.',
+      ],
+    },
+    prank: {
+      baseTone: 'sharp',
+      warmth: -6,
+      trust: -2,
+      mood: -8,
+      lines: [
+        'I had just got to sleep. Just.',
+        'You woke me for that. For that.',
+        'Not now. Honestly, not now.',
+      ],
+    },
+  },
+};
 
 /** How far memory and tiredness move one personality off its own tone. */
 export interface TemperamentDef {
@@ -269,7 +334,7 @@ export const RESPOND = {
      * 3). That asymmetry is deliberate and it is the whole tone of the game:
      * the flat forgives faster than it forgets being looked after.
      */
-     decayDays: 7,
+    decayDays: 7,
     /**
      * Which approaches are worth remembering. A hello is not a memory; a
      * gift, a chore somebody else did and a prank that landed well are.

@@ -20,7 +20,14 @@ import {
   VENUES,
 } from '@roomate/content';
 import { SOUND_IDS } from './sounds.ts';
-import { bedsFor, inWindow, openingWait, scattersFor, sceneOf, shapeScatter } from './ambientLife.ts';
+import {
+  bedsFor,
+  inWindow,
+  openingWait,
+  scattersFor,
+  sceneOf,
+  shapeScatter,
+} from './ambientLife.ts';
 
 /** A random that can be held still, so a draw is a known number. */
 function fixed(value: number): () => number {

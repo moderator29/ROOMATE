@@ -76,4 +76,3 @@ describe('looking one up', () => {
     expect(documentsGranting('ride-transit').length).toBeGreaterThan(1);
   });
 });
-

@@ -29,7 +29,12 @@ describe('acceptPose', () => {
 
   it('lets an honest walk through untouched', () => {
     const first = acceptPose(null, { x: 0, z: 0, facing: 0, speed: 0, seq: 1 }, 0, LIMITS);
-    const step = acceptPose(first, { x: 0.2, z: 0.1, facing: 0.5, speed: 2.2, seq: 2 }, 100, LIMITS);
+    const step = acceptPose(
+      first,
+      { x: 0.2, z: 0.1, facing: 0.5, speed: 2.2, seq: 2 },
+      100,
+      LIMITS,
+    );
     expect(step).toMatchObject({ x: 0.2, z: 0.1, speed: 2.2 });
   });
 

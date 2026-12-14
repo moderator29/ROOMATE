@@ -79,21 +79,75 @@ export const DEN: readonly DenSection[] = [
     id: 'you',
     title: 'You',
     rows: [
-      { id: 'username', label: 'Your handle', hint: 'How other players send you coins.', kind: 'open', goes: 'handle' },
-      { id: 'look', label: 'Your look', hint: 'Fur, face and what you are wearing.', kind: 'open', goes: 'wardrobe' },
-      { id: 'about', label: 'A line about you', hint: 'Twelve words. Everyone sees it.', kind: 'open', goes: 'blurb' },
-      { id: 'den-book', label: 'The den book', hint: 'Who came before, and what they left you.', kind: 'open', goes: 'denbook' },
+      {
+        id: 'username',
+        label: 'Your handle',
+        hint: 'How other players send you coins.',
+        kind: 'open',
+        goes: 'handle',
+      },
+      {
+        id: 'look',
+        label: 'Your look',
+        hint: 'Fur, face and what you are wearing.',
+        kind: 'open',
+        goes: 'wardrobe',
+      },
+      {
+        id: 'about',
+        label: 'A line about you',
+        hint: 'Twelve words. Everyone sees it.',
+        kind: 'open',
+        goes: 'blurb',
+      },
+      {
+        id: 'den-book',
+        label: 'The den book',
+        hint: 'Who came before, and what they left you.',
+        kind: 'open',
+        goes: 'denbook',
+      },
     ],
   },
   {
     id: 'money',
     title: 'Money',
     rows: [
-      { id: 'jar', label: 'The Jar', hint: 'Your coins, and what they did.', kind: 'open', goes: 'jar' },
-      { id: 'trail', label: 'The Trail', hint: 'Every coin in and out, by day.', kind: 'open', goes: 'trail' },
-      { id: 'stash', label: 'The Stash', hint: 'Coins put somewhere you cannot spend them.', kind: 'open', goes: 'stash' },
-      { id: 'standing', label: 'Standing jobs', hint: 'Rent and anything else that repeats.', kind: 'open', goes: 'standing' },
-      { id: 'papers', label: 'Papers', hint: 'What you are allowed to do, on paper.', kind: 'open', goes: 'papers' },
+      {
+        id: 'jar',
+        label: 'The Jar',
+        hint: 'Your coins, and what they did.',
+        kind: 'open',
+        goes: 'jar',
+      },
+      {
+        id: 'trail',
+        label: 'The Trail',
+        hint: 'Every coin in and out, by day.',
+        kind: 'open',
+        goes: 'trail',
+      },
+      {
+        id: 'stash',
+        label: 'The Stash',
+        hint: 'Coins put somewhere you cannot spend them.',
+        kind: 'open',
+        goes: 'stash',
+      },
+      {
+        id: 'standing',
+        label: 'Standing jobs',
+        hint: 'Rent and anything else that repeats.',
+        kind: 'open',
+        goes: 'standing',
+      },
+      {
+        id: 'papers',
+        label: 'Papers',
+        hint: 'What you are allowed to do, on paper.',
+        kind: 'open',
+        goes: 'papers',
+      },
     ],
   },
   {
@@ -116,8 +170,18 @@ export const DEN: readonly DenSection[] = [
       },
       { id: 'music', label: 'Music', kind: 'switch' },
       { id: 'sound', label: 'Sound', kind: 'switch' },
-      { id: 'haptics', label: 'Buzz on touch', hint: 'A small kick when something lands.', kind: 'switch' },
-      { id: 'reducedMotion', label: 'Less movement', hint: 'Fewer camera pushes and eases.', kind: 'switch' },
+      {
+        id: 'haptics',
+        label: 'Buzz on touch',
+        hint: 'A small kick when something lands.',
+        kind: 'switch',
+      },
+      {
+        id: 'reducedMotion',
+        label: 'Less movement',
+        hint: 'Fewer camera pushes and eases.',
+        kind: 'switch',
+      },
       { id: 'nameplates', label: 'Names over heads', kind: 'switch' },
     ],
   },
@@ -148,8 +212,18 @@ export const DEN: readonly DenSection[] = [
           { id: 'low', label: 'Smooth' },
         ],
       },
-      { id: 'lightsOut', label: 'Lights Out card', hint: 'A card at the end of each day.', kind: 'switch' },
-      { id: 'hints', label: 'Show the hints again', hint: 'The two lines that teach the stick and the button.', kind: 'do' },
+      {
+        id: 'lightsOut',
+        label: 'Lights Out card',
+        hint: 'A card at the end of each day.',
+        kind: 'switch',
+      },
+      {
+        id: 'hints',
+        label: 'Show the hints again',
+        hint: 'The two lines that teach the stick and the button.',
+        kind: 'do',
+      },
     ],
   },
   {
@@ -178,15 +252,33 @@ export const DEN: readonly DenSection[] = [
         ],
       },
       { id: 'blocked', label: 'Blocked players', kind: 'open', goes: 'blocked' },
-      { id: 'safety', label: 'Keeping your coins', hint: 'How to spot somebody after them.', kind: 'open', goes: 'safety' },
+      {
+        id: 'safety',
+        label: 'Keeping your coins',
+        hint: 'How to spot somebody after them.',
+        kind: 'open',
+        goes: 'safety',
+      },
     ],
   },
   {
     id: 'house',
     title: 'The flat',
     rows: [
-      { id: 'mileposts', label: 'Mileposts', hint: 'How far you have come.', kind: 'open', goes: 'mileposts' },
-      { id: 'whatsNew', label: 'What changed', hint: 'What we added since you last looked.', kind: 'open', goes: 'whatsnew' },
+      {
+        id: 'mileposts',
+        label: 'Mileposts',
+        hint: 'How far you have come.',
+        kind: 'open',
+        goes: 'mileposts',
+      },
+      {
+        id: 'whatsNew',
+        label: 'What changed',
+        hint: 'What we added since you last looked.',
+        kind: 'open',
+        goes: 'whatsnew',
+      },
       { id: 'credits', label: 'Who made this', kind: 'open', goes: 'credits' },
       { id: 'version', label: 'Version', kind: 'read', reads: 'version' },
     ],
@@ -196,7 +288,13 @@ export const DEN: readonly DenSection[] = [
     title: 'Careful',
     rows: [
       { id: 'signOut', label: 'Sign out', kind: 'do', weight: 'asks' },
-      { id: 'wipe', label: 'Start again', hint: 'Deletes this raccoon and everything they own.', kind: 'do', weight: 'grave' },
+      {
+        id: 'wipe',
+        label: 'Start again',
+        hint: 'Deletes this raccoon and everything they own.',
+        kind: 'do',
+        weight: 'grave',
+      },
     ],
   },
 ];
@@ -226,8 +324,7 @@ export function searchDen(query: string): readonly DenRow[] {
   if (needle === '') return [];
   return denRows().filter(
     (row) =>
-      row.label.toLowerCase().includes(needle) ||
-      (row.hint ?? '').toLowerCase().includes(needle),
+      row.label.toLowerCase().includes(needle) || (row.hint ?? '').toLowerCase().includes(needle),
   );
 }
 

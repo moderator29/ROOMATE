@@ -1,9 +1,9 @@
 # THE INTERFACE, AUDITED: 2026-12-08
 
-> Lane F. Written against the founder's upgrade brief of 8 December: *"This
+> Lane F. Written against the founder's upgrade brief of 8 December: _"This
 > is an UPGRADE of our existing product, not permission to discard our
 > current design, rebuild the entire frontend from scratch, or scatter the
-> existing navigation."*
+> existing navigation."_
 >
 > So this document does the thing the brief asks for first: **what is there,
 > what it is called, how a player reaches it, and which parts are weak.**
@@ -20,36 +20,36 @@ in `apps/client/src/screens/`, 25 of them top-level `*Screen.tsx`. Not a prototy
 surface than anybody has a map of. That is the problem, and it is a better
 problem than an empty one.
 
-| Route | What it is | How a player reaches it today |
-| --- | --- | --- |
-| `boot` `title` `welcome` | Start-up, title, first run | Automatic |
-| `create` | Character creation | Welcome, Den, Settings, Profile |
-| `play` | **The game**: flat, landings, street | Home, Map, Friends, Events, Leaderboard |
-| `home` | The shell's front page | Tab bar, pause sheet |
-| `map` | Places and fares | Flat tab bar, Home link, pause map |
-| `kerb` | Hail a ride | Home link, pause map |
-| `place` | A place's own page | Shop, Inventory |
-| `shop` | Catalogue and buying | Tab bars, Home, Wardrobe, Place, pause map |
-| `inventory` | What you carry | Tab bar, Shop, pause map ("Bag") |
-| `wardrobe` | What you wear | Inventory, Den, pause map |
-| `larder` | The kitchen's stock | **pause map only** |
-| `jar` | Wallet: coins, owed, owing | Home link, pause map |
-| `trail` | The ledger, newest first | pause map, Den, Jar |
-| `stash` | Savings | Jar, pause map |
-| `papers` | Documents and what they unlock | Jar, Work, Den, pause map |
-| `send` | Send coins | **Jar only** |
-| `ask` | Ask for coins | **Jar and Shop only** |
-| `work` | Shifts | Home link, pause map |
-| `life` | Needs and what would help | Home link, pause map, district preview |
-| `events` | The week | Flat tab bar, Home link, pause map |
-| `friends` | Who you live with | Tab bars, pause map ("The Flat") |
-| `profile` | Badges | **pause map only** |
-| `raccoon` | The character, posed | Profile, studio |
-| `den` | Name, settings, reach | Home, pause map |
-| `mileposts` | Firsts behind and ahead | Den, pause map |
-| `stats` | Days, chores, rent | Tab bar, Home, pause map |
-| `leaderboard` | Ranks | Tab bar, Home, Router, pause map |
-| `settings` | Graphics, sound, controls | Router, pause sheet |
+| Route                    | What it is                           | How a player reaches it today              |
+| ------------------------ | ------------------------------------ | ------------------------------------------ |
+| `boot` `title` `welcome` | Start-up, title, first run           | Automatic                                  |
+| `create`                 | Character creation                   | Welcome, Den, Settings, Profile            |
+| `play`                   | **The game**: flat, landings, street | Home, Map, Friends, Events, Leaderboard    |
+| `home`                   | The shell's front page               | Tab bar, pause sheet                       |
+| `map`                    | Places and fares                     | Flat tab bar, Home link, pause map         |
+| `kerb`                   | Hail a ride                          | Home link, pause map                       |
+| `place`                  | A place's own page                   | Shop, Inventory                            |
+| `shop`                   | Catalogue and buying                 | Tab bars, Home, Wardrobe, Place, pause map |
+| `inventory`              | What you carry                       | Tab bar, Shop, pause map ("Bag")           |
+| `wardrobe`               | What you wear                        | Inventory, Den, pause map                  |
+| `larder`                 | The kitchen's stock                  | **pause map only**                         |
+| `jar`                    | Wallet: coins, owed, owing           | Home link, pause map                       |
+| `trail`                  | The ledger, newest first             | pause map, Den, Jar                        |
+| `stash`                  | Savings                              | Jar, pause map                             |
+| `papers`                 | Documents and what they unlock       | Jar, Work, Den, pause map                  |
+| `send`                   | Send coins                           | **Jar only**                               |
+| `ask`                    | Ask for coins                        | **Jar and Shop only**                      |
+| `work`                   | Shifts                               | Home link, pause map                       |
+| `life`                   | Needs and what would help            | Home link, pause map, district preview     |
+| `events`                 | The week                             | Flat tab bar, Home link, pause map         |
+| `friends`                | Who you live with                    | Tab bars, pause map ("The Flat")           |
+| `profile`                | Badges                               | **pause map only**                         |
+| `raccoon`                | The character, posed                 | Profile, studio                            |
+| `den`                    | Name, settings, reach                | Home, pause map                            |
+| `mileposts`              | Firsts behind and ahead              | Den, pause map                             |
+| `stats`                  | Days, chores, rent                   | Tab bar, Home, pause map                   |
+| `leaderboard`            | Ranks                                | Tab bar, Home, Router, pause map           |
+| `settings`               | Graphics, sound, controls            | Router, pause sheet                        |
 
 **Finding 1 — the product is wide and already mostly wired.** Of 30 routes,
 every one has at least one way in. The two screens that were "shipped and
@@ -86,23 +86,23 @@ replacement, and §4 below does it that way.
 Tokens exist and are mostly obeyed. `apps/client/src/styles/tokens.css`
 defines the scale; the audit is about where the code leaves it.
 
-| Thing | Measured | Verdict |
-| --- | --- | --- |
-| Corner radii | 221 declarations: 76 `--radius-m`, 57 `--radius-pill`, 43 `50%`, 35 `--radius-l`, 10 `--radius-s`, 6 `--radius-xl` — **and 16 hard-coded** (`999px` ×8, `20px`, `14px`, `12px`, `6px`, `2px`) | Good, with a 7% leak |
-| Shadows | 6 tokens carry 85 of 100 declarations; 15 are hand-written (`0 4px 0 var(--c-ink)`, `0 6px 0 var(--c-ink)`, two inset highlights) | Good, with a leak |
-| Touch height | 45 use `--touch-min`; **18 hard-code** 56/52/48/44/34px | The 34px ones are icon tiles inside a larger target, which is legitimate; the rest should be tokens |
-| Icon sizes | 7 sizes in regular use: 14, 16, 18, 20, 22, 26, 28 (plus 38/40/44/52 for display art) | **Too many.** 18 and 20 are used 99 and 55 times for the same job |
-| Buttons | `Button` has 5 variants (primary, secondary, ghost, danger, calm) × 4 sizes, with loading, disabled, icon and feedback built in. Used 160 times. `IconButton` 14 times | **Strong. Keep it.** |
-| Raw `<button>` | **70 of them across 51 files** | The real debt. Each is its own hover, press, disabled and focus treatment |
-| Bordered card surfaces | 29 stylesheets carry `--shadow-card` | At the edge of "every element a separate floating card". The HUD was the worst of it and is now one bar plus one panel |
+| Thing                  | Measured                                                                                                                                                                                      | Verdict                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Corner radii           | 221 declarations: 76 `--radius-m`, 57 `--radius-pill`, 43 `50%`, 35 `--radius-l`, 10 `--radius-s`, 6 `--radius-xl` — **and 16 hard-coded** (`999px` ×8, `20px`, `14px`, `12px`, `6px`, `2px`) | Good, with a 7% leak                                                                                                   |
+| Shadows                | 6 tokens carry 85 of 100 declarations; 15 are hand-written (`0 4px 0 var(--c-ink)`, `0 6px 0 var(--c-ink)`, two inset highlights)                                                             | Good, with a leak                                                                                                      |
+| Touch height           | 45 use `--touch-min`; **18 hard-code** 56/52/48/44/34px                                                                                                                                       | The 34px ones are icon tiles inside a larger target, which is legitimate; the rest should be tokens                    |
+| Icon sizes             | 7 sizes in regular use: 14, 16, 18, 20, 22, 26, 28 (plus 38/40/44/52 for display art)                                                                                                         | **Too many.** 18 and 20 are used 99 and 55 times for the same job                                                      |
+| Buttons                | `Button` has 5 variants (primary, secondary, ghost, danger, calm) × 4 sizes, with loading, disabled, icon and feedback built in. Used 160 times. `IconButton` 14 times                        | **Strong. Keep it.**                                                                                                   |
+| Raw `<button>`         | **70 of them across 51 files**                                                                                                                                                                | The real debt. Each is its own hover, press, disabled and focus treatment                                              |
+| Bordered card surfaces | 29 stylesheets carry `--shadow-card`                                                                                                                                                          | At the edge of "every element a separate floating card". The HUD was the worst of it and is now one bar plus one panel |
 
 **Finding 4 — the system is sound and the leaks are small and countable.**
 16 hard-coded radii, 15 hand-written shadows, 18 hard-coded heights, 70 raw
 buttons. That is a finite list, not a rebuild. Nothing here argues for a new
 design system; it argues for finishing the one we have.
 
-**Finding 5 — primary / secondary / tertiary / destructive is *defined* but
-not *enforced*.** The variants exist on `Button`. The 70 raw buttons do not
+**Finding 5 — primary / secondary / tertiary / destructive is _defined_ but
+not _enforced_.** The variants exist on `Button`. The 70 raw buttons do not
 use them, and that is how the HUD ended up with three gold pills of equal
 weight in one corner: nothing in the code said which was primary.
 
@@ -138,14 +138,14 @@ What remains weak in the HUD, in priority order:
 **No new screens.** Every row below already exists and already works. This
 is a renaming and a regrouping of four navigation systems into one.
 
-| Destination | What goes in it | Routes today |
-| --- | --- | --- |
-| **Explore** | Map, places, fares, the kerb, the block view | `map` `place` `kerb` + the ways-out panel |
-| **Phone** | Wallet, savings, ledger, papers, send, ask, work, shop | `jar` `stash` `trail` `papers` `send` `ask` `work` `shop` |
-| **Social** | Flatmates, friends, profiles, ranks | `friends` `profile` `leaderboard` |
-| **My Life** | Character, wardrobe, bag, larder, needs | `create` `raccoon` `wardrobe` `inventory` `larder` `life` |
-| **Activities** | Shifts, events, mileposts, stats | `work` `events` `mileposts` `stats` |
-| **Settings** | Graphics, sound, controls, account | `settings` `den` |
+| Destination    | What goes in it                                        | Routes today                                              |
+| -------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| **Explore**    | Map, places, fares, the kerb, the block view           | `map` `place` `kerb` + the ways-out panel                 |
+| **Phone**      | Wallet, savings, ledger, papers, send, ask, work, shop | `jar` `stash` `trail` `papers` `send` `ask` `work` `shop` |
+| **Social**     | Flatmates, friends, profiles, ranks                    | `friends` `profile` `leaderboard`                         |
+| **My Life**    | Character, wardrobe, bag, larder, needs                | `create` `raccoon` `wardrobe` `inventory` `larder` `life` |
+| **Activities** | Shifts, events, mileposts, stats                       | `work` `events` `mileposts` `stats`                       |
+| **Settings**   | Graphics, sound, controls, account                     | `settings` `den`                                          |
 
 Two rules carried from the brief, and they decide the hard cases:
 
@@ -160,15 +160,15 @@ Two rules carried from the brief, and they decide the hard cases:
 
 ### The incremental plan, weakest first
 
-| # | Work | Why it is in this order | Size |
-| --- | --- | --- | --- |
-| 1 | **The phone shell and one real thread** | Roadmap priority 4, directive §5, "the connective tissue". Nothing exists | Large |
-| 2 | **Wallet on the phone**: Jar, Trail, Stash, Send, Ask moved onto it, not duplicated | They are the most-complete screens we have and the most buried | Medium |
-| 3 | **One name per feature** across the four navigation systems | Cheap, and it is half of "players know what to do without guessing" | Small |
-| 4 | **The contextual interaction panel**, shared, with More — the contract agreed with lane W first | Directive §15 gameplay checks; `ActionPrompt` is the base to upgrade, not replace | Medium |
-| 5 | **Notifications**: something arrives while you are playing | The phone is pointless without them | Medium |
-| 6 | **The leaks**: 16 radii, 15 shadows, 18 heights, 70 raw buttons | Finite, mechanical, and it is what stops the next three-gold-pill corner | Medium |
-| 7 | **Transitions between home, street and city** | Directive §18, the signature. Not started | Large |
+| #   | Work                                                                                            | Why it is in this order                                                           | Size   |
+| --- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ |
+| 1   | **The phone shell and one real thread**                                                         | Roadmap priority 4, directive §5, "the connective tissue". Nothing exists         | Large  |
+| 2   | **Wallet on the phone**: Jar, Trail, Stash, Send, Ask moved onto it, not duplicated             | They are the most-complete screens we have and the most buried                    | Medium |
+| 3   | **One name per feature** across the four navigation systems                                     | Cheap, and it is half of "players know what to do without guessing"               | Small  |
+| 4   | **The contextual interaction panel**, shared, with More — the contract agreed with lane W first | Directive §15 gameplay checks; `ActionPrompt` is the base to upgrade, not replace | Medium |
+| 5   | **Notifications**: something arrives while you are playing                                      | The phone is pointless without them                                               | Medium |
+| 6   | **The leaks**: 16 radii, 15 shadows, 18 heights, 70 raw buttons                                 | Finite, mechanical, and it is what stops the next three-gold-pill corner          | Medium |
+| 7   | **Transitions between home, street and city**                                                   | Directive §18, the signature. Not started                                         | Large  |
 
 ---
 

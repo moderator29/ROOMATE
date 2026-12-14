@@ -138,7 +138,11 @@ export function banquette(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < bays; i += 1) {
     const x = -w / 2 + ((i + 0.5) * w) / bays;
     parts.push(
-      box(PALETTE.plant, [x, (seat + h) / 2 + 0.06, -d / 2 + 0.22], [w / bays - 0.07, h - seat - 0.1, 0.03]),
+      box(
+        PALETTE.plant,
+        [x, (seat + h) / 2 + 0.06, -d / 2 + 0.22],
+        [w / bays - 0.07, h - seat - 0.1, 0.03],
+      ),
       box(PALETTE.plant, [x, seat + 0.11, 0], [w / bays - 0.07, 0.03, d - 0.08]),
     );
   }
@@ -316,9 +320,14 @@ export function djBooth(o: InteriorObjectDef): Part[] {
   const knobs = [PALETTE.accent, PROPS.cushion, PROPS.leaf, PROPS.linenBlue];
   for (let i = 0; i < 8; i += 1) {
     parts.push(
-      cylinder(knobs[i % knobs.length] ?? PALETTE.accent, [-w * 0.1 + i * w * 0.028, top + 0.04, d * 0.1], [0.012, 0.014, 0.02], {
-        turn: [Math.PI / 2, 0, 0],
-      }),
+      cylinder(
+        knobs[i % knobs.length] ?? PALETTE.accent,
+        [-w * 0.1 + i * w * 0.028, top + 0.04, d * 0.1],
+        [0.012, 0.014, 0.02],
+        {
+          turn: [Math.PI / 2, 0, 0],
+        },
+      ),
     );
   }
   return parts;
@@ -421,7 +430,9 @@ export function menuBoard(o: InteriorObjectDef): Part[] {
       );
     }
   }
-  parts.push(cylinder(PROPS.steel, [0, h * 0.4, 0], [0.012, 0.012, d * 0.44], { turn: [Math.PI / 2, 0, 0] }));
+  parts.push(
+    cylinder(PROPS.steel, [0, h * 0.4, 0], [0.012, 0.012, d * 0.44], { turn: [Math.PI / 2, 0, 0] }),
+  );
   return parts;
 }
 
@@ -444,7 +455,11 @@ export function binStation(o: InteriorObjectDef): Part[] {
   ];
   for (let i = 0; i < 3; i += 1) {
     parts.push(
-      cylinder(PROPS.applianceWhite, [-w * 0.26, h + 0.1 + i * 0.002, -d * 0.12 + i * 0.16], [0.06, 0.05, 0.18]),
+      cylinder(
+        PROPS.applianceWhite,
+        [-w * 0.26, h + 0.1 + i * 0.002, -d * 0.12 + i * 0.16],
+        [0.06, 0.05, 0.18],
+      ),
     );
   }
   return parts;
@@ -476,7 +491,11 @@ export function drinksMachine(o: InteriorObjectDef): Part[] {
       box(PROPS.glass, [x, base + column / 2 + 0.05, 0], [w / 3 - 0.05, column, d * 0.76], {
         opacity: 0.45,
       }),
-      box(juices[i] ?? PALETTE.accent, [x, base + column * 0.42, 0], [w / 3 - 0.1, column * 0.68, d * 0.6]),
+      box(
+        juices[i] ?? PALETTE.accent,
+        [x, base + column * 0.42, 0],
+        [w / 3 - 0.1, column * 0.68, d * 0.6],
+      ),
       box(PROPS.charcoal, [x, h - 0.04, 0], [w / 3 - 0.03, 0.08, d * 0.8]),
       cylinder(PROPS.steel, [x, base + 0.1, d / 2 + 0.02], [0.016, 0.018, 0.1]),
       box(PROPS.charcoal, [x, base + 0.17, d / 2 + 0.02], [0.05, 0.05, 0.06]),

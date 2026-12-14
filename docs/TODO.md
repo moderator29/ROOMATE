@@ -20,8 +20,8 @@ this session is beside it, word for word. **His chat is the authority**
   `claude/audit-2026-12-09` is 50 commits ahead, all pushed, PR #2. Nothing
   goes to `main` without his word.
 - **GitHub Actions:** the repository still reads as **private** through the
-  API, and every job is refused by GitHub with *"recent account payments have
-  failed or your spending limit needs to be increased"*. Not our code. Fixed
+  API, and every job is refused by GitHub with _"recent account payments have
+  failed or your spending limit needs to be increased"_. Not our code. Fixed
   by making the repo public (free minutes) or fixing billing on the account.
 - **The Mend (hospital) has an inside**: reception desk, nurse Wren, pharmacist
   Odo, three beds with curtains and cabinets, drip stands, an exam bed, a
@@ -45,6 +45,7 @@ references for its area; build; run the game; screenshot at 844x390,
 The coordinator reviews the shots, re-audits, merges, pushes.
 
 **Lane 1 — Places I: The Mend and the airport.**
+
 - [ ] The Mend complete: a doctor, patients waiting and lying in beds, the
       walk-in flow (door, desk, wait, called, seen, treated, pay, out), ward
       sounds, every small prop (sharps bin, glove box, chart clipboards,
@@ -56,6 +57,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       with its own sounds).
 
 **Lane 2 — Places II: every other place, and the school.**
+
 - [ ] Insides for The Late Shelf, Second Thread, Nail and Bucket, The Long
       Room, Market Hall, The Short Lease: purpose, keepers, stock, props, a
       reason to come back.
@@ -64,6 +66,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       pass to be admitted, then a day: walk there, sign in, class, break, home.
 
 **Lane 3 — Characters and movement.**
+
 - [ ] Everyone a little smaller; adult sizes varied; young versions with
       child proportions.
 - [ ] Crowd spacing: no clumps, personal space, a cap per spot.
@@ -74,6 +77,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       file), animated: walk, run, sit, sleep, bark, steal food.
 
 **Lane 4 — Frontend I: home, creator, wardrobe, pause hub.**
+
 - [ ] The main menu to the identity board (`docs/refs/identity/`): living
       world behind, player card, ranked actions, today's event, slogan.
 - [ ] The creator stage (resume the stopped lane): big raccoon, rotate,
@@ -84,6 +88,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       services grid, back, return home, quick menu.
 
 **Lane 5 — Frontend II: the whole interface to industry standard.**
+
 - [ ] One container system: panels, cards, edges, shadows, borders, insets,
       used by every screen. Audit every screen against it.
 - [ ] D-001: the collapsible needs chip and the stick under the thumb.
@@ -93,6 +98,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       there, quick cuts, its own sounds, then arriving.
 
 **Lane 6 — Bugs.**
+
 - [ ] Every bug the founder reports from the app, first in, first fixed,
       each with a test that fails on the old code.
 - [ ] The two open findings of the 9 December audit and the owed §9
@@ -100,6 +106,7 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 - [ ] Cross-check every merge from lanes 1 to 5.
 
 **Lane 7 — Recommendations.**
+
 - [ ] The school, designed step by step like real life (his example).
 - [ ] The same for every life system the game is missing: work, bank,
       transport, the airport's trip, the hospital's visit, the post, the gym.
@@ -266,7 +273,7 @@ prompt audit's own list.
       landscape phone has no height to give a band of its own. Eight
       mutants, all dead. Shots in `docs/screens/outfits/`.
   - [x] Found and fixed while doing it: `wipe.test.ts` checked only that a
-        new save file's module was *imported* by the wipe, never that it was
+        new save file's module was _imported_ by the wipe, never that it was
         asked to clear itself — so a store could be named there and clear
         nothing. Two mutants prove it bites now.
   - [x] Found and fixed while doing it: `larder.list.bought` read "Carrots
@@ -639,7 +646,7 @@ band itself was wrong.
 - [ ] **The ways-out rail is drawn over the actions wheel at 844x390, and
       takes the tap meant for it.** Found while writing the spec above: a
       click on `radial-chores` is refused for thirty seconds with _"`The
-  block` from `way-out` subtree intercepts pointer events"_. The wheel's
+block` from `way-out` subtree intercepts pointer events"_. The wheel's
       fan opens into the rail's rung. A player cannot start a chore from the
       wheel on a phone held sideways. The rung ladder is written out in a
       comment in `hud/hud.module.css` and the two files measure from the
@@ -5640,7 +5647,7 @@ this container has no GPU.**
 ### Next
 
 - [ ] The new kinds are scenery, not furniture: `packages/content/src/
-  interactions.ts` still has no labels for them, so nothing in the
+interactions.ts` still has no labels for them, so nothing in the
       square or the venue can be sat on, played or bought from. Deferred
       only to keep out of another agent's edits to that file. Wants
       `banquette`, `armchair`, `beanbag`, `bar-stool`, `park-bench`,
@@ -5776,7 +5783,7 @@ the one engine into the flat and closed the silent flows.
       forecourt sale or purchase; the round bought on a night out; the
       landlord knocking before his card slides in.
 - [x] Proven in a real browser: `tests/e2e/flow-sound.spec.ts` unlocks the
-      audio with the Play button and asks the bus for the *named* sound,
+      audio with the Play button and asks the bus for the _named_ sound,
       because a play count would pass on a floorboard.
 - [ ] `shift-over`, `shopping` and `street-walk` are written but have
       nowhere to be heard: the work, shop and street screens have no
@@ -5829,7 +5836,7 @@ the other two were not.
       for the `feet` and `hands` drawers, which are 18 and 7 items.
 - [ ] **A garment on the back and a bag on the back cannot both be worn.**
       One item per slot is the rule, so a rucksack over a coat is fine but
-      a rucksack *and* a satchel is not. Nobody has asked for it yet.
+      a rucksack _and_ a satchel is not. Nobody has asked for it yet.
 - [ ] **There is no `ownHeadwear` to match `ownEyewear`.** The Rider wears
       a helmet in his own art, the Meter Man a cap, the Cook a chef's hat —
       and a bought cap is drawn straight over the top of them. The flag and

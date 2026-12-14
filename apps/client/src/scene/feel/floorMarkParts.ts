@@ -113,11 +113,7 @@ const SHAPES: Readonly<Record<FloorMarkId, (ink: Ink, r: number, clear: number) 
     around(8, (angle) =>
       disc(
         ink.colour,
-        [
-          Math.cos(angle) * ((clear + r) / 2),
-          LIFT,
-          Math.sin(angle) * ((clear + r) / 2),
-        ],
+        [Math.cos(angle) * ((clear + r) / 2), LIFT, Math.sin(angle) * ((clear + r) / 2)],
         (r - clear) * 0.42,
         { surface: 'soft', opacity: ink.opacity, scale: [0.72, 1, 1.25] },
       ),
@@ -162,7 +158,12 @@ const SHAPES: Readonly<Record<FloorMarkId, (ink: Ink, r: number, clear: number) 
    */
   mess: (ink, r, clear) => [
     ...around(7, (angle, index) =>
-      blob(ink, angle, (clear + r) / 2 + (index % 2 === 0 ? r * 0.08 : -r * 0.06), (r - clear) * 0.4),
+      blob(
+        ink,
+        angle,
+        (clear + r) / 2 + (index % 2 === 0 ? r * 0.08 : -r * 0.06),
+        (r - clear) * 0.4,
+      ),
     ),
     ...around(5, (angle) => blob(ink, angle + 0.4, r * 0.86, (r - clear) * 0.2, 1)),
   ],
@@ -181,11 +182,7 @@ const SHAPES: Readonly<Record<FloorMarkId, (ink: Ink, r: number, clear: number) 
       around(13, (angle) =>
         decal(
           ink.colour,
-          [
-            shift + Math.cos(angle) * radius,
-            LIFT + layer * LAYER,
-            Math.sin(angle) * radius,
-          ],
+          [shift + Math.cos(angle) * radius, LIFT + layer * LAYER, Math.sin(angle) * radius],
           [r * 0.07, r * 0.26],
           { surface: 'soft', opacity: ink.opacity, turn: [0, -angle, 0] },
         ),
@@ -196,12 +193,10 @@ const SHAPES: Readonly<Record<FloorMarkId, (ink: Ink, r: number, clear: number) 
   /** 7. A jagged ring: the shout container's spikes, laid flat. */
   argument: (ink, r, clear) =>
     around(14, (angle, index) =>
-      tile(
-        ink,
-        angle,
-        index % 2 === 0 ? r * 0.95 : Math.max(clear, r * 0.62),
-        [r * 0.1, index % 2 === 0 ? r * 0.3 : r * 0.22],
-      ),
+      tile(ink, angle, index % 2 === 0 ? r * 0.95 : Math.max(clear, r * 0.62), [
+        r * 0.1,
+        index % 2 === 0 ? r * 0.3 : r * 0.22,
+      ]),
     ),
 
   /** 8. Three nested arcs, like a closed eye: sleep. */
@@ -261,7 +256,9 @@ const SHAPES: Readonly<Record<FloorMarkId, (ink: Ink, r: number, clear: number) 
 
   /** 12. The sunburst: a wide ring of tapered rays. The stage mark. */
   performing: (ink, r, clear) => [
-    ...around(18, (angle) => tile(ink, angle, (clear + r * 1.15) / 2, [r * 0.07, (r - clear) * 0.6])),
+    ...around(18, (angle) =>
+      tile(ink, angle, (clear + r * 1.15) / 2, [r * 0.07, (r - clear) * 0.6]),
+    ),
     ...around(18, (angle) => tile(ink, angle + TAU / 36, r * 0.93, [r * 0.05, r * 0.2], 1), 0),
   ],
 

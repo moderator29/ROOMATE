@@ -101,7 +101,10 @@ export function stepDrive(
    */
   const want = clamp(input.steer, -1, 1);
   const rate = DRIVING.steerRateRadPerS * seconds;
-  const steer = Math.abs(want - state.steer) <= rate ? want : state.steer + Math.sign(want - state.steer) * rate;
+  const steer =
+    Math.abs(want - state.steer) <= rate
+      ? want
+      : state.steer + Math.sign(want - state.steer) * rate;
 
   /*
    * How much of that becomes a turn. Proportional to speed, so a standing
@@ -247,7 +250,5 @@ export function stepDriveClear(
   /* A heading the body cannot take either — nosed into a corner with the
      wheel over — leaves the vehicle exactly as it was rather than turning
      it into the wall it has just been stopped by. */
-  return driveIsClear(held, kind, obstacles)
-    ? held
-    : { ...state, steer: next.steer, speedMps: 0 };
+  return driveIsClear(held, kind, obstacles) ? held : { ...state, steer: next.steer, speedMps: 0 };
 }

@@ -284,12 +284,7 @@ function factsOf(kind: VehicleKind): readonly { label: string; value: string }[]
   ];
 }
 
-function stateOf(
-  kind: VehicleKind,
-  holdings: Holdings,
-  garage: Garage,
-  open: boolean,
-): OfferState {
+function stateOf(kind: VehicleKind, holdings: Holdings, garage: Garage, open: boolean): OfferState {
   if (keepsVehicle(garage, kind.id)) return { kind: 'owned', line: VEHICLE_REFUSAL.owned };
   if (!open) return { kind: 'unavailable', line: VEHICLE_REFUSAL.shut };
   if (garage.vehicles.length >= GARAGE.keptLimit) {

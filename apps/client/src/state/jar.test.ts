@@ -16,14 +16,7 @@ import {
   type Wallet,
 } from '@roomate/sim';
 import { coins } from '@roomate/content';
-import {
-  DEFAULT_HANDLE,
-  handleFor,
-  parseJar,
-  reconcile,
-  savedPerDay,
-  useJar,
-} from './jar.ts';
+import { DEFAULT_HANDLE, handleFor, parseJar, reconcile, savedPerDay, useJar } from './jar.ts';
 import { useProfile } from './profile.ts';
 
 const AT = { day: 3, minuteOfDay: 540 };

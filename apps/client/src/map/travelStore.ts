@@ -93,7 +93,10 @@ export interface TravelStore {
 
 /** Sim minutes a journey of this length spends per real second of playback. */
 function playbackFor(minutes: number): number {
-  return Math.max(TRAVEL_PLAYBACK.minRealSeconds, minutes * TRAVEL_PLAYBACK.realSecondsPerSimMinute);
+  return Math.max(
+    TRAVEL_PLAYBACK.minRealSeconds,
+    minutes * TRAVEL_PLAYBACK.realSecondsPerSimMinute,
+  );
 }
 
 /**
@@ -212,7 +215,10 @@ function land(journey: Journey): void {
   const target = targetFor(journey.plan.to);
   const node = nodeOf(journey.plan.to);
   const before = clockNow();
-  const after = advanceMinutes({ day: before.day, minuteOfDay: before.minuteOfDay }, journey.plan.minutes);
+  const after = advanceMinutes(
+    { day: before.day, minuteOfDay: before.minuteOfDay },
+    journey.plan.minutes,
+  );
   useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
   if (target !== null) usePlace.getState().placeAt(target.place, target.landing);
   /*
@@ -255,4 +261,3 @@ export function journeyView(journey: Journey): {
 } {
   return { left: minutesLeft(journey), progress: journeyProgress(journey) };
 }
-

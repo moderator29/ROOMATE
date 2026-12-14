@@ -60,12 +60,27 @@ import styles from './larder.module.css';
 
 type Tab = 'stock' | 'cook' | 'list';
 
-const TABS: readonly { readonly id: Tab; readonly label: string; readonly icon: React.JSX.Element }[] =
-  [
-    { id: 'stock', label: larderText('larder.tab.stock'), icon: <Archive size={18} strokeWidth={2.6} /> },
-    { id: 'cook', label: larderText('larder.tab.cook'), icon: <ChefHat size={18} strokeWidth={2.6} /> },
-    { id: 'list', label: larderText('larder.tab.list'), icon: <ListChecks size={18} strokeWidth={2.6} /> },
-  ];
+const TABS: readonly {
+  readonly id: Tab;
+  readonly label: string;
+  readonly icon: React.JSX.Element;
+}[] = [
+  {
+    id: 'stock',
+    label: larderText('larder.tab.stock'),
+    icon: <Archive size={18} strokeWidth={2.6} />,
+  },
+  {
+    id: 'cook',
+    label: larderText('larder.tab.cook'),
+    icon: <ChefHat size={18} strokeWidth={2.6} />,
+  },
+  {
+    id: 'list',
+    label: larderText('larder.tab.list'),
+    icon: <ListChecks size={18} strokeWidth={2.6} />,
+  },
+];
 
 /** The dev stand-in for standing at the cooker. See the file header. */
 function applianceFromQuery(): ApplianceId | undefined {
@@ -107,10 +122,7 @@ export function LarderScreen(): React.JSX.Element {
   const [tab, setTab] = useState<Tab>('stock');
   const [cooking, setCooking] = useState<RecipeDef | null>(null);
 
-  const appliance = useMemo(
-    () => applianceAt(nearby) ?? applianceFromQuery(),
-    [nearby],
-  );
+  const appliance = useMemo(() => applianceAt(nearby) ?? applianceFromQuery(), [nearby]);
   const spoiled = useMemo(() => spoiledLines(larder, day), [larder, day]);
   const list = useMemo(() => shoppingList(larder, day), [larder, day]);
   const stock = useMemo(() => stockOrder(larder, day), [larder, day]);

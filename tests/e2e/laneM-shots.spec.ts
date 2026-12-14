@@ -54,7 +54,10 @@ test('the work board, a shift and a payslip, at every size', async ({ page }) =>
   await shot(page, 'shift-beat');
 
   // The reply to an answer, before the next beat.
-  await page.getByTestId(/^option-/).first().click();
+  await page
+    .getByTestId(/^option-/)
+    .first()
+    .click();
   await expect(page.getByTestId('beat-reply')).toBeVisible();
   await shot(page, 'shift-reply');
 

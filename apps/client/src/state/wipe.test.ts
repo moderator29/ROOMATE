@@ -136,9 +136,10 @@ describe('starting again', () => {
       3,
     );
     for (const file of persists) {
-      expect(wipe.includes(`./${file}`), `${file} saves a player and the wipe never clears it`).toBe(
-        true,
-      );
+      expect(
+        wipe.includes(`./${file}`),
+        `${file} saves a player and the wipe never clears it`,
+      ).toBe(true);
       /*
        * Importing it is not clearing it. The guard used to stop at the
        * import, so a store could be named here and never asked to reset —

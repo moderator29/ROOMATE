@@ -23,13 +23,7 @@
 import { z } from 'zod';
 
 /** What a thing is, so the panel can pick an icon and a heading. */
-export const interactionKindSchema = z.enum([
-  'object',
-  'character',
-  'portal',
-  'venue',
-  'vehicle',
-]);
+export const interactionKindSchema = z.enum(['object', 'character', 'portal', 'venue', 'vehicle']);
 export type InteractionKind = z.infer<typeof interactionKindSchema>;
 
 /** In arm's reach, or a few steps off. A step away is still offered. */

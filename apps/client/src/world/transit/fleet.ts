@@ -38,12 +38,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import {
-  VEHICLE_SHAPE,
-  vehicleKind,
-  type VehicleKind,
-  type VehicleKindId,
-} from '@roomate/content';
+import { VEHICLE_SHAPE, vehicleKind, type VehicleKind, type VehicleKindId } from '@roomate/content';
 
 /** One vehicle, as the renderer needs it: where, which way, what and what colour. */
 export interface DrawnVehicle {
@@ -565,7 +560,18 @@ function writeTwoWheeler(
     const z = atZ(along, 0);
     const turned = index === 0 ? vehicle.facing + steer : vehicle.facing;
     const at = slot * PER_VEHICLE.tyre + index;
-    place(tyre, at, x, wheelY, z, turned, tyreWidth, kind.wheelRadius * 2, kind.wheelRadius * 2, spin);
+    place(
+      tyre,
+      at,
+      x,
+      wheelY,
+      z,
+      turned,
+      tyreWidth,
+      kind.wheelRadius * 2,
+      kind.wheelRadius * 2,
+      spin,
+    );
     if (close) {
       place(
         rim,

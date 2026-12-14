@@ -64,7 +64,9 @@ export function CookList({ larder, day, at, onCook }: CookListProps): React.JSX.
                       ),
                     })}
               </p>
-              {cold && ready ? <p className={styles.recipeWarn}>{larderText('larder.cook.noheat')}</p> : null}
+              {cold && ready ? (
+                <p className={styles.recipeWarn}>{larderText('larder.cook.noheat')}</p>
+              ) : null}
               {at === undefined ? (
                 <p className={styles.recipeWarn}>{larderText('larder.cook.atcooker')}</p>
               ) : null}

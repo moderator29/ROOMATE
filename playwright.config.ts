@@ -89,9 +89,7 @@ export default defineConfig({
       // A phone is a phone whichever way up it is held, and a phone held
       // sideways is wider than a small laptop — so the touch profile is
       // chosen on the short side, not the long one.
-      ...(Math.min(size.width, size.height) < 500
-        ? devices['Pixel 7']
-        : devices['Desktop Chrome']),
+      ...(Math.min(size.width, size.height) < 500 ? devices['Pixel 7'] : devices['Desktop Chrome']),
       viewport: { width: size.width, height: size.height },
       deviceScaleFactor: 2,
     },

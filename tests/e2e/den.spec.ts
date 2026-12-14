@@ -82,7 +82,11 @@ const SEEDED_DAY = {
  * their starting profile back after a reload, and every test here that
  * proves something survived one would pass while proving nothing.
  */
-async function seed(page: Page, profile: object = SEEDED_PROFILE, days: object[] = []): Promise<void> {
+async function seed(
+  page: Page,
+  profile: object = SEEDED_PROFILE,
+  days: object[] = [],
+): Promise<void> {
   const one = JSON.stringify(JSON.stringify(profile));
   const week = JSON.stringify(JSON.stringify(days));
   await page.addInitScript(
@@ -152,14 +156,14 @@ test.describe('the Den', () => {
     await seed(page);
     await page.goto('/#den');
     await expect(page.getByTestId('den-screen')).toBeVisible();
-    expect(await page.evaluate(`JSON.parse(window.localStorage.getItem('${PROFILE_KEY}')).coached`)).toBe(
-      true,
-    );
+    expect(
+      await page.evaluate(`JSON.parse(window.localStorage.getItem('${PROFILE_KEY}')).coached`),
+    ).toBe(true);
 
     await page.getByTestId('den-do-hints').click();
-    expect(await page.evaluate(`JSON.parse(window.localStorage.getItem('${PROFILE_KEY}')).coached`)).toBe(
-      false,
-    );
+    expect(
+      await page.evaluate(`JSON.parse(window.localStorage.getItem('${PROFILE_KEY}')).coached`),
+    ).toBe(false);
     await expect(page.getByText('The hints will teach you again in the flat.')).toBeVisible();
   });
 
@@ -203,9 +207,11 @@ test.describe('Lights Out', () => {
   });
 
   test('stays away once the Den switches it off', async ({ page }) => {
-    await seed(page, { ...SEEDED_PROFILE, settings: { ...SEEDED_PROFILE.settings, lightsOut: false } }, [
-      SEEDED_DAY,
-    ]);
+    await seed(
+      page,
+      { ...SEEDED_PROFILE, settings: { ...SEEDED_PROFILE.settings, lightsOut: false } },
+      [SEEDED_DAY],
+    );
     await page.goto('/#home');
     await expect(page.getByTestId('home-screen')).toBeVisible();
     await expect(page.getByTestId('lights-out')).toBeHidden();

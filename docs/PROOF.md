@@ -3,8 +3,8 @@
 What is actually proven about multiplayer, and how to reproduce it.
 
 This file was `docs/DEMO.md`. The founder ended the demo framing on
-2026-12-07 — *"we not building demo anymore we are building the actually
-platform"* — and the name was wrong anyway: this is a proof pack, a record
+2026-12-07 — _"we not building demo anymore we are building the actually
+platform"_ — and the name was wrong anyway: this is a proof pack, a record
 of what has been demonstrated against a real server, not a lesser build.
 The standard it holds things to goes up with everything else.
 

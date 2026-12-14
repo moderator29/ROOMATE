@@ -43,7 +43,6 @@ export interface MilepostDef {
   readonly at: number;
 }
 
-
 export const MILEPOSTS: readonly MilepostDef[] = [
   { id: 'first-day', label: 'Moved in', metric: 'daysSurvived', at: 1 },
   { id: 'first-chore', label: 'Did one thing about the mess', metric: 'choresDone', at: 1 },

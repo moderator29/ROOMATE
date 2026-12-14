@@ -20,7 +20,13 @@
 import { useState } from 'react';
 import { Car } from 'lucide-react';
 import { GARAGE, formatCoinsFull, formatNumber, tt, type VehicleKindId } from '@roomate/content';
-import { emptyInventory, forecourt, kindOfOwned, openWallet, type VehicleOffer } from '@roomate/sim';
+import {
+  emptyInventory,
+  forecourt,
+  kindOfOwned,
+  openWallet,
+  type VehicleOffer,
+} from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
 import { Badge, Button, Chip, CoinChip, EmptyState, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { useGarage } from '../../state/garage.ts';
@@ -68,7 +74,9 @@ export function ForecourtScreen(): React.JSX.Element {
   const [filter, setFilter] = useState<Filter>('all');
   /** The owned vehicle being sold, and what the dealer paid once it is. */
   const [selling, setSelling] = useState<string | null>(null);
-  const [sold, setSold] = useState<{ readonly id: string; readonly backMinor: number } | null>(null);
+  const [sold, setSold] = useState<{ readonly id: string; readonly backMinor: number } | null>(
+    null,
+  );
   const [looking, setLooking] = useState<VehicleKindId | null>(null);
   const [step, setStep] = useState<Step>({ at: 'looking' });
 
@@ -96,7 +104,10 @@ export function ForecourtScreen(): React.JSX.Element {
    * already happened and charges nothing.
    */
   const confirm = (): void => {
-    setStep({ at: 'confirming', requestId: `buy-${String(clock.day)}-${String(clock.minuteOfDay)}-${looking ?? ''}` });
+    setStep({
+      at: 'confirming',
+      requestId: `buy-${String(clock.day)}-${String(clock.minuteOfDay)}-${looking ?? ''}`,
+    });
   };
 
   const pay = (offer: VehicleOffer, requestId: string): void => {
@@ -259,12 +270,7 @@ export function ForecourtScreen(): React.JSX.Element {
         )}
       </Panel>
 
-      <Sheet
-        open={open !== null}
-        title={open?.name ?? ''}
-        onClose={close}
-        testId="yard-sheet"
-      >
+      <Sheet open={open !== null} title={open?.name ?? ''} onClose={close} testId="yard-sheet">
         {open === null ? null : (
           <div className={styles.look}>
             <VehicleShot id={open.id} name={open.name} group={open.kind} size="look" />
@@ -326,90 +332,90 @@ export function ForecourtScreen(): React.JSX.Element {
             ) : null}
 
             <div className={styles.act}>
-            {step.at === 'bought' ? (
-              <div data-testid="yard-receipt">
-                <h4 className={styles.heading}>{tt('yard.bought.heading')}</h4>
-                <p className={styles.line}>
-                  {tt('yard.bought.line', { price: formatCoinsFull(step.paidMinor) })}
-                </p>
-                <p className={styles.line}>
-                  {tt('yard.bought.left', { left: formatCoinsFull(step.leftMinor) })}
-                </p>
-                <Button block size="l" onClick={close} testId="yard-done">
-                  {tt('yard.bought.done')}
-                </Button>
-              </div>
-            ) : step.at === 'failed' ? (
-              <div data-testid="yard-failed">
-                <p className={styles.why}>{step.line}</p>
-                <Button
-                  block
-                  size="l"
-                  onClick={() => {
-                    setStep({ at: 'looking' });
-                  }}
-                  testId="yard-retry"
-                >
-                  {tt('yard.retry')}
-                </Button>
-              </div>
-            ) : step.at === 'confirming' || step.at === 'paying' ? (
-              <div data-testid="yard-confirm">
-                <h4 className={styles.heading}>{tt('yard.confirm.heading')}</h4>
-                <p className={styles.line}>
-                  {tt('yard.confirm.line', {
-                    price: formatCoinsFull(open.priceMinor),
-                    left: formatCoinsFull(Math.max(0, coinsMinor - open.priceMinor)),
-                  })}
-                </p>
-                <Button
-                  block
-                  size="l"
-                  loading={step.at === 'paying'}
-                  loadingLabel={tt('yard.buying')}
-                  onClick={() => {
-                    pay(open, step.requestId);
-                  }}
-                  feedback="confirm"
-                  testId="yard-confirm-yes"
-                >
-                  {tt('yard.confirm.yes')}
-                </Button>
-                <Button
-                  block
-                  size="m"
-                  variant="ghost"
-                  onClick={() => {
-                    setStep({ at: 'looking' });
-                  }}
-                  feedback="cancel"
-                  testId="yard-confirm-no"
-                >
-                  {tt('yard.confirm.no')}
-                </Button>
-              </div>
-            ) : open.state.kind === 'ready' ? (
-              <Button block size="l" onClick={confirm} testId="yard-buy">
-                {tt('yard.buy')}
-              </Button>
-            ) : (
-              <div data-testid="yard-cannot">
-                <p className={styles.why}>{open.state.line}</p>
-                {open.state.kind === 'short' ? (
+              {step.at === 'bought' ? (
+                <div data-testid="yard-receipt">
+                  <h4 className={styles.heading}>{tt('yard.bought.heading')}</h4>
+                  <p className={styles.line}>
+                    {tt('yard.bought.line', { price: formatCoinsFull(step.paidMinor) })}
+                  </p>
+                  <p className={styles.line}>
+                    {tt('yard.bought.left', { left: formatCoinsFull(step.leftMinor) })}
+                  </p>
+                  <Button block size="l" onClick={close} testId="yard-done">
+                    {tt('yard.bought.done')}
+                  </Button>
+                </div>
+              ) : step.at === 'failed' ? (
+                <div data-testid="yard-failed">
+                  <p className={styles.why}>{step.line}</p>
+                  <Button
+                    block
+                    size="l"
+                    onClick={() => {
+                      setStep({ at: 'looking' });
+                    }}
+                    testId="yard-retry"
+                  >
+                    {tt('yard.retry')}
+                  </Button>
+                </div>
+              ) : step.at === 'confirming' || step.at === 'paying' ? (
+                <div data-testid="yard-confirm">
+                  <h4 className={styles.heading}>{tt('yard.confirm.heading')}</h4>
+                  <p className={styles.line}>
+                    {tt('yard.confirm.line', {
+                      price: formatCoinsFull(open.priceMinor),
+                      left: formatCoinsFull(Math.max(0, coinsMinor - open.priceMinor)),
+                    })}
+                  </p>
+                  <Button
+                    block
+                    size="l"
+                    loading={step.at === 'paying'}
+                    loadingLabel={tt('yard.buying')}
+                    onClick={() => {
+                      pay(open, step.requestId);
+                    }}
+                    feedback="confirm"
+                    testId="yard-confirm-yes"
+                  >
+                    {tt('yard.confirm.yes')}
+                  </Button>
                   <Button
                     block
                     size="m"
-                    variant="secondary"
+                    variant="ghost"
                     onClick={() => {
-                      go('work');
+                      setStep({ at: 'looking' });
                     }}
-                    testId="yard-earn"
+                    feedback="cancel"
+                    testId="yard-confirm-no"
                   >
-                    {tt('yard.earn')}
+                    {tt('yard.confirm.no')}
                   </Button>
-                ) : null}
-              </div>
-            )}
+                </div>
+              ) : open.state.kind === 'ready' ? (
+                <Button block size="l" onClick={confirm} testId="yard-buy">
+                  {tt('yard.buy')}
+                </Button>
+              ) : (
+                <div data-testid="yard-cannot">
+                  <p className={styles.why}>{open.state.line}</p>
+                  {open.state.kind === 'short' ? (
+                    <Button
+                      block
+                      size="m"
+                      variant="secondary"
+                      onClick={() => {
+                        go('work');
+                      }}
+                      testId="yard-earn"
+                    >
+                      {tt('yard.earn')}
+                    </Button>
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
         )}

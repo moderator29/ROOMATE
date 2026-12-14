@@ -97,10 +97,7 @@ describe('a lease that is paid', () => {
       clock = advanceMinutes(clock, 24 * 60);
       const step = stepHousehold(household, 24, 4, clock, previous.day);
       household = step.household;
-      landlord = chargeArrears(
-        landlord,
-        rentArrears(household.rentPaidThroughDay, clock.day),
-      );
+      landlord = chargeArrears(landlord, rentArrears(household.rentPaidThroughDay, clock.day));
       if (noticeDue(landlord, household.rentPaidThroughDay, clock.day).due) {
         knocks.push(clock.day);
       }

@@ -44,7 +44,14 @@ import { SquareView } from '../SquareView.tsx';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */
-const FRAMING = { street: 30, crowd: 26, square: 40, market: 52, block: 78, district: 200 } as const;
+const FRAMING = {
+  street: 30,
+  crowd: 26,
+  square: 40,
+  market: 52,
+  block: 78,
+  district: 200,
+} as const;
 type Framing = keyof typeof FRAMING;
 
 function query(name: string): string | null {
@@ -179,47 +186,47 @@ export function DistrictPreview(): React.JSX.Element {
     framing === 'square'
       ? [squareCentre.x + distance * 0.72, distance * 0.62, squareCentre.z + distance * 0.72]
       : framing === 'street'
-      ? [
-          // Standing in the carriageway, looking down the street.
-          start.x + outward.x * kerb + along.x * distance * 0.9,
-          distance * 0.72,
-          start.z + outward.z * kerb + along.z * distance * 0.9,
-        ]
-      : framing === 'crowd'
         ? [
-            // In the carriageway, a little down the street from the stalls
-            // and no higher than a first floor: the framing that answers
-            // "is this street busy", which a roof-height shot cannot,
-            // because people are small and roofs are large. Any further out
-            // and the camera is inside the building opposite: the street is
-            // twelve metres wide.
-            start.x + outward.x * 6.5 + along.x * 13,
-            3.4,
-            start.z + outward.z * 6.5 + along.z * 13,
+            // Standing in the carriageway, looking down the street.
+            start.x + outward.x * kerb + along.x * distance * 0.9,
+            distance * 0.72,
+            start.z + outward.z * kerb + along.z * distance * 0.9,
           ]
-        : framing === 'market'
+        : framing === 'crowd'
           ? [
-              // Three-quarters on to the hall, so the stalls and the front are
-              // both in frame rather than one behind the other.
-              start.x + outward.x * distance * 0.34 + along.x * distance * 0.46,
-              distance * 0.56,
-              start.z + outward.z * distance * 0.34 + along.z * distance * 0.46,
+              // In the carriageway, a little down the street from the stalls
+              // and no higher than a first floor: the framing that answers
+              // "is this street busy", which a roof-height shot cannot,
+              // because people are small and roofs are large. Any further out
+              // and the camera is inside the building opposite: the street is
+              // twelve metres wide.
+              start.x + outward.x * 6.5 + along.x * 13,
+              3.4,
+              start.z + outward.z * 6.5 + along.z * 13,
             ]
-          : [
-              start.x + outward.x * distance * 0.62 + along.x * distance * 0.3,
-              distance * 0.82,
-              start.z + outward.z * distance * 0.62 + along.z * distance * 0.3,
-            ];
+          : framing === 'market'
+            ? [
+                // Three-quarters on to the hall, so the stalls and the front are
+                // both in frame rather than one behind the other.
+                start.x + outward.x * distance * 0.34 + along.x * distance * 0.46,
+                distance * 0.56,
+                start.z + outward.z * distance * 0.34 + along.z * distance * 0.46,
+              ]
+            : [
+                start.x + outward.x * distance * 0.62 + along.x * distance * 0.3,
+                distance * 0.82,
+                start.z + outward.z * distance * 0.62 + along.z * distance * 0.3,
+              ];
   const aim: [number, number, number] =
     framing === 'square'
       ? [squareCentre.x, 1.4, squareCentre.z]
       : framing === 'street'
-      ? [start.x + outward.x * kerb, 5, start.z + outward.z * kerb]
-      : framing === 'crowd'
-        ? [start.x + outward.x * 3.5 + along.x * 3, 1.3, start.z + outward.z * 3.5 + along.z * 3]
-        : framing === 'market'
-          ? [start.x + outward.x * 1.5, 2.5, start.z + outward.z * 1.5]
-          : [start.x, 0, start.z];
+        ? [start.x + outward.x * kerb, 5, start.z + outward.z * kerb]
+        : framing === 'crowd'
+          ? [start.x + outward.x * 3.5 + along.x * 3, 1.3, start.z + outward.z * 3.5 + along.z * 3]
+          : framing === 'market'
+            ? [start.x + outward.x * 1.5, 2.5, start.z + outward.z * 1.5]
+            : [start.x, 0, start.z];
 
   const noodles = MARKET_ROW_MARKET.stalls[0];
   const cab = travelOptions(320, TRAVEL_MODES).find((option) => option.mode.id === 'cab');

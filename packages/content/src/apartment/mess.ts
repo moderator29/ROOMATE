@@ -62,8 +62,7 @@ export type MessId =
 
 /** What brings a state out: the flat going downhill, or something breaking. */
 export type MessCause =
-  | { readonly kind: 'cleanliness'; readonly below: number }
-  | { readonly kind: 'fault' };
+  { readonly kind: 'cleanliness'; readonly below: number } | { readonly kind: 'fault' };
 
 export interface MessStateDef {
   readonly id: MessId;
@@ -347,8 +346,6 @@ const toObject = (state: MessStateDef): ObjectDef => ({
 export function messObjects(view: MessView): readonly ObjectDef[] {
   const faults = view.faults ?? [];
   return MESS_STATES.filter((state) =>
-    state.cause.kind === 'fault'
-      ? faults.includes(state.id)
-      : view.cleanliness < state.cause.below,
+    state.cause.kind === 'fault' ? faults.includes(state.id) : view.cleanliness < state.cause.below,
   ).map(toObject);
 }

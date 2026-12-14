@@ -51,7 +51,9 @@ describe('floorMarkParts', () => {
   it('costs one batch per mark: all its parts share a surface, colour and weight', () => {
     for (const id of EVERY) {
       const keys = new Set(
-        floorMarkParts(id).map((part) => `${part.surface ?? ''}|${part.colour}|${part.opacity ?? 1}`),
+        floorMarkParts(id).map(
+          (part) => `${part.surface ?? ''}|${part.colour}|${part.opacity ?? 1}`,
+        ),
       );
       expect(keys.size).toBe(1);
     }

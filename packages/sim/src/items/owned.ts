@@ -149,11 +149,7 @@ export function acquire(
 }
 
 /** Give up some or all of a line: eaten, sold, given away. */
-export function release(
-  inventory: Inventory,
-  id: number,
-  count = 1,
-): InventoryResult {
+export function release(inventory: Inventory, id: number, count = 1): InventoryResult {
   if (!Number.isInteger(count) || count <= 0) {
     return { ok: false, reason: OWNED_REFUSAL.notPositive };
   }
@@ -187,11 +183,7 @@ export function release(
 }
 
 /** Move a thing: wear it, place it in the flat, put it away. */
-export function moveItem(
-  inventory: Inventory,
-  id: number,
-  place: ItemPlace,
-): InventoryResult {
+export function moveItem(inventory: Inventory, id: number, place: ItemPlace): InventoryResult {
   const found = inventory.items.find((item) => item.id === id);
   if (found === undefined) return { ok: false, reason: OWNED_REFUSAL.notFound };
   if (found.place === place) return { ok: false, reason: OWNED_REFUSAL.samePlace };

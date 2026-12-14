@@ -228,7 +228,6 @@ export const DAY_GRADES: readonly DayGradeBand[] = [
   },
 ];
 
-
 /**
  * The numbers the send guard uses before coins leave a wallet.
  *

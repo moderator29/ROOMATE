@@ -24,8 +24,8 @@
 A purchase path exists and works: `packages/sim/src/items/purchase.ts`
 takes `buyItem(holdings, itemId, at, count, unitPriceMinor)`, debits first
 and acquires second so a refusal cannot leave a line behind, and already
-carries written refusals in `PURCHASE_REFUSAL` — *"Not enough coins in the
-jar."*, *"Nobody sells that."*
+carries written refusals in `PURCHASE_REFUSAL` — _"Not enough coins in the
+jar."_, _"Nobody sells that."_
 
 Its own comment states the rule this contract inherits word for word:
 
@@ -111,7 +111,7 @@ export interface Forecourt {
    in the wrong place — `purchase.ts` says so already.
 2. **A player who cannot afford something gets a reason, not a dead greyed
    button.** `short` carries a written line and the gap, so the screen can
-   say *"Short by 120 Coin"* and offer the way to earn it — the Work app is
+   say _"Short by 120 Coin"_ and offer the way to earn it — the Work app is
    one tap away on the phone. A disabled control with no explanation is the
    thing the founder has objected to twice.
 3. **Nothing is owned because an animation finished.** The screen shows the

@@ -140,7 +140,11 @@ export function clearSpoiled(larder: Larder, day: number): SpoilClearance {
 }
 
 /** Use-it-first order: whatever is closest to going off, then the oldest line. */
-export function useFirst(larder: Larder, lines: readonly OwnedItem[], day: number): readonly OwnedItem[] {
+export function useFirst(
+  larder: Larder,
+  lines: readonly OwnedItem[],
+  day: number,
+): readonly OwnedItem[] {
   return [...lines].sort((a, b) => {
     const left = (line: OwnedItem): number => lineLife(larder, line, day)?.daysLeft ?? 0;
     return left(a) - left(b) || a.acquiredDay - b.acquiredDay || a.id - b.id;

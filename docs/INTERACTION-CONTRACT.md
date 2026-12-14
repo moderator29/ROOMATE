@@ -1,10 +1,10 @@
 # THE INTERACTION CONTRACT: lane W and lane F
 
 > Proposed by lane F on 2026-12-08, from the founder's upgrade brief item 5
-> and `docs/DIRECTIVE.md` §11: *"both agree the data contracts, interaction
+> and `docs/DIRECTIVE.md` §11: _"both agree the data contracts, interaction
 > events, component ownership and integration points **before** overlapping
 > work. Neither invents a system the other already has. Agent 1 supplies
-> stable functionality and events; Agent 2 finds the presentation in them."*
+> stable functionality and events; Agent 2 finds the presentation in them."_
 >
 > **Status: AGREED, 8 December, by the coordinator.** §9 settles the five.
 > This waited since the 8th while both lanes had other work, and a contract
@@ -25,13 +25,13 @@
 Five things in the game put a verb under the player's thumb, and today each
 has its own control, its own prompt and its own idea of what a verb is:
 
-| Near the player | Today's control | Owner |
-| --- | --- | --- |
-| An object in a room | `hud/ActionPrompt.tsx` + its verb sheet | F |
-| A roommate | the jade greet button, inside `ActionPrompt` | F |
-| A way out | `hud/WayOut.tsx` | F |
-| A shop counter | `world/venue/CounterPrompt.tsx` | W |
-| A lift | `world/building/LiftPanel.tsx` | W |
+| Near the player     | Today's control                              | Owner |
+| ------------------- | -------------------------------------------- | ----- |
+| An object in a room | `hud/ActionPrompt.tsx` + its verb sheet      | F     |
+| A roommate          | the jade greet button, inside `ActionPrompt` | F     |
+| A way out           | `hud/WayOut.tsx`                             | F     |
+| A shop counter      | `world/venue/CounterPrompt.tsx`              | W     |
+| A lift              | `world/building/LiftPanel.tsx`               | W     |
 
 The brief asks for **one reusable panel**: Door → Open, Knock, Enter. Chair
 → Sit. Sink → Wash plate, Wash hands, Clean. Character → Talk, Greet,
@@ -160,7 +160,7 @@ its own animation** (directive §16).
 - **As many rows as the rung has room for**, then More. The panel is
   bottom-anchored like `WayOut`, on the same right-edge ladder.
 
-  *Amended 8 December by lane F, after measuring rather than guessing.* The
+  _Amended 8 December by lane F, after measuring rather than guessing._ The
   budget was written as three rows on a short screen and five above it.
   Three does not exist. At 844x390 the band between the pause button and
   the bottom of the screen is **272 pixels**, and the wheel (56), the ways
@@ -169,15 +169,16 @@ its own animation** (directive §16).
 
   So the measured budget is:
 
-  | Screen | Rows on the face | The ladder |
-  | --- | --- | --- |
-  | 844x390, 780x360 | **1**, with More beside it on the same rung | unchanged: the panel is exactly as deep as the action button it stands in for |
-  | 1180x820, 1440x900 | **4**, with More under them | the panel takes the bottom 280, the wheel's button clears it at 330, the ways out at 380 |
+  | Screen             | Rows on the face                            | The ladder                                                                               |
+  | ------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+  | 844x390, 780x360   | **1**, with More beside it on the same rung | unchanged: the panel is exactly as deep as the action button it stands in for            |
+  | 1180x820, 1440x900 | **4**, with More under them                 | the panel takes the bottom 280, the wheel's button clears it at 330, the ways out at 380 |
 
   Nothing is lost on a phone: More is one tap and holds every other verb
   with every reason written on it. The numbers are in `actionPanel.ts`,
   `hud.module.css` and `wayOut.module.css`, each pointing at this table,
   and `tests/e2e/panel.spec.ts` measures the three boxes at every size.
+
 - **Every state is drawn**: ready, shut, cannot, running, and the empty case
   — standing in the middle of a room with nothing near you says so in one
   line rather than showing a panel with nothing in it.
@@ -192,16 +193,16 @@ its own animation** (directive §16).
 
 Nothing is replaced on day one. Each step is green and shippable.
 
-| # | Step | Lane |
-| --- | --- | --- |
-| 1 | Agree this document. Amend it where lane W knows better | W + F |
-| 2 | `InteractionTarget` lands in `packages/shared` with a zod schema | W |
-| 3 | The flat's objects and roommates are expressed as targets, from the data that already fills `nearby`, `within` and `greetable` | W |
-| 4 | The panel is built behind a flag and proved against the flat alone | F — **done**, `?panel=1`, `tests/e2e/panel.spec.ts` |
-| 5 | `ActionPrompt` and the greet button become the panel | F |
-| 6 | Portals join as targets; `WayOut` keeps its own shape as the *navigation* rung and stops carrying verbs | F |
-| 7 | Counters and the lift join as targets; `CounterPrompt` and `LiftPanel` become panel content | W + F |
-| 8 | `places.json`'s verbs arrive with their places, hours included | W |
+| #   | Step                                                                                                                           | Lane                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| 1   | Agree this document. Amend it where lane W knows better                                                                        | W + F                                               |
+| 2   | `InteractionTarget` lands in `packages/shared` with a zod schema                                                               | W                                                   |
+| 3   | The flat's objects and roommates are expressed as targets, from the data that already fills `nearby`, `within` and `greetable` | W                                                   |
+| 4   | The panel is built behind a flag and proved against the flat alone                                                             | F — **done**, `?panel=1`, `tests/e2e/panel.spec.ts` |
+| 5   | `ActionPrompt` and the greet button become the panel                                                                           | F                                                   |
+| 6   | Portals join as targets; `WayOut` keeps its own shape as the _navigation_ rung and stops carrying verbs                        | F                                                   |
+| 7   | Counters and the lift join as targets; `CounterPrompt` and `LiftPanel` become panel content                                    | W + F                                               |
+| 8   | `places.json`'s verbs arrive with their places, hours included                                                                 | W                                                   |
 
 Step 6 is the one worth arguing about and it is deliberate: **where you can
 go is not the same question as what you can do here.** The founder circled
@@ -243,7 +244,7 @@ and never results. A shut shop that the screen decides is shut is a shop
 the screen can decide is open.
 
 **3. `act(targetId, actionId)` is enough.** Anything that needs a third
-argument is really two actions wearing one name — "sit" and "sit on *that*
+argument is really two actions wearing one name — "sit" and "sit on _that_
 chair" are the same verb with a different target, and the target is already
 in the call. If a case turns up that genuinely cannot be said this way,
 bring the case, not a wider signature.
@@ -257,7 +258,7 @@ circled that corner precisely because the two were mixed, and splitting
 them back together to save a control would re-make his complaint.
 
 **5. `kind: 'vehicle'` waits.** Not in the first version. A player can now
-*own* a vehicle but cannot yet get into one, and a verb that appears on a
+_own_ a vehicle but cannot yet get into one, and a verb that appears on a
 thing it cannot act on is the fake button the founder has banned twice. It
 joins the day lane W can place an owned vehicle at the kerb — which lane F
 is already holding one commit for, and is correctly refusing to ship until

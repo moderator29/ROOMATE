@@ -189,12 +189,12 @@ export function StashScreen(): React.JSX.Element {
                   </span>
                   <span className={styles.goalLine} data-testid={`goal-days-${String(goal.id)}`}>
                     {/*
-                      * Three states, not two. A reached goal says the day it
-                      * was reached; one with nothing going in says so; only a
-                      * goal actually being saved for gets a rate. These used
-                      * to share a line, so "Reached" sat directly above "Put
-                      * something by and this says how long."
-                      */}
+                     * Three states, not two. A reached goal says the day it
+                     * was reached; one with nothing going in says so; only a
+                     * goal actually being saved for gets a rate. These used
+                     * to share a line, so "Reached" sat directly above "Put
+                     * something by and this says how long."
+                     */}
                     {goal.reachedDay !== undefined
                       ? t('stash.goal.reached.day', { day: formatNumber(goal.reachedDay) })
                       : !Number.isFinite(progress.daysAway)
@@ -225,7 +225,7 @@ export function StashScreen(): React.JSX.Element {
         <div className={styles.form}>
           <Field
             label={t('stash.goal.label')}
-          value={label}
+            value={label}
             onChange={setLabel}
             placeholder={t('stash.goal.label.placeholder')}
             maxLength={24}

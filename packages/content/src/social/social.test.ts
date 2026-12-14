@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  GIFT_IDS,
-  PHRASE_IDS,
-  REACH_IDS,
-  REPORT_REASON_IDS,
-} from '@roomate/shared';
+import { GIFT_IDS, PHRASE_IDS, REACH_IDS, REPORT_REASON_IDS } from '@roomate/shared';
 import {
   GIFTS,
   GIFT_GUARD,

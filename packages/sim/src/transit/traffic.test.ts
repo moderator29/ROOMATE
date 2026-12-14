@@ -118,9 +118,7 @@ describe('nothing drives through anything', () => {
     let state = seedTraffic(createTraffic('market-row-01'), LANES, 8);
     for (let pass = 0; pass < 20; pass += 1) {
       state = run(state, 3, 8, walkers);
-      expect(nearestWalkerDistance(state, LANES, walkers)).toBeGreaterThan(
-        TRAFFIC.stopGapM / 2,
-      );
+      expect(nearestWalkerDistance(state, LANES, walkers)).toBeGreaterThan(TRAFFIC.stopGapM / 2);
     }
   });
 

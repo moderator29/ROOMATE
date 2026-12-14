@@ -254,7 +254,8 @@ export function EventsScreen(): React.JSX.Element {
                   {t('ranks.of.n', {
                     value: formatNumber(day.choresDone),
                     target: formatNumber(DAY_CHORE_TARGET),
-                  })}{' · '}
+                  })}
+                  {' · '}
                   {formatPercent(day.cleanliness)} ·{' '}
                   <img
                     className={styles.coin}

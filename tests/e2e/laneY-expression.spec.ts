@@ -196,7 +196,10 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
         }
         const wind = page.getByTestId('pair-chip-prank');
         if (
-          (await wind.first().isVisible().catch(() => false)) &&
+          (await wind
+            .first()
+            .isVisible()
+            .catch(() => false)) &&
           (await wind.first().isEnabled())
         ) {
           /* Dispatched the way `opening-quest.spec.ts` dispatches the hello

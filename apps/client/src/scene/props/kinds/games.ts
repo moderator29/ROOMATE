@@ -64,7 +64,11 @@ export function poolTable(o: InteriorObjectDef): Part[] {
   const balls = [PROPS.applianceWhite, PALETTE.accent, PROPS.cushion, PROPS.linenBlue];
   for (let i = 0; i < 4; i += 1) {
     parts.push(
-      ball(balls[i] ?? PROPS.applianceWhite, [-w * 0.2 + i * 0.11, bed + 0.06, (i % 2) * 0.1], 0.035),
+      ball(
+        balls[i] ?? PROPS.applianceWhite,
+        [-w * 0.2 + i * 0.11, bed + 0.06, (i % 2) * 0.1],
+        0.035,
+      ),
     );
   }
   for (const sz of [-1, 1] as const) {
@@ -106,7 +110,9 @@ export function foosball(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < 8; i += 1) {
     const x = -w * 0.38 + (i * w * 0.76) / 7;
     parts.push(
-      cylinder(PROPS.steel, [x, bed + 0.1, 0], [0.016, 0.016, d + 0.3], { turn: [Math.PI / 2, 0, 0] }),
+      cylinder(PROPS.steel, [x, bed + 0.1, 0], [0.016, 0.016, d + 0.3], {
+        turn: [Math.PI / 2, 0, 0],
+      }),
       cylinder(PROPS.charcoal, [x, bed + 0.1, d / 2 + 0.17], [0.03, 0.03, 0.1], {
         turn: [Math.PI / 2, 0, 0],
       }),
@@ -159,7 +165,11 @@ export function dartCabinet(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < 3; i += 1) {
     parts.push(
       cylinder(PROPS.steel, [-0.05 + i * 0.05, h * 0.18, face * 0.4], [0.008, 0.01, 0.1]),
-      box(i % 2 === 0 ? PALETTE.accent : PROPS.leaf, [-0.05 + i * 0.05, h * 0.24, face * 0.4], [0.03, 0.04, 0.01]),
+      box(
+        i % 2 === 0 ? PALETTE.accent : PROPS.leaf,
+        [-0.05 + i * 0.05, h * 0.24, face * 0.4],
+        [0.03, 0.04, 0.01],
+      ),
     );
   }
   // The two doors, open, standing either side.
@@ -207,9 +217,14 @@ export function jukebox(o: InteriorObjectDef): Part[] {
   ];
   for (let i = 0; i < 5; i += 1) {
     parts.push(
-      box(PALETTE.woodWarm, [-w * 0.2 + i * w * 0.1, h * 0.3, face + 0.02], [0.02, h * 0.22, 0.012], {
-        turn: [0, 0, 0.6],
-      }),
+      box(
+        PALETTE.woodWarm,
+        [-w * 0.2 + i * w * 0.1, h * 0.3, face + 0.02],
+        [0.02, h * 0.22, 0.012],
+        {
+          turn: [0, 0, 0.6],
+        },
+      ),
     );
   }
   return parts;

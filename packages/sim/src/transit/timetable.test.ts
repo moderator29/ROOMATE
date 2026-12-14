@@ -61,9 +61,7 @@ describe('the departures a player reads', () => {
     expect(next[0]?.inMinutes).toBeGreaterThanOrEqual(0);
     expect(next[1]?.inMinutes).toBeGreaterThan(next[0]?.inMinutes ?? 0);
     expect(next[2]?.inMinutes).toBeGreaterThan(next[1]?.inMinutes ?? 0);
-    expect((next[1]?.inMinutes ?? 0) - (next[0]?.inMinutes ?? 0)).toBe(
-      LOOP_ROUTE.headwayMinutes,
-    );
+    expect((next[1]?.inMinutes ?? 0) - (next[0]?.inMinutes ?? 0)).toBe(LOOP_ROUTE.headwayMinutes);
   });
 
   it('is the same timetable every time it is asked', () => {

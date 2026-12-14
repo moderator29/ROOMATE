@@ -24,7 +24,13 @@ import {
   foodFor,
   type LarderPlaceId,
 } from '@roomate/content';
-import { acquire, emptyInventory, release, type Inventory, type OwnedItem } from '../items/owned.js';
+import {
+  acquire,
+  emptyInventory,
+  release,
+  type Inventory,
+  type OwnedItem,
+} from '../items/owned.js';
 
 export interface Larder {
   readonly inventory: Inventory;

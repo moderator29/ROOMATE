@@ -213,12 +213,7 @@ export function compareVenues(
     .sort((a, b) => a.priceMinor - b.priceMinor || a.venueId.localeCompare(b.venueId));
 }
 
-export type VenueRefusalCode =
-  | 'shut'
-  | 'not-stocked'
-  | 'bad-count'
-  | 'hands-full'
-  | 'purchase';
+export type VenueRefusalCode = 'shut' | 'not-stocked' | 'bad-count' | 'hands-full' | 'purchase';
 
 export interface VenueRefused {
   readonly ok: false;

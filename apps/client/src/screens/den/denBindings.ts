@@ -200,7 +200,12 @@ export function isWired(row: DenRow): boolean {
 }
 
 /** The tree as the Den draws it: every section that has a row left in it. */
-export function wiredDen(): readonly { readonly id: string; readonly title: string; readonly note?: string; readonly rows: readonly DenRow[] }[] {
+export function wiredDen(): readonly {
+  readonly id: string;
+  readonly title: string;
+  readonly note?: string;
+  readonly rows: readonly DenRow[];
+}[] {
   return DEN.map((section) => ({
     id: section.id,
     title: section.title,

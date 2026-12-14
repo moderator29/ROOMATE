@@ -73,7 +73,9 @@ test('a vehicle holds up from the front, the side, the rear and the wheel', asyn
 
   for (const kind of KINDS) {
     for (const angle of ANGLES) {
-      await page.goto(`/transit.html?show=vehicle&kind=${kind.id}&angle=${angle}&colour=${kind.colour}`);
+      await page.goto(
+        `/transit.html?show=vehicle&kind=${kind.id}&angle=${angle}&colour=${kind.colour}`,
+      );
       await expect(page.getByTestId('vehicle-studio')).toBeVisible();
       await page.waitForTimeout(1500);
       await page.screenshot({ path: `${OUT}/${kind.id}-${angle}.png` });

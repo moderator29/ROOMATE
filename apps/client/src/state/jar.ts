@@ -99,16 +99,14 @@ const goalSchema = z
     openedDay: z.number().int().nonnegative(),
     reachedDay: z.number().int().nonnegative().optional(),
   })
-  .transform(
-    (raw): Goal => ({
-      id: raw.id,
-      label: raw.label,
-      targetMinor: raw.targetMinor,
-      openedDay: raw.openedDay,
-      ...(raw.itemId === undefined ? {} : { itemId: raw.itemId }),
-      ...(raw.reachedDay === undefined ? {} : { reachedDay: raw.reachedDay }),
-    }),
-  );
+  .transform((raw): Goal => ({
+    id: raw.id,
+    label: raw.label,
+    targetMinor: raw.targetMinor,
+    openedDay: raw.openedDay,
+    ...(raw.itemId === undefined ? {} : { itemId: raw.itemId }),
+    ...(raw.reachedDay === undefined ? {} : { reachedDay: raw.reachedDay }),
+  }));
 
 const requestSchema: z.ZodType<MoneyRequest> = z.object({
   id: z.number().int().positive(),
@@ -281,19 +279,18 @@ export interface JarStore extends PersistedJar {
 }
 
 /** What a send gave back: the entry it wrote, or the reason it did not happen. */
-export type Sent = { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
+export type Sent =
+  { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
 /** What a wage gave back: the Trail entry it wrote, or why it did not. */
 export type Earned =
-  | { readonly ok: true; readonly txn: Txn }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
 export type Asked =
   | { readonly ok: true; readonly request: MoneyRequest }
   | { readonly ok: false; readonly reason: string };
 export type Settled = { readonly ok: true } | { readonly ok: false; readonly reason: string };
 export type Moved = { readonly ok: true } | { readonly ok: false; readonly reason: string };
 export type Opened =
-  | { readonly ok: true; readonly goal: Goal }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly goal: Goal } | { readonly ok: false; readonly reason: string };
 
 /** Rebuild the wallet the simulation takes from what was stored. */
 function walletFrom(jar: PersistedJar, username: string): Wallet {
@@ -309,11 +306,7 @@ function walletFrom(jar: PersistedJar, username: string): Wallet {
 export const STASH_MOVES_KEPT = 60;
 
 /** Add one movement, dropping the oldest once the list is full. */
-function noteMove(
-  moves: readonly StashMove[],
-  day: number,
-  amountMinor: number,
-): StashMove[] {
+function noteMove(moves: readonly StashMove[], day: number, amountMinor: number): StashMove[] {
   return [...moves, { day, amountMinor }].slice(-STASH_MOVES_KEPT);
 }
 
@@ -324,11 +317,7 @@ function noteMove(
  * with no saving rate, not a negative one, and a goal cannot be further
  * away than never.
  */
-export function savedPerDay(
-  moves: readonly StashMove[],
-  today: number,
-  days: number,
-): number {
+export function savedPerDay(moves: readonly StashMove[], today: number, days: number): number {
   if (days <= 0) return 0;
   const recent = moves.filter((move) => today - move.day < days);
   const net = recent.reduce((sum, move) => sum + move.amountMinor, 0);

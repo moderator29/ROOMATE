@@ -121,9 +121,7 @@ describe('what the map is allowed to offer', () => {
     // round what is in them; everything else is an address you stand at.
     for (const node of WORLD.nodes.values()) {
       if (node.status !== 'open') continue;
-      const inside = node.children.some(
-        (child) => WORLD.nodes.get(child)?.status === 'open',
-      );
+      const inside = node.children.some((child) => WORLD.nodes.get(child)?.status === 'open');
       expect(reachable(node.id) || inside).toBe(true);
     }
   });

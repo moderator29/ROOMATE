@@ -104,9 +104,9 @@ describe('rent, which is the only number that can end a game', () => {
   });
 
   it('says how short the player is when they cannot pay', () => {
-    const line = wrapDay(facts({ rentInDays: 1, balanceMinor: 100_000, rentMinor: 120_000 })).lines.find(
-      (l) => l.kind === 'rent-short',
-    );
+    const line = wrapDay(
+      facts({ rentInDays: 1, balanceMinor: 100_000, rentMinor: 120_000 }),
+    ).lines.find((l) => l.kind === 'rent-short');
     expect(line).toEqual({ kind: 'rent-short', amountMinor: 20_000 });
   });
 
@@ -166,7 +166,15 @@ describe('the card can actually be read out', () => {
     expect(seen.size).toBeGreaterThan(8);
     for (const kind of seen) {
       expect(LIGHTS_OUT_KINDS, `no copy for "${kind}"`).toContain(kind);
-      expect(lightsOutLine(kind as LightsOutKind, { amountMinor: 100, count: 1, days: 2, level: 3, note: 'a lamp' }).length).toBeGreaterThan(4);
+      expect(
+        lightsOutLine(kind as LightsOutKind, {
+          amountMinor: 100,
+          count: 1,
+          days: 2,
+          level: 3,
+          note: 'a lamp',
+        }).length,
+      ).toBeGreaterThan(4);
     }
   });
 });

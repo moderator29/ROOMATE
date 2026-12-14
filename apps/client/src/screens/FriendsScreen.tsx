@@ -123,7 +123,10 @@ export function FriendsScreen(): React.JSX.Element {
                   <span className={styles.name}>{one.name}</span>
                   <span className={styles.note}>{one.focus}</span>
                 </span>
-                <Badge tone={one.band.id === 'cold' ? 'coral' : 'jade'} label={t('friends.standing')}>
+                <Badge
+                  tone={one.band.id === 'cold' ? 'coral' : 'jade'}
+                  label={t('friends.standing')}
+                >
                   {one.band.name}
                 </Badge>
                 <span className={styles.chevron} aria-hidden="true">

@@ -69,9 +69,7 @@ describe('which mark', () => {
   });
 
   it('is one of the four the protocol carries', () => {
-    const marks = new Set(
-      Array.from({ length: 40 }, (_, i) => markForWatcher(i, NEAR)),
-    );
+    const marks = new Set(Array.from({ length: 40 }, (_, i) => markForWatcher(i, NEAR)));
     for (const mark of marks) {
       expect(['alert', 'question', 'heart', 'zzz']).toContain(mark);
     }

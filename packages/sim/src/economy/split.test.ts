@@ -92,10 +92,12 @@ describe('splitting by weight', () => {
   });
 
   it('refuses a negative weight rather than paying somebody', () => {
-    expect(splitByWeight(900, [
-      { username: 'pebble', weight: 3 },
-      { username: 'tinroof', weight: -1 },
-    ]).ok).toBe(false);
+    expect(
+      splitByWeight(900, [
+        { username: 'pebble', weight: 3 },
+        { username: 'tinroof', weight: -1 },
+      ]).ok,
+    ).toBe(false);
   });
 });
 

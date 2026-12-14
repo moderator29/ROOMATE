@@ -44,11 +44,7 @@ function within(rect: Rect, x: number, z: number, grow: number): boolean {
  * come right up to the paving and a step taken half inside one should not
  * fall through to tarmac, so the block itself answers `pavement` too.
  */
-export function districtSurfaceAt(
-  layout: DistrictLayout,
-  x: number,
-  z: number,
-): DistrictSurface {
+export function districtSurfaceAt(layout: DistrictLayout, x: number, z: number): DistrictSurface {
   const pavement = pavementOf(layout);
   for (const block of layout.blocks) {
     if (within(block, x, z, pavement)) return 'pavement';

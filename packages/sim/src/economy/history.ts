@@ -22,10 +22,7 @@ export type HistoryFilter = 'all' | 'in' | 'out';
 export { isIncoming };
 
 /** One tab's worth of the ledger, in the order it was written. */
-export function filterLedger(
-  ledger: readonly Txn[],
-  filter: HistoryFilter,
-): readonly Txn[] {
+export function filterLedger(ledger: readonly Txn[], filter: HistoryFilter): readonly Txn[] {
   if (filter === 'all') return ledger;
   const wantIn = filter === 'in';
   return ledger.filter((txn) => isIncoming(txn.kind) === wantIn);
@@ -74,9 +71,7 @@ export function groupByDay(ledger: readonly Txn[]): readonly DayGroup[] {
   return [...byDay.entries()]
     .sort((a, b) => b[0] - a[0])
     .map(([day, entries]) => {
-      const newestFirst = [...entries].sort(
-        (a, b) => b.minuteOfDay - a.minuteOfDay || b.id - a.id,
-      );
+      const newestFirst = [...entries].sort((a, b) => b.minuteOfDay - a.minuteOfDay || b.id - a.id);
       return { day, entries: newestFirst, totals: totals(entries) };
     });
 }
@@ -92,8 +87,7 @@ export function searchLedger(ledger: readonly Txn[], query: string): readonly Tx
   if (needle === '') return [];
   return ledger.filter(
     (txn) =>
-      txn.note.toLowerCase().includes(needle) ||
-      txn.counterparty.toLowerCase().includes(needle),
+      txn.note.toLowerCase().includes(needle) || txn.counterparty.toLowerCase().includes(needle),
   );
 }
 
@@ -103,11 +97,7 @@ export function ledgerForDay(ledger: readonly Txn[], day: number): readonly Txn[
 }
 
 /** Everything from `day` back `days` days: the week, the month. */
-export function ledgerSince(
-  ledger: readonly Txn[],
-  today: number,
-  days: number,
-): readonly Txn[] {
+export function ledgerSince(ledger: readonly Txn[], today: number, days: number): readonly Txn[] {
   return ledger.filter((txn) => today - txn.day < days);
 }
 
@@ -187,7 +177,9 @@ export function isKnownContact(ledger: readonly Txn[], username: string): boolea
 }
 
 /** What the coins went on, dearest kind first: the pie on the money screen. */
-export function spendByKind(ledger: readonly Txn[]): readonly { kind: TxnKind; amountMinor: number }[] {
+export function spendByKind(
+  ledger: readonly Txn[],
+): readonly { kind: TxnKind; amountMinor: number }[] {
   const sums = new Map<TxnKind, number>();
   for (const txn of ledger) {
     if (isIncoming(txn.kind)) continue;

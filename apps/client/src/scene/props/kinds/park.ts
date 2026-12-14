@@ -56,11 +56,7 @@ export function parkBench(o: InteriorObjectDef): Part[] {
     );
   }
   const seat = [0, 1, 2, 3].map((i) =>
-    plank(
-      PALETTE.woodWarm,
-      [0, seatY, -d / 2 + 0.16 + i * (slat + 0.035)],
-      [w - 0.08, 0.05, slat],
-    ),
+    plank(PALETTE.woodWarm, [0, seatY, -d / 2 + 0.16 + i * (slat + 0.035)], [w - 0.08, 0.05, slat]),
   );
   const back = [0, 1, 2].map((i) =>
     plank(PALETTE.woodWarm, [0, seatY + 0.16 + i * 0.15, -d / 2 + 0.11], [w - 0.08, 0.11, 0.05]),
@@ -170,12 +166,19 @@ export function parkTree(o: InteriorObjectDef): Part[] {
     cylinder(PALETTE.woodWarm, [-w * 0.09, trunk * 0.92, 0], [w * 0.04, w * 0.06, trunk * 0.5], {
       turn: [0, 0, 0.38],
     }),
-    cylinder(PALETTE.woodWarm, [w * 0.09, trunk * 0.92, w * 0.05], [w * 0.04, w * 0.06, trunk * 0.5], {
-      turn: [0.2, 0, -0.38],
-    }),
+    cylinder(
+      PALETTE.woodWarm,
+      [w * 0.09, trunk * 0.92, w * 0.05],
+      [w * 0.04, w * 0.06, trunk * 0.5],
+      {
+        turn: [0.2, 0, -0.38],
+      },
+    ),
     ball(PROPS.leafDeep, [0, trunk + crown * 0.4, 0], w * 0.38, { scale: [1, 0.78, 1] }),
     ball(PROPS.leaf, [w * 0.2, trunk + crown * 0.56, w * 0.14], w * 0.3, { scale: [1, 0.8, 1] }),
-    ball(PROPS.leaf, [-w * 0.22, trunk + crown * 0.48, w * 0.06], w * 0.27, { scale: [1, 0.82, 1] }),
+    ball(PROPS.leaf, [-w * 0.22, trunk + crown * 0.48, w * 0.06], w * 0.27, {
+      scale: [1, 0.82, 1],
+    }),
     ball(PROPS.leafDeep, [w * 0.04, trunk + crown * 0.74, -w * 0.08], w * 0.26, {
       scale: [1, 0.8, 1],
     }),
@@ -305,11 +308,7 @@ export function bandstand(o: InteriorObjectDef): Part[] {
       parts.push(
         box(
           PALETTE.woodWarm,
-          [
-            (x + Math.sin(next) * w * 0.42) / 2,
-            deck + 0.2,
-            (z + Math.cos(next) * d * 0.42) / 2,
-          ],
+          [(x + Math.sin(next) * w * 0.42) / 2, deck + 0.2, (z + Math.cos(next) * d * 0.42) / 2],
           [w * 0.34, 0.07, 0.3],
           { turn: [0, bearing + Math.PI / 6, 0] },
         ),
@@ -362,9 +361,7 @@ export function climbingFrame(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const deck = h * 0.44;
   const tower = w * 0.42;
-  const parts: Part[] = [
-    box(PALETTE.woodWarm, [-w * 0.18, deck, 0], [tower, 0.1, d * 0.8]),
-  ];
+  const parts: Part[] = [box(PALETTE.woodWarm, [-w * 0.18, deck, 0], [tower, 0.1, d * 0.8])];
   for (const sx of [-1, 1] as const) {
     for (const sz of [-1, 1] as const) {
       parts.push(
@@ -380,7 +377,9 @@ export function climbingFrame(o: InteriorObjectDef): Part[] {
     // The roof over the tower, and the guard panel on the open side.
     cone(PROPS.pot, [-w * 0.18, h * 0.88, 0], [tower * 0.85, h * 0.24]),
     box(PROPS.linenBlue, [-w * 0.18, deck + 0.3, -d * 0.4], [tower - 0.1, 0.5, 0.06]),
-    ball(PALETTE.trimWhite, [-w * 0.18, deck + 0.34, -d * 0.4 - 0.04], 0.05, { scale: [1, 1, 0.4] }),
+    ball(PALETTE.trimWhite, [-w * 0.18, deck + 0.34, -d * 0.4 - 0.04], 0.05, {
+      scale: [1, 1, 0.4],
+    }),
     // The slide, and its two lips.
     box(PROPS.cushion, [w * 0.24, deck * 0.56, d * 0.1], [w * 0.4, 0.07, 0.56], {
       turn: [0, 0, -0.62],
@@ -388,9 +387,14 @@ export function climbingFrame(o: InteriorObjectDef): Part[] {
   );
   for (const sz of [-1, 1] as const) {
     parts.push(
-      box(PROPS.cushionShade, [w * 0.24, deck * 0.56 + 0.07, d * 0.1 + sz * 0.26], [w * 0.4, 0.1, 0.05], {
-        turn: [0, 0, -0.62],
-      }),
+      box(
+        PROPS.cushionShade,
+        [w * 0.24, deck * 0.56 + 0.07, d * 0.1 + sz * 0.26],
+        [w * 0.4, 0.1, 0.05],
+        {
+          turn: [0, 0, -0.62],
+        },
+      ),
     );
   }
   // The ladder: two stringers and four rungs.

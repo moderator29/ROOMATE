@@ -14,13 +14,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-  FLAT_3B,
-  MESS_STATES,
-  messObjects,
-  type MessId,
-  type ObjectDef,
-} from '@roomate/content';
+import { FLAT_3B, MESS_STATES, messObjects, type MessId, type ObjectDef } from '@roomate/content';
 import { BUILDERS } from './registry.ts';
 
 /** What `mergeParts` keys its batches on. */

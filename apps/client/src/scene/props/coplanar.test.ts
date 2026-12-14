@@ -114,7 +114,8 @@ function fights(slabs: readonly Slab[]): readonly string[] {
         const first = (axis + 1) % 3;
         const second = (axis + 2) % 3;
         const across =
-          Math.min(a.hi[first] ?? 0, b.hi[first] ?? 0) - Math.max(a.lo[first] ?? 0, b.lo[first] ?? 0);
+          Math.min(a.hi[first] ?? 0, b.hi[first] ?? 0) -
+          Math.max(a.lo[first] ?? 0, b.lo[first] ?? 0);
         const along =
           Math.min(a.hi[second] ?? 0, b.hi[second] ?? 0) -
           Math.max(a.lo[second] ?? 0, b.lo[second] ?? 0);

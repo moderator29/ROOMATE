@@ -120,11 +120,7 @@ export function flagRuns(minute: number): boolean {
 }
 
 /** A quote for a hailed car, or the reason there is not one. */
-export function quoteFlag(
-  destinationId: string,
-  distanceM: number,
-  minute: number,
-): QuoteResult {
+export function quoteFlag(destinationId: string, distanceM: number, minute: number): QuoteResult {
   if (distanceM <= 0) return { ok: false, reason: 'here' };
   if (distanceM < HAIL_FARE.minDistanceM) return { ok: false, reason: 'near' };
   if (!flagRuns(minute)) return { ok: false, reason: 'hours' };

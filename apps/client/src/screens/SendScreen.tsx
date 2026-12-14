@@ -15,13 +15,7 @@
 import { useMemo, useState } from 'react';
 import { ShieldAlert, Send as SendIcon, UserRound } from 'lucide-react';
 import { coins, t } from '@roomate/content';
-import {
-  canSend,
-  contacts,
-  reviewSend,
-  type SafetyFinding,
-  type Txn,
-} from '@roomate/sim';
+import { canSend, contacts, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
 import { Button, Chip, Field, Panel, Screen, Sheet } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
@@ -226,7 +220,7 @@ export function SendScreen(): React.JSX.Element {
 
       <Panel>
         <div className={styles.form}>
-  <Field
+          <Field
             label={t('send.who.label')}
             value={to}
             onChange={setTo}
@@ -328,13 +322,7 @@ export function SendScreen(): React.JSX.Element {
           <span className={styles.guardTo}>{to.trim().toLowerCase()}</span>
         </div>
         <div className={styles.guardActions}>
-          <Button
-            block
-            variant="danger"
-            onClick={commit}
-            feedback="confirm"
-            testId="send-confirm"
-          >
+          <Button block variant="danger" onClick={commit} feedback="confirm" testId="send-confirm">
             {t('send.guard.confirm')}
           </Button>
           <Button

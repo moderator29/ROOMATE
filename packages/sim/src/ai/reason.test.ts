@@ -75,7 +75,14 @@ describe('a motive, not a mechanic', () => {
   });
 
   it('reads the flat itself for the goals with no meter', () => {
-    const pressed = { goal: 'tidy', personality: 'chill', needs: createNeeds(), grievances: [], day: 3, company: 0 } as const;
+    const pressed = {
+      goal: 'tidy',
+      personality: 'chill',
+      needs: createNeeds(),
+      grievances: [],
+      day: 3,
+      company: 0,
+    } as const;
     expect(reasonCause({ ...pressed, housePressed: true })).toBe('low');
     expect(reasonCause(pressed)).toBe('habit');
   });

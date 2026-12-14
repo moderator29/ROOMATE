@@ -98,10 +98,7 @@ export function adjustRelationship(
  * against eight. `respondTo` reads both lists in the same breath.
  */
 
-export function liveFondness(
-  fondness: readonly Fondness[],
-  today: number,
-): readonly Fondness[] {
+export function liveFondness(fondness: readonly Fondness[], today: number): readonly Fondness[] {
   return fondness.filter((f) => today - f.day < RESPOND.fondness.decayDays);
 }
 
@@ -114,16 +111,11 @@ export function fondnessCount(
   return liveFondness(fondness, today).filter((f) => f.aboutId === aboutId).length;
 }
 
-export function addFondness(
-  fondness: readonly Fondness[],
-  next: Fondness,
-): readonly Fondness[] {
+export function addFondness(fondness: readonly Fondness[], next: Fondness): readonly Fondness[] {
   const live = liveFondness(fondness, next.day);
   const aboutSame = live.filter((f) => f.aboutId === next.aboutId);
   const trimmed =
-    aboutSame.length >= RESPOND.fondness.perPerson
-      ? live.filter((f) => f !== aboutSame[0])
-      : live;
+    aboutSame.length >= RESPOND.fondness.perPerson ? live.filter((f) => f !== aboutSame[0]) : live;
   return [...trimmed, next];
 }
 
@@ -153,7 +145,5 @@ export function memoryBalance(
   aboutId: string,
   today: number,
 ): number {
-  return (
-    fondnessCount(fondness, aboutId, today) - grievanceCount(grievances, aboutId, today)
-  );
+  return fondnessCount(fondness, aboutId, today) - grievanceCount(grievances, aboutId, today);
 }

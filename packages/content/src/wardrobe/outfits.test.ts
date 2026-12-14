@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  OUTFIT_COPY,
-  OUTFIT_NAMES,
-  OUTFIT_TUNING,
-  nextOutfitName,
-  outfitText,
-} from './outfits.js';
+import { OUTFIT_COPY, OUTFIT_NAMES, OUTFIT_TUNING, nextOutfitName, outfitText } from './outfits.js';
 
 describe('naming a new outfit', () => {
   it('starts with the first offered name', () => {

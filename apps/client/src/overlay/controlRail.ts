@@ -53,12 +53,7 @@ export function rightControlRail(): number {
   const height = window.innerHeight;
   const element = document.querySelector(PAUSE);
   if (element === null) return UNMEASURED + CLEARANCE;
-  if (
-    held !== null &&
-    held.element === element &&
-    held.width === width &&
-    held.height === height
-  ) {
+  if (held !== null && held.element === element && held.width === width && held.height === height) {
     return held.rail;
   }
   const box = element.getBoundingClientRect();

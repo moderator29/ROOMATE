@@ -71,7 +71,7 @@ export function snap(value: number): number {
 
 /** A turn rounded to one collision understands. */
 export function snapTurn(degrees: number): number {
-  const wrapped = ((Math.round(degrees / 90) * 90) % 360 + 360) % 360;
+  const wrapped = (((Math.round(degrees / 90) * 90) % 360) + 360) % 360;
   return wrapped;
 }
 
@@ -209,7 +209,9 @@ export function snapPlacement(
 export function place(
   context: PlaceContext,
   placement: Placement,
-): { readonly ok: true; readonly placed: readonly Placement[] } | { readonly ok: false; readonly reason: string } {
+):
+  | { readonly ok: true; readonly placed: readonly Placement[] }
+  | { readonly ok: false; readonly reason: string } {
   const check = canPlace(context, placement);
   if (!check.ok) return check;
   const without = context.placed.filter((entry) => entry.lineId !== placement.lineId);
@@ -217,10 +219,7 @@ export function place(
 }
 
 /** Pick it back up. Taking up something that is not down is not an error. */
-export function liftPlacement(
-  placed: readonly Placement[],
-  lineId: number,
-): readonly Placement[] {
+export function liftPlacement(placed: readonly Placement[], lineId: number): readonly Placement[] {
   return placed.filter((entry) => entry.lineId !== lineId);
 }
 

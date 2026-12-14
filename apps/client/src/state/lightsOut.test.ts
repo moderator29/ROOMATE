@@ -92,12 +92,7 @@ describe('the card a day produces', () => {
 
   it('is a tight day when the rent is close and the jar is short', () => {
     const tight = wrapDay(
-      factsFor(
-        { ...DAY, daysUntilRent: 1, balanceEnd: 10 },
-        PROFILE,
-        0,
-        false,
-      ),
+      factsFor({ ...DAY, daysUntilRent: 1, balanceEnd: 10 }, PROFILE, 0, false),
     );
     expect(tight.mood).toBe('tight');
     expect(tight.lines.map((line) => line.kind)).toContain('rent-short');
@@ -119,9 +114,7 @@ describe('what the card calls a movement', () => {
   });
 
   it('does not call a movement rent because its label happens to say so', () => {
-    const lines = [
-      { minute: 1100, label: 'Rent', kind: 'household' as const, amount: -500 },
-    ];
+    const lines = [{ minute: 1100, label: 'Rent', kind: 'household' as const, amount: -500 }];
     expect(txnsFor(4, lines)[0]?.kind).toBe('spend');
   });
 

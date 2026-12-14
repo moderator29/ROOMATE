@@ -95,15 +95,14 @@ export interface GoalProgress {
   readonly daysAway: number;
 }
 
-export function goalProgress(
-  goal: Goal,
-  potMinor: number,
-  savedPerDayMinor = 0,
-): GoalProgress {
+export function goalProgress(goal: Goal, potMinor: number, savedPerDayMinor = 0): GoalProgress {
   const reached = potMinor >= goal.targetMinor;
   const shortMinor = Math.max(0, goal.targetMinor - potMinor);
-  const daysAway =
-    reached ? 0 : savedPerDayMinor <= 0 ? Number.POSITIVE_INFINITY : Math.ceil(shortMinor / savedPerDayMinor);
+  const daysAway = reached
+    ? 0
+    : savedPerDayMinor <= 0
+      ? Number.POSITIVE_INFINITY
+      : Math.ceil(shortMinor / savedPerDayMinor);
   return {
     goal,
     fraction: Math.min(1, Math.max(0, potMinor / goal.targetMinor)),
@@ -127,10 +126,7 @@ export function reachGoal(goal: Goal, potMinor: number, today: number): Goal {
 }
 
 /** The goal closest to being reached: the one worth showing on the Jar. */
-export function nearestGoal(
-  goals: readonly Goal[],
-  potMinor: number,
-): GoalProgress | undefined {
+export function nearestGoal(goals: readonly Goal[], potMinor: number): GoalProgress | undefined {
   const open = unreached(goals);
   if (open.length === 0) return undefined;
   return open

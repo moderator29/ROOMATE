@@ -50,10 +50,7 @@ function flatTidiness(history: readonly DaySummary[]): number {
 }
 
 /** The player's own four counts. */
-export function playerStanding(
-  history: readonly DaySummary[],
-  stats: PlayerStats,
-): StandingInput {
+export function playerStanding(history: readonly DaySummary[], stats: PlayerStats): StandingInput {
   return {
     choresDone: stats.choresDone,
     coinsEarned: history.reduce((sum, day) => sum + day.purseEarned, 0),

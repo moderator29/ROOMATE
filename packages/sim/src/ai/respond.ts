@@ -174,7 +174,11 @@ export function fondnessFrom(
   const floor = TONE_LADDER.indexOf(RESPOND.fondness.fromTone);
   if (TONE_LADDER.indexOf(response.tone) < floor) return null;
   const kind =
-    approach === 'gift' ? 'gave-a-gift' : approach === 'favour' ? 'cleaned-up-after-me' : 'made-me-laugh';
+    approach === 'gift'
+      ? 'gave-a-gift'
+      : approach === 'favour'
+        ? 'cleaned-up-after-me'
+        : 'made-me-laugh';
   return { aboutId: approacherId, kind, objectId, day };
 }
 

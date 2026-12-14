@@ -58,10 +58,7 @@ describe('the car at your own kerb', () => {
   });
 
   it('picks the nearer door when two are parked nose to tail', () => {
-    const row = drivablesOf([
-      kerb('v1', 'hatchback', 0, 0),
-      kerb('v2', 'hatchback', 0, 4.4),
-    ]);
+    const row = drivablesOf([kerb('v1', 'hatchback', 0, 0), kerb('v2', 'hatchback', 0, 4.4)]);
     const second = row[1];
     expect(second).toBeDefined();
     if (second === undefined) return;

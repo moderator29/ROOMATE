@@ -25,16 +25,16 @@ written as data.
 
 Give me a list of places. For each one:
 
-| Field | What it is |
-|---|---|
-| `id` | lowercase-hyphen slug, unique, no spaces |
-| `name` | what the sign says. 1–3 words |
-| `line` | one line of flavour, **40 characters or fewer**, plain and dry, funny where it fits. Never "coming soon" |
-| `kind` | one of: `clinic`, `club`, `bar`, `lecture-hall`, `library`, `watch-house`, `terminal`, `bank`, `gym`, `salon`, `laundrette`, `cafe`, `workshop`, `office`, `park`, `pitch`, `depot` |
-| `district` | which of the four below it stands in |
-| `opensAt` / `closesAt` | 24-hour sim clock, e.g. `07:00` / `23:00`. Some never close |
-| `verbs` | 2–4 things a player can actually do there, as imperatives: `Register`, `Draw cash`, `Hand in a shift`, `Sit the test` |
-| `regular` | one person who is always there, and what they are. Name + one line. Humans, raccoons, dogs — the world is mixed |
+| Field                  | What it is                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   | lowercase-hyphen slug, unique, no spaces                                                                                                                                            |
+| `name`                 | what the sign says. 1–3 words                                                                                                                                                       |
+| `line`                 | one line of flavour, **40 characters or fewer**, plain and dry, funny where it fits. Never "coming soon"                                                                            |
+| `kind`                 | one of: `clinic`, `club`, `bar`, `lecture-hall`, `library`, `watch-house`, `terminal`, `bank`, `gym`, `salon`, `laundrette`, `cafe`, `workshop`, `office`, `park`, `pitch`, `depot` |
+| `district`             | which of the four below it stands in                                                                                                                                                |
+| `opensAt` / `closesAt` | 24-hour sim clock, e.g. `07:00` / `23:00`. Some never close                                                                                                                         |
+| `verbs`                | 2–4 things a player can actually do there, as imperatives: `Register`, `Draw cash`, `Hand in a shift`, `Sit the test`                                                               |
+| `regular`              | one person who is always there, and what they are. Name + one line. Humans, raccoons, dogs — the world is mixed                                                                     |
 
 ### The districts
 
@@ -72,7 +72,7 @@ is missing.
 Dry, specific, slightly worn. Not whimsical, not corporate. "Cheapest food
 in the city. Bring your own bag." is the register — a fact about the place,
 with a shrug in it. Names are concrete nouns, not compounds that sound like
-a startup: *The Late Shelf*, *The Green Crate*, *Nail and Bucket*.
+a startup: _The Late Shelf_, _The Green Crate_, _Nail and Bucket_.
 
 ### Return it as
 

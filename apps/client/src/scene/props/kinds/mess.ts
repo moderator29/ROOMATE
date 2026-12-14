@@ -25,13 +25,7 @@
  * them is built.
  */
 
-import {
-  PALETTE,
-  PROPS,
-  messIdOf,
-  type InteriorObjectDef,
-  type MessId,
-} from '@roomate/content';
+import { PALETTE, PROPS, messIdOf, type InteriorObjectDef, type MessId } from '@roomate/content';
 import { ball, box, cylinder, disc, round, type Part, type Vec3 } from '../shapes.tsx';
 
 type MessBuilder = (o: InteriorObjectDef) => Part[];
@@ -445,9 +439,14 @@ function brokenChair(o: InteriorObjectDef): Part[] {
       }),
     ),
     ...legs.map(([x, z, keep]) =>
-      cylinder(white, [x ?? 0, (seat * (keep ?? 1)) / 2, z ?? 0], [0.021, 0.023, seat * (keep ?? 1)], {
-        turn: lean,
-      }),
+      cylinder(
+        white,
+        [x ?? 0, (seat * (keep ?? 1)) / 2, z ?? 0],
+        [0.021, 0.023, seat * (keep ?? 1)],
+        {
+          turn: lean,
+        },
+      ),
     ),
     // The piece that broke off, on the floor beside it.
     cylinder(white, [w * 0.52, 0.022, d * 0.46], [0.021, 0.023, seat * 0.62], {

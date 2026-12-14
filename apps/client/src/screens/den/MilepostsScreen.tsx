@@ -18,7 +18,13 @@ import { SubHeader } from '../SubHeader.tsx';
 import { counted, milepostCounters } from './counters.ts';
 import styles from './MilepostsScreen.module.css';
 
-function Stop({ stop, index }: { readonly stop: RoadStop; readonly index: number }): React.JSX.Element {
+function Stop({
+  stop,
+  index,
+}: {
+  readonly stop: RoadStop;
+  readonly index: number;
+}): React.JSX.Element {
   return (
     <li
       className={cx(styles.stop, stop.done && styles.passed)}

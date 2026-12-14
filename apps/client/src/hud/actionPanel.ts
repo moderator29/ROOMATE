@@ -190,9 +190,7 @@ export function planPanel(
    * the answer and is not. A running action takes it, because the ring the
    * player is watching is the one thing on the panel that is happening.
    */
-  const lead = face.find(
-    (candidate) => candidate.running || candidate.row.state.kind === 'ready',
-  );
+  const lead = face.find((candidate) => candidate.running || candidate.row.state.kind === 'ready');
 
   return {
     rows: face.map((candidate) => candidate.row),

@@ -85,10 +85,9 @@ describe('a choice row', () => {
       const binding = CHOICE_BINDINGS[row.id];
       expect(binding, row.id).toBeDefined();
       if (binding === undefined) continue;
-      expect(
-        (row.options ?? []).map((option) => option.id).sort(),
-        row.id,
-      ).toEqual(Object.keys(binding.values).sort());
+      expect((row.options ?? []).map((option) => option.id).sort(), row.id).toEqual(
+        Object.keys(binding.values).sort(),
+      );
     }
   });
 

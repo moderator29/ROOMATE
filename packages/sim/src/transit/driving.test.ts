@@ -103,7 +103,11 @@ describe('driving', () => {
        picture the studio shot needs. */
     expect(still.steer).toBeGreaterThan(0.9);
 
-    const turned = drive(drive(parkedAt(0, 0, 0), FORWARD, 2), { throttle: 1, steer: 1, brake: false }, 2);
+    const turned = drive(
+      drive(parkedAt(0, 0, 0), FORWARD, 2),
+      { throttle: 1, steer: 1, brake: false },
+      2,
+    );
     expect(Math.abs(turned.facing)).toBeGreaterThan(0.2);
     expect(turned.x).not.toBeCloseTo(0, 2);
   });

@@ -144,7 +144,10 @@ function pickKind(rng: RngState): { readonly rng: RngState; readonly kind: Vehic
   return { rng: roll.state, kind: last };
 }
 
-function pickColour(rng: RngState, kind: VehicleKind): { readonly rng: RngState; readonly colour: string } {
+function pickColour(
+  rng: RngState,
+  kind: VehicleKind,
+): { readonly rng: RngState; readonly colour: string } {
   const roll = nextInt(rng, kind.colours.length);
   return { rng: roll.state, colour: kind.colours[roll.value] ?? '#d9cdbc' };
 }
@@ -306,7 +309,9 @@ function yieldsTo(lane: TrafficLane, other: TrafficLane): boolean {
  * of arithmetic for a district and it is done per step rather than cached:
  * a lane list of this size costs less to measure than to keep in step.
  */
-function laneCrossings(lanes: readonly TrafficLane[]): ReadonlyMap<string, readonly LaneCrossing[]> {
+function laneCrossings(
+  lanes: readonly TrafficLane[],
+): ReadonlyMap<string, readonly LaneCrossing[]> {
   const found = new Map<string, LaneCrossing[]>();
   for (const lane of lanes) {
     const ax = lane.toX - lane.fromX;
@@ -474,8 +479,7 @@ export function stepTraffic(
       if (other.id === vehicle.id || other.laneId !== vehicle.laneId) continue;
       const otherKind = vehicleKind(other.kindId);
       const gap =
-        ringGap(vehicle.alongM, other.alongM, lane.length) -
-        (kind.length + otherKind.length) / 2;
+        ringGap(vehicle.alongM, other.alongM, lane.length) - (kind.length + otherKind.length) / 2;
       if (gap < leaderGap) leaderGap = gap;
     }
 
@@ -537,8 +541,7 @@ export function tightestGap(state: TrafficState, lanes: readonly TrafficLane[]):
         if (other.id === vehicle.id) continue;
         const otherKind = vehicleKind(other.kindId);
         const gap =
-          ringGap(vehicle.alongM, other.alongM, lane.length) -
-          (kind.length + otherKind.length) / 2;
+          ringGap(vehicle.alongM, other.alongM, lane.length) - (kind.length + otherKind.length) / 2;
         tightest = Math.min(tightest, gap);
       }
     }

@@ -68,17 +68,8 @@ describe('the settings tree', () => {
     // These two are validated by zod on load. A row that offered its own
     // spelling wrote a value the schema rejected, and the player's choice
     // silently did not stick.
-    expect(denRow('textSize')?.options?.map((o) => o.id)).toEqual([
-      'regular',
-      'large',
-      'larger',
-    ]);
-    expect(denRow('quality')?.options?.map((o) => o.id)).toEqual([
-      'auto',
-      'high',
-      'medium',
-      'low',
-    ]);
+    expect(denRow('textSize')?.options?.map((o) => o.id)).toEqual(['regular', 'large', 'larger']);
+    expect(denRow('quality')?.options?.map((o) => o.id)).toEqual(['auto', 'high', 'medium', 'low']);
     expect(denRow('stickSide')?.options?.map((o) => o.id)).toEqual(['left', 'right']);
   });
 

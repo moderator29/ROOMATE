@@ -11,7 +11,15 @@
 
 import { useMemo } from 'react';
 import { FileText, FileWarning, Lock } from 'lucide-react';
-import { DOCUMENTS, PAPER_WARNING_DAYS, documentById, formatList, formatNumber, t, type CopyId } from '@roomate/content';
+import {
+  DOCUMENTS,
+  PAPER_WARNING_DAYS,
+  documentById,
+  formatList,
+  formatNumber,
+  t,
+  type CopyId,
+} from '@roomate/content';
 import { daysLeft, documentValid, expiringSoon, lapsed } from '@roomate/sim';
 import type { DocumentDef, HeldDocument, Permission } from '@roomate/content';
 import { Badge, EmptyState, Panel, Screen, cx } from '../ui/index.ts';
@@ -62,7 +70,11 @@ function HeldRow({
       data-testid={`paper-${def.id}`}
     >
       <span className={styles.mark} aria-hidden="true">
-        {valid ? <FileText size={20} strokeWidth={2.6} /> : <FileWarning size={20} strokeWidth={2.6} />}
+        {valid ? (
+          <FileText size={20} strokeWidth={2.6} />
+        ) : (
+          <FileWarning size={20} strokeWidth={2.6} />
+        )}
       </span>
       <span className={styles.name}>{def.name}</span>
       <span className={styles.state}>
@@ -73,7 +85,10 @@ function HeldRow({
         ) : forever ? (
           <span className={styles.quiet}>{t('papers.forever')}</span>
         ) : (
-          <Badge tone={soon ? 'gold' : 'jade'} label={t('papers.days', { days: formatNumber(left) })}>
+          <Badge
+            tone={soon ? 'gold' : 'jade'}
+            label={t('papers.days', { days: formatNumber(left) })}
+          >
             {t('papers.days', { days: formatNumber(left) })}
           </Badge>
         )}

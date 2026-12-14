@@ -134,7 +134,7 @@ test('the map reads the city, the district and the street, and finds places', as
 
   /* Saved, and found again under Saved. */
   await page.getByTestId('panel-save').click();
-  await expect(page.getByTestId('panel-save')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('panel-save')).toHaveAttribute('aria-label', 'Remove from saved');
   await page.getByTestId('panel-back').click();
   await page.getByTestId('map-tab-saved').click();
   await expect(page.getByTestId(`row-${GROCER}`)).toBeVisible();

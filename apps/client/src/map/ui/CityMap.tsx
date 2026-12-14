@@ -389,7 +389,6 @@ export function CityMap(): React.JSX.Element {
           <>
             <div className={styles.sheetHead}>
               <MapIconButton
-                flat
                 icon={<ArrowLeft size={18} strokeWidth={2.4} />}
                 label={t('nav.back.game')}
                 onClick={back}
@@ -482,7 +481,6 @@ export function CityMap(): React.JSX.Element {
             )
           }
           label={sheetOpen ? t('nav.sheet.hide') : t('nav.sheet.show')}
-          pressed={!sheetOpen}
           onClick={() => {
             setSheetOpen((open) => !open);
           }}

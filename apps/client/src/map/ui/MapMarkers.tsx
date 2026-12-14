@@ -111,6 +111,9 @@ function MapMarkersInner({
     <div className={styles.markers}>
       {marks.map(({ record, at, showLabel }) => {
         const area = record.kind === 'district';
+        // A district drawn smaller than its own name carries the name above it.
+        const depth = REGISTRY.places.get(record.place)?.size.depth ?? 0;
+        const above = area && depth * camera.scale < 64;
         return (
           <button
             key={record.id}
@@ -118,6 +121,7 @@ function MapMarkersInner({
             className={cx(
               styles.marker,
               area && styles.markerArea,
+              above && styles.markerAbove,
               record.stage !== 'open' && styles.markerDim,
               record.id === selectedId && styles.markerSelected,
             )}

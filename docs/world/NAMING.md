@@ -105,7 +105,6 @@ invented, reads international, and is named for what it does.
 
 ### Vehicle makers (Lane 19)
 
-
 ### Vehicle models (Lane 19)
 
 The makers are Lane 11's (`packages/content/src/brands/makers.ts`, listed below). Lane

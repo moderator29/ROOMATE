@@ -154,7 +154,6 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
     >
       <div className={styles.panelBar}>
         <MapIconButton
-          flat
           icon={<ChevronLeft size={18} strokeWidth={2.4} />}
           label={t('nav.back.place')}
           onClick={onBack}

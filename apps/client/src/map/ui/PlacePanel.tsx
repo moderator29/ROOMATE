@@ -38,7 +38,7 @@ import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
 /** Wide enough for the widest sheet; a narrower one shows its middle. */
-const PREVIEW = { width: 380, height: 104, inset: 0 } as const;
+const PREVIEW = { width: 380, height: 140, inset: 0 } as const;
 
 const REACH_ICON: Readonly<Record<ReachMode, React.JSX.Element>> = {
   walk: <Footprints size={16} strokeWidth={2.2} />,
@@ -99,7 +99,6 @@ export function PlacePanel({
     >
       <div className={styles.panelBar}>
         <MapIconButton
-          flat
           icon={<ChevronLeft size={18} strokeWidth={2.4} />}
           label={t('nav.back.list')}
           onClick={onBack}
@@ -108,8 +107,6 @@ export function PlacePanel({
         <span className={styles.panelBarTitle}>{kind}</span>
         {area ? null : (
           <MapIconButton
-            flat
-            pressed={saved}
             icon={
               saved ? (
                 <BookmarkCheck size={18} strokeWidth={2.4} />

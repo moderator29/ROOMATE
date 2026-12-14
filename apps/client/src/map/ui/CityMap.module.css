@@ -664,7 +664,8 @@
 
 .preview .drawing {
   left: 50%;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .previewMark {
@@ -1083,4 +1084,21 @@
   height: 8px;
   border-radius: 50%;
   background: currentcolor;
+}
+
+.chipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The kit's chips keep their own width; the row scrolls instead. */
+.chipRow button {
+  flex: none;
+}
+
+.markerArea.markerAbove {
+  align-items: flex-end;
+  transform: translate(calc(var(--mx) - 80px), calc(var(--mz) - 46px));
 }

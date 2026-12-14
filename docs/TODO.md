@@ -114,7 +114,29 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       what it pays, the flow step by step, the props, the sounds, the test.
       Lands in `docs/design/` and feeds lanes 1, 2, 4 and 5.
 
+### Added 14 December afternoon: the world expansion directive
+
+Owner lane in brackets. Order follows his priorities: foundation, lived-in homes,
+everyday play, social, travel, environment, story.
+
+- [ ] [3] Camera modes (first-person, third-person, close, wide, elevated, overhead with cutaway, orbit, photo) and camera settings saved per player
+- [ ] [3] Movement speeds, slow walk to run, animation matched to ground speed
+- [ ] [3] Animation coverage: lie down and get up, bend and pick up, carry, phone in hand, laptop, TV, cook, clean, sit at a desk, car in and out
+- [ ] [2] Homes by character: studio to duplex with pool; furnished interior styles; working fans, AC, TVs (wall and stand), laptops
+- [ ] [2] Varied streets: modular houses, bungalows of several designs, duplexes, blocks, gated estates
+- [ ] [2] Beach, market, shops by category, parks and forest with wildlife, police and fire stations
+- [ ] [1] Vehicles: CC0 cars of many kinds, ownership, garage, enter, drive, park, exit; taxis on request
+- [ ] [1] Airport full journey: book, taxi, check in, security, gate, board, flight, land, arrivals, luggage
+- [ ] [1] Train stations and journeys; buses; hotels of several kinds with booking, check-in, lift, room, checkout
+- [ ] [4] Phone in hand; two-way messages, group chats, real presence, daily streaks with banners and milestones
+- [ ] [5] Compact HUD: smaller buttons, a hide-HUD button, no wasted space; weather and seasons by region (rain, snow, heat)
+- [ ] [6] In-game Help and Report into a real support queue; then the admin panel with roles and audit logs
+- [ ] [7] Designs for all of the above, the AI copilot, parachuting and other activities
+- [ ] [8] Story mode: story bible, chapters, missions, cinematic travel shots, saves
+
 ### Needs him (everything else is decided)
+
+- [ ] A model provider key for the AI copilot, through the secure form.
 
 - [ ] Make the repository public, or fix billing, so Actions can run.
 - [ ] Resend: verify a sending domain in Resend, then put the SMTP settings

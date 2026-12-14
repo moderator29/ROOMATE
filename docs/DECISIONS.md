@@ -1979,3 +1979,16 @@ He said, in the main session: "from the phone HUD to the dog reference and any b
 - **14 Dec · The paid character picker:** his own wording, "Coming soon", with the price shown. His chat outranks the old filler rule.
 - **14 Dec · Character size:** every character a little smaller (about 0.88 of today), adults varied between 0.9 and 1.05 of that, and young versions at about 0.72 with child proportions (bigger head, shorter limbs). Crowds keep personal space: no clumps, a cap on how many stand in one spot.
 - **14 Dec · Movement:** the stiffness is fixed in two layers. Procedural (hips that sway, a spine that counters the hips, arms whose swing follows speed, a head that stays level, lean into turns, feet that do not slide) and better clips (Meshy animation library where it pays).
+
+## 14 December 2026, afternoon: the world expansion directive
+
+His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-camera-admin-copilot.md`, `docs/refs/benchmark/2026-12-14/`.
+
+- **14 Dec · Homes follow the character, the roommate idea stays.** The look of the world is no longer "one shared flat". Each playable character starts in a home that fits who they are and what they earn: The Boss in a large duplex with a pool and garage, The Freeloader in a small room, others in studios, flats, bungalows and family homes. Roommates still share a home; the comedy of sharing is the game. Homes can be upgraded and furnished over time.
+- **14 Dec · Varied streets.** No street of one repeated house. A modular house system with real variants: modern bungalows of several designs, duplexes, apartment blocks, older houses, gated estates, penthouses. Every interior furnished to a style, with working fans, AC, wall-mounted and standing TVs, laptops.
+- **14 Dec · A world, not a country.** Several regions with their own climate: a warm coastal city with a beach, a snowy winter region, a temperate home city. Travel between them by flight, train, bus or taxi, with no visas. Weather is simulated per region: sun, heat, cloud, sudden rain, storms, snow that settles.
+- **14 Dec · Eight lanes.** He asked for one agent dedicated to story mode. The seven lanes keep going and an eighth, story mode, joins. Story mode for travel moves from Lane 5 to the story lane.
+- **14 Dec · Cars from public CC0 sources** (Kenney, Quaternius, Poly Pizza CC0 items, each licence checked on its own page), and original designs. Never a real badge or logo.
+- **14 Dec · Camera modes:** first-person eye view, third-person follow, close, wide, elevated, overhead with floor cutaway, orbit, photo. Saved per player. Touch: drag to look, pinch to zoom.
+- **14 Dec · Movement speeds:** slow walk, walk, brisk walk, jog, run; joystick pressure sets the pace on touch, Shift and Ctrl on keyboard. Animation always matches ground speed.
+- **14 Dec · The AI copilot needs a model provider key.** It is designed now and built once he provides a key through the secure form. The game works fully without it.

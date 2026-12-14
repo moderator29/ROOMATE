@@ -43,7 +43,10 @@ function minutesBetween(
 export function hintNow(moment: HintMoment, ledger: HintLedger): CopilotSuggestionId | null {
   if (!moment.hintsOn || moment.busy) return null;
   if (moment.stillSeconds < COPILOT_TUNING.hintAfterStillSeconds) return null;
-  if (ledger.last !== null && minutesBetween(ledger.last, moment.clock) < COPILOT_TUNING.hintGapSimMinutes) {
+  if (
+    ledger.last !== null &&
+    minutesBetween(ledger.last, moment.clock) < COPILOT_TUNING.hintGapSimMinutes
+  ) {
     return null;
   }
   const shown = ledger.day === moment.clock.day ? ledger.shownToday : [];
@@ -51,7 +54,11 @@ export function hintNow(moment: HintMoment, ledger: HintLedger): CopilotSuggesti
 }
 
 /** The ledger after a hint was shown. */
-export function recordHint(ledger: HintLedger, id: CopilotSuggestionId, clock: SimClock): HintLedger {
+export function recordHint(
+  ledger: HintLedger,
+  id: CopilotSuggestionId,
+  clock: SimClock,
+): HintLedger {
   const sameDay = ledger.day === clock.day;
   return {
     last: { day: clock.day, minuteOfDay: clock.minuteOfDay },

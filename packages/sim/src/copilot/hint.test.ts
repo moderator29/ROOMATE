@@ -25,7 +25,10 @@ describe('the quiet hint', () => {
   it('waits the gap between hints, and never repeats one the same day', () => {
     const after = recordHint(EMPTY_HINT_LEDGER, 'rent', MOMENT.clock);
     expect(hintNow(MOMENT, after)).toBeNull();
-    const later = { ...MOMENT, clock: { day: 3, minuteOfDay: 600 + COPILOT_TUNING.hintGapSimMinutes } };
+    const later = {
+      ...MOMENT,
+      clock: { day: 3, minuteOfDay: 600 + COPILOT_TUNING.hintGapSimMinutes },
+    };
     expect(hintNow(later, after)).toBe('jobsNow');
     const both = recordHint(after, 'jobsNow', later.clock);
     expect(hintNow({ ...later, clock: { day: 3, minuteOfDay: 900 } }, both)).toBeNull();

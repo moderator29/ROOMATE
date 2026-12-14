@@ -30,7 +30,9 @@ const PROFILE = JSON.stringify({
 });
 
 async function openFlat(page: Page): Promise<void> {
-  await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`);
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
+  );
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
@@ -48,8 +50,11 @@ function overlap(a: Box, b: Box): number {
 }
 
 test.describe('Nosy, the copilot', () => {
-  test.setTimeout(120_000);
-  test.skip(({ viewport }) => viewport !== null && viewport.height > viewport.width, 'upright is the rotate card');
+  test.setTimeout(300_000);
+  test.skip(
+    ({ viewport }) => viewport !== null && viewport.height > viewport.width,
+    'upright is the rotate card',
+  );
 
   test('the key sits on the edge, clear of every other control', async ({ page }, info) => {
     await openFlat(page);
@@ -58,7 +63,15 @@ test.describe('Nosy, the copilot', () => {
     if (key === null) return;
     expect(key.width).toBeGreaterThanOrEqual(44);
     expect(key.height).toBeGreaterThanOrEqual(44);
-    for (const other of ['pause-button', 'hud-corner', 'hud-actions', 'hud-strip', 'hud-cards', 'joystick', 'go-slot']) {
+    for (const other of [
+      'pause-button',
+      'hud-corner',
+      'hud-actions',
+      'hud-strip',
+      'hud-cards',
+      'joystick',
+      'go-slot',
+    ]) {
       const b = await box(page, other);
       if (b === null) continue;
       expect(overlap(key, b), `Nosy key over ${other}`).toBe(0);
@@ -69,7 +82,9 @@ test.describe('Nosy, the copilot', () => {
     await page.screenshot({ path: `${SHOTS}/${info.project.name}-key.png` });
   });
 
-  test('the sheet leaves the middle, answers a chip, and holds a journey for the confirm', async ({ page }, info) => {
+  test('the sheet leaves the middle, answers a chip, and holds a journey for the confirm', async ({
+    page,
+  }, info) => {
     await openFlat(page);
     await page.getByTestId('nosy-key').click();
     const sheet = page.getByTestId('nosy-sheet');

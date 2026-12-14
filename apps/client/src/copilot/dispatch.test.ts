@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COPILOT_ACTIONS } from '@roomate/content';
 import {
   answerQuestion,
-  seedPlaceSource,
+  registryPlaceSource,
   type CopilotProposal,
   type CopilotContext,
 } from '@roomate/sim';
@@ -37,7 +37,7 @@ const PROPOSALS: readonly CopilotProposal[] = [
     answerQuestion(
       question,
       { ...CONTEXT, money: { balanceMinor: 0, rentPaidThroughDay: 0 } },
-      seedPlaceSource,
+      registryPlaceSource,
     ).proposals,
 );
 

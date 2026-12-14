@@ -22,7 +22,7 @@ import {
   type CopilotActionId,
   type CopilotControlId,
 } from '@roomate/content';
-import { seedPlaceSource, type CopilotCard, type CopilotProposal } from '@roomate/sim';
+import { registryPlaceSource, type CopilotCard, type CopilotProposal } from '@roomate/sim';
 import { cx } from '../ui/cx.ts';
 import styles from './nosy.module.css';
 
@@ -59,7 +59,7 @@ export function NosyCard({
 }): React.JSX.Element | null {
   switch (card.kind) {
     case 'place': {
-      const place = seedPlaceSource.byId(card.placeId);
+      const place = registryPlaceSource.byId(card.placeId);
       if (place === undefined) return null;
       const mine = proposals.filter(
         (p) => p.target.source === 'place' && p.target.id === card.placeId,
@@ -108,7 +108,9 @@ export function NosyCard({
             <span>{hours}</span>
             <span className={styles.figure}>{COPILOT_UI.pays(formatCoinsFull(job.payMinor))}</span>
           </p>
-          {card.eligible === false ? <p className={styles.cardNote}>{COPILOT_UI.notForYou}</p> : null}
+          {card.eligible === false ? (
+            <p className={styles.cardNote}>{COPILOT_UI.notForYou}</p>
+          ) : null}
         </article>
       );
     }

@@ -5,6 +5,7 @@ import {
   answerQuestion,
   hintNow,
   pressingSuggestions,
+  registryPlaceSource,
   seedPlaceSource,
   suggestFor,
   type CopilotAnswer,
@@ -158,7 +159,7 @@ export function Nosy(): React.JSX.Element | null {
 function ask(question: string): void {
   const text = question.trim().slice(0, COPILOT_TUNING.maxQuestionChars);
   if (text === '') return;
-  const answer = answerQuestion(text, nosyContextNow(), seedPlaceSource);
+  const answer = answerQuestion(text, nosyContextNow(), registryPlaceSource);
   useNosy.getState().add(text, answer);
 }
 
@@ -185,7 +186,7 @@ function useQuietHint(enabled: boolean): void {
           hintsOn: true,
           stillSeconds: (performance.now() - lastInput) / 1000,
           busy: dismissHeld() || state.open,
-          pressing: pressingSuggestions(context, seedPlaceSource),
+          pressing: pressingSuggestions(context, registryPlaceSource),
         },
         state.ledger,
       );
@@ -229,7 +230,7 @@ function NosySheet({
     if (!open) return { chips: [], placeLabel: '' };
     const context = nosyContextNow();
     return {
-      chips: suggestFor(context, seedPlaceSource),
+      chips: suggestFor(context, registryPlaceSource),
       placeLabel: whereLabel(context.placeId),
     };
   }, [open, turns.length, where]);
@@ -407,7 +408,9 @@ function NosySheet({
                    handler elsewhere may claim Enter before the form sees it. */
                 if (event.key === 'Enter') {
                   event.preventDefault();
-                  ask(draft);
+                  /* The field's own value: a state update from the last
+                     keystroke may not have landed yet. */
+                  ask(event.currentTarget.value);
                   setDraft('');
                 }
               }}

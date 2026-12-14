@@ -35,7 +35,7 @@ import {
 } from '@roomate/content';
 import { nextRentDay } from '../economy/household.js';
 import { canTakeShift, shiftStanding } from '../work/shifts.js';
-import type { CopilotPlace, PlaceSource } from './places.js';
+import { placeWithin, type CopilotPlace, type PlaceSource } from './places.js';
 import { askedPlaceName, cleanQuestion, closestPlace, namedPlace, topicOf } from './question.js';
 import type {
   Citation,
@@ -325,15 +325,11 @@ function offerJobs(
   focus: string | undefined,
   speak: boolean,
 ): Citation | undefined {
-  const shifts = SHIFTS.filter(
-    (shift) =>
-      (focus === undefined || shift.placeId === focus) && source.byId(shift.placeId) !== undefined,
-  )
-    .map((shift) => ({
-      shift,
-      when: availabilityOf(shift, context),
-      ok: eligibleFor(shift, context),
-    }))
+  const shifts = SHIFTS.flatMap((shift) => {
+    const site = placeWithin(source, shift.placeId);
+    if (site === undefined || (focus !== undefined && site.id !== focus)) return [];
+    return [{ shift, site, when: availabilityOf(shift, context), ok: eligibleFor(shift, context) }];
+  })
     .sort(
       (a, b) =>
         Number(b.ok !== false) - Number(a.ok !== false) ||
@@ -349,18 +345,18 @@ function offerJobs(
     );
     if (context.work === undefined) out.say(COPILOT_VOICE.jobsPrivate);
   }
-  for (const { shift, when, ok } of shifts) {
+  for (const { shift, site, when, ok } of shifts) {
     out.card(
       {
         kind: 'job',
         job: 'shift',
         jobId: shift.id,
-        placeId: shift.placeId,
+        placeId: site.id,
         availability: when,
         ...(ok === undefined ? {} : { eligible: ok }),
       },
       { source: 'shift', id: shift.id },
-      placeCitation(shift.placeId),
+      placeCitation(site.id),
     );
   }
 
@@ -369,18 +365,20 @@ function offerJobs(
     first === undefined ? undefined : { source: 'shift', id: first.shift.id };
   const noShiftToWork = shifts.every((s) => s.ok === false || s.when === 'shut');
   if (!noShiftToWork) return firstCite;
-  const odd = ODD_JOBS.find(
-    (job) =>
-      (focus === undefined || job.placeId === focus) &&
-      source.byId(job.placeId) !== undefined &&
-      oddJobOpen(job, context),
-  );
-  if (odd === undefined) return firstCite;
+  const oddSite = (job: OddJobDef): CopilotPlace | undefined => placeWithin(source, job.placeId);
+  const odd = ODD_JOBS.find((job) => {
+    const site = oddSite(job);
+    return (
+      site !== undefined && (focus === undefined || site.id === focus) && oddJobOpen(job, context)
+    );
+  });
+  const oddAt = odd === undefined ? undefined : oddSite(odd);
+  if (odd === undefined || oddAt === undefined) return firstCite;
   if (speak) out.say(COPILOT_VOICE.jobsOdd);
   out.card(
-    { kind: 'job', job: 'odd-job', jobId: odd.id, placeId: odd.placeId, availability: 'now' },
+    { kind: 'job', job: 'odd-job', jobId: odd.id, placeId: oddAt.id, availability: 'now' },
     { source: 'odd-job', id: odd.id },
-    placeCitation(odd.placeId),
+    placeCitation(oddAt.id),
   );
   return firstCite ?? { source: 'odd-job', id: odd.id };
 }

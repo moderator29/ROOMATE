@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { COPILOT_UI, formatCoinsFull } from '@roomate/content';
-import { seedPlaceSource, type CopilotProposal } from '@roomate/sim';
+import { registryPlaceSource, type CopilotProposal } from '@roomate/sim';
 import { choicesFor } from '../map/travelWorld.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
@@ -33,7 +33,7 @@ export function NosyConfirm({
     no.current?.focus();
   }, []);
 
-  const place = seedPlaceSource.byId(proposal.target.id);
+  const place = registryPlaceSource.byId(proposal.target.id);
   if (proposal.action !== 'go-here' || place === undefined) return null;
   const ways = choicesFor(from, place.id, purse).filter((choice) => choice.offered);
 
@@ -75,12 +75,7 @@ export function NosyConfirm({
         >
           {COPILOT_UI.confirmNo}
         </button>
-        <Button
-          size="s"
-          onClick={onYes}
-          disabled={ways.length === 0}
-          testId="nosy-confirm-yes"
-        >
+        <Button size="s" onClick={onYes} disabled={ways.length === 0} testId="nosy-confirm-yes">
           {COPILOT_UI.confirmYes}
         </Button>
       </div>

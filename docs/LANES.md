@@ -83,3 +83,46 @@ Write buildable designs in `docs/design/`, one file each, in this order: `SCHOOL
 2. The story bible in `docs/design/STORY-BIBLE.md`: premise, cast (the approved raccoons), relationships, arcs, chapters, side stories, key decisions, tone (funny, warm, grounded).
 3. The mission system in `packages/sim` and `packages/content`: objectives, triggers, progress, rewards through the real economy, consequences, checkpoints, save and resume.
 4. The story-mode presentation he asked for: when the player sends their character somewhere or taps "Finding people", the character is shown doing it by itself in quick cinematic shots with its own blended sounds, then the player is there. Not a loading bar. Then chapter one, playable end to end.
+
+---
+
+# Re-split, 14 December evening
+
+The founder sent `docs/refs/chat-prompts/2026-12-14-frontend-transformation-camera-world-map.md` (read all of it, line by line). He asked for related work to move to the lanes that already do similar work, and for two lanes to be freed for the new work. **Lane 5 and Lane 7 are the two freed lanes.** Where this section and the queues above disagree, this section wins. Every lane reads the new prompt in full and the sections named for it here.
+
+Every lane also keeps `docs/TODO.md` current with the founder's statuses: Not started, In progress, Blocked, Implemented, Tested, Needs improvement. Each status carries an owner and evidence (a screenshot path or test name). Compiling is never "Tested".
+
+## What moved
+
+- **Weather and seasons** move from Lane 5 to **Lane 2**. The spec is `docs/design/WEATHER.md`.
+- **Lane 7's remaining design files** (TRAIN, BEACH, MARKET, PHONE-AND-STREAKS, COPILOT, ADMIN, ACTIVITIES) move to the lanes that build them. Each lane writes its own short design brief in `docs/design/` before it builds: Lane 1 takes TRAIN; Lane 2 takes BEACH, MARKET and ACTIVITIES; Lane 4 takes PHONE-AND-STREAKS; Lane 6 takes COPILOT and ADMIN. Lane 7 finishes `HOTELS.md` first, because it is in progress.
+- **Interiors** (furnishing and finish inside homes and workplaces) move from Lane 2 to the new **Lane 7**. Lane 2 keeps exteriors, streets and districts, and builds the device logic (fans, AC, comfort) from HOMES.md alongside Lane 7.
+
+## Lane 5 — Frontend transformation (freed, new work)
+
+Owns how every screen looks and flows: prompt sections "Complete visual, frontend…" 1–3, 6, 8–10, "Complete game transformation" 2–3, the HUD parts of the camera prompt (§4.3–4.5, 5, 6), and the whole world map prompt (the UI side).
+
+1. **Design system**: tokens for type scale, spacing, colour use, corners, elevation, icon rules, states, motion. Smaller and sharper, purple, gold and cream used with restraint, no thick borders everywhere, no giant cards. Written in `docs/design/DESIGN-SYSTEM.md` and built as shared components.
+2. **Compact HUD** (in progress): chrome under 15% of 780x360, contextual actions that appear only near a target and never offer an impossible action (no slippers when already wearing shoes), an expandable secondary menu, a hide-HUD toggle, a customisable layout with reset, opacity and size settings.
+3. **First seconds**: a new opening using the live game world with a camera move, an animated identity, "Slow is smooth. Smooth is fast." used with taste, fast returning-player and first-time flows, a skip option.
+4. **Map and navigation** as a real navigation product (Apple Maps used as inspiration only): current location, city, district and street zoom, search over real destination records, saved places, collections, nearby-first discovery with filters, a place panel with real distance and time, Go here, confirm, travel options that exist (walk, bike, own vehicle, taxi, bus, train, flight), confirm before any charge, route line, arrival card. Lane 1 owns the journeys; Lane 5 owns the screens.
+5. **Every other screen** onto the system: pause, settings (camera, comfort and audio sliders), notifications, wallet, inventory, jobs, housing, travel, leaderboards, help, loading, empty and error states, and the vehicle dealership with a rotating 3D preview, compare and specs.
+
+## Lane 7 — People at work, interiors and costumes (freed, new work)
+
+The founder's words: every character has a place where they do their work; the boss and landlord can do other things too; the crypto bro's home is full of crypto setup; construction sites with the right workers; a court with a lawyer in it. Homes get upgraded: new colours and looks, chairs, flowers, tables, TVs, and **full-height walls between rooms, not low dividers**. TVs in the hospital switch on and work. Everything clean and high end.
+
+1. **First, and reported straight back: a cast costume audit.** Go through every character in `packages/content` (playable and staff) and list who wears the wrong or no work costume, and what each one should wear for their job. This goes in `docs/design/CAST-COSTUMES.md` and is sent to the coordinator, so the founder can design for them.
+2. **A workplace for every character**, in `docs/design/CAST-AT-WORK.md` and then built: where each works, what they do there in a schedule, the props, and their other side jobs (the Boss is also a property developer; the landlord also runs a business). The crypto bro's home has a trading desk with several screens, a cold wallet safe, a mining rig with fans, and ring lights.
+3. **A construction site** with hoardings, scaffold, a crane, a cement mixer, barrows, hard hats and hi-vis workers on real routines, the foreman and a site cabin, and a job the player can take.
+4. **A courthouse** with a courtroom, bench, witness box, gallery, a lawyer at work, a clerk and a usher, and a small-claims flow that fits the life sim (rent disputes and deposit claims).
+5. **The interior upgrade**: full-height walls with doors between rooms, a new interior colour and material set per home style, modern furniture, flowers and plants, rugs, lamps, and TVs that are on with a picture where they are on (the hospital too). Flat 3B keeps its look unless the founder rules; every other interior gets the upgrade. Clean and high end, checked beside the benchmark images.
+
+## Additions to the other lanes
+
+- **Lane 1**: the full vehicle lifecycle (VEHICLES.md, plus the prompt's §5): mount and dismount with animation, a bicycle rider who pedals on the bike, parking with garage, street, rack and car park, retrieval, and the motorcycle test journey from the prompt. Then train stations (write TRAIN.md), police station, ferry, parachuting.
+- **Lane 2**: distinct districts with their own sound and light, forests with species variety, clearings, streams and wildlife that behaves, restaurants (chicken, burger and pizza places with original names), a mall, a supermarket with checkout, a club, a cinema, a gym, a world naming map before any rename, weather (above), and the destination-content audit.
+- **Lane 3**: the camera, movement and controls prompt in full: first-person with the body hidden, third-person with collision and fade, overhead, orbit, mode switching, comfort settings; six speeds; the physical interaction framework (approach, align, animate, state change) with the slippers, bed, chair, sink, cook, clean, phone and door flows; personality reactions and looking at targets.
+- **Lane 4**: messaging upgraded to a real **inbox** listing every conversation, tap to open a direct message, **group chats with invite**, sending in groups, online dots, unread counts and moderation; the character studio redesign (large preview, rotate, zoom, categories, saved looks, wearables fitted on sockets).
+- **Lane 6**: support tickets saved in Supabase with status the player can track; the admin queue with roles, server-side permission checks and audit log; COPILOT.md and ADMIN.md.
+- **Lane 8**: story missions that use the new places (hospital, construction site, court) as they land.

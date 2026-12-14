@@ -160,7 +160,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-ink-soft);
+  color: var(--c-cream-soft);
 }
 
 .sheetContext,
@@ -169,7 +169,7 @@
   font-family: var(--font-text);
   font-size: var(--t-body);
   line-height: var(--lh-body);
-  color: var(--c-ink);
+  color: var(--c-cream);
 }
 
 .sheetObjective {

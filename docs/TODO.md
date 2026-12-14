@@ -376,8 +376,8 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       approved models for the train, machines and benches (through Lane 33), the
       Glide and Express platforms on the upper deck (item 4), real blocks round it
       (Lanes 10 and 2), Lane 1's people system.
-**Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
-no screen is not done"), in order:**
+      **Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
+      no screen is not done"), in order:**
 
 - [ ] Q1. Riverside Central at full detail: platform, gates, ticket machines, boards,
       benches, people — **In progress** (Lane 14; item 3 above is its first pass).

@@ -39,7 +39,12 @@ function std(
   map: Texture | null = null,
 ): MeshStandardMaterial {
   /* A map already carries the colour: tinting it again would darken it twice. */
-  return new MeshStandardMaterial({ color: map === null ? colour : '#ffffff', roughness, metalness, map });
+  return new MeshStandardMaterial({
+    color: map === null ? colour : '#ffffff',
+    roughness,
+    metalness,
+    map,
+  });
 }
 
 function doubleSided(material: MeshStandardMaterial): MeshStandardMaterial {

@@ -12,6 +12,16 @@ import { PLANTING_RULES, isLinear, speciesOf } from '@roomate/content';
 import type { Bounds } from '../district/types.js';
 import type { Keepouts, PlantRecord, Point } from './types.js';
 
+/**
+ * Street level, give or take a raised paving or a kerb: a plant this close
+ * to 0 stands on the ground and is tested against the street's keepouts.
+ */
+export const GROUND_BAND = 0.5;
+
+export function atGround(y: number): boolean {
+  return Math.abs(y) < GROUND_BAND;
+}
+
 /** Metres from a point to a rectangle; 0 inside it. */
 export function distanceToBounds(point: Point, box: Bounds): number {
   const dx = Math.max(box.minX - point.x, 0, point.x - box.maxX);
@@ -86,7 +96,7 @@ export function clearOf(record: PlantRecord, keepouts: Keepouts): boolean {
      footprints and the street's carriageways do not apply; a roof's own
      lift lobby, stair head and paths still do, and the caller passes them
      as `doors` and `openings` at that level. */
-  const elevated = record.y !== 0;
+  const elevated = !atGround(record.y);
   for (const point of ground) {
     if (!elevated) {
       for (const road of keepouts.roads) {
@@ -141,7 +151,7 @@ export function plantObstacles(plants: readonly PlantRecord[]): readonly Bounds[
     maxZ: z + halfZ,
   });
   for (const plant of plants) {
-    if (plant.y !== 0) continue;
+    if (!atGround(plant.y)) continue;
     const species = speciesOf(plant.species);
     if (plant.planterBox !== undefined) {
       const b = plant.planterBox;

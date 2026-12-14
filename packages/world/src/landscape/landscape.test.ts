@@ -523,3 +523,36 @@ describe('planting blocks the player', () => {
     expect(blocks(50, 0)).toBe(false);
   });
 });
+
+describe('a long planter is full, and trails over its rim', () => {
+  it('fills a 3 m deck planter with rows and tips the edge rows outward', () => {
+    const { plants } = plantSlot(
+      'planter',
+      { id: 'deck', x: 0, z: 0, y: 40, width: 3, depth: 1 },
+      'temperate',
+    );
+    expect(plants.length).toBeGreaterThan(12);
+    const trailing = plants.filter((p) => p.lean === 0.5);
+    expect(trailing.length).toBeGreaterThan(6);
+    for (const p of trailing) {
+      /* Away from the middle: an edge row on +z leans to +z (bearing 0). */
+      const outward = Math.cos(p.leanToward) * Math.sign(p.z);
+      expect(outward).toBeGreaterThan(0.9);
+    }
+  });
+});
+
+describe('Fairlight Square grows library trees', () => {
+  it('plants a park species at every hand-laid tree point, on the raised paving', () => {
+    const layout = generateDistrict(MARKET_ROW);
+    const trees = districtPlanting(layout, 'temperate').plants.filter((p) =>
+      p.id.includes('park-tree'),
+    );
+    expect(trees.length).toBe(5);
+    for (const t of trees) {
+      expect(['broadleaf', 'conifer']).toContain(SPECIES[t.species].form);
+      expect(t.y).toBeGreaterThan(0);
+    }
+    expect(plantObstacles(trees)).toHaveLength(5);
+  });
+});

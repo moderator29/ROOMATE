@@ -10,7 +10,13 @@
  * road, on a door or inside a building. The kit no longer draws a tree.
  */
 
-import { BUILD_SCALE, STREET_PLANTER, type ClimateBand } from '@roomate/content';
+import {
+  BUILD_SCALE,
+  SQUARE_SURFACE_Y,
+  STREET_PLANTER,
+  squareObjects,
+  type ClimateBand,
+} from '@roomate/content';
 import { districtCrossings } from '../district/kit.js';
 import type { Bounds, DistrictLayout } from '../district/types.js';
 import { chooseSpecies, fitCrown, grow, hedgeAlong, scatterIn } from './rules.js';
@@ -197,5 +203,24 @@ export function districtPlanting(layout: DistrictLayout, band: ClimateBand): Dis
       }),
     );
   }
+  plants.push(...squarePlanting(layout, band));
   return { plants, lawns: [] };
+}
+
+/**
+ * The square's trees: the hand-laid `park-tree` points of
+ * `content/city/square.ts`, grown as park species on the raised paving.
+ * The square stays laid out by hand; only what grows there is the
+ * library's, so its crowns are trees, not blobs.
+ */
+export function squarePlanting(layout: DistrictLayout, band: ClimateBand): readonly PlantRecord[] {
+  if (layout.square === null) return [];
+  return squareObjects(layout.square)
+    .filter((object) => object.kind === 'park-tree')
+    .flatMap((object) => {
+      const species = chooseSpecies(band, 'park', object.id, ['broadleaf', 'conifer']);
+      return species === null
+        ? []
+        : [grow(object.id, species, { x: object.x, z: object.z, y: SQUARE_SURFACE_Y })];
+    });
 }

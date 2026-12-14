@@ -442,7 +442,7 @@ Every item ends in something a player or a lane uses, not only a backend.
       with the Basis transcoder at `/basis/`. Evidence: `tools/perf/intake/intake.test.ts`,
       `perf/basisTranscoder.test.ts`, the Boss run through it (10,463 / 4,930 / 1,453
       triangles) and loaded by three with compressed textures:
-      `docs/screens/perf/intake-ktx2-lods-844x390.png`.
+      `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
 
       `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
 - [ ] **Needs improvement** — the intake's levels each carry their own animation clips;

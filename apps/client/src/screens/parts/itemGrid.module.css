@@ -20,33 +20,43 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-@media (min-width: 768px) {
+/*
+ * Columns follow the width the grid was given, not the window: a phone
+ * held sideways is wider than a tablet upright, and a grid beside a summary
+ * gets half of either.
+ */
+@container (min-width: 380px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 620px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1100px) {
+@container (min-width: 880px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .tile {
+  composes: card from '../../ui/surface.module.css';
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
-  padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
+  padding: var(--s-2) var(--s-3);
   animation: enter var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * 40ms);
 }
@@ -54,12 +64,11 @@
 .art {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: var(--key);
+  height: var(--key);
   border-radius: var(--radius-m);
-  border: var(--outline-w) solid var(--c-night-line);
-  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
-  color: var(--c-gold);
+  background: var(--c-night);
+  color: var(--c-cream);
 }
 
 .name {
@@ -68,7 +77,7 @@
   font-weight: 700;
   color: var(--c-cream);
   line-height: var(--lh-heading);
-  transition: color 160ms ease;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .line {
@@ -76,6 +85,11 @@
   color: var(--c-cream-soft);
   line-height: var(--lh-body);
   flex: 1 1 auto;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .foot {
@@ -90,7 +104,7 @@
 .price {
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-cream);
   font-variant-numeric: tabular-nums;
 }
 
@@ -104,13 +118,27 @@
   gap: var(--s-1);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-jade);
+  color: var(--c-cream-soft);
 }
 
 .badge {
   position: absolute;
-  top: calc(var(--s-2) * -1);
-  right: calc(var(--s-2) * -1);
+  top: var(--s-2);
+  right: var(--s-2);
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
 
 .centre {
@@ -296,7 +324,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-cream-soft);
   margin-bottom: var(--s-2);
 }
 
@@ -306,10 +334,12 @@
  * screens still read as one grid.
  */
 .tileOpen {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--s-1);
+  gap: 2px var(--s-3);
   padding: 0;
   border: 0;
   background: none;
@@ -320,13 +350,15 @@
 }
 
 .tileOpen:focus-visible {
-  outline: var(--outline-w) solid var(--c-gold);
+  outline: 2px solid var(--theme-accent);
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .tileOpen:hover .name {
-    color: var(--c-gold);
+    color: var(--c-cream);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
@@ -361,4 +393,27 @@
   gap: var(--s-1);
   width: 100%;
   margin-bottom: var(--s-2);
+}
+
+.tileHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  flex: 1 1 auto;
+  gap: 2px var(--s-3);
+}
+
+.tileOpen .art,
+.tileHead .art {
+  grid-row: 1 / span 2;
+}
+
+.tileOpen .name,
+.tileHead .name {
+  align-self: end;
+}
+
+.foot > :last-child:not(:first-child) {
+  margin-left: auto;
 }

@@ -75,7 +75,7 @@ rewritten at the new standard, as the W item named.
 | R-18 | Characters near the camera dissolve            | **Routed as a bug**        | Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots                                                                  |
 | R-19 | One purse, said plainly                        | **Routed as a bug**        | Lane 6 check, Lane 5 labels                                                                                                     |
 | R-20 | The Mend needs a building                      | **Superseded**             | Lane 10 owns civic exteriors. The front is still a canopy (Gap 2)                                                               |
-| R-21 | One sim clock that survives a reload           | **Carried**                | W-09                                                                                                                            |
+| R-21 | One sim clock that survives a reload           | **Implemented**            | `state/flatSave.ts` (cloud-b-life merge d5ea829); W-09 keeps only its end-to-end test                                           |
 | R-22 | One "people in a place" component              | **Adopted**                | Lane 1 builds it first (`docs/LANES.md`)                                                                                        |
 | R-23 | Staff who lead you                             | **Archived**               | Inside Lane 1's scope                                                                                                           |
 | R-24 | A receipt in Papers                            | **Archived**               | Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet                                               |
@@ -355,6 +355,8 @@ the directive's "every interaction should have purpose".
 - **How tested:** a clip test per pose and a screenshot of each pose at its place.
 
 ### W-09. One sim clock that survives a reload — Tier B
+
+> **Implemented, found 14 December late night** (`docs/design/BACKEND-FRONTEND-PARITY.md` §6): `state/flatSave.ts` saves the clock, household and needs. What is left is the end-to-end test below (a booked hotel night survives a reload), once hotels exist.
 
 - **Why:** carried from R-21, which is still unbuilt. Hotel nights (Lane 27),
   timetables (Lane 14), rent, shifts and the dusk hour (W-05) all need one clock that a
@@ -1166,7 +1168,7 @@ under **Ranks**.
 
 #### R-21. One sim clock that survives a reload — high impact
 
-> **Status, 14 December late night:** **Carried**. W-09.
+> **Status, 14 December late night:** **Implemented**. `state/flatSave.ts` (cloud-b-life merge d5ea829).
 
 - **What:** the sim clock (day and minute) is saved with the game and restored on
   reload, so the day does not start again. A test reloads mid-stay and mid-shift and
@@ -1895,6 +1897,18 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December, later — Lane 24, the copilot's sheet
+
+- **A shared "keep focus while typing" rule for in-game fields.** Nosy's field lost focus on
+  every keystroke because the dismiss hook re-ran on a new close callback. `useDismissable`
+  could take its callback through a ref so no caller can trip it. Small; Lane 5's file.
+- **WASD stops at text fields, everywhere.** Nosy stops key propagation in its field;
+  `input/useInput.ts` could ignore keys whose target is an input, which also fixes the
+  chat field. Small; Lane 3 or Lane 5.
+- **A fake-slow transport in the dev harness.** One switch in the dev panel that plugs a
+  delayed transport into `setNosyTransport`, so the loading and error states can be shot
+  and reviewed without the engine. Small.
+
 ### 14 December — Lane 23, the budget harness
 
 - **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
@@ -2016,6 +2030,21 @@ wording below.
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
 
+### 14 December — Lane 22, costumes drawn (item 2)
+
+- **Skinned kit.** Bake the tabard, apron and gown as skinned meshes weighted
+  to the spine and hips, so they bend with a lean and a turn instead of riding
+  the chest joint rigidly. Medium; needs Lane 23's intake for the glTF.
+- **Kit in the brand's colours.** Lane 11's uniform colours fed straight into
+  the kit pieces per venue (one material per brand), so a burger counter and
+  a chicken counter read apart at street distance. Small.
+- **A clocking-on beat.** At the door, the worker takes the hat or tabard off a
+  hook and puts it on (two seconds), so the costume never just appears. Small
+  once Lane 3's reach clip exists.
+- **Costume wear.** Dust on the site crew's hi-vis by the afternoon, a spill
+  on the cook's apron by the dinner rush, both gone the next morning: the day
+  shows on the clothes. Small; a decal per piece.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -2040,3 +2069,13 @@ wording below.
 - **A crowd heat strip in the debug harness.** Colour each pavement ring by people per metre at the current hour, so tuning `CROWD.posts` and the hour curve is looking, not guessing. Small.
 - **Pigeons that scatter.** A seeded flock on each plaza that lifts when anybody walks through it: cheap, instantly reads as a real city, and gives the player something to run at. Small to medium.
 - **Doors that people use.** The 0.4 s turn-and-fade at shop doors, with a bag on the way out, makes shops look trading from the street. Medium.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

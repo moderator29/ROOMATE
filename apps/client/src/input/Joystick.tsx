@@ -1,17 +1,24 @@
 /**
- * The thumb stick, inside the thumb zone and clear of the home bar. Touch is
- * the main input, so this is a real control rather than a fallback: it
- * appears wherever the thumb lands inside its pad, which is what stops a
- * player having to look down to find it.
+ * The thumb stick, drawn where the thumb lands (D-001, 14 December).
+ *
+ * The stick used to be a fixed 122 pixel disc in the corner, always drawn,
+ * which on a phone held sideways is a third of the screen's height spent on
+ * a control the player is not touching. Now the whole lower corner of the
+ * thumb's side is the stick's zone: put a thumb down anywhere in it and the
+ * pad appears under it, centred on the touch; lift it and the pad fades back
+ * to a faint ghost in the corner that says a stick is there. Touch is the
+ * main input, so this is a real control rather than a fallback, and nobody
+ * has to look down to find it.
  *
  * It sits bottom left by default and can be mirrored to the right, which is
- * what the left-handed setting asks for. Mirroring is a real swap of the
- * safe-area edge, not a transform: a flipped stick has to respect the
- * rounded corner on the side it has moved to.
+ * what the left-handed setting asks for. The zone keeps to the outer quarter
+ * of the screen, so it never takes a touch meant for the room in the middle.
  */
 
 import { useCallback, useRef, useState } from 'react';
 import { MOVEMENT } from '@roomate/content';
+import { cx } from '../ui/cx.ts';
+import styles from './joystick.module.css';
 
 /**
  * Travel of the knob from the centre, and the knob itself. The pad has to be
@@ -34,11 +41,18 @@ interface JoystickProps {
   readonly side?: JoystickSide;
 }
 
+interface Held {
+  /** Where the pad's centre stands, in the zone's own pixels. */
+  readonly x: number;
+  readonly y: number;
+}
+
 export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.Element {
-  const pad = useRef<HTMLDivElement>(null);
+  const zone = useRef<HTMLDivElement>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
   const pointer = useRef<number | null>(null);
-  const [knob, setKnob] = useState<{ x: number; y: number } | null>(null);
+  const [held, setHeld] = useState<Held | null>(null);
+  const [knob, setKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const update = useCallback(
     (clientX: number, clientY: number): void => {
@@ -59,9 +73,21 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
   );
 
   const start = useCallback((e: React.PointerEvent<HTMLDivElement>): void => {
+    const element = zone.current;
+    if (element === null || pointer.current !== null) return;
     pointer.current = e.pointerId;
-    pad.current?.setPointerCapture(e.pointerId);
-    origin.current = { x: e.clientX, y: e.clientY };
+    element.setPointerCapture(e.pointerId);
+    /*
+     * The pad is centred on the thumb, but held wholly inside the zone: a
+     * thumb that lands on the very edge of the glass still gets a pad it
+     * can push in every direction.
+     */
+    const box = element.getBoundingClientRect();
+    const half = PAD / 2;
+    const x = Math.min(Math.max(e.clientX - box.left, half), box.width - half);
+    const y = Math.min(Math.max(e.clientY - box.top, half), box.height - half);
+    origin.current = { x: box.left + x, y: box.top + y };
+    setHeld({ x, y });
     setKnob({ x: 0, y: 0 });
   }, []);
 
@@ -78,7 +104,8 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
       if (pointer.current !== e.pointerId) return;
       pointer.current = null;
       origin.current = null;
-      setKnob(null);
+      setHeld(null);
+      setKnob({ x: 0, y: 0 });
       onChange(0, 0, false);
     },
     [onChange],
@@ -86,60 +113,35 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
 
   return (
     <div
-      ref={pad}
+      ref={zone}
+      className={cx(styles.zone, side === 'right' && styles.right)}
       data-testid="joystick"
+      data-held={held === null ? undefined : ''}
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
-      style={{
-        position: 'absolute',
-        ...(side === 'right'
-          ? { right: 'calc(env(safe-area-inset-right, 0px) + var(--s-4))' }
-          : { left: 'calc(env(safe-area-inset-left, 0px) + var(--s-4))' }),
-        bottom: 'calc(env(safe-area-inset-bottom, 0px) + var(--s-4))',
-        width: PAD,
-        height: PAD,
-        borderRadius: '50%',
-        touchAction: 'none',
-        display: 'grid',
-        placeItems: 'center',
-        /*
-         * Readable over the floor, and in the HUD's own colours.
-         *
-         * It was 34% panel behind a 14% ink border, which over Flat 3B's
-         * pale amber floor is almost nothing: in the five-size captures the
-         * pad read as a smudge rather than a control, and a player who
-         * cannot see the stick does not know the game has one. A review
-         * called it clipped; it is not — it sits 16px from both edges at
-         * every one of the five sizes. It was invisible, which is worse,
-         * because nothing about it looks broken.
-         *
-         * Raising the cream panel to 55% fixed the contrast and made it
-         * wrong in the other direction: a large pale disc over a pale floor,
-         * which looked like spilled milk in the corner and belonged to no
-         * part of the interface. Every other panel in the HUD is
-         * `--c-night-lift` with a cream mark on it, so the pad is too. The
-         * knob stays cream, which is now the brightest thing in the control
-         * and reads as the part that moves.
-         */
-        background: 'color-mix(in srgb, var(--c-night-lift) 62%, transparent)',
-        border: '2px solid color-mix(in srgb, var(--c-cream) 34%, transparent)',
-        backdropFilter: 'blur(2px)',
-      }}
     >
       <div
+        className={cx(styles.pad, held === null && styles.resting)}
         style={{
-          width: KNOB,
-          height: KNOB,
-          borderRadius: '50%',
-          background: 'var(--c-panel)',
-          border: '3px solid var(--c-ink)',
-          transform: `translate(${knob?.x ?? 0}px, ${knob?.y ?? 0}px)`,
-          transition: knob ? 'none' : 'transform 160ms cubic-bezier(0.2, 0.8, 0.3, 1)',
-          pointerEvents: 'none',
+          width: PAD,
+          height: PAD,
+          ...(held === null
+            ? {}
+            : { left: held.x - PAD / 2, top: held.y - PAD / 2, right: 'auto', bottom: 'auto' }),
         }}
-      />
+        data-testid="joystick-pad"
+      >
+        <div
+          className={cx(styles.knob, held !== null && styles.knobHeld)}
+          style={{
+            width: KNOB,
+            height: KNOB,
+            transform: `translate(${String(knob.x)}px, ${String(knob.y)}px)`,
+          }}
+        />
+      </div>
     </div>
   );
 }

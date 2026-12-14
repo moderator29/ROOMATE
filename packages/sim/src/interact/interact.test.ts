@@ -28,7 +28,9 @@ function world(actor: Partial<ActorState> = {}): InteractWorld {
     apartment: FLAT_3B,
     clock: createClock(),
     household: createHousehold(),
-    actors: [{ id: 'p1', x: spot.x, z: spot.z, needs: createNeeds(), busy: false, ...actor }],
+    actors: [
+      { id: 'p1', x: spot.x, z: spot.z, needs: createNeeds(), busy: false, feet: 'none', ...actor },
+    ],
   };
 }
 

@@ -1,61 +1,37 @@
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-}
-
-.heroLabel {
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-cream-soft);
-}
-
-.heroNote,
-.heroPot {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
-}
-
-.heroPot {
-  margin-top: var(--s-1);
-}
+/*
+ * The Jar's own parts. Layout, type and the summary surface come from
+ * `lifekit/lifekit.module.css`; this sheet draws what only the Jar has.
+ */
 
 .actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
-  margin-top: var(--s-4);
 }
 
 .goal {
+  composes: row from '../ui/surface.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   width: 100%;
   min-height: var(--touch-min);
-  padding: var(--s-2);
-  margin: calc(var(--s-2) * -1);
-  border: 0;
-  border-radius: var(--radius-m);
-  background: transparent;
+  padding: var(--s-3);
   text-align: left;
   cursor: pointer;
-  transition: background var(--dur-fast) var(--ease);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
-.goal:hover {
-  background: var(--c-night-lift);
+@media (hover: hover) {
+  .goal:hover {
+    border-color: var(--c-night-edge);
+  }
 }
 
 .goal:active {
-  background: var(--c-night-lift);
+  transform: scale(0.98);
   box-shadow: var(--shadow-press);
 }
 
@@ -69,16 +45,10 @@
 
 .noGoal {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-3);
-}
-
-.quiet {
-  margin: 0;
-  font-size: var(--t-small);
-  line-height: var(--lh-body);
-  color: var(--c-cream-soft);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
 }
 
 .rows {
@@ -91,31 +61,30 @@
 }
 
 .papers {
+  composes: row from '../ui/surface.module.css';
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   grid-template-rows: auto auto;
   align-items: center;
   gap: 0 var(--s-3);
   width: 100%;
   min-height: var(--touch-min);
-  padding: var(--s-3);
-  border: 1px solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night);
-  box-shadow: var(--shadow-card);
+  padding: var(--s-2) var(--s-3);
   text-align: left;
   cursor: pointer;
   transition:
-    transform var(--dur-instant) var(--ease),
-    background var(--dur-fast) var(--ease);
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
-.papers:hover {
-  background: var(--c-night-lift);
+@media (hover: hover) {
+  .papers:hover {
+    border-color: var(--c-night-edge);
+  }
 }
 
 .papers:active {
-  transform: translateY(2px);
+  transform: scale(0.98);
   box-shadow: var(--shadow-press);
 }
 
@@ -123,44 +92,43 @@
   grid-row: 1 / span 2;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--key);
+  height: var(--key);
   border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-gold);
+  background: var(--c-night);
+  color: var(--c-cream);
 }
 
 .papersTitle {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--t-body);
   color: var(--c-cream);
 }
 
 .papersNote {
+  grid-column: 2;
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream-soft);
 }
 
+.papersGo {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: var(--c-cream-soft);
+}
+
 .papersWarn .papersIcon {
   background: var(--c-coral-fill);
-  color: var(--c-cream);
 }
 
 .papersWarn .papersNote {
   color: var(--c-coral-text);
 }
 
-/*
- * On a tablet the four keys sit in one row: there is room, so use it.
- *
- * The height is in the query because this screen is a `split` one, and on a
- * phone held sideways `split` already halves the width — four keys in
- * 380px cut their own labels in half, so The Stash read "The Stas". Short
- * and wide keeps the two-by-two.
- */
-@media (min-width: 768px) and (min-height: 561px) {
+/* A wide summary (a tablet held upright, where the layout stacks) takes all four keys on one line. */
+@container lifesummary (min-width: 520px) {
   .actions {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

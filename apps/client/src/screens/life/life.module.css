@@ -49,7 +49,7 @@
 .quiet svg,
 .cause svg {
   flex: none;
-  color: var(--c-gold);
+  color: var(--c-cream-soft);
 }
 
 .causes {
@@ -62,13 +62,11 @@
 }
 
 .cause {
+  composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  border: 1px solid var(--c-night-line);
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream);
@@ -168,4 +166,12 @@
     gap: var(--s-3);
     align-items: start;
   }
+}
+
+.state {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
 }

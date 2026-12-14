@@ -47,7 +47,14 @@ it at all."_
    first, move-in day (sim day 1) is a Friday. One week in the game, not two.
 3. **On the way in.** For `AT_WORK.commuteMinutes` before a shift a worker is
    _commuting_: in their own clothes, heading for the workplace. Lane 17's
-   crowd can put them on the pavement.
+   crowd may put them on the pavement, but only inside its own street
+   density cap, never on top of it (the founder, 14 December: _"don't make
+   it crowded in street ... make it organized neat street"_). Off shift, a
+   worker is gone: nobody waits about. Keepers stand at their counters and
+   doors on proper anchors, never loitering on the pavement; the only work
+   posts on a pavement are single and purposeful (the Musician's busking
+   pitch, the Freeloader's flyers by the club queue), one person at one
+   marked spot.
 4. **On post.** From the start to the end of the shift the worker is at their
    post, in their costume. A **break** is data on the shift: for those minutes
    they are at the workplace's break post (the site cabin, the staff room),
@@ -257,6 +264,53 @@ disputes, about rent and deposits and the shared bills. No crime, no prison.
    message is an intent (`fileClaim`, `attendHearing`) with a request id, and
    a repeated request moves no money.
 
+## 8b. Every building works: Ledger House and the mall
+
+The founder: _"make sure all malls etc etc have lifts and stuffs n
+skyscrapers with stuffs"_. A tower and a mall are staffed by the hour, the
+same way as the Mend.
+
+**Ledger House** (a 30-storey office tower in Tower Quay; shell Lane 10,
+lobby and floors Lane 7). Open always; the floors work Monday to Friday.
+
+| Post        | What happens                                  | Open                | Cover |
+| ----------- | --------------------------------------------- | ------------------- | ----- |
+| Reception   | Signs visitors in, hands out passes           | Mon–Fri 07:30–18:30 | Yes   |
+| Lobby gates | Security at the speed gates beside the lifts  | Always              | Yes   |
+| Desks       | Office workers, forty seats across the floors | Mon–Fri 07:00–20:00 | No    |
+| Canteen     | The break post: lunch 13:00–14:00             | Always              | No    |
+
+| Who                                           | Post        | Days             | Hours                     | Costume         |
+| --------------------------------------------- | ----------- | ---------------- | ------------------------- | --------------- |
+| Ines                                          | Reception   | Mon–Fri          | 07:30–13:00               | `staff-pass`    |
+| Paz                                           | Reception   | Mon–Fri          | 13:00–18:30               | `staff-pass`    |
+| Grant, Ola                                    | Lobby gates | Mon–Thu, Fri–Sun | 07–19                     | `door-security` |
+| Vik, Hart                                     | Lobby gates | Mon–Thu, Fri–Sun | 19–07                     | `door-security` |
+| Ada, Bo, Cy, Dee, Eli, Fay and the Bill-Payer | Desks       | Mon–Fri          | staggered, 07:30 to 18:30 | `staff-pass`    |
+
+The floors fill from half past seven and are empty by seven; the lobby is
+never unguarded. Lifts are Lane 10's and Lane 7's; the people in them are
+the people on these rotas arriving and leaving.
+
+**The mall** (Lane 20 inside Lane 11's plaza complex; its name follows
+`MALL.md` when it lands). Trades every day 10:00–22:00; staff from an hour
+before to an hour after.
+
+| Post             | Open               | Cover              |
+| ---------------- | ------------------ | ------------------ |
+| Information desk | 10–22              | Yes                |
+| Security round   | 10–22              | Yes, two at a time |
+| Cleaning round   | 10–22              | Yes, two at a time |
+| Loading bay      | 07–22 (deliveries) | No                 |
+| Staff room       | break post         | No                 |
+
+Security and cleaners work in pairs on an early (09–16) and a late (16–23)
+shift, one set of pairs Monday to Thursday and another Friday to Sunday:
+sixteen people. Iris and Jun split the information desk; Kai runs the
+loading bay in the mornings. Tested: two security and two cleaners on the
+floor at ten, three and nine o'clock every day of the week
+(`sim/src/atwork/rota.test.ts`, "every building works").
+
 ## 9. Venues as they land
 
 Lane 22 staffs every venue the moment its lane builds it, from the venue's own
@@ -274,8 +328,19 @@ staff list and hours:
 
 ## 10. Costumes added to `work/kit.ts`
 
-All are issued kit on sockets, no print and no badge, drawn by the existing
-kit cuts so the client draws them without new geometry:
+All are issued kit on sockets, no print and no badge. Every piece but the
+gown reuses an existing kit cut; the gown is one new cut (`gown`: closed,
+A-line, knee length, a white band at the collar for the judge).
+
+**How kit is fitted (item 2, 14 December).** Vests, aprons, coats and gowns are
+curved panels round the measured trunk, never flat boards; the trunk is
+measured down to the hip joint and its depth across everything in that slice
+of the body, so a coat goes over the Shopkeeper's pinafore rather than inside
+it. A belt is round on the hips on every rig (a second, looser measurement
+finds the hips the Boss, the Gym Bro and the Cook share with their thighs).
+A boot stretches evenly within 0.85 to 1.3 of its size. Shots:
+`docs/screens/at-work/` (the cast at work, every costume on six raccoons, and
+the T-pose comparisons, each at the four sizes).
 
 | Costume          | Pieces                                             | Worn by                                                  |
 | ---------------- | -------------------------------------------------- | -------------------------------------------------------- |
@@ -315,7 +380,7 @@ kit cuts so the client draws them without new geometry:
 - **Lane 11 and Lane 13**: staff roles and hours in every brand and venue
   (Lane 13's are already there).
 - **Lane 17**: commuting workers on the pavement for `commuteMinutes` before a
-  shift, in their own clothes.
+  shift, in their own clothes, counted inside the street density cap.
 
 ## 12. Where it lives, and what is still open
 

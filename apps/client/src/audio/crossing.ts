@@ -20,6 +20,7 @@ export const CROSSING_SOUNDS: readonly SoundId[] = [
   'stepTileWalk',
   'slideOpen',
   'slideClose',
+  'liftRide',
   'liftDing',
 ];
 
@@ -45,6 +46,8 @@ export function playCrossing(kind: PortalKind, seconds: number): void {
     }
     case 'lift': {
       playCentred('slideClose');
+      // The car moving in its shaft, under the whole ride.
+      playCentred('liftRide', 0.35, Math.min(1, Math.max(0.4, seconds / 4)));
       playCentred('liftDing', Math.max(0.3, seconds - 0.55));
       playCentred('slideOpen', Math.max(0.5, seconds - 0.3));
       return;

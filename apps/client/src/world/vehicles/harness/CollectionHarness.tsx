@@ -14,7 +14,12 @@
 import { useEffect, useMemo } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import { COLLECTION_MODELS, LIGHTING, collectionModel, type CollectionModel } from '@roomate/content';
+import {
+  COLLECTION_MODELS,
+  LIGHTING,
+  collectionModel,
+  type CollectionModel,
+} from '@roomate/content';
 import { createGradientEnvironment } from '../../../scene/lighting/gradientEnvironment.ts';
 import { measureVehicle, setVehicleEnvironment, type VehicleTier } from '../build/tree.ts';
 import { buildVehicle, poseVehicle } from '../vehicle.ts';
@@ -69,16 +74,36 @@ function shotOf(model: CollectionModel, view: View): Shot {
       return { from: [0.01, span * 1.6, 0.02], to: [0, 0, 0], fov: 32 };
     case 'interior':
       return model.form === 'car'
-        ? { from: [seat.x + width * 0.95, seat.y + 0.62, seat.z + 0.55], to: [0, seat.y + 0.2, seat.z + 0.25], fov: 40 }
-        : { from: [0.5, seat.y + 0.55, seat.z - 0.75], to: [0, seat.y + 0.05, front * 0.5], fov: 42 };
+        ? {
+            from: [seat.x + width * 0.95, seat.y + 0.62, seat.z + 0.55],
+            to: [0, seat.y + 0.2, seat.z + 0.25],
+            fov: 40,
+          }
+        : {
+            from: [0.5, seat.y + 0.55, seat.z - 0.75],
+            to: [0, seat.y + 0.05, front * 0.5],
+            fov: 42,
+          };
     case 'wheel':
       return { from: [side + r * 3.4, r * 1.25, front + r * 1.9], to: [side, r, front], fov: 30 };
     case 'lamp':
-      return { from: [width * 0.75, height * 0.6, length / 2 + span * 0.32], to: [0.1, height * 0.5, length / 2 - 0.1], fov: 34 };
+      return {
+        from: [width * 0.75, height * 0.6, length / 2 + span * 0.32],
+        to: [0.1, height * 0.5, length / 2 - 0.1],
+        fov: 34,
+      };
     case 'tail':
-      return { from: [width * 0.8, height * 0.7, -length / 2 - span * 0.32], to: [0, height * 0.55, -length / 2 + 0.1], fov: 34 };
+      return {
+        from: [width * 0.8, height * 0.7, -length / 2 - span * 0.32],
+        to: [0, height * 0.55, -length / 2 + 0.1],
+        fov: 34,
+      };
     case 'glass':
-      return { from: [width * 1.15, height * 1.05, front * 0.9], to: [0, height * 0.78, -0.1], fov: 34 };
+      return {
+        from: [width * 1.15, height * 1.05, front * 0.9],
+        to: [0, height * 0.78, -0.1],
+        fov: 34,
+      };
     case 'quarter':
       return { from: [span * 0.95, height * 0.85, span * 1.15], to: mid, fov: 32 };
   }
@@ -176,7 +201,9 @@ export function CollectionHarness(): React.JSX.Element {
   const view: View = isView(asked) ? asked : 'quarter';
   const tier: VehicleTier = query.get('tier') === 'near' ? 'near' : 'hero';
   const paint = query.get('paint') ?? undefined;
-  const steer = Number(query.get('steer') ?? (view === 'quarter' || view === 'wheel' ? '-0.28' : '0'));
+  const steer = Number(
+    query.get('steer') ?? (view === 'quarter' || view === 'wheel' ? '-0.28' : '0'),
+  );
   const parked = query.get('ridden') !== '1';
   if (model === undefined) return <p>No models.</p>;
   const shot: Shot = showroom

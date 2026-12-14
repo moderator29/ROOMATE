@@ -67,8 +67,7 @@ export interface CollectionSpec {
  * other is this field and nothing else.
  */
 export type CollectionSource =
-  | { readonly kind: 'stand-in' }
-  | { readonly kind: 'glb'; readonly path: string };
+  { readonly kind: 'stand-in' } | { readonly kind: 'glb'; readonly path: string };
 
 export interface CollectionModel {
   /** Kebab case, starts with the maker's id, stable for ever. */

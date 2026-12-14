@@ -6686,6 +6686,32 @@ record — nothing underneath was rebuilt.
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
 
+## Lane 30 — The vehicle collection programme (Cloud D, 14 December 2026, late night)
+
+Owner: Lane 30. Directive: `docs/refs/chat-prompts/2026-12-14-vehicle-collection-and-directives.md`. Contract: `docs/design/VEHICLE-CONTRACT.md` (Lane 19's draft) continued in `docs/design/VEHICLE-CONTRACT-LANE30.md`. Audit: `docs/design/VEHICLE-AUDIT.md`. Statuses are the founder's: Not started, In progress, Blocked, Implemented, Tested, Needs improvement.
+
+**Done**
+
+- [x] **Tested** — Audit of the vehicle code and engine. Evidence: `docs/design/VEHICLE-AUDIT.md`.
+- [x] **Implemented** — Contract continuation: makers ruling, a model plays as a kind, one budget table (approved by the main coordinator), the swap-in seam, the register and intake checks. Evidence: `docs/design/VEHICLE-CONTRACT-LANE30.md`.
+- [x] **Implemented** — Shortlist batch 01: 37 candidates with four viewer angles each, licences read per model. Evidence: `assets/gallery/inbox/lane30-batch-01.json`, `assets/gallery/candidates/veh-*/`. Main coordinator's decisions: muscle car, futuristic SUV, bicycle and light aircraft conditionally approved; superbike and scooter rejected and still open.
+- [x] **Tested** — The swap-in seam: `buildVehicle`, `adoptVehicle`/`loadVehicle` (glb by node name), `poseVehicle`, `seatFrameOf`, `HeroVehicles`. Evidence: `apps/client/src/world/vehicles/budgets.test.ts` (27 tests: budgets, tyres on the road, node names, wheel roll and steer, lean and stand, seat, adopting a sourced mesh).
+
+**The queue (eight or more, in order; close one, add one)**
+
+1. [ ] **In progress** — First proof, the founder's step 5: one car, one superbike, one scooter, purchase → ride → park in the running game, on stand-in models until three sourced meshes are approved. Proof: `tests/e2e/lane30-proof.spec.ts` green at 844x390, 780x360, 1180x820 and 1440x900; frames in `docs/screens/lane30-vehicles/game-*`; close crops (wheels, lights, glass, interior, paint) in `docs/screens/lane30-vehicles/studio-*`.
+2. [ ] **Blocked** (founder's Sketchfab account; nothing is downloaded until he answers) — Take in the conditionally approved meshes: the muscle car reworked to a Kestrava or Ironvale face, the futuristic SUV with a full material pass for Halcyra or Arrowmere, the bicycle, the jump plane for Lane 18. Proof: each as `source: { kind: 'glb' }` in `collection.ts`, `adoptVehicle` report empty, budgets test green, studio frames beside the references.
+3. [ ] **In progress** — Shortlist batch 02: superbikes and scooters with an original silhouette (both slots are open). Proof: `assets/gallery/inbox/lane30-batch-02.json` with previews; the main coordinator's decision recorded by Lane 34.
+4. [ ] **Not started** — The full collection by category, one maker at a time (Pebble city car and hatchback, Everyway saloon and taxi, Wrenmoor estate, Ironvale off-roader and pickup, Halcyra SUV, Arrowmere coupe, Kestrava supercar; Nippa, Hushride, Gravelle, Longstroke, Sabrecut). Proof: a `CollectionModel` per vehicle, each bought and driven by the proof spec, each with studio frames.
+5. [ ] **Not started** — The 360° showroom a player uses: orbit, zoom, front, rear, sides, top, interior, paint swap, compare, specs and price class, on Lane 25's identity and Lane 5's v2 kit (`docs/design/FRONTEND-INVENTORY.md` §7), built on `buildVehicle`. Proof: an e2e walk at the four sizes with loading, empty and error states. With Lane 25 and Lane 5.
+6. [ ] **Not started** — The buy flow by model, through the real wallet: `modelId` on `OwnedVehicle` and the buy intent, the maker and model name on the forecourt card and the receipt, a paint choice before paying. Proof: forecourt spec buys a named model in a chosen paint, the wallet moves once, the street draws that paint. With Lane 12.
+7. [ ] **Not started** — Garage and parking seen by the player: a vehicle stays where it was parked across a reload, a garage list with "where is it", retrieval. Proof: an e2e that parks, reloads and finds it. With Lane 12.
+8. [ ] **Not started** — Customising paint and wheels: paint swap on an owned vehicle and a second wheel design per maker, charged through the wallet. Proof: e2e with the balance checked and the street redrawn.
+9. [ ] **Not started** — Riding and seated poses on the anchors (hip, grips, feet), door entry and exit. Today the rider uses the `sit` pose at the hip: a stated placeholder. Proof: frames of each pose on each of the three. Lane 3 owns the poses; Lane 30 supplies anchors.
+10. [ ] **Not started** — The mid tier (3,000 triangles) and the far hand-over to the instanced fleet beyond 45 m; the street's draw-call ceiling with one to three owned vehicles. Proof: Lane 23's harness numbers. With Lane 23.
+11. [ ] **Not started** — Maker badges at `badge_front` and `badge_rear` from Lane 11's mark pipeline. Proof: close crops of each badge.
+12. [ ] **Not started** — `ASSETS.csv` and `CREDITS.md` entries for every mesh taken in (none yet: nothing third-party is in the game).
+
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 
 - [x] Audit of the most damaging placeholders (`docs/research/2026-12-14-asset-sourcing.md`)

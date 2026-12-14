@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { vehicleMakerById } from '../brands/makers.js';
 import { vehicleKind } from '../transit/vehicles.js';
-import { COLLECTION_MODELS, collectionModelForKind, collectionPaintFor, collectionModel } from './collection.js';
+import {
+  COLLECTION_MODELS,
+  collectionModelForKind,
+  collectionPaintFor,
+  collectionModel,
+} from './collection.js';
 
 describe('the vehicle collection', () => {
   it('has the first three: a car, a superbike and a scooter', () => {
@@ -36,7 +41,8 @@ describe('the vehicle collection', () => {
   it('has one model at most for each kind, until the garage carries a model id', () => {
     const kinds = COLLECTION_MODELS.map((model) => model.playsAs);
     expect(new Set(kinds).size).toBe(kinds.length);
-    for (const model of COLLECTION_MODELS) expect(collectionModelForKind(model.playsAs)).toBe(model);
+    for (const model of COLLECTION_MODELS)
+      expect(collectionModelForKind(model.playsAs)).toBe(model);
     expect(collectionModelForKind('coach')).toBeUndefined();
     expect(collectionModel('nobody-nothing')).toBeUndefined();
   });

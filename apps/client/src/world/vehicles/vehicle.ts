@@ -10,11 +10,7 @@
 
 import { Group, Mesh, type Material, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {
-  COLLECTION_DRAW,
-  collectionModel,
-  type CollectionModel,
-} from '@roomate/content';
+import { COLLECTION_DRAW, collectionModel, type CollectionModel } from '@roomate/content';
 import { buildCar } from './build/car.ts';
 import { buildScooter } from './build/scooter.ts';
 import { buildSuperbike } from './build/superbike.ts';
@@ -42,7 +38,8 @@ function paintOf(model: CollectionModel, options: BuildOptions): string {
 /** Build one of our own stand-in models. */
 export function buildStandIn(model: CollectionModel, options: BuildOptions): BuiltVehicle {
   const colour = paintOf(model, options);
-  if (model.form === 'car') return assemble(model, options.tier, buildCar(model, options.tier), colour);
+  if (model.form === 'car')
+    return assemble(model, options.tier, buildCar(model, options.tier), colour);
   if (model.form === 'motorcycle') {
     return assemble(model, options.tier, buildSuperbike(model, options.tier), colour);
   }

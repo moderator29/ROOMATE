@@ -389,12 +389,7 @@ export function StreetScene({
           walkersRef={walkers}
           viewerRef={viewer}
         />
-        <HeroVehicles
-          parked={owned.models}
-          riding={riding}
-          drivenRef={driven}
-          braking={braking}
-        />
+        <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.

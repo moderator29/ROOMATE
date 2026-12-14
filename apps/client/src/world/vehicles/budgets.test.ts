@@ -1,19 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D } from 'three';
-import { COLLECTION_DRAW, COLLECTION_MODELS, type CollectionModel } from '@roomate/content';
+import {
+  COLLECTION_DRAW,
+  COLLECTION_MODELS,
+  VEHICLE_BUDGETS,
+  type CollectionModel,
+} from '@roomate/content';
 import { measureVehicle } from './build/tree.ts';
 import { seatFrameOf, worldOf } from './seat.ts';
 import { AT_REST, adoptVehicle, buildStandIn, leanFor, poseVehicle } from './vehicle.ts';
 
 /**
- * `docs/design/VEHICLE-CONTRACT-LANE30.md` §7: Lane 23's mid car, and half
- * of it for two wheels. Triangles.
+ * Lane 23's table, `packages/content/src/perf/vehicleBudgets.ts`. The near
+ * tier is its LOD 0.
  */
 const BUDGET = {
-  car: { hero: 50_000, near: 10_000 },
-  motorcycle: { hero: 25_000, near: 5_000 },
-  scooter: { hero: 25_000, near: 5_000 },
+  car: { hero: VEHICLE_BUDGETS.car.levels.hero, near: VEHICLE_BUDGETS.car.levels.lod0 },
+  motorcycle: {
+    hero: VEHICLE_BUDGETS.motorcycle.levels.hero,
+    near: VEHICLE_BUDGETS.motorcycle.levels.lod0,
+  },
+  scooter: {
+    hero: VEHICLE_BUDGETS.scooter.levels.hero,
+    near: VEHICLE_BUDGETS.scooter.levels.lod0,
+  },
 } as const;
+
+/**
+ * The lamp slots are two tiny unlit materials on top of the surface ones,
+ * so that a brake lamp can brighten on its own. Lane 23 is asked whether
+ * they count against its material figure; until it answers they are
+ * counted apart, and the surface materials are held to the budget.
+ */
+const LAMP_SLOTS = 2;
 
 function modelOf(form: CollectionModel['form']): CollectionModel {
   const found = COLLECTION_MODELS.find((model) => model.form === form);
@@ -26,8 +45,10 @@ describe('the stand-in models', () => {
     for (const tier of ['hero', 'near'] as const) {
       it(`${model.id} at ${tier} is inside its triangle budget`, () => {
         const cost = measureVehicle(buildStandIn(model, { tier }));
-        expect(cost.triangles).toBeLessThanOrEqual(BUDGET[model.form][tier]);
+        const budget = BUDGET[model.form][tier];
+        expect(cost.triangles).toBeLessThanOrEqual(budget.triangles);
         expect(cost.triangles).toBeGreaterThan(1500);
+        expect(cost.materials - LAMP_SLOTS).toBeLessThanOrEqual(budget.materials);
         expect(cost.drawCalls).toBeLessThanOrEqual(14);
       });
     }
@@ -109,7 +130,7 @@ describe('posing', () => {
 });
 
 describe('the seat', () => {
-  it('is the model\'s own anchor, turned with the vehicle', () => {
+  it("is the model's own anchor, turned with the vehicle", () => {
     const bike = modelOf('motorcycle');
     const ahead = seatFrameOf(bike, { x: 10, z: 5, facing: 0 });
     expect(ahead.origin.x).toBeCloseTo(10 + bike.anchors.seatDriver.x);
@@ -136,7 +157,10 @@ describe('adopting a sourced mesh', () => {
       const hub = new Group();
       hub.name = name;
       if (name.startsWith('wheel')) {
-        const tyre = new Mesh(new BoxGeometry(0.2, 0.6, 0.6), new MeshStandardMaterial({ name: 'rubber' }));
+        const tyre = new Mesh(
+          new BoxGeometry(0.2, 0.6, 0.6),
+          new MeshStandardMaterial({ name: 'rubber' }),
+        );
         tyre.name = 'tyre';
         hub.add(tyre);
       }
@@ -147,10 +171,14 @@ describe('adopting a sourced mesh', () => {
 
   it('finds wheels and the steering group by name and repaints the paint', () => {
     const model = modelOf('motorcycle');
-    const { vehicle, report } = adoptVehicle(sourced(['wheel-front', 'wheel-rear', 'steer']), model, {
-      tier: 'hero',
-      paint: '#123456',
-    });
+    const { vehicle, report } = adoptVehicle(
+      sourced(['wheel-front', 'wheel-rear', 'steer']),
+      model,
+      {
+        tier: 'hero',
+        paint: '#123456',
+      },
+    );
     expect(report.missing).toEqual([]);
     expect(vehicle.wheels).toHaveLength(2);
     expect(vehicle.fork?.name).toBe('steer');
@@ -173,7 +201,10 @@ describe('adopting a sourced mesh', () => {
 
   it('hangs one wheel prototype on every empty hub', () => {
     const scene = sourced([]);
-    const proto = new Mesh(new BoxGeometry(0.2, 0.6, 0.6), new MeshStandardMaterial({ name: 'rubber' }));
+    const proto = new Mesh(
+      new BoxGeometry(0.2, 0.6, 0.6),
+      new MeshStandardMaterial({ name: 'rubber' }),
+    );
     proto.name = 'wheel-proto';
     scene.add(proto);
     for (const name of ['wheel-front', 'wheel-rear', 'steer']) {

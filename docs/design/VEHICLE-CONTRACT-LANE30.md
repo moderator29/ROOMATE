@@ -21,20 +21,23 @@ Confirmed as drafted: metres, +Y up, **+Z forward, +X the left-hand side**, orig
 
 ## §7, settled: one budget table
 
-Lane 23's figures are the base (`vehicleBudgets.ts`, `docs/perf/BUDGETS.md`, Cloud B). Lane 19's near/mid/far of 16,000/4,000/800 are replaced by them. Distances are Lane 19's.
+**Lane 23's table is the one table**: `packages/content/src/perf/vehicleBudgets.ts` (`VEHICLE_BUDGETS`, `VEHICLE_TIER`, `SHOWROOM_BUDGET`), written up in `docs/perf/BUDGETS.md`. Lane 19's near/mid/far of 16,000/4,000/800 is replaced by it. Nothing here repeats the numbers as a second source; this is a reading of that file on 14 December.
 
-| Tier                      | Used                                                             | Car    | Motorbike or scooter | Bicycle |
-| ------------------------- | ---------------------------------------------------------------- | ------ | -------------------- | ------- |
-| **Hero**                  | The showroom and the purchase render only                        | 50,000 | 25,000               | 12,000  |
-| **LOD 0, near**           | Inside 14 m: the player's own vehicle, the one beside the camera | 10,000 | 5,000                | 2,500   |
-| **LOD 1, mid**            | 14 to 45 m                                                       | 3,000  | 1,500                | 750     |
-| **LOD 2, far / stand-in** | Beyond 45 m and all traffic; instanced                           | 600    | 300                  | 150     |
+| Class                    | Hero   | LOD 0  | LOD 1 | LOD 2 | Materials (hero / LOD 0) |
+| ------------------------ | ------ | ------ | ----- | ----- | ------------------------ |
+| Car                      | 50,000 | 10,000 | 3,000 | 600   | 8 / 4                    |
+| Large (pickup, van, bus) | 60,000 | 14,000 | 3,500 | 800   | 8 / 4                    |
+| Motorcycle               | 40,000 | 8,000  | 2,000 | 400   | 6 / 3                    |
+| Scooter                  | 25,000 | 6,000  | 1,500 | 300   | 5 / 3                    |
+| Bicycle                  | 20,000 | 5,000  | 1,200 | 250   | 4 / 2                    |
 
-The car column is Lane 23's "mid car" exactly. The two-wheel columns are a half and a quarter of it, the ratio Lane 19's draft used; Lane 23 is asked to confirm or replace them. Showroom scene as a whole: 60 draw calls, 160,000 triangles, 96 MB (Lane 23).
+Triangles. Hero is the showroom and the purchase render only. The distance bands and how many vehicles may be at each level are per device tier in `VEHICLE_TIER` (mid tier: 25 m, 60 m, 150 m; four at LOD 0). The showroom scene as a whole: 60 draw calls, 160,000 triangles, 96 MB.
 
-Textures per vehicle, from Lane 19's draft and unchanged: 1024² at near, 512² at mid, palette colours only at far, KTX2.
+(The first version of this section derived the two-wheel columns as half of the car's, before Lane 23's file had reached this branch. The file's own figures above replace that.)
 
-In code: `buildVehicle(id, { tier: 'hero' | 'near' })` and `loadVehicle` (§9a) both return a `BuiltVehicle`; `measureVehicle` returns triangles and draw calls; `apps/client/src/world/vehicles/budgets.test.ts` fails a model that passes its column. The far tier is the instanced fleet that exists today (`world/transit/fleet.ts`, eight draw calls for a whole street). A mid tier is produced by the intake for sourced models; the stand-ins do not have one.
+In code: `buildVehicle(id, { tier: 'hero' | 'near' })` and `loadVehicle` both return a `BuiltVehicle`; `near` is LOD 0. `measureVehicle` returns triangles, draw calls and materials, and `apps/client/src/world/vehicles/budgets.test.ts` holds every model to `VEHICLE_BUDGETS` for its class. LOD 2 is the instanced fleet that exists today (`world/transit/fleet.ts`, eight draw calls for a whole street). LOD 1 is produced by the intake for sourced models; the stand-ins do not have one.
+
+**One question for Lane 23.** A vehicle has two small unlit lamp materials (head, tail) on top of its surface materials, so that a brake lamp can brighten on its own. With them a near-tier car is at five materials against four, and a two-wheeler at four or five against three. The test counts the lamp slots apart until Lane 23 says whether they count.
 
 ## §8, confirmed with one addition: node names
 
@@ -71,6 +74,6 @@ A model's `source` is `{ kind: 'stand-in' }` or `{ kind: 'glb', path }`. Swappin
 
 - **Lane 12:** `modelId` on `OwnedVehicle` and the buy intent (still an id and nothing else); a paint choice at purchase; `DriveSeat` to read the model's seat (done as a small branch in this lane's proof; yours to keep or rewrite); the street's draw-call ceiling with one to three hero vehicles on it (`driving.spec.ts` holds 40).
 - **Lane 3:** the riding and seated poses against `hip`, `grips`, `feet`; door entry and exit. Until then the rider uses the existing `sit` pose at the hip. That is a stated placeholder.
-- **Lane 23:** confirm the two-wheel and bicycle columns of §7.
+- **Lane 23:** whether the two lamp materials count against the material figure (§7); the street's draw-call ceiling with owned vehicles on it. The showroom line-up for the budget probe is `/collection.html?at=showroom`.
 - **Lane 25 with Lane 5:** the showroom builds through `buildVehicle(id, { tier: 'hero' })`, `setPaint` and the record; it does not build meshes of its own.
 - **Lane 19:** the look table keyed by Lane 11's maker ids, so each sourced model is finished (paint, light signature, brightwork) in its maker's language.

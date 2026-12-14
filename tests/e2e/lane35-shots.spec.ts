@@ -127,5 +127,5 @@ test('lane35 rotate card, upright', async ({ page }) => {
   );
   await page.goto('/#home');
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `docs/screens/lane35/${SET}/rotate-390x844.png` });
+  await page.screenshot({ path: `docs/screens/lane35/${SET}/rotate-390x844.jpg` });
 });

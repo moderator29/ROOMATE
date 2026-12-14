@@ -2,7 +2,7 @@
  * The rule that stops a way-out pill saying its own name twice.
  *
  * `Into Number 14` over `Number 14` is what the founder was looking at in
- * `docs/screens/lane2/street-390x844.png`. The fix is a rule rather than a
+ * `docs/screens/lane2/street-390x844.jpg`. The fix is a rule rather than a
  * fix to that one portal, so a pill added later cannot repeat it.
  */
 

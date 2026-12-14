@@ -134,7 +134,7 @@ const LOOKS: readonly Omit<MakerLook, 'tier'>[] = [
     badge: { front: 'chrome', rear: 'chrome', frontM: 0.075, rearM: 0.065 },
     plate: 'private',
     upholstery: 'cloth',
-    lineup: [],
+    lineup: ['pebble-dot'],
   },
   {
     // Plain, square and honest; square lamps, amber corners, a red bar.
@@ -156,7 +156,7 @@ const LOOKS: readonly Omit<MakerLook, 'tier'>[] = [
     badge: { front: 'chrome', rear: 'chrome', frontM: 0.1, rearM: 0.085 },
     plate: 'fleet',
     upholstery: 'vinyl',
-    lineup: [],
+    lineup: ['everyway-fare', 'everyway-hauler'],
   },
   {
     // Calm and well made; three-feather running lights, a slim bar behind.
@@ -179,7 +179,7 @@ const LOOKS: readonly Omit<MakerLook, 'tier'>[] = [
     badge: { front: 'chrome', rear: 'chrome', frontM: 0.08, rearM: 0.07 },
     plate: 'private',
     upholstery: 'cloth',
-    lineup: [],
+    lineup: ['wrenmoor-common'],
   },
   {
     // Boxy, tall and armoured; round lamps in square bezels.
@@ -202,7 +202,7 @@ const LOOKS: readonly Omit<MakerLook, 'tier'>[] = [
     badge: { front: 'dark', rear: 'dark', frontM: 0.1, rearM: 0.09 },
     plate: 'private',
     upholstery: 'leather',
-    lineup: [],
+    lineup: ['ironvale-ridge', 'ironvale-furrow'],
   },
   {
     // Long, quiet and polished; one thin horizon line nose and tail.
@@ -249,7 +249,7 @@ const LOOKS: readonly Omit<MakerLook, 'tier'>[] = [
     badge: { front: 'dark', rear: 'dark', frontM: 0.07, rearM: 0.07 },
     plate: 'private',
     upholstery: 'suede',
-    lineup: [],
+    lineup: ['arrowmere-fletch'],
   },
   {
     // A wing on wheels; talon slashes, a single ice-blue line behind.

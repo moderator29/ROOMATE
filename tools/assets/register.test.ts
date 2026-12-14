@@ -8,7 +8,15 @@ import {
   type AssetEntry,
   type InboxEntry,
 } from '../../packages/shared/src/assetRegister.ts';
+import {
+  CREDITS_HEADING,
+  appendAssetsCsv,
+  appendCredit,
+  assetsCsvRow,
+  csvField,
+} from './bookkeeping.ts';
 import { foldBatch } from './fold.ts';
+import { intakeRefusal } from './intake-gate.ts';
 import { PipelineError, applyStatus } from './pipeline.ts';
 
 const ON = '2026-12-14';
@@ -266,6 +274,53 @@ describe('the approval rule', () => {
   });
 });
 
+describe('a conditional approval', () => {
+  const request = {
+    status: 'shortlisted',
+    by: MAIN_COORDINATOR,
+    why: 'CONDITIONAL APPROVE as a base, not as-is.',
+    conditions: 'Rework the nose; the file is not fetched yet.',
+    lane: 'lane-30',
+    on: ON,
+  } as const;
+
+  it('is recorded at Shortlisted, by the main coordinator, with its conditions', () => {
+    const next = applyStatus(registered({ status: 'shortlisted' }), request);
+    expect(next.status).toBe('shortlisted');
+    expect(next.decision.verdict).toBe('conditional-approve');
+    expect(next.decision.conditions).toContain('Rework the nose');
+    expect(next.decision.assignedLane).toBe('lane-30');
+    expect(next.decision.approvedBy).toBeNull();
+    expect(checkRegister({ version: 1, assets: [next] }, present)).toEqual([]);
+  });
+
+  it('cannot be given by a lane', () => {
+    expect(() => applyStatus(registered(), { ...request, by: 'lane-30' })).toThrow(PipelineError);
+  });
+
+  it('is still refused by the intake', () => {
+    const next = applyStatus(
+      registered({ candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' }),
+      request,
+    );
+    expect(intakeRefusal(next, present)).toContain(
+      'conditionally approved, which is not an approval',
+    );
+  });
+
+  it('is cleared by the real approval', () => {
+    const conditional = applyStatus(registered(), request);
+    const approved = applyStatus(conditional, {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Conditions met',
+      on: ON,
+    });
+    expect(approved.decision.verdict).toBeNull();
+    expect(approved.decision.conditions).toBeNull();
+  });
+});
+
 describe('the guard', () => {
   it('fails a hand-edited approval that does not name the main coordinator', () => {
     const forged: AssetEntry = {
@@ -331,5 +386,93 @@ describe('helpers', () => {
     expect(sourceKey('https://www.Example.org/a/x/?utm=1#top')).toBe(
       sourceKey('http://example.org/a/x'),
     );
+  });
+});
+
+describe('the intake gate', () => {
+  const withFile = { candidateFile: 'assets/gallery/candidates/park-bench/park-bench.glb' };
+
+  it('refuses everything a lane can set', () => {
+    for (const status of ['discovered', 'shortlisted', 'under-review'] as const) {
+      expect(intakeRefusal(registered({ ...withFile, status }), present)).toContain(
+        'Only an asset approved by the main coordinator',
+      );
+    }
+  });
+
+  it('lets an approved candidate with a file through', () => {
+    const approved = applyStatus(registered(withFile), {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Four angles, licence read',
+      on: ON,
+    });
+    expect(intakeRefusal(approved, present)).toBeNull();
+    expect(intakeRefusal(approved, () => false)).toContain('no candidate file');
+  });
+
+  it('refuses a forged approval and a licence that forbids modification', () => {
+    const forged: AssetEntry = { ...registered(withFile), status: 'approved' };
+    expect(intakeRefusal(forged, present)).toContain('no approval by the main coordinator');
+    const fixed = applyStatus(
+      registered({ ...withFile, licence: { ...candidate().licence, modification: false } }),
+      { status: 'approved', by: MAIN_COORDINATOR, why: 'ok', on: ON },
+    );
+    expect(intakeRefusal(fixed, present)).toContain('does not allow modification');
+  });
+});
+
+describe('the bookkeeping', () => {
+  const approved = (): AssetEntry =>
+    applyStatus(registered(), {
+      status: 'approved',
+      by: MAIN_COORDINATOR,
+      why: 'Four angles, licence read',
+      on: ON,
+    });
+  const output = {
+    file: 'apps/client/public/assets/gallery/park-bench/park-bench.glb',
+    notes: '1,200 triangles, 90 kB',
+  };
+
+  it('logs a file once in ASSETS.csv, with the approval', () => {
+    const header = 'file,source,licence,author,tool,date,notes\n';
+    const row = assetsCsvRow(approved(), output, 'tools/assets/intake.ts', ON);
+    const once = appendAssetsCsv(header, [row]);
+    expect(once).toContain('approved by main-coordinator on 2026-12-14');
+    expect(
+      once
+        .split('\n')[1]
+        ?.startsWith(`${output.file},https://example.org/a/park-bench,CC0 1.0,A. Maker,`),
+    ).toBe(true);
+    expect(appendAssetsCsv(once, [row])).toBe(once);
+  });
+
+  it('quotes a field with a comma', () => {
+    expect(csvField('a, "b"')).toBe('"a, ""b"""');
+    expect(csvField('plain')).toBe('plain');
+  });
+
+  it('adds a credit under one heading, once', () => {
+    const start = '# Credits\n\n## Sound\n\n- a sound\n';
+    const once = appendCredit(start, approved());
+    expect(once).toContain(CREDITS_HEADING);
+    expect(once).toContain(
+      '**Park bench** by A. Maker (Example Library) — CC0 1.0, no credit required',
+    );
+    expect(appendCredit(once, approved())).toBe(once);
+    const other: AssetEntry = {
+      ...approved(),
+      name: 'Lamp',
+      source: { ...approved().source, url: 'https://example.org/a/lamp' },
+      licence: {
+        ...approved().licence,
+        name: 'CC BY 4.0',
+        attribution: 'Lamp by A. Maker, CC BY 4.0',
+      },
+    };
+    const twice = appendCredit(once, other);
+    expect(twice.match(/## Models and textures/g)).toHaveLength(1);
+    expect(twice).toContain('**credit required**: Lamp by A. Maker, CC BY 4.0');
   });
 });

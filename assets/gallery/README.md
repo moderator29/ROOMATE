@@ -143,6 +143,19 @@ A register entry is the candidate above, without `note`, plus:
 
 `integrationStatus` is `not-started`, `in-progress`, `integrated` or `verified`.
 
+`decision.verdict` and `decision.conditions` record a **conditional approval**: the main
+coordinator wants the candidate, on conditions. It is not an approval. The status stays
+`shortlisted`, `assignedLane` names the lane it is meant for, and the intake refuses it until
+the conditions are met and the coordinator runs the real approval:
+
+```bash
+pnpm assets:status <id> shortlisted --by main-coordinator --lane lane-30 \
+  --why "<the decision, in the coordinator's words>" --conditions "<what must happen first>"
+```
+
+`productionFiles` lists what the intake wrote under `apps/client/public/assets/`. It is empty
+until the intake has run, and the guard fails if an unapproved candidate has any.
+
 ## The commands
 
 ```bash
@@ -163,3 +176,28 @@ name, the page it was read on, the date, who read it) and `preview/`. Only CC0
 files, or files whose licence allows it, are downloaded here, for review only.
 Keep the repository lean: no file over 25 MB; say so in `qualityNotes` and leave
 `candidateFile` as `null` when a file is too large to commit.
+
+## The intake, and the contract with Lane 23
+
+`pnpm assets:intake <id>` is three steps. The gate: it refuses unless the candidate is
+Approved or Assigned with the main coordinator's approval on record, the licence allows
+commercial use, modification and serving to a browser, and the candidate file is in the
+repository. The hand-over: it runs Lane 23's intake script, which owns validation,
+simplification, LODs, KTX2 and meshopt. The bookkeeping: a row per written file in
+`ASSETS.csv`, the credit in `CREDITS.md`, and `productionFiles` on the register entry.
+
+What the wrapper asks of Lane 23's script:
+
+```bash
+tsx <script> --in <candidate.glb> --out-dir apps/client/public/assets/<folder> --id <id> --json
+```
+
+- exit code 0 only when every check and budget passed and the files are written;
+- the last line of stdout is one JSON object:
+  `{ "files": [{ "file": "<repository path>", "notes": "<triangles, bytes, LOD, texture format>" }] }`;
+- every reported file is under `apps/client/public/assets/`;
+- it writes nothing to `ASSETS.csv`, `CREDITS.md` or the register: the wrapper does, so the
+  approval is recorded in one place.
+
+The script is looked for at the paths in `INTAKE_SCRIPTS` in `tools/assets/intake.ts`, or at
+`ROOMATE_INTAKE_SCRIPT`.

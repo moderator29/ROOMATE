@@ -29,6 +29,11 @@ export interface StatusRequest {
   readonly lane?: string | undefined;
   /** Who read the licence on the page, when it is being recorded. */
   readonly licenceVerifiedBy?: string | undefined;
+  /**
+   * With status `shortlisted`, by the main coordinator: a conditional
+   * approval. What must happen before it becomes an approval.
+   */
+  readonly conditions?: string | undefined;
 }
 
 export class PipelineError extends Error {}
@@ -43,7 +48,15 @@ export function applyStatus(entry: AssetEntry, request: StatusRequest): AssetEnt
   const byCoordinator = by === MAIN_COORDINATOR;
   if (by.trim() === '') refuse('Say who is deciding with --by.');
   if (why.trim() === '') refuse('Say why with --why. Every decision is recorded with its reason.');
-  if (status === from) refuse(`${entry.id} is already "${STATUS_LABELS[from]}".`);
+  const conditional = request.conditions !== undefined;
+  if (conditional && (status !== 'shortlisted' || !byCoordinator)) {
+    refuse(
+      'A conditional approval is the main coordinator setting "shortlisted" with --conditions.',
+    );
+  }
+  if (status === from && !conditional) {
+    refuse(`${entry.id} is already "${STATUS_LABELS[from]}".`);
+  }
 
   const decision = {
     ...entry.decision,
@@ -51,6 +64,9 @@ export function applyStatus(entry: AssetEntry, request: StatusRequest): AssetEnt
     on,
     why,
     licenceVerifiedBy: request.licenceVerifiedBy ?? entry.decision.licenceVerifiedBy,
+    // A verdict belongs to the decision it was given with; any new decision replaces it.
+    verdict: null as AssetEntry['decision']['verdict'],
+    conditions: null as string | null,
   };
 
   switch (status) {
@@ -116,6 +132,12 @@ export function applyStatus(entry: AssetEntry, request: StatusRequest): AssetEnt
       decision.approvedOn = null;
       decision.assignedLane = null;
       decision.integrationStatus = 'not-started';
+      if (conditional) {
+        decision.verdict = 'conditional-approve';
+        decision.conditions = request.conditions ?? null;
+        // The lane it is meant for, so that lane can prepare; it is not assigned yet.
+        decision.assignedLane = request.lane ?? null;
+      }
       break;
     }
   }

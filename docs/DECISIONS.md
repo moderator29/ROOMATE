@@ -2239,6 +2239,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 29, the sound catalogue (`docs/design/SOUND-CATALOGUE.md`)
+
+- **14 Dec · The catalogue is content data keyed by the sound names.**
+  - What: `SOUND_CATALOGUE` in `packages/content/src/sound/` has one entry per name in `AUDIO_LEVELS` (kind, bus, when, where, how often, source, `reward`). Tests hold it to the files on disk and to the licence in each `ASSETS.csv` row.
+  - Why: a list in a document drifts the day after it is written; a typed table that fails the build cannot.
+- **14 Dec · Every district gets a distinct night bed; the day bed hands over rather than turning down.**
+  - What: Market Row's night is its own recording (`toneRowNight`), Fairlight Square's too (`toneSquareNight`). Across 20:00–22:30 the night bed rises and the day bed drops to 35 % of itself (`NIGHT_BED`), and the reverse at dawn.
+  - Why: the ruling of 14 December, "not the day bed played quieter". The floor keeps far traffic alive so the city never goes dead silent.
+- **14 Dec · Barefoot pads are the default footstep; shoes only when worn.**
+  - What: `FOOTSTEP_SOUND.barefoot` for six surfaces (board, rug, tile, stone, tarmac, grass), cut from CC0 barefoot recordings. The shoe recordings stay for when Lane 3 / Lane 6 hand over the footwear state.
+  - Why: barefoot by default is the founder's rule; the old steps were shoes on every floor.
+- **14 Dec · The Settings volume preview plays a knock, not a coin.**
+  - What: one word in `SettingsScreen.tsx`.
+  - Why: a coin means money moved. A money sound with no transaction breaks the reward rule. Whether a volume preview may make a sound at all (it is a control) is left to the founder; the preview is the one control whose job is to be heard.
+- **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").

@@ -21,6 +21,7 @@ import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { loopSound, setSoundGain, stopSound } from './bus.ts';
 import { marketGain, rainGain, streetGain } from './cityTone.ts';
+import { dayShare } from './placeTone.ts';
 
 /** Milliseconds between readings. The curve moves over hours, not frames. */
 const INTERVAL_MS = 500;
@@ -65,7 +66,8 @@ export function useCityTone(): void {
       const clock = useGameStore.getState().clock;
       const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
       const weather = weatherOnDay(MARKET_ROW.seed, clock.day);
-      const target = streetGain(hour, weather.density);
+      // After dark the Row's night bed takes over (`useOutdoorTone`, Lane 29).
+      const target = streetGain(hour, weather.density) * dayShare(hour);
       gain.current += (target - gain.current) * EASE;
       setSoundGain('toneStreet', gain.current);
       /*

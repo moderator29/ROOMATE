@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "audio:sounds": "tsx tools/audio/make-sounds.ts",
+    "audio:library": "tsx tools/audio/import-library.ts",
     "brand:icons": "tsx tools/brand/make-icons.ts",
     "portraits": "tsx tools/portraits/render-portraits.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts",

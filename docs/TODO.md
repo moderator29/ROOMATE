@@ -400,10 +400,19 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 Every item ends in something a player or a lane uses, not only a backend.
 
 1. [x] The intake script and its interface doc for Lane 34 — **Tested** (below).
-2. [ ] LODs and stand-ins on the measured offenders: the 44-triangle instanced mesh at
-       about 3,100 copies, the lathe mesh at about 464, the two 2,500-copy boxes, and the
-       Mend's raccoons. Quality first: no pop or blob visible in a frame, proved by a
-       recorded walk at 844x390 by day and night — **Not started** (Lane 23).
+2. [~] LODs and stand-ins on the measured offenders — **In progress** (Lane 23). - [x] Every raccoon's far levels, fetched on demand, bound to his own bones —
+   **Tested**: `characterLod.test.ts`, `characterLods.test.ts`, identity sheets
+   `docs/screens/perf/character-lods/` (Boss at four sizes beside the approved
+   sheet, every model at desktop), walk sheets `docs/screens/perf/lod-walk-day.jpg`
+   and `-night.jpg` (`tests/e2e/lane23-lod-walk.spec.ts`). Mend ward 354,000 to
+   about 276,000 triangles, 104 to 77 MB of textures. - [x] District culled by 60 m tile — **Tested**: `tiles.test.ts`; Market Row about
+   450,000 to about 300,000 triangles, square 306,000 to 183,000, Mend front
+   330,000 to 204,000; draw calls 34 to 68. - [ ] The fleet's tyres: 120-triangle lathe at 464 copies (56,000), drawn for every
+   car in the district in one mesh. Needs Lane 12 (fleet): a cheaper far wheel or
+   per-tile fleet batches. - [ ] Far blocks' chamfered chunk to a plain box past 110 m (small win today: the
+   whole of Market Row is inside the mid band from its centre). - [ ] Mend desk is still 303,000 triangles: 14 raccoons inside 9 m, each drawn twice
+   (shadow pass). Owner: Lane 23 with Lane 22 (how many staff stand in one view)
+   and Lane 2 (a cheaper shadow pass for characters).
 3. [ ] Crowd detail by distance (R-37) with Lane 17: skinned near, vertex-animated middle,
        cards far, cross-faded — **Not started**.
 4. [ ] District streaming behind the travel transition, with prefetch on "Go here"

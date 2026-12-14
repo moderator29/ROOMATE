@@ -3,7 +3,8 @@
  *
  *   pnpm asset:intake <source.glb|.gltf> --kind <kind> --name <id> --out <dir> \
  *     --licence <SPDX> --source-url <download page> --author <name> \
- *     [--title <text>] [--credit <text>] [--hero] [--no-ktx2] [--dry-run] [--no-log]
+ *     [--title <text>] [--credit <text>] [--hero] [--levels lod1,lod2] [--no-clips]
+ *     [--colour etc1s|uastc] [--no-ktx2] [--dry-run] [--no-log]
  *
  * It cleans the model, simplifies each level to its kind's triangle budget
  * (`packages/content/src/perf/assetBudgets.ts`), merges what can be drawn
@@ -109,13 +110,29 @@ async function main(): Promise<void> {
   const hero = args.flags.has('hero');
   if (hero && budget.levels.hero === undefined)
     fail(`--hero is for vehicles; ${kind} has no hero level.`);
-  const levels: readonly AssetLevel[] = hero
+  const allLevels: readonly AssetLevel[] = hero
     ? ['hero', 'lod0', 'lod1', 'lod2']
     : ['lod0', 'lod1', 'lod2'];
+  /* `--levels lod1,lod2` writes only those: the far levels for a model whose LOD0 is kept as it is. */
+  const asked = args.values
+    .get('levels')
+    ?.split(',')
+    .map((level) => level.trim());
+  const unknownLevel = asked?.find((level) => !allLevels.includes(level as AssetLevel));
+  if (unknownLevel !== undefined)
+    fail(`Unknown level "${unknownLevel}" in --levels: ${allLevels.join(', ')}.`);
+  const levels: readonly AssetLevel[] = asked === undefined ? allLevels : (asked as AssetLevel[]);
   const ktx2 = !args.flags.has('no-ktx2');
+  const colour = args.values.get('colour') ?? 'etc1s';
+  if (colour !== 'etc1s' && colour !== 'uastc') fail('--colour is etc1s or uastc.');
+  const noClips = args.flags.has('no-clips');
 
   const io = await createIO();
   const original = await io.read(source);
+  if (noClips) {
+    /* Far levels that borrow the LOD0 skeleton and mixer at run time carry no clips of their own. */
+    for (const animation of original.getRoot().listAnimations()) animation.dispose();
+  }
   await clean(original);
   const sourceTriangles = measure(original).triangles;
 
@@ -139,12 +156,13 @@ async function main(): Promise<void> {
     await merge(simplified, level);
     await resizeTextures(simplified, levelBudget.textureSize, ktx2 ? 'png' : 'webp');
     const measured = measure(simplified);
-    if (ktx2) await toKtx2(simplified);
+    if (ktx2) await toKtx2(simplified, colour);
     await compress(simplified);
     const data = await io.writeBinary(simplified);
     results.push({ ...judgeLevel(level, measured, levelBudget, data.byteLength), file, data });
   }
 
+  if (results.length === 0) fail('No level to write: check --levels.');
   const totalBytes = results.reduce((sum, result) => sum + result.bytes, 0);
   const pass = results.every((result) => result.pass) && totalBytes <= budget.downloadBytes;
   const report: IntakeReport = {

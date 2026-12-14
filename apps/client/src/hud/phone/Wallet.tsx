@@ -35,7 +35,7 @@ export function Wallet({ onOpenJar }: WalletProps): React.JSX.Element {
     <div className={styles.wallet} data-testid="phone-wallet">
       <p className={styles.balanceLabel}>{t('phone.wallet.balance')}</p>
       <p className={styles.balance} data-testid="phone-balance">
-        <Coins size={20} strokeWidth={2.6} aria-hidden />
+        <Coins size={18} strokeWidth={2} aria-hidden />
         {formatCoins(balance)}
       </p>
       <p className={styles.rent} data-rent={days <= 1 ? 'soon' : undefined}>
@@ -51,7 +51,7 @@ export function Wallet({ onOpenJar }: WalletProps): React.JSX.Element {
           <span className={styles.rowTitle}>{t('phone.wallet.open')}</span>
           <span className={styles.rowLine}>{t('phone.wallet.ledger')}</span>
         </span>
-        <ArrowUpRight size={18} strokeWidth={2.6} aria-hidden />
+        <ArrowUpRight size={18} strokeWidth={2} aria-hidden />
       </button>
     </div>
   );

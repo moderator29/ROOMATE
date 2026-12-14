@@ -34,7 +34,7 @@ import { BulbOutline } from './kit/BulbOutline.tsx';
 import { atFront, frontFrame } from './kit/frontFrame.ts';
 import { Searchlights } from './kit/Searchlights.tsx';
 import { SignPlane } from './kit/SignPlane.tsx';
-import { bladeSign, boardSign, nameSign, posterSheet } from './kit/signs.ts';
+import { bladeSign, boardSign, doorwayGlow, nameSign, posterSheet } from './kit/signs.ts';
 import { VenueSignage } from './kit/VenueSignage.tsx';
 import type { Placement } from './Instances.tsx';
 import { ARCH } from './layout.ts';
@@ -106,6 +106,7 @@ export function VenueFronts({ night, open, day, seed, headline }: FrontsProps): 
         small.palette.secondary,
       ),
       posters: posterSheet(weekPosters(day, seed)),
+      doorway: doorwayGlow(deep.palette.accent, deep.palette.secondary),
     };
   }, [day, seed, small, thin, deep]);
   useEffect(
@@ -129,7 +130,16 @@ export function VenueFronts({ night, open, day, seed, headline }: FrontsProps): 
         emissiveIntensity: lit(SMALL_HOURS) > 0 ? 0.3 : 0,
         side: DoubleSide,
       }),
-      opening: new MeshBasicMaterial({ color: lit(DEEP_END) > 0 ? '#2a0c22' : '#0c0d10' }),
+      opening: new MeshBasicMaterial({
+        map: signs.doorway.texture,
+        color: new Color(1, 1, 1).multiplyScalar(lit(DEEP_END) > 0 ? 1.25 : 0.25),
+        toneMapped: lit(DEEP_END) <= 0,
+      }),
+      bracket: new MeshLambertMaterial({ color: '#2b2e34' }),
+      frameEdge: new MeshBasicMaterial({
+        color: new Color('#c9cfdb').multiplyScalar(isNight ? 1.6 : 0.8),
+        toneMapped: !isNight,
+      }),
       metal: new MeshLambertMaterial({ color: '#25282e' }),
       shutter: new MeshLambertMaterial({ color: '#8a8d92' }),
       glassRail: new MeshLambertMaterial({
@@ -149,7 +159,7 @@ export function VenueFronts({ night, open, day, seed, headline }: FrontsProps): 
       }),
       screen: new MeshLambertMaterial({ color: '#0b0b0d' }),
     }),
-    [isNight, open, small, deep],
+    [isNight, open, small, deep, signs],
   );
   useEffect(
     () => () => {
@@ -320,13 +330,47 @@ export function VenueFronts({ night, open, day, seed, headline }: FrontsProps): 
       )}
 
       {/* The gable tower's event screen, and the sign in the lane's arch. */}
-      <mesh material={mats.screen} position={[7, 24, -63.85]}>
+      {/* The screen hangs on a steel frame bolted to the gable: rails, brackets, a ledge. */}
+      <mesh material={mats.screen} position={[7, 24, -63.55]}>
         <boxGeometry args={[21, 12.6, 0.3]} />
       </mesh>
+      {[17.5, 30.5].map((y) => (
+        <mesh key={y} material={mats.bracket} position={[7, y, -63.6]}>
+          <boxGeometry args={[22.2, 0.4, 0.8]} />
+        </mesh>
+      ))}
+      {[-4, 1.5, 7, 12.5, 18].map((x) => (
+        <mesh key={x} material={mats.bracket} position={[x, 16.6, -63.4]} rotation={[0.7, 0, 0]}>
+          <boxGeometry args={[0.22, 2.2, 0.22]} />
+        </mesh>
+      ))}
+      {/* A lit edge round the frame, so the screen reads against the night sky. */}
+      {[
+        [7, 17.75, 22.2, 0.08],
+        [7, 30.25, 22.2, 0.08],
+      ].map(([x, y, w, h]) => (
+        <mesh
+          key={`edge-${String(y)}`}
+          material={mats.frameEdge}
+          position={[x ?? 0, y ?? 0, -63.18]}
+        >
+          <boxGeometry args={[w ?? 0, h ?? 0, 0.06]} />
+        </mesh>
+      ))}
+      {[-3.85, 17.85].map((x) => (
+        <mesh key={`edge-${String(x)}`} material={mats.frameEdge} position={[x, 24, -63.18]}>
+          <boxGeometry args={[0.08, 12.6, 0.06]} />
+        </mesh>
+      ))}
+      {[-3.6, 17.6].map((x) => (
+        <mesh key={x} material={mats.bracket} position={[x, 24, -63.6]}>
+          <boxGeometry args={[0.35, 13.4, 0.8]} />
+        </mesh>
+      ))}
       <SignPlane
         sign={signs.screen}
         width={20}
-        position={[7, 24, -63.65]}
+        position={[7, 24, -63.38]}
         lit={isNight ? 1 : 0.4}
         glow={1.5}
       />

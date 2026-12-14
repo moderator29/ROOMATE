@@ -110,13 +110,20 @@ export async function simplifyTo(document: Document, triangles: number): Promise
   if (before <= triangles) return document;
   /* A little under the budget, because the simplifier lands near its ratio, not on it. */
   const ratio = (triangles / before) * 0.97;
-  for (const error of ERRORS) {
-    const attempt = cloneDocument(document);
-    await attempt.transform(
-      simplify({ simplifier: MeshoptSimplifier, ratio, error, lockBorder: false }),
-      prune(),
-    );
-    if (countTriangles(attempt) <= triangles) return attempt;
+  /*
+   * Borders locked first, so open edges (a sleeve's hem, a cap's brim) keep
+   * their outline; only a model that cannot reach its budget with them held
+   * is simplified across them.
+   */
+  for (const lockBorder of [true, false]) {
+    for (const error of ERRORS) {
+      const attempt = cloneDocument(document);
+      await attempt.transform(
+        simplify({ simplifier: MeshoptSimplifier, ratio, error, lockBorder }),
+        prune(),
+      );
+      if (countTriangles(attempt) <= triangles) return attempt;
+    }
   }
   return null;
 }
@@ -175,11 +182,18 @@ export function encodingFor(slots: readonly string[]): 'colour' | 'normal' | 'da
 
 /**
  * Every texture to KTX2 (Basis Universal), per slot: colour maps as ETC1S
- * in sRGB, the smallest on the wire; normal maps as UASTC in linear space,
+ * in sRGB, the smallest on the wire (or UASTC, see `ColourMode`); normal maps as UASTC in linear space,
  * because ETC1S blocks show on a normal; data maps (roughness, metalness,
  * occlusion) as ETC1S in linear space. Mipmaps are generated.
  */
-export async function toKtx2(document: Document): Promise<void> {
+/**
+ * How colour maps are encoded. `etc1s` is the smallest on the wire; `uastc`
+ * keeps fine detail (fur, print, faces) at about four times the download
+ * and the same GPU memory, for a model seen close up.
+ */
+export type ColourMode = 'etc1s' | 'uastc';
+
+export async function toKtx2(document: Document, colour: ColourMode = 'etc1s'): Promise<void> {
   const textures = document.getRoot().listTextures();
   if (textures.length === 0) return;
   for (const texture of textures) {
@@ -189,11 +203,11 @@ export async function toKtx2(document: Document): Promise<void> {
     const encoded = await encodeToKTX2(image, {
       imageDecoder: decode,
       generateMipmap: true,
-      isUASTC: encoding === 'normal',
+      isUASTC: encoding === 'normal' || (encoding === 'colour' && colour === 'uastc'),
       isNormalMap: encoding === 'normal',
       isPerceptual: encoding === 'colour',
       isSetKTX2SRGBTransferFunc: encoding === 'colour',
-      needSupercompression: encoding === 'normal',
+      needSupercompression: encoding === 'normal' || (encoding === 'colour' && colour === 'uastc'),
       qualityLevel: 192,
       compressionLevel: 2,
     });

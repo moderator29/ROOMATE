@@ -28,6 +28,7 @@ import { Nameplates } from './Nameplates.tsx';
 import { PairChips } from './PairChips.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { HideHudKey } from './HideHudKey.tsx';
+import { HudSlot } from './HudSlot.tsx';
 import { useHudHidden } from './hudHidden.ts';
 import { StatusChip } from './StatusChip.tsx';
 import { QuestCard } from './QuestCard.tsx';
@@ -191,6 +192,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             <PhoneKey />
           </>
         )}
+        {/* Lane 24's copilot key, left of pause (`hudSlots.ts`). */}
+        {focused || hidden ? null : <HudSlot id="nosy" />}
         {focused ? null : <HideHudKey />}
         {hidden ? null : (
           <button

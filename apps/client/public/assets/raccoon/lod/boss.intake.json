@@ -1,0 +1,59 @@
+{
+  "name": "boss",
+  "kind": "character",
+  "source": "apps/client/public/assets/raccoon/boss.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "docs/refs/characters/boss-nochain.png",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "boss",
+    "credit": null
+  },
+  "sourceTriangles": 10463,
+  "levels": [
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 4957,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 512
+      },
+      "bytes": 169928,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/raccoon/lod/boss.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 2435,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2500,
+        "textureSize": 512
+      },
+      "bytes": 136036,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/raccoon/lod/boss.lod2.glb"
+    }
+  ],
+  "totalBytes": 305964,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-14"
+}

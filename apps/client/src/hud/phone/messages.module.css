@@ -1,0 +1,560 @@
+/*
+ * Messages: the list, a conversation, and starting one.
+ *
+ * Built for a phone held sideways (CLAUDE.md §3): the sheet is 390px tall
+ * at the main size, so the conversation fills the space between the phone's
+ * own header and a compose bar that never scrolls away. The player's own
+ * bubbles sit on the right in off-white; everyone else's on the left in
+ * charcoal. Every row clears 44px; no type under 14px.
+ */
+
+/* --- the conversation fills the screen and handles its own scrolling ------- */
+
+.fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--s-2);
+}
+
+/* --- list actions --------------------------------------------------------- */
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) 0;
+}
+
+.action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--phone-control);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-m);
+  background: var(--phone-raised);
+  color: var(--phone-text);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.actionPrimary {
+  border-color: var(--phone-primary);
+  background: var(--phone-primary);
+  color: var(--phone-primary-ink);
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: var(--phone-hover);
+  }
+
+  .actionPrimary:hover {
+    background: var(--phone-primary-hover);
+  }
+}
+
+.action:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.action:focus-visible,
+.row:focus-visible,
+.send:focus-visible,
+.iconKey:focus-visible,
+.retry:focus-visible {
+  outline: 2px solid var(--phone-focus);
+  outline-offset: 2px;
+}
+
+/* Design system v2: a control reads 38px but answers a 44px thumb. */
+.action::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--phone-control) - var(--touch-min)) / 2) 0;
+}
+
+/* --- rows: a thread or a contact ------------------------------------------ */
+
+.list {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) 0;
+}
+
+.section {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--phone-muted);
+  padding: var(--s-2) var(--s-2) var(--s-1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--phone-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--phone-raised);
+  }
+}
+
+.row:active {
+  background: var(--phone-raised);
+}
+
+.row[aria-pressed='true'] {
+  background: var(--phone-raised);
+}
+
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--phone-sunken);
+  color: var(--phone-muted);
+}
+
+.dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--phone-bg);
+  background: var(--phone-offline);
+}
+
+.dot[data-presence='online'] {
+  background: var(--c-jade);
+}
+
+.dot[data-presence='away'] {
+  background: var(--c-warn);
+}
+
+.dot[data-presence='asleep'] {
+  background: var(--c-violet);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.line {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--phone-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lineTyping {
+  color: var(--phone-accent);
+}
+
+.side {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--phone-muted);
+}
+
+.unread {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--phone-accent);
+  color: var(--phone-accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.tick {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--phone-line);
+  color: transparent;
+}
+
+.row[aria-pressed='true'] .tick {
+  background: var(--phone-accent);
+  border-color: var(--phone-accent);
+  color: var(--phone-accent-ink);
+}
+
+.note {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--phone-muted);
+  padding: var(--s-1) var(--s-2) var(--s-2);
+}
+
+/* --- a conversation ------------------------------------------------------- */
+
+.notice {
+  margin: 0 auto var(--s-2);
+  max-width: 92%;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-pill);
+  background: var(--phone-sunken);
+  color: var(--phone-muted);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  text-align: center;
+}
+
+.msgs {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.msg {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  max-width: 86%;
+}
+
+.msgMine {
+  justify-self: end;
+  justify-items: end;
+}
+
+.from {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--phone-muted);
+  padding: var(--s-1) var(--s-2) 0;
+}
+
+.bubble {
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
+  background: var(--phone-raised);
+  color: var(--phone-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+  animation: bubbleIn var(--dur-base) var(--ease) backwards;
+}
+
+.msgMine .bubble {
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-s) var(--radius-l);
+  background: var(--phone-mine);
+  color: var(--phone-mine-ink);
+}
+
+.msgFailed .bubble {
+  background: var(--phone-muted);
+  opacity: 0.8;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 0 var(--s-1);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--phone-muted);
+}
+
+.metaRead {
+  color: var(--phone-text);
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--c-coral);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
+  background: var(--phone-raised);
+}
+
+.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--phone-muted);
+  animation: typingDot var(--dur-pulse) var(--ease-io) infinite;
+}
+
+.typing span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.typing span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@keyframes typingDot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* --- the compose bar ------------------------------------------------------ */
+
+.compose {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border-top: 1px solid var(--phone-line);
+  background: var(--phone-bg);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--phone-control);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-l);
+  background: var(--phone-sunken);
+  color: var(--phone-text);
+  font-family: var(--font-text);
+  /* 16px stops iOS zooming the page when the field takes focus. */
+  font-size: max(16px, var(--t-body));
+  outline: none;
+  transition: box-shadow var(--dur-fast) var(--ease);
+}
+
+.field::placeholder {
+  color: var(--phone-muted);
+  opacity: 0.8;
+}
+
+.field:focus {
+  border-color: var(--phone-muted);
+}
+
+.field:disabled {
+  opacity: 0.5;
+}
+
+.count {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-warn);
+}
+
+.send,
+.iconKey {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: calc((var(--touch-min) - var(--phone-control)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--phone-primary);
+  background-clip: content-box;
+  color: var(--phone-primary-ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.iconKey {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--phone-text);
+}
+
+.send:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: var(--shadow-press);
+}
+
+.send:disabled {
+  background: var(--phone-raised);
+  color: var(--phone-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --- the conversation's header, inside the phone's own bar ----------------- */
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.whoText {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.groupField {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2);
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--phone-muted);
+}
+
+.refusal {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-coral);
+  padding: 0 var(--s-2);
+}
+
+.footer {
+  padding: var(--s-2);
+  border-top: 1px solid var(--phone-line);
+}
+
+.footer .action {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .typing span {
+    animation: none;
+  }
+}
+
+.actionQuiet {
+  background: transparent;
+  color: var(--c-coral);
+}
+
+/* --- an invitation, on top of the inbox ------------------------------------ */
+
+.inviteCard {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) var(--s-2) 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--phone-line);
+  border-radius: var(--radius-l);
+  background: var(--phone-raised);
+  animation: bubbleIn var(--dur-base) var(--ease) backwards;
+}
+
+.inviteHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.inviteButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}

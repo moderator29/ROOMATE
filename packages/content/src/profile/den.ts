@@ -234,6 +234,55 @@ export const DEN: readonly DenSection[] = [
     ],
   },
   {
+    /*
+     * Nosy, the helper (`docs/design/COPILOT.md` §8). The rows and their
+     * defaults are Lane 24's; the Den only draws them, and draws the
+     * section only while Nosy is in the game.
+     */
+    id: 'nosy',
+    title: 'Nosy',
+    note: 'What the helper may read to answer you.',
+    rows: [
+      {
+        id: 'nosyHints',
+        label: 'Hints',
+        hint: 'A quiet line when something is worth knowing.',
+        kind: 'switch',
+      },
+      {
+        id: 'nosyPlace',
+        label: 'Use where I am',
+        hint: 'For "near me" answers and ideas.',
+        kind: 'switch',
+      },
+      {
+        id: 'nosyMoney',
+        label: 'Use my money',
+        hint: 'Off: money answers stay general.',
+        kind: 'switch',
+      },
+      {
+        id: 'nosyWork',
+        label: 'Use my work',
+        hint: 'Shifts, papers and level, for job answers.',
+        kind: 'switch',
+      },
+      {
+        id: 'nosySmarter',
+        label: 'Smarter answers',
+        hint: 'Sends your question to our server to answer.',
+        kind: 'switch',
+      },
+      {
+        id: 'nosyHistory',
+        label: 'Keep history',
+        hint: 'Off: every chat starts clean.',
+        kind: 'switch',
+      },
+      { id: 'nosyClear', label: 'Clear history', kind: 'do', weight: 'asks' },
+    ],
+  },
+  {
     id: 'others',
     title: 'Other players',
     note: 'Nothing here costs coins, and nothing here is permanent except a block.',

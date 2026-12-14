@@ -129,7 +129,13 @@ describe('a typed line is tidied and judged', () => {
   });
 
   it('does not catch ordinary words that share letters', () => {
-    for (const line of ['I assume so', 'pass the scrubbing brush', 'classic flat']) {
+    for (const line of [
+      'I assume so',
+      'pass the scrubbing brush',
+      'classic flat',
+      'good night',
+      'Nightmare of a day',
+    ]) {
       expect(carriesBlocked(line), line).toBe(false);
     }
   });

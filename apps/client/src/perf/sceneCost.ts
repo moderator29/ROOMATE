@@ -64,6 +64,19 @@ export interface SceneCost {
    * graph, so before frustum culling and without shadow passes.
    */
   readonly heaviest: readonly HeavyMesh[];
+  /** Triangles in skinned meshes (characters), scene graph, before culling. */
+  readonly skinnedTriangles: number;
+  /** The textures holding the most memory, largest first. */
+  readonly largestTextures: readonly HeavyTexture[];
+}
+
+export interface HeavyTexture {
+  /** The texture's name, or its kind and size when it has none. */
+  readonly label: string;
+  readonly width: number;
+  readonly height: number;
+  readonly bytes: number;
+  readonly compressed: boolean;
 }
 
 export interface HeavyMesh {
@@ -285,6 +298,7 @@ export function sceneCost(
   let shadowLights = 0;
   let shadowMapBytes = 0;
   const heavy: HeavyMesh[] = [];
+  let skinnedTriangles = 0;
 
   if (isTexture(scene.background)) textures.add(scene.background);
   if (isTexture(scene.environment)) textures.add(scene.environment);
@@ -314,7 +328,10 @@ export function sceneCost(
       triangles: trianglesOf(drawable.geometry) * copies,
       copies,
     });
-    if (drawable.isSkinnedMesh === true) skinnedMeshes += 1;
+    if (drawable.isSkinnedMesh === true) {
+      skinnedMeshes += 1;
+      skinnedTriangles += trianglesOf(drawable.geometry);
+    }
     if (drawable.isInstancedMesh === true) {
       instancedMeshes += 1;
       instances += drawable.count ?? 0;
@@ -337,7 +354,25 @@ export function sceneCost(
   });
 
   let textureTotal = 0;
-  for (const texture of textures) textureTotal += textureBytes(texture);
+  const priced: HeavyTexture[] = [];
+  for (const texture of textures) {
+    const bytes = textureBytes(texture);
+    textureTotal += bytes;
+    const first: unknown = Array.isArray(texture.image)
+      ? (texture.image as unknown[])[0]
+      : texture.image;
+    const { width, height } = sizeOf(first);
+    const compressed =
+      (texture as Texture & { isCompressedTexture?: boolean }).isCompressedTexture === true;
+    const kind = Array.isArray(texture.image) ? 'cube' : compressed ? 'compressed' : 'image';
+    priced.push({
+      label: texture.name !== '' ? texture.name : kind,
+      width,
+      height,
+      bytes,
+      compressed,
+    });
+  }
 
   return {
     textures: textures.size,
@@ -352,6 +387,8 @@ export function sceneCost(
     skinnedMeshes,
     lights,
     shadowLights,
+    skinnedTriangles,
+    largestTextures: priced.sort((a, b) => b.bytes - a.bytes).slice(0, HEAVIEST),
     heaviest: heavy.sort((a, b) => b.triangles - a.triangles).slice(0, HEAVIEST),
   };
 }

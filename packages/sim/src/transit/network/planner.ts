@@ -73,6 +73,12 @@ export interface JourneyPlanOptions {
   /** Capped fares already paid today, for the day cap. */
   readonly spentTodayMinor?: number;
   readonly cls?: TailwayClass;
+  /**
+   * How far a walk is, in metres: the map passes its street router so one
+   * measure applies everywhere. Defaults to the straight line times
+   * `JOURNEY_TUNING.walkDetour`.
+   */
+  readonly walkMetres?: (from: CityPoint, to: CityPoint) => number;
 }
 
 /** Metres walked between two points: streets are not straight lines. */
@@ -85,8 +91,15 @@ export function tailwayWalkMinutes(metres: number): number {
   return Math.ceil(metres / ((JOURNEY_TUNING.walkKph * 1000) / 60));
 }
 
-function walkLeg(from: CityPoint, to: CityPoint): WalkLeg {
-  const metres = tailwayWalkMetres(from, to);
+/** Metres on foot between two city points: the map's street router, or the default. */
+export type WalkMeasure = (from: CityPoint, to: CityPoint) => number;
+
+function walkLeg(
+  from: CityPoint,
+  to: CityPoint,
+  measure: WalkMeasure = tailwayWalkMetres,
+): WalkLeg {
+  const metres = Math.max(0, Math.round(measure(from, to)));
   return { kind: 'walk', from, to, metres, minutes: tailwayWalkMinutes(metres) };
 }
 
@@ -224,11 +237,17 @@ const SEARCHES: readonly (ReadonlySet<TailwayMode> | null)[] = [
 ];
 
 /** Open stops within the walking reach of a point, nearest first. */
-export function tailwayStopsNear(point: CityPoint): readonly TailwayStop[] {
+export function tailwayStopsNear(
+  point: CityPoint,
+  measure: WalkMeasure = tailwayWalkMetres,
+): readonly TailwayStop[] {
+  /* No walk is shorter than the straight line, so that cut comes first and is cheap. */
   return OPEN_STOPS.filter(
-    (stop) => tailwayWalkMetres(point, stop.at) <= JOURNEY_TUNING.maxAccessMetres,
+    (stop) =>
+      Math.hypot(stop.at.x - point.x, stop.at.z - point.z) <= JOURNEY_TUNING.maxAccessMetres,
   )
-    .map((stop) => ({ stop, metres: tailwayWalkMetres(point, stop.at) }))
+    .map((stop) => ({ stop, metres: measure(point, stop.at) }))
+    .filter((entry) => entry.metres <= JOURNEY_TUNING.maxAccessMetres)
     .sort((a, b) => a.metres - b.metres || a.stop.id.localeCompare(b.stop.id))
     .map((entry) => entry.stop);
 }
@@ -237,12 +256,13 @@ export function tailwayStopsNear(point: CityPoint): readonly TailwayStop[] {
 function bestTo(
   reach: ReadonlyMap<string, Label>,
   to: CityPoint,
+  measure: WalkMeasure,
 ): { legs: readonly JourneyLeg[]; arrives: number } | null {
   let found: { legs: readonly JourneyLeg[]; arrives: number } | null = null;
-  for (const stop of tailwayStopsNear(to)) {
+  for (const stop of tailwayStopsNear(to, measure)) {
     const label = reach.get(stop.id);
     if (label === undefined || label.rides === 0) continue;
-    const out = walkLeg(stop.at, to);
+    const out = walkLeg(stop.at, to, measure);
     const arrives = label.arrives + out.minutes;
     if (found === null || arrives < found.arrives) {
       found = { legs: out.metres > 0 ? [...label.legs, out] : label.legs, arrives };
@@ -294,7 +314,8 @@ export function planJourneys(
   minute: number,
   options: JourneyPlanOptions = {},
 ): readonly JourneyOption[] {
-  const walking = walkLeg(from, to);
+  const measure = options.walkMetres ?? tailwayWalkMetres;
+  const walking = walkLeg(from, to, measure);
   const walkTime = walking.minutes;
   const walk: JourneyOption = {
     mode: 'walk',
@@ -307,8 +328,8 @@ export function planJourneys(
     recommended: false,
   };
 
-  const origins: Origin[] = tailwayStopsNear(from).map((stop) => {
-    const leg = walkLeg(from, stop.at);
+  const origins: Origin[] = tailwayStopsNear(from, measure).map((stop) => {
+    const leg = walkLeg(from, stop.at, measure);
     return {
       stopId: stop.id,
       label: {
@@ -322,7 +343,7 @@ export function planJourneys(
   const rides: JourneyOption[] = [];
   const seen = new Set<string>();
   for (const modes of SEARCHES) {
-    const found = bestTo(tailwayReach(origins, modes), to);
+    const found = bestTo(tailwayReach(origins, modes), to, measure);
     if (found === null) continue;
     const option = optionOf(found.legs, found.arrives, minute, options);
     if (option === null) continue;

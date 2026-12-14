@@ -140,9 +140,6 @@ export function SettingsScreen(): React.JSX.Element {
       playSound('knock');
     });
   };
-  const knockOnKey = (event: React.KeyboardEvent): void => {
-    if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') knock();
-  };
 
   return (
     <ScreenSheet
@@ -231,30 +228,28 @@ export function SettingsScreen(): React.JSX.Element {
             <div className={styles.section} key="sound">
               <Panel title={t('settings.sound.heading')}>
                 <div className={styles.group}>
-                  <div onPointerUp={knock} onKeyUp={knockOnKey}>
-                    <Slider
-                      label={t('settings.audio.master')}
-                      icon={<Speaker size={18} strokeWidth={2.4} />}
-                      value={settings.masterVolume}
-                      disabled={settings.muted}
-                      onChange={(value) => {
-                        setSetting('masterVolume', value);
-                      }}
-                      testId="master-volume"
-                    />
-                  </div>
-                  <div onPointerUp={knock} onKeyUp={knockOnKey}>
-                    <Slider
-                      label={t('settings.sound.effects')}
-                      icon={<Volume2 size={18} strokeWidth={2.4} />}
-                      value={settings.soundVolume}
-                      disabled={settings.muted}
-                      onChange={(value) => {
-                        setSetting('soundVolume', value);
-                      }}
-                      testId="sound-volume"
-                    />
-                  </div>
+                  <Slider
+                    label={t('settings.audio.master')}
+                    icon={<Speaker size={18} strokeWidth={2.4} />}
+                    value={settings.masterVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('masterVolume', value);
+                    }}
+                    onRelease={knock}
+                    testId="master-volume"
+                  />
+                  <Slider
+                    label={t('settings.sound.effects')}
+                    icon={<Volume2 size={18} strokeWidth={2.4} />}
+                    value={settings.soundVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('soundVolume', value);
+                    }}
+                    onRelease={knock}
+                    testId="sound-volume"
+                  />
                   <Slider
                     label={t('settings.sound.music')}
                     icon={<Music size={18} strokeWidth={2.4} />}
@@ -272,6 +267,11 @@ export function SettingsScreen(): React.JSX.Element {
                     disabled={settings.muted}
                     onChange={(value) => {
                       setSetting('ambienceVolume', value);
+                    }}
+                    onRelease={() => {
+                      void unlockAudio().then(() => {
+                        playSound('creak');
+                      });
                     }}
                     testId="ambience-volume"
                   />

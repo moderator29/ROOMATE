@@ -1,0 +1,43 @@
+/**
+ * Named places in the HUD another lane can fill without editing the HUD.
+ *
+ * Lane 5 owns where a slot is and how big it may be; the lane that fills it
+ * owns what is in it. A slot is empty until something registers, so the
+ * layout is the same with or without the feature behind it.
+ *
+ * - `nosy`: one key in the top-right status cluster, left of pause, for
+ *   Lane 24's copilot (`docs/design/COPILOT.md` §2). It is drawn at `--key`
+ *   and keeps its own 44 px reach; the HUD hides it while the buttons are
+ *   put away and while somebody is at the door.
+ *
+ * Fill one with `registerHudSlot('nosy', NosyKey)` once, at start-up; take
+ * it back with the function that returns.
+ */
+
+import type { ComponentType } from 'react';
+import { create } from 'zustand';
+
+export type HudSlotId = 'nosy';
+
+interface HudSlots {
+  readonly slots: Partial<Record<HudSlotId, ComponentType>>;
+}
+
+const useHudSlots = create<HudSlots>(() => ({ slots: {} }));
+
+export function registerHudSlot(id: HudSlotId, component: ComponentType): () => void {
+  useHudSlots.setState((state) => ({ slots: { ...state.slots, [id]: component } }));
+  return () => {
+    useHudSlots.setState((state) => {
+      if (state.slots[id] !== component) return state;
+      const next = { ...state.slots };
+      delete next[id];
+      return { slots: next };
+    });
+  };
+}
+
+/** What fills a slot now, or null while it is empty. */
+export function useHudSlot(id: HudSlotId): ComponentType | null {
+  return useHudSlots((state) => state.slots[id] ?? null);
+}

@@ -2085,6 +2085,21 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
   - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
+## 14 December 2026, night: Lane 4 phone rulings
+
+- **The phone is a neutral graphite device.**
+  - What: near-black and charcoal surfaces, off-white bubbles for the player's own lines, white for the primary action with black ink; place colour may tint accents through the phone's own variables, never its surfaces. No gold in the phone except money earned.
+  - Why: the 19:00 ruling (neutral base, gold only for things earned, no yellow brand accent).
+- **A group is either roommates or players, never both.**
+  - What: cast groups live on the phone; player groups live on the server for as long as the room does.
+  - Why: the cast answers from the phone's own reply books, players through the server. Mixing them would mean a cast line the other players never see, which is a lie about the group.
+- **"Good night" is not a slur.**
+  - What: the chat floor's folded stem matched "night". An allowlist of night words now passes; tests prove "good night" and "Nightmare of a day" get through.
+  - Why: a group called "Pizza night" was refused as unkind. The floor must not punish ordinary words.
+- **A reply counts as read.**
+  - What: when a player answers, the sender's earlier messages turn to read even if the read mark was lost on the way.
+  - Why: an answer is proof they saw it, and a lost mark should not leave the sender guessing.
+
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
 - **R-26. The 28% resting-framing floor is retired.**
@@ -2324,6 +2339,12 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
 - **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
 
+- **Every character has two far levels, and the approved model is never rewritten** (Lane 23, item 2).
+  - What: `pnpm asset:character-lods` writes `lod/<id>.lod1.glb` (about 4,850 triangles) and `lod/<id>.lod2.glb` (about 2,450), 512 px KTX2 (ETC1S), no clips, for all 23 character models. At run time (`apps/client/src/perf/characterLod.ts`) they are bound to the raccoon's own bones and wear copies of his own tuned materials, so clips, poses, tint and shading are his. They are fetched only when a raccoon first stands past the LOD1 band, and nothing waits for them, so the flat fetches none and no raccoon pops in. Bands (`content/perf/lodBands.ts`): mid 9 m and 24 m with 1.5 m hysteresis.
+  - Why: quality first. LOD0 stays the shipped file, so identity cannot drift (`docs/screens/perf/character-lods/`, every model beside its approved sheet). LOD2 was first written at 1,500 triangles and showed texture smears up close; 2,500 removes them, and it only shows past 24 m. KTX2 at LOD0 was tried and rejected: ETC1S visibly blocked the Nurse's badge and scrubs, and UASTC kept the look but added about 1 MB per raccoon to the download.
+- **The district is culled by 60 m tile** (`apps/client/src/perf/tiles.ts`, `DISTRICT_TILE_M`). Each batch becomes one instanced mesh per tile with its own bounding sphere, so tiles out of view are not drawn. It costs about 35 more draw calls on Market Row (68 of 150) and saves about a third of its triangles. Culling only removes what is outside the frame, so it cannot pop.
+- **The budget harness settles for 20 s by default**, so far levels fetched on demand have arrived before the sample.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**
@@ -2466,7 +2487,6 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
 - **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
-- **Traffic is an instanced field with a near swap.** Seven Lane 19 traffic models (city car, estate, four-by-four, pickup, taxi, panel van, sports coupe) are baked per level into six surfaces and drawn instanced; cars inside 14 m leave the field and are drawn whole by `buildVehicle` at the near level, so only those few have turning wheels and their own lamps. Why: a street of 28 cars costs 77 draw calls in the field, and the near swap keeps the faceted mid level out of close view.
 
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
@@ -2495,34 +2515,6 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
-
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
-- **Six fictional makers.**
-  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
-  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
-- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-
-## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
-
-- **The map is a navigation product drawn from the world's own data.**
-  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
-  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
-- **The map's controls live in one swappable file until Lane 25's land.**
-  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
-  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
-- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
-  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
-  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
-- **Every registry record carries a category.**
-  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
-  - Why: the map and the copilot (Lane 24) file places by this one field.
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2568,9 +2560,20 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
+## 14 December 2026, late night: Lane 17, crowd spacing (`docs/design/CITY-LIFE.md` §10)
+
+- **L17-1. Two kept gaps, not one preferred gap and a body.** 1.5 m between two people standing still; 0.8 m when either is walking, queuing, seated or a keeper. Why: 1.5 m between every walker would push the evening's pavements into the road, and the old floor of one body (0.52 m) is what let standing people stand half a metre apart. Both are enforced last, not eased.
+- **L17-2. A place has posts and a cap; past the cap, people are inside.** Arrivals stand at posts along the frontage either side of the door, 2.8 m apart, at most 4 at a stall or a green, 3 at a shop door, and clear of every other station's posts. Why: the jam was nineteen routines ending on one point, which no gap setting can fix. Inside is where those people would be.
+- **L17-3. Kerb pauses form short lines back along the way they came** (1.6 m steps, six deep). A window-shopper or early arrival with no room steps inside; a kerb waiter stays.
+- **L17-4. Spacing is measured on the real Market Row, in `packages/world`.** The test lives beside `crowdGround.test.ts` because only the world package can build the real district; the rules stay in `packages/sim`.
+- **L17-5. Neat streets, not crowded (the founder, 14 December).** `CROWD.population` 600 → 210, smaller post caps, kerb lines and queues. A street view holds one or two people on average and at most fourteen at the busiest stall at six; busy moments are local and short. The bound is a test (`crowdSpacing.test.ts`), so the street cannot fill up again unnoticed.
+
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
+
+- **14 December 2026, Lane 5 — one bindings table, a HUD slot for Nosy, Nosy's switches in the Den.** Every keyboard and touch binding is one row in `packages/content/src/controls/bindings.ts`; code asks `matchesControl(id, event)` instead of comparing keys, so help, Nosy and the Den read the same table. Nosy's key goes in a named HUD slot (`apps/client/src/hud/hudSlots.ts`) the copilot lane fills, so the HUD's size budget stays Lane 5's and the key's content stays Lane 24's. Nosy's privacy switches are profile settings with COPILOT.md's defaults; the Den draws them only while Nosy is in the game, and leaves out Smarter answers (no model key) and Clear history (the history is in Lane 24's sheet) until they can do something. Why: a switch for a helper the player has never met, or a slider that moves nothing, is a dead control.
 
 ## 14 December 2026, late night: Lane 10, the shared vertical kit
 
@@ -2580,17 +2583,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **A bank runs through volumes.** `LiftBankDef.through` lets a tower's lifts start in its podium lobby; levels then count from the lowest storey. Why: real towers have one shaft from the lobby to the top, not a lift per volume.
 - **Tern House is the first tower on the kit.** Seventeen floors of flats over a lobby on Tower Quay, two lifts, a stair core, Studio 12A on stop 12 (`TERN_HOUSE_STUDIO_FLOOR`). Placement is Lane 2's.
 
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
 - **Six fictional makers.**
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
   <<<<<<< HEAD
   \=======
@@ -2669,6 +2664,34 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
   - What: a TV plays its programme unless `powered: false`.
   - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.
 
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.
+
+## 14 December 2026, late night: Lane 15, journeys on the map
+
+- **One taxi fare: the Flag's.**
+  - What: the map's taxi is priced by `HAIL_FARE` through `sim/transit`'s `quoteFlag`, the same table and time-of-day bands the Kerb already charges. The map's old `TRAVEL_MODES` cab is no longer offered by the map (the Go sheet keeps it until Lane 15's Q9).
+  - Why: the coordinator asked for one fare source, the content value the vehicle and transit lanes already use. Two taxis with two prices for one trip is the mismatch the founder would notice first.
+- **One distance and time for a walk, everywhere on the map.**
+  - What: the list, the place panel and the confirm step all measure a walk with `navigation`'s street route at the travel table's walking speed (`map/ways.ts` `walkTo`). Public transport options are exactly what `planJourneys` returns, with its own walks to and from the stations.
+  - Why: the confirm step said "under 1 min" while the panel said 80 m from a different calculation.
+- **A map journey is paid through the sim wallet.**
+  - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
+  - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
+    \=======
+
 ## 14 December late night: the primary key and shot files (main coordinator)
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
@@ -2703,3 +2726,23 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+- **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
+
+## 2026-12-14 (night): "Play upright" and the coin label on short screens
+
+- **"Play upright" lasts one session.** It is a way out for someone who can't turn the phone right now, not a setting to keep. The next visit asks to be turned again.
+- **On screens 360 px tall or less, the coin chip shows the crown coin mark without the word "Yours".** "Yours" stays in the accessible label. The HUD has to stay under 10% of the screen at 780x360, and the word cost the margin.
+
+## 2026-12-14 (night): down to three agents (founder's order)
+
+The founder's words: "stop all other session … push all works to working branch then put all works back here and then push down to only 3 agents … all other sessions unfinished works should be brought back to this session … keep going with 3 sessions."
+
+- **Stopped:** Clouds A to E and every local lane. Each commits what it has, unfinished work included, and pushes it. The main session merges all of it into `claude/audit-2026-12-09`.
+- **Unfinished queues:** every lane's leftover items move into `docs/TODO.md` under the three agents below. Nothing is dropped.
+- **The three agents:**
+  1. **World.** Buildings and interiors (the architecture and interior kits), the seafront station, the sea, sky and ground (the coastal-rail directive), roads, vehicles, places, the mall and nightlife scenes, and how the characters look in the world.
+  2. **Screens.** The welcome flow from boot to title, sign-in, creation and arrival, plus the HUD, the phone, story mode, the menus and settings, and every screen on the new look.
+  3. **Systems and fixes.** The sim and server, crowds and placement, sound, tickets and the economy, Nosy, the performance budgets, and bugs.
+- **Main session:** merges, checks, reviews screenshots and gives final creative approval, as before.
+- **Why three:** the weekly usage limit ran out in one day with 30+ lanes. With three, the work keeps moving all week.

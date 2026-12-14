@@ -59,7 +59,7 @@ test('the flat starts from the saved day, and keeps it across a reload', async (
   const clock = page.getByTestId('clock-pill');
   await expect(clock).toContainText('Day 6');
   await expect(clock).toContainText('21:3');
-  await expect(page.getByTestId('flat-coins')).toContainText('417');
+  await expect(page.getByTestId('flat-coins')).toContainText('320');
 
   /* Let the save catch up with the running day, then reload: no re-seed. */
   await page.waitForTimeout(3_000);

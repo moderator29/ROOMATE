@@ -16,7 +16,7 @@
  * start of `assume`.
  *
  * Replace with a maintained list before the game opens to strangers at
- * scale. `docs/IDEAS.md` has the item.
+ * scale. `docs/ideas/ARCHIVE-2026-12-14.md` has the item.
  */
 export const CHAT_BLOCKED_STEMS: readonly string[] = [
   'fuck',

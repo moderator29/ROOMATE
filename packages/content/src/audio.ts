@@ -185,6 +185,20 @@ export const AUDIO_LEVELS = {
   bikeFreewheel: 0.22,
   hornCar: 0.4,
 
+  /* --- The Tailway: trains, the Glide, stations, the bus, the ferry. Ours. */
+  trainRun: 0.34,
+  trainBrakes: 0.32,
+  trainDoorChime: 0.3,
+  trainWarning: 0.2,
+  trainCabin: 0.3,
+  glideWhirr: 0.28,
+  boardFlap: 0.26,
+  ticketPrint: 0.26,
+  gatePaddle: 0.3,
+  busKneel: 0.3,
+  busBell: 0.28,
+  ferryHorn: 0.4,
+
   liftRide: 0.22,
   /** A world notice (rent due, a shop closing): ours, synthesised. */
   noticeChime: 0.34,

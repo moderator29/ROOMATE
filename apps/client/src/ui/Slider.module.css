@@ -163,3 +163,50 @@
 .disabled .poles {
   opacity: 0.5;
 }
+
+/*
+ * Compact: one 44 px row. Label left, value right, the track right under
+ * them, for a sheet that has to hold five sliders in a 390 px-tall phone.
+ * The track's own box is the hit area, full width and 26 px high, and it
+ * reaches up under the label line, which is not pressable, so a thumb that
+ * lands a little high still takes it.
+ */
+.compact {
+  gap: 0;
+  padding: 0;
+  min-height: var(--touch-min);
+}
+
+.compact .top {
+  line-height: 18px;
+  font-size: var(--t-small);
+}
+
+.compact .label svg {
+  width: 16px;
+  height: 16px;
+}
+
+.compact .input {
+  height: 26px;
+  margin-top: -4px;
+}
+
+.compact .input::-webkit-slider-runnable-track {
+  height: 6px;
+}
+
+.compact .input::-moz-range-track {
+  height: 6px;
+}
+
+.compact .input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+}
+
+.compact .input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+}

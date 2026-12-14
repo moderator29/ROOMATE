@@ -10,26 +10,18 @@
  *
  * One purpose per place, worked out in three steps, narrowest first:
  *
- * 1. the place's own id, for the handful whose purpose nothing else carries
- *    (the hospital, the pavilion, the square);
- * 2. the kind of venue standing on it;
- * 3. the kind of place it is, which is the only thing a country or a
- *    district has to go on.
+ * 1. the place's entry in the destination registry (`destinations.ts`),
+ *    which is where every destination's purpose is declared;
+ * 2. the kind of venue standing on it, for a place with no entry;
+ * 3. the kind of place it is, which is the only thing a room or a landing
+ *    has to go on.
  *
  * The label and the line are the player's words for it. The mark is an id,
  * never a drawing: `CLAUDE.md` §8 keeps content free of components, and the
  * client maps a mark to one icon from the one icon set.
  */
 
-import {
-  CLOTHING_STALL,
-  DEALER,
-  HARDWARE_STALL,
-  HOSPITAL,
-  SHOWROOM,
-  SOCIAL_VENUE,
-  SQUARE_BLOCK,
-} from './places.js';
+import { destinationEntryAt } from '../destinations.js';
 
 /** What a player goes there to do. */
 export type PlacePurposeId =
@@ -46,11 +38,21 @@ export type PlacePurposeId =
   | 'area';
 
 /**
- * The four groups the list is read in, plus the one that is not a
- * destination at all. A country, a city and a district are places you open,
- * not places you visit, so they are never filed with the shops.
+ * The map's filters: the eight the founder named (directive §9G, 14
+ * December), plus the one that is not a destination at all. A country, a
+ * city and a district are places you open, not places you visit, so they
+ * are never filed with the shops.
  */
-export type PlaceCategory = 'home' | 'shops' | 'services' | 'activities' | 'area';
+export type PlaceCategory =
+  | 'food'
+  | 'shopping'
+  | 'entertainment'
+  | 'recreation'
+  | 'transport'
+  | 'health'
+  | 'housing'
+  | 'services'
+  | 'area';
 
 export interface PlacePurposeDef {
   readonly id: PlacePurposeId;
@@ -69,70 +71,70 @@ export const PLACE_PURPOSES: Readonly<Record<PlacePurposeId, PlacePurposeDef>> =
     label: 'Home',
     doing: 'Sleep, cook, argue, and find the rent.',
     mark: 'home',
-    category: 'home',
+    category: 'housing',
   },
   food: {
     id: 'food',
     label: 'Food',
     doing: 'Buy food by the bag and cook it later.',
     mark: 'food',
-    category: 'shops',
+    category: 'food',
   },
   goods: {
     id: 'goods',
     label: 'Corner shop',
     doing: 'Odds and ends, open late, priced like it.',
     mark: 'goods',
-    category: 'shops',
+    category: 'shopping',
   },
   clothes: {
     id: 'clothes',
     label: 'Clothes',
     doing: 'Buy what your raccoon wears, and wear it out.',
     mark: 'clothes',
-    category: 'shops',
+    category: 'shopping',
   },
   tools: {
     id: 'tools',
     label: 'Hardware',
     doing: 'Buckets, nails and whatever is broken this week.',
     mark: 'tools',
-    category: 'shops',
+    category: 'shopping',
   },
   homeware: {
     id: 'homeware',
     label: 'Homeware',
     doing: 'Furniture for the flat. You carry it home.',
     mark: 'homeware',
-    category: 'shops',
+    category: 'shopping',
   },
   wheels: {
     id: 'wheels',
     label: 'Vehicles',
     doing: 'Buy something with wheels. Park it at the kerb.',
     mark: 'wheels',
-    category: 'shops',
+    category: 'shopping',
   },
   care: {
     id: 'care',
     label: 'Care',
     doing: 'Get patched up when a raccoon stops coping.',
     mark: 'care',
-    category: 'services',
+    category: 'health',
   },
   night: {
     id: 'night',
     label: 'Night out',
     doing: 'Music, company, and a considerably worse morning.',
     mark: 'night',
-    category: 'activities',
+    category: 'entertainment',
   },
   green: {
     id: 'green',
     label: 'Green space',
     doing: 'Sit outside where nobody is washing up.',
     mark: 'green',
-    category: 'activities',
+    category: 'recreation',
   },
   area: {
     id: 'area',
@@ -143,32 +145,29 @@ export const PLACE_PURPOSES: Readonly<Record<PlacePurposeId, PlacePurposeDef>> =
   },
 };
 
-/** The order the categories are offered in, and what each filter says. */
+/** The order the filters are offered in, and what each chip says. */
 export const PLACE_CATEGORY_ORDER: readonly PlaceCategory[] = [
-  'home',
-  'shops',
+  'food',
+  'shopping',
+  'entertainment',
+  'recreation',
+  'transport',
+  'health',
+  'housing',
   'services',
-  'activities',
   'area',
 ];
 
 export const PLACE_CATEGORY_LABEL: Readonly<Record<PlaceCategory, string>> = {
-  home: 'Homes',
-  shops: 'Shops',
+  food: 'Food',
+  shopping: 'Shopping',
+  entertainment: 'Entertainment',
+  recreation: 'Recreation',
+  transport: 'Transport',
+  health: 'Health',
+  housing: 'Housing',
   services: 'Services',
-  activities: 'Activities',
   area: 'Areas',
-};
-
-/** The few places whose purpose no venue of theirs declares. */
-const PURPOSE_BY_PLACE: Readonly<Record<string, PlacePurposeId>> = {
-  [HOSPITAL]: 'care',
-  [SOCIAL_VENUE]: 'night',
-  [SQUARE_BLOCK]: 'green',
-  [CLOTHING_STALL]: 'clothes',
-  [HARDWARE_STALL]: 'tools',
-  [SHOWROOM]: 'homeware',
-  [DEALER]: 'wheels',
 };
 
 /** What each kind of venue is for. Every `VenueKind` has an answer here. */
@@ -211,8 +210,8 @@ export interface PlaceFacts {
 
 /** What this place is for. Never guesses: it falls back to `area`. */
 export function purposeOfPlace(place: PlaceFacts): PlacePurposeId {
-  const byId = PURPOSE_BY_PLACE[place.id];
-  if (byId !== undefined) return byId;
+  const byEntry = destinationEntryAt(place.id)?.purpose;
+  if (byEntry !== undefined) return byEntry;
   const byVenue = place.venueKind === undefined ? undefined : PURPOSE_BY_VENUE[place.venueKind];
   if (byVenue !== undefined) return byVenue;
   const byKind = place.kind === undefined ? undefined : PURPOSE_BY_KIND[place.kind];

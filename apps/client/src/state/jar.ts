@@ -265,6 +265,12 @@ export interface JarStore extends PersistedJar {
    * day's work reads as a day's work.
    */
   readonly earn: (amountMinor: number, note: string, at: WalletClock) => Earned;
+  /**
+   * Money spent in the world on something with no till of its own: a tab
+   * settled in a story scene. The debit is the simulation's, so a purse
+   * that cannot cover it is refused and nothing moves.
+   */
+  readonly spend: (amountMinor: number, note: string, at: WalletClock) => Earned;
   readonly send: (to: string, amountMinor: number, note: string, at: WalletClock) => Sent;
   readonly ask: (to: string, amountMinor: number, note: string, at: WalletClock) => Asked;
   readonly pay: (requestId: number, at: WalletClock) => Settled;
@@ -352,6 +358,13 @@ export const useJar = create<JarStore>((set, get) => {
       const moved = credit(get().wallet, amountMinor, 'earn', note, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
       land(moved.wallet, amountMinor);
+      return { ok: true, txn: moved.txn };
+    },
+
+    spend: (amountMinor, note, at) => {
+      const moved = debit(get().wallet, amountMinor, 'spend', note, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      land(moved.wallet, -amountMinor);
       return { ok: true, txn: moved.txn };
     },
 

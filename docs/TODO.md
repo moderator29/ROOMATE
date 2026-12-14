@@ -59,6 +59,29 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
 Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 `packages/content/src/perf/`, `docs/perf/`. The numbers: `docs/perf/BUDGETS.md`.
 
+### The queue, in order (founder's ruling "Deep queues", 14 December)
+
+Every item ends in something a player or a lane uses, not only a backend.
+
+1. [x] The intake script and its interface doc for Lane 34 — **Tested** (below).
+2. [ ] LODs and stand-ins on the measured offenders: the 44-triangle instanced mesh at
+       about 3,100 copies, the lathe mesh at about 464, the two 2,500-copy boxes, and the
+       Mend's raccoons. Quality first: no pop or blob visible in a frame, proved by a
+       recorded walk at 844x390 by day and night — **Not started** (Lane 23).
+3. [ ] Crowd detail by distance (R-37) with Lane 17: skinned near, vertex-animated middle,
+       cards far, cross-faded — **Not started**.
+4. [ ] District streaming behind the travel transition, with prefetch on "Go here"
+       (R-40) — **Not started**.
+5. [ ] Device tiers with a measured switch (pixel ratio first, then shadows, LOD bands,
+       post) — **Not started**.
+6. [ ] A performance settings screen with quality presets, on Lane 5's v2 kit and Lane
+       25's identity, at the four sizes — **Not started**.
+7. [ ] The title screen's script: lazy-load the game chunks instead of preloading them
+       (778 KB as served against 450 KB), without breaking Lane 5's opening — **Not
+       started**.
+8. [ ] Per-vehicle budget checks for Lane 30: `asset:check` per vehicle class and level,
+       in the gallery and in CI — **Not started**.
+
 - [x] **The budget harness** — **Tested** (Lane 23): `pnpm perf:budgets`; probe
       `apps/client/src/perf/useBudgetProbe.ts` behind `?debug=1`, GPU memory estimate
       `sceneCost.ts`, budgets `packages/content/src/perf/budgets.ts`, ten scenes in

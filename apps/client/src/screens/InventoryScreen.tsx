@@ -34,7 +34,7 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useJarClock } from '../state/jar.ts';
 import { useThings, sellPriceMinor } from '../state/things.ts';
 import { useToasts } from '../state/toasts.ts';
-import { ItemIcon } from './parts/itemIcons.tsx';
+import { ItemArt } from './lifekit/ItemArt.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
 
@@ -238,7 +238,10 @@ export function InventoryScreen(): React.JSX.Element {
                           data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
                         >
                           <span className={styles.art} aria-hidden="true">
-                            <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />
+                            <ItemArt
+                              itemId={line.itemId}
+                              icon={getShopItem(line.itemId)?.icon ?? 'key'}
+                            />
                           </span>
                           <span className={styles.name}>{item.name}</span>
                           <span className={styles.line}>{item.line}</span>
@@ -275,7 +278,11 @@ export function InventoryScreen(): React.JSX.Element {
           <div className={styles.sheet}>
             <div className={styles.sheetHead}>
               <span className={styles.art} aria-hidden="true">
-                <ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />
+                <ItemArt
+                  itemId={open.itemId}
+                  icon={getShopItem(open.itemId)?.icon ?? 'key'}
+                  large
+                />
               </span>
               <div className={styles.sheetText}>
                 <span className={styles.name}>{shown.name}</span>

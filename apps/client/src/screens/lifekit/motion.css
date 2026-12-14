@@ -1,0 +1,38 @@
+/*
+ * Lane 25's motion language, mirrored under its own names until its branch
+ * is merged (styles/identity.css on claude/cloud-c-identity-homes, read
+ * only). When it lands this file is deleted and every rule that reads
+ * these names keeps working unchanged. The values are its values.
+ */
+
+:root {
+  --motion-press: 90ms;
+  --motion-state: 140ms;
+  --motion-enter: 260ms;
+  --motion-exit: 180ms;
+  --motion-stagger: 30ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --press-scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-state: 0ms;
+    --motion-enter: 0ms;
+    --motion-exit: 0ms;
+    --motion-stagger: 0ms;
+    --press-scale: 1;
+  }
+}
+
+html[data-motion='reduced'] {
+  --motion-press: 0ms;
+  --motion-state: 0ms;
+  --motion-enter: 0ms;
+  --motion-exit: 0ms;
+  --motion-stagger: 0ms;
+  --press-scale: 1;
+}

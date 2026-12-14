@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   SLOT_EMPTY,
+  brandForVenue,
   SLOT_LABEL,
   formatCoinsFull,
   formatNumber,
@@ -38,7 +39,8 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { useSession } from '../auth/index.ts';
 import { LiveShop } from './account/LiveShop.tsx';
-import { ItemIcon } from './parts/itemIcons.tsx';
+import { ItemArt } from './lifekit/ItemArt.tsx';
+import { PlaceMark } from './lifekit/PlaceMark.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import { Coins } from './parts/Coins.tsx';
@@ -49,6 +51,9 @@ import { BadgeCheck, Store } from './lifekit/icons.ts';
 import styles from './parts/itemGrid.module.css';
 
 type Filter = ShopCategory | 'all';
+
+/** The corner shop is The Late Shelf: its tile heads the summary. */
+const shopBrand = brandForVenue('corner-shop');
 
 /** How tall the raccoon stands inside the till card on a phone. */
 const TRY_ON_HEIGHT = 170;
@@ -165,6 +170,7 @@ function LocalShop(): React.JSX.Element {
       <LifeLayout
         summary={
           <>
+            {shopBrand === undefined ? null : <PlaceMark brand={shopBrand} testId="shop-brand" />}
             <Figure
               label={t('shop.purse')}
               value={<Coins amountMinor={coinsMinor} size="hero" testId="shop-purse" />}
@@ -217,7 +223,7 @@ function LocalShop(): React.JSX.Element {
                   >
                     <div className={styles.tileHead}>
                       <span className={styles.art} aria-hidden="true">
-                        <ItemIcon icon={item.icon} />
+                        <ItemArt itemId={item.id} icon={item.icon} />
                       </span>
                       <span className={styles.name}>{item.name}</span>
                       <span className={styles.line}>
@@ -237,7 +243,7 @@ function LocalShop(): React.JSX.Element {
                       </span>
                       {item.consumable && held > 0 ? (
                         <Badge tone="quiet" label={t('shop.held.n', { count: formatNumber(held) })}>
-                          {t('inventory.stack', { count: formatNumber(held) })}
+                          {t('shop.held.badge', { count: formatNumber(held) })}
                         </Badge>
                       ) : null}
                       {keepsakeOwned ? (
@@ -344,7 +350,7 @@ function LocalShop(): React.JSX.Element {
         {till === null ? null : (
           <div className={styles.confirm}>
             <span className={styles.art} aria-hidden="true">
-              <ItemIcon icon={till.item.icon} />
+              <ItemArt itemId={till.item.id} icon={till.item.icon} large />
             </span>
             <span className={styles.name}>{till.item.name}</span>
             <span className={styles.line}>

@@ -60,8 +60,29 @@ async function seed(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Whether the game server `pnpm dev` runs is up on this host. The list
+ * screens ask it for presence and live ranks, and with nobody listening the
+ * browser logs a refused connection, which this spec counts as an error. A
+ * run that only started the client (one lane's port, a screenshot pass) has
+ * no server to ask, so the spec says so and stands down rather than failing
+ * on something it is not about.
+ */
+async function serverUp(): Promise<boolean> {
+  try {
+    await fetch('http://localhost:2567/', { signal: AbortSignal.timeout(1500) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 test('populated list screens', async ({ page }) => {
   test.setTimeout(120_000);
+  test.skip(
+    !(await serverUp()),
+    'Needs the game server on port 2567 (pnpm dev); this run started the client only.',
+  );
   const v = page.viewportSize();
   if (!v) throw new Error('needs a viewport');
   const size = `${v.width}x${v.height}`;

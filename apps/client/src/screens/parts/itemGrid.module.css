@@ -57,18 +57,13 @@
   flex-direction: column;
   gap: var(--s-1);
   padding: var(--s-2) var(--s-3);
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 40ms);
+  animation: enter var(--motion-enter) var(--ease-enter) backwards;
+  animation-delay: calc(var(--i) * var(--motion-stagger));
 }
 
 .art {
   display: grid;
   place-items: center;
-  width: var(--key);
-  height: var(--key);
-  border-radius: var(--radius-m);
-  background: var(--c-night);
-  color: var(--c-cream);
 }
 
 .name {
@@ -218,11 +213,6 @@
     padding: var(--s-2);
   }
 
-  .art {
-    width: 34px;
-    height: 34px;
-  }
-
   .line {
     display: -webkit-box;
     overflow: hidden;
@@ -248,11 +238,6 @@
 @media (max-height: 400px) {
   .tile {
     padding: var(--s-1) var(--s-2);
-  }
-
-  .art {
-    width: 28px;
-    height: 28px;
   }
 
   .shelfLine {

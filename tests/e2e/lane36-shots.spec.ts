@@ -19,16 +19,28 @@ interface Shot {
   readonly testId: string;
   /** Anything to do once the screen is up, before the picture. */
   readonly then?: (page: Page) => Promise<void>;
+  /** A close crop of one tile or row, beside the summary's own crop. */
+  readonly tile?: string;
 }
 
 const SHOTS: readonly Shot[] = [
-  { name: 'jar', route: 'jar', testId: 'jar-screen' },
+  { name: 'jar', route: 'jar', testId: 'jar-screen', tile: '[data-testid^="request-"]' },
   { name: 'trail', route: 'trail', testId: 'trail-screen' },
   { name: 'stash', route: 'stash', testId: 'stash-screen' },
   { name: 'papers', route: 'papers', testId: 'papers-screen' },
   { name: 'send', route: 'send', testId: 'send-screen' },
-  { name: 'inventory', route: 'inventory', testId: 'inventory-screen' },
-  { name: 'shop', route: 'shop', testId: 'shop-screen' },
+  {
+    name: 'inventory',
+    route: 'inventory',
+    testId: 'inventory-screen',
+    tile: '[data-testid^="inventory-item-desk-lamp"]',
+  },
+  {
+    name: 'shop',
+    route: 'shop',
+    testId: 'shop-screen',
+    tile: '[data-testid="shop-item-desk-lamp"]',
+  },
   { name: 'work', route: 'work', testId: 'work-screen' },
   { name: 'larder', route: 'larder', testId: 'larder-screen' },
   { name: 'life', route: 'life', testId: 'life-screen' },
@@ -88,6 +100,21 @@ for (const shot of SHOTS) {
     if (shot.then !== undefined) await shot.then(page);
     const suffix = night ? '-night' : '';
     await page.screenshot({ path: `docs/screens/lane36/${shot.name}${suffix}-${size}.png` });
+    const summary = page.locator('aside').first();
+    if ((await summary.count()) > 0) {
+      await summary.screenshot({
+        path: `docs/screens/lane36/crops/${shot.name}${suffix}-summary-${size}.png`,
+      });
+    }
+    if (shot.tile !== undefined) {
+      const tile = page.locator(shot.tile).first();
+      await tile.scrollIntoViewIfNeeded();
+      // A rendered thumbnail lands a moment after the tile is on screen.
+      await page.waitForTimeout(600);
+      await tile.screenshot({
+        path: `docs/screens/lane36/crops/${shot.name}${suffix}-tile-${size}.png`,
+      });
+    }
     info.annotations.push({ type: 'frame', description: size });
   });
 }

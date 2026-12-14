@@ -40,6 +40,7 @@ export {
   HeartPulse,
   Home,
   House,
+  Info,
   ListChecks,
   Lock,
   MapPin,

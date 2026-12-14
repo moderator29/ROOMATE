@@ -37,7 +37,7 @@ import { Badge, Button, Screen } from '../../ui/index.ts';
 import { Figure } from '../lifekit/Figure.tsx';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
-import { Clock, Hammer, MapPin, Stamp, Timer, TriangleAlert } from '../lifekit/icons.ts';
+import { Clock, Hammer, Info, MapPin, Stamp, Timer, TriangleAlert } from '../lifekit/icons.ts';
 import { useRouter } from '../../state/router.ts';
 import { useJar, useJarInStep } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -79,23 +79,41 @@ function refusalLine(refusal: WorkRefusalId, placeName: string): string {
 }
 
 /** The badge above a shift row: where it stands right now. */
-function standingBadge(standing: ShiftStanding, done: boolean): React.JSX.Element {
-  if (done) return <Badge tone="jade">{tw('work.status.done')}</Badge>;
+/**
+ * The one chip on a shift's last line. Quiet unless it needs the player:
+ * open is jade, late is coral, everything else is an outline. A shift that
+ * opens later says when in the same chip, never in a second one beside it.
+ */
+function standingBadge(
+  standing: ShiftStanding,
+  done: boolean,
+  opensAt: string | undefined,
+): React.JSX.Element {
+  if (done) return <Badge tone="quiet">{tw('work.status.done')}</Badge>;
   switch (standing) {
     case 'open':
       return <Badge tone="jade">{tw('work.status.open')}</Badge>;
     case 'late':
       return <Badge tone="coral">{tw('work.status.late')}</Badge>;
     case 'soon':
-      return <Badge tone="gold">{tw('work.status.soon')}</Badge>;
-    case 'gone':
-      return <Badge tone="coral">{tw('work.status.gone')}</Badge>;
     case 'shut':
-      return <Badge tone="quiet">{tw('work.status.shut')}</Badge>;
+      return (
+        <Badge tone="quiet">
+          {opensAt === undefined
+            ? tw(standing === 'soon' ? 'work.status.soon' : 'work.status.shut')
+            : tw('work.status.opens', { time: opensAt })}
+        </Badge>
+      );
+    case 'gone':
+      return <Badge tone="quiet">{tw('work.status.gone')}</Badge>;
   }
 }
 
-/** An hour of the day, written the way the clock chip writes it. */
+/** A refusal that only means "walk to where it happens", said once in the summary. */
+function refusedHere(offer: { readonly ok: boolean; readonly refusal?: WorkRefusalId }): boolean {
+  return !offer.ok && offer.refusal === 'not-here';
+}
+
 function hourText(hour: number): string {
   return formatClock({ day: 1, minuteOfDay: (hour % 24) * 60 });
 }
@@ -175,6 +193,14 @@ export function WorkScreen(): React.JSX.Element {
   const openNow =
     SHIFTS.filter((shift) => canTakeShift(shift, standing).ok).length +
     ODD_JOBS.filter((job) => canTakeOddJob(job, standing).ok).length;
+  const elsewhere =
+    SHIFTS.some((shift) => refusedHere(canTakeShift(shift, standing))) ||
+    ODD_JOBS.some((job) => refusedHere(canTakeOddJob(job, standing)));
+  const next = SHIFTS.map((shift) => ({ shift, at: nextCallMinute(shift, standing.clock) }))
+    .filter(
+      (entry) => entry.at !== undefined && shiftStanding(entry.shift, standing.clock) === 'soon',
+    )
+    .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))[0];
 
   return (
     <Screen wide header={header} testId="work-screen">
@@ -188,8 +214,25 @@ export function WorkScreen(): React.JSX.Element {
                 openNow > 0
                   ? tw('work.summary.open', { count: formatNumber(openNow) })
                   : tw('work.summary.none'),
+                ...(next?.at === undefined
+                  ? []
+                  : [
+                      tw('work.summary.next', {
+                        name: next.shift.name,
+                        time: formatClock({ day: standing.clock.day, minuteOfDay: next.at }),
+                      }),
+                    ]),
+                ...(elsewhere ? [tw('work.summary.there')] : []),
               ]}
               testId="work-now"
+            />
+            <Figure
+              label={tw('work.summary.done')}
+              value={
+                <span className={styles.clock} data-testid="work-done-today">
+                  {formatNumber(standing.doneToday.length)}
+                </span>
+              }
             />
             {hasPermit ? null : (
               <div className={styles.noticeBox} data-testid="work-no-permit">
@@ -260,17 +303,19 @@ export function WorkScreen(): React.JSX.Element {
                     {tw('work.takes', { minutes: formatNumber(shift.minutes) })}
                   </p>
                   <div className={styles.foot}>
-                    {standingBadge(where, standing.doneToday.includes(shift.id))}
-                    {callAt === undefined || where === 'open' || where === 'late' ? null : (
-                      <Badge tone="quiet">
-                        {formatClock({ day: standing.clock.day, minuteOfDay: callAt })}
-                      </Badge>
+                    {standingBadge(
+                      where,
+                      standing.doneToday.includes(shift.id),
+                      callAt === undefined
+                        ? undefined
+                        : formatClock({ day: standing.clock.day, minuteOfDay: callAt }),
                     )}
                   </div>
                   <div className={styles.keys}>
                     <Button
                       size="s"
-                      variant="ghost"
+                      variant="secondary"
+                      icon={<Info size={ICON} />}
                       onClick={() => {
                         setReading(shift);
                       }}
@@ -290,10 +335,16 @@ export function WorkScreen(): React.JSX.Element {
                       feedback="confirm"
                       testId={`start-${shift.id}`}
                     >
-                      {offer.ok && late > 0 ? tw('work.status.late') : tw('work.start')}
+                      {offer.ok
+                        ? late > 0
+                          ? tw('work.status.late')
+                          : tw('work.start')
+                        : offer.refusal === 'not-here'
+                          ? tw('work.start.there')
+                          : tw('work.start')}
                     </Button>
                   </div>
-                  {offer.ok ? null : (
+                  {offer.ok || offer.refusal === 'not-here' ? null : (
                     <span className={styles.quiet} data-testid={`why-${shift.id}`}>
                       {refusalLine(offer.refusal, shift.placeName)}
                     </span>
@@ -336,10 +387,12 @@ export function WorkScreen(): React.JSX.Element {
                       feedback="confirm"
                       testId={`take-${job.id}`}
                     >
-                      {tw('work.start.odd')}
+                      {!offer.ok && offer.refusal === 'not-here'
+                        ? tw('work.start.there')
+                        : tw('work.start.odd')}
                     </Button>
                   </div>
-                  {offer.ok ? null : (
+                  {offer.ok || offer.refusal === 'not-here' ? null : (
                     <span className={styles.quiet} data-testid={`why-${job.id}`}>
                       {refusalLine(offer.refusal, job.placeName)}
                     </span>

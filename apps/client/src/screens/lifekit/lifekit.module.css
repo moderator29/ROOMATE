@@ -20,6 +20,20 @@
 .summary {
   composes: panel from '../../ui/surface.module.css';
   container: lifesummary / inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 80% at 0% 0%,
+      color-mix(in srgb, var(--theme-accent) 9%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--c-cream) 4%, var(--c-night-lift)),
+      var(--c-night-lift) 45%,
+      var(--c-night) 100%
+    );
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -39,9 +53,86 @@
  * while the content scrolls past it: the screen's main is the scroller, so
  * `sticky` holds it to the top of what is visible.
  */
+/* A fine grain over the lit surface, so it reads as a material, not a fill. */
+.summary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Cards in a list arrive one after another, never all at once. */
+.content > * {
+  animation: rise var(--motion-enter) var(--ease-enter) backwards;
+}
+
+.content > :nth-child(2) {
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+.content > :nth-child(3) {
+  animation-delay: calc(var(--motion-stagger) * 4);
+}
+
+.content > :nth-child(n + 4) {
+  animation-delay: calc(var(--motion-stagger) * 6);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 2px solid var(--theme-accent);
+}
+
+.placeTile {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-cream) 16%, transparent);
+}
+
+.placeText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.placeName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.placeLine {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
 @container life (min-width: 560px) {
   .layout {
-    grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+    grid-template-columns: minmax(240px, min(34%, 380px)) minmax(0, 1fr);
     gap: var(--s-5);
   }
 
@@ -51,7 +142,7 @@
   }
 
   .end {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, min(34%, 380px));
   }
 
   .end .summary {

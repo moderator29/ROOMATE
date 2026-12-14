@@ -343,23 +343,11 @@ function unitShell(b: Builder, y: number, r: PlanRect, frontZ: number): void {
   b.span('plaster', r.x0, top, r.z0, r.x1, top + 0.05, r.z1);
   const backZ = frontZ < 0 ? r.z0 : r.z1;
   b.span('shopGlow', r.x0 + 0.2, y, backZ - 0.1, r.x1 - 0.2, top, backZ + 0.1);
-  const midZ = (frontZ + backZ) / 2;
   for (const t of [0.3, 0.7]) {
     const z = frontZ + (backZ - frontZ) * t;
     b.span('lightLine', r.x0 + 0.8, top - 0.02, z - 0.04, r.x1 - 0.8, top, z + 0.04);
   }
-  const cx = (r.x0 + r.x1) / 2;
-  b.span('timber', cx - 1.0, y + 0.72, midZ - 0.6, cx + 1.0, y + 0.8, midZ + 0.6);
-  b.span('darkMetal', cx - 0.9, y, midZ - 0.5, cx + 0.9, y + 0.72, midZ + 0.5);
-  const inward = Math.sign(backZ - frontZ);
-  const z0 = Math.min(frontZ + inward * 1.6, backZ - inward * 0.6);
-  const z1 = Math.max(frontZ + inward * 1.6, backZ - inward * 0.6);
-  for (const x of [r.x0 + 0.5, r.x1 - 0.5]) {
-    b.span('darkMetal', x - 0.25, y, z0, x + 0.25, y + 2.4, z0 + 0.05);
-    b.span('darkMetal', x - 0.25, y, z1 - 0.05, x + 0.25, y + 2.4, z1);
-    for (const h of [0.4, 1.1, 1.8])
-      b.span('timber', x - 0.25, y + h, z0, x + 0.25, y + h + 0.04, z1);
-  }
+}
 }
 
 function units(b: Builder): void {
@@ -383,10 +371,6 @@ function units(b: Builder): void {
           y + CEILING,
           z + 0.04,
         );
-      for (let z = -8; z <= 8; z += 4) {
-        b.span('darkMetal', r.x0 + 3, y, z - 0.5, r.x1 - 2, y + 1.8, z + 0.5);
-        b.span('timber', r.x0 + 3, y + 1.8, z - 0.5, r.x1 - 2, y + 1.84, z + 0.5);
-      }
       continue;
     }
     const frontZ = unit.side === 'south' ? -SHOPFRONT_Z : SHOPFRONT_Z;

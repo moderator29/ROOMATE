@@ -249,3 +249,97 @@ export function curtainWallTexture(): Texture {
   texture.repeat.set(1 / 12, 1 / 28);
   return texture;
 }
+
+/**
+ * A spray of broad indoor leaves on a clear ground, for leaf cards: each
+ * leaf a pointed oval with a lighter midrib and a darker edge, overlapping
+ * at every angle, so a crown of crossed cards reads as foliage and not as
+ * a ball. Alpha-tested, never blended, so it costs no sorting.
+ */
+export function leafSprayTexture(): Texture {
+  const size = 512;
+  const [element, context] = canvas(size);
+  const random = seeded(131);
+  context.clearRect(0, 0, size, size);
+  const greens = ['#3f6b31', '#4d7c39', '#5a8a42', '#355d2a', '#6a9a4c', '#2f5226'];
+  for (let i = 0; i < 70; i += 1) {
+    const cx = size * (0.12 + random() * 0.76);
+    const cy = size * (0.12 + random() * 0.76);
+    const length = 42 + random() * 46;
+    const width = length * (0.34 + random() * 0.12);
+    const angle = random() * Math.PI * 2;
+    context.save();
+    context.translate(cx, cy);
+    context.rotate(angle);
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.quadraticCurveTo(0, -width, length / 2, 0);
+    context.quadraticCurveTo(0, width, -length / 2, 0);
+    context.fillStyle = greens[Math.floor(random() * greens.length)] ?? '#4d7c39';
+    context.fill();
+    context.strokeStyle = 'rgba(20, 40, 15, 0.5)';
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.strokeStyle = 'rgba(190, 215, 150, 0.45)';
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.lineTo(length / 2 - 4, 0);
+    context.stroke();
+    const sheen = context.createLinearGradient(0, -width, 0, width);
+    sheen.addColorStop(0, 'rgba(255,255,230,0.18)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.12)');
+    context.fillStyle = sheen;
+    context.beginPath();
+    context.moveTo(-length / 2, 0);
+    context.quadraticCurveTo(0, -width, length / 2, 0);
+    context.quadraticCurveTo(0, width, -length / 2, 0);
+    context.fill();
+    context.restore();
+  }
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * Glasswharf's hoarding for a shuttered unit: the building's own wordmark
+ * and a mark of three glass panes on warm charcoal, edged in brass. No
+ * words beyond the name, so it reads the same in every language.
+ */
+export function hoardingTexture(): Texture {
+  const width = 1024;
+  const height = 512;
+  const element = document.createElement('canvas');
+  element.width = width;
+  element.height = height;
+  const context = element.getContext('2d');
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  if (context === null) return texture;
+  const ground = context.createLinearGradient(0, 0, 0, height);
+  ground.addColorStop(0, '#2e2a26');
+  ground.addColorStop(1, '#221f1c');
+  context.fillStyle = ground;
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = '#b8925a';
+  context.lineWidth = 6;
+  context.strokeRect(24, 24, width - 48, height - 48);
+  const paneW = 34;
+  for (let i = 0; i < 3; i += 1) {
+    const x = width / 2 - paneW * 1.9 + i * paneW * 1.3;
+    const h = 120 - i * 22;
+    context.fillStyle = i === 1 ? '#d9c39a' : '#b8925a';
+    context.beginPath();
+    context.roundRect(x, 150 + (120 - h), paneW, h, 6);
+    context.fill();
+  }
+  context.fillStyle = '#efe6d6';
+  context.font = '600 64px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.letterSpacing = '18px';
+  context.fillText('GLASSWHARF', width / 2, 360);
+  return texture;
+}

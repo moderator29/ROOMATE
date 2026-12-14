@@ -19,6 +19,7 @@ import {
   brushedTexture,
   darkStoneTexture,
   handrailTexture,
+  leafSprayTexture,
   limestoneTexture,
   stepTexture,
   terrazzoTexture,
@@ -45,7 +46,12 @@ export type MallMaterialKey =
   | 'leafDark'
   | 'bark'
   | 'carpet'
-  | 'brass';
+  | 'brass'
+  | 'leafCard'
+  | 'goods'
+  | 'goodsGlow'
+  | 'brick'
+  | 'tile';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -68,6 +74,7 @@ export function mallMaterials(): MallMaterials {
   const rubberUp = handrailTexture();
   const rubberDown = handrailTexture();
   const brushed = brushedTexture();
+  const leaves = leafSprayTexture();
   const unitTerrazzo = terrazzo.clone();
   unitTerrazzo.repeat.set(1 / 1.8, 1 / 1.8);
   const standard = (
@@ -116,6 +123,11 @@ export function mallMaterials(): MallMaterials {
     leafDark: standard({ color: new Color('#34592c'), roughness: 0.85 }),
     bark: standard({ color: new Color('#6b5a4a'), roughness: 0.9 }),
     carpet: standard({ color: new Color('#3b2a2c'), roughness: 1 }),
+    leafCard: standard({ map: leaves, alphaTest: 0.5, side: DoubleSide, roughness: 0.7 }),
+    goods: standard({ vertexColors: true, roughness: 0.55 }),
+    goodsGlow: new MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    brick: standard({ color: new Color('#7a4a38'), roughness: 0.8 }),
+    tile: standard({ color: new Color('#e9e4da'), roughness: 0.25 }),
     brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
   };
   const step = standard({ map: tread, roughness: 0.4, metalness: 0.7, vertexColors: true });

@@ -25,7 +25,7 @@ export function MallPlanting(): React.JSX.Element {
           key={key}
           geometry={geometry}
           material={materials.byKey[key]}
-          castShadow
+          castShadow={key !== 'leafCard'}
           receiveShadow
         />
       ))}

@@ -4,24 +4,47 @@
     {
       "at": "the-mend-front",
       "place": "mainland/riverside/market-row",
-      "drawCalls": 16,
-      "triangles": 297590,
+      "drawCalls": 18,
+      "triangles": 297986,
       "x": -34.2,
       "z": -32.95,
       "cameraYaw": 45,
       "cameraDistance": 7,
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "at": "the-mend",
       "place": "mainland/riverside/market-row/block-i/the-mend",
-      "drawCalls": 12,
-      "triangles": 75118,
+      "drawCalls": 1,
+      "triangles": 12,
       "x": 4.4,
       "z": 3.55,
       "cameraYaw": 45,
       "cameraDistance": 7,
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "at": "the-mend-ward",
+      "place": "mainland/riverside/market-row/block-i/the-mend",
+      "drawCalls": 57,
+      "triangles": 52034,
+      "x": 11.4,
+      "z": 6.4,
+      "cameraYaw": 45,
+      "cameraDistance": 7,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     }
   ]
 }

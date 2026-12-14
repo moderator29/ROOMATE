@@ -182,6 +182,14 @@ function openPlace(
       landing: { x: desk.x, z: desk.z, facing: (desk.facing * Math.PI) / 180 },
     };
   }
+  if (id === 'the-mend-ward') {
+    /* In the ward's aisle, looking up it at the beds. */
+    return { place: HOSPITAL, landing: { x: 11.4, z: 6.4, facing: Math.PI } };
+  }
+  if (id === 'the-mend-bed') {
+    /* At the foot of bed one, where a called patient is sent. */
+    return { place: HOSPITAL, landing: { x: 10.5, z: 3.1, facing: Math.PI } };
+  }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);
     const spawn = interior?.spawnPoints[0];

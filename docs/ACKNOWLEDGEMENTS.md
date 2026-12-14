@@ -3,6 +3,53 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 16 — Sound and atmosphere (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules
+and the last three sections), and
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`,
+both pasted directives, wherever sound appears: §15 "Sound and atmosphere",
+vehicle sounds, club music and lighting, arrival announcements, music
+venues, environmental sounds in the district identity, weather, §16
+performance, and nightlife's "original fictional music and properly licensed
+audio". Also read: `docs/design/STORY-SOUND.md`, the 10 December story-sound
+prompt, `docs/SOURCES.md`, `CREDITS.md`, `ASSETS.csv`, and the sound
+sections of DISTRICT-KITS, STREETS, WEATHER, AIRPORT, HOMES, HOTELS, SCHOOL
+and VEHICLES.
+
+- **Ownership:** `apps/client/src/audio/`, `packages/content/src/audio*`,
+  `apps/client/public/assets/audio/`, `tools/audio/`, and the sound rows of
+  `ASSETS.csv` and `CREDITS.md`.
+- **Deliverables:**
+  - the soundscape map (`docs/design/SOUND.md`);
+  - a zone, bus and emitter engine that other lanes call;
+  - the first street, Flat 3B and the Mend filled at the new level, then
+    every district and venue as it lands;
+  - one intake script that checks licences.
+- **Dependencies:**
+  - Lane 2 for `WeatherNow`, district outlines and cover;
+  - Lane 3 for footwear and the head and camera pose;
+  - Lane 7 for device states;
+  - Lanes 11, 12, 13, 14 and 17 for venues, cars, clubs, trains and crowds;
+  - Lane 15 for the destination registry;
+  - Lane 5 for the two new sliders on the Settings screen.
+- **Testing duty:**
+  - pure modules (zone resolving, bed weights, the voice allocator,
+    occlusion, the thunder delay) unit tested;
+  - a budget test on the first-street pack;
+  - a test that the `ui` bus stays empty;
+  - the probe read in an end-to-end walk from the flat to the street;
+  - everything through `tools/dev/heavy.sh`.
+- **Quality duty:**
+  - the place is heard before it is named;
+  - no click, gap or cut;
+  - controls stay silent;
+  - nothing in the background speaks words;
+  - nothing ships without a licence read on its own page.
+  - Sound has no screenshot, so each hand-back carries the probe's numbers
+    and a recorded listen.
+- **First task now:** the map is done. Next is the engine (queue item 2).
+
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
 Read in full on 14 December: QUALITY-BAR.md with the 19:00 addition, the master directive

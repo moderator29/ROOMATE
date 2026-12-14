@@ -2304,7 +2304,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
 
-<<<<<<< HEAD
 ## 14 December 2026, late night: Lane 28, landscape and planting
 
 - **L28-1. Trees are built procedurally in house for now; EZ-Tree waits.**
@@ -2318,5 +2317,3 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - Why: the founder's "avoid objects intersecting buildings or roads". On Market Row this drops 39 trees that stood within a door's clear circle, 13 on crossing landings and the courtyard trees that stood inside the backs of buildings.
 - **L28-4. Real heights for trees.** Street trees 7.5 to 10 m, garden trees 4 to 7.5 m, palms 3.4 to 10.5 m, against a 1.6 m townsperson and 3 m storeys. The old 6.4 m cap in `streetProps.test.ts` is replaced by a check on the library's street palette (2.4 to 8 times a townsperson).
 - **L28-5. A temperate city may plant windmill palms in tubs and pool gardens.** They are hardy in temperate climates; date palms stay on the warm coast and no palm grows in the snowy north (tested).
-=======
-> > > > > > > 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0

@@ -1,0 +1,37 @@
+{
+  "id": "ph-gallinera-table",
+  "file": "assets/gallery/candidates/ph-gallinera-table/ph-gallinera-table.glb",
+  "bytes": 368248,
+  "triangles": 5528,
+  "vertices": 4920,
+  "meshes": 3,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "gallinera_table_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64756
+    },
+    {
+      "name": "gallinera_table_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44798
+    },
+    {
+      "name": "gallinera_table_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64716
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.83, 0.488, 0.518],
+  "min": [-0.415, 0, -0.259],
+  "max": [0.415, 0.488, 0.259]
+}

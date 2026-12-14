@@ -1,0 +1,37 @@
+{
+  "id": "ph-painted-wooden-table",
+  "file": "assets/gallery/candidates/ph-painted-wooden-table/ph-painted-wooden-table.glb",
+  "bytes": 162308,
+  "triangles": 600,
+  "vertices": 686,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "painted_wooden_table_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51496
+    },
+    {
+      "name": "painted_wooden_table_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 30828
+    },
+    {
+      "name": "painted_wooden_table_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52478
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.406, 0.959, 1.137],
+  "min": [-1.203, 0, -0.571],
+  "max": [1.202, 0.958, 0.566]
+}

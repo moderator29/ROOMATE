@@ -1,0 +1,37 @@
+{
+  "id": "ph-electric-stove",
+  "file": "assets/gallery/candidates/ph-electric-stove/ph-electric-stove.glb",
+  "bytes": 649952,
+  "triangles": 13914,
+  "vertices": 11989,
+  "meshes": 19,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "electric_stove_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39658
+    },
+    {
+      "name": "electric_stove_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48538
+    },
+    {
+      "name": "electric_stove_metal-electric_stove_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 87772
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.503, 0.859, 0.648],
+  "min": [-0.251, 0, -0.3],
+  "max": [0.251, 0.859, 0.348]
+}

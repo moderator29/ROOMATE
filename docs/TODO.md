@@ -6688,13 +6688,19 @@ record — nothing underneath was rebuilt.
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 
-- [x] Audit of the most damaging placeholders (`docs/research/2026-12-14-asset-sourcing.md`)
-- [x] Candidate tools: fetch, pack, material ball, five-view previews (`tools/assets/`)
-- [x] Batch 1: surfaces, HDRIs, street (38 candidates, 20 shortlisted)
-- [x] Batch 2: furniture and interiors (45, 12 shortlisted)
-- [x] Batch 3: streets, nature, commercial (43, 3 shortlisted)
-- [x] Batch 4: needs the founder's Sketchfab account (23, listed only)
-- [x] Batch 5: the mall, for Lane 20 (22, 6 shortlisted)
-- [ ] Waiting on a person: Quaternius nature and food packs, Kenney kits (no account needed, but not fetchable from here)
-- [ ] Next: ambientCG zips for the six recorded materials; bathrooms, modern sofas and beds; a modern street lamp and bins; human NPC clothing
-- [ ] Switch to Lane 34's `pnpm assets:preview` when it lands and delete `render-previews.ts`
+Done: the audit (`docs/research/2026-12-14-asset-sourcing.md`), the candidate tools (`tools/assets/`), and batches 1 to 7 in `assets/gallery/inbox/` (200 candidates, 46 shortlisted, none approved).
+
+The queue, in the main coordinator's order. Each item's proof is a committed inbox batch with licence notes, measured triangles and five previews per fetched file.
+
+1. [ ] Vehicles without an account: an original-silhouette superbike and scooter, and bicycles. Search creators' own sites and public-domain collections; record every dead end. Proof: batch 8.
+2. [ ] Street furniture: a modern street lamp, litter and recycling bins, a bus shelter, bollards, a bike rack, a post box, from no-account CC0 sources. Proof: batch 9.
+3. [ ] The mall, second pass: a bench with a back, queue posts, food-court set, bins, from no-account sources; write the build brief for the totem, hanging signs and box-office counter that no free source has. Proof: batch 10 and a brief in `docs/research/`.
+4. [ ] Interior props, second pass for Lane 26: modern sofa, bed with headboard, wardrobe, kitchen units and island, fridge, sink and tap, wall TV, rugs, curtains, bathroom fittings, loungers, parasols, fig and olive. Proof: batch 11.
+5. [ ] Planting: stylised trees, hedges, shrubs and flower beds at game weight (the Quaternius nature packs once a person has downloaded them; any other no-account source). Proof: batch 12 with files measured.
+6. [ ] ambientCG zips for the six recorded materials: download, pack as review balls, replace the site renders with our five views. Proof: updated batch 1 entries via `pnpm assets:ingest --refresh`.
+7. [ ] Decimation trial on the three heaviest shortlisted plants (potted plant 01 and 02, pachira) to show they reach 6,000 to 8,000 triangles without losing the read. Proof: before and after previews.
+8. [ ] A second HDRI per time of day, with no recognisable landmark, and an overcast and a rain sky. Proof: batch 13.
+9. [ ] Characters and animation: human NPC clothing sets and everyday clips that retarget to the townsfolk rig (never the raccoons). Proof: batch 14.
+10. [ ] Switch to Lane 34's `pnpm assets:preview` when it lands and delete `render-previews.ts`. Proof: one preview script in `tools/assets/`.
+
+Waiting on a person (no account needed, but not fetchable from this machine): the Quaternius packs on Google Drive and itch.io, and the Kenney kits.

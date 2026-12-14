@@ -1,0 +1,37 @@
+{
+  "id": "ph-small-wooden-table-01",
+  "file": "assets/gallery/candidates/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
+  "bytes": 210936,
+  "triangles": 3410,
+  "vertices": 2249,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "small_wooden_table_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4590
+    },
+    {
+      "name": "small_wooden_table_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55542
+    },
+    {
+      "name": "small_wooden_table_01_metal-small_wooden_table_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56388
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.916, 0.533, 0.44],
+  "min": [-0.458, 0, -0.22],
+  "max": [0.458, 0.533, 0.22]
+}

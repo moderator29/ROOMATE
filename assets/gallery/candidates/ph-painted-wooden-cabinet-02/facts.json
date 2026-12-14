@@ -1,0 +1,37 @@
+{
+  "id": "ph-painted-wooden-cabinet-02",
+  "file": "assets/gallery/candidates/ph-painted-wooden-cabinet-02/ph-painted-wooden-cabinet-02.glb",
+  "bytes": 183432,
+  "triangles": 966,
+  "vertices": 1048,
+  "meshes": 3,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "painted_wooden_cabinet_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 36806
+    },
+    {
+      "name": "painted_wooden_cabinet_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 62012
+    },
+    {
+      "name": "painted_wooden_cabinet_02_metal-painted_wooden_cabinet_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 41616
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.997, 2.569, 0.722],
+  "min": [-0.498, -0.001, -0.322],
+  "max": [0.498, 2.568, 0.4]
+}

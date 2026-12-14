@@ -1,0 +1,37 @@
+{
+  "id": "ph-wooden-bookshelf-worn",
+  "file": "assets/gallery/candidates/ph-wooden-bookshelf-worn/ph-wooden-bookshelf-worn.glb",
+  "bytes": 789116,
+  "triangles": 10106,
+  "vertices": 6479,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "wooden_bookshelf_worn_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 238446
+    },
+    {
+      "name": "wooden_bookshelf_worn_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 188608
+    },
+    {
+      "name": "wooden_bookshelf_worn_metal-wooden_bookshelf_worn_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92118
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.374, 2.063, 0.581],
+  "min": [-0.687, 0, -0.291],
+  "max": [0.687, 2.063, 0.291]
+}

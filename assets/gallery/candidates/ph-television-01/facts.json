@@ -1,0 +1,37 @@
+{
+  "id": "ph-television-01",
+  "file": "assets/gallery/candidates/ph-television-01/ph-television-01.glb",
+  "bytes": 286628,
+  "triangles": 1918,
+  "vertices": 1976,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "Television_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64022
+    },
+    {
+      "name": "Television_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37252
+    },
+    {
+      "name": "Television_01_metallic-Television_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92748
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.6, 0.457, 0.471],
+  "min": [-0.3, 0, -0.258],
+  "max": [0.3, 0.457, 0.212]
+}

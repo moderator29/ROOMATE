@@ -1,0 +1,37 @@
+{
+  "id": "ph-gothicbed-01",
+  "file": "assets/gallery/candidates/ph-gothicbed-01/ph-gothicbed-01.glb",
+  "bytes": 894912,
+  "triangles": 18745,
+  "vertices": 17068,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "GothicBed_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 100698
+    },
+    {
+      "name": "GothicBed_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48598
+    },
+    {
+      "name": "GothicBed_01_metallic-GothicBed_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85032
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.494, 1.534, 2.04],
+  "min": [-0.711, 0, -1.053],
+  "max": [0.782, 1.534, 0.987]
+}

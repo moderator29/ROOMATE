@@ -72,6 +72,13 @@ in its `qualityNotes`.
 - **No free modern house was downloadable here.** The CC0 buildings (KayKit) are the
   same toy blocks the quality-gap review calls the problem. Modern villas and duplexes
   exist on Sketchfab under CC BY, behind a login, at 14,000 to 190,000 triangles.
+- **No free vehicle clears the bar without an account.** The only no-account cars are
+  KayKit's five toy cars. No superbike, scooter or bicycle exists on Poly Haven or in
+  the KayKit packs. Quaternius has Cars and Public Transport packs that a person can
+  download.
+- **Poly Haven's bedroom and dining furniture is antique.** Beds, wardrobes, nightstands
+  and dining chairs are carved period pieces. A modern bedroom cannot be furnished from
+  CC0 sources reachable here.
 - **No tree could be fetched.** Poly Haven's are film assets. The stylised Quaternius
   sets are the right kind and could not be downloaded from this machine.
 - **Stylised or realistic is a decision, not a detail.** Poly Haven is photoreal;

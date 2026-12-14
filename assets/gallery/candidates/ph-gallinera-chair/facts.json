@@ -1,0 +1,37 @@
+{
+  "id": "ph-gallinera-chair",
+  "file": "assets/gallery/candidates/ph-gallinera-chair/ph-gallinera-chair.glb",
+  "bytes": 594680,
+  "triangles": 11560,
+  "vertices": 8888,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "gallinera_chair_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 103786
+    },
+    {
+      "name": "gallinera_chair_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52266
+    },
+    {
+      "name": "gallinera_chair_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82904
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.581, 1.034, 0.604],
+  "min": [-0.291, 0, -0.266],
+  "max": [0.29, 1.034, 0.338]
+}

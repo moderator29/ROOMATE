@@ -1,0 +1,37 @@
+{
+  "id": "ph-painted-wooden-chair-01",
+  "file": "assets/gallery/candidates/ph-painted-wooden-chair-01/ph-painted-wooden-chair-01.glb",
+  "bytes": 227060,
+  "triangles": 724,
+  "vertices": 1024,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "painted_wooden_chair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46048
+    },
+    {
+      "name": "painted_wooden_chair_01_diff.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85226
+    },
+    {
+      "name": "painted_wooden_chair_01_metal-painted_wooden_chair_01_rough.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56678
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.432, 0.956, 0.54],
+  "min": [-0.217, -0.001, -0.301],
+  "max": [0.214, 0.956, 0.239]
+}

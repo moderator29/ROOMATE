@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-car-police",
+  "file": "assets/gallery/candidates/kk-city-car-police/kk-city-car-police.glb",
+  "bytes": 62972,
+  "triangles": 1172,
+  "vertices": 1604,
+  "meshes": 4,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.419, 0.413, 0.938],
+  "min": [-0.209, -0.061, -0.472],
+  "max": [0.209, 0.352, 0.466]
+}

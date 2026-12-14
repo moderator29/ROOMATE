@@ -1,0 +1,37 @@
+{
+  "id": "ph-gothiccabinet-01",
+  "file": "assets/gallery/candidates/ph-gothiccabinet-01/ph-gothiccabinet-01.glb",
+  "bytes": 724056,
+  "triangles": 12170,
+  "vertices": 12922,
+  "meshes": 5,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "GothicCabinet_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 76748
+    },
+    {
+      "name": "GothicCabinet_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55598
+    },
+    {
+      "name": "GothicCabinet_01_metallic-GothicCabinet_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 99808
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.719, 2.361, 1.117],
+  "min": [-0.86, 0, -0.457],
+  "max": [0.86, 2.361, 0.659]
+}

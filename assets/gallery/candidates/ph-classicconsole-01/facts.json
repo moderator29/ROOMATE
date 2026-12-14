@@ -1,0 +1,37 @@
+{
+  "id": "ph-classicconsole-01",
+  "file": "assets/gallery/candidates/ph-classicconsole-01/ph-classicconsole-01.glb",
+  "bytes": 485592,
+  "triangles": 7566,
+  "vertices": 5506,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "ClassicConsole_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 118928
+    },
+    {
+      "name": "ClassicConsole_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70412
+    },
+    {
+      "name": "ClassicConsole_01_metallic-ClassicConsole_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 72692
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.543, 0.949, 0.589],
+  "min": [-0.771, 0, -0.338],
+  "max": [0.772, 0.949, 0.251]
+}

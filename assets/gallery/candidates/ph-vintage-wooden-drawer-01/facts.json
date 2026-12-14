@@ -1,0 +1,37 @@
+{
+  "id": "ph-vintage-wooden-drawer-01",
+  "file": "assets/gallery/candidates/ph-vintage-wooden-drawer-01/ph-vintage-wooden-drawer-01.glb",
+  "bytes": 443024,
+  "triangles": 5184,
+  "vertices": 4893,
+  "meshes": 7,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "vintage_wooden_drawer_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70286
+    },
+    {
+      "name": "vintage_wooden_drawer_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 93378
+    },
+    {
+      "name": "vintage_wooden_drawer_01_metal-vintage_wooden_drawer_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85168
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.715, 1.091, 1.007],
+  "min": [-0.858, -0.001, -0.44],
+  "max": [0.858, 1.09, 0.567]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-car-stationwagon",
+  "file": "assets/gallery/candidates/kk-city-car-stationwagon/kk-city-car-stationwagon.glb",
+  "bytes": 57008,
+  "triangles": 1090,
+  "vertices": 1432,
+  "meshes": 4,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.419, 0.369, 0.938],
+  "min": [-0.209, -0.061, -0.472],
+  "max": [0.209, 0.308, 0.466]
+}

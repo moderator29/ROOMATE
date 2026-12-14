@@ -549,6 +549,214 @@ under **Ranks**.
 
 ---
 
+## Review of BUILD-FLOW.md and the six reference studies (14 December, night)
+
+The six studies are in `docs/research/` (index: `docs/research/README.md`). Writing
+them against `docs/BUILD-FLOW.md` found the gaps below. Each is something the plan
+does not yet say, or says in a way that collides with code already merged. Lane
+numbers from here on use the twelve-lane table in BUILD-FLOW. Older items keep the
+lane numbers they were written with; the coordinator maps them.
+
+### R-26. A camera spec per mode, and retire the 28% floor — high impact
+
+- **What:** one table in Lane 3's scale and framing work giving, for each camera mode
+  (street follow, interior, close-in, map), the vertical field of view, the pitch,
+  the height above the ground, the distance, and whether the bearing follows the
+  player. For the street follow camera, the studies point to a vertical field of
+  view of about 45 to 50 degrees, a pitch of 10 to 15 degrees, a distance of about
+  8 to 10 m, and a bearing that follows movement. With today's 1.6 m raccoon, that
+  puts him at about a fifth of the screen height. Lane 3 confirms the numbers by
+  screenshot at 844x390, beside the six references.
+- **Why it matters:**
+  - BUILD-FLOW ruling 3 sets only the result (the player at about a fifth of the
+    screen height). It does not say how to get there.
+  - The code holds the opposite rule. `CAMERA_READABILITY.minRestingFraction` is
+    0.28 (`packages/content/src/palette.ts`), and `scene/cameraLadder.ts`
+    `restingRung` pulls every scene's resting camera in until the raccoon fills at
+    least 28% of the screen. `cameraLadder.test.ts` holds the resting framing between
+    28 and 34%. Any lane that frames a fifth will be pulled back in by the rig or
+    fail that test.
+  - The diorama cues are a fixed compass bearing of 45 degrees, a narrow 35 degree
+    lens and a 27 degree pitch. Every study lists these as the main giveaway that the
+    game is a life-sim (`docs/research/README.md`). All six references are shot
+    from eye height or a little above, with a wider lens.
+  - The flat's camera is built around walls cut for that one bearing. So the
+    interior mode keeps its own row in the table, and the street mode does not
+    inherit the bearing.
+- **System:** camera, scale. **Lane:** 3, with 2 for the street layout's sight lines
+  and 7 for the interior mode.
+- **Depends on:** the scale table (Lane 3, Phase 1). **Effort:** M.
+- **Ranks:** first of this section. It is inside Lane 3's Phase 1 foundation, and
+  every screenshot gate after it depends on it.
+- **Player gets:** a city seen from the street, not a model village seen from a
+  crane.
+
+### R-27. Budgets in the hand-back gate, and the 8 MB first load — high impact
+
+- **What:** add three numbers to BUILD-FLOW's "Gate for every hand-back", read by the
+  cost harness already approved in DECISIONS (14 December, 19:40), for the place in
+  the screenshot, per device tier:
+  - draw calls;
+  - triangles in view;
+  - texture memory.
+    The gate also needs a ruling on how the new look fits the 8 MB first-load budget
+    (`docs/BUILD_SPEC.md`). The proposal:
+  - The first load carries only the opening, the flat and the street outside it,
+    with a 1K lighting HDRI and 1K KTX2 sets.
+  - Every other district, its 2K hero textures and its night HDRI stream in when the
+    player first travels there, behind the travel transition Lane 1 already owns.
+- **Why it matters:**
+  - Today's city costs zero downloaded bytes, because it is procedural boxes
+    (DECISIONS, the district-as-data entry).
+  - Every study adds textures, HDRIs and models. A single 2K HDRI is several
+    megabytes, and one PBR set at 2K is several more.
+  - The gate today lists only visual faults. So a lane can pass it while blowing the
+    budget, and the cost shows up only when someone tries a phone.
+- **System:** render budgets, asset loading. **Lanes:** 2 (budgets, streaming), 6
+  (the harness as a test), 1 (the travel transition the streaming hides behind).
+- **Depends on:** R-01, the cost harness. **Effort:** M.
+- **Player gets:** a game that opens fast on a phone and still looks like the
+  references once it is in.
+
+### R-28. An asset intake pipeline: decimate, bake, compress, log — high impact
+
+- **What:** one script in `tools/` that every imported model and texture goes
+  through:
+  1. glTF-Transform simplify to a triangle budget per kind (for example, a lamp
+     under 1,500, a planter under 800, a bench under 1,200);
+  2. LOD1 and LOD2 written out;
+  3. meshopt compression, with textures to KTX2 at 1K and 2K;
+  4. a row appended to `ASSETS.csv`.
+     The script refuses an asset whose source licence is not on the CC0 list in
+     `docs/RESEARCH.md`, and stops when the source has no licence.
+- **Why it matters:**
+  - The Poly Haven models the studies name are photogrammetry. `street_lamp_01` is
+    30,610 triangles, `fire_hydrant` 86,316 and `jacaranda_tree` 312,356 (Poly Haven
+    API; every number is in `docs/research/README.md`). Dropped in raw, one hydrant
+    costs more than a street of houses.
+  - Lanes 2, 10, 11 and 12 will all import. Without one pipeline, each lane will
+    meet the budget its own way, or not at all.
+- **System:** asset pipeline. **Lanes:** 2 (owns it), used by 10, 11 and 12.
+- **Depends on:** R-27 for the budgets. **Effort:** M.
+- **Player gets:** detailed props that do not cost the frame rate.
+
+### R-29. Trees and hedges from a real pipeline — high impact
+
+- **What:** replace the icosahedron `blob` tree crowns (`world/districtMaterials.ts`,
+  a 20-face `IcosahedronGeometry`), and add hedges, which the world has none of
+  today:
+  - Trees are generated with EZ-Tree, offline, as a generator. It is MIT, and its
+    licence text goes in `CREDITS.md`. Eight to ten species are exported as GLB with
+    its own LODs (about 40% and 20% of full detail).
+  - Far trees become impostor cards.
+  - Hedges get a rounded core with instanced leaf cards (ambientCG `LeafSet*`).
+  - Leaves get wind from one shared time uniform.
+- **Why it matters:**
+  - Four of the six references are framed by mature trees and clipped hedges. Image
+    2 is about half green.
+  - A sphere crown is the single fastest "toy town" cue in our frames today.
+  - Used offline, EZ-Tree adds no runtime dependency. Only its exported meshes ship.
+    DECISIONS still needs a dated line for it as a tool.
+- **System:** landscaping. **Lane:** 2. **Depends on:** R-28. **Effort:** M.
+- **Player gets:** streets that feel grown, not placed.
+
+### R-30. A skyline band beyond 260 m — high impact
+
+- **What:** a fourth level-of-detail band, from 260 to about 1,500 m. It is a ring of
+  tower impostors in one draw call, with lit-window masks for night, faded by height
+  fog. Lane 10's towers provide the silhouettes, and Lane 2 places the ring per
+  district so that Tower Quay is always on the horizon. Detail is in
+  `docs/research/city-scale.md`.
+- **Why it matters:** BUILD-FLOW ruling 2 says a skyline is visible from every
+  street, with far towers as cheap stand-ins. Today's bands end at 260 m, so beyond
+  that there is nothing to stand in for. With the eye-height camera of R-26, the
+  horizon comes into frame for the first time.
+- **System:** level of detail, city layout. **Lanes:** 2, 10.
+- **Depends on:** R-26 (the horizon must be in frame), Lane 10's first tower.
+  **Effort:** M.
+- **Player gets:** the sense of a big city from any street.
+
+### R-31. A shopfront slot in the building kit — medium impact
+
+- **What:** `content/building/kit.ts` (Lane 10) defines a shopfront slot on
+  ground-floor bays. The slot gives:
+  - the width in bays;
+  - the clear height (4.5 m, from ruling 2);
+  - the fascia band;
+  - the awning anchor and the blade-sign anchor;
+  - the interior-mapping room it shows through the glass.
+    Lane 11 fills the slots from the brand bible in `world/venue/` without editing
+    Lane 10's folder.
+- **Why it matters:** BUILD-FLOW Phase 2 says that Lane 10 puts up the buildings and
+  Lane 11 fits the ground-floor shops. Those lanes own different folders, and the
+  plan does not say where the two meet. Without an agreed slot, one lane edits the
+  other's work in progress, or the shops float in front of the walls. The
+  commercial, neighbourhood and nightlife studies all depend on this seam.
+- **System:** building kit, shopfronts. **Lanes:** 10 (the slot), 11 (the fronts).
+- **Depends on:** kit version 1. **Effort:** S.
+- **Player gets:** shops that are part of their buildings.
+
+### R-32. Every outdoor hand-back shot by day and by night — medium impact
+
+- **What:** two changes to the plan.
+  - The gate asks for each outdoor screenshot twice, at midday and at 22:00, and
+    once wet where the place has weather.
+  - The night version of each Phase 1 deliverable moves into Phase 1:
+    - Lane 2's pipeline includes the night lighting model, wetness and the
+      light-streak pass;
+    - each brand in Lane 11's bible includes its night sign form (lit fascia,
+      blade sign or awning glow);
+    - Lane 10's kit includes lit-window masks.
+- **Why it matters:**
+  - The night reference is a different lighting model, not a darker day
+    (`docs/research/nightlife.md`).
+  - Night identity sits in Phase 3. By then every Phase 2 venue would have been
+    built without a night form, then opened again.
+  - Shooting at night catches the cheapest faults to fix: dry roads, glowing walls,
+    every venue the same colour.
+- **System:** review gate, night. **Lanes:** coordinator (the gate), 2, 10, 11.
+- **Depends on:** R-01, R-06. **Effort:** S for the gate; the night work moves
+  earlier rather than growing.
+- **Player gets:** a city that is worth going out in after dark.
+
+### R-33. One brand mark pipeline — medium impact
+
+- **What:** each mark from the brand bible is drawn once as a vector. A script turns
+  it into:
+  - a day sign texture and an emissive night texture, packed into one atlas per
+    district, as KTX2;
+  - a flat version for the interface, for receipts (R-24) and the map;
+  - a uniform patch for Lane 7's costumes.
+    The colours come from the brand's entry in `content/brands/`, not from the image.
+- **Why it matters:** at least 30 brands, each on signs, cups, bags, uniforms, the
+  map and the phone. Drawn by hand per use, they will drift and multiply the
+  draw calls. A single atlas per district keeps every sign on a street in one
+  material.
+- **System:** brands, signage. **Lanes:** 11 (owns it), 2 (atlas and material), 7
+  (uniforms), 5 (interface and map).
+- **Depends on:** the brand bible. **Effort:** M.
+- **Player gets:** brands that look designed and look the same everywhere they appear.
+
+### R-34. The reference table names every district and the missing crop — optional
+
+- **What:** two additions to BUILD-FLOW's "What we match" table:
+  - a column linking each of the seven ruled districts to the category reference it
+    is matched to, and to its card in `docs/design/DISTRICT-KITS.md`;
+  - the neighbourhood frame of the board, saved as a crop. Today the
+    "everyday neighbourhood streets" row points to `ref-residential-street.jpg`,
+    which is the same street as image 2. The board's own neighbourhood frame (an
+    evening mixed street with corner shops) exists only inside
+    `ref-six-category-board.jpg`.
+    The coordinator saves the crop as
+    `docs/refs/benchmark/2026-12-14-high-gen/ref-neighbourhood-evening.jpg`.
+- **Why it matters:** every hand-back has to name the reference its screenshot sits
+  beside. Two categories pointing at one image hides the neighbourhood brief, and the
+  district cards are not linked from the master plan at all.
+- **System:** review. **Lane:** coordinator. **Depends on:** nothing. **Effort:** S.
+- **Player gets:** nothing directly. Reviews get sharper.
+
+---
+
 ## Incoming from the lanes
 
 Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the

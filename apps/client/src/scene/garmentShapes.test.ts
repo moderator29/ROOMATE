@@ -48,10 +48,22 @@ const ACCESSORY_CUTS: readonly GarmentCut[] = [
   'crown',
 ];
 
+/** The work kit ruled on 14 December: issued for a shift, never sold. */
+const KIT_CUTS: readonly GarmentCut[] = [
+  'hardHat',
+  'tabard',
+  'whiteCoat',
+  'lanyard',
+  'toolBelt',
+  'boots',
+  'clogs',
+];
+
 describe('garment geometry', () => {
-  it('draws all fifteen cuts on the sheet, and the accessory sheets as well', () => {
-    for (const cut of [...SHEET_CUTS, ...ACCESSORY_CUTS]) expect(DRAWN_CUTS, cut).toContain(cut);
-    expect(DRAWN_CUTS).toHaveLength(SHEET_CUTS.length + ACCESSORY_CUTS.length);
+  it('draws all fifteen cuts on the sheet, the accessory sheets and the work kit', () => {
+    const all = [...SHEET_CUTS, ...ACCESSORY_CUTS, ...KIT_CUTS];
+    for (const cut of all) expect(DRAWN_CUTS, cut).toContain(cut);
+    expect(DRAWN_CUTS).toHaveLength(all.length);
   });
 
   it('gives every garment in the catalogue a cut that exists', () => {

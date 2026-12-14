@@ -2028,6 +2028,8 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec 19:00 · Neutral interface base.** The master directive asks for a black, charcoal and white UI with the world supplying the colour. This supersedes the purple-surface and gold-accent rule. Place colour from the 17:25 theme layer stays as the accent layer only. Gold is kept for things earned; purple is kept in the logo and loading identity only. The identity boards in `docs/refs/identity/` are superseded for UI surfaces.
 - **14 Dec 19:00 · The ground is a hero asset.** Asphalt, paving, kerbs, drains, road paint and plazas are built and textured first, as part of Lane 2's pipeline work.
 - **14 Dec 19:00 · A recommendations agent again.** The directive asks for a recommendations agent whose active queue is reset to the new standard. Lane 7 stays on people at work and interiors, so a ninth lane, **Lane 9 (recommendations and research)**, is started. It writes docs only: it archives superseded ideas, reviews the research library in the prompt, and keeps a ranked queue. Lanes 1–8 keep their roles; the directive's "seven agents" maps onto them.
+- **14 Dec 20:30 · Lane 7 · Furniture collides by rule, not by flag.** The founder walked through furniture. Instead of fixing each entry, the sim treats every floor-standing furniture kind as solid (`packages/content/src/apartment/footprint.ts`). The one exception is a piece on someone's interaction point, like the chair under a desk, because a raccoon is meant to stand there. A new interior cannot forget its colliders.
+- **14 Dec 20:30 · Lane 7 · Every interior stands in its building.** Each interior is given a storey and a landmark on the Row (`INTERIOR_SETTINGS`). The client draws the storeys below, the street and the block opposite, and haze. The camera never sees a void. This is a cheap stand-in, built from boxes in one merged draw per surface, until Lane 2's exteriors can be drawn round an interior.
 - **14 Dec 19:40 · Render foundation approved** (Lane 9 R-01, `docs/RESEARCH.md`). The founder's quality bar requires these, so:
   - The 5 December "no HDRI" ruling is reversed for the world: CC0 HDRIs from Poly Haven, for day, overcast, sunset and night.
   - KTX2 is adopted for world textures, streamed after first load.
@@ -2068,3 +2070,115 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+
+## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
+
+- **R-26. The 28% resting-framing floor is retired.**
+  - What: `CAMERA_READABILITY.minRestingFraction` and the 28 to 34% band in `cameraLadder.test.ts` change to the new framing, about a fifth of the screen height. Lane 3 does it with the scale table. Lane 3 decides whether the raccoon's 1.6 m height changes; the doors grow to 2.2 m either way.
+  - Why: the founder's ruling that characters read smaller outranks the old floor.
+- **R-27. First load stays under 8 MB.**
+  - What: the first load carries the opening, the flat and its street. Every other district streams in behind the travel transition. Lane 6 adds a test on the first-load size.
+  - Why: HDRIs and PBR textures would break the budget in `CLAUDE.md` §9.
+- **R-28. One asset intake script.**
+  - What: it simplifies, writes LODs, compresses to KTX2 and meshopt, logs the asset in `ASSETS.csv` and checks the licence. Every imported model goes through it. Lane 2 owns it.
+  - Why: the CC0 models we found run from 20,000 to millions of triangles.
+- **R-29. EZ-Tree (MIT licence) is allowed as an offline tree generator.**
+  - What: it runs at build time only and is never shipped. We commit its output as compressed glTF, with impostors for far trees. Hedges are added. Lane 2 owns it.
+  - Why: the tree crowns today are 20-faced balls. The references live on their trees and hedges.
+- **R-30. A fourth skyline band, from 260 m to about 1,500 m.**
+  - What: cheap tower stand-ins fill it. Lane 10 builds them and Lane 2 sets the band.
+  - Why: ruling 2 wants a skyline from every street.
+- **R-31. The seam between buildings and shops.**
+  - What: `content/building/kit.ts` (Lane 10) has a shopfront slot. Lane 11 fills it with the shopfront and the interior. Neither lane edits the other's files.
+  - Why: two new lanes meet at every ground floor.
+- **R-32. Every outdoor hand-back is shot by day and by night.**
+  - What: the night form of each Phase 1 piece (lighting, signs, lit windows) is part of Phase 1.
+  - Why: so Phase 2 places are not built twice.
+- **R-33. One pipeline for brand marks.**
+  - What: each mark goes from one vector to a day and night sign atlas, and to flat versions for the interface, receipts and uniforms. Lane 11 owns it.
+  - Why: one mark has to look right in every place it appears.
+- **R-34. Board crops are saved, one per category.**
+  - What: the board is cut into one image per category in `docs/refs/benchmark/2026-12-14-high-gen/`. Everyday neighbourhood streets now points at `ref-neighbourhood-evening.jpg`.
+  - Why: the old pointer showed the same street as the architecture reference.
+
+## 14 December 2026, late night: eighteen lanes, new districts, the research links
+
+The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, images in `docs/refs/benchmark/2026-12-14-next-gen/`.
+
+- **Six more lanes, 13 to 18.**
+  - Lane 13: nightlife.
+  - Lane 14: rail and transit.
+  - Lane 15: map and navigation.
+  - Lane 16: sound.
+  - Lane 17: city life.
+  - Lane 18: recreation.
+
+  Why: he asked for more agents and new areas. Each of these is a body of work no lane could finish alongside its own. Moving it out also lightens Lanes 1, 3, 5, 11 and 12. The pasted directive speaks of two agents in one place and seven in another. The current team covers every responsibility it lists, recorded in `docs/BUILD-FLOW.md`.
+
+- **One destination registry.**
+  - What: the world and the map read the same registry (`content/destinations.ts`). Lane 15 owns it.
+  - Why: directive §18. Two lists of places must never disagree.
+- **New districts.**
+  - What: an airport district, a gated villa estate, a nightlife quarter, a pedestrian retail street and a waterfront. Existing district names stay, Number 14 included.
+  - Why: his eight images. The directive preserves the existing places.
+- **The links are studied, not imported.**
+  - What: the Epic City Sample and anything on Fab are licensed for Unreal Engine use. We learn their construction (modular districts, procedural layout, traffic, crowds, lighting) and build our own in three.js. The Unity Shibuya pack is paid. Lane 9 reports its price, licence and value, and nothing is bought without the founder's word.
+  - Why: licences, and the rule on spending money.
+- **A shared machine rule.**
+  - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
+  - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
+
+## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
+
+- **D-S1. No single tune under all of play.**
+  - What: the calm play bed becomes the home's own radio, heard at home only. Out of doors the city is the music, and in venues the music comes from their speakers. The menu theme stays.
+  - Why: the directive's §15, "do not play the same ambient loop everywhere". A score that follows the player everywhere covers up the place sound this lane exists to make.
+- **D-S2. Story mode's score is one short cue per district.**
+  - What: settles the question `STORY-SOUND.md` §5 had left with the founder.
+  - Why: he handed big decisions to us on 14 December, and per district was the recommendation. One journey cue would be learned in three trips.
+- **D-S3. The listener stands at the raccoon's head and faces the way the camera faces.**
+  - Why: a listener at the camera would let the overhead and wide views silence the street. Facing the camera keeps left and right matching the screen.
+- **D-S4. Announcements are a chime and a subtitle chip, never a voice.**
+  - Why: the game is global, and a voice has to speak some language. The subtitle text can be translated.
+- **D-S5. Sounds ship as Opus in WebM with an MP3 fallback, normalised to a loudness target per class.**
+  - What: ffmpeg in the intake tool, howler in the client. No new dependency.
+  - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
+
+## 14 December 2026, late night: Lane 13, nightlife
+
+- **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
+  Late Lane (the club street) meet at a chamfered corner. Why: Lampside is already
+  listed as the district of "clubs, bars and late buses" and has a district card in
+  `docs/design/DISTRICT-KITS.md`; a second nightlife district would split the night.
+- **Five venues, two of them from the brand bible.** What: The Deep End and Half
+  Measures keep Lane 11's data; Thin Air (rooftop), Loud Neighbours (live music) and
+  Small Hours (late food) are new, written in Lane 11's `Brand` shape and offered to
+  the bible. Why: one source per brand.
+- **The Deep End is a club in old public baths.** What: the drained pool is the dance
+  floor, the DJ plays from the high-board platform. Why: one memorable identity per
+  venue, and nothing a real club owns.
+- **Entry rules are checkable and fair.** What: door price or ticket, capacity, group
+  cap, last entry, a dress rule (`any`, `no-sleepwear`, `smart`) read from worn tags,
+  and "too wobbly" from needs. No age gate: the game has none. Barefoot is never a
+  reason to refuse (barefoot by default).
+- **Tickets are a server intent like buying a vehicle.** What: `buyTicket` sends an
+  event id and a request id only; the server builds tonight's programme, reads the
+  price from content and debits through the wallet; a repeated request id moves no
+  money. Why: the client never sends a price, and a ticket is announced only after the
+  transaction succeeded.
+- **A scoped bloom, with no new dependency.** What: the quarter uses three's own
+  `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
+  the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
+  absorbs this when theirs lands.
+
+## 14 December 2026, late night: three machines, twenty-four lanes
+
+- **Work runs on three machines.**
+  - What: the main session runs Lanes 1 to 12. Cloud A runs Lanes 13, 14, 15, 19, 20 and 21 on `claude/cloud-a-city`. Cloud B runs Lanes 16, 17, 18, 22, 23 and 24 on `claude/cloud-b-life`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`.
+  - Why: the founder approved more machines ("get the extra session and split it"). One machine (4 CPUs, 15 GB) could not carry 18 lanes. Each cloud session costs about as much usage as the main session.
+- **Six more lanes, 19 to 24.**
+  - What: vehicle design, the mall, roads and street construction, people at work and costumes, performance and the asset pipeline, and the AI copilot.
+  - Why: each one was the heaviest remaining part of an overloaded lane (12, 11, 2, 7, 2 and 6, and 6). The founder asked for more agents.
+- **Rail headways are 15 to 30 sim minutes.**
+  - What: Lane 14's proposal is approved.
+  - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.

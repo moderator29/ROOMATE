@@ -1,4 +1,4 @@
-# The lanes (14 December 2026; twelve lanes since the night reorganisation)
+# The lanes (14 December 2026; eighteen lanes since late night)
 
 **Read `docs/BUILD-FLOW.md` first. It is the master plan since 14 December night and wins where this file disagrees.** Then read this file and your own lane below, the newest section first.
 
@@ -167,6 +167,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
    - a 6-storey residential block with a shopfront ground floor;
    - a glass office tower of 30 storeys;
    - a multi-level car park with ramps and marked bays.
+
 2. **Every existing building replaced** with the kit, district by district, with Lane 2 placing them.
 3. **Homes by character** on the new kit: the Boss's large duplex with pool and double garage; small rooms; studios; family homes; a gated estate.
 4. **Towers and the skyline**, with cheap far stand-ins so every street has a skyline. **Rooftops**: plant, tanks, solar, terraces, lift overruns, antennas.
@@ -214,3 +215,108 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - Read `docs/BUILD-FLOW.md`, then check your whole area across the repository for old-look leftovers and list them in `docs/TODO.md`.
 - Build at the new scale (`content/world/scale.ts`, from Lane 3) and under the new render pipeline (Lane 2). Use design system v2 for every screen (Lane 5).
 - Record your acknowledgement of the reorganisation in `docs/ACKNOWLEDGEMENTS.md` in your next hand-back.
+
+# Six more lanes, 14 December late night
+
+Read `docs/BUILD-FLOW.md` (the team tables, the new districts and the machine rule) and `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, which holds both pasted directives, line by line.
+
+What moved:
+
+- **Clubs and bars:** from Lane 11 to Lane 13.
+- **Trains, the bus network and the ferry:** from Lanes 1 and 12 to Lane 14. Lane 12 keeps buses as vehicles in traffic.
+- **The map:** from Lane 5 to Lane 15.
+- **Crowds and animals:** from Lane 3 to Lane 17.
+- **Sound:** to Lane 16. Nobody owned it before.
+- **Recreation:** to Lane 18.
+
+Every lane runs heavy commands through `tools/dev/heavy.sh`.
+
+# Three machines and twenty-four lanes, 14 December late night
+
+The founder approved more machines. Work now runs on three machines. Each machine has its own coordinator and its own lane agents.
+
+| Machine                    | Coordinator branch                                       | Lanes                                                                                                                           |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Main** (this session)    | `claude/audit-2026-12-09`, the integration branch; PR #2 | 1 to 12                                                                                                                         |
+| **Cloud A — city build**   | `claude/cloud-a-city`                                    | 13 nightlife, 14 rail and transit, 15 map and navigation, 19 vehicle design, 20 the mall, 21 roads and street construction      |
+| **Cloud B — life systems** | `claude/cloud-b-life`                                    | 16 sound, 17 city life, 18 recreation, 22 people at work and costumes, 23 performance and the asset pipeline, 24 the AI copilot |
+
+The cloud coordinators follow `docs/CLOUD-SESSIONS.md`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`. Nobody pushes to `main`.
+
+## What moved, again
+
+- **Roads, pavements, crossings, kerbs, drains, markings, junctions and street furniture:** from Lane 2 to **Lane 21**. Lane 2 keeps the render pipeline (materials, the asphalt and stone material sets, sky, light, post), the city and district layout, landscaping and weather. Lane 21 builds its road kit with Lane 2's materials.
+- **The mall interior** (atrium, floors, escalators, lifts, food court, cinema lobby, services): from Lane 11 to **Lane 20**. Lane 11 keeps the brand bible and mark pipeline, the plaza outside, the retail street, and the restaurants and shops. Lane 11's brands fill Lane 20's shop units.
+- **Vehicle design:** **Lane 19** owns the original manufacturer family and the hero, premium and emergency vehicles, with interiors. They are built to Lane 12's vehicle data shape (dimensions; door, seat, wheel and light anchors). Lane 12 keeps the base traffic set it started, traffic, parking and the driving lifecycle.
+- **People at work, costumes, keepers, the construction-site workers and the courtroom inside:** from Lane 7 to **Lane 22**. Lane 7 keeps the interior kit and every interior.
+- **Performance and the asset pipeline:** **Lane 23** takes the first-load budget and its test (R-27, from Lane 6) and the asset intake script (R-28, from Lane 2). It also owns district streaming, the LOD and stand-in system, and a budget harness for draw calls, triangles and texture memory per scene, which every lane's gate uses.
+- **The AI copilot:** from Lane 6 to **Lane 24**. Lane 6 keeps bugs, help and report, support tickets and admin.
+
+## Lane 19 — Vehicle design (cloud A)
+
+1. **Design the manufacturer family.**
+   - Six original makers, each with a name, a mark we draw (never a real badge), a design language and a lineup.
+   - Write it in `docs/world/VEHICLE-MAKERS.md` and `packages/content/src/vehicle/makers.ts`.
+2. **Build the vehicles, category by category**, in this order:
+   - luxury saloon, executive, sports car, supercar, SUV, family car, compact, hatchback, pickup;
+   - van, delivery van, taxi;
+   - police car, police van, ambulance, fire engine, bus;
+   - motorbikes.
+3. **Every vehicle meets the same standard:**
+   - proportions that convince, wheel arches, detailed wheels and tyres;
+   - head, tail, brake and indicator lights; glass; mirrors; door seams; grilles; bumpers;
+   - an interior with seats, a steering wheel and a dashboard;
+   - PBR paint with a clearcoat look on mid and high tiers;
+   - LODs, compressed through Lane 23's intake.
+4. **Rules:**
+   - Built to Lane 12's data shape.
+   - CC0 base meshes or our own modelling. A Meshy model only by request through the main coordinator.
+   - No square wheels, no floating tyres, no boxes.
+   - References: `docs/refs/benchmark/2026-12-14-next-gen/ref-rainy-downtown-taxi-sportscar.jpg` and `2026-12-14-quality-bar/ref-plaza-car.jpg`.
+
+## Lane 20 — The mall (cloud A)
+
+1. Write `docs/design/MALL.md`.
+2. Build the mall interior inside Lane 11's plaza complex:
+   - main entrances, an atrium over several floors, balconies, escalators and lifts that visibly move;
+   - shop units for Lane 11's brands;
+   - a food court with seating, a cinema lobby;
+   - toilets, an information desk, directional signs, indoor planting;
+   - security and staff, customers (Lane 1's people-in-a-place system), and parking access to Lane 10's car park.
+3. Build on Lane 7's interior kit. Browsing and buying go through the real wallet. Complete down to the bins and the wet-floor signs.
+
+## Lane 21 — Roads and street construction (cloud A)
+
+1. Write `docs/design/ROADS.md`.
+2. Build a road kit that Lane 2's layout uses:
+   - **Road surfaces:** asphalt with variation, wear, patches and wet response; lane and centre markings, arrows; junctions, roundabouts and crossings.
+   - **Edges and pavements:** kerbs with real height; drains, gullies and manholes; tactile paving; pavement slabs with joints; driveways and dropped kerbs; parking bays and loading zones.
+   - **Street furniture and signals:** traffic lights (in sync with Lane 12's traffic), street signs, streetlights with pools of light at night, bus shelters, bollards, benches, bins, utility cabinets, bike racks, planters.
+   - **Bridges** and an elevated road.
+3. Cars sit on it with wheels touching. Pavements meet building entrances.
+4. References: `ref-downtown-crossing.jpg`, `ref-board-street-level.jpg`, the plaza frames and `ref-modern-duplex-street.jpg` (the stone kerb).
+
+## Lane 22 — People at work and costumes (cloud B)
+
+1. Pick up `docs/design/CAST-COSTUMES.md` and `CAST-AT-WORK.md` and build:
+   - a workplace and schedule for every character, with their side jobs;
+   - work costumes on sockets, with no change to the approved T-poses;
+   - keepers and staff routines in every venue (doctors and nurses at the Mend, cooks and cashiers in Lane 11's restaurants, security at Lane 13's clubs);
+   - the construction-site workers, with hard hats and hi-vis, on real routines, and a job the player can take (the structure is Lane 10's);
+   - the courtroom inside, with a lawyer, clerk and usher, and the small-claims flow (rent disputes, deposits).
+
+## Lane 23 — Performance and the asset pipeline (cloud B)
+
+1. **The budget harness.** A headless measurement of draw calls, triangles, texture memory and CPU time per scene. It runs in CI and writes `docs/perf/BUDGETS.md`. Every lane's gate reads it.
+2. **The first-load test.** The first load stays under 8 MB.
+3. **District streaming.** It runs behind the travel transition.
+4. **The asset intake script.** It simplifies, writes LODs, compresses to KTX2 and meshopt, logs to `ASSETS.csv` and checks the licence.
+5. **The LOD and stand-in system** for far buildings, trees and crowds, and device tiers with a measured switch.
+6. **Never claim a frame rate.** Measure what this machine can measure.
+
+## Lane 24 — The AI copilot (cloud B)
+
+1. Write `docs/design/COPILOT.md`. It feels native to ROOMATE and is never a pasted chatbot. It covers the entry point, the conversation, contextual suggestions, loading and error states, and privacy controls.
+2. Build the interface on Lane 5's design system v2, and a knowledge layer that reads only real game data (controls, the destination registry, the real wallet, jobs, rent).
+3. The copilot never invents a place or a purchase. It never spends, sends or buys without the player confirming.
+4. The language model sits behind a provider interface. Until the founder supplies a key, it answers from that knowledge layer. The empty key line goes in `.env.example`, and the founder is asked to paste the value himself.

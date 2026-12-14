@@ -1,0 +1,110 @@
+/**
+ * What stands around an interior: the building it is in, and the street.
+ *
+ * The founder, 14 December, of a shop drawn as a box in grey: *"that place
+ * is another planet nothing around no feeling … there should never be
+ * ending or place like that in game anymore"*. `docs/QUALITY-BAR.md` turns
+ * it into a rule: every interior sits inside a building, every window looks
+ * out on something, and every view ends in buildings, never in void.
+ *
+ * So an interior is told three things here: which storey it is on, which
+ * building it is in (for the colour of its walls outside), and which side
+ * its street is on. The scene builds the rest — the floors below, the
+ * pavement, the road, the terrace next door and the block across the lane
+ * — from these and from the district's own palette, so the outside of a
+ * room and the street a player walks down are the same street.
+ */
+
+import { MARKET_ROW } from '../city/market-row.js';
+
+export interface InteriorSetting {
+  /** 0 is the ground floor. Flat 3B is on the third. */
+  readonly storey: number;
+  /** The landmark in `MARKET_ROW` whose building this is: its facade colour. */
+  readonly landmark: string;
+  /**
+   * Which side of the plan the street door is on. The camera stands to the
+   * south-east, so a street to the south is in front of the room and a
+   * street to the north is behind it, seen through the windows.
+   */
+  readonly street: 'north' | 'south';
+}
+
+/** Every interior the world has, placed. Keyed by `InteriorDef.id`. */
+export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
+  'flat-3b': { storey: 3, landmark: 'number-14', street: 'north' },
+  'number-14-ground': { storey: 0, landmark: 'number-14', street: 'north' },
+  'number-14-third': { storey: 3, landmark: 'number-14', street: 'north' },
+  'number-14-fifth': { storey: 5, landmark: 'number-14', street: 'north' },
+  'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
+  'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
+  'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
+};
+
+/** A room nobody has placed yet still stands on a street, never in void. */
+const UNPLACED: InteriorSetting = { storey: 0, landmark: 'number-14', street: 'south' };
+
+export function interiorSetting(interiorId: string): InteriorSetting {
+  return INTERIOR_SETTINGS[interiorId] ?? UNPLACED;
+}
+
+/** Every building on the Row an interior can be in: its lots and the pavilion on the square. */
+export function rowBuildings(): readonly {
+  readonly id: string;
+  readonly facade: string;
+  readonly roof: string;
+}[] {
+  return [...MARKET_ROW.landmarks, MARKET_ROW.square.pavilion];
+}
+
+/** The facade and roof of the building an interior is in. */
+export function settingColours(setting: InteriorSetting): {
+  readonly facade: string;
+  readonly roof: string;
+} {
+  const found = rowBuildings().find((entry) => entry.id === setting.landmark);
+  return {
+    facade: found?.facade ?? MARKET_ROW.palette.facades[0] ?? '#d9cdbc',
+    roof: found?.roof ?? MARKET_ROW.palette.roofs[0] ?? '#6f5a49',
+  };
+}
+
+/**
+ * The sizes of the world outside a room, in metres.
+ *
+ * Read off the district generator's own street so a room's outside matches
+ * the street a player walks down: a pavement either side of a two-lane road,
+ * a kerb a hand high, storeys three metres apart.
+ */
+export const SURROUND = {
+  storeyHeight: 3,
+  /** The outside wall of the building, beyond the interior's own wall line. */
+  shell: 0.3,
+  /** A ground-floor shop stands a step up from the pavement. */
+  step: 0.14,
+  /** From the building's face to the kerb. */
+  pavement: 3.4,
+  road: 7.2,
+  kerb: 0.14,
+  /** The far pavement, before the buildings across the road. */
+  farPavement: 3.2,
+  /** The back lane behind a terrace: the gap the back windows look across. */
+  lane: 5.5,
+  /** How deep a neighbouring block is, and how wide one frontage runs. */
+  blockDepth: 11,
+  frontage: [6.5, 8, 9.5, 7, 10.5, 8.5] as const,
+  /** Storeys of a neighbouring block, cycled along a row. */
+  storeys: [4, 6, 5, 7, 4, 5] as const,
+  /** How far along each row runs past the room, either way. */
+  rowReach: 46,
+  /** The ground plane: wide enough that its edge is always lost in haze. */
+  groundSize: 320,
+  /** The haze that hides it, ending inside the camera's far plane at 100 m. */
+  haze: { near: 30, far: 92 },
+  /** One window on a facade: across, up, and how far it stands proud. */
+  pane: { width: 1.1, height: 1.4, sill: 0.95, spacing: 2.6, proud: 0.04 },
+  /** Dashed centre line on the road. */
+  dash: { length: 2.2, gap: 2.4, width: 0.14 },
+  /** Street trees along the far pavement: spacing, trunk, crown. */
+  tree: { spacing: 9, trunk: 2.2, crown: 1.5 },
+} as const;

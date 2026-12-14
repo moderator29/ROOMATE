@@ -332,7 +332,9 @@ export function CameraRig({
               aspect,
             });
       if (fit.current === null || reducedMotion) fit.current = fitWanted;
-      else fit.current += (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
+      else
+        fit.current +=
+          (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
       framed = clampDistance(
         framing.distance * easedPush.current * view.distanceScale * fit.current,
         pitch,

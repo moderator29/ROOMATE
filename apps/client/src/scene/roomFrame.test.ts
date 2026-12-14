@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROOM_FRAME } from '@roomate/content';
-import {
-  keepRoomInFrame,
-  roomBoundsAt,
-  roomFitScale,
-  type RoomFrameLens,
-} from './roomFrame.ts';
+import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomFrameLens } from './roomFrame.ts';
 
 const ROOM = { minX: 0, maxX: 12, minZ: 0, maxZ: 8 };
 const LENS: RoomFrameLens = {

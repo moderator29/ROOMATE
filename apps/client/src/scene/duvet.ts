@@ -229,14 +229,8 @@ export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
       positions[v] = skirtCol ? side * (grid.half + out) : -grid.half + i * dx;
       /* The rolled edge turns over and down, showing the duvet's thickness. */
       positions[v + 1] =
-        skirtRow || skirtCol
-          ? -grid.hang
-          : last
-            ? Math.max(0, top - t.fold.roll * 3)
-            : top + roll;
-      positions[v + 2] = skirtRow
-        ? out
-        : -(row * dz) - (last ? t.fold.roll * 1.5 : 0);
+        skirtRow || skirtCol ? -grid.hang : last ? Math.max(0, top - t.fold.roll * 3) : top + roll;
+      positions[v + 2] = skirtRow ? out : -(row * dz) - (last ? t.fold.roll * 1.5 : 0);
       colours[v] = c.r;
       colours[v + 1] = c.g;
       colours[v + 2] = c.b;

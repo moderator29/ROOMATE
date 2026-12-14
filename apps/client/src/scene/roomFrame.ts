@@ -56,8 +56,6 @@ export function roomBoundsAt(
     : { minX: room.x[0], maxX: room.x[1], minZ: room.z[0], maxZ: room.z[1] };
 }
 
-
-
 /**
  * A room narrower than the frame is centred outright: he is in the room and
  * the room is in the frame, so he is too. A wider one slides only so far.
@@ -112,7 +110,6 @@ export function keepRoomInFrame(
     z: r2 * right.z + n2 * towardCamera.z,
   };
 }
-
 
 /**
  * Indoors, how far in the camera comes so a small room fills the frame

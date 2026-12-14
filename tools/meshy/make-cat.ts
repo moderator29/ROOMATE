@@ -183,19 +183,21 @@ async function drawSheet(client: MeshyClient, store: RunStore): Promise<string> 
     return sheet;
   }
   /* A sheet already paid for is fetched again, never bought twice. */
-  const taskId = store.succeededTaskId(ID, 'sheet') ?? await create(
-    client,
-    store,
-    'sheet',
-    IMAGE_TO_IMAGE,
-    {
-      ai_model: 'nano-banana-2',
-      prompt: PROMPT,
-      reference_image_urls: [toDataUri(resolve(REPO, STYLE))],
-      aspect_ratio: '4:3',
-    },
-    COST.sheet,
-  );
+  const taskId =
+    store.succeededTaskId(ID, 'sheet') ??
+    (await create(
+      client,
+      store,
+      'sheet',
+      IMAGE_TO_IMAGE,
+      {
+        ai_model: 'nano-banana-2',
+        prompt: PROMPT,
+        reference_image_urls: [toDataUri(resolve(REPO, STYLE))],
+        aspect_ratio: '4:3',
+      },
+      COST.sheet,
+    ));
   for (;;) {
     const task = await client.getTaskAt<ImageTask>(`${IMAGE_TO_IMAGE}/${taskId}`);
     log('sheet', `${task.status} ${task.progress}%`);

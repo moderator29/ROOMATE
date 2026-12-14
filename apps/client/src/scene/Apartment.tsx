@@ -12,6 +12,7 @@
 import { useMemo } from 'react';
 import { Matrix4 } from 'three';
 import {
+  AIRPORT_COLOURS,
   FLOOR,
   MEND_STAFF,
   PALETTE,
@@ -248,12 +249,42 @@ function occludes(wall: WallDef, bounds: Bounds): boolean {
   return wall.from[0] >= bounds.maxX - 0.01 && wall.to[0] >= bounds.maxX - 0.01;
 }
 
+/** Slab size and joint width for the large-format floors, in metres. */
+const SLAB = { stone: 1.2, asphalt: 4.8, joint: 0.022 } as const;
+
+/**
+ * A terminal's polished stone, or an apron's asphalt: one glossy surface
+ * that holds the sun's highlight, and its joints. Stone runs in a large
+ * square grid; asphalt has only the saw-cut joints of its pour.
+ */
+function slabFloor(room: InteriorRoomDef): Part[] {
+  const w = room.x[1] - room.x[0];
+  const d = room.z[1] - room.z[0];
+  const cx = room.x[0] + w / 2;
+  const cz = room.z[0] + d / 2;
+  const stone = room.floor === 'stone';
+  const colour = stone ? AIRPORT_COLOURS.stone : AIRPORT_COLOURS.asphalt;
+  const joint = stone ? AIRPORT_COLOURS.stoneJoint : AIRPORT_COLOURS.asphaltJoint;
+  const pitch = stone ? SLAB.stone : SLAB.asphalt;
+  const parts: Part[] = [
+    decal(colour, [cx, 0.002, cz], [w, d], { surface: stone ? 'gloss' : 'floor' }),
+  ];
+  for (let z = room.z[0] + pitch; z < room.z[1] - 0.01; z += pitch) {
+    parts.push(decal(joint, [cx, 0.004, z], [w, SLAB.joint], { surface: 'floor' }));
+  }
+  for (let x = room.x[0] + pitch; x < room.x[1] - 0.01; x += pitch) {
+    parts.push(decal(joint, [x, 0.004, cz], [SLAB.joint, d], { surface: 'floor' }));
+  }
+  return parts;
+}
+
 /** The floor of one room: its surface, then the joints painted on it. */
 function roomFloor(room: InteriorRoomDef): Part[] {
   const w = room.x[1] - room.x[0];
   const d = room.z[1] - room.z[0];
   const cx = room.x[0] + w / 2;
   const cz = room.z[0] + d / 2;
+  if (room.floor === 'stone' || room.floor === 'asphalt') return slabFloor(room);
   const board = room.floor === 'board';
   const surface = board ? PALETTE.floorWood : PROPS.tilePale;
   const joint = board ? FLOOR.boardJoint : FLOOR.tileJoint;

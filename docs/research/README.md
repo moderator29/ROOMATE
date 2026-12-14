@@ -16,6 +16,25 @@ the roomate architecture should look". The plan these studies serve is
 | Nightlife and restaurants            | [nightlife.md](nightlife.md)                         | 11, 2, 7   |
 | Residential architecture             | [residential.md](residential.md)                     | 10, 2, 7   |
 
+**Added 14 December, late night:**
+
+- [founder-links.md](founder-links.md): the founder's eight links, each answered
+  against the seven questions of his §13, with what we can and cannot use.
+- [library/](library/README.md): the reference library, one file per district type
+  (twelve types, from modern residential to car parks).
+
+**Added later the same night, after the vehicle and world-expansion directives:**
+
+- [QUALITY-BOARD.md](QUALITY-BOARD.md): the visual quality board. Seven categories
+  (residential, interiors, city, roads, vehicles, landscape, interface), each listing
+  the characteristics we want and the frames that show them. The video is the primary
+  benchmark.
+- [2026-12-14-quality-gaps.md](2026-12-14-quality-gaps.md): the five biggest gaps
+  between the game today and the references, each with its owner, task, dependencies
+  and evidence.
+- [2026-12-14-galleries.md](2026-12-14-galleries.md): the architecture galleries and
+  the sixteen architecture and interiors images, with takeaways for each lane.
+
 Every study has the same five parts: **what makes the reference read as high end and
 not as a life-sim**, **the techniques that get there in three.js on a phone, by
 tier**, **CC0 sources with their licences**, **which lane uses it**, and **a "never do"

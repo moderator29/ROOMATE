@@ -112,6 +112,18 @@ export const DEALER = `${DEALER_BLOCK}/short-lease`;
  * face a player looks at on the walk there. The illness chapter's
  * `THE_MEND_PLACE` hook names this place.
  */
+/**
+ * Riverside International, at the edge of the home city.
+ *
+ * Its own district, because an airport is a place you are driven to rather
+ * than a door on a street: the cab ride is the way in (`docs/design/AIRPORT.md`
+ * §7, steps 12 to 14). One block, one building, and the building is the
+ * terminal, with an inside drawn from `packages/content/src/flight/terminal.ts`.
+ */
+export const AIRPORT_DISTRICT = `${SEED_CITY}/airport-edge`;
+export const AIRPORT_BLOCK = `${AIRPORT_DISTRICT}/terminal-block`;
+export const AIRPORT = `${AIRPORT_BLOCK}/riverside-international`;
+
 export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
 export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
 /** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
@@ -196,6 +208,20 @@ export const SHOP_LOTS = {
 } as const;
 
 /**
+ * The lots Number 14 and the market hall actually stand on, in district
+ * metres, measured from the generated layout the way `SHOP_LOTS` is.
+ *
+ * `MARKET_ROW_ANCHORS` is where the generator is asked to put them; the
+ * generator snaps each to the nearest lot wide enough. Their blocks used to
+ * be declared as 44 by 34 slabs at the anchors, which put the market hall on
+ * the map 35 m from its door, across the street. The destination registry's
+ * test (`packages/world/src/navigation.test.ts`) fails if a door and its
+ * place drift apart again.
+ */
+export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
+export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as const;
+
+/**
  * The rest of the city, and the next city.
  *
  * These are `listed`: drawn on the map, named, with a line that says what
@@ -263,9 +289,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: HOME_BLOCK,
     name: 'The north block',
     line: 'Four streets round a courtyard nobody sweeps.',
-    position: { x: MARKET_ROW_ANCHORS.home.x, y: 0, z: MARKET_ROW_ANCHORS.home.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: HOME_LOT.x, y: 0, z: HOME_LOT.z },
+    size: { width: HOME_LOT.width, depth: HOME_LOT.depth },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -370,9 +396,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: MARKET_BLOCK,
     name: 'The market block',
     line: 'Stalls, crates and the smell of yesterday.',
-    position: { x: MARKET_ROW_ANCHORS.market.x, y: 0, z: MARKET_ROW_ANCHORS.market.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: MARKET_LOT.x, y: 0, z: MARKET_LOT.z },
+    size: { width: MARKET_LOT.width, depth: MARKET_LOT.depth },
+    arrival: { x: 0, z: 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -395,7 +421,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   {
     id: LAMPSIDE,
     name: 'Lampside',
-    line: 'Clubs, bars and late buses. Opens after Market Row.',
+    line: 'Clubs, bars, live music and late food. Being built.',
     position: { x: 380, y: 0, z: -260 },
     size: { width: 220, depth: 160 },
     arrival: { x: 0, z: 0, facing: SOUTH },
@@ -563,6 +589,33 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 4.6, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_DISTRICT,
+    name: 'Airport Edge',
+    line: 'Runways, hangars and the long glass terminal.',
+    position: { x: 820, y: 0, z: -640 },
+    size: { width: 320, depth: 220 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT_BLOCK,
+    name: 'The terminal',
+    line: 'Drop-off under the canopy, then the doors.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 60, depth: 40 },
+    arrival: { x: 7, z: 36, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: AIRPORT,
+    name: 'Riverside International',
+    line: 'Check in, drop the bag, sit at the gate.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 7, z: 32.4, facing: NORTH },
     status: 'open',
   },
   {

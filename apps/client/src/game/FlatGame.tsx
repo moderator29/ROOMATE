@@ -23,10 +23,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AIRPORT,
+  AIRPORT_CROWD,
   APPROACH,
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
+  MEND_CROWD,
   SEED_DISTRICT,
   interiorAt,
   levelOf,
@@ -36,8 +39,9 @@ import {
   type CharacterId,
   type PortalDef,
   type VenueDef,
+  venueById,
 } from '@roomate/content';
-import { buildObstacles, simMinute, type MoverState } from '@roomate/sim';
+import { buildObstacles, simMinute, stayStage, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -49,6 +53,7 @@ import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -63,12 +68,11 @@ import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
-import { MendPeople } from '../world/hospital/MendPeople.tsx';
+import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
-import { WardTone } from '../world/hospital/WardTone.tsx';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -89,6 +93,12 @@ import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
 import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
+import {
+  StoryStage,
+  tellStory,
+  useStoryTrust,
+  useStoryWhereabouts,
+} from '../story/missions/index.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -133,6 +143,7 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
+  const inAirport = place === AIRPORT;
   const interior = interiorAt(place) ?? FLAT_3B;
 
   /*
@@ -248,6 +259,20 @@ export function FlatGame({
   const mendStay = useMend((s) => s.stay);
   const bedClock = useGameStore((s) => s.clock);
   const inBed = inMend && MEND_BED_REST !== null && mendLying(mendStay, bedClock);
+  /*
+   * Once the desk calls him, the nurse on her rounds comes for him and walks
+   * him to bed one. Before the flat's clock starts there is no stage to read.
+   */
+  const clockStarted = bedClock.day !== 1 || bedClock.minuteOfDay !== 0;
+  const called =
+    inMend &&
+    mendStay !== null &&
+    clockStarted &&
+    stayStage(mendStay, simMinute(bedClock)) === 'called';
+  const mendLead = useMemo<LeadRequest | null>(
+    () => (called ? { route: 'bed', player: motion } : null),
+    [called],
+  );
   const playerAction = inBed ? 'lie' : flatAction;
   const playerRest = inBed ? MEND_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
@@ -338,6 +363,10 @@ export function FlatGame({
     if (counter === null) setAtCounter(null);
   }, [counter]);
 
+  /* The story hears where the raccoon gets to, and the flat hears the story. */
+  useStoryWhereabouts({ place, at: motion, counter });
+  useStoryTrust(game);
+
   /**
    * One purchase, sent as an intent.
    *
@@ -357,6 +386,8 @@ export function FlatGame({
       // The till, not a button: the interface makes no sound of its own.
       if (!done.ok) return { ok: false as const, reason: done.reason };
       playSound('till');
+      const venue = venueById(venueId);
+      if (venue !== undefined) tellStory({ type: 'bought', place: venue.place, count });
       return { ok: true as const, paidMinor: done.paidMinor };
     },
     [buyAt, clock.day, clock.minuteOfDay],
@@ -491,14 +522,16 @@ export function FlatGame({
             and no change in the air between the kitchen and the bathroom.
           */}
             <Footsteps motion={motion} />
+            {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+            <SoundListener motion={motion} />
             {inMend ? (
-              <>
-                {/* The Mend has its own people and its own sound. */}
-                <MendPeople />
-                <WardTone motion={motion} />
-              </>
+              /* The Mend has its own people; its sound is its zone's, in the engine. */
+              <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
             ) : (
-              <RoomTone motion={motion} />
+              <>
+                {inAirport ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}
+                <RoomTone motion={motion} />
+              </>
             )}
             <PlayPresence motion={motion} projector={!inFlat} />
           </HouseScene>
@@ -569,6 +602,7 @@ export function FlatGame({
         )}
         <GameApiProvider value={game}>{children}</GameApiProvider>
         <PlaceTransition />
+        <StoryStage />
       </div>
     </PlayNet>
   );

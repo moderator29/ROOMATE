@@ -25,6 +25,7 @@
  * handle from a profile that has already been emptied.
  */
 
+import { useActivity } from './activity.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useJar } from './jar.ts';
@@ -33,6 +34,7 @@ import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
 import { usePhone } from './phone.ts';
 import { useProfile } from './profile.ts';
+import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 
 export function wipeSave(): void {
@@ -44,5 +46,7 @@ export function wipeSave(): void {
   useGarage.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
+  useStorySave.getState().reset();
   useMend.getState().reset();
+  useActivity.getState().reset();
 }

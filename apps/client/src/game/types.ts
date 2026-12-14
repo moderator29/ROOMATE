@@ -8,7 +8,13 @@
  * patches, and nothing in `apps/client/src/hud` changes.
  */
 
-import type { MendStay, MoveInput, MoverState } from '@roomate/sim';
+import type {
+  ActivityReward,
+  ActivitySession,
+  MendStay,
+  MoveInput,
+  MoverState,
+} from '@roomate/sim';
 import type { CharacterId, InteractionVerb, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
@@ -41,6 +47,14 @@ export interface GameApi {
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**
+   * Move how far a roommate trusts the player, by a story consequence.
+   *
+   * The story keeps the running total in its own save; the flat's agents
+   * are built fresh each session, so the story hands the total over on
+   * mount and each new nudge as it happens (`useStoryTrust`).
+   */
+  readonly nudgeTrust: (characterId: CharacterId, delta: number) => void;
+  /**
    * Take one of the chips standing beside the pair: a hello, a hand, some
    * food, a wind-up.
    *
@@ -72,6 +86,14 @@ export interface GameApi {
   readonly mendTreat: (stay: MendStay, fromMinute: number, toMinute: number) => void;
   /** Take what the doctor handed over, by id: the shelf says what it does. */
   readonly mendDose: (medicineId: string) => void;
+  /**
+   * A stretch of an activity session between two sim minutes. The flat works
+   * out what the beats did from the session's own activity, so nothing on
+   * this side names a need or an amount. An unpaid session does nothing.
+   */
+  readonly activityTick: (session: ActivitySession, fromMinute: number, toMinute: number) => void;
+  /** What finishing earned, as the sim settled it: the bonus, and a jump's whole effect. */
+  readonly activityReward: (reward: ActivityReward) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
   /** Answer the open event with one of its numbered choices. */

@@ -21,6 +21,7 @@ import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
 import styles from './EventsScreen.module.css';
 
 /** The lease is one week, so the calendar is one week long. */
@@ -107,6 +108,8 @@ export function EventsScreen(): React.JSX.Element {
         />
       }
     >
+      <TonightPanel />
+
       <Panel title={t('events.week.heading')}>
         <ol className={styles.week}>
           {WEEK.map((day) => {

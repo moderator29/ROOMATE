@@ -1954,3 +1954,22 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.

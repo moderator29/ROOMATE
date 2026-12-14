@@ -7,10 +7,6 @@
   "creator": "Stephan Seeliger",
   "tileMetres": 1.6000003814697266,
   "previewTriangles": 4098,
-  "maps": [
-    "base colour",
-    "normal (OpenGL)",
-    "AO + roughness + metal"
-  ],
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
   "resolution": "1k"
 }

@@ -7,10 +7,6 @@
   "creator": "Charlotte Baglioni",
   "tileMetres": 1.8000000715255737,
   "previewTriangles": 4098,
-  "maps": [
-    "base colour",
-    "normal (OpenGL)",
-    "AO + roughness + metal"
-  ],
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
   "resolution": "1k"
 }

@@ -7,10 +7,6 @@
   "creator": "Dario Barresi, Charlotte Baglioni",
   "tileMetres": 1.9999996423721313,
   "previewTriangles": 4098,
-  "maps": [
-    "base colour",
-    "normal (OpenGL)",
-    "AO + roughness + metal"
-  ],
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
   "resolution": "1k"
 }

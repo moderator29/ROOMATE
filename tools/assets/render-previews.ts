@@ -1,12 +1,12 @@
 /**
- * Render the four review angles of gallery candidates (front, side,
- * three-quarter, top) with three.js in headless Chromium, and optionally a
+ * Render the review angles of gallery candidates (three-quarter, front, side,
+ * top, and a close crop) with three.js in headless Chromium, and optionally a
  * contact sheet of the three-quarter views.
  *
  *   pnpm tsx tools/assets/render-previews.ts <asset-id>... [--sheet docs/screens/lane33-assets/batch-01.webp] [--sheet-only]
  *
  * Reads  assets/gallery/candidates/<id>/<id>.glb
- * Writes assets/gallery/candidates/<id>/preview/{three-quarter,front,side,top}.webp (800 px),
+ * Writes assets/gallery/candidates/<id>/preview/{three-quarter,front,side,top,close}.webp (800 px),
  *        the layout assets/gallery/README.md asks for
  *
  * Minimal on purpose (Lane 33, 14 December 2026): Lane 34 owns the gallery
@@ -24,7 +24,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 const SIZE = 800;
-const VIEWS = ['front', 'side', 'three-quarter', 'top'] as const;
+const VIEWS = ['three-quarter', 'front', 'side', 'top', 'close'] as const;
 type View = (typeof VIEWS)[number];
 
 const require = createRequire(join(process.cwd(), 'apps', 'client', 'package.json'));
@@ -104,9 +104,11 @@ window.renderView = (view) => {
     side: [1, 0.12, 0],
     'three-quarter': [0.72, 0.5, 0.82],
     top: [0, 1, 0.001],
+    close: [0.82, 0.34, 0.72],
   };
   const d = new THREE.Vector3(...directions[view]).normalize();
-  camera.position.copy(centre).addScaledVector(d, distance);
+  // The close crop stands at just over half the distance: materials and joins, not the outline.
+  camera.position.copy(centre).addScaledVector(d, view === 'close' ? distance * 0.52 : distance);
   camera.near = distance / 100;
   camera.far = distance * 10;
   camera.updateProjectionMatrix();
@@ -200,7 +202,12 @@ async function render(ids: string[]): Promise<void> {
   const executablePath = named ?? (existsSync(bundled) ? bundled : undefined);
   const browser = await chromium.launch({
     ...(executablePath === undefined ? {} : { executablePath }),
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: [
+      '--no-sandbox',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+    ],
   });
   const { origin, close } = await serve();
   try {

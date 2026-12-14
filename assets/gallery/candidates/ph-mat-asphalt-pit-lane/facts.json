@@ -7,10 +7,6 @@
   "creator": "Dimitrios Savva",
   "tileMetres": 2,
   "previewTriangles": 4098,
-  "maps": [
-    "base colour",
-    "normal (OpenGL)",
-    "AO + roughness + metal"
-  ],
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
   "resolution": "1k"
 }

@@ -9,9 +9,10 @@
   },
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,green \"pnpm --filter @roomate/server dev\" \"pnpm --filter @roomate/client dev\"",
-    "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
+    "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/copilot build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
     "build:web": "ROOMATE_HARNESS=off pnpm build && find apps/client/dist -name '*.map' -delete",
     "build:client": "ROOMATE_HARNESS=off pnpm --filter @roomate/sim... build && ROOMATE_HARNESS=off pnpm --filter @roomate/client exec vite build && find apps/client/dist -name '*.map' -delete",
+    "build:vercel": "pnpm build:client && ROOMATE_HARNESS=off pnpm --filter @roomate/copilot... build",
     "typecheck": "tsc --build --force",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -36,6 +37,8 @@
     "perf:budgets": "tsx tools/perf/budgets.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",
+    "asset:intake": "tsx tools/perf/intake/intake.ts",
+    "asset:check": "tsx tools/perf/intake/check.ts",
     "brands:board": "tsx tools/brands/brand-board.ts",
     "brands:doc": "tsx tools/brands/brand-doc.ts"
   },
@@ -49,6 +52,7 @@
     "concurrently": "10.1.0",
     "eslint": "9.38.0",
     "eslint-config-prettier": "10.1.9",
+    "ktx2-encoder": "0.5.1",
     "meshoptimizer": "1.3.0",
     "prettier": "3.10.2",
     "sharp": "0.35.6",

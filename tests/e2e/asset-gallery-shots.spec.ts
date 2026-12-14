@@ -140,6 +140,63 @@ test.describe('asset gallery', () => {
     expect(errors).toEqual([]);
   });
 
+  test('decisions waiting: one screen for the main coordinator', async ({ page }, testInfo) => {
+    const errors = watch(page);
+    await page.goto('/assets.html#view=decisions');
+    await expect(page.getByTestId('decisions')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: `${OUT}/decisions-${testInfo.project.name}.png` });
+    await crop(
+      page,
+      page.getByTestId('decisions').locator('li').first(),
+      `crop-decision-${testInfo.project.name}`,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('what needs the founder: account-only and paid, with price', async ({ page }, testInfo) => {
+    const errors = watch(page);
+    await page.goto('/assets.html#view=founder');
+    await expect(page.getByTestId('founder-view')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: `${OUT}/founder-${testInfo.project.name}.png` });
+    await page.getByRole('heading', { name: /Paid, with price/ }).scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: `${OUT}/founder-paid-${testInfo.project.name}.png` });
+    expect(errors).toEqual([]);
+  });
+
+  test('a candidate whose file is not in the cache shows pictures and the fetch command', async ({
+    page,
+  }, testInfo) => {
+    // A fresh checkout: the model is not in git, so the dev server has nothing to serve.
+    await page.route(`**/__gallery/candidates/${SECOND}/*.glb`, (route) =>
+      route.fulfill({ status: 404, body: 'not found' }),
+    );
+    await page.goto(`/assets.html#asset=${SECOND}`);
+    await expect(page.getByTestId('fetch-hint')).toContainText(`pnpm assets:fetch ${SECOND}`);
+    await expect(page.getByTestId('no-file')).toHaveText('File not in the local cache');
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: `${OUT}/inspect-not-cached-${testInfo.project.name}.png` });
+  });
+
+  test('the register is read behind a loading state', async ({ page }, testInfo) => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/__gallery/register.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/assets.html');
+    await expect(page.getByText('Reading the register')).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/state-loading-${testInfo.project.name}.png` });
+    release();
+    await expect(page.getByTestId('asset-grid')).toBeVisible();
+  });
+
   test('two candidates side by side, cameras linked', async ({ page }, testInfo) => {
     const errors = watch(page);
     await page.goto(`/assets.html#compare=${FIRST},${SECOND}&view=compare`);

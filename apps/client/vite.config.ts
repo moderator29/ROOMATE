@@ -106,12 +106,15 @@ function assetGalleryData(): Plugin {
     name: 'roomate-asset-gallery-data',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__gallery', (request, response, next) => {
+      server.middlewares.use('/__gallery', (request, response) => {
         const path = decodeURIComponent((request.url ?? '/').split('?')[0] ?? '/');
         const file = resolve(GALLERY_ROOT, `.${path}`);
         const inside = file.startsWith(GALLERY_ROOT + sep);
         if (!inside || !existsSync(file) || !statSync(file).isFile()) {
-          next();
+          // A candidate file that has not been fetched must read as missing,
+          // not fall through to the app shell with a 200.
+          response.statusCode = 404;
+          response.end('not found');
           return;
         }
         response.setHeader(

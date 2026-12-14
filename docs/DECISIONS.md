@@ -2476,3 +2476,33 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
 - **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
 - No new dependency.
+
+## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
+
+The main coordinator's ruling, word for word:
+
+> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
+
+How it is recorded: every such candidate is a conditional approval in the register
+(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
+carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
+nothing reaches the game before the real approval.
+
+## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
+
+- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
+  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
+  source URL in facts.json) and in the same push delete the ones already added. Target the
+  gallery folder under 15 MB."
+- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
+  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
+  refills them from the source page the register records. Only Poly Haven's public API and
+  public GitHub repositories are fetched; a candidate that is paid or needs an account is
+  refused. The guard fails if a model is committed there or the folder passes 15 MB.
+- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
+  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
+- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
+  are and count toward the 15 MB.
+- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
+  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
+  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.

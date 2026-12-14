@@ -1,6 +1,8 @@
 /**
- * The mall's fixed fabric on screen: the shell and the escalators' fixed
- * parts, merged into one mesh per material. Built once per mount.
+ * The mall's fixed fabric on screen: the shell, the escalators' fixed parts,
+ * the planting and every shop's front and fit-out, merged into one mesh per
+ * material, so the whole static mall is a couple of dozen draw calls. Built
+ * once per mount.
  */
 
 import { useEffect, useMemo } from 'react';
@@ -8,10 +10,19 @@ import { MALL_ESCALATORS } from '@roomate/content';
 import { buildEscalator, type HandrailKey } from './escalatorModel.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
+import { buildMallPlanting } from './plantingModel.ts';
 import { buildMallShell } from './shellModel.ts';
+import { buildShopFronts } from './ShopFronts.tsx';
 
 /** Glass and light lines neither cast shadows nor catch them. */
-const NO_SHADOW: ReadonlySet<MallMaterialKey> = new Set(['glass', 'skyGlass', 'lightLine']);
+const NO_SHADOW: ReadonlySet<MallMaterialKey> = new Set([
+  'glass',
+  'skyGlass',
+  'lightLine',
+  'leafCard',
+  'goods',
+  'goodsGlow',
+]);
 
 export function MallShell(): React.JSX.Element {
   const materials = mallMaterials();
@@ -19,6 +30,8 @@ export function MallShell(): React.JSX.Element {
     const shellBuilder = new MallBuilder<MallMaterialKey>();
     const railBuilder = new MallBuilder<HandrailKey>();
     buildMallShell(shellBuilder);
+    buildMallPlanting(shellBuilder);
+    buildShopFronts(shellBuilder);
     for (const escalator of MALL_ESCALATORS) buildEscalator(shellBuilder, railBuilder, escalator);
     return { shell: shellBuilder.build(), rails: railBuilder.build() };
   }, []);

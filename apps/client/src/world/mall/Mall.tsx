@@ -9,7 +9,6 @@ import { EntranceDoors, type Sensed } from './EntranceDoors.tsx';
 import { Escalators } from './Escalators.tsx';
 import { FloorProbe } from './FloorProbe.tsx';
 import { type LiftDesk, Lifts } from './Lifts.tsx';
-import { MallPlanting } from './MallPlanting.tsx';
 import { MallShell } from './MallShell.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
 
@@ -39,7 +38,6 @@ export function Mall({
   return (
     <group>
       <MallShell />
-      <MallPlanting />
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />
       <Lifts desk={desk} ambient={ambient} seconds={seconds} />

@@ -17,7 +17,6 @@ import type { ThreeEvent } from '@react-three/fiber';
 import {
   type BufferGeometry,
   DoubleSide,
-  type Material,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -26,19 +25,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   BRANDS,
   MALL_FRONT,
-  MALL_PUBLIC_LEVELS,
   MALL_UNITS,
   signAtlas,
   brandById,
   unitContract,
   type Brand,
   type FrontFinish,
-  type MallLevelId,
   type SignAtlas,
   type UnitContract,
 } from '@roomate/content';
 import { MallBuilder } from './mallGeometry.ts';
-import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
+import type { MallMaterialKey } from './mallMaterials.ts';
 import { hoardingTexture } from './mallTextures.ts';
 import { fitOut, fitter, rgb } from './shopFit.ts';
 import { paintSigns } from './signTextures.ts';
@@ -103,7 +100,7 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
       quad.translate(x, y, z);
       quads.push(quad);
     };
-    const height = sign.height * 0.78;
+    const height = sign.height * 0.96;
     place(
       Math.min(sign.width - 0.3, height * 4),
       height,
@@ -130,11 +127,40 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
   return merged;
 }
 
-interface LevelParts {
-  readonly level: MallLevelId;
-  readonly parts: Map<MallMaterialKey, BufferGeometry>;
-  readonly shutters: BufferGeometry | null;
-  readonly signs: BufferGeometry | null;
+/**
+ * Lay every unit's front frame, fit-out and shutter into the mall's one
+ * static builder (`MallShell.tsx`), so the shops add no draw call of their
+ * own: they share the shell's meshes, one per material.
+ */
+export function buildShopFronts(b: MallBuilder<MallMaterialKey>): void {
+  MALL_UNITS.forEach((unit, index) => {
+    const contract = unitContract(unit);
+    const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
+    if (brand === undefined) {
+      shutter(b, contract);
+      return;
+    }
+    frame(b, contract, brand);
+    fitOut(b, contract, brand, index * 7);
+  });
+}
+
+/** The hoarding panels of every shuttered unit, one geometry. */
+function hoardingQuads(): BufferGeometry | null {
+  const quads: BufferGeometry[] = [];
+  for (const unit of MALL_UNITS) {
+    if (unit.brandId !== null) continue;
+    const { front, frontage } = unitContract(unit);
+    const width = Math.min(frontage - 1.4, 5);
+    const panel = new PlaneGeometry(width, width / 2);
+    panel.rotateY(Math.atan2(front.nx, front.nz));
+    panel.translate(front.x - front.nx * 0.3, front.y + 1.7, front.z - front.nz * 0.3);
+    quads.push(panel);
+  }
+  if (quads.length === 0) return null;
+  const merged = mergeGeometries(quads, false);
+  for (const quad of quads) quad.dispose();
+  return merged;
 }
 
 interface ShopFrontsProps {
@@ -145,7 +171,6 @@ interface ShopFrontsProps {
 }
 
 export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Element {
-  const materials = mallMaterials();
   const tenants = useMemo(() => {
     const ids = new Set(
       MALL_UNITS.map((unit) => unit.brandId).filter((id): id is string => id !== null),
@@ -178,35 +203,11 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
     return () => signTexture.dispose();
   }, [night, signTexture, signMaterial]);
 
-  const levels = useMemo<LevelParts[]>(
-    () =>
-      MALL_PUBLIC_LEVELS.map((level) => {
-        const b = new MallBuilder<MallMaterialKey>();
-        const shutterQuads: BufferGeometry[] = [];
-        const lets: UnitContract[] = [];
-        MALL_UNITS.filter((unit) => unit.level === level).forEach((unit, index) => {
-          const contract = unitContract(unit);
-          const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
-          if (brand === undefined) {
-            shutter(b, contract);
-            const { front, frontage } = contract;
-            const panel = new PlaneGeometry(
-              Math.min(frontage - 1.4, 5),
-              Math.min(frontage - 1.4, 5) / 2,
-            );
-            panel.rotateY(Math.atan2(front.nx, front.nz));
-            panel.translate(front.x - front.nx * 0.3, front.y + 1.7, front.z - front.nz * 0.3);
-            shutterQuads.push(panel);
-            return;
-          }
-          frame(b, contract, brand);
-          fitOut(b, contract, brand, index * 7 + level.length);
-          lets.push(contract);
-        });
-        const shutters = shutterQuads.length === 0 ? null : mergeGeometries(shutterQuads, false);
-        for (const quad of shutterQuads) quad.dispose();
-        return { level, parts: b.build(), shutters, signs: signQuads(lets, atlas) };
-      }),
+  const geometry = useMemo(
+    () => ({
+      signs: signQuads(MALL_UNITS.filter((unit) => unit.brandId !== null).map(unitContract), atlas),
+      hoardings: hoardingQuads(),
+    }),
     [atlas],
   );
 
@@ -234,31 +235,22 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
 
   useEffect(
     () => () => {
-      for (const level of levels) {
-        for (const geometry of level.parts.values()) geometry.dispose();
-        level.shutters?.dispose();
-        level.signs?.dispose();
-      }
+      geometry.signs?.dispose();
+      geometry.hoardings?.dispose();
       signMaterial.dispose();
       hoarding.map?.dispose();
       hoarding.dispose();
       target.dispose();
     },
-    [levels, signMaterial, hoarding, target],
+    [geometry, signMaterial, hoarding, target],
   );
 
-  const materialOf = (key: MallMaterialKey): Material => materials.byKey[key];
   return (
     <group>
-      {levels.map((level) => (
-        <group key={level.level}>
-          {[...level.parts.entries()].map(([key, geometry]) => (
-            <mesh key={key} geometry={geometry} material={materialOf(key)} receiveShadow />
-          ))}
-          {level.shutters === null ? null : <mesh geometry={level.shutters} material={hoarding} />}
-          {level.signs === null ? null : <mesh geometry={level.signs} material={signMaterial} />}
-        </group>
-      ))}
+      {geometry.hoardings === null ? null : (
+        <mesh geometry={geometry.hoardings} material={hoarding} />
+      )}
+      {geometry.signs === null ? null : <mesh geometry={geometry.signs} material={signMaterial} />}
       {onEnter === undefined
         ? null
         : doorways.map((doorway) => (

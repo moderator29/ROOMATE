@@ -74,9 +74,9 @@ export const MALL_UNITS: readonly ShopUnitSlot[] = [
   /* Level 1. */
   ...row('l1', 'south', [
     [-30, -15, 'fashion', 'mirror-test'],
-    [-15, -7.5, 'beauty', 'velvet-hour'],
+    [-15, -7.5, 'barber', 'short-back'],
     [-7.5, 0, 'pharmacy', 'well-kept'],
-    [0, 7.5, 'barber', 'short-back'],
+    [0, 7.5, 'beauty', 'velvet-hour'],
     [7.5, 15, 'beauty', null],
     [15, 30, 'gym', 'sweat-equity'],
   ]),

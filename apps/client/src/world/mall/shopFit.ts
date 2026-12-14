@@ -11,7 +11,7 @@
  */
 
 import { Color } from 'three';
-import type { Brand, BrandCategory, UnitContract } from '@roomate/content';
+import { MALL_FRONT, type Brand, type BrandCategory, type UnitContract } from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -363,9 +363,36 @@ const FITS: Partial<Readonly<Record<BrandCategory, Fit>>> = {
   cinema,
 };
 
+/**
+ * The brand's own room: a feature wall in its primary across the back, its
+ * secondary on the side walls up to the dropped ceiling, and a floor field
+ * in a toned neutral, so no unit reads as an empty white box through the
+ * glass, whatever stands in it.
+ */
+function dress(f: Fitter, brand: Brand): void {
+  const top = MALL_FRONT.clearHeight - 0.05;
+  f.put('goods', 0, top / 2, f.depth - 0.13, f.w - 0.5, top, 0.02, rgb(brand.palette.primary));
+  for (const side of [-1, 1]) {
+    f.put(
+      'goods',
+      side * (f.w / 2 - 0.22),
+      top / 2,
+      f.depth / 2 + 0.4,
+      0.02,
+      top,
+      f.depth - 1.2,
+      rgb(brand.palette.secondary),
+    );
+  }
+  f.put('goods', 0, 0.004, f.depth / 2 + 0.3, f.w - 0.6, 0.006, f.depth - 1.4, f.tone(5));
+  /* A lit cove where the walls meet the ceiling, all the way round. */
+  f.put('goodsGlow', 0, top - 0.06, f.depth - 0.16, f.w - 0.6, 0.04, 0.02, [1, 0.9, 0.75]);
+}
+
 /** Fit a let unit out for its brand. Food-court slots take the counter fit whatever the food. */
 export function fitOut(b: Builder, contract: UnitContract, brand: Brand, seed: number): void {
   const f = fitter(b, contract, brand);
+  dress(f, brand);
   const fit =
     contract.unit.category === 'food-court' ? foodCounter : (FITS[brand.category] ?? goodsShop);
   fit(f, brand, seed);

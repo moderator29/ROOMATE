@@ -619,7 +619,7 @@ export function penthouse(band: ClimateBand): HarnessScene {
     lawns: planted.lawns,
     cameras: {
       deck: { position: [-12, y + 1.9, -6], aim: [10, y + 1, 0] },
-      pool: { position: [-2, y + 2.6, 6], aim: [12, y, -8] },
+      pool: { position: [-4, y + 2.4, -1.5], aim: [12, y, -7] },
       high: { position: [-40, y + 22, -40], aim: [0, y, 0] },
     },
   };

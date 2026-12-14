@@ -300,12 +300,36 @@ export function showcasePlanting(site: ShowcaseSite): ShowcasePlanting {
         plot.pool.sides,
         1.2,
       );
-      /* On a roof deck the pool's planting stands in planters on the deck. */
-      plants.push(
-        ...(y === 0
-          ? ring
-          : ring.map((p) => fitContainer({ ...p, y, container: 'planter' as const, soil: 0.55 }))),
-      );
+      /* On a roof deck the pool's planting stands in one long raised bed
+         per side of the pool, drawn once, the plants on its soil. */
+      if (y === 0) {
+        plants.push(...ring);
+      } else {
+        const bySide = new Map<string, PlantRecord[]>();
+        for (const p of ring) {
+          const side = plot.pool.sides.find((name) => p.id.includes(`-${name}`)) ?? 'minX';
+          bySide.set(side, [...(bySide.get(side) ?? []), p]);
+        }
+        for (const group of bySide.values()) {
+          const xs = group.map((p) => p.x);
+          const zs = group.map((p) => p.z);
+          const box = {
+            x: (Math.min(...xs) + Math.max(...xs)) / 2,
+            z: (Math.min(...zs) + Math.max(...zs)) / 2,
+            width: Math.max(...xs) - Math.min(...xs) + 1.1,
+            depth: Math.max(...zs) - Math.min(...zs) + 1.1,
+          };
+          group.forEach((p, k) => {
+            const { container: _drawnByTheBed, ...record } = fitContainer({
+              ...p,
+              y,
+              container: 'planter' as const,
+              soil: 0.55,
+            });
+            plants.push(k === 0 ? { ...record, planterBox: box } : record);
+          });
+        }
+      }
     }
     if (plot.greenWall !== undefined) {
       const run = plot.greenWall;

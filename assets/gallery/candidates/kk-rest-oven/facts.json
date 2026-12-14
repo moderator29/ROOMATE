@@ -1,0 +1,23 @@
+{
+  "id": "kk-rest-oven",
+  "file": "assets/gallery/candidates/kk-rest-oven/kk-rest-oven.glb",
+  "bytes": 44848,
+  "triangles": 542,
+  "vertices": 979,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2, 2.02, 2.348],
+  "min": [-1, 0, -1.03],
+  "max": [1, 2.02, 1.318]
+}

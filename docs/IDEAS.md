@@ -610,6 +610,182 @@ the directive's "every interaction should have purpose".
 - **Player benefit:** the story lives in the home, not in a log.
 - **How tested:** a test that the mark shows once and the remark flag clears after a day.
 
+### Refill, 14 December late night: W-22 to W-29
+
+These come from tonight's critiques:
+
+- `docs/research/2026-12-14-critique-lane36-lane25.md`
+- `docs/research/2026-12-14-critique-rail-roads-street.md`
+- `docs/research/2026-12-14-neat-streets.md`
+- `docs/research/2026-12-14-shop-inventory-ui.md`
+
+The proposed split: W-22 to W-26 go to Lane 31 (the world and how it looks); W-27 to W-29
+go to Lane 32 (life and systems). The coordinator assigns.
+
+### W-22. The neat-street rule: crowd caps per street section, and a test — Tier A
+
+- **Why:**
+  - The founder, 14 December: "don't make it crowded … make it organized neat street".
+  - The market bursts show about 20 people around the player, with repeated outfits.
+  - The road shots show nobody at all.
+- **What:**
+  - One content table of caps per street section and hour, as numbers per 50 m:
+    people, parked cars, moving cars.
+  - Grouping odds.
+  - A personal-space ring around the player.
+  - A no-twins rule for outfits in one frame.
+  - The numbers are in `docs/research/2026-12-14-neat-streets.md` §3.
+- **System:** crowd spawning, content. **Owner:** Lane 31, with Lanes 22 and 1 adopting it.
+- **Depends on:** Lane 21's street sections (ROADS.md §10).
+- **Effort:** S.
+- **Player benefit:** streets that look cared for, and a player who is never mobbed.
+- **How tested:**
+  - A sim test that counts stay inside the caps at noon and at 21:00.
+  - W-01 street frames beside the board.
+
+### W-23. Night facades: lit windows that read as rooms, and a sky fill — Tier A
+
+- **Why:**
+  - In the roads shots at night, the facades are pure black and the windows are flat
+    orange squares of one value.
+  - The residential night frame is nearly black.
+- **What:**
+  - A window material driven per building:
+    - 30 to 60% of windows lit;
+    - a warm-to-cool range;
+    - a blind or interior card behind the glass;
+    - a few that change over the evening.
+  - A moon or sky fill, so unlit facades still read.
+- **System:** building materials, light. **Owner:** Lane 31, with Lanes 26 and 10.
+- **Depends on:** W-05 (dusk light slots).
+- **Effort:** M.
+- **Player benefit:** the city at night looks inhabited, not switched off.
+- **How tested:**
+  - Junction and residential night shots beside `bar/ref-night-corner-cafe.jpg` and
+    `high/ref-neighbourhood-evening.jpg`.
+  - A luminance check that no frame averages below a floor.
+
+### W-24. Skyline stand-ins with a face — Tier A
+
+- **Why:** the residential shots show the skyline as untextured white extrusions. The
+  rail aerial repeats one box tower.
+- **What:**
+  - Impostor towers drawn from W-02's lot recipes:
+    - a facade atlas;
+    - a base, a middle and a top;
+    - roof plant;
+    - a height hierarchy toward the centre.
+  - Each costs one draw call per batch.
+- **System:** city backdrop. **Owner:** Lane 31, with Lane 10.
+- **Depends on:** W-02.
+- **Effort:** M.
+- **Player benefit:** every street has a skyline worth looking up at.
+- **How tested:**
+  - Rail aerial and residential day shots retaken.
+  - Draw calls reported.
+
+### W-25. The furniture strip: street furniture placed by rule — Tier B
+
+- **Why:** the rail forecourt is an empty field, and the junction corner has no signal
+  pole, bin or bollard. Placing objects one by one is what makes streets messy.
+- **What:**
+  - Each street section gets a furniture strip, with spacing per object:
+    - lamps;
+    - trees;
+    - bollards;
+    - bins;
+    - benches;
+    - cycle stands;
+    - signal poles at crossings;
+    - a map totem at squares.
+  - A placement pass fills the strip and never the walking strip.
+- **System:** roads, city. **Owner:** Lane 31, with Lane 21 adopting it.
+- **Depends on:** W-18 and W-22.
+- **Effort:** M.
+- **Player benefit:** neat, believable streets with no hand placement.
+- **How tested:** a test that the walking strip is clear, and the forecourt and junction
+  retaken.
+
+### W-26. Item thumbnails rendered from the game's own assets — Tier B
+
+- **Why:**
+  - Shop, Bag, Larder and Work cards lead with a line icon (critique A-2).
+  - The forecourt's vehicle thumbnails are flat renders on beige.
+- **What:**
+  - One studio rig:
+    - a three-quarter view;
+    - a soft key light;
+    - a contact shadow;
+    - a charcoal set.
+  - It renders a thumbnail for every item, wearable, furniture kind and vehicle at build
+    time, as KTX2 or WebP sprites in an atlas.
+- **System:** asset pipeline. **Owner:** Lane 31, with Lane 34 (the gallery render path)
+  and Lane 36 using it.
+- **Depends on:** the asset register.
+- **Effort:** M.
+- **Player benefit:** shops that sell things you can see.
+- **How tested:**
+  - Shop and Bag shots at four sizes.
+  - Thumbnail atlas size reported against the 8 MB first load.
+
+### W-27. One proof save for every shot — Tier A
+
+- **Why:** the shots contradict each other.
+  - Day 1 against Day 200.
+  - 00:00 against 14:02.
+  - "Food 82%" against "No food in".
+  - A half-full friendship bar against "No shared days yet".
+    Proof the founder cannot believe is no proof.
+- **What:**
+  - One seeded save in content:
+    - one day and hour;
+    - one balance;
+    - a stocked larder;
+    - one shared week with each roommate;
+    - a lapsed paper;
+    - an owed debt.
+  - Every Playwright shot spec loads it by name.
+- **System:** test fixtures, save. **Owner:** Lane 32.
+- **Depends on:** W-09 (the save format, built).
+- **Effort:** S.
+- **Player benefit:** none directly. Every lane's proof becomes coherent.
+- **How tested:** a test that every shot spec loads the proof save.
+
+### W-28. Place furniture in the live room — Tier B
+
+- **Why:** "Put it down" places furniture from a form, with no view of the room. A home
+  should feel personal.
+- **What:**
+  - The room stays visible.
+  - A slim edge strip holds the item list.
+  - The item appears as a ghost at a valid spot, with on-world nudge and turn handles,
+    snapping to Lane 7's spots.
+  - One "Put it here" key sits bottom-right.
+- **System:** flat edit. **Owner:** Lane 32, with Lanes 7 and 36.
+- **Depends on:** W-07 (interaction points per furniture kind).
+- **Effort:** M.
+- **Player benefit:** decorating becomes play, not paperwork.
+- **How tested:**
+  - Place, turn and confirm in an end-to-end test.
+  - Shots at four sizes.
+
+### W-29. A route quote for every destination — Tier B
+
+- **Why:**
+  - The founder's §8 asks that a selected destination show distance, travel time,
+    methods, cost and opening.
+  - The Kerb and Map show names and a line of copy.
+- **What:**
+  - One sim function: from here to a place, it returns for each way of travelling the
+    time, the fare and whether it is open on arrival.
+  - The Kerb and Map panels read it.
+- **System:** transit, map. **Owner:** Lane 32, with Lanes 12 and 36.
+- **Depends on:** W-13 (built, open, planned and locked) and W-09.
+- **Effort:** S.
+- **Player benefit:** choose where to go with the facts in front of you.
+- **How tested:** sim tests for the walk, bus, rail and taxi quotes, and the Kerb shot
+  with the panel filled.
+
 ---
 
 ## Waiting on the founder
@@ -665,7 +841,7 @@ Everything in the active queue before the second reset, word for word. Headings 
 ### What the game looks like today, and what the queue answers
 
 Read on 14 December from the newest merged street shots
-(`docs/screens/audit/district-after/street-day-844x390.png` and `-night-`) beside
+(`docs/screens/audit/district-after/street-day-844x390.jpg` and `-night-`) beside
 `docs/refs/benchmark/2026-12-14-quality-bar/`:
 
 - **Already there, so not proposed again:** a laid-out street with lane lines, centre
@@ -971,9 +1147,9 @@ on. Waiting for Lane 2 to adopt it.
 ### Review round 1: the Mend, 14 December evening
 
 Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
-`docs/screens/street/the-mend-front-844x390.png`, `the-mend-desk-844x390.png`,
+`docs/screens/street/the-mend-front-844x390.jpg`, `the-mend-desk-844x390.png`,
 `the-mend-ward-844x390.png`, and `docs/screens/mend/01` to `05`, plus
-`docs/screens/pause/hub-844x390.png`. Each claim below was checked in the code
+`docs/screens/pause/hub-844x390.jpg`. Each claim below was checked in the code
 where the code could settle it. Three findings become new queue items; the rest go
 to work a lane already owns, with the evidence.
 
@@ -2093,3 +2269,42 @@ wording below.
 - **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
   and a small fee in Economy; the seat feeds the in-flight scene. Small once the
   seat map lands.
+
+### 14 December — Lane 34, the Asset Gallery
+
+- **Proposal, not built: a player-facing "collection" view.** The gallery's viewer (orbit,
+  zoom, saved angles, a raccoon for scale) is the same thing a player wants when deciding on a
+  sofa or a car: turn it, see it beside a raccoon, read three facts, buy. Reuse `ModelViewer`
+  as the 360° stage for the furniture shop, the dealership showroom (Lane 25's card) and a
+  "things I own" page in the phone. It would read `packages/content` items, never the
+  register. Medium; needs the main coordinator's yes, and Lane 25 and Lane 5 own the surfaces.
+- **A decision session page.** Everything Shortlisted or conditionally approved on one page,
+  grouped by the slot it fills, four angles each, with the approve and reject commands. Turns
+  a review into ten minutes. Small to medium; queued as Lane 34 item 3.
+- **Slots, not just assets.** Group by `replaces` and show the current placeholder beside its
+  candidates, so the gallery answers "what is still a box?" as well as "what did we find?".
+  Medium; queued as item 4.
+- **The founder's shopping list, generated.** Paid and account-only candidates as one
+  document with price and licence, rebuilt from the register, never typed. Small; item 5.
+- **Before and after the intake.** The production file beside the source in compare, with
+  bytes and triangles, so a simplification that hurt the silhouette is seen before a lane
+  builds on it. Small once Lane 23's script lands; item 8.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.

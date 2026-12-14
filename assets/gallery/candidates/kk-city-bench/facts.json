@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-bench",
+  "file": "assets/gallery/candidates/kk-city-bench/kk-city-bench.glb",
+  "bytes": 12188,
+  "triangles": 44,
+  "vertices": 80,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.4, 0.1, 0.15],
+  "min": [-0.2, 0, -0.075],
+  "max": [0.2, 0.1, 0.075]
+}

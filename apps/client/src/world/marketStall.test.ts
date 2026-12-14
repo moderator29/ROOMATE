@@ -1,7 +1,7 @@
 /**
  * The market stall, measured against the people standing at it.
  *
- * The founder's read of `docs/screens/laneS/afternoon-1440x900.png` was
+ * The founder's read of `docs/screens/laneS/afternoon-1440x900.jpg` was
  * that the stalls had become the weak link in the frame: white boxes
  * bigger than the people, with keepers cut off so a row of heads floated
  * on a slab. The cause was arithmetic rather than art — the counter stood

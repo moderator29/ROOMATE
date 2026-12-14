@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-building-g",
+  "file": "assets/gallery/candidates/kk-city-building-g/kk-city-building-g.glb",
+  "bytes": 113056,
+  "triangles": 1711,
+  "vertices": 2920,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.007, 2.976, 2],
+  "min": [-1.003, 0, -1],
+  "max": [1.003, 2.976, 1]
+}

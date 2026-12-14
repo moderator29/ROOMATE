@@ -413,6 +413,42 @@ Several images show real makers. They are references for quality only.
 
 ---
 
+## Tonight's merges against the board (14 December, 20:00, at `a150837c`)
+
+Lane 9 walked the shots merged since 17:00. Each line names the closest frame on this
+board and a verdict:
+
+- **Meets:** stands beside the frame.
+- **Toward:** the right grammar, still short.
+- **Below:** reads as placeholder next to the frame.
+
+The send-backs themselves are in:
+
+- `2026-12-14-critique-lane36-lane25.md`
+- `2026-12-14-critique-rail-roads-street.md`
+
+| Category    | Shot (in `docs/screens/`)                          | Closest frame                                            | Verdict    | The one thing between it and the frame                                             |
+| ----------- | -------------------------------------------------- | -------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| Interiors   | `rail/night-concourse-844x390`                     | `next/ref-airport-terminal-monorail-viaduct.jpg`         | **Meets**  | The daytime floor is blown out; give it the night floor's reflection               |
+| Interiors   | `mall/atrium-844x390`                              | `arch/ref-mall-atrium-skylight.jpg`                      | **Toward** | Timber slats, skylight and planters are right; no shopfronts lit, nobody in it     |
+| City        | `nightlife/lane-night-phone`, `corner-night-phone` | `video/1ce1749c-13.jpg`, `bar/ref-night-corner-cafe.jpg` | **Toward** | Wet reflections and neon in one family are right; facades are flat slabs           |
+| City        | `rail/day-aerial-844x390`                          | `high/ref-board-city-scale.jpg`                          | **Below**  | One box tower repeated; no base, top or height hierarchy (W-24)                    |
+| Roads       | `roads/junction-wet-844x390`                       | `video/f5bed3e1-06.jpg`                                  | **Toward** | Kerb, tactile paving, crossing and puddles are right; no furniture, cars or people |
+| Roads       | `roads/residential-night-844x390`                  | `high/ref-neighbourhood-evening.jpg`                     | **Below**  | A near-black frame; lamp pools and lit windows missing (W-23)                      |
+| Residential | `roads/residential-day-844x390`                    | `high/ref-modern-duplex-street.jpg`                      | **Below**  | Houses read as long sheds; skyline as white pillars                                |
+| Vehicles    | `vehicles/gallery-*`                               | `veh/ref-cruiser-bike-grand-tourer.jpg`                  | **Below**  | Low-poly blocks on beige; the showroom staging and real models are missing         |
+| Interface   | `hud/v2-844x390`                                   | `video/5c27d63f-03.jpg`                                  | **Toward** | Compact and on the edges; unlabeled pair actions and a dithered joystick plate     |
+| Interface   | `lane36/*`                                         | The interface characteristics above                      | **Toward** | Neutral and consistent; the world is hidden and cards lead with icons              |
+| Interface   | `commerce/sign-atlas-night`                        | `video/f5bed3e1-06.jpg` (one sign family)                | **Toward** | Sixty marks in one system; some fail contrast on their own plate                   |
+| People      | `street/motion/*`                                  | `2026-12-14-neat-streets.md`                             | **Below**  | Crowded and repeated outfits, against the founder's neat-street ruling             |
+
+**Also added tonight:**
+
+- A street board: `2026-12-14-neat-streets.md`. It is the reference for density in every
+  street category above.
+- A duplicate: `bar/ref-residential-street.jpg` and `high/ref-modern-duplex-street.jpg`
+  are the same file. This board cites them as one image.
+
 ## Keeping the board current
 
 - **New images:** when a new benchmark folder arrives, Lane 9 adds its frames to the

@@ -480,6 +480,32 @@ const JOBS: readonly Job[] = [
     seconds: 14,
     crossfade: 2,
   },
+  // --- District day beds: each district's day its own recording, as its night is.
+  {
+    out: 'tone-larkhill-day',
+    type: 'loop',
+    source: FS('mshahen', 614273),
+    start: 2,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-hillcrest-day',
+    type: 'loop',
+    source: FS('Matmorfus', 204711),
+    start: 105,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-lampside-day',
+    type: 'loop',
+    source: FS('khenshom', 481079),
+    start: 75,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+
   // --- Getting into a car and out of it.
   { out: 'car-door-open', type: 'shot', source: OC('VEHDoor_CarDoorOpen_OS_01') },
   { out: 'car-start', type: 'shot', source: OC('VEHCar_CarStartRunStop_OS_01'), seconds: 3.2 },

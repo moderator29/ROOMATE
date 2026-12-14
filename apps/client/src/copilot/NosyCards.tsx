@@ -106,7 +106,9 @@ export function NosyCard({
           <p className={styles.cardLine}>{job.placeName}</p>
           <p className={styles.facts}>
             <span>{hours}</span>
-            <span className={styles.figure}>{COPILOT_UI.pays(formatCoinsFull(job.payMinor))}</span>
+            <span className={cx(styles.figure, styles.coin)}>
+              {COPILOT_UI.pays(formatCoinsFull(job.payMinor))}
+            </span>
           </p>
           {card.eligible === false ? (
             <p className={styles.cardNote}>{COPILOT_UI.notForYou}</p>
@@ -121,12 +123,14 @@ export function NosyCard({
             {card.balanceMinor === undefined ? null : (
               <div>
                 <dt>{COPILOT_UI.balance}</dt>
-                <dd className={styles.figure}>{formatCoinsFull(card.balanceMinor)}</dd>
+                <dd className={cx(styles.figure, styles.coin)}>
+                  {formatCoinsFull(card.balanceMinor)}
+                </dd>
               </div>
             )}
             <div>
               <dt>{COPILOT_UI.rent}</dt>
-              <dd className={styles.figure}>{formatCoinsFull(card.rentMinor)}</dd>
+              <dd className={cx(styles.figure, styles.coin)}>{formatCoinsFull(card.rentMinor)}</dd>
             </div>
             {card.rentDay === undefined ? null : (
               <div>

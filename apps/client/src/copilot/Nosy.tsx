@@ -14,6 +14,7 @@ import {
 import { useGameStore } from '../game/store.ts';
 import { useTravel } from '../map/travelStore.ts';
 import { useDriving } from '../state/driving.ts';
+import { useHudHidden } from '../hud/hudHidden.ts';
 import { useRouter } from '../state/router.ts';
 import { cx } from '../ui/cx.ts';
 import { dismissHeld } from '../ui/dismissStack.ts';
@@ -119,6 +120,7 @@ export function Nosy(): React.JSX.Element | null {
   }, [toggle]);
 
   useQuietHint(hintsOn && !open && !away);
+  useHudStepsBack(open);
 
   useEffect(() => {
     if (away && useNosy.getState().open) setOpen(false, keepHistory);
@@ -157,6 +159,26 @@ export function Nosy(): React.JSX.Element | null {
       <NosySheet open={open} onClose={close} />
     </>
   );
+}
+
+/**
+ * While the sheet is open the HUD steps back, the way the hide key puts it
+ * away, so no control is ever half under the sheet (the action rail sat
+ * half under it on a phone). The key's own state is restored on close.
+ * `data-nosy` on the document lets other surfaces step aside too.
+ */
+function useHudStepsBack(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    const before = useHudHidden.getState().hidden;
+    useHudHidden.setState({ hidden: true });
+    const root = document.documentElement;
+    root.dataset['nosy'] = 'open';
+    return () => {
+      delete root.dataset['nosy'];
+      if (!before) useHudHidden.getState().show();
+    };
+  }, [open]);
 }
 
 /** The question in flight, so a new one or Stop can cancel it. */
@@ -289,6 +311,14 @@ function NosySheet({
   const where = useNosySettings((s) => s.where);
   const [draft, setDraft] = useState('');
   const log = useRef<HTMLDivElement | null>(null);
+  const chipRow = useRef<HTMLDivElement | null>(null);
+  const [chipsMore, setChipsMore] = useState(false);
+  /* The row fades at its right edge while there are more chips to scroll to. */
+  const measureChips = useCallback((): void => {
+    const row = chipRow.current;
+    if (row === null) return;
+    setChipsMore(row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+  }, []);
 
   /* Chips and the place line are read when the sheet opens or a turn lands. */
   const { chips, placeLabel } = useMemo((): {
@@ -302,10 +332,30 @@ function NosySheet({
       placeLabel: whereLabel(context.placeId),
     };
   }, [open, turns.length, where]);
+  useEffect(() => {
+    const row = chipRow.current;
+    if (row === null) return;
+    const watch = new ResizeObserver(measureChips);
+    watch.observe(row);
+    return () => {
+      watch.disconnect();
+    };
+  }, [measureChips, mounted, view, chips]);
 
   useEffect(() => {
     const box = log.current;
-    if (box !== null) box.scrollTop = box.scrollHeight;
+    if (box === null) return;
+    /*
+     * The newest thing is read from its top: an answer longer than the
+     * sheet starts at its first line, not at its last card. A confirm card
+     * or a question still in flight sits at the bottom, so those go there.
+     */
+    const newest = box.querySelector<HTMLElement>('[data-testid="nosy-answer"]:last-of-type');
+    const atEnd = confirming !== null || pending !== null || newest === null;
+    box.scrollTo({
+      top: atEnd ? box.scrollHeight : Math.max(0, newest.offsetTop - 8),
+      behavior: 'smooth',
+    });
   }, [turns.length, confirming, pending]);
 
   if (!mounted) return null;
@@ -394,7 +444,12 @@ function NosySheet({
         </div>
       ) : (
         <>
-          <div className={styles.chips} data-testid="nosy-chips">
+          <div
+            className={cx(styles.chips, chipsMore && styles.chipsMore)}
+            ref={chipRow}
+            onScroll={measureChips}
+            data-testid="nosy-chips"
+          >
             {chips.map((chip) => (
               <button
                 key={chip.id}

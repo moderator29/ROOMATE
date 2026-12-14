@@ -5,6 +5,7 @@ import { choicesFor } from '../map/travelWorld.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { Button } from '../ui/index.ts';
+import { cx } from '../ui/cx.ts';
 import styles from './nosy.module.css';
 
 /**
@@ -56,7 +57,7 @@ export function NosyConfirm({
             <li key={way.option.mode.id} className={styles.way} data-testid="nosy-confirm-way">
               <span>{way.option.mode.label}</span>
               <span>{COPILOT_UI.confirmGoMinutes(Math.round(way.option.minutes))}</span>
-              <span className={styles.figure}>
+              <span className={cx(styles.figure, way.option.coins > 0 && styles.coin)}>
                 {way.option.coins === 0
                   ? COPILOT_UI.confirmGoFree
                   : COPILOT_UI.pays(formatCoinsFull(way.option.coins))}

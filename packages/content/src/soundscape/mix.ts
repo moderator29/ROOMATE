@@ -182,6 +182,20 @@ export const WEATHER_AUDIO = {
 };
 
 /**
+ * Walla and footsteps follow the people actually near the ear (founder,
+ * 14 December: "make it organized neat street"). A neat street with a few
+ * people sounds calm; only a street this full sounds busy.
+ */
+export const CROWD_HEARING = {
+  /** Metres around the ear in which people are counted. */
+  radius: 25,
+  /** This many people within the radius is a full street. */
+  busyCount: 20,
+  /** How often the count is taken, per second. */
+  countHz: 2,
+} as const;
+
+/**
  * The street bed's floor. A city at four in the morning is not silent: it
  * is a long way off and still there, and a bed that fades to nothing reads
  * as the sound breaking rather than the hour being quiet.

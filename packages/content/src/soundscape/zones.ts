@@ -42,8 +42,9 @@ export type SoundZoneKind = 'district' | 'interior';
  * - `constant`: nothing; it plays at its gain inside its hours.
  * - `crowd`: the street's crowd curve times the weather's crowd share, with
  *   a floor at `STREET_QUIET` (traffic never stops).
- * - `stalls`: the crowd share squared, so trading voices fall away faster
- *   than the traffic and are gone at night.
+ * - `stalls`: the walla of people talking: the share of people near the
+ *   ear when a scene counts them (`setNearbyPeople`), otherwise the hour's
+ *   crowd share; squared, so voices fall away faster than the traffic.
  * - `rain`: the rain's intensity, a fifth lower at night.
  * - `wind`: the wind between calm and gale.
  */
@@ -77,8 +78,12 @@ export interface ZoneScatter {
   /** Playback rate: lowest, highest. */
   readonly rate: readonly [number, number];
   readonly weather?: 'wet' | 'dry';
-  /** Wind makes these louder and more frequent (gusts, leaves). */
-  readonly drive?: 'wind';
+  /**
+   * `wind`: louder and more frequent as the wind rises (gusts, leaves).
+   * `people`: follows the people near the ear (other feet, laughter, stall
+   * calls), and stops when nobody is about.
+   */
+  readonly drive?: 'wind' | 'people';
 }
 
 /** A point in a zone's own metres: the same frame the raccoon moves in. */
@@ -192,7 +197,14 @@ const STREET_LIFE: readonly ZoneScatter[] = [
   },
   { sound: 'works', hours: [8, 18], gap: [40, 120], gain: [0.1, 0.22], rate: [0.95, 1.05] },
   // Somebody else's feet, a street away. The player's own are not these.
-  { sound: 'stepTileWalk', hours: [6, 23], gap: [8, 22], gain: [0.1, 0.25], rate: [0.85, 1.15] },
+  {
+    sound: 'stepTileWalk',
+    hours: [6, 23],
+    gap: [8, 22],
+    gain: [0.1, 0.25],
+    rate: [0.85, 1.15],
+    drive: 'people',
+  },
 ];
 
 /**
@@ -205,8 +217,22 @@ const MARKET_LIFE: readonly ZoneScatter[] = [
   { sound: 'cart', hours: [6, 20], gap: [18, 50], gain: [0.15, 0.3], rate: [0.92, 1.08] },
   { sound: 'clatter', hours: [6, 21], gap: [9, 24], gain: [0.12, 0.3], rate: [0.88, 1.14] },
   { sound: 'bottle', hours: [6, 22], gap: [14, 40], gain: [0.12, 0.28], rate: [0.88, 1.14] },
-  { sound: 'stallCall1', hours: [7, 19], gap: [12, 32], gain: [0.15, 0.32], rate: [0.92, 1.08] },
-  { sound: 'stallCall2', hours: [7, 19], gap: [14, 36], gain: [0.15, 0.32], rate: [0.92, 1.08] },
+  {
+    sound: 'stallCall1',
+    hours: [7, 19],
+    gap: [12, 32],
+    gain: [0.15, 0.32],
+    rate: [0.92, 1.08],
+    drive: 'people',
+  },
+  {
+    sound: 'stallCall2',
+    hours: [7, 19],
+    gap: [14, 36],
+    gain: [0.15, 0.32],
+    rate: [0.92, 1.08],
+    drive: 'people',
+  },
   { sound: 'till', hours: [7, 20], gap: [20, 55], gain: [0.1, 0.25], rate: [0.95, 1.05] },
   { sound: 'coin', hours: [7, 20], gap: [16, 44], gain: [0.1, 0.22], rate: [0.92, 1.1] },
   { sound: 'keys', hours: [7, 20], gap: [40, 120], gain: [0.1, 0.22], rate: [0.92, 1.1] },
@@ -238,7 +264,14 @@ const LAMPSIDE_LIFE: readonly ZoneScatter[] = [
   { sound: 'carPass', hours: [0, 24], gap: [15, 45], gain: [0.15, 0.35], rate: [0.9, 1.1] },
   { sound: 'carDoor', hours: [18, 5], gap: [20, 60], gain: [0.15, 0.32], rate: [0.92, 1.08] },
   { sound: 'bottle', hours: [20, 5], gap: [18, 50], gain: [0.12, 0.28], rate: [0.88, 1.12] },
-  { sound: 'neighbourLaugh', hours: [19, 4], gap: [10, 30], gain: [0.15, 0.35], rate: [0.9, 1.1] },
+  {
+    sound: 'neighbourLaugh',
+    hours: [19, 4],
+    gap: [10, 30],
+    gain: [0.15, 0.35],
+    rate: [0.9, 1.1],
+    drive: 'people',
+  },
   { sound: 'sirenFar', hours: [22, 5], gap: [100, 240], gain: [0.25, 0.5], rate: [0.94, 1.04] },
   {
     sound: 'windGust',
@@ -453,7 +486,7 @@ const NIGHTLIFE_ZONES = {
       { sound: 'toneStreet', gain: 0.6, hours: [6, 20], drive: 'crowd' },
       { sound: 'toneNightCity', gain: 0.9, hours: [19, 7] },
       // The voices of the queues and the pavements: a room's murmur, outdoors.
-      { sound: 'toneVenue', gain: 0.55, hours: [20, 4] },
+      { sound: 'toneVenue', gain: 0.75, hours: [20, 4], drive: 'stalls' },
       { sound: 'lampHum', gain: 0.5, hours: [20, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
     ],

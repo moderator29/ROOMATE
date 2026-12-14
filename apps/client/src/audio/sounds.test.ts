@@ -15,6 +15,7 @@ import {
   AUDIO_LEVELS,
   AUDIO_PITCH_SPREAD,
   BUILDING_SOUND,
+  VEHICLE_SOUND,
   CLUB_SOUNDS,
   SOUND_ZONE_IDS,
   SOUND_ZONES,
@@ -70,6 +71,7 @@ describe('the sound set', () => {
     const placed = new Set<string>([
       ...CLUB_SOUNDS.flatMap((club) => Object.values(club.stems)),
       BUILDING_SOUND.escalator.sound,
+      ...Object.values(VEHICLE_SOUND).map((engine) => engine.sound),
       ...SOUND_ZONE_IDS.flatMap((zone) =>
         (SOUND_ZONES[zone].emitters ?? []).filter((e) => e.loop === true).map((e) => e.sound),
       ),

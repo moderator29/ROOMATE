@@ -2183,6 +2183,10 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the street bed ends at 22:00 (Lampside 20:00) and the night bed (`tone-night-city`, the lamps' hum, the side streets' still air) starts an hour before, each fading over half a sim hour. A far siren is the night's scattered life.
   - Why: the founder, 14 December: night-time must have its own beds per district.
 
+- **D-S13. The walla follows the people near the ear, not the hour.**
+  - What: `CrowdEar` counts the crowd within 25 m twice a second; 20 people is a full street. The market murmur is that share squared; other feet, stall calls and laughter are spaced out and quietened on a quiet street and stop when nobody is about. Traffic keeps following the hour.
+  - Why: the founder's "neat streets, not crowded" ruling. A street drawn with five people must not sound like a hundred.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and

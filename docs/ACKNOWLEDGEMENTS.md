@@ -170,3 +170,6 @@ crowd performance notes).
   at the landside kerb is agreed in hand-backs.
 - Every typecheck, lint, test, e2e and build runs through `tools/dev/heavy.sh`;
   vite runs only to shoot and is stopped afterwards.
+- Hotels move to Lane 27. Lane 1 had no hotel work in progress. Lane 27 uses
+  the people-in-a-place system for guests and staff; its API stays documented
+  in `packages/content/src/city/people.ts`.

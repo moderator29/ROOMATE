@@ -73,7 +73,9 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 - [ ] Vehicles moved to Lane 12 (14 Dec night): lifecycle, bicycle,
       motorcycle journey, parking and garages. Lane 1 had none in progress.
 - [ ] Trains, buses and the ferry moved to Lane 14 (14 Dec night). Lane 1
-      keeps people in places, the airport and flights, then hotels. The
+      keeps people in places and the airport and flights. Hotels moved to
+      Lane 27 (no Lane 1 hotel work existed); Lane 27 seats guests and staff
+      with the people-in-a-place system. The
       terminal-to-station seam (rail link and monorail at the landside
       kerb) is agreed with Lane 14 through hand-backs.
 - [ ] **Needs improvement (Lane 1):** the airport terminal is a flat-roofed

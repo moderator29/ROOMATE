@@ -17,7 +17,21 @@ import {
 
 export type NosyTurn =
   | { readonly id: number; readonly from: 'player'; readonly text: string }
-  | { readonly id: number; readonly from: 'nosy'; readonly answer: CopilotAnswer };
+  | {
+      readonly id: number;
+      readonly from: 'nosy';
+      readonly answer: CopilotAnswer;
+      /** Model prose shown in place of the answer's own lines, or null. */
+      readonly prose: string | null;
+      /** A note above the answer when the engine could not finish, or null. */
+      readonly note: string | null;
+    };
+
+/** A question in flight: what was asked, and the prose so far. */
+export interface NosyPending {
+  readonly question: string;
+  readonly prose: string;
+}
 
 export type NosyPanel = 'chat' | 'privacy';
 
@@ -31,7 +45,14 @@ export interface NosyStore {
   readonly ledger: HintLedger;
   readonly setOpen: (open: boolean, keepHistory: boolean) => void;
   readonly setPanel: (panel: NosyPanel) => void;
-  readonly add: (question: string, answer: CopilotAnswer) => void;
+  readonly pending: NosyPending | null;
+  readonly setPending: (pending: NosyPending | null) => void;
+  readonly add: (
+    question: string,
+    answer: CopilotAnswer,
+    prose?: string | null,
+    note?: string | null,
+  ) => void;
   readonly clear: () => void;
   readonly askConfirm: (proposal: CopilotProposal) => void;
   readonly dismissConfirm: () => void;
@@ -48,6 +69,7 @@ export const useNosy = create<NosyStore>((set, get) => ({
   confirming: null,
   hint: null,
   ledger: EMPTY_HINT_LEDGER,
+  pending: null,
 
   setOpen: (open, keepHistory) => {
     set({
@@ -61,10 +83,13 @@ export const useNosy = create<NosyStore>((set, get) => ({
   setPanel: (panel) => {
     set({ panel, confirming: null });
   },
-  add: (question, answer) => {
+  setPending: (pending) => {
+    set({ pending });
+  },
+  add: (question, answer, prose = null, note = null) => {
     const asked: NosyTurn = { id: nextId++, from: 'player', text: question };
-    const said: NosyTurn = { id: nextId++, from: 'nosy', answer };
-    set({ turns: [...get().turns, asked, said], confirming: null });
+    const said: NosyTurn = { id: nextId++, from: 'nosy', answer, prose, note };
+    set({ turns: [...get().turns, asked, said], confirming: null, pending: null });
   },
   clear: () => {
     set({ turns: [], confirming: null });

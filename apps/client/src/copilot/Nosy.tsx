@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, Square, X } from 'lucide-react';
 import { COPILOT_NAME, COPILOT_SUGGESTIONS, COPILOT_TUNING, COPILOT_UI } from '@roomate/content';
 import {
-  answerQuestion,
   hintNow,
   pressingSuggestions,
   registryPlaceSource,
@@ -21,12 +20,13 @@ import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
 import { useDismissable } from '../ui/useDismissable.ts';
+import { askNosy, type NosyFailure, type NosyHistoryTurn } from './api.ts';
 import { nosyContextNow } from './contextNow.ts';
 import { dispatchProposal, type NosyEffects } from './dispatch.ts';
 import { ActionRow, NosyCard } from './NosyCards.tsx';
 import { NosyConfirm } from './NosyConfirm.tsx';
 import { NosyPrivacy } from './NosyPrivacy.tsx';
-import { useNosy } from './nosyStore.ts';
+import { useNosy, type NosyTurn } from './nosyStore.ts';
 import { useNosySettings } from './settings.ts';
 import styles from './nosy.module.css';
 
@@ -138,7 +138,7 @@ export function Nosy(): React.JSX.Element | null {
           onClick={() => {
             useNosy.getState().dropHint();
             toggle(true);
-            ask(COPILOT_SUGGESTIONS[hint]);
+            void ask(COPILOT_SUGGESTIONS[hint]);
           }}
           data-testid="nosy-hint"
         >
@@ -155,12 +155,75 @@ export function Nosy(): React.JSX.Element | null {
   );
 }
 
-/** Asks the knowledge layer and records the turn. Local, so it is instant. */
-function ask(question: string): void {
+/** The question in flight, so a new one or Stop can cancel it. */
+let inFlight: { readonly controller: AbortController; stopped: boolean } | null = null;
+
+/** What the sheet says above an answer the engine could not finish. */
+function noteFor(reason: NosyFailure, stopped: boolean): string | null {
+  if (stopped) return null;
+  if (reason === 'timeout') return COPILOT_UI.shortVersion;
+  if (reason === 'rate-limited') return COPILOT_UI.tooMany;
+  /* No key, no network: the local answer is the answer, said plainly. */
+  return null;
+}
+
+/** The last few exchanges, as text, for an engine that wants them. */
+function historyOf(turns: readonly NosyTurn[]): readonly NosyHistoryTurn[] {
+  const out: NosyHistoryTurn[] = [];
+  for (let i = 0; i + 1 < turns.length; i += 1) {
+    const asked = turns[i];
+    const said = turns[i + 1];
+    if (asked?.from === 'player' && said?.from === 'nosy') {
+      out.push({ question: asked.text, said: said.prose ?? said.answer.lines.join(' ') });
+    }
+  }
+  return out.slice(-COPILOT_TUNING.modelHistoryTurns);
+}
+
+/**
+ * Asks through the one seam (`api.ts`) and records the turn. The knowledge
+ * layer answers at once on this device; an engine, when one is plugged in,
+ * streams prose first and its grounded answer last.
+ */
+async function ask(question: string): Promise<void> {
   const text = question.trim().slice(0, COPILOT_TUNING.maxQuestionChars);
   if (text === '') return;
-  const answer = answerQuestion(text, nosyContextNow(), registryPlaceSource);
-  useNosy.getState().add(text, answer);
+  inFlight?.controller.abort();
+  const mine = { controller: new AbortController(), stopped: false };
+  inFlight = mine;
+  const timer = window.setTimeout(() => {
+    mine.controller.abort();
+  }, COPILOT_TUNING.modelTimeoutSeconds * 1000);
+  const store = useNosy.getState();
+  store.setPending({ question: text, prose: '' });
+  let prose = '';
+  try {
+    const parts = askNosy(
+      { question: text, context: nosyContextNow(), history: historyOf(store.turns) },
+      mine.controller.signal,
+    );
+    for await (const part of parts) {
+      if (inFlight !== mine) return;
+      if (part.kind === 'text') {
+        prose += part.delta;
+        useNosy.getState().setPending({ question: text, prose });
+      } else if (part.kind === 'answer') {
+        useNosy.getState().add(text, part.answer, prose === '' ? null : prose);
+      } else if (part.kind === 'failed') {
+        useNosy.getState().add(text, part.answer, null, noteFor(part.reason, mine.stopped));
+      }
+    }
+  } finally {
+    window.clearTimeout(timer);
+    if (inFlight === mine) inFlight = null;
+  }
+}
+
+/** The Stop key: the engine is cut off and the local answer stands in. */
+function stopAsking(): void {
+  if (inFlight === null) return;
+  inFlight.stopped = true;
+  inFlight.controller.abort();
 }
 
 /** Checks the hint rule now and then, while the sheet is shut. */
@@ -218,6 +281,7 @@ function NosySheet({
   const setPanel = useNosy((s) => s.setPanel);
   const turns = useNosy((s) => s.turns);
   const confirming = useNosy((s) => s.confirming);
+  const pending = useNosy((s) => s.pending);
   const where = useNosySettings((s) => s.where);
   const [draft, setDraft] = useState('');
   const log = useRef<HTMLDivElement | null>(null);
@@ -238,7 +302,7 @@ function NosySheet({
   useEffect(() => {
     const box = log.current;
     if (box !== null) box.scrollTop = box.scrollHeight;
-  }, [turns.length, confirming]);
+  }, [turns.length, confirming, pending]);
 
   if (!mounted) return null;
   const leaving = state === 'leaving';
@@ -254,7 +318,7 @@ function NosySheet({
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
-    ask(draft);
+    void ask(draft);
     setDraft('');
   };
 
@@ -334,7 +398,7 @@ function NosySheet({
                 className={styles.chip}
                 onClick={() => {
                   feedback('select');
-                  ask(chip.question);
+                  void ask(chip.question);
                 }}
                 data-testid={`nosy-chip-${chip.id}`}
               >
@@ -358,11 +422,16 @@ function NosySheet({
                   data-testid="nosy-answer"
                   data-kind={turn.answer.kind}
                 >
-                  {turn.answer.lines.map((line, index) => (
-                    <p key={index} className={styles.line}>
-                      {line}
-                    </p>
-                  ))}
+                  {turn.note === null ? null : <p className={styles.note}>{turn.note}</p>}
+                  {turn.prose === null ? (
+                    turn.answer.lines.map((line, index) => (
+                      <p key={index} className={styles.line}>
+                        {line}
+                      </p>
+                    ))
+                  ) : (
+                    <p className={styles.line}>{turn.prose}</p>
+                  )}
                   {turn.answer.cards.map((card, index) => (
                     <NosyCard
                       key={index}
@@ -374,6 +443,28 @@ function NosySheet({
                   <ActionRow proposals={looseProposals(turn.answer)} onAction={onAction} />
                 </div>
               ),
+            )}
+            {pending === null ? null : (
+              <>
+                <p className={styles.asked}>
+                  <span className={styles.srOnly}>{COPILOT_UI.you}: </span>
+                  {pending.question}
+                </p>
+                <div className={styles.answer} data-testid="nosy-pending">
+                  {pending.prose === '' ? (
+                    <p className={styles.working} role="status">
+                      <span className={styles.strokes} aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className={styles.workingText}>{COPILOT_UI.thinking}</span>
+                    </p>
+                  ) : (
+                    <p className={styles.line}>{pending.prose}</p>
+                  )}
+                </div>
+              </>
             )}
             {confirming === null ? null : (
               <NosyConfirm
@@ -410,7 +501,7 @@ function NosySheet({
                   event.preventDefault();
                   /* The field's own value: a state update from the last
                      keystroke may not have landed yet. */
-                  ask(event.currentTarget.value);
+                  void ask(event.currentTarget.value);
                   setDraft('');
                 }
               }}
@@ -423,15 +514,27 @@ function NosySheet({
               autoComplete="off"
               data-testid="nosy-input"
             />
-            <button
-              type="submit"
-              className={styles.send}
-              aria-label={COPILOT_UI.send}
-              disabled={draft.trim() === ''}
-              data-testid="nosy-send"
-            >
-              <SendHorizontal size={18} strokeWidth={2.4} aria-hidden />
-            </button>
+            {pending === null ? (
+              <button
+                type="submit"
+                className={styles.send}
+                aria-label={COPILOT_UI.send}
+                disabled={draft.trim() === ''}
+                data-testid="nosy-send"
+              >
+                <SendHorizontal size={18} strokeWidth={2.4} aria-hidden />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.send}
+                aria-label={COPILOT_UI.stop}
+                onClick={stopAsking}
+                data-testid="nosy-stop"
+              >
+                <Square size={16} strokeWidth={2.4} aria-hidden />
+              </button>
+            )}
           </form>
         </>
       )}

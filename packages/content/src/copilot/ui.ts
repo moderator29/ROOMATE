@@ -20,6 +20,9 @@ export const COPILOT_UI = {
   send: 'Ask',
   you: 'You',
   thinking: 'Asking around…',
+  stop: 'Stop',
+  shortVersion: 'Here is the short version.',
+  tooMany: 'That is a lot of questions. Give me a minute.',
 
   /* Cards. */
   touch: 'Touch',

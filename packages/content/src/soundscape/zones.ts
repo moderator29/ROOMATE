@@ -75,6 +75,12 @@ export interface ZoneBed {
    * (`WEATHER_AUDIO.windBandFadeMps`). Only for beds on the `wind` drive.
    */
   readonly windBand?: readonly [number, number];
+  /**
+   * The share of a busy street's people (0 to 1) this bed covers: three
+   * walla densities cross-fade as the people near the ear thin out or
+   * gather (`CROWD_HEARING.bandFade`). Without a count, the hour's crowd.
+   */
+  readonly peopleBand?: readonly [number, number];
 }
 
 export interface ZoneScatter {
@@ -145,6 +151,45 @@ export interface SoundZone {
   readonly reverbInput?: string;
   /** The announcement chime (`announce`): a chime and a subtitle, never a voice (D-S4). */
   readonly chime?: AudioLevelName;
+}
+
+/* ------------------------------------------------- wind and people talking */
+
+/** Wind in two strengths, cross-faded by wind speed. Real recordings. */
+function windBeds(gain: number): readonly ZoneBed[] {
+  return [
+    { sound: 'windLight', gain, drive: 'wind', windBand: [0, 9] },
+    { sound: 'windStrong', gain, drive: 'wind', windBand: [7, 60] },
+  ];
+}
+
+/**
+ * People talking, in three densities chosen by the people near the ear: a
+ * few voices, a busy pavement, a packed one. Out of doors and indoors are
+ * different recordings (a room's walla has its walls in it). Silent when
+ * nobody is about. Real recordings; they need a listen for words.
+ */
+const PEOPLE_TIERS = [
+  [0.03, 0.35],
+  [0.25, 0.75],
+  // Open at the top: a street fuller than full is still packed.
+  [0.65, 2],
+] as const;
+function wallaBeds(
+  where: 'out' | 'in',
+  gain: number,
+  hours?: readonly [number, number],
+): readonly ZoneBed[] {
+  const files =
+    where === 'out'
+      ? (['wallaOutSparse', 'wallaOutBusy', 'wallaOutPacked'] as const)
+      : (['wallaInSparse', 'wallaInBusy', 'wallaInPacked'] as const);
+  return files.map((sound, tier) => ({
+    sound,
+    gain,
+    peopleBand: PEOPLE_TIERS[tier] ?? [0, 1],
+    ...(hours === undefined ? {} : { hours }),
+  }));
 }
 
 /* ------------------------------------------------------------ the life */
@@ -440,7 +485,7 @@ const BUILDING_ZONES = {
     insulation: 0.1,
     beds: [
       { sound: 'toneAtrium', gain: 1, hours: [8, 22] },
-      { sound: 'toneWalla', gain: 0.5, hours: [9, 21] },
+      ...wallaBeds('in', 0.6, [9, 21]),
       { sound: 'toneAtrium', gain: 0.35, hours: [22, 8] },
       { sound: 'toneVenueMusic', gain: 0.35, hours: [9, 21] },
     ],
@@ -549,7 +594,7 @@ const STATION_ZONES = {
     beds: [
       { sound: 'toneAtrium', gain: 0.9, hours: [5, 1] },
       { sound: 'toneAtrium', gain: 0.3, hours: [1, 5] },
-      { sound: 'toneWalla', gain: 0.7, hours: [6, 23], drive: 'stalls' },
+      ...wallaBeds('in', 0.8, [6, 23]),
     ],
     scatters: CONCOURSE_LIFE,
     chime: 'noticeChime',
@@ -560,11 +605,7 @@ const STATION_ZONES = {
     outside: 'market-row-side',
     // Open at both ends: the city comes in.
     insulation: 0.7,
-    beds: [
-      { sound: 'toneWind', gain: 0.5 },
-      { sound: 'toneWind', gain: 1, drive: 'wind' },
-      { sound: 'toneWalla', gain: 0.35, hours: [6, 23], drive: 'stalls' },
-    ],
+    beds: [{ sound: 'windLight', gain: 0.4 }, ...windBeds(1), ...wallaBeds('out', 0.4, [6, 23])],
     scatters: PLATFORM_LIFE,
     chime: 'noticeChime',
   },
@@ -598,8 +639,8 @@ const NIGHTLIFE_ZONES = {
       { sound: 'toneStreet', gain: 0.6, hours: [6, 20], drive: 'crowd' },
       { sound: 'toneNightCity', gain: 0.9, hours: [19, 7] },
       // The voices of the queues and the pavements: a room's murmur, outdoors.
-      { sound: 'toneWalla', gain: 1, hours: [19, 4], drive: 'stalls' },
-      { sound: 'toneWind', gain: 0.9, drive: 'wind' },
+      ...wallaBeds('out', 1, [19, 4]),
+      ...windBeds(0.9),
       { sound: 'lampHum', gain: 0.5, hours: [20, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
     ],
@@ -619,11 +660,7 @@ const NIGHTLIFE_ZONES = {
     outside: 'lampside',
     // A roof terrace: the city is right there.
     insulation: 0.6,
-    beds: [
-      { sound: 'toneVenue', gain: 0.5 },
-      { sound: 'toneBalcony', gain: 0.6 },
-      { sound: 'toneWind', gain: 1, drive: 'wind' },
-    ],
+    beds: [{ sound: 'toneVenue', gain: 0.5 }, { sound: 'toneBalcony', gain: 0.6 }, ...windBeds(1)],
     scatters: CLUB_LIFE,
   },
 } as const satisfies Readonly<Record<'lampside' | 'deep-end' | 'thin-air', SoundZone>>;
@@ -641,8 +678,8 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 0.6, drive: 'stalls' },
       // People talking, no words in it: as loud as the people near the ear.
-      { sound: 'toneWalla', gain: 0.9, hours: [6, 23], drive: 'stalls' },
-      { sound: 'toneWind', gain: 1, drive: 'wind' },
+      ...wallaBeds('out', 0.9, [6, 23]),
+      ...windBeds(1),
       { sound: 'toneNightCity', gain: 1, hours: [21, 6] },
       { sound: 'lampHum', gain: 0.6, hours: [22, 5] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
@@ -662,8 +699,8 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     beds: [
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 0.35, drive: 'stalls' },
-      { sound: 'toneWalla', gain: 0.4, hours: [6, 23], drive: 'stalls' },
-      { sound: 'toneWind', gain: 1, drive: 'wind' },
+      ...wallaBeds('out', 0.4, [6, 23]),
+      ...windBeds(1),
       // The side streets' night is quieter than the Row's: the still air of
       // a square, with the city further off under it.
       { sound: 'toneNight', gain: 0.8, hours: [21, 6] },

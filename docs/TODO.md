@@ -1630,8 +1630,14 @@ under the same id, through SOUND.md §14b):
 - [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
 - [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
 - [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
-- [ ] Feet, air and crowd: `step-bare-1..3`, `step-slipper-1..3`, `tone-wind`,
-      `tone-walla`, `notice-chime`.
+- [ ] Feet: `step-bare-1..3`, `step-slipper-1..3`; and `notice-chime`.
+      (`tone-wind` and `tone-walla` are retired: replaced by Lane 29's CC0
+      recordings below.)
+- [ ] **Needs a listen for intelligible words** (SOUND.md §1.3, nothing in the
+      background may speak a language): the six walla recordings from Lane 29,
+      `walla-out-sparse`, `walla-out-busy`, `walla-out-packed`, `walla-in-sparse`,
+      `walla-in-busy`, `walla-in-packed` (CC0, Freesound pages in `ASSETS.csv`).
+      Wired, not yet confirmed by a human ear. Owner: the founder or Lane 29.
 - [ ] The Tailway: `train-run`, `train-brakes`, `train-door-chime`,
       `train-warning`, `train-cabin`, `glide-whirr`, `board-flap`,
       `ticket-print`, `gate-paddle`, `bus-kneel`, `bus-bell`, `ferry-horn`.
@@ -1677,6 +1683,11 @@ under the same id, through SOUND.md §14b):
        `train-cabin` zone with wheels following `train.speed`, and the
        `ticket-printed` event. Tests: `rules.test.ts` "the Tailway". Lane 14
        to place them.
+       7b. [x] Lane 29's recordings in place of the synthesised air — **Tested**: wind
+       in two strengths (`wind-light`, `wind-strong`) cross-faded by wind
+       speed; walla in three densities, indoor and outdoor sets, picked by the
+       people near the ear and silent with nobody (`rules.test.ts` "wind and
+       walla"). Licence rows copied from Lane 29's, each a Freesound CC0 page.
        7a. [x] Item 3, part one — **Implemented**: barefoot steps by default
        (`audio/feet.ts`), the wind bed by wind speed, a wordless walla by
        people nearby.

@@ -196,6 +196,8 @@ export const CROWD_HEARING = {
   busyCount: 20,
   /** How often the count is taken, per second. */
   countHz: 2,
+  /** Share of a busy street over which one walla density fades into the next. */
+  bandFade: 0.1,
 } as const;
 
 /**

@@ -122,3 +122,57 @@ The founder stopped every session and lane and cut the team to three agents. Thi
 1. Chapter two in the new places. 2. Cutscenes: Lane 3's CameraRig reads storyCameraPose(). 3. Restyle onto Lane 25's identity.
 2. Recap screens. 5. Sound cues D-S2 and D-S4. 6. Chapter select. 7. W-21: story choices shown in the world.
 3. Keep the story on the newest look. 9. Decide whether story moments go into memories.
+
+## Cloud A: city (`claude/cloud-a-city` at 3084e9b4; L14's P2 is on `cloud-a/lane14-rail` at 8d55dd00, unmerged because it conflicts in NetProvider.tsx, protocol.ts and HouseRoom.ts)
+
+**L13 nightlife:** 0. Day-1 "Sold out" fix (players' reserve, unverified; needs the test that every day-1 non-door night is buyable). 1. enterVenue/orderDrink zod intents plus server handlers. 2. Club sound wiring (registerClubRig, useSoundZone). 3. Lane 9 critique: no black silhouettes, every view at four sizes. 4. Lampside mount at (380,-260). 5. The Deep End interior. 6. The other four venues. 7. Club-night story beat. 8. The Long Night to the club standard. 9. Lane 33 assets. 10. Lane 28 plantSlot in TREES/PALMS.
+
+**L14 rail:** 1. P2 ticket machine (half-built on the separate branch). 2. P1c station zones and emitters. 3. Kerb boards legible at 844x390. 4. P3 gate check. 5. P4 train on the travel sheet. 6. Q1b Lane 2 anchors. 7. Q2 riding the train. 8. Q5 Glide viaduct to the airport. 9. Q6 night service. 10. Q7 bus shelters, coach. 11. Q8 pier and ferries. 12. Q9 lift and stairs. 13. Q10 other stations. 14. Apply Lane 37's seafront-station patches.
+
+**L15 map:** 0. Kit parts in place of six raw buttons (WIP, guard not re-run). 1. Fast travel with arrival card. 2. HUD Go sheet onto ways.ts. 3. District labels and landmarks. 4. Live markers. 5. Friends from presence. 6. Route line in the world. 7. Search, saved places, collections. 8. Registry from riverside-layout.ts, plus Tower Quay, Glasswharf and the airport. 9. W-13 stage data.
+
+**L19 vehicles:** 0. Traffic-field adapter (needs Lane 12's sign-off for the one-line switch). 1. Bus, motorbike, scooter and bicycle models. 2. Emergency liveries. 3. Taxi and fleet liveries. 4. Paint and light signatures with Lane 30. 5. Five new light signatures. 6. Parked-car variety. 7. Night and wet passes. 8. Clearcoat paint. 9. Lane 9's vehicle notes.
+
+**L20 mall:** 0. Lane 9's P1s: blank shopfronts, empty parking, flat escalator, night = day, 10.7 MB vs 8 MB textures, about 150 draw calls; no white empty nearest unit; bigger sign letters. 1. The mall in normal play with the buy flow on the real wallet. 2. Atrium and escalator sound. 3. Rideable lifts on Lane 10's machine. 4. Forkyard. 5. Cinema lobby. 6. Toilets, security, wayfinding. 7. Plants, bins, benches. 8. Car-park link. 9. People. 10. Placed in Tower Quay.
+
+**L21 roads:** 0. Furniture on the furniture line in the game; Market Row re-shoot. 1. Fold Lane 2's ground pass, retire streetParts. 2. Road network across the 3600x2400 city. 3. Market Row night and wet; push buttons. 4. Signs, stops, bollards, benches, bins, cabinets, bike racks, railings. 5. Approved street-lamp meshes. 6. Roundabouts. 7. Deck generator, bridges, elevated road. 8. Cars in bays. 9. Night lighting. 10. Tree pits. 11. Footstep surfaces. 12. Street names.
+
+## Cloud B: life (`claude/cloud-b-life` at 54960060)
+
+Known failures on its head, all in copilot WIP: counters.test.ts type errors (`.route`) and 2 failing tests; eval.test.ts 3 failing (Lane 24 fixed the two known gaps, so the `gap` expectations need updating); engineClient.test.ts unused `deps()` helper; engineClient.ts unused `answerQuestion` import; lint: copilot.spec.ts:95 `!=` → `!==`.
+
+**Lane 16 sound:** 1. Full gate on the wired wind and walla recordings. 2. A human listen to walla for words. 3. Re-run sound, flow-sound and sound-zones specs. 4. Shop doors, rain on roofs, thunder, door slams, wet-tyre hiss. 5. Sound intake script. 6. Ambience and Voices sliders. 7. Footsteps and object sounds onto the engine. 8. Replace synth placeholders. 9. Seafront zone for Lane 38.
+
+**Lane 17 city life:** the placement seam is done (48f249df); Lane 1 adopts it. 1. Visible errands. 2. People on raised floors. 3. Schedules and destinations. 4. Riding lifts, escalators and rail. 5. Waiting at crossings. 6. Shop queues by hours. 7. Weather reactions. 8. Night crowds by district. 9. Groups, families, workers, vendors, animals and birds. 10. Crowd detail by distance (R-37). 11. People shots on the new HUD. 12. Kerb waiters step back; groups don't share a post.
+
+**Lane 18 activities:** 1. Reshoot the jump, Profile skills, gym and pool at night. 2. Run activity-jump.spec (never run). 3. Full gate. 4. Gym and pool reachable (Lane 27's place). 5. Multiplayer roster. 6. Basketball, five-a-side. 7. Tennis, jog, picnic. 8. Bowling, arcade. 9. Cinema. 10. Beach. 11. Rooftop evenings. 12. Later activities.
+
+**Lane 22 people at work:** 1. Desk sheet shows the face of whoever is on; cap Mend staff in view; run perf budgets on mend-desk and mend-ward. 2. Keepers as real raccoons on venue hours, then behind Lane 11's counters. 3. Ledger House and mall staff. 4. Club security. 5. Plot Seven crew and the site job. 6. The Hearing House. 7. Fur clearance on the Boss's vest.
+
+**Lane 23 performance:** 1. Title script 757 KB, still over the 450 KB target: split the 195 KB content chunk. 2. Market Hall at 405k (crowds, tyres, road kit). 3. A third crowd detail band. 4. Streaming with prefetch on "Go here". 5. Device tiers. 6. Quality settings screen. 7. Per-vehicle budget checks.
+
+**Lane 24 Nosy sheet:** 1. Fix lint and the failing tests above; full gate. 2. Copilot e2e at four sizes; reshoot. 3. Lane 25's icon and button families. 4. Hint chip e2e. 5. Privacy switches in the Den. 6. Loading and error shots. 7. Phone app entry, story hints, "Show on map".
+
+**Lane 24b Nosy engine:** 1. Item 13, staff-only live counters: test it, run tools/db/copilot.test.sql. 2. Prompt-cache check (one live eval). 3. Live model check: needs the founder to set ANTHROPIC_API_KEY in Vercel. Migrations are files only.
+
+## Cloud C: identity and homes (`claude/cloud-c-identity-homes` at 17ce87ab; `lane25-identity` at 5f465577 and `lane29-sound` at 4df3fb59 pushed separately because they conflict)
+
+Known failure on its head: goPlaces.test.ts "never offers a shut or listed place, a room or a floor", probably from Lane 26's Studio 12A on Tern House floor 12.
+
+**Lane 25 identity:** 1. P1 send-backs (on lane25-identity): one coin icon with a guard; title hierarchy and raccoon; Chip selected+hover contrast; four-size retake. 2. Audit items, each with a guard: icon sizes and strokes, one icon set, nine button families into one, durations, --stagger, one enter/exit keyframe set, one veil, reduced motion. 3. The 36 buttons outside the family. 4. Re-check the 5 re-pointed sheets (KerbScreen .way lost its card look). 5. Night interface shot. 6. Streak chip. 7. Empty, error and offline art. 8. Transitions between every screen. 9. Story screens. 10. Showroom and premium purchase card.
+
+**Lane 26 homes:** 1. ownSwap → materialSwap; restore the rug stripe. 2. Studio 12A by lift (fix goPlaces). 3. Glasshouse on Lane 10's bungalow shell. 4. Gardens. 5. Sleep on each bed. 6. Re-shoot both homes. 7. Larkhill family duplex. 8. The Crest. 9. High-rise with rideable lifts. 10. Tower Nine penthouse. 11. Price tiers. 12. Viewing and buying with server money. 13. Moving in.
+
+**Lane 27 The Overnight:** 1. Shared lift machine. 2. Room 904 on RestObject. 3. Check-in through useJar.spend, key after the spend. 4. Look send-backs: roof planting, pool edge and water, swimmers, tower street shot, lobby materials. 5. Checkout and bill. 6. Stillwater Lodge. 7. The Commons. 8. Bookings on phone and map. 9. Tower floors, window lights, gates, stair, plant room. 10. Uniforms, gym and spa.
+
+**Lane 28 landscape:** 1. Plant Lane 10's buildings through buildingSeam. 2. Every district's planting, Fairlight Square's blob trees first. 3. Deck planters; break up the hedge card grid. 4. Parks. 5. Roof and podium planting. 6. Pool planting. 7. Seasons. 8. Night uplights. 9. Crowd ground reads plant obstacles.
+
+**Lane 29 sound:** 1. Merge lane29-sound under Lane 16's rulings (walla on context.people, wind beds on the wind drive, sourced files under synthesised ids, vehicle loops on 'sfx'). 2. Fill STEPS[feet][surface]; drop its own useFeet and wet. 3. Tests: never hours and phase both; no stacked beds. 4. Stairs at 0.62 s. 5. District day beds. 6. Seafront soundscape (waterfront zone in WIP). 7. Every catalogue row placed. 8. Intake and first-pack sizing. 9. Lampside over club stems. 10. A human listen to the story cues.
+
+## Cloud E: frontend (`claude/cloud-e-frontend` at 9985d1ff)
+
+**Lane 35 shell:** 1. Spin reveal at 844/780: "Ask for a re-spin" clipped. 2. Cast strip names truncated. 3. All lucide imports through shell/icons.ts. 4. Home hotbar at 780x360: 44 px and labels. 5. "Your things" in the phone. 6. Wardrobe. 7. Profile and Stats. 8. Mileposts and Lights Out. 9. Recaps and save notice with the streak chip. 10. Help, ask, report, safety look. 11. Saved mark and save-conflict card. 12. RaccoonPreview on the neutral studio. 13. Night pass and Lane 25 swap.
+For others: the spin route must match verifySpin; cast models show in T-pose on reveal (Student, Bill-Payer); the 3D raccoon's first frame is slow in software rendering.
+
+**Lane 36 life screens:** 1. ItemThumb on Shop, Bag, Larder, Work; review notes; seeded save and contrast. 2. ScreenSheet on all §6/§7. 3. Map and Kerb on map/ui; Forecourt through ItemThumb; Put it down in room view. 4. Thumbnails in IndexedDB. 5. §6 sheets and modals. 6. Shift run and pay slip. 7. Buy and cook lists. 8. Ticket sheets (box office, rail, flight). 9. Activity card. 10. Split it. 11. Eating. 12. Eviction warning and final card. 13. Counters. 14. Lift panel. 15. Mend visit. 16. Map search and filters, place, forecourt and 360, journey. 17. Send-coin sheet and live wallet. 18. Night pass and Lane 25 swap.
+Also: zz-populated e2e needs a server in CI or a stated skip; FRONTEND-INVENTORY row 7.1 repoints to map/ui.

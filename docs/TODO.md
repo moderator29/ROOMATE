@@ -6688,7 +6688,7 @@ record — nothing underneath was rebuilt.
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 
-Done: the audit (`docs/research/2026-12-14-asset-sourcing.md`), the candidate tools (`tools/assets/`), and batches 1 to 7 in `assets/gallery/inbox/` (200 candidates, 46 shortlisted, none approved).
+Done: the audit (`docs/research/2026-12-14-asset-sourcing.md`), the candidate tools (`tools/assets/`), and batches 1 to 7 in `assets/gallery/inbox/` (204 candidates, 46 shortlisted, none approved).
 
 The queue, in the main coordinator's order. Each item's proof is a committed inbox batch with licence notes, measured triangles and five previews per fetched file.
 

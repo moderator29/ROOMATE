@@ -479,6 +479,31 @@ everyday play, social, travel, environment, story.
   - Needs improvement (Lane 8): `docs/design/STORY-MODE.md` and the journey StoryChip (`apps/client/src/story/StoryChip.tsx`) predate the neutral base; restyle with the cinematic shots.
   - Not started (Lane 8): chapters 2 to 6 and side stories, set in Lane 10, 11 and 12's new places as they land; missions at The Mend, the construction site and the courthouse as Lanes 1 and 7 land them; replay of a finished chapter.
 
+### Lane 17 — City life (14 December late night)
+
+Owner: Lane 17. Plan: `docs/design/CITY-LIFE.md`. Branch `lane17-city-life`.
+
+- [x] **The design, `docs/design/CITY-LIFE.md`** — **Implemented** (Lane 17, 14 Dec): street mix by district and hour, schedules and destinations, groups, workers, vendors, security, transport waiters, reactions, birds and animals, detail by distance, budgets, data shapes, who builds what, acceptance, the Lane 1 seam proposal.
+- [x] **Crowd spacing and cost on Market Row** — **Tested** (Lane 17, 14 Dec): grid neighbour search (`ai/crowd/grid.ts`), bucketed blocks (`ground.ts`), two kept gaps (1.5 m standing, 0.8 m passing), posts with a cap per place and kerb lines (`ai/crowd/posts.ts`). Evidence: `packages/world/src/district/crowdSpacing.test.ts` (fails on the old code at every hour), `posts.test.ts`, `spacing.test.ts`. Market Row 08/13/18: standing knots 111/26/31 → 0/6/1; clumps 127/82/75 → 17/61/55; closest pair under its gap by 0.98 m → 0; 16–26 → 2.2–4.5 ms a tick (loaded 4-CPU machine, old and new measured back to back).
+- [ ] **Spacing, the rest** — Not started (Lane 17): kerb waiters stop at the back of their line instead of stepping back from the kerb; groups take one post; the 13:00 market frontage to zero knots.
+- [ ] **Schedules and destinations** (cafe, transport, photo, browse stops; visible in and out of shops; carried bags) — Not started (Lane 17).
+- [ ] **Groups and families** — Not started (Lane 17).
+- [ ] **Street workers** (courier, maintenance, sweeper, vendor, security) — Not started (Lane 17).
+- [ ] **Transport waiters** with Lane 14's stops — Not started (Lane 17).
+- [ ] **Reactions** (rain, sirens, the player, cars) — Not started (Lane 17).
+- [ ] **Birds and animals** (pigeons, gulls, dogs on leads, cats) — Not started (Lane 17, Lane 3's models).
+- [ ] **Crowds by distance** (R-37: vertex-animated middle, impostor far) — Not started (Lane 17 with Lane 23).
+- [ ] **People ride lifts and escalators and wait at crossing lights** (founder ruling "Every building works") — Not started (Lane 17, on Lane 10's lift kit and `liftCar.ts`).
+- [ ] **Screenshots day and night** beside the retail street and the two density frames — Not started (Lane 17; comes with item 3).
+- [ ] **One rule for seats and density** (the Lane 1 seam, `CITY-LIFE.md` §12) — Blocked: needs the coordinator to route it to Lane 1.
+
+Old-look leftovers in the crowd (each **Needs improvement**):
+
+- The crowd draws anonymous copies of the named cast raccoons. Owner: Lane 17, with Lane 22's costumes.
+- It uses flat Lambert materials (`CROWD_LOOKS`, keepers' `fur`/`outfit` colours). Owner: Lane 17, on Lane 2's render pipeline.
+- It sizes itself with `BUILD_SCALE` until `content/world/scale.ts` (Lane 3) lands. Owner: Lane 17.
+- `CROWD.population`'s note still quotes 0.78 ms from an idle machine; re-measure on an idle machine with Lane 23's harness. Owner: Lane 17.
+
 ### Lane 16 — Sound and atmosphere (14 December late night)
 
 Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branches `lane16-sound`, `lane16-sound-engine`.

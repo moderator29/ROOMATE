@@ -4,9 +4,26 @@ import { assignPosts, stationArrival, waitArrival, type CrowdPost } from './post
 import type { CrowdGround, CrowdStation } from './ground.js';
 
 /** One straight pavement along +X with a stall on it. */
-const stall: CrowdStation = { id: 'stall-a', kind: 'market', x: 20, z: 0, facing: 0, way: 0, at: 1 };
+const stall: CrowdStation = {
+  id: 'stall-a',
+  kind: 'market',
+  x: 20,
+  z: 0,
+  facing: 0,
+  way: 0,
+  at: 1,
+};
 const ground: CrowdGround = {
-  ways: [{ id: 'row', points: [{ x: 0, z: 0 }, { x: 20, z: 0 }, { x: 40, z: 0 }] }],
+  ways: [
+    {
+      id: 'row',
+      points: [
+        { x: 0, z: 0 },
+        { x: 20, z: 0 },
+        { x: 40, z: 0 },
+      ],
+    },
+  ],
   stations: [stall],
 };
 const at = (id: string) => stationArrival(ground, id, stall, 'market');
@@ -34,7 +51,9 @@ describe('posts', () => {
   });
 
   it('never moves somebody already there for somebody arriving', () => {
-    const held: Record<string, CrowdPost> = { late: { stationId: 'stall-a', slot: 0, x: 18.6, z: 0 } };
+    const held: Record<string, CrowdPost> = {
+      late: { stationId: 'stall-a', slot: 0, x: 18.6, z: 0 },
+    };
     const { posts } = assignPosts([at('early'), at('late')], held);
     expect(posts.late).toEqual(held.late);
     expect(posts.early?.slot).toBe(1);

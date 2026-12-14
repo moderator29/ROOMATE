@@ -2379,3 +2379,10 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
+## 14 December 2026, late night: Lane 17, crowd spacing (`docs/design/CITY-LIFE.md` §10)
+
+- **L17-1. Two kept gaps, not one preferred gap and a body.** 1.5 m between two people standing still; 0.8 m when either is walking, queuing, seated or a keeper. Why: 1.5 m between every walker would push the evening's pavements into the road, and the old floor of one body (0.52 m) is what let standing people stand half a metre apart. Both are enforced last, not eased.
+- **L17-2. A place has posts and a cap; past the cap, people are inside.** Arrivals stand at posts along the frontage either side of the door, 2.8 m apart, at most 4 at a stall or a green, 3 at a shop door, and clear of every other station's posts. Why: the jam was nineteen routines ending on one point, which no gap setting can fix. Inside is where those people would be.
+- **L17-3. Kerb pauses form short lines back along the way they came** (1.6 m steps, six deep). A window-shopper or early arrival with no room steps inside; a kerb waiter stays.
+- **L17-4. Spacing is measured on the real Market Row, in `packages/world`.** The test lives beside `crowdGround.test.ts` because only the world package can build the real district; the rules stay in `packages/sim`.

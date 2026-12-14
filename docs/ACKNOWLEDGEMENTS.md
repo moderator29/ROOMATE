@@ -524,3 +524,12 @@ December sections of `docs/DECISIONS.md`, §20 of
   1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
+
+## Lane 17 — City life (14 December 2026, late night, cloud B)
+
+- **Ownership.** Pedestrians with schedules and destinations, groups and families, delivery and maintenance workers, vendors, security, transport waiters, reactions to events, birds and animals, crowd detail by distance. Crowds and animals moved here from Lane 3. Folders: `packages/sim/src/ai/crowd/`, the crowd tuning in `packages/content/src/city/crowd.ts` and `crowdMotion.ts`, `packages/content/src/life/` for new life tables, `apps/client/src/world/life/`.
+- **Deliverables.** `docs/design/CITY-LIFE.md`; the spacing and cost fix; then schedules, groups, workers, transport waiters, reactions, animals, R-37's distance bands, and people on lifts, escalators and crossings.
+- **Dependencies.** Lane 1 (`PlacePeople`, the seam in CITY-LIFE §12), Lane 2 (station kinds off the district), Lane 3 (clips, dog and cat, scale), Lane 10 (lift kit), Lane 12/19 (vans, sirens), Lane 14 (stops), Lane 22 (costumes), Lane 23 (harness, LODs).
+- **Testing duty.** Every fix with a test that fails on the old code; Market Row measured at 08:00, 13:00 and 18:00 on every spacing change; heavy commands through `tools/dev/heavy.sh`.
+- **Visual-quality duty.** Day and night shots at the four sizes into `docs/screens/city-life/`, beside the retail street dusk frame and the founder's two density frames; a crowd that reads as a city street, not a life-sim crowd.
+- **First task.** The design and the spacing fix. Both done in this hand-back.

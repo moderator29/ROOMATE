@@ -94,8 +94,10 @@ function runAt(hour: number): Measure {
   for (let tick = 0; tick < TICKS; tick += 1) {
     const previousClock = clock;
     clock = tickClock(clock, DT);
+    // eslint-disable-next-line no-restricted-globals -- a cost test measures wall time; the sim under test never reads it
     const began = performance.now();
     const stepped = stepCrowd(state, { clock, previousClock, viewer: VIEWER, dtSeconds: DT });
+    // eslint-disable-next-line no-restricted-globals -- as above
     ms += performance.now() - began;
     state = stepped.state;
     if (tick % SAMPLE_EVERY !== SAMPLE_EVERY - 1) continue;
@@ -145,5 +147,4 @@ describe('Market Row, at the hours it is busiest', () => {
   it('steps the whole district in a few milliseconds a tick', () => {
     for (const hour of HOURS) expect(RUNS.get(hour)?.msPerTick).toBeLessThan(12);
   });
-
 });

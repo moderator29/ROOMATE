@@ -66,13 +66,7 @@ import {
 } from './routine.js';
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
-import {
-  assignPosts,
-  stationArrival,
-  waitArrival,
-  type Arrival,
-  type CrowdPost,
-} from './posts.js';
+import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -680,7 +674,14 @@ export function stepCrowd(
       far += 1;
       return;
     }
-    candidates.push({ citizen, pose, distance, stop: found.span.kind, staying: !found.walking, tier });
+    candidates.push({
+      citizen,
+      pose,
+      distance,
+      stop: found.span.kind,
+      staying: !found.walking,
+      tier,
+    });
   });
 
   // The near tier is a budget, not a radius: the nearest few get a mind and
@@ -943,13 +944,7 @@ export function stepCrowd(
     }
   }
 
-  const spaced = easeSpread(
-    people,
-    spaceOut(people, blocks),
-    spreadIn,
-    input.dtSeconds,
-    blocks,
-  );
+  const spaced = easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks);
   const snapshot: CrowdSnapshot = {
     people: spaced.people,
     flows: [...flows.entries()]

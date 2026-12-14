@@ -202,7 +202,12 @@ describe('nobody on this street is running', () => {
         expect(person.speed).toBeLessThan(2.4);
       }
     }
-  });
+    /*
+     * 1,800 whole-crowd ticks: well under a second alone since the spacing
+     * grid, but the full suite runs beside five other lanes on four CPUs, so
+     * the default five seconds is a measure of the machine, not of the crowd.
+     */
+  }, 30_000);
 
   it('leaves a leg nobody could walk in the time off the street', () => {
     const citizens = makeCitizens('pace', GROUND, 160);

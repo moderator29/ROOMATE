@@ -13,7 +13,7 @@
  */
 
 /** The kinds of road the city has. `docs/design/STREETS.md` §6. */
-export type RoadClassId = 'main' | 'commercial' | 'residential' | 'side' | 'gated';
+export type RoadClassId = 'main' | 'commercial' | 'market' | 'residential' | 'side' | 'gated';
 
 /** One strip of a carriageway's cross-section, from the kerb inwards. */
 export type LaneKind = 'running' | 'parking' | 'cycle' | 'bus';

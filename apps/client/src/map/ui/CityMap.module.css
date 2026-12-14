@@ -429,59 +429,12 @@
   gap: 6px;
 }
 
-.iconButton {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--m-control);
-  height: var(--m-control);
-  padding: 0;
-  border: 0;
-  border-radius: var(--m-radius);
-  background: var(--m-surface);
-  color: var(--m-text);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
-  backdrop-filter: blur(10px);
-  cursor: pointer;
-  transition:
-    background var(--m-fast) var(--m-ease),
-    transform var(--m-fast) var(--m-ease);
-}
-
-.iconButton::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
-
-.iconButton:hover {
-  background: var(--m-surface-hover);
-}
-
-.iconButton:active {
-  transform: scale(0.95);
-}
-
-.iconButton:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.iconButton:focus-visible,
 .levelButton:focus-visible,
-.chip:focus-visible,
 .row:focus-visible,
-.primary:focus-visible,
-.secondary:focus-visible,
 .option:focus-visible,
 .nearRow:focus-visible {
   outline: 2px solid var(--m-text);
   outline-offset: 2px;
-}
-
-.iconButtonOn {
-  color: var(--accent, var(--m-text));
 }
 
 /* ---------- The side sheet ---------- */
@@ -517,12 +470,6 @@
   gap: var(--m-gap);
   align-items: center;
   padding: 8px 8px 4px;
-}
-
-.sheetHead .iconButton,
-.panelBar .iconButton {
-  background: var(--m-surface-raise);
-  box-shadow: none;
 }
 
 .search {
@@ -593,54 +540,6 @@
 
 .chipRow::-webkit-scrollbar {
   display: none;
-}
-
-.chip {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  gap: 6px;
-  align-items: center;
-  height: var(--m-chip);
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--m-surface-raise);
-  color: var(--m-text-soft);
-  font: inherit;
-  font-size: var(--m-text-s);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background var(--m-fast) var(--m-ease),
-    color var(--m-fast) var(--m-ease);
-}
-
-.chip::after {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.chip:hover {
-  color: var(--m-text);
-}
-
-.chipOn {
-  background: var(--m-text);
-  color: var(--m-primary-ink);
-}
-
-.chipOn:hover {
-  color: var(--m-primary-ink);
-}
-
-.chipDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 .chipRule {
@@ -968,56 +867,6 @@
   border-top: 1px solid var(--m-line);
 }
 
-.primary,
-.secondary {
-  display: inline-flex;
-  flex: 1;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  height: var(--m-touch);
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--m-radius);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background var(--m-fast) var(--m-ease),
-    transform var(--m-fast) var(--m-ease),
-    opacity var(--m-fast) var(--m-ease);
-}
-
-.primary {
-  background: var(--m-primary);
-  color: var(--m-primary-ink);
-}
-
-.primary:hover {
-  background: #fff;
-}
-
-.primary:active,
-.secondary:active {
-  transform: scale(0.98);
-}
-
-.primary:disabled {
-  background: var(--m-surface-raise);
-  color: var(--m-text-faint);
-  cursor: default;
-  transform: none;
-}
-
-.secondary {
-  background: var(--m-surface-raise);
-  color: var(--m-text);
-}
-
-.secondary:hover {
-  background: var(--m-surface-hover);
-}
-
 /* ---------- Go here ---------- */
 
 .legs {
@@ -1245,4 +1094,21 @@
   .row {
     min-height: 58px;
   }
+}
+.chipWrap {
+  display: contents;
+}
+
+.firstVisit {
+  margin: 6px 0 0;
+  color: var(--m-earned);
+  font-size: var(--m-text-s);
+  font-weight: 700;
+}
+
+.panelBeen {
+  margin: 6px 0 0;
+  color: var(--m-text-faint);
+  font-size: var(--m-text-s);
+  font-weight: 700;
 }

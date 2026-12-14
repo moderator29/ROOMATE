@@ -12,16 +12,19 @@ import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomat
 export function distanceLabel(metres: number, basis: DistanceBasis): string {
   const plain =
     metres < 1000
-      ? t('map2.metres', { metres: formatNumber(Math.max(10, Math.round(metres / 10) * 10)) })
-      : t('map2.km', { km: (Math.round(metres / 100) / 10).toFixed(1) });
-  return basis === 'straight' ? t('map2.about', { distance: plain }) : plain;
+      ? t('nav.metres', { metres: formatNumber(Math.max(10, Math.round(metres / 10) * 10)) })
+      : t('nav.km', { km: (Math.round(metres / 100) / 10).toFixed(1) });
+  return basis === 'straight' ? t('nav.about', { distance: plain }) : plain;
 }
 
 export function minutesLabel(minutes: number): string {
-  if (minutes < 1) return t('map2.min.under');
+  if (minutes < 1) return t('nav.min.under');
   const whole = Math.round(minutes);
-  if (whole < 60) return t('map2.min', { minutes: formatNumber(whole) });
-  return t('map2.hours', { hours: formatNumber(Math.floor(whole / 60)), minutes: formatNumber(whole % 60) });
+  if (whole < 60) return t('nav.min', { minutes: formatNumber(whole) });
+  return t('nav.hours', {
+    hours: formatNumber(Math.floor(whole / 60)),
+    minutes: formatNumber(whole % 60),
+  });
 }
 
 export type OpenTone = 'open' | 'shut' | 'listed';
@@ -32,12 +35,12 @@ export function openingOf(
   minuteOfDay: number,
 ): { readonly tone: OpenTone; readonly text: string } {
   if (record.status === 'listed') return { tone: 'listed', text: t('map.listed') };
-  if (record.status === 'closed') return { tone: 'shut', text: t('map2.private') };
+  if (record.status === 'closed') return { tone: 'shut', text: t('nav.private') };
   const state = openStateAt(record.hours, minuteOfDay);
-  if (state.changesAt === null) return { tone: 'open', text: t('map2.open.always') };
+  if (state.changesAt === null) return { tone: 'open', text: t('nav.open.always') };
   return state.open
-    ? { tone: 'open', text: t('map2.open.until', { time: clockLabel(state.changesAt) }) }
-    : { tone: 'shut', text: t('map2.shut.until', { time: clockLabel(state.changesAt) }) };
+    ? { tone: 'open', text: t('nav.open.until', { time: clockLabel(state.changesAt) }) }
+    : { tone: 'shut', text: t('nav.shut.until', { time: clockLabel(state.changesAt) }) };
 }
 
 /**

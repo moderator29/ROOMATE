@@ -60,7 +60,8 @@ export function useMapGestures(
         const dz = now.z - before.z;
         travelled += Math.hypot(dx, dz);
         if (travelled > TAP_SLOP_PX) {
-          if (!element.hasPointerCapture(event.pointerId)) element.setPointerCapture(event.pointerId);
+          if (!element.hasPointerCapture(event.pointerId))
+            element.setPointerCapture(event.pointerId);
           latest.current.pan(dx, dz);
         }
         return;
@@ -69,13 +70,15 @@ export function useMapGestures(
       if (a === undefined || b === undefined) return;
       const gap = Math.hypot(a.x - b.x, a.z - b.z);
       travelled += TAP_SLOP_PX + 1;
-      if (pinchGap > 0 && gap > 0) latest.current.zoom(gap / pinchGap, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
+      if (pinchGap > 0 && gap > 0)
+        latest.current.zoom(gap / pinchGap, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
       pinchGap = gap;
     };
 
     const up = (event: PointerEvent): void => {
       pointers.delete(event.pointerId);
-      if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+      if (element.hasPointerCapture(event.pointerId))
+        element.releasePointerCapture(event.pointerId);
       pinchGap = 0;
     };
 

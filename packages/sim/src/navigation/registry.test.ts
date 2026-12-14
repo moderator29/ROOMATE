@@ -170,6 +170,31 @@ describe('the mismatches it refuses', () => {
     );
   });
 
+  it('a place filed under no category, or under the wrong one', () => {
+    const unfiled = DESTINATIONS.map((entry) =>
+      entry.place === GROCER
+        ? { ...entry, purpose: 'nothing' as unknown as DestinationEntry['purpose'] }
+        : entry,
+    );
+    expect(registryProblems(withEntries(unfiled))).toContain(
+      `Destination ${GROCER} is filed under no category.`,
+    );
+    const areaShop = DESTINATIONS.map((entry) =>
+      entry.place === GROCER ? { ...entry, purpose: 'area' as const } : entry,
+    );
+    expect(registryProblems(withEntries(areaShop))).toContain(
+      `Destination ${GROCER} is filed as area, which does not fit a building.`,
+    );
+  });
+
+  it('every shipped record carries one of the eight filters, or area for a district or city', () => {
+    for (const record of registry.records) {
+      const isArea = record.kind === 'city' || record.kind === 'district';
+      expect(record.filter, record.id).toBeTruthy();
+      expect(record.filter === 'area', record.id).toBe(isArea);
+    }
+  });
+
   it('an open place the map cannot reach', () => {
     const doors = new Map([[MARKET_BUILDING, { x: 30, z: 18, facing: 0 }]]);
     const problems = registryProblems({ ...input, doors });

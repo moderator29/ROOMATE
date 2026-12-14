@@ -36,7 +36,8 @@ interface Box {
   readonly z1: number;
 }
 
-const overlaps = (a: Box, b: Box): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+const overlaps = (a: Box, b: Box): boolean =>
+  a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
 
 /** Rough label width at 14 px: wide enough to keep labels from colliding. */
 const labelWidth = (name: string): number => 16 + name.length * 7.4;
@@ -50,12 +51,23 @@ export interface MapMarkersProps {
   readonly onPick: (id: string) => void;
 }
 
-function MapMarkersInner({ camera, viewport, level, selectedId, player, onPick }: MapMarkersProps): React.JSX.Element {
+function MapMarkersInner({
+  camera,
+  viewport,
+  level,
+  selectedId,
+  player,
+  onPick,
+}: MapMarkersProps): React.JSX.Element {
   const visible = REGISTRY.records
     .filter((record) => shownAt(record, level) || record.id === selectedId)
     .map((record) => ({ record, at: toScreen(camera, viewport, record.door ?? record.point) }))
     .filter(
-      ({ at }) => at.x > viewport.inset - 20 && at.x < viewport.width + 20 && at.z > -20 && at.z < viewport.height + 20,
+      ({ at }) =>
+        at.x > viewport.inset - 20 &&
+        at.x < viewport.width + 20 &&
+        at.z > -20 &&
+        at.z < viewport.height + 20,
     )
     .sort(
       (a, b) =>
@@ -70,7 +82,12 @@ function MapMarkersInner({ camera, viewport, level, selectedId, player, onPick }
     const chosen = record.id === selectedId;
     // A mark that would sit on one already placed waits for a closer zoom.
     if (!chosen && taken.some((box) => overlaps(box, disc))) continue;
-    const label: Box = { x0: at.x + 16, x1: at.x + 16 + labelWidth(record.name), z0: at.z - 10, z1: at.z + 10 };
+    const label: Box = {
+      x0: at.x + 16,
+      x1: at.x + 16 + labelWidth(record.name),
+      z0: at.z - 10,
+      z1: at.z + 10,
+    };
     const showLabel = chosen || !taken.some((box) => overlaps(box, label));
     taken.push(disc);
     if (showLabel) taken.push(label);
@@ -93,7 +110,11 @@ function MapMarkersInner({ camera, viewport, level, selectedId, player, onPick }
               record.status !== 'open' && styles.markerDim,
               record.id === selectedId && styles.markerSelected,
             )}
-            style={vars({ '--mx': `${at.x}px`, '--mz': `${at.z}px`, '--accent': accentOf(record.filter) })}
+            style={vars({
+              '--mx': `${at.x}px`,
+              '--mz': `${at.z}px`,
+              '--accent': accentOf(record.filter),
+            })}
             onClick={() => {
               onPick(record.id);
             }}

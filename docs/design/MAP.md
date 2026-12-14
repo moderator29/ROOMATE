@@ -63,6 +63,11 @@ It fails, with a sentence naming the place, on any of:
 - a destination with no place behind it;
 - a place with a venue, or a city or district, that the registry does not list;
 - an entry entered twice;
+- **a record filed under no category, or under the wrong one.** Every record carries
+  `filter`: one of the eight (Food, Shopping, Entertainment, Recreation, Transport,
+  Health, Housing, Services), or `area` for a city or a district and for nothing
+  else. The map's filters and Lane 24's copilot ("Nosy") file places by this one
+  field, so they can never file the same place two ways;
 - hours that disagree (an entry says `venue` and nothing trades there, or says
   `always` while its venue keeps hours);
 - a venue or a stop at a place that does not exist;

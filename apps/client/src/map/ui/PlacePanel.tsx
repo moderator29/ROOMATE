@@ -9,13 +9,30 @@
  * in view beside it.
  */
 
-import { Bookmark, BookmarkCheck, ChevronLeft, Footprints, Bus, CarTaxiFront, Navigation } from 'lucide-react';
-import { PLACE_CATEGORY_LABEL, t } from '@roomate/content';
-import type { CityPoint, DestinationRecord, Measured, ReachMode } from '@roomate/sim';
-import { cx, vars } from '../../ui/index.ts';
+import {
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  Footprints,
+  Bus,
+  CarTaxiFront,
+  Navigation,
+} from 'lucide-react';
+import { PLACE_CATEGORY_LABEL, formatCoinsFull, t } from '@roomate/content';
+import {
+  wasRewarded,
+  type CityPoint,
+  type DestinationRecord,
+  type Measured,
+  type ReachMode,
+} from '@roomate/sim';
+import { useDiscoveries } from '../../state/discoveries.ts';
+import { discoveryRewardOf } from '../placePurpose.ts';
+import { vars } from '../../ui/index.ts';
 import { frameAt } from '../camera.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
+import { MapButton, MapIconButton } from './controls.tsx';
 import { MapDrawing } from './MapDrawing.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
@@ -65,27 +82,44 @@ export function PlacePanel({
   const where = districtName(record);
   const kind = area ? PLACE_CATEGORY_LABEL.area : PLACE_CATEGORY_LABEL[record.filter];
   const focus: CityPoint = record.door ?? record.point;
-  const previewSpan = area ? Math.max(REGISTRY.places.get(record.place)?.size.width ?? 200, 160) * 1.3 : 60;
+  const previewSpan = area
+    ? Math.max(REGISTRY.places.get(record.place)?.size.width ?? 200, 160) * 1.3
+    : 60;
   const canGo = !area && !here && record.status === 'open' && record.reachedBy.length > 0;
+  const found = useDiscoveries((state) => state.record);
+  const seen = wasRewarded(found, record.place);
+  const pays = record.source === 'place' && !seen ? discoveryRewardOf(record.place) : 0;
 
   return (
-    <div className={styles.panel} style={vars({ '--accent': accentOf(record.filter) })} data-testid="place-panel">
+    <div
+      className={styles.panel}
+      style={vars({ '--accent': accentOf(record.filter) })}
+      data-testid="place-panel"
+    >
       <div className={styles.panelBar}>
-        <button type="button" className={styles.iconButton} onClick={onBack} aria-label={t('map2.back.list')} data-testid="panel-back">
-          <ChevronLeft size={18} strokeWidth={2.4} />
-        </button>
+        <MapIconButton
+          flat
+          icon={<ChevronLeft size={18} strokeWidth={2.4} />}
+          label={t('nav.back.list')}
+          onClick={onBack}
+          testId="panel-back"
+        />
         <span className={styles.panelBarTitle}>{kind}</span>
         {area ? null : (
-          <button
-            type="button"
-            className={cx(styles.iconButton, saved && styles.iconButtonOn)}
+          <MapIconButton
+            flat
+            pressed={saved}
+            icon={
+              saved ? (
+                <BookmarkCheck size={18} strokeWidth={2.4} />
+              ) : (
+                <Bookmark size={18} strokeWidth={2.4} />
+              )
+            }
+            label={saved ? t('nav.unsave') : t('nav.save')}
             onClick={onSave}
-            aria-pressed={saved}
-            aria-label={saved ? t('map2.unsave') : t('map2.save')}
-            data-testid="panel-save"
-          >
-            {saved ? <BookmarkCheck size={18} strokeWidth={2.4} /> : <Bookmark size={18} strokeWidth={2.4} />}
-          </button>
+            testId="panel-save"
+          />
         )}
       </div>
 
@@ -110,20 +144,33 @@ export function PlacePanel({
         </h2>
         <p className={styles.panelWhere}>{where === null ? kind : `${kind} · ${where}`}</p>
         <p className={styles.panelLine}>{record.line}</p>
+        {/* A promise about a place not yet reached; it is only paid on arrival,
+            through the Jar, and announced then (`GoPanel`). */}
+        {pays > 0 ? (
+          <p className={styles.firstVisit} data-testid={`new-${record.place}`}>
+            {t('map.discovery.pays', { coins: formatCoinsFull(pays) })}
+          </p>
+        ) : seen ? (
+          <p className={styles.panelBeen} data-testid={`seen-${record.place}`}>
+            {t('map.discovery.seen')}
+          </p>
+        ) : null}
 
         <dl className={styles.stats}>
           <div className={styles.stat}>
-            <dt>{t('map2.stat.distance')}</dt>
-            <dd data-testid="panel-distance">{here ? t('map.here') : distanceLabel(measured.metres, measured.basis)}</dd>
+            <dt>{t('nav.stat.distance')}</dt>
+            <dd data-testid="panel-distance">
+              {here ? t('map.here') : distanceLabel(measured.metres, measured.basis)}
+            </dd>
           </div>
           {area || here ? null : (
             <div className={styles.stat}>
-              <dt>{t('map2.stat.walk')}</dt>
+              <dt>{t('nav.stat.walk')}</dt>
               <dd data-testid="panel-walk">{minutesLabel(measured.walkMinutes)}</dd>
             </div>
           )}
           <div className={styles.stat}>
-            <dt>{t('map2.stat.status')}</dt>
+            <dt>{t('nav.stat.status')}</dt>
             <dd className={styles[`tone-${opening.tone}`]} data-testid="panel-open">
               {opening.text}
             </dd>
@@ -132,7 +179,7 @@ export function PlacePanel({
 
         {record.activities.length === 0 ? null : (
           <section className={styles.panelSection}>
-            <h3 className={styles.sectionLabel}>{t('map2.do')}</h3>
+            <h3 className={styles.sectionLabel}>{t('nav.do')}</h3>
             <ul className={styles.tags}>
               {record.activities.map((activity) => (
                 <li key={activity} className={styles.tag}>
@@ -145,12 +192,12 @@ export function PlacePanel({
 
         {record.reachedBy.length === 0 ? null : (
           <section className={styles.panelSection}>
-            <h3 className={styles.sectionLabel}>{t('map2.ways')}</h3>
+            <h3 className={styles.sectionLabel}>{t('nav.ways')}</h3>
             <ul className={styles.tags} data-testid="panel-ways">
               {record.reachedBy.map((mode) => (
                 <li key={mode} className={styles.tag}>
                   <span aria-hidden="true">{REACH_ICON[mode]}</span>
-                  {t(`map2.reach.${mode}`)}
+                  {t(`nav.reach.${mode}`)}
                 </li>
               ))}
             </ul>
@@ -159,7 +206,7 @@ export function PlacePanel({
 
         {near.length === 0 ? null : (
           <section className={styles.panelSection}>
-            <h3 className={styles.sectionLabel}>{t('map2.near')}</h3>
+            <h3 className={styles.sectionLabel}>{t('nav.near')}</h3>
             <ul className={styles.nearList}>
               {near.map((entry) => (
                 <li key={entry.record.id}>
@@ -175,7 +222,9 @@ export function PlacePanel({
                       <MarkGlyph mark={entry.record.mark} />
                     </span>
                     <span className={styles.nearName}>{entry.record.name}</span>
-                    <span className={styles.nearGap}>{distanceLabel(entry.metres, entry.basis)}</span>
+                    <span className={styles.nearGap}>
+                      {distanceLabel(entry.metres, entry.basis)}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -186,20 +235,18 @@ export function PlacePanel({
 
       <div className={styles.panelActions}>
         {area ? (
-          <button type="button" className={styles.primary} onClick={onOpenArea} data-testid="panel-open-area">
-            {t('map2.open.area')}
-          </button>
+          <MapButton onClick={onOpenArea} testId="panel-open-area">
+            {t('nav.open.area')}
+          </MapButton>
         ) : (
-          <button
-            type="button"
-            className={styles.primary}
+          <MapButton
             onClick={onGo}
             disabled={!canGo}
-            data-testid="panel-go"
+            icon={<Navigation size={18} strokeWidth={2.4} />}
+            testId="panel-go"
           >
-            <Navigation size={18} strokeWidth={2.4} aria-hidden="true" />
             {here ? t('map.here') : record.status === 'open' ? t('map.go') : opening.text}
-          </button>
+          </MapButton>
         )}
       </div>
     </div>

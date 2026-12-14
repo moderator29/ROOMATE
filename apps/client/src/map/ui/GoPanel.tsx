@@ -10,11 +10,12 @@
 
 import { useState } from 'react';
 import { CarTaxiFront, Check, ChevronLeft, Clock, Footprints, House, MapPin } from 'lucide-react';
-import { formatClock, formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
-import type { DestinationRecord } from '@roomate/sim';
+import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
+import { formatClock, type DestinationRecord } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';
 import { minutesLabel } from '../format.ts';
 import { journeyView, useChoices, useTravel, type Arrival } from '../travelStore.ts';
+import { MapButton, MapIconButton } from './controls.tsx';
 import { accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
@@ -30,15 +31,25 @@ export interface GoPanelProps {
   readonly onWalkIn: () => void;
 }
 
-function ArrivalView({ arrival, onWalkIn, onStay }: { readonly arrival: Arrival; readonly onWalkIn: () => void; readonly onStay: () => void }): React.JSX.Element {
+function ArrivalView({
+  arrival,
+  onWalkIn,
+  onStay,
+}: {
+  readonly arrival: Arrival;
+  readonly onWalkIn: () => void;
+  readonly onStay: () => void;
+}): React.JSX.Element {
   return (
     <div className={styles.goBody} data-testid="arrival-card">
       <p className={styles.goKicker}>
         <Check size={16} strokeWidth={2.6} aria-hidden="true" />
-        {t('map2.arrived')}
+        {t('nav.arrived')}
       </p>
       <h2 className={styles.panelName}>
-        {arrival.inside ? t('travel.arrived', { place: arrival.name }) : t('travel.arrived.door', { place: arrival.name })}
+        {arrival.inside
+          ? t('travel.arrived', { place: arrival.name })
+          : t('travel.arrived.door', { place: arrival.name })}
       </h2>
       <ul
         className={styles.receipt}
@@ -46,17 +57,17 @@ function ArrivalView({ arrival, onWalkIn, onStay }: { readonly arrival: Arrival;
         data-arrival-at={`${arrival.at.x.toFixed(3)},${arrival.at.z.toFixed(3)},${arrival.at.facing.toFixed(3)}`}
       >
         <li>
-          <span>{t('map2.took')}</span>
+          <span>{t('nav.took')}</span>
           <span>{minutesLabel(arrival.minutes)}</span>
         </li>
         <li data-testid="arrival-fare">
-          <span>{t('map2.paid')}</span>
+          <span>{t('nav.paid')}</span>
           <span>{arrival.coins === 0 ? t('travel.free') : formatCoins(arrival.coins)}</span>
         </li>
         <li data-testid="arrival-clock">
-          <span>{t('map2.now')}</span>
+          <span>{t('nav.now')}</span>
           <span>
-            {t('map2.day', {
+            {t('nav.day', {
               day: formatNumber(arrival.day),
               time: formatClock({ day: arrival.day, minuteOfDay: arrival.minuteOfDay }),
             })}
@@ -74,13 +85,16 @@ function ArrivalView({ arrival, onWalkIn, onStay }: { readonly arrival: Arrival;
         </p>
       )}
       <div className={styles.goActions}>
-        <button type="button" className={styles.primary} onClick={onWalkIn} data-testid="arrival-walkin">
-          <House size={18} strokeWidth={2.4} aria-hidden="true" />
+        <MapButton
+          onClick={onWalkIn}
+          icon={<House size={18} strokeWidth={2.4} />}
+          testId="arrival-walkin"
+        >
           {t('travel.arrived.walkin')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={onStay} data-testid="arrival-stay">
+        </MapButton>
+        <MapButton tone="secondary" onClick={onStay} testId="arrival-stay">
           {t('travel.arrived.stay')}
-        </button>
+        </MapButton>
       </div>
     </div>
   );
@@ -110,14 +124,21 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
     return (
       <div className={styles.panel} style={vars({ '--accent': accentOf(record.filter) })}>
         <div className={styles.goBody} data-testid="journey-card">
-          <p className={styles.goKicker}>{t('map2.on.way')}</p>
+          <p className={styles.goKicker}>{t('nav.on.way')}</p>
           <h2 className={styles.panelName}>{record.name}</h2>
-          <p className={styles.panelWhere}>{t('map2.from', { place: fromName })}</p>
-          <div className={styles.progress} role="progressbar" aria-valuenow={Math.round(view.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <p className={styles.panelWhere}>{t('nav.from', { place: fromName })}</p>
+          <div
+            className={styles.progress}
+            role="progressbar"
+            aria-valuenow={Math.round(view.progress * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <span className={styles.progressFill} style={vars({ '--p': String(view.progress) })} />
           </div>
           <p className={styles.panelLine} data-testid="journey-left">
-            <Clock size={16} strokeWidth={2.4} aria-hidden="true" /> {t('travel.left', { minutes: formatNumber(Math.max(1, Math.ceil(view.left))) })}
+            <Clock size={16} strokeWidth={2.4} aria-hidden="true" />{' '}
+            {t('travel.left', { minutes: formatNumber(Math.max(1, Math.ceil(view.left))) })}
           </p>
           <p className={styles.note}>{t('travel.nocancel')}</p>
         </div>
@@ -126,15 +147,23 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
   }
 
   return (
-    <div className={styles.panel} style={vars({ '--accent': accentOf(record.filter) })} data-testid="go-panel">
+    <div
+      className={styles.panel}
+      style={vars({ '--accent': accentOf(record.filter) })}
+      data-testid="go-panel"
+    >
       <div className={styles.panelBar}>
-        <button type="button" className={styles.iconButton} onClick={onBack} aria-label={t('map2.back.place')} data-testid="go-back">
-          <ChevronLeft size={18} strokeWidth={2.4} />
-        </button>
-        <span className={styles.panelBarTitle}>{t('map2.confirm')}</span>
+        <MapIconButton
+          flat
+          icon={<ChevronLeft size={18} strokeWidth={2.4} />}
+          label={t('nav.back.place')}
+          onClick={onBack}
+          testId="go-back"
+        />
+        <span className={styles.panelBarTitle}>{t('nav.confirm')}</span>
       </div>
       <div className={styles.panelScroll}>
-        <div className={styles.legs} aria-label={t('map2.trip')}>
+        <div className={styles.legs} aria-label={t('nav.trip')}>
           <span className={styles.legDot} aria-hidden="true" />
           <span className={styles.legText}>{fromName}</span>
           <span className={styles.legLine} aria-hidden="true" />
@@ -148,7 +177,7 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
             {t('travel.none')}
           </p>
         ) : (
-          <ul className={styles.options} role="radiogroup" aria-label={t('map2.how')}>
+          <ul className={styles.options} role="radiogroup" aria-label={t('nav.how')}>
             {choices.map((choice) => {
               const mode = choice.option.mode;
               const on = chosen === mode.id;
@@ -172,11 +201,18 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
                       <span className={styles.optionName}>{mode.label}</span>
                       <span className={styles.optionFacts}>
                         {minutesLabel(choice.option.minutes)}
-                        {mode.waitMinutes > 0 ? ` · ${t('travel.wait', { minutes: formatNumber(Math.round(mode.waitMinutes)) })}` : ''}
+                        {mode.waitMinutes > 0
+                          ? ` · ${t('travel.wait', { minutes: formatNumber(Math.round(mode.waitMinutes)) })}`
+                          : ''}
                       </span>
                     </span>
-                    <span className={cx(styles.optionFare, !choice.affordable && styles.optionShort)} data-testid={`fare-${mode.id}`}>
-                      {choice.option.coins === 0 ? t('travel.free') : formatCoins(choice.option.coins)}
+                    <span
+                      className={cx(styles.optionFare, !choice.affordable && styles.optionShort)}
+                      data-testid={`fare-${mode.id}`}
+                    >
+                      {choice.option.coins === 0
+                        ? t('travel.free')
+                        : formatCoins(choice.option.coins)}
                     </span>
                   </button>
                 </li>
@@ -192,17 +228,15 @@ export function GoPanel({ record, fromName, onBack, onWalkIn }: GoPanelProps): R
         <p className={styles.note}>{t('travel.cancel.note')}</p>
       </div>
       <div className={styles.panelActions}>
-        <button
-          type="button"
-          className={styles.primary}
+        <MapButton
           disabled={chosen === null}
           onClick={() => {
             if (chosen !== null) depart(chosen);
           }}
-          data-testid="go-confirm"
+          testId="go-confirm"
         >
-          {t('map2.confirm.go')}
-        </button>
+          {t('nav.confirm.go')}
+        </MapButton>
       </div>
     </div>
   );

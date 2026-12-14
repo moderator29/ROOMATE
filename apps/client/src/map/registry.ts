@@ -45,7 +45,10 @@ export function recordOf(id: string): DestinationRecord | null {
  * building it is that building's street door, which is where any walk from
  * here really starts. Anywhere the world has no door for, the place's centre.
  */
-export function playerPoint(place: string, local: { readonly x: number; readonly z: number } | null): CityPoint {
+export function playerPoint(
+  place: string,
+  local: { readonly x: number; readonly z: number } | null,
+): CityPoint {
   if (kindOfId(place) === 'district' && local !== null) {
     const origin = cityPointOf(REGISTRY.places, place);
     return { x: origin.x + local.x, z: origin.z + local.z };

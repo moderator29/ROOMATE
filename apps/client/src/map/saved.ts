@@ -39,7 +39,9 @@ export interface SavedPlaces {
 export const useSavedPlaces = create<SavedPlaces>((set, get) => ({
   ids: load(),
   toggle: (id) => {
-    const ids = get().ids.includes(id) ? get().ids.filter((other) => other !== id) : [...get().ids, id];
+    const ids = get().ids.includes(id)
+      ? get().ids.filter((other) => other !== id)
+      : [...get().ids, id];
     store(ids);
     set({ ids });
   },

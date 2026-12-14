@@ -11,9 +11,24 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, LocateFixed, Minus, PanelLeftClose, PanelLeftOpen, Plus, Search, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  LocateFixed,
+  Minus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import { SEED_CITY, t, type PlaceCategory } from '@roomate/content';
-import { discover, walkRoute, type CityPoint, type DestinationRecord, type Measured } from '@roomate/sim';
+import {
+  discover,
+  walkRoute,
+  type CityPoint,
+  type DestinationRecord,
+  type Measured,
+} from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { holdDismiss } from '../../ui/dismissStack.ts';
 import { cx, useReducedMotion } from '../../ui/index.ts';
@@ -38,6 +53,7 @@ import { mapMinute } from '../format.ts';
 import { REGISTRY, STREETS, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { useSavedPlaces } from '../saved.ts';
 import { useTravel } from '../travelStore.ts';
+import { MapIconButton } from './controls.tsx';
 import { GoPanel } from './GoPanel.tsx';
 import { MapDrawing } from './MapDrawing.tsx';
 import { MapMarkers } from './MapMarkers.tsx';
@@ -48,7 +64,9 @@ import styles from './CityMap.module.css';
 
 type SheetView = 'list' | 'place' | 'go';
 
-const CITY_DISTRICTS = REGISTRY.records.filter((record) => record.kind === 'district' && record.city === SEED_CITY);
+const CITY_DISTRICTS = REGISTRY.records.filter(
+  (record) => record.kind === 'district' && record.city === SEED_CITY,
+);
 
 function districtCorners(record: DestinationRecord): readonly CityPoint[] {
   const size = REGISTRY.places.get(record.place)?.size ?? { width: 0, depth: 0 };
@@ -72,10 +90,13 @@ const STREET_SPAN_M = 110;
 const PLACE_SPAN_M = 46;
 const FLY_MS = 420;
 
-const LEVELS: readonly { readonly id: Exclude<MapLevelId, 'destination'>; readonly label: string }[] = [
-  { id: 'city', label: t('map2.level.city') },
-  { id: 'district', label: t('map2.level.district') },
-  { id: 'local', label: t('map2.level.street') },
+const LEVELS: readonly {
+  readonly id: Exclude<MapLevelId, 'destination'>;
+  readonly label: string;
+}[] = [
+  { id: 'city', label: t('nav.level.city') },
+  { id: 'district', label: t('nav.level.district') },
+  { id: 'local', label: t('nav.level.street') },
 ];
 
 function districtBounds(id: string | null): MapBounds {
@@ -114,7 +135,10 @@ export function CityMap(): React.JSX.Element {
   const onStreet = self !== null && place.split('/').length === 3;
   const localX = onStreet ? self.x : landing.x;
   const localZ = onStreet ? self.z : landing.z;
-  const player = useMemo(() => playerPoint(place, { x: localX, z: localZ }), [place, localX, localZ]);
+  const player = useMemo(
+    () => playerPoint(place, { x: localX, z: localZ }),
+    [place, localX, localZ],
+  );
   const hereId = useMemo(() => {
     const parts = place.split('/');
     for (let depth = parts.length; depth > 0; depth -= 1) {
@@ -125,7 +149,9 @@ export function CityMap(): React.JSX.Element {
   }, [place]);
 
   const [camera, setCamera] = useState<MapCamera>(() =>
-    place.startsWith(`${MARKET_ROW_LAYOUT.def.id}`) ? fitBounds(ROW_BOUNDS, viewport) : fitBounds(CITY_BOUNDS, viewport),
+    place.startsWith(`${MARKET_ROW_LAYOUT.def.id}`)
+      ? fitBounds(ROW_BOUNDS, viewport)
+      : fitBounds(CITY_BOUNDS, viewport),
   );
   const level = levelOf(camera, viewport);
 
@@ -151,7 +177,11 @@ export function CityMap(): React.JSX.Element {
       if (!fitted.current && next.width > 0) {
         fitted.current = true;
         const vp = { width: next.width, height: next.height, inset: next.sheet + 12 };
-        setCamera(place.startsWith(MARKET_ROW_LAYOUT.def.id) ? fitBounds(ROW_BOUNDS, vp) : fitBounds(CITY_BOUNDS, vp));
+        setCamera(
+          place.startsWith(MARKET_ROW_LAYOUT.def.id)
+            ? fitBounds(ROW_BOUNDS, vp)
+            : fitBounds(CITY_BOUNDS, vp),
+        );
       }
     };
     measure();
@@ -221,17 +251,30 @@ export function CityMap(): React.JSX.Element {
 
   const measuredSelected: Measured | null = useMemo(() => {
     if (selected === null) return null;
-    const found = discover(REGISTRY, { from: player, city: null, search: '' }, STREETS, WALK_KPH).find(
-      (entry) => entry.record.id === selected.id,
-    );
+    const found = discover(
+      REGISTRY,
+      { from: player, city: null, search: '' },
+      STREETS,
+      WALK_KPH,
+    ).find((entry) => entry.record.id === selected.id);
     if (found !== undefined) return found;
     const route = walkRoute(STREETS, player, selected.door ?? selected.point);
-    return { record: selected, metres: route.metres, walkMinutes: (route.metres / 1000 / WALK_KPH) * 60, basis: route.basis };
+    return {
+      record: selected,
+      metres: route.metres,
+      walkMinutes: (route.metres / 1000 / WALK_KPH) * 60,
+      basis: route.basis,
+    };
   }, [selected, player]);
 
   const near: readonly Measured[] = useMemo(() => {
     if (selected === null || selected.kind === 'district') return [];
-    return discover(REGISTRY, { from: selected.door ?? selected.point, city: selected.city, includeUnavailable: false }, STREETS, WALK_KPH)
+    return discover(
+      REGISTRY,
+      { from: selected.door ?? selected.point, city: selected.city, includeUnavailable: false },
+      STREETS,
+      WALK_KPH,
+    )
       .filter((entry) => entry.record.id !== selected.id && entry.record.source === 'place')
       .slice(0, 3);
   }, [selected]);
@@ -294,12 +337,16 @@ export function CityMap(): React.JSX.Element {
 
   const goLevel = (target: Exclude<MapLevelId, 'destination'>): void => {
     if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport));
-    else if (target === 'district') flyTo(fitBounds(districtBounds(selected?.district ?? null), viewport));
+    else if (target === 'district')
+      flyTo(fitBounds(districtBounds(selected?.district ?? null), viewport));
     else flyTo(frameAt(selected?.door ?? player, STREET_SPAN_M, viewport));
   };
 
   const zoomButton = (factor: number): void => {
-    const centre = { x: viewport.inset + (viewport.width - viewport.inset) / 2, z: viewport.height / 2 };
+    const centre = {
+      x: viewport.inset + (viewport.width - viewport.inset) / 2,
+      z: viewport.height / 2,
+    };
     flyTo(zoomAbout(camera, viewport, factor, centre));
   };
 
@@ -307,8 +354,21 @@ export function CityMap(): React.JSX.Element {
 
   return (
     <div ref={root} className={styles.root} data-testid="map-screen" data-level={level}>
-      <MapDrawing camera={camera} viewport={viewport} level={level} selected={selected} route={route} />
-      <MapMarkers camera={camera} viewport={viewport} level={level} selectedId={selectedId} player={player} onPick={pick} />
+      <MapDrawing
+        camera={camera}
+        viewport={viewport}
+        level={level}
+        selected={selected}
+        route={route}
+      />
+      <MapMarkers
+        camera={camera}
+        viewport={viewport}
+        level={level}
+        selectedId={selectedId}
+        player={player}
+        onPick={pick}
+      />
 
       <aside
         ref={sheet}
@@ -320,9 +380,13 @@ export function CityMap(): React.JSX.Element {
         {view === 'list' ? (
           <>
             <div className={styles.sheetHead}>
-              <button type="button" className={styles.iconButton} onClick={back} aria-label={t('map2.back.game')} data-testid="map-back">
-                <ArrowLeft size={18} strokeWidth={2.4} />
-              </button>
+              <MapIconButton
+                flat
+                icon={<ArrowLeft size={18} strokeWidth={2.4} />}
+                label={t('nav.back.game')}
+                onClick={back}
+                testId="map-back"
+              />
               <label className={styles.search}>
                 <Search size={18} strokeWidth={2.2} aria-hidden="true" />
                 <input
@@ -331,8 +395,8 @@ export function CityMap(): React.JSX.Element {
                   onChange={(event) => {
                     setSearch(event.target.value);
                   }}
-                  placeholder={t('map2.search')}
-                  aria-label={t('map2.search')}
+                  placeholder={t('nav.search')}
+                  aria-label={t('nav.search')}
                   enterKeyHint="search"
                   data-testid="map-search"
                 />
@@ -343,7 +407,7 @@ export function CityMap(): React.JSX.Element {
                     onClick={() => {
                       setSearch('');
                     }}
-                    aria-label={t('map2.search.clear')}
+                    aria-label={t('nav.search.clear')}
                   >
                     <X size={16} strokeWidth={2.4} />
                   </button>
@@ -401,19 +465,27 @@ export function CityMap(): React.JSX.Element {
       </aside>
 
       <div className={styles.topRight} data-map-ui>
-        <button
-          type="button"
-          className={styles.iconButton}
+        <MapIconButton
+          icon={
+            sheetOpen ? (
+              <PanelLeftClose size={18} strokeWidth={2.2} />
+            ) : (
+              <PanelLeftOpen size={18} strokeWidth={2.2} />
+            )
+          }
+          label={sheetOpen ? t('nav.sheet.hide') : t('nav.sheet.show')}
+          pressed={!sheetOpen}
           onClick={() => {
             setSheetOpen((open) => !open);
           }}
-          aria-label={sheetOpen ? t('map2.sheet.hide') : t('map2.sheet.show')}
-          aria-pressed={!sheetOpen}
-          data-testid="map-sheet-toggle"
+          testId="map-sheet-toggle"
+        />
+        <div
+          className={styles.levels}
+          role="tablist"
+          aria-label={t('map.level.label')}
+          data-testid="map-levels"
         >
-          {sheetOpen ? <PanelLeftClose size={18} strokeWidth={2.2} /> : <PanelLeftOpen size={18} strokeWidth={2.2} />}
-        </button>
-        <div className={styles.levels} role="tablist" aria-label={t('map.level.label')} data-testid="map-levels">
           {LEVELS.map((option) => (
             <button
               key={option.id}
@@ -433,15 +505,30 @@ export function CityMap(): React.JSX.Element {
       </div>
 
       <div className={styles.zoomStack} data-map-ui>
-        <button type="button" className={styles.iconButton} onClick={() => { zoomButton(1.6); }} aria-label={t('map2.zoom.in')} data-testid="map-zoom-in">
-          <Plus size={18} strokeWidth={2.4} />
-        </button>
-        <button type="button" className={styles.iconButton} onClick={() => { zoomButton(1 / 1.6); }} aria-label={t('map2.zoom.out')} data-testid="map-zoom-out">
-          <Minus size={18} strokeWidth={2.4} />
-        </button>
-        <button type="button" className={styles.iconButton} onClick={() => { flyTo(frameAt(player, STREET_SPAN_M, viewport)); }} aria-label={t('map2.locate')} data-testid="map-locate">
-          <LocateFixed size={18} strokeWidth={2.4} />
-        </button>
+        <MapIconButton
+          icon={<Plus size={18} strokeWidth={2.4} />}
+          label={t('nav.zoom.in')}
+          onClick={() => {
+            zoomButton(1.6);
+          }}
+          testId="map-zoom-in"
+        />
+        <MapIconButton
+          icon={<Minus size={18} strokeWidth={2.4} />}
+          label={t('nav.zoom.out')}
+          onClick={() => {
+            zoomButton(1 / 1.6);
+          }}
+          testId="map-zoom-out"
+        />
+        <MapIconButton
+          icon={<LocateFixed size={18} strokeWidth={2.4} />}
+          label={t('nav.locate')}
+          onClick={() => {
+            flyTo(frameAt(player, STREET_SPAN_M, viewport));
+          }}
+          testId="map-locate"
+        />
       </div>
     </div>
   );

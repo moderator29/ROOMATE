@@ -267,13 +267,17 @@ function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): Desti
   };
 }
 
-/** The join. Entries whose place is missing are left out here and reported by `registryProblems`. */
+/** The join. Entries that cannot be joined are left out and reported by `registryProblems`. */
 export function buildRegistry(input: RegistryInput): Registry {
   const book = placeBook(input.places);
   const records: DestinationRecord[] = [];
   for (const entry of input.entries) {
     const place = book.get(entry.place);
-    if (place !== undefined) records.push(placeRecord(input, book, entry, place));
+    // An entry with no place, or filed under a purpose that does not exist,
+    // is left out here and reported by `registryProblems`.
+    if (place !== undefined && Object.hasOwn(PLACE_PURPOSES, entry.purpose)) {
+      records.push(placeRecord(input, book, entry, place));
+    }
   }
   for (const stop of input.stops) {
     if (book.has(stop.place)) records.push(stopRecord(input, book, stop));

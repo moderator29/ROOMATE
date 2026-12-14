@@ -4,11 +4,17 @@
  * one line of real facts (what it is, how far, how long on foot, open or not).
  */
 
-import { PLACE_CATEGORY_LABEL, PLACE_CATEGORY_ORDER, t, type PlaceCategory } from '@roomate/content';
+import {
+  PLACE_CATEGORY_LABEL,
+  PLACE_CATEGORY_ORDER,
+  t,
+  type PlaceCategory,
+} from '@roomate/content';
 import { filtersPresent, type Measured } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
+import { MapChip } from './controls.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
@@ -39,57 +45,64 @@ export function PlaceList({
   hereId,
   onPick,
 }: PlaceListProps): React.JSX.Element {
-  const heading = searching ? t('map2.results') : tab === 'saved' ? t('map2.saved') : t('map2.nearby');
-  const empty = searching ? t('map2.none.search') : tab === 'saved' ? t('map2.none.saved') : t('map.none.here');
+  const heading = searching ? t('nav.results') : tab === 'saved' ? t('nav.saved') : t('nav.nearby');
+  const empty = searching
+    ? t('nav.none.search')
+    : tab === 'saved'
+      ? t('nav.none.saved')
+      : t('map.none.here');
 
   return (
     <div className={styles.listView}>
-      <div className={styles.chipRow} role="toolbar" aria-label={t('map.filter.label')} data-testid="map-filters">
+      <div
+        className={styles.chipRow}
+        role="toolbar"
+        aria-label={t('map.filter.label')}
+        data-testid="map-filters"
+      >
         {searching ? null : (
           <>
-            <button
-              type="button"
-              className={cx(styles.chip, tab === 'nearby' && filter === null && styles.chipOn)}
-              aria-pressed={tab === 'nearby' && filter === null}
+            <MapChip
+              on={tab === 'nearby' && filter === null}
               onClick={() => {
                 onTab('nearby');
                 onFilter(null);
               }}
-              data-testid="map-tab-nearby"
+              testId="map-tab-nearby"
             >
-              {t('map2.nearby')}
-            </button>
-            <button
-              type="button"
-              className={cx(styles.chip, tab === 'saved' && styles.chipOn)}
-              aria-pressed={tab === 'saved'}
+              {t('nav.nearby')}
+            </MapChip>
+            <MapChip
+              on={tab === 'saved'}
               onClick={() => {
                 onTab('saved');
                 onFilter(null);
               }}
-              data-testid="map-tab-saved"
+              testId="map-tab-saved"
             >
-              {t('map2.saved')}
-            </button>
+              {t('nav.saved')}
+            </MapChip>
             <span className={styles.chipRule} aria-hidden="true" />
           </>
         )}
         {FILTERS.map((option) => (
-          <button
+          <span
             key={option}
-            type="button"
-            className={cx(styles.chip, filter === option && styles.chipOn)}
+            className={styles.chipWrap}
             style={vars({ '--accent': accentOf(option) })}
-            aria-pressed={filter === option}
-            onClick={() => {
-              onTab('nearby');
-              onFilter(filter === option ? null : option);
-            }}
-            data-testid={`map-filter-${option}`}
           >
-            <span className={styles.chipDot} aria-hidden="true" />
-            {PLACE_CATEGORY_LABEL[option]}
-          </button>
+            <MapChip
+              on={filter === option}
+              dot
+              onClick={() => {
+                onTab('nearby');
+                onFilter(filter === option ? null : option);
+              }}
+              testId={`map-filter-${option}`}
+            >
+              {PLACE_CATEGORY_LABEL[option]}
+            </MapChip>
+          </span>
         ))}
       </div>
       <p className={styles.sectionLabel}>{heading}</p>
@@ -103,9 +116,13 @@ export function PlaceList({
             const opening = openingOf(record, minuteOfDay);
             const here = record.id === hereId;
             const facts = [
-              record.kind === 'district' ? PLACE_CATEGORY_LABEL.area : PLACE_CATEGORY_LABEL[record.filter],
+              record.kind === 'district'
+                ? PLACE_CATEGORY_LABEL.area
+                : PLACE_CATEGORY_LABEL[record.filter],
               here ? t('map.here') : distanceLabel(metres, basis),
-              here || record.status !== 'open' ? null : t('map2.walk', { time: minutesLabel(walkMinutes) }),
+              here || record.status !== 'open'
+                ? null
+                : t('nav.walk', { time: minutesLabel(walkMinutes) }),
             ].filter((part): part is string => part !== null);
             return (
               <li key={record.id}>
@@ -125,7 +142,9 @@ export function PlaceList({
                     <span className={styles.rowName}>{record.name}</span>
                     <span className={styles.rowFacts}>
                       {facts.join(' · ')}
-                      <span className={cx(styles.rowOpen, styles[`tone-${opening.tone}`])}>{opening.text}</span>
+                      <span className={cx(styles.rowOpen, styles[`tone-${opening.tone}`])}>
+                        {opening.text}
+                      </span>
                     </span>
                   </span>
                 </button>

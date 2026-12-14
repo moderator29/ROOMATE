@@ -661,6 +661,23 @@ button.stage:hover {
   font-weight: 800;
 }
 
+.fetchHint {
+  position: absolute;
+  top: calc(var(--s-2) + 36px);
+  left: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--c-scrim-deep) 88%, transparent);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  font-weight: 700;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .carouselKeys {
   composes: glass from '../../ui/surface.module.css';
   position: absolute;

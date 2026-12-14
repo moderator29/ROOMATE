@@ -10,15 +10,16 @@
  * - an id or a source page used twice;
  * - a status of Approved, Assigned, Integrated or Tested and verified whose
  *   decision record does not name the main coordinator as approver;
- * - a preview or candidate file that is not in the repository;
+ * - a preview picture, or a candidate's LICENCE.md or facts.json, that is not in the repository;
  * - production files on a candidate that is not approved;
  * - a founder's list that no longer matches the register;
- * - a candidate file over 25 MB, or the gallery folder over 150 MB.
+ * - a model, archive or HDR file committed under assets/gallery/, or that folder over 15 MB.
  *
  * The inbox batches are checked for shape too, so a research lane finds out
  * here, and not when the coordinator runs the ingest.
  */
 
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -49,31 +50,39 @@ describe('docs/design/ASSET-FOUNDER-LIST.md', () => {
   });
 });
 
-/** The repository carries candidate files for review; these keep that from running away. */
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const MAX_FOLDER_BYTES = 150 * 1024 * 1024;
+/**
+ * The repository keeps each candidate's record and pictures, never its model:
+ * candidate files are a gitignored cache refilled by `pnpm assets:fetch`.
+ * The main coordinator's ruling of 14 December: the gallery folder stays
+ * under 15 MB in git.
+ */
+const MAX_TRACKED_BYTES = 15 * 1024 * 1024;
+const CACHE_ONLY = /\.(glb|gltf|bin|hdr|exr|zip|fbx|blend)$/i;
 
-function sizes(dir: string): { path: string; bytes: number }[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = `${dir}/${name}`;
-    const stats = statSync(path);
-    return stats.isDirectory() ? sizes(path) : [{ path, bytes: stats.size }];
-  });
+function trackedGalleryFiles(): string[] {
+  return execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard', 'assets/gallery'],
+    {
+      cwd: REPO,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  )
+    .split('\0')
+    .filter((path) => path !== '' && existsSync(`${REPO}${path}`));
 }
 
-describe('assets/gallery size', () => {
-  const files = sizes(`${REPO}assets/gallery`);
+describe('assets/gallery in git', () => {
+  const files = trackedGalleryFiles();
 
-  it('holds no single file over 25 MB', () => {
-    const tooBig = files
-      .filter((file) => file.bytes > MAX_FILE_BYTES)
-      .map((file) => `${file.path.slice(REPO.length)}: ${(file.bytes / 1_048_576).toFixed(1)} MB`);
-    expect(tooBig).toEqual([]);
+  it('holds no model, archive or HDR file: those are a local cache', () => {
+    expect(files.filter((path) => CACHE_ONLY.test(path))).toEqual([]);
   });
 
-  it('stays under 150 MB in all', () => {
-    const total = files.reduce((sum, file) => sum + file.bytes, 0);
-    expect(total).toBeLessThan(MAX_FOLDER_BYTES);
+  it('stays under 15 MB', () => {
+    const total = files.reduce((sum, path) => sum + statSync(`${REPO}${path}`).size, 0);
+    expect(total, `${(total / 1_048_576).toFixed(1)} MB`).toBeLessThan(MAX_TRACKED_BYTES);
   });
 });
 

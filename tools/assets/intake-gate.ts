@@ -36,7 +36,9 @@ export function intakeRefusal(
       : `${entry.id} is paid or needs an account, and no file has been supplied by the founder.`;
   }
   if (entry.candidateFile === null || !fileExists(entry.candidateFile)) {
-    return `${entry.id} has no candidate file in the repository.`;
+    return entry.candidateFile === null
+      ? `${entry.id} has no candidate file.`
+      : `${entry.id}: the candidate file is not in the local cache. Run: pnpm assets:fetch ${entry.id}`;
   }
   return null;
 }

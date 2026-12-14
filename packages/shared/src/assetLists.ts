@@ -11,7 +11,7 @@
  * Like `assetRegister.ts`, not exported from the package index.
  */
 
-import { MAIN_COORDINATOR, type AssetEntry } from './assetRegister.ts';
+import { MAIN_COORDINATOR, type AssetEntry } from './assetRegister.js';
 
 /** Shortlisted by a lane, and the main coordinator has not ruled on it. */
 export function awaitsDecision(asset: AssetEntry): boolean {

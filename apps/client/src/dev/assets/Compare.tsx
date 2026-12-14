@@ -12,7 +12,14 @@ import type { AssetEntry } from '../../../../../packages/shared/src/assetRegiste
 import { Chip } from '../../ui/Chip.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
-import { formatBytes, formatCount, galleryUrl, missingFileReason } from './data.ts';
+import {
+  fetchCommand,
+  formatBytes,
+  formatCount,
+  galleryUrl,
+  missingFileReason,
+  useCachedFile,
+} from './data.ts';
 import { DEFAULT_SETTINGS, ModelViewer, type ViewerSettings } from './ModelViewer.tsx';
 import { ViewerToolbar } from './ViewerToolbar.tsx';
 import styles from './gallery.module.css';
@@ -45,6 +52,46 @@ function rows(asset: AssetEntry): readonly (readonly [string, string])[] {
     ['Creator', `${asset.source.creator}, ${asset.source.site}`],
     ['Use', asset.intendedUse],
   ];
+}
+
+/** The model when its file is in the cache; otherwise its first picture, and why. */
+function CompareStage({
+  asset,
+  linked,
+  settings,
+}: {
+  readonly asset: AssetEntry;
+  readonly linked: boolean;
+  readonly settings: ViewerSettings;
+}): React.JSX.Element {
+  const cache = useCachedFile(asset.candidateFile);
+  const picture = asset.previews[0];
+  const reason =
+    asset.candidateFile !== null
+      ? `File not in the local cache. Run ${fetchCommand(asset)}`
+      : missingFileReason(asset);
+  return (
+    <div className={styles.compareStage}>
+      {asset.candidateFile !== null && cache === 'present' && (
+        <ModelViewer
+          src={galleryUrl(asset.candidateFile)}
+          viewerId={`compare-${asset.id}`}
+          synced={linked}
+          settings={settings}
+          label={asset.name}
+        />
+      )}
+      {cache === 'absent' && picture !== undefined && (
+        <>
+          <img className={styles.still} src={galleryUrl(picture)} alt={asset.name} />
+          <p className={styles.noFile}>{reason}</p>
+        </>
+      )}
+      {cache === 'absent' && picture === undefined && (
+        <p className={styles.viewerNote}>{reason}. No picture either.</p>
+      )}
+    </div>
+  );
 }
 
 export function Compare({ assets, onRemove, onInspect, onClose }: CompareProps): React.JSX.Element {
@@ -88,28 +135,7 @@ export function Compare({ assets, onRemove, onInspect, onClose }: CompareProps):
                 }}
               />
             </header>
-            <div className={styles.compareStage}>
-              {asset.candidateFile !== null ? (
-                <ModelViewer
-                  src={galleryUrl(asset.candidateFile)}
-                  viewerId={`compare-${asset.id}`}
-                  synced={linked}
-                  settings={settings}
-                  label={asset.name}
-                />
-              ) : asset.previews[0] !== undefined ? (
-                <>
-                  <img
-                    className={styles.still}
-                    src={galleryUrl(asset.previews[0])}
-                    alt={asset.name}
-                  />
-                  <p className={styles.noFile}>{missingFileReason(asset)}</p>
-                </>
-              ) : (
-                <p className={styles.viewerNote}>{missingFileReason(asset)}. No picture either.</p>
-              )}
-            </div>
+            <CompareStage asset={asset} linked={linked} settings={settings} />
             <div className={styles.compareBadges}>
               <StatusBadge status={asset.status} />
               <VerdictBadge asset={asset} />

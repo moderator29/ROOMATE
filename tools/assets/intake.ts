@@ -1,76 +1,110 @@
 /**
- * Hand an approved candidate to the intake, then write down what happened.
+ * Take an approved candidate into the game, through Lane 23's intake.
  *
- *   pnpm assets:intake <id> [--dest <folder under apps/client/public/assets>] [--dry-run]
+ *   pnpm assets:intake <id> --kind <kind> [--out <folder>] [--hero] [--dry-run]
  *
- * This is the gallery's side of the intake, and it does three things only:
+ * The gallery's side of the intake is three steps, and none of them is
+ * optimisation:
  *
- * 1. **The gate.** It refuses unless the register says the candidate is
- *    Approved (or Assigned, which is the same approval one step on), the
- *    approval names the main coordinator, and the candidate file is in the
- *    repository. Nothing unapproved reaches `apps/client/public/`.
- * 2. **The hand-over.** It runs Lane 23's intake script, which owns the real
- *    work: validation, simplification, LODs, KTX2 and meshopt. Lane 23 owns
- *    that script and its budgets; this file does not optimise anything.
- * 3. **The bookkeeping.** After a successful run it logs each written file
- *    in `ASSETS.csv`, adds the credit to `CREDITS.md`, and records the
- *    production paths on the register entry.
+ * 1. **The gate.** Refuses unless the register says the candidate is Approved
+ *    (or Assigned, the same approval one step on) by the main coordinator,
+ *    the licence allows commercial use, modification and serving to a
+ *    browser, and the file is in the local cache. A conditional approval is
+ *    refused by name.
+ * 2. **The hand-over.** Runs `pnpm asset:intake` (Lane 23, contract in
+ *    `docs/design/ASSET-INTAKE.md`) with the provenance taken from the
+ *    register, so the licence, source page, author and credit are never typed
+ *    twice. That script simplifies, writes the levels of detail, encodes
+ *    KTX2 and meshopt, judges the budgets, and writes `ASSETS.csv` and
+ *    `CREDITS.md` itself.
+ * 3. **The register.** Reads the script's `<name>.intake.json` and records the
+ *    written files as the entry's `productionFiles`.
  *
- * The contract with Lane 23's script is in `assets/gallery/README.md`:
- *
- *   tsx <script> --in <candidate> --out-dir <folder> --id <id> --json
- *
- * exits 0 on success and prints, as its last line of stdout, one JSON object
- * `{ "files": [{ "file": "<repo path>", "notes": "<what it is>" }] }`.
- * A non-zero exit means the asset failed validation or a budget; this
- * wrapper then writes nothing, and the candidate goes back for a decision.
+ * `--kind` is Lane 23's budget kind (prop-small, prop, furniture, tree,
+ * building, vehicle-car, …). Run it through `tools/dev/heavy.sh` on the
+ * shared machines.
  */
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { STATUS_LABELS, checkEntry } from '../../packages/shared/src/assetRegister.ts';
-import { appendAssetsCsv, appendCredit, assetsCsvRow, type IntakeOutput } from './bookkeeping.ts';
-import { intakeRefusal } from './intake-gate.ts';
+import { existsSync, readFileSync } from 'node:fs';
 import {
-  readRegister,
-  repoFile,
-  repoFileExists,
-  today,
-  writeRegister,
-  REPO,
-} from './register-file.ts';
+  STATUS_LABELS,
+  checkEntry,
+  type AssetEntry,
+} from '../../packages/shared/src/assetRegister.ts';
+import { intakeRefusal } from './intake-gate.ts';
+import { REPO, readRegister, repoFile, repoFileExists, writeRegister } from './register-file.ts';
 
-/**
- * Where Lane 23's intake script is looked for, first match wins.
- * `ROOMATE_INTAKE_SCRIPT` overrides the list while the two lanes are being joined.
- */
-const INTAKE_SCRIPTS = ['tools/assets/intake-optimise.ts', 'tools/perf/intake.ts'] as const;
+const INTAKE_SCRIPT = 'tools/perf/intake/intake.ts';
 const PRODUCTION_ROOT = 'apps/client/public/assets';
 
-interface IntakeResult {
-  readonly files: readonly IntakeOutput[];
+/** The licence names lanes write, as the SPDX ids Lane 23's intake accepts. */
+const SPDX: Readonly<Record<string, string>> = {
+  'cc0 1.0': 'CC0-1.0',
+  'cc0-1.0': 'CC0-1.0',
+  cc0: 'CC0-1.0',
+  'cc by 4.0': 'CC-BY-4.0',
+  'cc-by-4.0': 'CC-BY-4.0',
+  'cc by 3.0': 'CC-BY-3.0',
+  'cc-by-3.0': 'CC-BY-3.0',
+};
+
+export function spdxFor(licenceName: string): string | undefined {
+  return SPDX[licenceName.trim().toLowerCase()];
 }
 
-/** Reads the script's last line of output against the contract. */
-function parseResult(line: string): IntakeResult | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(line);
-  } catch {
-    return null;
+/** The arguments for Lane 23's `asset:intake`, from one register entry. */
+export function intakeArguments(
+  entry: AssetEntry,
+  options: {
+    readonly kind: string;
+    readonly out: string;
+    readonly hero: boolean;
+    readonly dryRun: boolean;
+  },
+): string[] | string {
+  if (entry.candidateFile === null) return `${entry.id} has no candidate file.`;
+  const licence = spdxFor(entry.licence.name);
+  if (licence === undefined) {
+    return `"${entry.licence.name}" is not a licence the intake accepts (CC0 1.0, CC BY 4.0, CC BY 3.0).`;
   }
-  if (typeof data !== 'object' || data === null || !('files' in data)) return null;
-  const { files } = data;
-  if (!Array.isArray(files) || files.length === 0) return null;
-  const outputs: IntakeOutput[] = [];
-  for (const item of files as unknown[]) {
-    if (typeof item !== 'object' || item === null) return null;
-    const file: unknown = 'file' in item ? item.file : undefined;
-    const notes: unknown = 'notes' in item ? item.notes : '';
-    if (typeof file !== 'string' || file === '' || typeof notes !== 'string') return null;
-    outputs.push({ file, notes });
+  if (licence !== 'CC0-1.0' && entry.licence.attribution === null) {
+    return `${entry.id} is ${entry.licence.name} but the register has no credit line.`;
   }
-  return { files: outputs };
+  return [
+    entry.candidateFile,
+    '--kind',
+    options.kind,
+    '--name',
+    entry.id,
+    '--out',
+    options.out,
+    '--licence',
+    licence,
+    '--source-url',
+    entry.source.url,
+    '--author',
+    entry.source.creator,
+    '--title',
+    entry.name,
+    ...(entry.licence.attribution === null ? [] : ['--credit', entry.licence.attribution]),
+    ...(options.hero ? ['--hero'] : []),
+    ...(options.dryRun ? ['--dry-run'] : []),
+  ];
+}
+
+/** The files a finished intake wrote, from its report. */
+export function writtenFiles(report: unknown): string[] | null {
+  if (typeof report !== 'object' || report === null || !('levels' in report)) return null;
+  const { levels } = report;
+  if (!Array.isArray(levels)) return null;
+  const files: string[] = [];
+  for (const level of levels as unknown[]) {
+    if (typeof level !== 'object' || level === null || !('file' in level)) return null;
+    if (typeof level.file !== 'string') return null;
+    files.push(level.file);
+  }
+  return files.length === 0 ? null : files;
 }
 
 function flag(args: readonly string[], name: string): string | undefined {
@@ -86,8 +120,9 @@ function fail(message: string, code = 1): never {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const id = args[0];
-  if (id === undefined || id.startsWith('--')) {
-    fail('Usage: pnpm assets:intake <id> [--dest <folder>] [--dry-run]', 2);
+  const kind = flag(args, '--kind');
+  if (id === undefined || id.startsWith('--') || kind === undefined) {
+    fail('Usage: pnpm assets:intake <id> --kind <kind> [--out <folder>] [--hero] [--dry-run]', 2);
   }
   const dryRun = args.includes('--dry-run');
   const register = readRegister();
@@ -97,93 +132,56 @@ async function main(): Promise<void> {
   const refusal = intakeRefusal(entry, repoFileExists);
   if (refusal !== null) fail(`Refused: ${refusal}`);
   const problems = checkEntry(entry);
-  if (problems.length > 0)
+  if (problems.length > 0) {
     fail(`Refused: the register entry breaks its rules.\n${problems.join('\n')}`);
-  const candidate = entry.candidateFile;
-  if (candidate === null) fail('Refused: no candidate file.');
-
-  const destination = flag(args, '--dest') ?? `${PRODUCTION_ROOT}/gallery/${entry.id}`;
-  if (!destination.startsWith(`${PRODUCTION_ROOT}/`) || destination.includes('..')) {
-    fail(`--dest must be a folder under ${PRODUCTION_ROOT}/.`);
   }
 
-  const named = process.env['ROOMATE_INTAKE_SCRIPT'];
-  const script =
-    named !== undefined && named !== ''
-      ? named
-      : INTAKE_SCRIPTS.find((path) => repoFileExists(path));
+  const out = flag(args, '--out') ?? `${PRODUCTION_ROOT}/gallery/${entry.id}`;
+  if (!out.startsWith(`${PRODUCTION_ROOT}/`) || out.includes('..')) {
+    fail(`--out must be a folder under ${PRODUCTION_ROOT}/.`);
+  }
+  const intakeArgs = intakeArguments(entry, { kind, out, hero: args.includes('--hero'), dryRun });
+  if (typeof intakeArgs === 'string') fail(`Refused: ${intakeArgs}`);
+
   console.log(
     `${entry.id}: ${STATUS_LABELS[entry.status]}, approved by ${String(entry.decision.approvedBy)} on ${String(entry.decision.approvedOn)}.`,
   );
-  if (script === undefined) {
+  if (!repoFileExists(INTAKE_SCRIPT)) {
     fail(
-      `The gate passed, but Lane 23's intake script is not in this checkout (looked for ${INTAKE_SCRIPTS.join(', ')}). Nothing was written.`,
+      `The gate passed, but Lane 23's intake (${INTAKE_SCRIPT}) is not in this checkout. Nothing was written.`,
       3,
     );
   }
+
+  const run = spawnSync('pnpm', ['exec', 'tsx', INTAKE_SCRIPT, ...intakeArgs], {
+    cwd: REPO,
+    stdio: 'inherit',
+  });
+  if (run.status !== 0) {
+    fail(
+      `The intake refused it (exit ${String(run.status)}); it wrote nothing. Send it back with:\n  pnpm assets:status ${entry.id} needs-improvement --by <lane> --why "<what failed>"`,
+    );
+  }
   if (dryRun) {
-    console.log(`Dry run: would run ${script} on ${candidate} into ${destination}/.`);
+    console.log('Dry run: the register is unchanged.');
     return;
   }
 
-  const run = spawnSync(
-    'pnpm',
-    [
-      'exec',
-      'tsx',
-      script,
-      '--in',
-      candidate,
-      '--out-dir',
-      destination,
-      '--id',
-      entry.id,
-      '--json',
-    ],
-    { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  );
-  if (run.status !== 0) {
-    fail(
-      `The intake failed (exit ${String(run.status)}). Nothing was logged. Send it back with:\n  pnpm assets:status ${entry.id} needs-improvement --by <lane> --why "<what failed>"`,
-    );
+  const reportPath = `${out}/${entry.id}.intake.json`;
+  const files = existsSync(repoFile(reportPath))
+    ? writtenFiles(JSON.parse(readFileSync(repoFile(reportPath), 'utf8')))
+    : null;
+  if (files === null) {
+    fail(`The intake ran, but ${reportPath} is missing or not the report the contract describes.`);
   }
-  const lastLine = run.stdout.trim().split('\n').pop() ?? '';
-  const parsed = parseResult(lastLine);
-  if (parsed === null) {
-    fail(
-      'The intake script did not end with the JSON result the contract asks for. Nothing was logged.',
-    );
-  }
-  const missing = parsed.files.filter(
-    (output) => !output.file.startsWith(`${PRODUCTION_ROOT}/`) || !repoFileExists(output.file),
-  );
-  if (missing.length > 0) {
-    fail(
-      `The intake reported files that are not under ${PRODUCTION_ROOT}/: ${missing.map((m) => m.file).join(', ')}`,
-    );
-  }
-
-  const date = today();
-  const rows = parsed.files.map((output) => assetsCsvRow(entry, output, script, date));
-  writeFileSync(
-    repoFile('ASSETS.csv'),
-    appendAssetsCsv(readFileSync(repoFile('ASSETS.csv'), 'utf8'), rows),
-  );
-  writeFileSync(
-    repoFile('CREDITS.md'),
-    appendCredit(readFileSync(repoFile('CREDITS.md'), 'utf8'), entry),
-  );
-  const productionFiles = [
-    ...new Set([...entry.productionFiles, ...parsed.files.map((o) => o.file)]),
-  ];
+  const productionFiles = [...new Set([...entry.productionFiles, ...files, reportPath])].sort();
   await writeRegister(
     register.assets.map((asset) => (asset.id === entry.id ? { ...asset, productionFiles } : asset)),
   );
-  for (const output of parsed.files) console.log(`  wrote ${output.file}  (${output.notes})`);
-  console.log('Logged in ASSETS.csv and CREDITS.md; production paths recorded in the register.');
+  for (const file of files) console.log(`  recorded ${file}`);
   console.log(
     `When it is in the game: pnpm assets:status ${entry.id} integrated --by <lane> --why "<where>"`,
   );
 }
 
-await main();
+if (process.argv[1]?.endsWith('intake.ts') === true) await main();

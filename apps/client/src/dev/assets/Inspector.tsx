@@ -20,7 +20,14 @@ import { Chip } from '../../ui/Chip.tsx';
 import { Command } from './Command.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { AccessMarks, LicenceBadge, StatusBadge, VerdictBadge } from './Badges.tsx';
-import { formatBytes, formatCount, galleryUrl, missingFileReason } from './data.ts';
+import {
+  fetchCommand,
+  formatBytes,
+  formatCount,
+  galleryUrl,
+  missingFileReason,
+  useCachedFile,
+} from './data.ts';
 import { DEFAULT_SETTINGS, ModelViewer, type ViewerSettings } from './ModelViewer.tsx';
 import { Pipeline } from './Pipeline.tsx';
 import { ViewerToolbar } from './ViewerToolbar.tsx';
@@ -141,9 +148,13 @@ export function Inspector({
   /** A saved still shown over the viewer, or null for the live model. */
   const [still, setStill] = useState<string | null>(null);
   const { source, licence, technical, decision } = asset;
-  const hasModel = asset.candidateFile !== null;
-  const shownStill = still ?? (hasModel ? null : (asset.previews[0] ?? null));
-  const noFile = missingFileReason(asset);
+  const cache = useCachedFile(asset.candidateFile);
+  const hasModel = asset.candidateFile !== null && cache === 'present';
+  /** In the register, but not fetched onto this machine. */
+  const notCached = asset.candidateFile !== null && cache === 'absent';
+  const shownStill =
+    still ?? (hasModel || cache === 'checking' ? null : (asset.previews[0] ?? null));
+  const noFile = notCached ? 'File not in the local cache' : missingFileReason(asset);
   /** Steps through the saved pictures when there is no model to turn. */
   const turn = (by: -1 | 1): void => {
     const count = asset.previews.length;
@@ -198,7 +209,13 @@ export function Inspector({
                 {noFile}
               </p>
             )}
-            {!hasModel && asset.previews.length > 1 && (
+            {notCached && (
+              <div className={styles.fetchHint} data-testid="fetch-hint">
+                <span>Run this to turn it in 3D, then reload:</span>
+                <Command text={fetchCommand(asset)} />
+              </div>
+            )}
+            {!hasModel && cache !== 'checking' && asset.previews.length > 1 && (
               <div className={styles.carouselKeys}>
                 <IconButton
                   icon={<ChevronLeft aria-hidden />}
@@ -220,12 +237,12 @@ export function Inspector({
                 />
               </div>
             )}
-            {!hasModel && asset.previews.length === 0 && (
+            {!hasModel && cache !== 'checking' && asset.previews.length === 0 && (
               <p className={styles.viewerNote}>No picture yet either.</p>
             )}
           </div>
           {hasModel && <ViewerToolbar settings={settings} onChange={setSettings} />}
-          {asset.previews.length > 0 && (
+          {asset.previews.length > 0 && cache !== 'checking' && (
             <div className={styles.stills} aria-label="Saved views">
               {hasModel && (
                 <button

@@ -11,8 +11,9 @@
  *
  * Keys are the kit's own token values, so a swap follows the kit if a token
  * is retuned. Where two tokens share a value (the sofa fabric and its
- * cushions) they swap together, which is why the cushions are chosen to
- * suit the fabric rather than fight it.
+ * cushions; the rug stripe and the curtain band, keyed once by the band)
+ * they swap together, which is why the cushions are chosen to suit the
+ * fabric rather than fight it.
  */
 
 import { FLOOR, PALETTE, PROPS } from '../palette.js';

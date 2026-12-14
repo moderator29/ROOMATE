@@ -158,6 +158,30 @@ balcony, shower room, kitchen, living, sleeping nook, entrance. 70 objects.
   Travel there and the player arrives inside, at the door. The front door's
   portal says plainly that the lift lobby is not built (Lane 10's shell).
 
+## A4b. Glasshouse, Fern Close, Larkhill: what is built
+
+`packages/content/src/homes/glasshouse.ts`, matched to
+`ref-interior-living-garden-windows.jpg` and, for the kitchen,
+`ref-interior-kitchen-dining-oak.jpg`. A bungalow of 14 by 10 metres on the
+ground: a long living room with three floor-to-ceiling panes, a fireplace
+with a big artwork over it, an L of two sofas round a timber table, two
+woven chairs, a low open shelf with pots, glass pendants; an open kitchen
+with a run, an island with three stools, a table for four under its own
+pendant; a hall with the front door on the west, a console, a mirror, a coat
+stand; a bathroom; a main bedroom with two lamps and a wardrobe; a study
+bedroom with the Tech Bro's desk, a second screen and a single bed. 95
+objects.
+
+How it differs from Studio 12A: on the ground, not in a tower; six rooms
+behind full-height walls rather than one room with a nook; the fire, the
+island and the long table are the activities; its materials (`styles.ts`)
+are polished pale concrete, ash, matt black and grey wool against the
+studio's pale oak and boucle.
+
+Stand-ins: the kit's surround puts it among the Row's terraces until Lane
+10's bungalow shell and Lane 28's garden land; the front door says the
+garden is still being planted, and Go takes the player out.
+
 ## A5. What the kit does not do yet (asked of other lanes)
 
 - **Materials per home (Lane 7).** The kit paints every prop from one shared

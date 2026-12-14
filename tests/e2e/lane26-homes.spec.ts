@@ -16,6 +16,14 @@ const HOMES = [
   {
     tag: 'tern-house-12a',
     place: 'mainland/riverside/tower-quay/block-a/tern-house/f12/12a',
+    /* The studio is one room: the camera's own aim, the middle, shows it. */
+    focus: '',
+  },
+  {
+    tag: 'glasshouse',
+    place: 'mainland/riverside/larkhill/fern-close/glasshouse',
+    /* The living room by the glass, where a player spends the evening. */
+    focus: '&focus=5.2,2.6',
   },
 ] as const;
 
@@ -50,7 +58,7 @@ async function voidShare(page: Page, shot: Buffer): Promise<number> {
   }, shot.toString('base64'));
 }
 
-for (const { tag, place } of HOMES) {
+for (const { tag, place, focus } of HOMES) {
   for (const view of VIEWS) {
     test(`${tag} is furnished and never floats in void (${view.tag})`, async ({
       page,
@@ -60,11 +68,11 @@ for (const { tag, place } of HOMES) {
       await mkdir(OUT, { recursive: true });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto(`/?room&void&place=${place}${view.query}`);
+      await page.goto(`/?room&void&place=${place}${view.query}${focus}`);
       await page.waitForSelector('[data-testid="house-scene"] canvas');
       await page.waitForTimeout(6000);
       expect(await voidShare(page, await page.screenshot()), `${tag} shows void`).toBe(0);
-      await page.goto(`/?room&place=${place}${view.query}`);
+      await page.goto(`/?room&place=${place}${view.query}${focus}`);
       await page.waitForSelector('[data-testid="house-scene"] canvas');
       await page.waitForTimeout(6000);
       await page.screenshot({ path: `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.png` });

@@ -21,26 +21,40 @@ Confirmed as drafted: metres, +Y up, **+Z forward, +X the left-hand side**, orig
 
 ## §7, settled: one budget table
 
-Lane 23's figures are the base (`vehicleBudgets.ts`, `docs/perf/BUDGETS.md`, Cloud B). Lane 19's near/mid/far of 16,000/4,000/800 are replaced by them. Distances are Lane 19's.
+**Lane 23's table is the one table**: `packages/content/src/perf/vehicleBudgets.ts` (`VEHICLE_BUDGETS`, `VEHICLE_TIER`, `SHOWROOM_BUDGET`), written up in `docs/perf/BUDGETS.md`. Lane 19's near/mid/far of 16,000/4,000/800 is replaced by it. Nothing here repeats the numbers as a second source; this is a reading of that file on 14 December.
 
-| Tier                      | Used                                                             | Car    | Motorbike or scooter | Bicycle |
-| ------------------------- | ---------------------------------------------------------------- | ------ | -------------------- | ------- |
-| **Hero**                  | The showroom and the purchase render only                        | 50,000 | 25,000               | 12,000  |
-| **LOD 0, near**           | Inside 14 m: the player's own vehicle, the one beside the camera | 10,000 | 5,000                | 2,500   |
-| **LOD 1, mid**            | 14 to 45 m                                                       | 3,000  | 1,500                | 750     |
-| **LOD 2, far / stand-in** | Beyond 45 m and all traffic; instanced                           | 600    | 300                  | 150     |
+| Class                    | Hero   | LOD 0  | LOD 1 | LOD 2 | Materials (hero / LOD 0) |
+| ------------------------ | ------ | ------ | ----- | ----- | ------------------------ |
+| Car                      | 50,000 | 10,000 | 3,000 | 600   | 8 / 4                    |
+| Large (pickup, van, bus) | 60,000 | 14,000 | 3,500 | 800   | 8 / 4                    |
+| Motorcycle               | 40,000 | 8,000  | 2,000 | 400   | 6 / 3                    |
+| Scooter                  | 25,000 | 6,000  | 1,500 | 300   | 5 / 3                    |
+| Bicycle                  | 20,000 | 5,000  | 1,200 | 250   | 4 / 2                    |
 
-The car column is Lane 23's "mid car" exactly. The two-wheel columns are a half and a quarter of it, the ratio Lane 19's draft used; Lane 23 is asked to confirm or replace them. Showroom scene as a whole: 60 draw calls, 160,000 triangles, 96 MB (Lane 23).
+Triangles. Hero is the showroom and the purchase render only. The distance bands and how many vehicles may be at each level are per device tier in `VEHICLE_TIER` (mid tier: 25 m, 60 m, 150 m; four at LOD 0). The showroom scene as a whole: 60 draw calls, 160,000 triangles, 96 MB.
 
-Textures per vehicle, from Lane 19's draft and unchanged: 1024² at near, 512² at mid, palette colours only at far, KTX2.
+(The first version of this section derived the two-wheel columns as half of the car's, before Lane 23's file had reached this branch. The file's own figures above replace that.)
 
-In code: `buildVehicle(id, { tier: 'hero' | 'near' })` and `loadVehicle` (§9a) both return a `BuiltVehicle`; `measureVehicle` returns triangles and draw calls; `apps/client/src/world/vehicles/budgets.test.ts` fails a model that passes its column. The far tier is the instanced fleet that exists today (`world/transit/fleet.ts`, eight draw calls for a whole street). A mid tier is produced by the intake for sourced models; the stand-ins do not have one.
+In code: `buildVehicle(id, { tier: 'hero' | 'near' })` and `loadVehicle` both return a `BuiltVehicle`; `near` is LOD 0. `measureVehicle` returns triangles, draw calls and materials, and `apps/client/src/world/vehicles/budgets.test.ts` holds every model to `VEHICLE_BUDGETS` for its class. LOD 2 is the instanced fleet that exists today (`world/transit/fleet.ts`, eight draw calls for a whole street). LOD 1 is produced by the intake for sourced models; the stand-ins do not have one.
+
+**Lamps count.** Ruled by the main coordinator: head and tail lamps count against the material figure. A vehicle's lamps are therefore one slot, `lamps`: one unlit material for every lamp on the vehicle, told apart by vertex colour on our own models and by one emissive atlas on a sourced one. The brake lamp brightens through that colour or that atlas, never through a material of its own. A near-tier car is then four materials (paint, glass, trim, lamps) and a near-tier two-wheeler three (paint, trim, lamps; a screen is clear glass at hero and smoked trim at LOD 0). The stand-ins are built this way and the budgets test holds it.
 
 ## §8, confirmed with one addition: node names
 
 Node and material names are as Lane 19 drafted (`body`, `interior`, `steer`, `wheel-front-left`, … hyphenated; materials by surface). One addition for sourced models:
 
 - A model may ship **one** wheel mesh named `wheel-proto` and empty locators at each `wheel-*` node. The loader instances the prototype under each locator. Most sourced vehicles have four identical wheels, and this keeps their download small.
+
+**What the intake must preserve.** Lane 23's intake (`pnpm asset:intake`) cleans, simplifies and compresses; it must not rename, merge or flatten any of these, at any LOD, because the runtime finds them by name:
+
+| Kept exactly                                                                                                               | Why                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Nodes `body`, `interior`, `steer`, `stand`, every `wheel-*` (and `wheel-proto`), every `door-*`, and `brake` under a wheel | Posed by `poseVehicle`; a merged wheel cannot roll and a merged `steer` cannot turn |
+| The origin and local axes of each of those nodes (hub centres, the steering axis as `steer`'s local Y, hinge lines)        | They are the pivots                                                                 |
+| Material names `paint`, `glass`, `lamps` (or `head` and `tail` before atlasing)                                            | `paint` is recoloured, `glass` and `lamps` are given our own slots                  |
+| Empty anchor nodes (`seat-*`, `grip-*`, `foot-*`, `door-*-stand`, `badge-*`, `camera-interior`)                            | Written into the record at intake, then read by Lanes 12, 3 and 25                  |
+
+Meshes inside one named node, with one material, may be merged freely. Simplification must not move a tyre's lowest point more than 5 mm from the road.
 
 Minimum a sourced model must have to load: `body` with a material named `paint`; every `wheel-*` node the record lists, origin at the hub; `steer` for a two-wheeler. Everything else is optional and the loader says what it did not find.
 
@@ -57,7 +71,7 @@ One runtime module, `apps/client/src/world/vehicles/`, is the only place a hero 
 | `measureVehicle(built)`                                      | Triangles and draw calls                                                                                                                                                                      |
 | `<HeroVehicles />`                                           | Draws the player's own vehicles on the street from the same poses the fleet is given                                                                                                          |
 
-A model's `source` is `{ kind: 'stand-in' }` or `{ kind: 'glb', path }`. Swapping an approved mesh in is changing that one field; no consumer changes.
+A model's `source` is `{ kind: 'stand-in' }` or `{ kind: 'glb', path }`. A glb is loaded through Lane 23's client loaders (`useAssetGLTF`, `useKtx2`) once they are on this branch; today `loadVehicle` uses three's plain `GLTFLoader`, which reads neither meshopt nor KTX2, and is the one line to change. Swapping an approved mesh in is changing that one field; no consumer changes.
 
 **The stand-ins.** Until three sourced models are approved, the proof runs on Lane 30's own stand-in models (`build/car.ts`, `build/superbike.ts`, `build/scooter.ts`), built to this contract. By the main coordinator's ruling procedural vehicles do not pass the gate; they are there so the seam, the anchors and the gameplay can be proved now, and each is replaced by its approved glb.
 
@@ -67,10 +81,18 @@ A model's `source` is `{ kind: 'stand-in' }` or `{ kind: 'glb', path }`. Swappin
 - An approved model is taken in by Lane 34's `pnpm assets:intake`: re-pivot to §1, rename to §8, isolate `paint`, simplify to §7, meshopt and KTX2, write anchors from named nodes, log `ASSETS.csv` (and `CREDITS.md` for CC-BY).
 - Lane 30 adds the vehicle checks: no real maker's design copied closely enough to be recognised; no badge, word or plate text in any texture; every tyre within 5 mm of the road; shot in the harness from front, rear, both sides, top and inside at the four playing sizes, with close crops of wheels, lights, glass, interior and paint, and looked at beside the references.
 
+## §9c, added: where a player sees a model
+
+Ruled by the main coordinator: the chosen model shows on the Forecourt and in the 360° showroom as **player surfaces** in normal play, on Lane 25's identity and Lane 5's v2 kit. `collection.html` stays the developer and budget-probe harness.
+
+- **Buying** is the server's `buyVehicle` intent (Lane 12 is wiring the Forecourt to it): an id and nothing else on the wire, the result drawn from what the server returns. Lane 30 builds no client-side purchase result.
+- **The showroom** is a real screen that builds its vehicle through `buildVehicle(id, { tier: 'hero' })` and repaints through `setPaint`.
+- **"Your things"** on the phone (Cloud E, Lane 35) lists owned vehicles from the server's records. Lane 30 supplies a thumbnail per model and paint through the gallery's preview pipeline (`pnpm assets:preview`): `apps/client/public/vehicles/models/<model-id>--<paint-id>.webp`, 512 by 320, the three-quarter view on a transparent ground, plus `<model-id>.webp` in the model's first paint.
+
 ## §10, added: asked of each lane
 
 - **Lane 12:** `modelId` on `OwnedVehicle` and the buy intent (still an id and nothing else); a paint choice at purchase; `DriveSeat` to read the model's seat (done as a small branch in this lane's proof; yours to keep or rewrite); the street's draw-call ceiling with one to three hero vehicles on it (`driving.spec.ts` holds 40).
 - **Lane 3:** the riding and seated poses against `hip`, `grips`, `feet`; door entry and exit. Until then the rider uses the existing `sit` pose at the hip. That is a stated placeholder.
-- **Lane 23:** confirm the two-wheel and bicycle columns of §7.
+- **Lane 23:** whether the two lamp materials count against the material figure (§7); the street's draw-call ceiling with owned vehicles on it. The showroom line-up for the budget probe is `/collection.html?at=showroom`.
 - **Lane 25 with Lane 5:** the showroom builds through `buildVehicle(id, { tier: 'hero' })`, `setPaint` and the record; it does not build meshes of its own.
 - **Lane 19:** the look table keyed by Lane 11's maker ids, so each sourced model is finished (paint, light signature, brightwork) in its maker's language.

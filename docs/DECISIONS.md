@@ -2461,6 +2461,27 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+## 14 December 2026, late night: Lane 30, the vehicle collection programme
+
+- **L30-1. A model plays as a kind.**
+  - What: `packages/content/src/vehicle/collection.ts` holds the models a player buys (maker, name, segment, paints, anchors); each names the gameplay kind it drives as (`playsAs`). Until the garage record carries a model id, one model stands for a kind.
+  - Why: the sim, the wallet and the garage are tested and working on kinds. The founder's directive says not to replace working systems; adding a model must change nothing in `packages/sim`.
+- **L30-2. One runtime shape, and the mesh's source is one field.**
+  - What: every hero vehicle is a `BuiltVehicle` from `apps/client/src/world/vehicles/`, posed only through `poseVehicle`. A model's `source` is `stand-in` or `glb`; `adoptVehicle` turns a glb that follows the contract's node names into the same shape and reports what it could not find.
+  - Why: the main coordinator ruled that sourced, approved meshes replace procedural ones. The street, the seat and the showroom are written once, against the seam, and a swap touches no consumer.
+- **L30-3. The first proof runs on our own stand-in models.**
+  - What: a saloon for Halcyra, a superbike for Sabrecut and a retro scooter for Nippa, each drawn to its maker's design language, each inside Lane 23's budgets.
+  - Why: every Sketchfab download needs the founder's account, and the superbike and scooter slots have no approved candidate yet. The founder's step 5 (purchase, ride, park in the running game) could be proved now; waiting would have proved nothing.
+- **L30-4. Lane 23's vehicle budget file is the only budget table.**
+  - What: `packages/content/src/perf/vehicleBudgets.ts`. Lane 19's 16,000/4,000/800 and Lane 30's own first two-wheel figures are withdrawn; the tests import the file.
+  - Why: two tables is one too many. Approved by the main coordinator.
+- **L30-5. The contract continues in its own file until the branches meet.**
+  - What: `docs/design/VEHICLE-CONTRACT-LANE30.md` extends Lane 19's `VEHICLE-CONTRACT.md` under the same section numbers; Lane 30 does not edit Lane 19's file.
+  - Why: the draft arrives through the main coordinator's merge. Two edits of one new file on two machines is a conflict nobody needs.
+- **L30-6. A real maker's design is rejected however good the mesh.**
+  - What: candidates named by their creators as real vehicles (a 1976 scooter, a German hatchback, a 1989 road bicycle) are marked Rejected in the batch; ones that only resemble a type are flagged for the main coordinator to judge.
+  - Why: the founder's directive §3 and the standing rule of no real brands or likenesses.
+
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
 - **Six fictional makers.**
@@ -2581,8 +2602,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
 
 ## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
 

@@ -179,6 +179,21 @@ function openPlace(
       },
     };
   }
+  if (id === 'home-kerb') {
+    /* The pavement outside Number 14, beside the kerb a bought vehicle
+       stands at: where Lane 30's vehicle proof begins its walk. */
+    const home = layout.buildings.find((building) => building.landmarkId === 'number-14');
+    if (home === undefined) return null;
+    const inward = facingRadians(home.entrance.facing);
+    return {
+      place: layout.def.id,
+      landing: {
+        x: home.entrance.x - Math.sin(inward) * 2.2,
+        z: home.entrance.z - Math.cos(inward) * 2.2,
+        facing: inward + Math.PI,
+      },
+    };
+  }
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);
     if (stand === null) return null;

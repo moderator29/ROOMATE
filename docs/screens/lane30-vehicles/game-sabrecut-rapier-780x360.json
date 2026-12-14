@@ -1,0 +1,40 @@
+{
+  "model": "sabrecut-rapier",
+  "size": "780x360",
+  "onFoot": {
+    "drawCalls": 43,
+    "triangles": 455373,
+    "x": -21.997856761937737,
+    "z": 21.691043872398737,
+    "speed": 0,
+    "parked": false
+  },
+  "seated": {
+    "drawCalls": 41,
+    "triangles": 444793,
+    "x": -22.520030474103987,
+    "z": 20.6,
+    "speed": 0,
+    "parked": true
+  },
+  "moving": {
+    "drawCalls": 42,
+    "triangles": 452675,
+    "x": -23.310823531118825,
+    "z": 20.60080098749844,
+    "speed": 2.437988477437464,
+    "parked": false
+  },
+  "stopped": {
+    "drawCalls": 42,
+    "triangles": 455623,
+    "x": -27.764638158711605,
+    "z": 20.532753594358844,
+    "speed": 0,
+    "parked": true
+  },
+  "after": {
+    "x": -28.016088362536976,
+    "z": 22.006998416291815
+  }
+}

@@ -1520,7 +1520,7 @@
       "previews": ["assets/gallery/candidates/veh-oga-rgsdev-low-poly-vehicles/angle-1.webp"],
       "candidateFile": null,
       "status": "discovered",
-      "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE-NOTE.txt). Downloaded for preview only.",
+      "note": "CC0 read on the OpenGameArt page and in License.txt inside the archive (copied to LICENCE.md). The archive was opened for preview and is not kept in the repository.",
       "licenceVerifiedBy": "lane-30"
     },
     {

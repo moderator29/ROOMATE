@@ -796,6 +796,17 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 30 — The vehicle collection programme (Cloud D, 14 December 2026, late night)
+
+Read: `CLAUDE.md`, `docs/LANES.md` (the rules, the vehicle programme, Cloud D, the deep-queue ruling), the founder's vehicle directive word for word, the free-asset and Asset Gallery documents, the benchmark images in `docs/refs/benchmark/2026-12-14-vehicles-residential/`, Lane 19's contract draft, Lane 11's makers, Lane 23's vehicle budgets.
+
+- **Ownership.** The founder's eight steps for vehicles, end to end: the audit, the sourced shortlist, the contract (continuing Lane 19's draft), the swap-in seam, the first proof, the pipeline, the collection by category. Folders: `packages/content/src/vehicle/collection.ts`, `apps/client/src/world/vehicles/`, `apps/client/collection.html`, `assets/gallery/inbox/lane30-*`, `assets/gallery/candidates/veh-*`.
+- **Deliverables.** `docs/design/VEHICLE-AUDIT.md`, `docs/design/VEHICLE-CONTRACT-LANE30.md`, shortlist batches in Lane 34's shape, one runtime shape for every hero vehicle whoever modelled it, and one car, one superbike and one scooter bought, ridden and parked in the running game.
+- **Dependencies.** The main coordinator's approvals and the founder's account for any Sketchfab download; Lane 12 for `modelId` on the garage record and a paint choice; Lane 3 for riding and seated poses; Lane 25 and Lane 5 for the showroom a player uses; Lane 23 for budgets; Lane 34 for the register and the intake; Lane 11 for makers and badges.
+- **Testing duty.** Unit tests for budgets, node names, wheel roll and steer, lean, the seat and adopting a sourced mesh; an end-to-end spec that buys each proof vehicle through the real wallet and rides it. Never a frame rate; triangles, draw calls and materials instead.
+- **Visual-quality duty.** Every model shot in the studio harness from every side and close up, and in the game at 844x390, 780x360, 1180x820 and 1440x900, into `docs/screens/lane30-vehicles/`, and looked at beside the references. Our own stand-in models are stated as stand-ins: by the main coordinator's ruling sourced and approved meshes replace them.
+- **First task.** The audit, the contract and shortlist batch 01 (done), then the seam and the first proof on stand-ins.
+
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and the Cloud E

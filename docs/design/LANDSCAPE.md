@@ -79,6 +79,8 @@ Pure, deterministic functions in `packages/world/src/landscape/`. Randomness is 
 | `lawn(id, bounds, y)`                                                 | A lawn rectangle on the ground or a roof.                                                                                 |
 | `districtPlanting(layout, band)` / `keepoutsOf(layout)`               | Lane 2's seam: plants a generated district from its own `dressing` list (see §7).                                         |
 
+**Every building works** (the founder, 14 December: lifts, entrances, roads): a caller passes every entrance, lift lobby and stair door in `doors`, and every drive, path, crossing and lobby apron in `openings`. Roof, podium and terrace planting (`y > 0`) stands on a building, so it is not tested against roads or footprints; it is tested against `doors` and `openings`, and the caller passes the roof's own lift lobby, stair head and walkways there.
+
 `PlantingContext` is `{ id, band, setting, keepouts }`; `Keepouts` is `{ roads, footprints, doors, openings }` in district metres.
 
 ## 5. Levels of detail

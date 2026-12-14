@@ -82,31 +82,33 @@ export function clearOf(record: PlantRecord, keepouts: Keepouts): boolean {
   const reach = isLinear(species.form) ? record.spread / 2 : species.clearance;
   const ground = isLinear(species.form) ? pointsAlong(record) : [record];
 
-  /* On a roof or a balcony the street's keepouts are not underneath it in
-     any way that matters, but the building it stands on is: only ground
-     planting is tested against roads, openings and footprints. */
-  if (record.y === 0) {
-    for (const point of ground) {
+  /* On a roof, a podium or a balcony the plant stands on a building, so
+     footprints and the street's carriageways do not apply; a roof's own
+     lift lobby, stair head and paths still do, and the caller passes them
+     as `doors` and `openings` at that level. */
+  const elevated = record.y !== 0;
+  for (const point of ground) {
+    if (!elevated) {
       for (const road of keepouts.roads) {
         if (distanceToBounds(point, road) < reach) return false;
-      }
-      for (const opening of keepouts.openings) {
-        if (distanceToBounds(point, opening) < reach) return false;
       }
       for (const wall of keepouts.footprints) {
         if (distanceToBounds(point, wall) < reach) return false;
       }
-      for (const door of keepouts.doors) {
-        if (Math.hypot(door.x - point.x, door.z - point.z) < reach + PLANTING_RULES.doorClear) {
-          return false;
-        }
+    }
+    for (const opening of keepouts.openings) {
+      if (distanceToBounds(point, opening) < reach) return false;
+    }
+    for (const door of keepouts.doors) {
+      if (Math.hypot(door.x - point.x, door.z - point.z) < reach + PLANTING_RULES.doorClear) {
+        return false;
       }
     }
-    if (hasCrown(record)) {
-      const crown = crownOf(record);
-      for (const wall of keepouts.footprints) {
-        if (distanceToBounds(crown.at, wall) < crown.radius * CROWN_TOUCH) return false;
-      }
+  }
+  if (!elevated && hasCrown(record)) {
+    const crown = crownOf(record);
+    for (const wall of keepouts.footprints) {
+      if (distanceToBounds(crown.at, wall) < crown.radius * CROWN_TOUCH) return false;
     }
   }
   return true;

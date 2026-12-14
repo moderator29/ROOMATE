@@ -32,6 +32,26 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
 - [x] `/landscape.html`: a residential street in the image-2 language planted only through the
       API, three bands, day, night and rain — **Implemented** (Lane 28), shots in
       `docs/screens/lane28/residential-*`, `warm-coast-*`, `snowy-north-*`.
+      **Queue (coordinator, "Deep queues", 14 December), in order:**
+
+1. [x] The library (street tree, hedge, palm, pine, grasses, shrubs) with LOD and wind —
+       **Tested** (Lane 28), shot in `docs/screens/lane28/`.
+2. [ ] Larkhill and the showcase homes' planting (bungalows, duplex estate, compound,
+       high-rise, penthouse) through `plantSlot` and the rules — **Not started** (Lane 28, waits on
+       Lane 10's and Lane 26's footprints; the harness street proves the calls today).
+3. [ ] Every district's planting: Market Row (done), Old Lanes, Hillcrest, Tower Quay,
+       Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
+4. [ ] Parks with benches, paths and lawns (Fairlight Square first, then The Green) —
+       **Not started** (Lane 28).
+5. [ ] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
+       lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
+       (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31).
+6. [ ] Pool planting for Lanes 26 and 27 — **Implemented** as `poolPlanting`; placed in
+       their homes and resorts when they land (Lane 28).
+7. [ ] Seasonal variants: autumn colour, winter snow on conifers and bare crowns, the warm
+       coast's dry season — **Not started** (Lane 28).
+8. [ ] Night variants: uplights on feature trees, lit planters — **Not started** (Lane 28).
+
 - [ ] EZ-Tree offline pass for hero broadleaf trees (near tier), through Lane 23's intake —
       **Not started** (Lane 28). Needs a dated DECISIONS line and a devDependency.
 - [ ] Forest kit (ferns, fallen branches, rocks, roots, clearings, paths) for the founder's

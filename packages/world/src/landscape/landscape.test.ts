@@ -399,3 +399,23 @@ describe('plantSlot, the one call for a slot', () => {
     expect(plants.some((p) => hasCrown(p))).toBe(false);
   });
 });
+
+describe('planting on a roof keeps the lift lobby clear', () => {
+  it('refuses a roof planter on the lobby apron and beside the lift door', () => {
+    const roof: Keepouts = {
+      roads: [],
+      footprints: [],
+      doors: [{ x: 0, z: 0 }],
+      openings: [{ minX: -2, maxX: 2, minZ: 0, maxZ: 3 }],
+    };
+    const planters = plantersAt(
+      { id: 'roof', band: 'temperate', setting: 'roof-terrace', keepouts: roof },
+      [
+        { x: 0, z: 1.5, y: 40 },
+        { x: 1, z: -1, y: 40 },
+        { x: 8, z: 6, y: 40 },
+      ],
+    );
+    expect(planters.map((p) => p.id)).toEqual(['roof-2']);
+  });
+});

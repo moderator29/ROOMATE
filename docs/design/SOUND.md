@@ -729,6 +729,26 @@ setWeatherAudio({ rain, windMps, crowd }); // Lane 2, once WeatherNow lands
 announce('the-mend'); // the zone's chime, ducked
 ```
 
+**A club** (Lane 13): its music, cheers and the bass through its walls
+come from one call in the club's scene, with the booth and the street door
+as boxes in the scene's metres. The stems, tempo, set and insulation are in
+`CLUB_SOUNDS` (`soundscape/clubs.ts`); the quarter and each club are zones
+(`lampside`, `deep-end`, `thin-air`), named with `useSoundZone`:
+
+```ts
+useSoundZone(insideClub ? 'deep-end' : 'lampside');
+const rig = registerClubRig('deep-end', {
+  speakers: () => boothPosition,
+  door: { x: [a, b], z: [c, d] },
+});
+rig?.dispose(); // when the scene unmounts
+```
+
+**Night beds:** a district's night is its own bed in its own hours, never
+the day bed turned down. Give the day bed `hours` that end in the evening
+and the night bed `hours` that start an hour before; each time layer fades
+over `layerFadeHours` at both ends, so they cross-fade.
+
 Every emitter is virtual until it is loud enough to win one of the tier's
 voices (phone 20, tablet 28, desktop 40). Check placement with
 `window.__roomateSound()` under `?debug=1`: zone, zones heard through the

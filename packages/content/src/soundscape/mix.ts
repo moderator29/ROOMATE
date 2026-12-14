@@ -150,6 +150,8 @@ export const SOUND_ENGINE = {
   keepBias: 1.15,
   /** Where the ear is: the raccoon's head, in metres off the floor. */
   listenerHeight: 0.85,
+  /** Sim hours over which a time layer fades in at its start and out at its end. */
+  layerFadeHours: 0.5,
   /** How far ahead pulses (monitor beeps, chimes) are scheduled, seconds. */
   pulseLookahead: 0.3,
 } as const;
@@ -178,6 +180,20 @@ export const WEATHER_AUDIO = {
   readonly windCalmMps: number;
   readonly windFullMps: number;
 };
+
+/**
+ * Walla and footsteps follow the people actually near the ear (founder,
+ * 14 December: "make it organized neat street"). A neat street with a few
+ * people sounds calm; only a street this full sounds busy.
+ */
+export const CROWD_HEARING = {
+  /** Metres around the ear in which people are counted. */
+  radius: 25,
+  /** This many people within the radius is a full street. */
+  busyCount: 20,
+  /** How often the count is taken, per second. */
+  countHz: 2,
+} as const;
 
 /**
  * The street bed's floor. A city at four in the morning is not silent: it

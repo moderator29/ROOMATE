@@ -14,6 +14,12 @@
       "path": "./packages/world"
     },
     {
+      "path": "./packages/copilot"
+    },
+    {
+      "path": "./api"
+    },
+    {
       "path": "./apps/server"
     },
     {

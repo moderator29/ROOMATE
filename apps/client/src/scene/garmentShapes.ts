@@ -40,6 +40,7 @@ import {
 } from 'three';
 import { GARMENT_FIT, type GarmentCut } from '@roomate/content';
 import { fuseGeometry } from './mergeParts.ts';
+import { vestShell, type ShellSpec } from './vestShell.ts';
 
 type Vec3 = [number, number, number];
 
@@ -55,6 +56,36 @@ function at(geometry: BufferGeometry, place: Vec3, turn?: Vec3): BufferGeometry 
   }
   geometry.translate(place[0], place[1], place[2]);
   return geometry;
+}
+
+/**
+ * A curved panel round the trunk: an open slice of an elliptical cylinder,
+ * centred on the front (`facing` 0) or the back (`facing` pi). This is what
+ * makes a vest read as a vest: it wraps the belly instead of hanging in
+ * front of it like a sign.
+ */
+function wrap(
+  halfWidth: number,
+  halfDepth: number,
+  top: number,
+  bottom: number,
+  facing: number,
+  span: number,
+  flare = 1,
+): BufferGeometry {
+  const shell = new CylinderGeometry(
+    1,
+    flare,
+    top - bottom,
+    SEG.ring + 4,
+    1,
+    true,
+    facing - span / 2,
+    span,
+  );
+  shell.scale(halfWidth * K.clearance, 1, halfDepth * K.clearance);
+  shell.translate(0, (top + bottom) / 2, 0);
+  return shell;
 }
 
 /** A chunky slab: the body of almost everything on the sheet. */
@@ -335,26 +366,10 @@ function cord(from: Vec3, to: Vec3, radius: number): BufferGeometry {
 const KIT_TOP = B.halfHeight + K.rise;
 const KIT_BOTTOM = -B.halfHeight - K.drop;
 
-/** A flat panel lying on the front (+1) or the back (-1) of the trunk. */
-function panel(side: 1 | -1, width: number, top: number, bottom: number, x = 0): BufferGeometry {
-  return slab(width, top - bottom, K.panel, [
-    x,
-    (top + bottom) / 2,
-    side * (B.halfDepth + K.panel / 2),
-  ]);
-}
-
-/** A band right across a panel, front and back: the reflective stripe. */
-function stripe(y: number, width: number): BufferGeometry[] {
-  return [1, -1].map((side) =>
-    slab(width + 0.006, K.band, K.panel + 0.01, [0, y, side * (B.halfDepth + K.panel / 2)]),
-  );
-}
-
 /** A strap over each shoulder, from the front panel to the back one. */
 function shoulders(width: number, reach: number): BufferGeometry[] {
   return [-1, 1].map((side) =>
-    slab(width, K.panel, B.halfDepth * 2 + K.panel * 2, [side * reach, KIT_TOP, 0]),
+    slab(width, K.panel, (B.halfDepth + K.panel) * 2 * K.clearance, [side * reach, KIT_TOP, 0]),
   );
 }
 
@@ -479,12 +494,28 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   /* A panel down the front, a loop over the neck, a pocket. The waist ties
      are behind the raccoon, where they are on a worn apron. */
   apron: () => {
-    const front = B.halfDepth + K.panel / 2;
+    const front = (B.halfDepth + K.panel) * K.clearance;
     const waistY = -B.halfHeight * 0.2;
     return {
       main: [
-        panel(1, B.halfWidth * 1.1, KIT_TOP - 0.02, waistY),
-        panel(1, B.halfWidth * 1.6, waistY, KIT_BOTTOM - 0.06),
+        /* The bib and the skirt follow the belly's curve: a flat board
+           held in front of a round raccoon reads as a sign, not an apron. */
+        wrap(
+          B.halfWidth + K.panel,
+          B.halfDepth + K.panel,
+          KIT_TOP - 0.02,
+          waistY,
+          0,
+          Math.PI * 0.42,
+        ),
+        wrap(
+          B.halfWidth + K.panel,
+          B.halfDepth + K.panel,
+          waistY,
+          KIT_BOTTOM - 0.06,
+          0,
+          Math.PI * 0.7,
+        ),
         cord([-0.1, KIT_TOP - 0.03, front], [-0.06, KIT_TOP + 0.06, B.halfDepth * 0.4], 0.011),
         cord([0.1, KIT_TOP - 0.03, front], [0.06, KIT_TOP + 0.06, B.halfDepth * 0.4], 0.011),
       ],
@@ -776,47 +807,69 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
         -H.sink + 0.006,
         0.012,
       ]),
-      slab(0.04, 0.03, H.radius * 1.7, [0, -H.sink + H.radius * 1.02, 0]),
+      /* The ridge follows the shell front to back, a raised seam rather
+         than a fin standing off it. */
+      at(
+        new TorusGeometry(H.radius * 1.05, 0.014, 4, SEG.ring, Math.PI),
+        [0, -H.sink, 0],
+        [0, Math.PI / 2, 0],
+      ),
     ],
     trim: [ring(H.radius * 1.0, 0.012, [0, -H.sink - 0.006, 0])],
   }),
-  /* A tabard: a panel front and back, joined over the shoulders and tied at
-     the sides, with two reflective bands right round. Open at the sides, as
-     a worn one is, so it never reads as a box round the body. */
+  /* A vest, as `vestShell.ts` cuts it: a little drape at the hem, narrow
+     at the shoulders, a V at the front, cut away under the arms, thin, and
+     two reflective bands that follow the same curve. Straps arch over each
+     shoulder from the front to the back. */
   tabard: () => {
-    const wide = B.halfWidth * 2 * 0.86;
+    const spec: ShellSpec = {
+      rx: (B.halfWidth + K.panel) * K.clearance,
+      rz: (B.halfDepth + K.panel) * K.clearance,
+      top: KIT_TOP,
+      bottom: KIT_BOTTOM,
+      hemFlare: 1.05,
+      shoulderTaper: 0.8,
+      gapHem: 0.06,
+      gapNeck: 0.42,
+      armholeFrom: 0.55,
+      armholeHalf: 0.34,
+    };
+    const band = (at: number): BufferGeometry => vestShell(spec, at, at + 0.09, 0.005);
+    const strapZ = spec.rz * spec.shoulderTaper;
     return {
       main: [
-        panel(1, wide, KIT_TOP, KIT_BOTTOM),
-        panel(-1, wide, KIT_TOP, KIT_BOTTOM),
-        ...shoulders(B.halfWidth * 0.5, B.halfWidth * 0.48),
-        ...[-1, 1].map((side) =>
-          slab(0.02, 0.03, B.halfDepth * 2 + K.panel, [side * wide * 0.5, -B.halfHeight * 0.4, 0]),
-        ),
+        vestShell(spec, 0, 1, 0, 0.008),
+        ...[-1, 1].map((side) => {
+          /* A flat band over the shoulder: an arc front to back, low. */
+          const strap = new TorusGeometry(strapZ, 0.022, 4, 10, Math.PI);
+          strap.rotateY(Math.PI / 2);
+          strap.scale(1.6, 0.06 / strapZ, 1);
+          strap.translate(side * spec.rx * 0.5, KIT_TOP - 0.01, 0);
+          return strap;
+        }),
       ],
-      trim: [...stripe(B.halfHeight * 0.1, wide), ...stripe(-B.halfHeight * 0.75, wide)],
+      trim: [band(0.18), band(0.42)],
     };
   },
-  /* A coat worn open: a back, two fronts with a gap between them, sides,
-     lapels and two patch pockets. Sleeveless by design: a rigid sleeve
-     cannot follow an arm, and the raccoon's own sleeves show through. */
+  /* A coat worn open: a back that wraps round the sides, two fronts with a
+     gap between them, lapels and two patch pockets, all on the curve of the
+     trunk. Sleeveless by design: a rigid sleeve cannot follow an arm, and
+     the raccoon's own sleeves show through. */
   whiteCoat: () => {
     const bottom = KIT_BOTTOM - K.coatSkirt;
-    const front = B.halfWidth * 0.82;
-    const frontX = B.halfWidth - front / 2 + 0.012;
+    const rx = B.halfWidth + K.panel;
+    const rz = B.halfDepth + K.panel;
+    /* Where a point on the front of the curve is, x across from the middle. */
+    const frontZ = (x: number): number =>
+      rz * K.clearance * Math.sqrt(Math.max(0, 1 - (x / (rx * K.clearance)) ** 2)) + 0.006;
+    const pocketX = rx * 0.5;
     return {
       main: [
-        panel(-1, B.halfWidth * 2 + 0.03, KIT_TOP, bottom),
-        panel(1, front, KIT_TOP, bottom, -frontX),
-        panel(1, front, KIT_TOP, bottom, frontX),
+        wrap(rx, rz, KIT_TOP, bottom, Math.PI, Math.PI * 1.15),
         ...[-1, 1].map((side) =>
-          slab(K.panel, KIT_TOP - bottom, B.halfDepth * 2 + K.panel * 2, [
-            side * (B.halfWidth + 0.012),
-            (KIT_TOP + bottom) / 2,
-            0,
-          ]),
+          wrap(rx + 0.003, rz + 0.003, KIT_TOP, bottom, side * Math.PI * 0.32, Math.PI * 0.5),
         ),
-        ...shoulders(B.halfWidth * 0.62, B.halfWidth * 0.58),
+        ...shoulders(B.halfWidth * 0.38, B.halfWidth * 0.56),
       ],
       trim: [
         ...[-1, 1].map((side) =>
@@ -824,12 +877,41 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
             0.05,
             0.13,
             0.012,
-            [side * 0.06, KIT_TOP - 0.065, B.halfDepth + K.panel + 0.004],
-            [0, 0, side * -0.32],
+            [side * 0.06, KIT_TOP - 0.065, frontZ(0.06)],
+            [0, side * 0.2, side * -0.32],
           ),
         ),
         ...[-1, 1].map((side) =>
-          slab(0.08, 0.07, 0.012, [side * frontX, bottom + 0.09, B.halfDepth + K.panel + 0.004]),
+          slab(
+            0.08,
+            0.07,
+            0.012,
+            [side * pocketX, bottom + 0.09, frontZ(pocketX)],
+            [0, side * 0.5, 0],
+          ),
+        ),
+      ],
+    };
+  },
+  /* A court gown: closed but for a narrow opening at the front, falling to
+     the knee, with a plain white band at the collar where the trim colour
+     says so. No wig and no crest: both belong to one country's courts. */
+  gown: () => {
+    const bottom = KIT_BOTTOM - K.gownSkirt;
+    const rx = B.halfWidth + K.panel;
+    const rz = B.halfDepth + K.panel;
+    const collarZ = rz * K.clearance + 0.008;
+    /* The band is the one thing on a judge's gown that is not black: make it read. */
+    return {
+      main: [
+        /* A-line: a gown widens to the hem, which is what tells it from a
+           tube at street distance. */
+        wrap(rx, rz, KIT_TOP, bottom, Math.PI, Math.PI * 1.9, K.gownFlare),
+        ...shoulders(B.halfWidth * 0.5, B.halfWidth * 0.5),
+      ],
+      trim: [
+        ...[-1, 1].map((side) =>
+          slab(0.05, 0.14, 0.014, [side * 0.03, KIT_TOP - 0.07, collarZ], [0, 0, side * 0.12]),
         ),
       ],
     };
@@ -857,15 +939,18 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
   /* A leather belt right round, two pouches at the front, a hammer on one
      hip and a buckle in the middle. */
   toolBelt: () => {
-    const rx = K.waist.width / 2 + 0.012;
-    const rz = K.waist.depth / 2 + 0.012;
+    /* Worn over the vest's hem, not under it: the clearance the coats use. */
+    const rx = (K.waist.width / 2 + 0.012) * K.clearance;
+    const rz = (K.waist.depth / 2 + 0.012) * K.clearance;
     const belt = new CylinderGeometry(1, 1, K.waist.height, 16, 1, true);
     belt.scale(rx, 1, rz);
     return {
       main: [
         belt,
+        /* Two pouches on the front quarters, sitting on the belt's own
+           curve: out at the sides they read as boxes stuck to the hips. */
         ...[-1, 1].map((side) =>
-          slab(0.09, 0.1, 0.05, [side * rx * 0.72, -0.055, rz * 0.78], [0, side * 0.62, 0]),
+          slab(0.065, 0.075, 0.035, [side * rx * 0.5, -0.045, rz * 0.9], [0, side * 0.5, 0]),
         ),
         tube(0.012, 0.16, [-rx - 0.012, -0.07, 0.02]),
       ],
@@ -875,20 +960,23 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       ],
     };
   },
-  /* A work boot: a chunky upper, a shaft up round the ankle, a dark sole
-     with a lip. The toe is a little higher than the heel, the way a boot
-     with a cap in it is. */
-  boots: () => ({
-    main: [
-      slab(F.width + 0.03, F.height * 0.7, F.length * 0.92, [0, F.sole + F.height * 0.35, 0.004]),
-      dome(F.width * 0.62, [0, F.sole + F.height * 0.3, F.length * 0.38]),
-      tube(F.width * 0.62, F.height * 0.8, [0, F.sole + F.height * 0.95, -F.length * 0.2]),
-    ],
-    trim: [
-      slab(F.width + 0.04, F.sole, F.length + 0.03, [0, F.sole / 2, 0.01]),
-      slab(F.width * 0.7, 0.018, 0.02, [0, F.sole + F.height * 0.72, F.length * 0.22]),
-    ],
-  }),
+  /* A work boot shaped like a foot in a boot: a rounded upper over the
+     foot, a short padded collar round the ankle, and an oval sole flat on
+     the ground with a lip, never a brick. */
+  boots: () => {
+    const upper = new SphereGeometry(1, SEG.round, SEG.dome + 2, 0, Math.PI * 2, 0, Math.PI / 2);
+    upper.scale(F.width / 2 + 0.02, F.height * 0.78, F.length / 2 + 0.01);
+    upper.translate(0, F.sole, 0.006);
+    const collar = new CylinderGeometry(F.width * 0.44, F.width * 0.52, F.height * 0.5, SEG.round);
+    collar.translate(0, F.sole + F.height * 0.62, -F.length * 0.16);
+    const sole = new CylinderGeometry(1, 1, F.sole, SEG.round + 4);
+    sole.scale(F.width / 2 + 0.016, 1, F.length / 2 + 0.014);
+    sole.translate(0, F.sole / 2, 0.006);
+    const cuff = new TorusGeometry(F.width * 0.42, 0.012, 4, SEG.round);
+    cuff.rotateX(Math.PI / 2);
+    cuff.translate(0, F.sole + F.height * 0.84, -F.length * 0.16);
+    return { main: [upper, collar], trim: [sole, cuff] };
+  },
   /* A clog: a thick pale sole and a rounded closed toe, open at the heel. */
   clogs: () => {
     const toe = new SphereGeometry(1, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2);

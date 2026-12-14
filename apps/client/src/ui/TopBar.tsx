@@ -11,6 +11,11 @@ export interface TopBarProps {
   readonly level: number;
   /** Progress through the current level, 0 to 1. */
   readonly xpFraction: number;
+  /**
+   * The same progress in words ("40 / 120 XP"), so an empty bar at the
+   * start of a level reads as a number, not as a broken line.
+   */
+  readonly xpLabel?: string | undefined;
   /** Balance in minor units. 100 minor units is one Coin. */
   readonly coinsMinor: number;
   readonly onAvatar?: (() => void) | undefined;
@@ -25,6 +30,7 @@ export function TopBar({
   characterId,
   level,
   xpFraction,
+  xpLabel,
   coinsMinor,
   onAvatar,
   onAddCoins,
@@ -41,6 +47,7 @@ export function TopBar({
             <span className={styles.xp}>
               <Meter label="Experience" value={xpFraction} slim tone="gold" />
             </span>
+            {xpLabel === undefined ? null : <span className={styles.xpLabel}>{xpLabel}</span>}
           </span>
         </div>
       </div>

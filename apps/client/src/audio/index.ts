@@ -33,15 +33,18 @@ export { gradeSound, playDayGrade, type GradeSound } from './dayGrade.ts';
 export { soundForVerb, VERB_SOUND } from './verbVoice.ts';
 export { momentVoice, playMoment, type WorldMoment } from './momentVoice.ts';
 export { inWindow, sceneOf } from './ambientLife.ts';
+export { playEvent } from './events.ts';
 export {
   announce,
   playAt,
+  registerClubRig,
   registerEmitter,
   registerPortal,
   setSoundInput,
   setSubZone,
   setWeatherAudio,
   soundProbe,
+  type ClubRigPlace,
   type EmitterHandle,
   type EmitterOptions,
   type PortalHandle,

@@ -436,3 +436,16 @@ Only the main coordinator moves an asset to **Approved**, after looking at it fr
 - **Story mode is skippable** everywhere: every cutscene, line and cinematic travel beat, with no lost progress or reward (Lane 8). Story screens are restyled each time the game's look changes.
 - **The copilot runs on the Claude API from Anthropic.** The key is `ANTHROPIC_API_KEY`, set by the founder in Vercel; an empty line goes in `.env.example`. Lane 24 builds the server engine: a provider interface, a zod-checked and rate-limited route, tool use limited to the real knowledge layer, a confirm step before anything consequential, and the offline fallback when there is no key.
 - **Night.** Night-time in the world and the interface at night are one uniform look (Lanes 2, 5 and 25).
+
+## Cloud E and two more lanes (35–36): the whole-frontend sweep (14 December night)
+
+The founder, 14 December night: _"the frotnend upgrade entire frotnend upgrade should cover every things every little thing"_ (`docs/refs/chat-prompts/2026-12-14-sleeping-and-whole-frontend-promise.md`). Lane 5's inventory (`docs/design/FRONTEND-INVENTORY.md`) found about 70 surfaces, none New, 60 of them on Lane 5 alone. One lane cannot carry that, so the rows are split.
+
+**Machine:** Cloud E, branch `claude/cloud-e-frontend`.
+
+- **Lane 5 (main machine)** keeps the system: tokens, design system v2, the shared kit (inventory §9) and the in-play HUD (§3). It stays owner of the inventory's completeness, and every other lane builds on its kit.
+- **Lane 35: shell and settings.** Inventory §1 (opening and shell: title, loading, rotate card, sign-in, lobby, transitions), §2 (character screens) and §5 (pause, settings, help). Lane 6 builds the Help and Report data and flows; Lane 35 owns how they look and works with it through the main coordinator.
+- **Lane 36: life screens and places.** Inventory §6 (money, things, work, life: wallet, shop, inventory, jobs, Mend visit, counters) and §7 (travel, map, vehicles, places: portal, drive, lift and counter prompts, map).
+- Phone apps (§4) stay with Lane 4 on Lane 5's kit; story (§8) stays with Lane 8.
+- **Dependency:** Lane 25 on Cloud C (icon family, control family, motion language). Cloud E merges `claude/cloud-c-identity-homes` as Lane 25 lands, through the main coordinator. Until then, Lanes 35 and 36 build structure, flows, states and layout on Lane 5's v2 kit and put the families on as they arrive. Nothing is built in the old look.
+- **Done** is the inventory's **New**: on Lane 25's families, shot at 844x390, 780x360, 1180x820, 1440x900 with close crops, day and night, beside the reference, passed by the main coordinator. Each lane ticks its rows in the inventory as they pass.

@@ -337,8 +337,17 @@
     width: min(260px, 88%);
   }
 
-  /* The flat's pulse goes under the raccoon, not under the buttons. */
+  /*
+   * The flat's pulse goes under the raccoon, not under the buttons.
+   *
+   * It needs a box of its own to be placed: upright it is
+   * `display: contents`, and an element with no box takes no grid
+   * placement, so its child fell into the left column as a fifth row and
+   * pushed the wordmark and the footer off a 390px screen.
+   */
   .pulse {
+    display: flex;
+    justify-content: center;
     grid-column: 2;
     grid-row: 4;
     width: 100%;

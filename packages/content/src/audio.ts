@@ -103,6 +103,9 @@ export const AUDIO_LEVELS = {
   stepTileRun: 0.2,
   stepRugWalk: 0.14,
   stepRugRun: 0.17,
+  /* Barefoot pads (the default: raccoons go barefoot) and slippers. Ours. */
+  stepBare: 0.3,
+  stepSlipper: 0.24,
 
   // --- The beds. Noticed when they change, not while they play.
   toneRoom: 0.3,
@@ -189,6 +192,8 @@ export const AUDIO_LEVELS = {
   toneAtrium: 0.3,
 
   toneNightCity: 0.34,
+  toneWind: 0.3,
+  toneWalla: 0.3,
   lampHum: 0.1,
   sirenFar: 0.2,
 
@@ -229,6 +234,8 @@ export const AUDIO_PITCH_SPREAD = {
   stepTileRun: 0.1,
   stepRugWalk: 0.08,
   stepRugRun: 0.1,
+  stepBare: 0.1,
+  stepSlipper: 0.1,
   typing: 0.06,
   scrub: 0.08,
 } as const satisfies Partial<Record<AudioLevelName, number>>;

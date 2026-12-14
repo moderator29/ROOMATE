@@ -540,7 +540,7 @@ describe('a neat street sounds calm', () => {
     const few = bedTargets(row, withPeople(3)).get('toneMarket') ?? 0;
     const full = bedTargets(row, withPeople(20)).get('toneMarket') ?? 0;
     expect(few).toBeLessThan(0.05);
-    expect(full).toBeCloseTo(1, 6);
+    expect(full).toBeCloseTo(0.6, 6);
     expect(few).toBeLessThan(bedTargets(row, at(12)).get('toneMarket') ?? 0);
   });
 
@@ -590,5 +590,23 @@ describe('vehicle engines', () => {
   it('sounds a van lower than a scooter at the same speed', () => {
     expect(VEHICLE_SOUND.van.sound).not.toBe(VEHICLE_SOUND.scooter.sound);
     expect(VEHICLE_SOUND.van.idleRate * 22).toBeLessThan(VEHICLE_SOUND.scooter.idleRate * 45);
+  });
+});
+
+describe('wind and walla', () => {
+  it('blows only when there is wind, louder in a gale', () => {
+    const row = SOUND_ZONES['market-row'];
+    expect(bedTargets(row, at(13, { ...DRY, windMps: 1 })).get('toneWind') ?? 0).toBe(0);
+    const breeze = bedTargets(row, at(13, { ...DRY, windMps: 6 })).get('toneWind') ?? 0;
+    const gale = bedTargets(row, at(13, { ...DRY, windMps: 14 })).get('toneWind') ?? 0;
+    expect(breeze).toBeGreaterThan(0);
+    expect(gale).toBeGreaterThan(breeze);
+  });
+
+  it('puts a crowd with no words on the Row, as loud as the people there', () => {
+    const row = SOUND_ZONES['market-row'];
+    const few = bedTargets(row, { ...at(13), people: peopleShare(2) }).get('toneWalla') ?? 0;
+    const many = bedTargets(row, { ...at(13), people: peopleShare(18) }).get('toneWalla') ?? 0;
+    expect(many).toBeGreaterThan(few);
   });
 });

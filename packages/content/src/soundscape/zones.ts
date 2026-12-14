@@ -431,6 +431,7 @@ const BUILDING_ZONES = {
     insulation: 0.1,
     beds: [
       { sound: 'toneAtrium', gain: 1, hours: [8, 22] },
+      { sound: 'toneWalla', gain: 0.5, hours: [9, 21] },
       { sound: 'toneAtrium', gain: 0.35, hours: [22, 8] },
       { sound: 'toneVenueMusic', gain: 0.35, hours: [9, 21] },
     ],
@@ -486,7 +487,8 @@ const NIGHTLIFE_ZONES = {
       { sound: 'toneStreet', gain: 0.6, hours: [6, 20], drive: 'crowd' },
       { sound: 'toneNightCity', gain: 0.9, hours: [19, 7] },
       // The voices of the queues and the pavements: a room's murmur, outdoors.
-      { sound: 'toneVenue', gain: 0.75, hours: [20, 4], drive: 'stalls' },
+      { sound: 'toneWalla', gain: 1, hours: [19, 4], drive: 'stalls' },
+      { sound: 'toneWind', gain: 0.9, drive: 'wind' },
       { sound: 'lampHum', gain: 0.5, hours: [20, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
     ],
@@ -509,6 +511,7 @@ const NIGHTLIFE_ZONES = {
     beds: [
       { sound: 'toneVenue', gain: 0.5 },
       { sound: 'toneBalcony', gain: 0.6 },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
     ],
     scatters: CLUB_LIFE,
   },
@@ -525,7 +528,10 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       // The day: traffic and the stalls. It hands over to the night's own
       // bed between 21:00 and 22:00, and takes the street back at dawn.
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
-      { sound: 'toneMarket', gain: 1, drive: 'stalls' },
+      { sound: 'toneMarket', gain: 0.6, drive: 'stalls' },
+      // People talking, no words in it: as loud as the people near the ear.
+      { sound: 'toneWalla', gain: 0.9, hours: [6, 23], drive: 'stalls' },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
       { sound: 'toneNightCity', gain: 1, hours: [21, 6] },
       { sound: 'lampHum', gain: 0.6, hours: [22, 5] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
@@ -545,6 +551,8 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     beds: [
       { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 0.35, drive: 'stalls' },
+      { sound: 'toneWalla', gain: 0.4, hours: [6, 23], drive: 'stalls' },
+      { sound: 'toneWind', gain: 1, drive: 'wind' },
       // The side streets' night is quieter than the Row's: the still air of
       // a square, with the city further off under it.
       { sound: 'toneNight', gain: 0.8, hours: [21, 6] },

@@ -332,8 +332,13 @@ All are issued kit on sockets, no print and no badge. Every piece but the
 gown reuses an existing kit cut; the gown is one new cut (`gown`: closed,
 A-line, knee length, a white band at the collar for the judge).
 
-**How kit is fitted (item 2, 14 December).** Vests, aprons, coats and gowns are
-curved panels round the measured trunk, never flat boards; the trunk is
+**How kit is fitted (item 2, 14 December, revised after review).** A vest is a
+garment, not a tube (`scene/vestShell.ts`): a little drape at the hem, narrow
+at the shoulders, a V at the front, cut away under the arms, a thin shell with
+an inside face, reflective bands on the same curve and flat straps over the
+shoulders. Boots are shaped like a foot in a boot (rounded upper, padded
+collar, an oval sole flat on the floor) and stop at the ankle. Aprons, coats
+and gowns are curved panels round the measured trunk, never flat boards; the trunk is
 measured down to the hip joint and its depth across everything in that slice
 of the body, so a coat goes over the Shopkeeper's pinafore rather than inside
 it. A belt is round on the hips on every rig (a second, looser measurement

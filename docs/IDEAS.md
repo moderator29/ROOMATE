@@ -2256,6 +2256,36 @@ wording below.
   on the cook's apron by the dinner rush, both gone the next morning: the day
   shows on the clothes. Small; a decal per piece.
 
+## Lane 18 — the sports centre (14 December 2026, late night)
+
+- **Set counter on the treadmill console.** The console screen shows the goer's own
+  time and distance from the station machine, readable in a close shot. Small.
+- **Spotting.** A second raccoon stands behind a bench presser and helps the bar back
+  onto the hooks: a pair interaction on the existing pair system. Medium.
+- **Queue manners.** When every treadmill is taken, the waiting goer leans on the
+  water cooler instead of standing in the aisle. Small; one anchor kind.
+- **Pool lane etiquette.** Slow, medium and fast lane signs at the shallow end, and
+  the swimmers sorted by pace. Small; data on the lane anchors.
+
+## Lane 24b, 14 December: Nosy's engine
+
+- **A shared limit store.** Move the per-player counters from instance memory to the
+  `copilot_usage` table (one upsert that returns today's count), so limits hold
+  exactly across Vercel instances. Small; one extra database call per model question.
+- **An eval set before the key goes live.** Forty real questions with the knowledge
+  answers as the expected facts, graded on "no invented fact" and "twelve words", run
+  once against the real model to tune effort and the prompt. Small; costs a few cents.
+- **Prompt caching that actually hits.** The system prompt and tools are fixed, but
+  likely under the fast tier's minimum cacheable size. Measure
+  `cache_read_input_tokens` on the first live day; if zero, fold the controls table
+  into the cached prefix so it crosses the threshold. Small.
+- **Brand facts in `find_place`.** When the brand bible merges, give each place its
+  brand's one-liner and signature item, so "where's good coffee" can answer with the
+  brand's own voice, still only from data. Small.
+- **A "why this answer" tap.** Each card already carries its citations; a long-press
+  could show "from the job board, 10:00" so players learn Nosy never guesses. Medium;
+  needs Lane 24's sheet.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
@@ -2272,6 +2302,16 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.
 
 ## Lane 10, the vertical kit (14 December 2026, late night)
 

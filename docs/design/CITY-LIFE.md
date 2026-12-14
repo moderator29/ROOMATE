@@ -268,8 +268,8 @@ Same seed, viewer and run as above:
 
 (With only the spacing fix and the full 600: in view 1.8/4.1/4.5 on average, 17/30/30 at
 the busiest spot.) Shots, 844x390 first, beside `ref-pedestrian-retail-street-dusk.jpg`:
-`docs/screens/city-life/before-busiest-844x390.png` (a solid row of about 25 along the
-stalls) against `after-busiest-844x390.png` (eight people, spaced, one on a bench);
+`docs/screens/city-life/before-busiest-844x390.jpg` (a solid row of about 25 along the
+stalls) against `after-busiest-844x390.jpg` (eight people, spaced, one on a bench);
 `before-day` / `after-day` and `before-night` / `after-night` at 844x390, and every
 `after-*` at 780x360, 1180x820 and 1440x900.
 

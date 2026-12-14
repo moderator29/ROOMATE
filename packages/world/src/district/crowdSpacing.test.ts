@@ -78,7 +78,9 @@ function inView(snapshot: CrowdSnapshot): { mean: number; most: number } {
   return { mean: total / Math.max(1, SPOTS.length), most };
 }
 
-function measure(snapshot: CrowdSnapshot): Omit<Measure, 'msPerTick' | 'drawn'> {
+function measure(
+  snapshot: CrowdSnapshot,
+): Pick<Measure, 'worstShortfall' | 'standingKnots' | 'clumps'> {
   const people = snapshot.people;
   let worstShortfall = 0;
   let standingKnots = 0;

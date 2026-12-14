@@ -33,7 +33,7 @@ import {
   hourToMinute,
   occurrenceAt,
   onBreakAt,
-  openAtMinute,
+  rotaOpenAtMinute,
   postHours,
   shiftAtMinute,
   spanMinutes,
@@ -142,9 +142,9 @@ function auditShift(
 function withinWorkingHours(workplace: WorkplaceDef, postId: string, minute: number): boolean {
   const hours = postHours(workplace, postId);
   return (
-    openAtMinute(hours, minute) ||
-    openAtMinute(hours, minute + AT_WORK.setUpMinutes) ||
-    openAtMinute(hours, minute - AT_WORK.closeDownMinutes)
+    rotaOpenAtMinute(hours, minute) ||
+    rotaOpenAtMinute(hours, minute + AT_WORK.setUpMinutes) ||
+    rotaOpenAtMinute(hours, minute - AT_WORK.closeDownMinutes)
   );
 }
 
@@ -225,7 +225,7 @@ export function auditRota(
         if (
           post.cover === true &&
           here.length === 0 &&
-          openAtMinute(postHours(workplace, post.id), minute)
+          rotaOpenAtMinute(postHours(workplace, post.id), minute)
         ) {
           report(`cover:${workplace.id}:${post.id}`, {
             kind: 'uncovered',

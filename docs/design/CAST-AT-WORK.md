@@ -293,6 +293,16 @@ kit cuts so the client draws them without new geometry:
 
 ## 11. What other lanes are asked for
 
+- **Animation (Lane 3's coverage matrix; Lane 32 is making the missing clips,
+  W-08)**: each `WorkGesture` in `atwork/types.ts` maps to a matrix id once the
+  matrix reaches this machine's branch; until then a gesture with no clip plays
+  the busy idle. Gestures that need a clip: `type` (seated at a desk), `serve`
+  (over a counter), `carry` (crate and barrow), `shovel`, `operate` (seated at
+  controls), `guard` (arms folded, scanning), `call` (reads a name off a list),
+  `present` (at a lectern), `perform` (guitar), `read-meter`, `cook` (wok),
+  `stack` (shelves), `hand-out` (flyers), `film` (selfie stick), `broadcast`
+  (at a mic), `coach`, `sweep`, `inspect` (clipboard), `trade` (screens: lean,
+  fist, head in paws), `write`, `study`, `rest` (mug, seated).
 - **Lane 3**: clips for the duties in `atwork/duties.ts` that do not exist yet
   (type at a desk seated, serve over a counter, push a barrow, shovel, stir,
   sit at controls, stand guard, call a name, present at a lectern, play a

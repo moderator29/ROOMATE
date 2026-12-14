@@ -104,13 +104,13 @@ export function occurrenceAt(span: OpenSpan, minute: number): Occurrence | undef
 }
 
 /** Whether something with these hours is open at an absolute minute. */
-export function openAtMinute(hours: WorkHours, minute: number): boolean {
+export function rotaOpenAtMinute(hours: WorkHours, minute: number): boolean {
   return hours.some((span) => occurrenceAt(span, minute) !== undefined);
 }
 
 /** Whether something with these hours is open on this clock. */
-export function isOpenAt(hours: WorkHours, clock: SimClock): boolean {
-  return openAtMinute(hours, rotaMinute(clock));
+export function rotaOpenAt(hours: WorkHours, clock: SimClock): boolean {
+  return rotaOpenAtMinute(hours, rotaMinute(clock));
 }
 
 /** A post's own hours, or its workplace's when it keeps the same ones. */

@@ -1,6 +1,6 @@
 /**
  * Footsteps, driven by how fast the raccoon is moving and by what he is
- * moving across, barefoot unless he has shoes on.
+ * moving across.
  *
  * The cadence comes from speed, so a walk and a run sound different without
  * two timers. The sample comes from the floor under him: boards in the
@@ -12,19 +12,27 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  AUDIO_MIX,
-  BAREFOOT_RUN,
-  FOOTSTEP_SOUND,
-  MOVEMENT,
-  type StepFootwear,
-} from '@roomate/content';
+import { AUDIO_MIX, MOVEMENT, getCharacter, type Footwear } from '@roomate/content';
+import { feetOf } from '@roomate/sim';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
+import { useProfile } from '../state/profile.ts';
+import { outfitFrom, useThings } from '../state/things.ts';
 import { playSound } from './bus.ts';
+import { stepFor } from './feet.ts';
 import { surfaceAt, type Surface } from './surface.ts';
 
 /** Steps a second at walking pace, and at running pace. Tuning, in content. */
 const { walkCadence: WALK_CADENCE, runCadence: RUN_CADENCE } = AUDIO_MIX;
+
+/**
+ * What the player's raccoon has on his feet now: his own art, unless
+ * something worn covers it (`feetOf`). Read on each step, so changing into
+ * slippers is heard on the next one.
+ */
+function playerFeet(): Footwear {
+  const own = getCharacter(useProfile.getState().characterId).ownFootwear;
+  return feetOf(own, outfitFrom(useThings.getState()).feet);
+}
 
 /** How far the off foot sits from the leading one. */
 const OFF_FOOT = AUDIO_MIX.offFoot;
@@ -42,18 +50,14 @@ export interface FootstepsProps {
   readonly motion: MotionRef;
   /** What is underfoot at a point. Defaults to the apartment's floors. */
   readonly surface?: (x: number, z: number) => Surface;
-  /**
-   * What is on his feet, in Lane 6's five kinds (`feetOf`). His own bare
-   * feet unless the wardrobe says otherwise (decision of 10 December), so
-   * the default is the pad, not the shoe.
-   */
-  readonly feet?: StepFootwear;
+  /** What is on the feet. Defaults to the player's raccoon. */
+  readonly feet?: () => Footwear;
 }
 
 export function Footsteps({
   motion,
   surface: surfaceOf = surfaceAt,
-  feet = 'none',
+  feet = playerFeet,
 }: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
@@ -71,14 +75,10 @@ export function Footsteps({
 
     phase.current -= 1;
     left.current = !left.current;
-    const step = FOOTSTEP_SOUND[feet][surfaceOf(motion.current.x, motion.current.z)];
-    // A run on a pad is the same pad landing harder, not another recording.
-    const land = running && feet !== 'shoes' ? BAREFOOT_RUN : { gain: 1, rate: 1 };
+    const surface = surfaceOf(motion.current.x, motion.current.z);
+    const step = stepFor(feet(), surface, running);
     const foot = left.current ? OFF_FOOT : { gain: 1, rate: 1 };
-    playSound(running ? step.run : step.walk, {
-      gain: (step.gain ?? 1) * land.gain * foot.gain,
-      rate: (step.rate ?? 1) * land.rate * foot.rate,
-    });
+    playSound(step.sound, { gain: step.gain * foot.gain, rate: step.rate * foot.rate });
   });
 
   return null;

@@ -40,10 +40,15 @@ describe('crossings', () => {
     expect(cuesFor('third-home', 'door').map((cue) => cue.sound)).toContain('doorUnlock');
   });
 
-  it('opens the lift doors after its bell, at the reveal', () => {
+  it('hums under the ride, and opens the lift doors after its bell, at the reveal', () => {
     const plan = planCrossing('third-lift-ground', 'lift', 2);
-    expect(plan.map((cue) => cue.sound)).toEqual(['liftDoorClose', 'liftDing', 'liftDoorOpen']);
-    expect(plan[1]?.at).toBe(2);
+    expect(plan.map((cue) => cue.sound)).toEqual([
+      'liftDoorClose',
+      'liftRide',
+      'liftDing',
+      'liftDoorOpen',
+    ]);
+    expect(plan.find((cue) => cue.sound === 'liftDing')?.at).toBe(2);
   });
 
   it('climbs a longer stair in more steps, and never past the reveal', () => {

@@ -50,6 +50,7 @@ const TOKEN_FILES = new Set([
 const HARNESSES = new Set([
   'apps/client/src/world/preview/preview.css',
   'apps/client/src/world/transit/harness.css',
+  'apps/client/src/world/activity/harness.css',
   'apps/client/src/perf/debug.css',
 ]);
 

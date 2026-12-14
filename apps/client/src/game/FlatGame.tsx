@@ -60,7 +60,6 @@ import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { useVenueSound } from '../audio/useVenueSound.ts';
-import { useFeet } from '../audio/useFeet.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -168,7 +167,6 @@ export function FlatGame({
   // A brand venue's own kitchen, espresso machine or freezers (Lane 29).
   useVenueSound(place);
   // Pads when he is barefoot, shoes when the wardrobe says so (Lane 6's `feetOf`).
-  const feet = useFeet(characterId);
 
   /*
    * What the player bought and put down, and what they have on.
@@ -566,7 +564,7 @@ export function FlatGame({
             the flat — which is the game the founder tests — had silent floors
             and no change in the air between the kitchen and the bathroom.
           */}
-            <Footsteps motion={motion} feet={feet} />
+            <Footsteps motion={motion} />
             {/* The ear, at the raccoon's head, facing the way the camera faces. */}
             <SoundListener motion={motion} />
             {inMend ? (

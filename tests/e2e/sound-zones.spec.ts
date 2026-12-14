@@ -51,6 +51,8 @@ const ZONES: readonly { readonly id: string; readonly outside: string | null }[]
   { id: 'mall-atrium', outside: 'market-row-side' },
   { id: 'tower-lobby', outside: 'market-row-side' },
   { id: 'hotel-lobby', outside: 'market-row-side' },
+  { id: 'station-concourse', outside: 'market-row-side' },
+  { id: 'station-platform', outside: 'market-row-side' },
 ];
 
 async function probe(page: Page): Promise<SoundProbe> {

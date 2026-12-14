@@ -1,6 +1,7 @@
 export * from './world/collision.js';
 export * from './world/obstacles.js';
 export * from './world/discovery.js';
+export * from './world/comfort.js';
 export * from './core/movement.js';
 export * from './core/rng.js';
 export * from './clock/clock.js';
@@ -66,4 +67,5 @@ export * from './mall/index.js';
 export * from './road/index.js';
 export * from './activity/index.js';
 export * from './story/missions.js';
+export * from './lift/index.js';
 export * from './copilot/index.js';

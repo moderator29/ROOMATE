@@ -1,0 +1,58 @@
+{
+  "id": "ph-modern-arm-chair-01",
+  "file": "assets/gallery/candidates/ph-modern-arm-chair-01/ph-modern-arm-chair-01.glb",
+  "bytes": 499400,
+  "triangles": 8916,
+  "vertices": 5851,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "modern_arm_chair_01_legs_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 67058
+    },
+    {
+      "name": "modern_arm_chair_01_legs_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 61192
+    },
+    {
+      "name": "modern_arm_chair_01_legs_metal-modern_arm_chair_01_legs_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63650
+    },
+    {
+      "name": "modern_arm_chair_01_pillow_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 30562
+    },
+    {
+      "name": "modern_arm_chair_01_pillow_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 10862
+    },
+    {
+      "name": "modern_arm_chair_01_pillow_metal-modern_arm_chair_01_pillow_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21896
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.82, 1.023, 0.987],
+  "min": [-0.407, 0, -0.575],
+  "max": [0.414, 1.023, 0.411]
+}

@@ -47,7 +47,8 @@ describe('Riverside Central, drawn', () => {
 
   it('seats and stands everybody on a floor, never in the tracks', () => {
     const people = stationPeople(false);
-    expect(people.length).toBeGreaterThan(30);
+    expect(people.length).toBeGreaterThan(10);
+    expect(people.length).toBeLessThanOrEqual(20);
     for (const person of people) {
       for (const track of P.tracks) {
         expect(Math.abs(person.z - track), person.id).toBeGreaterThan(1.6);

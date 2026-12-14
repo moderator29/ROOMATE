@@ -14,6 +14,7 @@
  */
 
 import { LIFT_COPY, NUMBER_14_STOPS, type LiftStopDef, type PortalDef } from '@roomate/content';
+import type { LiftShaft } from '@roomate/world';
 
 export type LiftRowState = 'here' | 'open' | 'shut';
 
@@ -28,16 +29,21 @@ export interface LiftRow {
 
 /**
  * The plate, top floor first, for a raccoon standing at `place` with these
- * portals in reach.
+ * portals in reach. `stops` is the building's plate: Number 14's by default,
+ * or `shaftPlate` of any kit building's lift.
  *
  * `portals` is every portal on the lift the raccoon is standing at, so a
  * floor is reachable exactly when one of them goes there. A floor the plate
  * names and no portal reaches is shut and says so, which is what would
  * happen if a landing were built and the lift were never told about it.
  */
-export function liftRows(place: string, portals: readonly PortalDef[]): readonly LiftRow[] {
+export function liftRows(
+  place: string,
+  portals: readonly PortalDef[],
+  stops: readonly LiftStopDef[] = NUMBER_14_STOPS,
+): readonly LiftRow[] {
   const rides = portals.filter((portal) => portal.kind === 'lift');
-  return NUMBER_14_STOPS.map((stop) => {
+  return stops.map((stop) => {
     if (stop.place === place) {
       return { stop, state: 'here' as const, portal: null, line: LIFT_COPY.here };
     }
@@ -51,5 +57,24 @@ export function liftRows(place: string, portals: readonly PortalDef[]): readonly
       portal: null,
       line: stop.shutLine ?? LIFT_COPY.notStopping,
     };
+  });
+}
+
+/**
+ * The plate of a kit building's lift shaft, top floor first: one row per
+ * stop, each opening onto the place `placeAt` names for its level, or shut
+ * with `shutLine` where no interior is built behind the landing yet.
+ */
+export function shaftPlate(
+  shaft: LiftShaft,
+  placeAt: (level: number) => string | null,
+  shutLine: string,
+): readonly LiftStopDef[] {
+  return [...shaft.stops].reverse().map((stop) => {
+    const place = placeAt(stop.level);
+    const name = stop.level === 0 ? 'Ground floor' : `Floor ${stop.plate}`;
+    return place === null
+      ? { level: stop.level, plate: stop.plate, name, place: null, shutLine }
+      : { level: stop.level, plate: stop.plate, name, place };
   });
 }

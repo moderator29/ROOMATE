@@ -45,19 +45,29 @@ const RAIL_DOOR_AT = 12;
 
 /** The terminal's own few colours. Calm, modern and ours. */
 export const AIRPORT_COLOURS = {
-  /** Pale stone floor slabs, and the darker grout between them. */
-  stone: '#e6e1d6',
-  stoneJoint: '#cbc4b6',
+  /** Polished pale terrazzo slabs, and the fine grout between them. */
+  stone: '#dedfdc',
+  stoneJoint: '#c4c6c2',
+  /** The charcoal granite bands set into the floor along the walkways. */
+  inlay: '#3d4146',
+  inlayEdge: '#b9a37a',
   /** The apron. */
   asphalt: '#5d6168',
   asphaltJoint: '#52565c',
   /** Painted on the apron: lead-in lines and stand boxes. */
   apronYellow: '#e8b730',
   apronWhite: '#eceae4',
-  /** Walls: plaster above a timber-lined base. */
-  wallLower: '#cdb79a',
-  wallUpper: '#f1eee7',
-  wallTrim: '#a38d70',
+  /** Walls: white composite panels over a charcoal stone base, steel trim. */
+  wallLower: '#4a4e54',
+  wallUpper: '#eff1f1',
+  wallTrim: '#9aa1a8',
+  /** Wayfinding: signal yellow on charcoal, the one sign colour in the hall. */
+  signYellow: '#f2c230',
+  signDark: '#25282c',
+  /** Waste and recycling bins: steel, with a coloured mouth each. */
+  binGeneral: '#5a5f66',
+  binPaper: '#3f7cc4',
+  binPlastic: '#e3b23c',
   /** Steel and glass. */
   steel: '#c3c8cd',
   steelDark: '#7d848c',
@@ -105,13 +115,14 @@ export const AIRPORT_COLOURS = {
 
 const C = AIRPORT_COLOURS;
 
-/** Plaster over timber: a modern hall, not the flat's panelling. */
+/** Composite panels over a stone base, a signal stripe: a modern hall. */
 export const AIRPORT_WALL_FINISH = {
   lower: C.wallLower,
   upper: C.wallUpper,
   trim: C.wallTrim,
-  dado: 1.1,
-  grooves: false,
+  dado: 1.2,
+  grooves: true,
+  stripe: { at: 2.3, height: 0.05, colour: C.signYellow },
 } as const satisfies WallFinish;
 
 const WALLS: readonly WallDef[] = [
@@ -245,7 +256,8 @@ const CHECKIN_Z = 17.4;
 /** The four desks, west to east: two Bandit Air, two Hopscotch. */
 const DESK_X = [3.6, 6.2, 8.8, 11.4] as const;
 
-export const CHECKIN_DESK_ID = 'air-desk-1';
+/** The desk the player is served at: desk four. Desk one serves the queue. */
+export const CHECKIN_DESK_ID = 'air-desk-4';
 export const AIRPORT_INFO_ID = 'air-info';
 export const AIRPORT_GATE_DESK_ID = 'air-gate-desk';
 export const AIRPORT_PASS_GATE_ID = 'air-pass-gates';
@@ -509,12 +521,13 @@ const AIRSIDE: readonly Piece[] = [
     id: 'air-gate-totem',
     kind: 'gate-totem',
     room: 'air-airside',
-    x: 43.3,
-    z: 18.2,
+    /* Beside the desk, facing the seats, clear of the camera behind a boarding raccoon. */
+    x: 39.9,
+    z: 16.3,
     width: 0.6,
     depth: 0.3,
     height: 2.4,
-    rotation: -90,
+    rotation: 0,
     solid: true,
   },
   {
@@ -825,7 +838,81 @@ const APRON: readonly Piece[] = [
   },
 ];
 
-const PIECES: readonly Piece[] = [...LANDSIDE, ...SECURITY, ...AIRSIDE, ...GLASS, ...APRON];
+/* -------------------------------------------------------------- wayfinding */
+
+/** A flush granite band in the floor: a walkway a traveller follows without reading. */
+const inlay = (
+  id: string,
+  room: AirRoom,
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+): Piece => ({
+  id,
+  kind: 'floor-inlay',
+  room,
+  x,
+  z,
+  width,
+  depth,
+  height: 0.01,
+  solid: false,
+});
+
+/** A sign hung from the roof over a walkway. Its id names the pictogram and the arrow. */
+const sign = (id: string, room: AirRoom, x: number, z: number, rotation = 0): Piece => ({
+  id,
+  kind: 'hanging-sign',
+  room,
+  x,
+  z,
+  width: 2.2,
+  depth: 0.12,
+  height: 3.5,
+  rotation,
+  solid: false,
+});
+
+/** A recycling station of three bins. */
+const bins = (id: string, room: AirRoom, x: number, z: number, rotation = 0): Piece => ({
+  id,
+  kind: 'waste-bin',
+  room,
+  x,
+  z,
+  width: 1.0,
+  depth: 0.36,
+  height: 0.88,
+  rotation,
+  solid: true,
+});
+
+const WAYFINDING: readonly Piece[] = [
+  /* From the front doors up to the desks, and across the hall to security. */
+  inlay('air-inlay-entry', 'air-landside', DOOR_AT, 27.6, 0.9, 10.4),
+  inlay('air-inlay-hall', 'air-landside', 8.9, 22.85, 15.6, 0.9),
+  /* Airside, from the gates out of security to the far gate. */
+  inlay('air-inlay-pier', 'air-airside', 31.2, 24.6, 25.4, 0.9),
+  sign('air-sign-checkin', 'air-landside', DOOR_AT, 25.2),
+  sign('air-sign-security-r', 'air-landside', 12.4, 22.85),
+  sign('air-sign-exit', 'air-landside', DOOR_AT, 31.2),
+  sign('air-sign-rail', 'air-landside', RAIL_DOOR_AT, 31.2),
+  sign('air-sign-gates-r', 'air-airside', 26.2, 24.6),
+  sign('air-sign-gates', 'air-airside', 38.6, 24.6),
+  bins('air-bins-hall', 'air-landside', 15.9, 28.6, 270),
+  bins('air-bins-recombine', 'air-airside', 25.6, 21.0, 270),
+  bins('air-bins-gate', 'air-airside', 43.3, 22.4, 270),
+];
+
+const PIECES: readonly Piece[] = [
+  ...LANDSIDE,
+  ...SECURITY,
+  ...AIRSIDE,
+  ...GLASS,
+  ...APRON,
+  ...WAYFINDING,
+];
 
 const OBJECTS: readonly InteriorObjectDef[] = PIECES.map((piece) => ({
   id: piece.id,
@@ -884,14 +971,15 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
     build: { height: 0.95, girth: 0.96 },
   },
   { id: 'agent-3', model: 'influencer', x: 8.8, z: 16.55, facing: 0, busy: true },
-  { id: 'agent-4', model: 'nurse', x: 11.4, z: 16.55, facing: 0, busy: false },
+  { id: 'agent-4', model: 'student', x: 11.4, z: 16.55, facing: 0, busy: false },
   /* Being served at desk three; desk one serves the queue (`AIRPORT_QUEUES`). */
   { id: 'pax-desk-3', model: 'techbro', x: 8.8, z: 18.35, facing: 180, busy: false },
   /* Ada at the information desk. */
   { id: 'ada', model: 'billpayer', x: 9.6, z: 27.1, facing: 0, busy: true },
   /* At a kiosk. */
   { id: 'pax-kiosk', model: 'cryptodegen', x: 15.5, z: 24.8, facing: 90, busy: true },
-  /* Security. */
+  /* Security: Officer Pike at the pass gates, a hand on the reader. */
+  { id: 'officer-pass', model: 'caretaker', x: 17.6, z: 22.2, facing: 270, busy: false },
   { id: 'officer-screen', model: 'meterreader', x: 21.9, z: 17.1, facing: 0, busy: true },
   { id: 'officer-arch', model: 'caretaker', x: 20.6, z: 21.2, facing: 270, busy: false },
   { id: 'pax-trays', model: 'freeloader', x: 19.4, z: 18.85, facing: 180, busy: true },
@@ -1047,6 +1135,64 @@ export const AIRPORT_COPY = {
     closed: 'Gate closed',
     departed: 'Departed',
     delayed: 'Delayed',
+  },
+} as const;
+
+/**
+ * Every line the flight's own staff say, from the desk to the bridge. Short,
+ * plain and ours: twelve words or fewer, no airline-speak codes.
+ */
+export const AIRPORT_FLIGHT_COPY = {
+  staff: {
+    desk: { name: 'Juno', role: 'Check-in' },
+    security: { name: 'Officer Pike', role: 'Security' },
+    gate: { name: 'Marlo', role: 'Gate' },
+  },
+  deskTitle: 'Check-in',
+  deskHello: 'Where to today? Walk-up fares are on the screen.',
+  noFlights: 'Nothing checking in right now. Try the board.',
+  cabin: { economy: 'Economy', comfort: 'Comfort', business: 'Business' },
+  holdBag: 'Hold bag',
+  buy: 'Buy and check in',
+  sold: 'You are checked in. Pass is on your phone.',
+  receipt: 'Flight',
+  dropBag: 'Drop bag',
+  bagTagged: 'Bag tagged and on the belt.',
+  onTicket: 'Your flight',
+  seat: 'Seat',
+  gate: 'Gate',
+  group: 'Group',
+  boards: 'Boards',
+  total: 'Total',
+  scan: 'Scan pass',
+  cleared: 'Cleared. Trays on the left, shoes stay on.',
+  board: 'Board',
+  boarded: 'Boarding. Mind the step onto the bridge.',
+  wait: 'Your group is not called yet.',
+  missed: 'That one has gone. The desk can book the next.',
+  refusal: {
+    closed: 'Check-in is closed for that flight.',
+    'not-flown': 'That cabin does not fly on this route.',
+    'cannot-afford': 'Not enough coins for that fare.',
+    'already-booked': 'You already hold a ticket for a later flight.',
+  },
+  bagRefusal: {
+    'no-ticket': 'Buy a ticket first.',
+    'no-hold-bag': 'Your fare has no hold bag.',
+    'already-dropped': 'Your bag is already on the belt.',
+    closed: 'Bag drop has closed for this flight.',
+  },
+  securityRefusal: {
+    'no-ticket': 'No pass, no gates. Check-in is behind you.',
+    departed: 'That flight has gone. Back to the desk.',
+  },
+  boardRefusal: {
+    'no-ticket': 'No pass for this gate.',
+    'not-cleared': 'Through security first, please.',
+    'bag-not-dropped': 'Your bag is still with you. Desk first.',
+    'not-called': 'Your group is not called yet.',
+    'gate-closed': 'The gate has closed. The desk can rebook you.',
+    'already-boarded': 'You are already on board.',
   },
 } as const;
 

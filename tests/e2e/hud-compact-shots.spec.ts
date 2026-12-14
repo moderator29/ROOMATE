@@ -34,7 +34,7 @@ test('the flat HUD at this size', async ({ page }) => {
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(4000);
-  await page.screenshot({ path: `docs/screens/hud/${TAG}-${size}.png`, timeout: 60_000 });
+  await page.screenshot({ path: `docs/screens/hud/${TAG}-${size}.jpg`, timeout: 60_000 });
 
   /*
    * The same choice list in three places (the founder, 14 December: colour
@@ -74,7 +74,7 @@ test('the flat HUD at this size', async ({ page }) => {
     );
     if (box) {
       await page.screenshot({
-        path: `docs/screens/hud/${TAG}-choices-three-themes-${size}.png`,
+        path: `docs/screens/hud/${TAG}-choices-three-themes-${size}.jpg`,
         clip: box,
         timeout: 60_000,
       });
@@ -89,7 +89,7 @@ test('the flat HUD at this size', async ({ page }) => {
     await status.click();
     await page.waitForTimeout(400);
     await page.screenshot({
-      path: `docs/screens/hud/${TAG}-status-open-${size}.png`,
+      path: `docs/screens/hud/${TAG}-status-open-${size}.jpg`,
       timeout: 60_000,
     });
     await status.click();
@@ -98,6 +98,6 @@ test('the flat HUD at this size', async ({ page }) => {
   if (await hide.isVisible()) {
     await hide.click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `docs/screens/hud/${TAG}-hidden-${size}.png`, timeout: 60_000 });
+    await page.screenshot({ path: `docs/screens/hud/${TAG}-hidden-${size}.jpg`, timeout: 60_000 });
   }
 });

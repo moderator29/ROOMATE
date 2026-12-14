@@ -17,12 +17,12 @@ The test he set: **it must not look like a generic chatbot pasted into a corner.
 
 Landscape phone first (`CLAUDE.md` §3). Controls on the edges, nothing across the middle.
 
-| Size                                | Where Nosy lives                                                                                                                                                                                          |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phone landscape 844x390 and 780x360 | A 44 px touch key, 36 px to the eye, in the **top-right status cluster**, to the left of the pause key. It sits in the status strip, so it never takes a thumb slot from the action rail at bottom right. |
-| Tablet 1180x820                     | Same key, same place.                                                                                                                                                                                     |
-| Desktop 1440x900                    | Same key, plus the keyboard shortcut `/` (the slash key, which nothing else binds).                                                                                                                       |
-| Phone portrait                      | The rotate card covers the game; Nosy is not drawn.                                                                                                                                                       |
+| Size                                | Where Nosy lives                                                                                                                                                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phone landscape 844x390 and 780x360 | A 44 px touch key, 40 px to the eye, on the **right edge, one rung under the pause key**. It takes no thumb slot from the action rail at bottom right and no room in Lane 5's top-right cluster. (Built 14 Dec; Lane 5 may fold it into the cluster with design system v2.) |
+| Tablet 1180x820                     | Same key, same place.                                                                                                                                                                                                                                                       |
+| Desktop 1440x900                    | Same key, plus the keyboard shortcut `/` (the slash key, which nothing else binds).                                                                                                                                                                                         |
+| Phone portrait                      | The rotate card covers the game; Nosy is not drawn.                                                                                                                                                                                                                         |
 
 It is also an app on the in-game phone (Lane 4), opening the same sheet, so a player who lives in the phone finds it there.
 
@@ -36,9 +36,9 @@ It is also an app on the in-game phone (Lane 4), opening the same sheet, so a pl
 
 Opening Nosy slides a **side sheet in from the right** (never a bottom sheet, `CLAUDE.md` §3), on the existing `Sheet` component in its side-panel form.
 
-- **Width:** 320 px on phone landscape, 360 px on tablet, 400 px on desktop. On an 844 px phone that leaves the left 62% of the screen to the game, and the raccoon, which the camera holds near the centre, stays in view. The camera nudges the player 8% left while the sheet is open, the same easing as the sheet, so the character is never under the panel.
+- **Width:** 320 px full height on phone landscape. From 1000 px wide it floats under the top row, 360 px on tablet and 400 px on desktop, so the hour, purse and pause key stay whole beside it. On an 844 px phone that leaves the left 62% of the screen to the game, and the raccoon, which the camera holds near the centre, stays in view. The sheet always starts right of the centre, where the follow camera holds the raccoon, and an end-to-end test holds that at all four sizes. A camera nudge left while the sheet is open is a later polish for Lane 3, not needed for the rule.
 - **The game does not pause.** Nosy is a margin, not a menu. The movement stick stays live; the action rail at bottom right is covered and returns when the sheet closes.
-- **Close:** the sheet's own close key, a swipe to the right, `Escape`, or tapping the game. Minimise and reopen are the same key. History survives the close (unless the player turned it off, §8).
+- **Close:** the sheet's own close key, the Nosy key again, or `Escape`. (Swipe-to-close is a later polish.) Minimise and reopen are the same key. History survives the close (unless the player turned it off, §8).
 - **Height:** the whole safe-area height. At 390 px tall the sheet holds a three-line header, the conversation and the input row, and nothing is shrunk to fit: the conversation scrolls inside the sheet; the page never scrolls.
 
 ### Inside the sheet, top to bottom
@@ -160,9 +160,13 @@ confirm card ──► the game's own intent ──► the server's own rules
 
 ## 10. The destination registry
 
-Lane 15 owns the one destination registry (`content/destinations.ts`, cloud A). It is not in this branch yet. Today's `content/destinations.ts` is the older six-entry gate list; the places the world actually draws are `SEED_PLACES` in `content/city/places.ts`.
+Lane 15's registry (`docs/design/MAP.md`, `packages/sim/src/navigation/registry.ts`) is what Nosy reads, through one interface, `PlaceSource` (`packages/sim/src/copilot/places.ts`). `registryPlaceSource` is built from `buildRegistry(defaultRegistryInput())`, the same records the map draws, without the transit stops. A job whose site is an address the registry does not list (the market block, a landing) is shown at the nearest registry place it sits in (`placeWithin`), never at an address the map cannot point at. Tests run the "never a place outside the registry" checks against the real registry and against a fake one.
 
-So the knowledge layer reads places through one interface, `PlaceSource` (`packages/sim/src/copilot/places.ts`), with a `seedPlaceSource` built from `SEED_PLACES`. When Lane 15's registry merges, a second `PlaceSource` built from it replaces the seed one in one line, and the tests that say "never a place outside the registry" run against whichever source is plugged in.
+Next to read: Lane 11's brand bible (`content/brands/`, hours and districts), for "where can I eat now" and "what is open", cited to the brand record. Not in this branch yet.
+
+## Colour
+
+Nosy's stylesheet reads its own names (`--nosy-surface`, `--nosy-raised`, `--nosy-text`, `--nosy-accent`, …), set once at the top of `apps/client/src/copilot/nosy.module.css` from today's tokens. Moving to Lane 5's design system v2 or Lane 25's identity parts is that one block. Gold is spent once on the sheet: the confirm card's "Do it". The send key, the Nosy mark and consequential actions are neutral, as the founder's neutral-foundation directive asks.
 
 ## 11. Not in this version
 

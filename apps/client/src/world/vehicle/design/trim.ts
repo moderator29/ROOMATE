@@ -153,7 +153,8 @@ export function buildTrim(
     if (scuttle !== null) addPiece(pieces, 'trim', scuttle);
   }
 
-  buildMirrors(pieces, surface, shape, detail);
+  // Mirrors are a few pixels far away; the far level leaves them off.
+  if (detail !== 'far') buildMirrors(pieces, surface, shape, detail);
   if (detail === 'near') buildHandles(pieces, surface, shape, detail);
   if (design.body.archLip !== 'none' && detail !== 'far') buildArchLips(pieces, shape, detail);
 
@@ -176,15 +177,12 @@ function buildMirrors(pieces: Pieces, surface: Surface, shape: BodyShape, detail
   const { cabin } = shape.design;
   const z = cabin.cowlZ - 0.16;
   const belt = shape.topAt(z, shape.glassFootAt(z));
-  const segments = detail === 'near' ? 14 : detail === 'mid' ? 8 : 5;
+  const segments = detail === 'near' ? 14 : 8;
   for (const s of [1, -1] as const) {
     const root = side(surface, s, belt - 0.03, z);
     if (root === null) continue;
     const centre = root.at.clone().add(new Vector3(s * 0.15, 0.08, -0.03));
-    const housing =
-      detail === 'far'
-        ? new BoxGeometry(2, 2, 2)
-        : new SphereGeometry(1, segments, Math.max(4, segments / 2));
+    const housing = new SphereGeometry(1, segments, Math.max(4, segments / 2));
     housing.scale(0.115, 0.07, 0.06);
     housing.translate(centre.x, centre.y, centre.z);
     addPiece(pieces, 'paint', housing);
@@ -226,8 +224,9 @@ function buildArchLips(pieces: Pieces, shape: BodyShape, detail: Detail): void {
   for (const axle of [dims.frontAxleZ, shape.rearAxleZ]) {
     for (const s of [1, -1] as const) {
       const points: Vector3[] = [];
-      for (let k = 0; k <= 16; k += 1) {
-        const a = Math.PI * (-0.02 + (1.04 * k) / 16);
+      const steps = detail === 'near' ? 16 : 8;
+      for (let k = 0; k <= steps; k += 1) {
+        const a = Math.PI * (-0.02 + (1.04 * k) / steps);
         const z = axle + Math.cos(a) * r;
         points.push(
           new Vector3(s * shape.plan.at(z) * 0.985, dims.wheelRadiusM + Math.sin(a) * r, z),

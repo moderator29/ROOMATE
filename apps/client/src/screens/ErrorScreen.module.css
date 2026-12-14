@@ -1,7 +1,6 @@
 /*
- * Scrolls rather than clips: at 200% text the content is taller than the
- * screen, and a player who needs large type must still be able to reach the
- * buttons. The page itself never scrolls; this one box does.
+ * The error screen (FRONTEND-INVENTORY 1.9), on the neutral base. Scrolls
+ * rather than clips, for 200% text; the page itself never scrolls.
  */
 .error {
   position: relative;
@@ -17,69 +16,80 @@
   overscroll-behavior: contain;
 }
 
-.card {
-  position: relative;
-  z-index: 1;
-  width: min(420px, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-6) var(--s-5);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: color-mix(in srgb, var(--c-night) 94%, transparent);
-  box-shadow: var(--shadow-lift);
-  text-align: center;
-  animation: pop var(--dur-slow) var(--ease);
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--c-scrim-deep) 72%, transparent);
 }
 
+.card {
+  composes: float from '../ui/surface.module.css';
+  position: relative;
+  z-index: 1;
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  animation: arrive var(--dur-slow) var(--ease);
+}
+
+/* The trouble's glyph, coral because coral means trouble; the ring is quiet. */
 .badge {
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--c-coral) 16%, transparent);
-  border: var(--outline-w) solid var(--c-coral);
-  color: var(--c-coral);
+  width: 52px;
+  height: 52px;
+}
+
+.badge svg {
+  color: var(--c-coral-text);
 }
 
 .title {
   font-family: var(--font-display);
   font-size: var(--t-title);
+  line-height: var(--lh-heading);
   color: var(--c-cream);
 }
 
 .line {
   color: var(--c-cream-soft);
-  line-height: 1.5;
+  line-height: var(--lh-body);
   max-width: 34ch;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--s-2);
   width: 100%;
+  margin-top: var(--s-2);
 }
 
 .actions > * {
-  flex: 1 1 140px;
+  flex: 1 1 120px;
 }
 
-@keyframes pop {
+@keyframes arrive {
   from {
-    transform: scale(0.94) translateY(12px);
+    transform: translateY(8px) scale(0.98);
     opacity: 0;
   }
+}
 
-  70% {
-    transform: scale(1.02) translateY(-2px);
+@media (max-height: 560px) {
+  .card {
+    padding: var(--s-4);
+    gap: var(--s-2);
   }
 
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
+  .badge {
+    width: 44px;
+    height: 44px;
   }
 }

@@ -12,7 +12,7 @@
   gap: var(--s-4);
 }
 
-@media (min-width: 768px) {
+@container sheet (min-width: 600px) {
   .columns {
     grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     align-items: start;
@@ -73,7 +73,7 @@
   padding: 2px var(--s-2);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .lapsed {
@@ -102,7 +102,7 @@
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 1;
-  color: var(--c-gold);
+  color: var(--c-earned);
   font-size: var(--t-heading);
   pointer-events: none;
 }
@@ -199,7 +199,7 @@
 .lineMark {
   flex: none;
   margin-top: 2px;
-  color: var(--c-gold);
+  color: var(--c-cream-soft);
 }
 
 .note {

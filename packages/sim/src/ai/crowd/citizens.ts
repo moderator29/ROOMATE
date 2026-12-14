@@ -12,7 +12,7 @@
  */
 
 import {
-  BUILD_SCALE,
+  PERSON_SCALE,
   CITIZEN_ROLES,
   CROWD_KINDS,
   CROWD_LOOKS,
@@ -202,7 +202,7 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
       height:
         lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value) *
         kind.heightScale *
-        BUILD_SCALE,
+        PERSON_SCALE,
       girth: lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value),
     };
 

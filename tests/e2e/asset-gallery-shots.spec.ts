@@ -41,6 +41,8 @@ async function crop(page: Page, part: Locator, name: string): Promise<void> {
 test.describe('asset gallery', () => {
   test.setTimeout(180_000);
 
+  // Playwright wants a destructured first argument even when no fixture is used.
+  // eslint-disable-next-line no-empty-pattern
   test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name === 'phone-upright', 'the gallery is a landscape tool');
     mkdirSync(OUT, { recursive: true });

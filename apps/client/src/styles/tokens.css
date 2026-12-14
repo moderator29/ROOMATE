@@ -21,19 +21,38 @@
   --c-shadow: #46503f;
 
   /* Interface palette, from the app board. Nothing is pure white or black. */
-  --c-night-deep: #171233;
-  --c-night: #221a4a;
-  --c-night-lift: #2e2459;
+  --c-night-deep: #0d0e10;
+  --c-night: #15161a;
+  --c-night-lift: #1f2125;
   /*
    * Borders carry meaning, so this clears WCAG 1.4.11 at 3:1 against every
-   * surface it is drawn on: 3.21 on night lift, 3.69 on night, 4.15 on night
+   * surface it is drawn on: 3.30 on night lift, 3.70 on night, 3.95 on night
    * deep. The old #4b3d86 managed 1.53 and was decoration pretending to be a
    * boundary. Purely decorative hairlines use --c-night-line instead.
    */
-  --c-night-edge: #7d6bcd;
-  --c-night-line: #3f3474;
-  --c-gold: #f5b427;
-  --c-gold-deep: #c8830d;
+  --c-night-edge: #6d717a;
+  --c-night-line: #2b2d32;
+  --c-gold: #f2f0eb;
+  --c-gold-deep: #a4a6ac;
+  /*
+   * The neutral base, 14 December 19:00 (QUALITY-BAR.md, the master
+   * directive §2 and §13). The interface is near-black, charcoal, white and
+   * off-white; the world and the place supply the colour. The names above
+   * are historic and kept so every lane's stylesheet follows without an
+   * edit: `--c-night*` are the charcoal surfaces, `--c-cream` the off-white,
+   * and `--c-gold` is the one important key, now off-white on charcoal.
+   * Yellow is not the brand any more.
+   *
+   * Real gold is `--c-earned`: coins, rewards, anything the player earned,
+   * and nothing else. ROOMATE purple is `--c-identity-*`: the logo and the
+   * loading identity, and nothing else.
+   */
+  --c-earned: #e8b54a;
+  --c-earned-deep: #a9761a;
+  --c-identity-night: #221a4a;
+  --c-identity-night-deep: #171233;
+  --c-identity-gold: #f5b427;
+  --c-identity-gold-deep: #c8830d;
   /*
    * The warning amber: the colour a need bar turns when the raccoon starts
    * complaining, and this token's only job. It was #f0a92b, four points of
@@ -61,23 +80,23 @@
    * 4.5:1 on them, warm for the living half and cool for the wet rooms, with
    * the balcony the one green thing in the flat.
    */
-  --c-plan-living: #2f2560;
-  --c-plan-cook: #3a2a4e;
+  --c-plan-living: #26282d;
+  --c-plan-cook: #33302c;
   --c-plan-wet: #23324f;
-  --c-plan-sleep: #342554;
+  --c-plan-sleep: #2a2b33;
   --c-plan-outside: #27432f;
-  --c-plan-shared: #241c4b;
+  --c-plan-shared: #1d1f23;
   /*
    * The map's world tints, one per level of the address, so a city, a block
    * and a landing never read as the same tile. Same rule as the floor tints
    * above: flat fills dark enough to carry cream labels at 4.5:1.
    */
-  --c-plan-city: #2d2566;
+  --c-plan-city: #23252a;
   --c-plan-district: #2a4a36;
   --c-plan-block: #233a4d;
-  --c-plan-building: #3a2a4e;
-  --c-plan-floor: #241c4b;
-  --c-plan-unit: #2f2560;
+  --c-plan-building: #303136;
+  --c-plan-floor: #1d1f23;
+  --c-plan-unit: #26282d;
   /*
    * The tints a destination is told apart by: one per purpose, not one per
    * level of the address. Eight shops on one street are eight `building`s,
@@ -86,7 +105,7 @@
    * enough to carry a cream label at 4.5:1, and no two are within a hair
    * of each other.
    */
-  --c-purpose-home: #2f2560;
+  --c-purpose-home: #2c2e34;
   --c-purpose-food: #2a4a36;
   --c-purpose-goods: #3a2a4e;
   --c-purpose-clothes: #4b2452;
@@ -96,15 +115,32 @@
   --c-purpose-care: #4d2535;
   --c-purpose-night: #3b2470;
   --c-purpose-green: #27432f;
-  --c-purpose-area: #241c4b;
+  --c-purpose-area: #1d1f23;
+
+  /*
+   * District accents (docs/design/DISTRICT-KITS.md, Lane 9's proposals).
+   * Used only for a district's map labels and boundaries, its place
+   * headers and its category chips; never a surface. Each was lifted where
+   * it had to be so a label clears 4.5:1 on night lift (4.56 to 5.94), and
+   * Hillcrest's stone gold was greyed to a stone so it never reads as the
+   * earned gold.
+   */
+  --c-district-market-row: #cc714c;
+  --c-district-lampside: #d95da2;
+  --c-district-the-green: #569751;
+  --c-district-larkhill: #7fa38a;
+  --c-district-old-lanes: #c37365;
+  --c-district-hillcrest: #ab9d82;
+  --c-district-tower-quay: #638eaf;
+  --c-district-saltmere: #329791;
 
   /*
    * What the places stand on. A plan drawn as boxes on nothing reads as a
    * diagram; the same boxes on water read as a map, which is what
    * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.
    */
-  --c-plan-water: #151037;
-  --c-plan-water-line: #1f1950;
+  --c-plan-water: #0e1317;
+  --c-plan-water-line: #17212a;
 
   /*
    * The night surface, two steps past the card.
@@ -115,10 +151,10 @@
    * in four values close enough that nobody could tell them apart; they
    * are two values now because two is how many the interface needs.
    */
-  --c-night-floor: #1b1540;
-  --c-night-rise: #3a2f70;
-  /* Gold with the light on it: the centre of a brand glow. */
-  --c-gold-light: #ffd271;
+  --c-night-floor: #111215;
+  --c-night-rise: #2d2f35;
+  /* The key with the light on it: the centre of a glow. */
+  --c-gold-light: #fbfaf7;
   /* Daylight behind a window or a vehicle view. The one pale sky we draw. */
   --c-sky-pale: #b9cfd6;
 
@@ -153,11 +189,11 @@
   --c-jade-fill: #24794f;
   --c-coral-fill: #ba4433;
   --c-coral-text: #f07a68;
-  /* Gold dark enough to be read on a cream panel: 5.43, against 2.92. */
-  --c-gold-ink: #8f5906;
-  --c-cream: #fff6e4;
-  --c-cream-soft: #cfc3e8;
-  --c-ink: #120e26;
+  /* The key's ink on an off-white panel: 12.27. */
+  --c-gold-ink: #2a2c31;
+  --c-cream: #f2f0eb;
+  --c-cream-soft: #b2b4ba;
+  --c-ink: #0f1012;
   /*
    * The two scrims: the wash a panel or a card is laid over, and the deeper
    * one a full-screen moment sits on. They are the same two near-blacks the
@@ -167,21 +203,21 @@
    * the strength each place needs. `tools/guards/palette.test.ts` is what
    * stops them being written by hand again.
    */
-  --c-scrim: #120e26;
-  --c-scrim-deep: #0a0718;
+  --c-scrim: #0f1012;
+  --c-scrim-deep: #070809;
 
   /*
    * Names the scene, viewer and joystick already use. Kept as aliases so the
    * new palette reaches them without editing files other agents own.
    */
-  --c-ink-soft: #3a3060;
+  --c-ink-soft: #34363c;
   --c-panel: var(--c-cream);
   --c-panel-edge: var(--c-ink);
   --c-brand: var(--c-gold);
   --c-brand-deep: var(--c-gold-deep);
   --c-danger: var(--c-coral);
   --c-success: var(--c-jade);
-  --c-overlay: rgb(18 14 38 / 72%);
+  --c-overlay: rgb(15 16 18 / 72%);
 
   /*
    * Type scale, phone first. A step smaller than the first pass: the founder
@@ -189,10 +225,10 @@
    * what a high-end mobile game looks like. 14px stays the floor, never the
    * target. The tablet and desktop step-up is at the foot of this file.
    */
-  --t-display: 2rem;
-  --t-title: 1.5rem;
-  --t-heading: 1.125rem;
-  --t-body: 0.9375rem;
+  --t-display: 1.75rem;
+  --t-title: 1.25rem;
+  --t-heading: 1rem;
+  --t-body: 0.875rem;
   --t-small: 0.875rem; /* 14px: the floor set by CLAUDE.md */
   --lh-heading: 1.12;
   --lh-body: 1.45;
@@ -224,18 +260,33 @@
    *        enough that this corner makes it round — a dot, a pip — stays
    *        round, which is what a dot is for.
    */
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 16px;
-  --radius-xl: 22px;
-  --radius-pill: 10px;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 8px;
 
-  /* A hit area is always 44px, however small the thing drawn inside it. */
+  /*
+   * Design system v2 (the founder, 14 December night; docs/BUILD-FLOW.md
+   * ruling 4): smaller and sharper, first page to last.
+   *
+   *   key    what a control looks like to the eye: 40 px, 36 on a phone
+   *          held sideways. The hit area around it stays 44 (`touch-min`):
+   *          the `reach` rule in ui/surface.module.css draws the rest as
+   *          an invisible margin, so a smaller key never means a smaller
+   *          target.
+   *   chip   a reading or a tag: 28 px to the eye.
+   *   icon   18 px, everywhere, in a key, a row or a chip.
+   */
   --touch-min: 44px;
+  --key: 40px;
+  --key-reach: calc((var(--touch-min) - var(--key)) / 2);
+  --chip: 28px;
+  --icon: 18px;
   /* One key of the in-game action bar: Go, the wheel, emote. */
-  --bar-key: 56px;
-  --outline-w: 2px;
-  --bevel-h: 3px;
+  --bar-key: var(--key);
+  --outline-w: 1px;
+  --bevel-h: 1px;
 
   /*
    * The key: one corner and one lip for every control the thumb aims at.
@@ -247,8 +298,8 @@
    * they all stand on the same solid lip. One value each, here, so the kit
    * cannot drift back into five shapes.
    */
-  --radius-key: 14px;
-  --lip-h: 4px;
+  --radius-key: 10px;
+  --lip-h: 0px;
 
   /* Safe areas, resolved once so every fixed element can use them. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -281,19 +332,33 @@
    * which is the look the founder rejected. The blur does the lifting and
    * the bevel only gives it an edge to land on.
    */
-  --shadow-ambient: 0 10px 22px -12px rgb(10 7 24 / 70%);
-  --shadow-card: 0 var(--bevel-h) 0 rgb(18 14 38 / 55%), var(--shadow-ambient);
-  --shadow-lift: 0 14px 34px rgb(10 7 24 / 55%);
-  --shadow-glow: 0 0 28px rgb(245 180 39 / 28%);
+  --shadow-ambient: 0 10px 22px -12px rgb(7 8 9 / 70%);
+  /*
+   * The in-play material (the quality bar, 14 December): a dark see-through
+   * plate with a hairline edge, so the world carries the screen and the HUD
+   * is read rather than looked at. No ink outline, no lip, no slab of purple.
+   */
+  /* Tinted by the place the player is in: `--theme-*`, themes.css. */
+  --hud-glass: color-mix(in srgb, var(--c-night) 62%, transparent);
+  --hud-glass-press: color-mix(in srgb, var(--c-night) 80%, transparent);
+  --hud-edge: color-mix(in srgb, var(--c-cream) 14%, transparent);
+  --hud-ink: var(--c-cream);
+  --hud-quiet: var(--c-cream-soft);
+  --hud-blur: blur(8px) saturate(1.1);
+  --hud-radius: 10px;
+  --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
+  --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
+  --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
   /* A pressed control sinks: the light that was under it is now inside it. */
-  --shadow-press: inset 0 2px 5px rgb(10 7 24 / 45%);
+  --shadow-press: inset 0 2px 5px rgb(7 8 9 / 45%);
 
   /*
    * The curved top light that makes a flat fill read as a moulded plastic
    * key. Drawn as an overlay on the upper half of a control, never as a
    * background gradient, so the fill colour stays the colour we measured.
    */
-  --sheen: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 0%) 62%);
+  /* v2: no moulded-plastic highlight; a flat face, lit by the world. */
+  --sheen: none;
 
   /*
    * The keyboard ring, for controls that draw their own box-shadow and would
@@ -301,7 +366,7 @@
    * an ink outline for gold and cream faces, this gold halo for night ones.
    * Shape, not colour alone, so it survives a colour-blind reading.
    */
-  --focus-ring: 0 0 0 5px var(--c-gold);
+  --focus-ring: 0 0 0 3px var(--c-gold);
 
   /*
    * Motion. One scale, five durations and five curves, and every transition
@@ -378,10 +443,10 @@ html[data-motion='reduced'] {
  */
 @media (min-width: 768px) and (min-height: 600px) {
   :root {
-    --t-display: 2.5rem;
-    --t-title: 1.75rem;
-    --t-heading: 1.25rem;
-    --t-body: 1rem;
+    --t-display: 2.25rem;
+    --t-title: 1.5rem;
+    --t-heading: 1.125rem;
+    --t-body: 0.9375rem;
   }
 }
 
@@ -401,15 +466,15 @@ html[data-motion='reduced'] {
  */
 @media (max-height: 560px) {
   :root {
-    --t-display: 1.5rem;
-    --t-title: 1.125rem;
-    --t-heading: 1rem;
+    --t-display: 1.375rem;
+    --t-title: 1rem;
+    --t-heading: 0.9375rem;
     --t-body: 0.875rem;
     --s-5: 1rem;
     --s-6: 1.25rem;
     --s-7: 1.5rem;
     /* The rail is icons with a word under them, not a list of rows. */
     --shell-rail-w: 88px;
-    --bar-key: 52px;
+    --key: 36px;
   }
 }

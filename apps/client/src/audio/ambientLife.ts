@@ -1,23 +1,13 @@
 /**
- * Which place the player is standing in, and what the background does there.
+ * Which kind of place the player is standing in, and whether an hour is
+ * inside a window.
  *
- * Pure: a place id, an hour and a sky in; a scene, a list of beds and the
- * next scattered event out. No audio, no store, no timers — so the whole
- * timetable can be tested without a speaker, which is the only way to check
- * that a dog barks at night and a bird does not.
+ * The story and the remarks ask the first ("is this the flat?"); the sound
+ * engine's zone registry (`engine/rules.ts`, `zoneOf`) answers the finer
+ * question of what a place sounds like. Pure: no audio, no store, no timers.
  */
 
-import {
-  AMBIENT_BEDS,
-  AMBIENT_SCATTERS,
-  HOME_BUILDING,
-  SEED_DISTRICT,
-  venueAt,
-  type AmbientBed,
-  type AmbientScatter,
-  type AmbientScene,
-} from '@roomate/content';
-import { SOUNDS, type SoundId } from './sounds.ts';
+import { HOME_BUILDING, SEED_DISTRICT, venueAt, type AmbientScene } from '@roomate/content';
 
 /**
  * Which scene a place sounds like.
@@ -55,84 +45,4 @@ export function inWindow(hours: readonly [number, number], hour: number): boolea
   const h = ((hour % 24) + 24) % 24;
   if (from === to) return true;
   return from < to ? h >= from && h < to : h >= from || h < to;
-}
-
-function weatherAllows(wants: 'wet' | 'dry' | undefined, wet: boolean): boolean {
-  if (wants === undefined) return true;
-  return wants === 'wet' ? wet : !wet;
-}
-
-/** The sound set's own names, so a timetable typo cannot play silence. */
-function known(sound: string): sound is SoundId {
-  return Object.hasOwn(SOUNDS, sound);
-}
-
-/** The beds wanted in a place at an hour under a given sky. */
-export function bedsFor(scene: AmbientScene, hour: number, wet: boolean): readonly AmbientBed[] {
-  return AMBIENT_BEDS.filter(
-    (bed) =>
-      bed.scene === scene &&
-      inWindow(bed.hours, hour) &&
-      weatherAllows(bed.weather, wet) &&
-      known(bed.sound),
-  );
-}
-
-/** The scattered events that may happen in a place at an hour. */
-export function scattersFor(
-  scene: AmbientScene,
-  hour: number,
-  wet: boolean,
-): readonly AmbientScatter[] {
-  return AMBIENT_SCATTERS.filter(
-    (scatter) =>
-      scatter.scene === scene &&
-      inWindow(scatter.hours, hour) &&
-      weatherAllows(scatter.weather, wet) &&
-      known(scatter.sound),
-  );
-}
-
-export interface ScatterShape {
-  readonly sound: SoundId;
-  readonly gain: number;
-  readonly rate: number;
-  /** Seconds to wait before the next one of these. */
-  readonly waitSeconds: number;
-}
-
-/**
- * One instance of a scattered event: how loud, how high, how long until the
- * next.
- *
- * `random` is passed in rather than taken from `Math.random`, so a test can
- * hold it still. Each of the three numbers gets its own draw, because a
- * quiet bird that is always also a low bird is a pattern the ear finds.
- */
-export function shapeScatter(scatter: AmbientScatter, random: () => number): ScatterShape {
-  const sound = scatter.sound;
-  if (!known(sound)) throw new Error(`no sound called ${sound}`);
-  return {
-    sound,
-    gain: between(scatter.gain, random()),
-    rate: between(scatter.rate, random()),
-    waitSeconds: between(scatter.gap, random()),
-  };
-}
-
-function between(range: readonly [number, number], at: number): number {
-  const [low, high] = range;
-  return low + (high - low) * at;
-}
-
-/**
- * The first wait for a scatter, when a place has just been arrived in.
- *
- * Not the full gap: arriving on the Row and hearing nothing for twenty-six
- * seconds is the version of this that reads as broken. A fraction of the
- * gap, drawn at random, so the first few events are spread rather than all
- * landing together on the first second.
- */
-export function openingWait(scatter: AmbientScatter, random: () => number): number {
-  return between(scatter.gap, random()) * 0.35;
 }

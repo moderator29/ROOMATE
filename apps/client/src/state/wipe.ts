@@ -31,6 +31,7 @@ import { useJar } from './jar.ts';
 import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
+import { useStay } from './stay.ts';
 import { usePhone } from './phone.ts';
 import { useProfile } from './profile.ts';
 import { useStorySave } from './storySave.ts';
@@ -47,4 +48,5 @@ export function wipeSave(): void {
   useOutfits.getState().reset();
   useStorySave.getState().reset();
   useMend.getState().reset();
+  useStay.getState().reset();
 }

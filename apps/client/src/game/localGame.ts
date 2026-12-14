@@ -1485,6 +1485,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       say(medicine.line, performance.now());
       push();
     },
+    awayNeeds: (deltas) => {
+      if (Object.keys(deltas).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, deltas);
+      push();
+    },
     cancelAction: () => {
       clearApproach();
       state.action = null;

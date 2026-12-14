@@ -42,7 +42,7 @@ export interface RoomQuote {
   readonly totalMinor: number;
 }
 
-export type QuoteResult =
+export type RoomQuoteResult =
   | { readonly ok: true; readonly quote: RoomQuote }
   | { readonly ok: false; readonly code: StayRefusal };
 
@@ -63,7 +63,7 @@ export function quoteRoom(
   roomType: string,
   nights: number,
   at: WalletClock,
-): QuoteResult {
+): RoomQuoteResult {
   const hotel = hotelById(hotelId);
   const type = hotel?.rooms.find((candidate) => candidate.id === roomType);
   if (type === undefined) return { ok: false, code: 'unknown' };

@@ -27,6 +27,10 @@ import {
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
+  LANTERN_COPY,
+  LANTERN_IDS,
+  LANTERN_KEYED_DOORS,
+  LANTERN_ROOM_904,
   SEED_DISTRICT,
   interiorAt,
   levelOf,
@@ -38,7 +42,7 @@ import {
   type VenueDef,
   venueById,
 } from '@roomate/content';
-import { buildObstacles, simMinute, type MoverState } from '@roomate/sim';
+import { buildObstacles, restFrame, simMinute, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
@@ -70,6 +74,10 @@ import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
 import { WardTone } from '../world/hospital/WardTone.tsx';
+import { LanternPeople } from '../world/leisure/LanternPeople.tsx';
+import { LanternVisit } from '../world/leisure/LanternVisit.tsx';
+import { isLanternPlace } from '../world/leisure/lanternPlaces.ts';
+import { useStay } from '../state/stay.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -96,6 +104,11 @@ import {
   useStoryTrust,
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
+
+/** The hotel bed's pillow, where the player lies in room 904. */
+const HOTEL_BED = interiorAt(LANTERN_ROOM_904)?.objects.find((o) => o.id === LANTERN_IDS.bed)
+  ?.restAt?.[0];
+const HOTEL_BED_REST = HOTEL_BED === undefined ? null : restFrame(HOTEL_BED);
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -140,6 +153,7 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
+  const inLantern = isLanternPlace(place);
   const interior = interiorAt(place) ?? FLAT_3B;
 
   /*
@@ -220,6 +234,8 @@ export function FlatGame({
         if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
           return { ...own, x: 0, z: 0 };
         }
+        /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
+        if (inLantern && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
         if (!inFlat) return own;
         const auto = game.autoWalk();
         if (auto === null) return own;
@@ -231,7 +247,7 @@ export function FlatGame({
       },
       setStick: input.setStick,
     }),
-    [input, game, inFlat, inMend],
+    [input, game, inFlat, inMend, inLantern],
   );
 
   // The camera and the world tags read this every frame; it must not go
@@ -255,8 +271,10 @@ export function FlatGame({
   const mendStay = useMend((s) => s.stay);
   const bedClock = useGameStore((s) => s.clock);
   const inBed = inMend && MEND_BED_REST !== null && mendLying(mendStay, bedClock);
-  const playerAction = inBed ? 'lie' : flatAction;
-  const playerRest = inBed ? MEND_BED_REST : flatRest;
+  const hotelAsleep = useStay((s) => s.asleep) && place === LANTERN_ROOM_904;
+  const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
+  const playerAction = lying ? 'lie' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
   const onMove = useCallback(
     (state: MoverState): void => {
@@ -390,6 +408,21 @@ export function FlatGame({
         }
         if (leaving.line !== '') pushToast(leaving.line, 'warning');
       }
+      /*
+       * A hotel room's door asks the key card first: its own room, during
+       * the stay, and nothing else (`packages/sim/src/stay`). A refused card
+       * rattles the handle and says why; a live one lets the door open.
+       */
+      const keyed = LANTERN_KEYED_DOORS[portal.id];
+      if (keyed !== undefined) {
+        const stays = useStay.getState();
+        const at = { day: clock.day, minuteOfDay: clock.minuteOfDay };
+        if (!stays.opens(keyed, at)) {
+          playSound('latch');
+          refuse(stays.live(at) === null ? LANTERN_COPY.noStay : LANTERN_COPY.noKey);
+          return;
+        }
+      }
       if (portal.to === null) {
         /*
          * A neighbour's door is a knock, not a locked door.
@@ -510,6 +543,12 @@ export function FlatGame({
                 <MendPeople />
                 <WardTone motion={motion} />
               </>
+            ) : inLantern ? (
+              <>
+                {/* The Lantern's staff and the guests the hour puts there. */}
+                <LanternPeople place={place} />
+                <RoomTone motion={motion} />
+              </>
             ) : (
               <RoomTone motion={motion} />
             )}
@@ -563,6 +602,15 @@ export function FlatGame({
         ) : null}
         {inMend && !driving ? (
           <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
+        ) : null}
+        {inLantern && !driving ? (
+          <LanternVisit
+            place={place}
+            at={motion}
+            clock={clock}
+            coinsMinor={coinsMinor}
+            game={game}
+          />
         ) : null}
         <CounterPanel
           venue={atCounter}

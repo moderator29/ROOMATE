@@ -55,7 +55,7 @@ const refuse = (code: StayRefusal, shortMinor = 0): BarOrderResult => ({
 });
 
 /** Pour one, or say why not: a shut bar, a name not on the menu, a short purse. */
-export function orderAtBar(input: BarOrderInput): BarOrderResult {
+export function pourAtHotelBar(input: BarOrderInput): BarOrderResult {
   const hotel = hotelById(input.hotelId);
   const item = hotel?.bar.find((candidate) => candidate.id === input.itemId);
   if (item === undefined) return refuse('not-on-menu');

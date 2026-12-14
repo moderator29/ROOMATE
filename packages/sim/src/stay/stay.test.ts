@@ -12,7 +12,7 @@ import {
   coins,
 } from '@roomate/content';
 import { ledgerBalances, openWallet, type WalletClock } from '../economy/wallet.js';
-import { orderAtBar, barOpen } from './bar.js';
+import { pourAtHotelBar, barOpen } from './bar.js';
 import { checkIn, keyOpens, quoteRoom, stayEndsAt, type HotelStay } from './desk.js';
 import { areaLoad, fillPlace, withinHours } from './occupancy.js';
 
@@ -123,7 +123,7 @@ describe('the key card', () => {
 
 describe('the roof bar', () => {
   const order = (itemId: string, when: WalletClock, served: readonly string[] = []) =>
-    orderAtBar({
+    pourAtHotelBar({
       wallet: openWallet('scrapper', coins(100)),
       hotelId: 'the-lantern',
       itemId,

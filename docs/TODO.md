@@ -30,20 +30,32 @@ Old-look leftovers found in the area (each ticked as it passes):
 - [x] 7.3 Kerb: one column of panels. Now where-to on the left, how at the right edge.
 - [ ] Night: `html[data-hour]` changes nothing yet on these screens; Lane 25's night tokens are not merged.
 
+Done from the coordinator's reviews (14 December, late night):
+
+- [x] Work: status chips quiet (outline), one chip "Opens 06:00" instead of two; "Not here" said once in the summary, the disabled key reads "Start it there"; "What the job is" is a real secondary key; the summary carries the next shift to open and jobs done today; the summary column is capped at 380px on wide screens.
+- [x] Shop: the stack chip reads "3 owned".
+- [x] Real item art: `lifekit/thumbs.ts` renders the actual prop (from `scene/props/registry.ts`) offscreen, one at a time as tiles come into view, cached per item for the session; shimmer while it renders; line icon for items with no prop and on failure. Proof: `docs/screens/lane36/crops/shop-tile-*.png`.
+- [x] Material and motion: lit, grained summary surface; the place's brand tile (The Late Shelf, `flatMarkSvg`) heads the shop; cards and tiles stagger in on Lane 25's motion names, mirrored in `lifekit/motion.css` until that branch lands.
+- [x] Jar copy: "Lasts about 34 days at this rate".
+- [x] zz-populated skips with a stated reason when no game server is on port 2567.
+
 Queue, in order (each closed item is replaced by a new one):
 
-1. [ ] **Sheets and modals in §6** — inventory item sheet, sell confirm, shop confirm and receipt, send receipt, job sheet: compact v2 bodies. Proof: shots with each open.
-2. [ ] **6.5 Shift run and pay slip** — on the layout; pay announced after the ledger line exists. Proof: shots mid-shift and on the slip.
-3. [ ] **6.6 Buy and cook lists, cook sheet** — rows instead of panels. Proof: shots with a stocked larder.
-4. [ ] **6.2 Send-coin sheet (net/play)** and **6.1 live wallet panels and live shop** — v2 bodies. Proof: shots with a seeded server account.
-5. [ ] **3.22 Counters** — counter prompt and counter panel as a till-style side sheet on the neutral base, theme accent only; nightlife box-office tickets through the same panel (Lane 13 data). Proof: shots at a counter in the running game.
-6. [ ] **3.22 Lift panel** — call key, floor panel, floor display, doors state, arrival (LANES "Every building works"). Proof: shots riding a lift in a tower and a mall.
-7. [ ] **3.23 Mend visit** — the clinic flow on the neutral base with the hospital accent. Proof: shots of the visit steps.
-8. [ ] **Rail tickets** — fares in `packages/content/src/rail/fares.ts` have no ticket screen: build the machine/office sheet (Lane 14 data), confirm before charge. Proof: shots at a station.
-9. [ ] **Activities booking** — `packages/sim/src/activity` sessions: a booking sheet with price, time, confirm, failure and retry (Lane 18 data). Proof: shots.
-10. [ ] **7.5 Place screen**, **7.4 Forecourt and 360 showroom**, **7.3 jar drop**, **7.2 Journey and travel sheet**, **7.1 Map (look only)**, portal and drive prompts. Proof: shots of each.
-11. [ ] Night pass on every row above (`html[data-hour='night']`). Proof: `LANE36_NIGHT=1` shots.
-12. [ ] Swap onto Lane 25's families when the coordinator merges them (icons seam, family classes). Proof: guard green, shots.
+1. [ ] **Thumbnails kept across sessions** — the session cache in `thumbs.ts` into IndexedDB, keyed by item id and a build hash. Proof: second visit shows art without the shimmer.
+2. [ ] **Sheets and modals in §6** — inventory item sheet, sell confirm, shop confirm and receipt (art arrives with the receipt, after the wallet says yes), send receipt, job sheet. Proof: shots with each open.
+3. [ ] **6.5 Shift run and pay slip** — on the layout; pay announced after the ledger line exists. Proof: shots mid-shift and on the slip.
+4. [ ] **6.6 Buy and cook lists, cook sheet** — rows instead of panels. Proof: shots with a stocked larder.
+5. [ ] **Ticket sheets, one pattern, three skins** — box office (Lane 13: tonight's programme, price, sold out; sends `buyTicket`, shows `ticketRefused` reasons with a retry; ticket lands in Papers), rail (Lane 14: machine and gate), flight (Lane 1). Confirm before charge. Proof: a fixture route mounting each sheet, shots at four sizes.
+6. [ ] **Activity card** (Lane 18, `state/activity.ts`): book, pay, under way, collect. Proof: fixture route shots of each state.
+7. [ ] **"Split it" on the bill sheet** (`economy/split.ts`): who owes what, sent as asks. Proof: shots, asks appear in the Jar.
+8. [ ] **Eating through `larder/eating.ts`** — confirm end to end, or route the eat action through it so portions and fullness show, with feedback. Proof: a unit test and shots.
+9. [ ] **Eviction warning and final eviction card** (`journey/*`, `localGame.ts`): not only an alert. Proof: fixture route shots.
+10. [ ] **3.22 Counters** — counter prompt and panel, brand hours from the brand record. Proof: fixture route shots.
+11. [ ] **3.22 Lift panel** — call key, floor panel, display, doors, arrival. Proof: fixture route shots.
+12. [ ] **3.23 Mend visit** (plus collapse and pharmacy counter look with Lane 1). Proof: fixture route shots.
+13. [ ] **Map registry search and filters** (Lane 15 data, my look), **7.5 place**, **7.4 forecourt and 360 showroom** (online `buyVehicle` waits for the server), **7.3 jar drop**, **7.2 journey and travel sheet**, portal and drive prompts. Proof: shots of each.
+14. [ ] **6.2 send-coin sheet, 6.1 live wallet panels and live shop.** Proof: fixture route shots.
+15. [ ] Night pass and reshoot of every touched row once Cloud C (Lane 25) lands: swap `lifekit/icons.ts` and delete `lifekit/motion.css`. Proof: guard green, day and night shots.
 
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 

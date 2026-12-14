@@ -7,8 +7,11 @@
  * so `unlockAudio()` is wired to the first tap anywhere (see
  * `platform/unlockAudioOnFirstTap.ts`) and every other call waits for it.
  *
- * Music ducks while an effect plays, so a confirmation is never buried, and
- * fades rather than cuts when it changes.
+ * The beds, the music and everything placed in the world are played by the
+ * sound engine (`engine/engine.ts`) on its own bus graph; this file keeps
+ * the one-shots that have no place of their own (a footstep under the
+ * raccoon, an object's voice) and the settings every bus answers to. Music
+ * ducks for a moment that lands (coins, a goal), on the engine's ramps.
  *
  * A sound may have several takes of itself — the footsteps have three per
  * surface — and `playSound` picks one at random, never the same one twice in
@@ -18,7 +21,17 @@
 
 import { Howl, Howler } from 'howler';
 import { AUDIO_MIX } from '@roomate/content';
-import { SOUNDS, type SoundId } from './sounds.ts';
+import { SOUNDS, type SoundDef, type SoundId } from './sounds.ts';
+import {
+  attachEngine,
+  duckForSound,
+  engineDecoded,
+  enginePlayed,
+  engineSounding,
+  musicWantedNow,
+  setEngineLevels,
+  setMusic,
+} from './engine/engine.ts';
 
 const STORAGE_KEY = 'roomate.audio';
 
@@ -26,7 +39,12 @@ export interface AudioSettings {
   /** The master bus: every channel is multiplied by this. */
   readonly master: number;
   readonly music: number;
+  /** The world bus: effects, foley, everything that happens somewhere. */
   readonly sfx: number;
+  /** The beds and the life scattered over them. */
+  readonly ambience: number;
+  /** Other players' voice notes and live voice. */
+  readonly voice: number;
   readonly muted: boolean;
 }
 
@@ -43,6 +61,8 @@ function readSettings(): AudioSettings {
       master: clamp01(candidate.master ?? DEFAULTS.master),
       music: clamp01(candidate.music ?? DEFAULTS.music),
       sfx: clamp01(candidate.sfx ?? DEFAULTS.sfx),
+      ambience: clamp01(candidate.ambience ?? DEFAULTS.ambience),
+      voice: clamp01(candidate.voice ?? DEFAULTS.voice),
       muted: candidate.muted === true,
     };
   } catch {
@@ -71,11 +91,6 @@ const gains = new Map<SoundId, number>();
 const listeners = new Set<(settings: AudioSettings) => void>();
 /** Every `playSound` that actually reached a Howl. Read by the test probe. */
 let played = 0;
-
-/** How far the music drops while an effect plays, and for how long. */
-const { duckTo: DUCK_TO, duckMs: DUCK_MS } = AUDIO_MIX;
-let duckUntil = 0;
-let duckTimer: ReturnType<typeof setTimeout> | null = null;
 
 function persist(): void {
   try {
@@ -116,29 +131,32 @@ function pickTake(id: SoundId): number {
   return take;
 }
 
-function channelVolume(id: SoundId, ducking = false): number {
+/** The slider a sound's channel answers to. Each slider moves only its own. */
+function sliderOf(channel: SoundDef['channel']): number {
+  if (channel === 'sfx') return settings.sfx;
+  if (channel === 'ambience') return settings.ambience;
+  return settings.music;
+}
+
+function channelVolume(id: SoundId): number {
   const def = SOUNDS[id];
   if (settings.muted) return 0;
-  const slider = def.channel === 'sfx' ? settings.sfx : settings.music;
-  const duck = def.channel === 'music' && ducking ? DUCK_TO : 1;
-  return def.volume * slider * settings.master * duck * (gains.get(id) ?? 1);
+  return def.volume * sliderOf(def.channel) * settings.master * (gains.get(id) ?? 1);
 }
 
-function applyVolumes(ducking = duckUntil > Date.now()): void {
+function applyVolumes(): void {
   for (const [key, howl] of howls) {
     const id = key.slice(0, key.lastIndexOf('#')) as SoundId;
-    howl.volume(channelVolume(id, ducking));
+    howl.volume(channelVolume(id));
   }
-}
-
-function duckMusic(): void {
-  duckUntil = Date.now() + DUCK_MS;
-  applyVolumes(true);
-  if (duckTimer !== null) clearTimeout(duckTimer);
-  duckTimer = setTimeout(() => {
-    duckTimer = null;
-    applyVolumes(false);
-  }, DUCK_MS);
+  setEngineLevels({
+    master: settings.master,
+    muted: settings.muted,
+    music: settings.music,
+    ambience: settings.ambience,
+    world: settings.sfx,
+    voice: settings.voice,
+  });
 }
 
 /**
@@ -166,7 +184,7 @@ export async function unlockAudio(): Promise<boolean> {
   const context = audioContext();
   if (context === null) {
     // No Web Audio at all: Howler has fallen back to HTML5 audio, which has
-    // no context to unlock. Nothing to wait for.
+    // no context to unlock and no graph for the engine. Effects still play.
     unlocked = true;
     applyVolumes();
     return true;
@@ -178,6 +196,8 @@ export async function unlockAudio(): Promise<boolean> {
   // next one gets a turn, rather than going quietly silent for the visit.
   if (context.state !== 'running') return false;
   unlocked = true;
+  // The engine's graph is built on this context, inside the same gesture.
+  attachEngine();
   applyVolumes();
   return true;
 }
@@ -220,7 +240,7 @@ export function playSound(id: SoundId, options?: PlayOptions): void {
   if (!unlocked) return;
   const def = SOUNDS[id];
   const howl = howlFor(id, pickTake(id));
-  if (def.channel === 'sfx') duckMusic();
+  duckForSound(id);
   howl.volume(channelVolume(id) * (options?.gain ?? 1));
   const soundId = howl.play();
   played += 1;
@@ -292,51 +312,27 @@ export function stopSound(id: SoundId): void {
   }
 }
 
-/** The music bed playing now, so a second request for it does nothing. */
-let playing: SoundId | null = null;
-
 /**
  * Put a music bed on, fading the one before it out.
  *
  * Called with the bed the screen wants, every time the screen changes, so a
- * caller never has to know what was playing before. Idempotent: asking for
- * the bed that is already on is free.
+ * caller never has to know what was playing before. Idempotent. The engine
+ * plays it on the music bus and does the cross-fade with ramps; a bed whose
+ * file has not arrived yet fades in when it lands.
  */
 export function playMusic(id: Extract<SoundId, 'musicTitle' | 'musicPlay'>): void {
-  if (!unlocked || playing === id) return;
-  const before = playing;
-  playing = id;
-  if (before !== null) fadeOut(before);
-  const howl = howlFor(id);
-  const target = channelVolume(id);
-  if (!howl.playing()) {
-    howl.volume(0);
-    howl.play();
-  }
-  howl.fade(howl.volume(), target, AUDIO_MIX.musicFadeSeconds * 1000);
+  if (!unlocked) return;
+  setMusic(id);
 }
 
 /** Take the music off, over the same fade. */
 export function stopMusic(): void {
-  if (playing === null) return;
-  fadeOut(playing);
-  playing = null;
-}
-
-function fadeOut(id: SoundId): void {
-  const howl = howls.get(keyOf(id, 0));
-  if (!howl || !howl.playing()) return;
-  const ms = AUDIO_MIX.musicFadeSeconds * 1000;
-  howl.fade(howl.volume(), 0, ms);
-  window.setTimeout(() => {
-    // Only if nothing has asked for it again in the meantime.
-    if (playing !== id) howl.stop();
-  }, ms + 50);
+  setMusic(null);
 }
 
 /** Which bed is on, for the hook that decides. */
 export function musicPlaying(): SoundId | null {
-  return playing;
+  return musicWantedNow();
 }
 
 /** What an end-to-end test can see of the bus, behind `?debug=1` only. */
@@ -346,7 +342,7 @@ export interface AudioProbe {
   readonly contextState: string | null;
   /** True once Howler has built the master gain node every sound hangs off. */
   readonly hasMasterGain: boolean;
-  /** How many files have been decoded and held so far. */
+  /** How many files have been decoded and held so far, by Howler and the engine. */
   readonly voices: number;
   /** Which sounds are making a noise this instant. */
   readonly playing: readonly string[];
@@ -361,14 +357,15 @@ export function audioProbe(): AudioProbe {
   for (const [key, howl] of howls) {
     if (howl.playing()) sounding.push(key.slice(0, key.lastIndexOf('#')));
   }
+  sounding.push(...engineSounding());
   return {
     unlocked: audioIsUnlocked(),
     contextState: context === null ? null : context.state,
     hasMasterGain: Howler.masterGain !== undefined && Howler.masterGain !== null,
-    voices: howls.size,
+    voices: howls.size + engineDecoded(),
     playing: [...new Set(sounding)],
-    played,
-    music: playing,
+    played: played + enginePlayed(),
+    music: musicWantedNow(),
   };
 }
 
@@ -381,6 +378,8 @@ export function setAudioSettings(next: Partial<AudioSettings>): void {
     master: clamp01(next.master ?? settings.master),
     music: clamp01(next.music ?? settings.music),
     sfx: clamp01(next.sfx ?? settings.sfx),
+    ambience: clamp01(next.ambience ?? settings.ambience),
+    voice: clamp01(next.voice ?? settings.voice),
     muted: next.muted ?? settings.muted,
   };
   persist();
@@ -396,4 +395,9 @@ export function toggleMute(): boolean {
 export function onAudioSettingsChange(listener: (settings: AudioSettings) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** How loud a flatmate's voice plays: the voice slider, under the master and mute. */
+export function voiceLevel(settings: AudioSettings): number {
+  return settings.muted ? 0 : clamp01(settings.voice * settings.master);
 }

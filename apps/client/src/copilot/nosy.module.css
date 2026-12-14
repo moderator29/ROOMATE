@@ -129,15 +129,27 @@
   animation: sheetIn var(--dur-base) var(--ease);
 }
 
+/*
+ * Tablet and desktop: a floating panel under the top row, so the hour, the
+ * purse and the pause key stay whole beside it instead of being cut by its
+ * edge. A phone in landscape is too short to give up that row.
+ */
 @media (min-width: 1000px) {
   .sheet {
-    width: calc(360px + var(--safe-right));
+    top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-3));
+    right: calc(var(--safe-right) + var(--s-3));
+    bottom: calc(var(--safe-bottom) + var(--s-3));
+    width: 360px;
+    padding: 0;
+    border: var(--outline-w) solid var(--nosy-edge);
+    border-radius: var(--radius-l);
+    overflow: hidden;
   }
 }
 
 @media (min-width: 1300px) {
   .sheet {
-    width: calc(400px + var(--safe-right));
+    width: 400px;
   }
 }
 

@@ -85,17 +85,40 @@ Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.
       outside the plugged-in registry (seed and a fake one), missing places answered
       without echoing the name, consequential proposals always `confirm: 'required'`,
       real balance and rent, lines of twelve words or fewer, deterministic.
-- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
-      system v2, chips, cards, the confirm card; tested that nothing consequential runs
-      without a confirm. Four sizes into `docs/screens/copilot/`.
-- [ ] **4. The provider interface** — Not started. Knowledge-only provider by default,
-      server route with zod, rate limit and cost cap, `COPILOT_API_KEY` as an empty
-      line in `.env.example` for the founder to fill himself.
-- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
-  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
-  then; switching is one line in `packages/sim/src/copilot/places.ts`.
-- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
-  today's tokens and `Sheet`, and moves to v2 when it lands.
+- [x] **3. The sheet, chips, cards and confirm card** — **Tested** (Lane 24, 14 Dec):
+      `apps/client/src/copilot/` (key on the right edge under pause, right side sheet,
+      chips, place, job, money and control cards, the confirm card, privacy panel, quiet
+      hint). Evidence: `apps/client/src/copilot/dispatch.test.ts` (nothing consequential
+      runs without the confirm), `context.test.ts` (privacy switches honoured),
+      `packages/sim/src/copilot/hint.test.ts`, `tests/e2e/copilot.spec.ts` at four sizes,
+      shots in `docs/screens/copilot/`.
+- [x] **4. Item 4, the engine** — **Moved to Lane 24b** (`lane24b-copilot-engine`) by the
+      coordinator. Lane 24 keeps the client seam.
+
+Deep queue (founder ruling, "Deep queues"), in order:
+
+1. [~] **The Nosy sheet on the new look** — In progress. Built on today's tokens behind
+   Nosy's own `--nosy-*` names; moves to Lane 25's identity parts and Lane 5's v2 kit
+   when they land in `claude/cloud-b-life` (neither is there yet). Owner: Lane 24.
+2. [x] **The client seam to 24b's engine** — **Tested**: `apps/client/src/copilot/api.ts`
+       (`askNosy`, `setNosyTransport`, `NosyPart`), `api.test.ts`. Streaming prose, pencil
+       strokes, Stop key, fallback to the local answer.
+3. [!] **Brand-bible answers** ("where can I eat now", "what is open") cited to brand
+   records. **Blocked:** `content/brands/` is on `origin/claude/audit-2026-12-09`, not yet
+   in `claude/cloud-b-life`. Shape read (`Brand`, `BrandHours`, `BrandDistrict`).
+4. [x] **The switch to Lane 15's registry** — **Tested**: `registryPlaceSource`,
+       `placeWithin`; `copilot.test.ts` "reads the same registry the map draws".
+5. [~] **Contextual hint chip in play** — Implemented (`hint.ts`, `useQuietHint`); needs an
+   e2e that waits out the 20 s stillness and shoots it.
+6. [ ] **Privacy switches in the Den settings** — Not started. Rows are Lane 24's data
+       (`settings.ts`); the Den screen is Lane 5's.
+7. [~] **Loading, empty and error states** — Implemented in the sheet (greeting, pencil
+   strokes, "short version", "a lot of questions"); needs shots with a fake slow and a
+   fake failing transport.
+8. [ ] **The phone app entry** — Not started; with Lane 4's phone.
+9. [ ] **Story hints** — Not started; needs Lane 8's spoiler levels.
+10. [ ] **Show on map focuses the place** — Not started; needs a focus API from Lane 15's map
+        (today it opens the map only).
 
 Found in the survey (each "Needs improvement"):
 

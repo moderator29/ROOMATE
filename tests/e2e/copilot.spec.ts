@@ -97,7 +97,8 @@ test.describe('Nosy, the copilot', () => {
     if (view === null || panel === null) return;
     // The camera keeps the raccoon at the centre; the sheet must start right of it.
     expect(panel.x, 'the sheet stays clear of the middle').toBeGreaterThan(view.width / 2 + 40);
-    expect(panel.height).toBeGreaterThanOrEqual(view.height - 1);
+    // Full height on a phone; a floating panel under the top row from 1000px.
+    expect(panel.height).toBeGreaterThanOrEqual(view.height * (view.width >= 1000 ? 0.8 : 1) - 1);
     await page.screenshot({ path: `${SHOTS}/${info.project.name}-sheet-open.png` });
 
     await page.getByTestId('nosy-chip-eat').click();
@@ -131,6 +132,8 @@ test.describe('Nosy, the copilot', () => {
     await page.getByTestId('nosy-key').click();
     const input = page.getByTestId('nosy-input');
     await input.fill('How do I make rent?');
+    // Typing stays in the field: the sheet once pulled focus back on every key.
+    await expect(input).toBeFocused();
     await page.getByTestId('nosy-send').click();
     await expect(page.getByTestId('nosy-card-money').last()).toBeVisible();
     await page.waitForTimeout(300);

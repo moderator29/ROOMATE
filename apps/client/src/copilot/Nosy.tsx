@@ -94,6 +94,15 @@ export function Nosy(): React.JSX.Element | null {
     [keepHistory, setOpen],
   );
 
+  /*
+   * Stable, because the sheet's dismiss hook re-runs on a new close
+   * function, and re-running it pulls focus back to the panel: every
+   * keystroke in the field was being taken out of the field.
+   */
+  const close = useCallback(() => {
+    toggle(false);
+  }, [toggle]);
+
   /* The slash key opens Nosy on a keyboard, when nothing is being typed. */
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -145,12 +154,7 @@ export function Nosy(): React.JSX.Element | null {
           {COPILOT_SUGGESTIONS[hint]}
         </button>
       ) : null}
-      <NosySheet
-        open={open}
-        onClose={() => {
-          toggle(false);
-        }}
-      />
+      <NosySheet open={open} onClose={close} />
     </>
   );
 }

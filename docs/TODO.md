@@ -6,10 +6,69 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
-## NOW — where the whole project stands (updated 11 Dec 2026)
+## NOW — where the whole project stands (updated 14 Dec 2026)
 
 Read `docs/HANDOFF.md` with this. **Two lanes at most** — the founder cut it
 from three on 10 December.
+
+### The one-screen answer
+
+- **Branch `claude/audit-2026-12-09`, 49 commits ahead of `main`, pull
+  request #2. Nothing of this is on `main`, and nothing goes there without
+  the founder's word.** Everything committed is pushed.
+- **Green:** `pnpm typecheck`, `pnpm lint`, `pnpm test` — about 3,000 tests
+  across 248 files. GitHub's own runners are dead (see below), so every one
+  of those numbers is from running it here.
+- **Open work, counted honestly:** 34 P0 in `docs/BACKLOG.md` (222 open in
+  all), of which **9 are waiting on the founder, not on us**. The master
+  prompt's own four-item plan is finished; what is left of it is the
+  presentation work and the identity system.
+
+### The four things the master prompt asked for first — all done
+
+1. **Real portraits** from the twenty models we own. Every face in the
+   interface is the actual animal. (11 Dec)
+2. **The back socket and the first three wearables** through the whole
+   route — shop, own, wear, world — measured onto each raccoon's own body.
+   (11 Dec)
+3. **Saved outfits** on the equipment model that already existed. (11 Dec)
+4. **First-visit discovery**, per player, per place, granted once, the
+   amount in content. (11 Dec)
+
+Then, from the same list, **the location cards** landed with #4 and **the
+ranked main menu** landed with the navigation sweep. What remains of the
+presentation work is **the creator stage** and **the identity system that
+ties the screens together**.
+
+### Stopped mid-flight, 11 December — resume these first
+
+Two lanes were started and both died a few minutes in when the account hit
+its **weekly usage limit (resets 14 December, 10pm UTC)**. Their partial work
+is saved and they can be resumed rather than restarted:
+
+- [ ] **The creator stage presentation** (audit §2). The raccoon is small on
+      a short screen with no rotate, no face/body view and no zoom; randomise
+      is all-or-nothing where the directive asks for per-category and locks.
+      Drawing, not plumbing — do not rebuild the character system.
+- [ ] **The §9 re-audit** by a fresh reviewer over `2bd14ec..HEAD`: six
+      commits, their screenshots, and the tests that guard them. **This is
+      owed by CLAUDE.md §9 and by B-004, and it has not been done.**
+
+### Blocked on the founder, not on us
+
+- [ ] **GitHub Actions is dead.** Every job in this repository's history dies
+      in 2–3 seconds with `steps: 0` and no logs. Proven not to be our code:
+      a commit containing only images failed identically. Almost certainly
+      exhausted Actions minutes or a spending limit on the account. One
+      comment on PR #2 explains it; nothing more we can do from here.
+- [ ] The nine D-items in `docs/BACKLOG.md`, the live ones being: D-001 (the
+      small phone's HUD covers 20.5% against his 19% ruling — which control
+      comes off), D-002 (outfit variants vs outfit = character), D-003 (no
+      mail provider, so sign-up is stalled), D-005 (the 8-click deploy, which
+      unblocks B-002 and B-003), A-069 (an upright dog reference), A-067
+      (portrait play), **the flat's interior reference** (the green boards
+      are superseded and nothing he has sent since shows an interior — we are
+      not guessing), and whether music is per district or per journey.
 
 **11 December, the street.** Both crowd lanes have landed. Lane B's motion
 work is in (`4b840cf`). Lane A's townsfolk are in: four of them, off the
@@ -104,8 +163,17 @@ prompt audit's own list.
         **is** in the bag" for every plural food. The guard reads the
         screens for the lines a food name is poured into.
 
-Next on the frontend, in the audit's own order: the creator stage and the
-location cards, then the identity system that ties them together.
+- [x] **The pause hub, looked at rather than assumed** (audit §11). The audit
+      names no fault in it, so nothing was invented: it was opened at every
+      playing size and measured. Every key clears the 44 px touch target, no
+      label is printed cut off, no console errors. One real find — the file's
+      own note described a bottom sheet and the thumb order that went with
+      it, which has not been true since panels moved to the side; a landscape
+      screen is too short to give the bottom of itself away. Shots in
+      `docs/screens/pause/`.
+
+Next on the frontend, in the audit's own order: the creator stage, then the
+identity system that ties the screens together.
 
 Still open on story mode: **the raccoon does not walk.** The chip says
 "Along the Row" over a model standing in the flat, because travel is an

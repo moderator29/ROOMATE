@@ -13,9 +13,15 @@
  * job the game is asking for, one sentence if you are still stuck, the
  * people, the map of every screen, and only then the way out.
  *
- * Reading order is also thumb order on a phone. The sheet opens from the
- * bottom, so the first plate sits where the thumb already is and the ways
- * out sit furthest from an accidental press.
+ * Reading order is top to bottom, and the ways out are last, so the key
+ * that ends the session is furthest from the one that resumes it.
+ *
+ * It is drawn as a side panel on every size we play at, not a bottom sheet:
+ * `Sheet` switches at 768 px wide or 560 px tall, and both landscape phones
+ * are past the first and under the second. An earlier note here described
+ * the bottom-sheet behaviour and the thumb order that went with it; that
+ * has not been true since panels moved to the side, because a landscape
+ * screen is too short to give the bottom of itself away.
  */
 
 import { useState } from 'react';

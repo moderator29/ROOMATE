@@ -796,6 +796,15 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 17 — City life (14 December 2026, late night, cloud B)
+
+- **Ownership.** Pedestrians with schedules and destinations, groups and families, delivery and maintenance workers, vendors, security, transport waiters, reactions to events, birds and animals, crowd detail by distance. Crowds and animals moved here from Lane 3. Folders: `packages/sim/src/ai/crowd/`, the crowd tuning in `packages/content/src/city/crowd.ts` and `crowdMotion.ts`, `packages/content/src/life/` for new life tables, `apps/client/src/world/life/`.
+- **Deliverables.** `docs/design/CITY-LIFE.md`; the spacing and cost fix; then schedules, groups, workers, transport waiters, reactions, animals, R-37's distance bands, and people on lifts, escalators and crossings.
+- **Dependencies.** Lane 1 (`PlacePeople`, the seam in CITY-LIFE §12), Lane 2 (station kinds off the district), Lane 3 (clips, dog and cat, scale), Lane 10 (lift kit), Lane 12/19 (vans, sirens), Lane 14 (stops), Lane 22 (costumes), Lane 23 (harness, LODs).
+- **Testing duty.** Every fix with a test that fails on the old code; Market Row measured at 08:00, 13:00 and 18:00 on every spacing change; heavy commands through `tools/dev/heavy.sh`.
+- **Visual-quality duty.** Day and night shots at the four sizes into `docs/screens/city-life/`, beside the retail street dusk frame and the founder's two density frames; a crowd that reads as a city street, not a life-sim crowd.
+- **First task.** The design and the spacing fix. Both done in this hand-back.
+
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and the Cloud E
@@ -828,6 +837,32 @@ the interface rulings).
 
 What changed: one lift machine in `packages/sim/src/lift`; lift banks, stairs, escalators and lobbies in the building kit (`packages/content/src/building/vertical.ts`, `packages/world/src/building/vertical.ts`); `LiftShafts` running cars on the client; `liftRows` and `LiftPanel` taking any building's plate; Tern House on Tower Quay; lifts and stairs added to the glass tower, apartment tower, block, car park and terminal; night rooms fixed (the interior material was stuck at noon).
 Who it serves: Lane 20 (mall lifts and escalators), Lanes 26 and 27 (towers, Studio 12A on floor 12), Lane 1 (terminal), Lane 17 (people riding them, through `callLift`), Lane 2 (placing Tern House).
+
+## Lane 24b — Nosy's engine on the Anthropic API (cloud B), 14 December, late night
+
+Read in full: `CLAUDE.md`, the cloud B common brief, `docs/design/COPILOT.md`, the
+knowledge layer (`packages/sim/src/copilot/`, `packages/content/src/copilot/`), Lane
+24 in `docs/LANES.md`, the navigation registry (`packages/sim/src/navigation/`),
+`docs/DEPLOY.md`, `docs/design/ADMIN.md` §4 from the integration branch and its
+staff migration, and Lane 24's in-progress sheet on `lane24-copilot` (to match its
+seams, not to edit it).
+
+- **Ownership.** `packages/copilot` (server only), `api/copilot.ts`, the wire
+  contract `packages/shared/src/copilot.ts`, the engine numbers
+  `packages/content/src/copilot/engine.ts`, the client seam
+  `apps/client/src/copilot/api.ts`, migration `20261214190000_roomate_copilot_controls.sql`.
+- **Deliverables.** `CopilotProvider` with knowledge-only and Anthropic providers;
+  read-only tools over real data; checked replies; the streamed, zod-validated,
+  rate-limited route on Vercel; kill switch and usage view for the admin panel; the
+  guard that keeps the key out of the client.
+- **Dependencies.** The founder's `ANTHROPIC_API_KEY` in Vercel (he pastes it); Lane
+  24 wires the sheet to `askNosy`; Lane 6 builds the admin screen on the two staff
+  functions; the brand bible when it merges.
+- **Testing duty.** Every promise has a test with the model mocked; no test calls the
+  API. SQL checks run against a real Postgres.
+- **Visual-quality duty.** No screen of its own. Every line it can show is content or a
+  checked model line in Nosy's voice; the sheet's look stays Lane 24's.
+- **First task.** The engine end to end with a mocked provider. Done in this hand-back.
 
 ## Lane 20 — The mall (14 December 2026, late night, cloud A)
 

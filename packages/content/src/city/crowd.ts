@@ -335,7 +335,17 @@ export const CROWD = {
    * reported 48 and 96. Corrected here against the real clock: the
    * conclusion held, the figures did not.)
    */
-  population: 600,
+  /*
+   * Cut to 210 from 600 on 14 December, on the founder's word: "don't make
+   * it crowded in street no much characters and stuffs... make it organized
+   * neat street". A handful of passers-by per view, spaced out, somebody at
+   * a table, a keeper at a door; the hour curve keeps its shape, and busy
+   * moments stay local and short. Measured per street view in
+   * `packages/world/src/district/crowdSpacing.test.ts`: on average one to
+   * two people within twelve metres of a door, at most fourteen at the
+   * busiest stall at six in the evening.
+   */
+  population: 210,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -367,7 +377,7 @@ export const CROWD = {
   pace: { stroll: 0.82, hurry: 1.42 },
   /** Standing at a stall, waiting your turn. */
   queue: {
-    maxLength: 5,
+    maxLength: 3,
     spacingMetres: 1.3,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
@@ -383,8 +393,29 @@ export const CROWD = {
    * somewhere of their own within `idleTurnRadians` of their routine's way.
    */
   spacing: {
+    /** Between two people standing still, centre to centre. */
     minGapMetres: 1.5,
-    passes: 12,
+    /**
+     * Between a walker and anybody else, and between anybody and a person
+     * at a fixed post (a keeper, somebody seated). Two shoulders and a
+     * little air: people pass closer than they stand, and a pavement is
+     * two and a half metres wide.
+     */
+    passingGapMetres: 0.8,
+    /**
+     * Most rounds of pushing apart a tick. Each round stops early once
+     * nobody is too close, so a quiet street pays for one.
+     */
+    passes: 6,
+    /**
+     * Most rounds of the preferred spacing (`spaceOut`). Fewer than `passes`:
+     * it is a target eased towards at walking pace, so a gap it leaves for
+     * next tick costs nothing anybody can see, and `passes` of the kept
+     * spacing after it is what guarantees the gap.
+     */
+    preferencePasses: 3,
+    /** Most rounds of the final separation, after the stalls have had their say. */
+    settlePasses: 8,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -404,22 +435,49 @@ export const CROWD = {
     partSkewRadians: 1.2,
   },
   /**
-   * How many people may stand at one stop before the rest spread out.
+   * Where people stand once they get somewhere, and how many of them
+   * (`packages/sim/src/ai/crowd/posts.ts`).
    *
-   * The founder, 14 December: *"I don't want characters jammed packed in
-   * one area"*. Measured on Market Row at 13:00 before this: ten people
-   * stood within three metres of the coffee stall, sixteen in one 8 m
-   * square, and 85 of 283 people on the street had four others within
-   * three metres. A stall serves a few at a time; whoever else came for it
-   * browses the frontage either side, a window's width apart, the way
-   * people wait their turn in a real street (`stationCap.ts`).
+   * Posts run along the pavement either side of a station's door,
+   * `spacingMetres` apart: wider than `spacing.knotMetres`, so a row of
+   * window-shoppers reads as strangers who each stopped for their own
+   * reason rather than a knot turning in to talk, and wider than the three
+   * metres a clump is measured over. `capacity` is how many stand outside
+   * a station of each kind; anybody past it has gone inside. Homes and
+   * workplaces are indoor stops and nobody stands outside them.
+   *
+   * Measured on Market Row at eight in the morning before posts: nineteen
+   * people on the coffee stall, sixteen on one shop step. Lane 3 measured
+   * the same jam at 13:00 (ten within three metres of the coffee stall,
+   * sixteen in one 8 m square, 85 of 283 with four others within three
+   * metres) and built a cap of its own (`stationCap`, 14 December); this
+   * is the one system now, and keeps that cap's reach limit.
    */
-  stationCap: {
-    perKind: { market: 2, errand: 2, green: 3, home: 1, work: 1 },
-    /** How far apart along the pavement the overflow stands. */
-    pitchMetres: 2.4,
-    /** The furthest along the frontage anybody is sent, either way. */
+  posts: {
+    spacingMetres: 2.8,
+    /**
+     * A post is free only if no other post, at any station, is nearer than
+     * this share of `spacingMetres`: stalls stand side by side and their
+     * posts share a pavement.
+     */
+    clearShare: 0.95,
+    /** How many slots past the cap a newcomer looks along for a free one, as a multiple of it. */
+    searchFactor: 2,
+    /** The furthest along the frontage from its station anybody's post is, either way (Lane 3's reach). */
     reachMetres: 16,
+    /**
+     * Somebody paused on their way (a kerb, a window) lines up back along
+     * the way they came, this far behind whoever paused there first: a
+     * little more than `spacing.minGapMetres`, so the spacing pass leaves
+     * the line alone. At most `waitLine` deep; anybody after that stands
+     * where they are.
+     */
+    waitSpacingMetres: 1.6,
+    waitLine: 3,
+    capacity: { home: 0, work: 0, market: 2, green: 2, errand: 1 } satisfies Record<
+      StopKind,
+      number
+    >,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {

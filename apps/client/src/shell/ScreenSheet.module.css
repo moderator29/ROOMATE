@@ -26,7 +26,7 @@
     color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 100%
   );
   cursor: pointer;
-  animation: fade var(--dur-slow) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
 .rail {
@@ -66,10 +66,26 @@
   border-left: 1px solid color-mix(in srgb, var(--c-cream) 12%, transparent);
   box-shadow: -24px 0 48px -16px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
   backdrop-filter: blur(10px);
-  animation: enter var(--dur-slow) var(--ease) both;
+  animation: enter var(--motion-enter) var(--ease-enter) both;
 }
 
 /* On a phone a wide sheet is still at most 62%: the world keeps its third. */
+/* The sheet's grain: a few per cent of light noise, so it reads as a
+   material rather than a flat fill. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: var(--grain-strength);
+  mix-blend-mode: overlay;
+}
+
+.sheet > * {
+  position: relative;
+}
+
 .wide {
   width: min(62%, 560px);
 }

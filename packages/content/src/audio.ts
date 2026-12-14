@@ -103,6 +103,9 @@ export const AUDIO_LEVELS = {
   stepTileRun: 0.2,
   stepRugWalk: 0.14,
   stepRugRun: 0.17,
+  /* Barefoot pads (the default: raccoons go barefoot) and slippers. Ours. */
+  stepBare: 0.3,
+  stepSlipper: 0.24,
 
   // --- The beds. Noticed when they change, not while they play.
   toneRoom: 0.3,
@@ -166,6 +169,46 @@ export const AUDIO_LEVELS = {
   toneWard: 0.3,
   monitorBeep: 0.16,
   callChime: 0.3,
+
+  /*
+   * --- The night's own layers (SOUND.md §5): the city a long way off, the
+   * street lamps' buzz, a siren streets away. Ours, synthesised.
+   */
+  /*
+   * --- Buildings that go up: the lift in its shaft, the escalators, the
+   * atrium of a mall or a tower. Ours, synthesised.
+   */
+  /* --- Vehicles: one engine loop per kind of power, and a horn. Ours. */
+  engineSmall: 0.3,
+  engineCar: 0.32,
+  engineDiesel: 0.34,
+  bikeFreewheel: 0.22,
+  hornCar: 0.4,
+
+  liftRide: 0.22,
+  /** A world notice (rent due, a shop closing): ours, synthesised. */
+  noticeChime: 0.34,
+  escalatorHum: 0.2,
+  toneAtrium: 0.3,
+
+  toneNightCity: 0.34,
+  toneWind: 0.3,
+  toneWalla: 0.3,
+  lampHum: 0.1,
+  sirenFar: 0.2,
+
+  /*
+   * --- The clubs' music, four stems each, written by us
+   * (`tools/audio/club-stems.ts`). World sound: it comes from speakers.
+   */
+  clubDeepDrums: 0.42,
+  clubDeepBass: 0.42,
+  clubDeepChords: 0.34,
+  clubDeepTop: 0.26,
+  clubAirDrums: 0.34,
+  clubAirBass: 0.34,
+  clubAirChords: 0.3,
+  clubAirTop: 0.24,
 } as const satisfies Record<string, number>;
 
 export type AudioLevelName = keyof typeof AUDIO_LEVELS;
@@ -191,6 +234,8 @@ export const AUDIO_PITCH_SPREAD = {
   stepTileRun: 0.1,
   stepRugWalk: 0.08,
   stepRugRun: 0.1,
+  stepBare: 0.1,
+  stepSlipper: 0.1,
   typing: 0.06,
   scrub: 0.08,
 } as const satisfies Partial<Record<AudioLevelName, number>>;

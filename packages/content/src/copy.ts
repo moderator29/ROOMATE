@@ -75,6 +75,9 @@ export const SHELL_COPY = {
   'home.slogan': 'Slow is smooth. Smooth is fast.',
   'home.banner.line': 'Flat 3B is still standing.',
   'home.banner.sub': 'Four raccoons, one kitchen, rent every week.',
+  'home.xp': '{into} / {span} XP',
+  'home.row.look.title': 'Change your look',
+  'home.row.look.subtitle': 'Fur, face and what you wear',
   'home.player.unnamed': 'New roommate',
 
   // Tabs
@@ -396,6 +399,7 @@ export const SHELL_COPY = {
   'rotate.art': 'A phone turning on its side',
 
   // Settings: how you hold it, and what the camera does
+  'settings.view.heading': 'View',
   'settings.screen.heading': 'Screen',
   'settings.orientation.label': 'How you hold it',
   'settings.orientation.sideways': 'Sideways',

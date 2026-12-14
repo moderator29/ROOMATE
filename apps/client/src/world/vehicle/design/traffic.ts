@@ -90,7 +90,7 @@ function bake(design: VehicleDesign, detail: Detail): Map<Surface, BufferGeometr
     const slot = mesh.name as Slot;
     const surface = slot in SURFACE_OF ? SURFACE_OF[slot] : 'body';
     if (surface === null || surface === undefined) return;
-    const source = mesh.geometry as BufferGeometry;
+    const source = mesh.geometry;
     const g = (source.index === null ? source.clone() : source.toNonIndexed()).applyMatrix4(
       mesh.matrixWorld,
     );
@@ -264,7 +264,7 @@ export class TrafficField {
 
   dispose(): void {
     this.group.traverse((o) => {
-      if (o instanceof InstancedMesh) o.geometry.dispose();
+      if (o instanceof InstancedMesh) (o.geometry as BufferGeometry).dispose();
     });
     for (const material of Object.values(this.materials)) material.dispose();
     this.group.removeFromParent();

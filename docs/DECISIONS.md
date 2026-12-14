@@ -2249,3 +2249,11 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+
+## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
+
+- **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
+- **Lanes 31 and 32 build 17 of the 21 new recommendations** (80%, as he asked). The four left out depend on places not yet built.
+- **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
+- **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
+- **Story mode is skippable.**

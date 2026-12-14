@@ -6,6 +6,92 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
+
+Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,
+`sim/road/`, `world/road/`. Harness: `/roads.html?view=junction|crossing|residential&hour=&wet=1`.
+Screens: `docs/screens/roads/`.
+
+**Group 1: surfaces, markings, kerbs and pavements**
+
+- [x] `docs/design/ROADS.md` (classes, construction, junction rule, markings,
+      materials hook, wet, light pools, signal contract, deck generator, planting
+      slots, per-district sections, adapter). Implemented.
+- [x] Road classes and construction as data (`content/road/`). Tested
+      (`layout.test.ts` "road classes").
+- [x] Signal phases as a pure function of time, shared with Lane 12
+      (`sim/road/signal.ts`). Tested (`signal.test.ts`).
+- [x] Layout: junction footprints from kerb arcs, kerb runs, crossings, paint
+      (centre, lane, edge, stop, give-way, zebra, arrows, cycle lanes, medians).
+      Tested (`layout.test.ts`), shot (`docs/screens/roads/junction-*.jpg`).
+- [x] Kerb profile with bevel, gutter, dropped kerbs with ramps, tactile
+      paving, footway slabs following the kerb, verges, planted medians. Tested,
+      shot (`junction-day-*`, `residential-day-*`).
+- [x] Generated PBR materials (asphalt with patches, tracks and stains; slabs;
+      granite; tactile; grass) behind `setRoadMaterialSet`. Tested
+      (`roadTextures.test.ts`), shot.
+- [x] Wet response (darker, smoother, puddles, sky in the wet) and lamp pools
+      with long wet reflections. Shot (`*-wet-*`, `*-night-*`).
+- [x] Streetlights by class, placed by rule. Shot.
+- [ ] Needs improvement: streetlights are simple primitives; an approved CC0
+      lamp mesh (via the coordinator and Lane 33) or a finer model of our own.
+- [ ] Needs improvement: generated textures stand in for Lane 2's CC0 sets
+      (KTX2, Lane 23). Hook ready.
+
+**Group 2: drains, edges and estate roads (next)**
+
+- [ ] Gullies every 20 to 30 m on the low side, manholes, inset plaza drains.
+- [ ] Driveways and dropped kerbs; parking bays and loading zones; box hatching.
+- [ ] Estate roads for the residential showcase: curved roads, cul-de-sac
+      turning heads, gated entries with a guardhouse slot, driveways.
+
+**Group 3: furniture and signals**
+
+- [ ] Signal poles and mast arms showing `signalAt`; push buttons; signs
+      (pictograms and numerals); bus shelters; bollards; benches; bins;
+      utility cabinets; bike racks; planters and tree-pit slots (Lane 28);
+      railings. Cars on the road with wheels down (Lane 12's set).
+
+**Group 4: bridges and the elevated road** on the deck generator shared with
+Lane 14 (R-43). **Group 5: roundabouts.**
+
+**Old-look leftovers in the street (owner Lane 21 unless named)**
+
+- [ ] Needs improvement: `packages/world/src/district/kit.ts` `streetParts`
+      draws each carriageway as one flat box, paint as boxes, pavements as one
+      kerbed slab per block. Replace with `<RoadKit>` through the adapter in
+      ROADS.md §12. Owner: Lane 21 (adapter), Lane 2 (layout files).
+- [ ] Needs improvement: `world/DistrictView.tsx` and `StreetScene.tsx` draw the
+      ground with `meshLambertMaterial` and the shared grain map; no PBR, no wet.
+      Owner: Lane 2 (pipeline), Lane 21 (road part).
+- [ ] Needs improvement: `content/city/street-furniture.ts` sizes furniture to
+      the old 1.31 m townsperson scale (`BUILD_SCALE`), not true metres; blank
+      sign faces. Owner: Lane 21 (furniture group), with Lane 3's scale table.
+- [ ] Needs improvement: `world/streetSurface.ts` maps footsteps by the old
+      district surface test; it should read the road kit's footway and
+      carriageway. Owner: Lane 21 with Lane 16.
+- [ ] Needs improvement: `world/InstancedParts.tsx` lamp heads and light pools
+      (`lightPools` in `packages/world`) are flat discs; the kit's road lights
+      replace them. Owner: Lane 21.
+- [ ] Needs improvement: `world/transit/lanes.ts` sets traffic lanes from the
+      old street width; it should read the kit's band offsets. Owner: Lane 12.
+
+## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
+
+| Item                                                                                            | Status                     | Evidence                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Maker looks keyed by Lane 11's makers (`content/vehicle/makerLooks.ts`)                         | Tested                     | `packages/content/src/vehicle/makerLooks.test.ts` (one look per bible maker; no real maker or model name) |
+| Data contract `docs/design/VEHICLE-CONTRACT.md`                                                 | Draft, handed to Lane 30   | the file                                                                                                  |
+| Car specs and anchors (`content/vehicle/models/`)                                               | Tested                     | `models/models.test.ts`                                                                                   |
+| Procedural builder, three LODs (`world/vehicle/design/`)                                        | Tested                     | `design/build.test.ts` (budgets, tyres on road, outward faces)                                            |
+| Halcyra Nocturne (luxury saloon), Halcyra Ledger (executive), procedural hero-distance          | Needs improvement          | showroom shots in `docs/screens/vehicles/`; surfaces still soft, greenhouse to refine                     |
+| Showroom harness `vehicles.html`                                                                | Implemented                | `?model=&view=&light=&angle=`                                                                             |
+| Maker identity kit: `dressVehicle`, badges, signatures, masks, paint coats, plates, upholstery  | Tested                     | `identity/dress.test.ts`; `docs/screens/vehicles/lane19-identity-*.jpg`                                   |
+| Traffic models: mid/far LODs, instanced stand-ins, a street of 20+ cars by day, night and wet   | Not started                | next item                                                                                                 |
+| Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                                       |
+| Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                                               |
+| Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                                                  |
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.
@@ -302,14 +388,64 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       Loop's own screen now uses the same whole-minute rule and a test holds
       them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
       Lane 15 in TRAIN.md §11.3.
-- [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
-      machines, boards showing real departures, gates, platforms with edge
-      markings, seats with people, a train that arrives, opens, boards, departs,
-      and its interior — **Not started** (Lane 14).
-- [ ] 4. The Glide on a viaduct from Riverside Central to the airport district —
-      **Not started** (Lane 14; the airport door from Lane 1).
-- [ ] 5. Bus stops, shelters and the bus station on the network (bus models from
-      Lane 12); the pier and the two ferries — **Not started** (Lane 14).
+- [x] 2a. Tailway stops supplied to Lane 15's registry as `NavStop`s
+      (`tailwayNavStops`), listed until their district is a place; Block Gate
+      moved off the centre line of `street-e2` onto its north pavement —
+      **Tested** (Lane 14, 14 Dec). Evidence: `navStops.test.ts`,
+      `rail.test.ts` "stands Block Gate on the pavement".
+- [x] 3. Riverside Central at the new level in the `rail.html` harness
+      (`apps/client/src/world/rail/`, measured in `content/rail/station.ts`):
+      glass hall with a curved pale roof and timber soffit oversailing the street,
+      the name in metal letters, three lit entrances; forecourt with slabs, kerb,
+      tactile crossing, bollards, planters, trees, benches, bins, lamps, signage
+      pillar, taxi rank, bus station canopy; concourse with four ticket machines,
+      office windows, the live main board, clock, benches, kiosk, help point, CCTV,
+      lost property, eight gates and a wide gate, stairs and lift to the subway;
+      two island platforms with tactile edges, safety lines, canopies, shelters,
+      benches, screens showing their own departures, number signs, mirrors, stop
+      markers; ballasted track with overhead wires between tunnel portals; four
+      trains driven by the platform show (arrive, doors, board, close, leave), with
+      interiors; seated and standing people — **Implemented** (Lane 14, 14 Dec).
+      Evidence: `docs/screens/rail/` day and night at four sizes;
+      `apps/client/src/world/rail/station.test.ts`. Needs improvement: CC0 or
+      approved models for the train, machines and benches (through Lane 33), the
+      Glide and Express platforms on the upper deck (item 4), real blocks round it
+      (Lanes 10 and 2), Lane 1's people system.
+      **Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
+      no screen is not done"), in order:**
+
+- [ ] Q1. Riverside Central at full detail: platform, gates, ticket machines, boards,
+      benches, people — **In progress** (Lane 14; item 3 above is its first pass).
+      Next: close detail crops, approved models through Lane 33 for the train,
+      machines and benches, signage on Lane 25's identity.
+- [ ] Q1b. Lane 2's layout facts (14 Dec): districts renamed Linden Gate and
+      Riverside Airport — **Implemented**; Riverside Central at (180, 0) — already so;
+      `content/transit/routes.ts` to read Market Row's new arrival point outside
+      Number 14 and keep Block Gate on the pavement — **Blocked** until Lane 2's
+      anchors merge into `claude/cloud-a-city`; then the line paths follow the twelve
+      districts of `content/city/riverside-layout.ts` (3600 by 2400) — **Blocked**,
+      same merge (Lane 14).
+- [ ] Q2. Riding the train: board at the doors, an interior with seats and windows
+      that show the city passing, the next-stop diagram, arrive and step off —
+      **Not started** (Lane 14, with Lane 3 for sit and hold).
+- [ ] Q3. A ticket screen on the v2 kit and Lane 25's parts, paid through the Jar
+      (`quoteTailwayTicket`, `buyTailwayTicket`), reachable at the machines in normal
+      play, with the server intents `rail.quote` and `rail.buy` — **Not started**.
+- [ ] Q4. The map tie-in with Lane 15: stations in the registry (done:
+      `tailwayNavStops`) and `planJourneys` driving the map's transport options —
+      **In progress** (Lane 14 supplies, Lane 15 swaps the call).
+- [ ] Q5. The Glide on a viaduct (the R-43 deck generator shared with Lane 21) to
+      Airport Terminal at Lane 1's `AIRPORT_RAIL_DOOR` — **Not started**.
+- [ ] Q6. Night service: last trains, the night bus, the lit station, boards that say
+      when service resumes — **Not started** (sim side done).
+- [ ] Q7. Bus stops, shelters with live panels and the bus station on the network
+      (Lane 12's bus models or a clean stand-in) — **Not started**.
+- [ ] Q8. The pier and the two ferries — **Not started**.
+- [ ] Q9. The station lift and the subway stairs work: call, doors, panel, moving
+      car, chime; stairs the player walks down to the platforms (founder ruling
+      "every building works") — **Not started**.
+- [ ] Q10. Every other station on the kit (interchange, local, elevated halt) —
+      **Not started**.
 
 **Leftovers found in the area (Needs improvement):**
 
@@ -334,6 +470,12 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
   (owner: Lane 14, when the coast city is built).
 - The Loop's coach has no shelter or timetable panel at its kerbs in the
   world; its kerbs are pins (owner: Lane 14, item 5).
+- Other Loop kerbs sit in the road or inside a block when checked against the
+  generated street centre lines: Crate Steps (3 m from `street-e2`, 2 m from
+  `street-n2`, in the junction), Works End (on `street-n2`'s centre line and
+  inside a block row), Long Room Gate (1 m from `street-e2`'s centre), Hall
+  Steps (inside a block). Moved to their pavements with item 5's shelters
+  (owner: Lane 14, item 5).
 - No station, stop, pier, track or train exists in the 3D world today
   (owner: Lane 14, items 3 to 5).
 
@@ -887,6 +1029,37 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 | Every shop sign | Flat name boards drawn in `VenueCounters.tsx`                                                                      | No brand mark, no lit letters, no blade signs; nothing glows at night                                   | Lane 11                                           |
 
 ---
+
+## Lane 20 — The mall (owner: Lane 20, cloud A; 14 December 2026, late night)
+
+Design: `docs/design/MALL.md`. Harness: `apps/client/mall.html` (`?view=`, `?hour=`,
+`?panel=off`). Screens: `docs/screens/mall/`.
+
+- [x] **MALL.md** — Implemented. Research, references, plan, moving parts, budget,
+      Lane 9's study folded in.
+- [x] **Layout data** (`packages/content/src/mall/`) — Tested
+      (`packages/content/src/mall/mall.test.ts`).
+- [x] **Escalator and lift rules** (`packages/sim/src/mall/`, pure) — Tested
+      (`packages/sim/src/mall/mall.test.ts`).
+- [x] **Shell: entrances, three-floor atrium, galleries, bridges, balustrades,
+      skylight, escalators moving, lifts riding P1 to 2 with doors and indicators** —
+      Tested (`apps/client/src/world/mall/plan.test.ts`; screenshots
+      `docs/screens/mall/*`).
+- [ ] **Shop units filled with Lane 11's brands** (signs, fit-outs, stock, tills
+      through the wallet) — Not started; blocked on Lane 11's brand bible for names.
+- [ ] **Food court and cinema lobby** — Not started.
+- [ ] **Services**: toilets inside, information desk, directory totems, hanging
+      signs, level plates, bins, wet-floor signs, ATMs, lockers, CCTV, extinguishers —
+      Not started.
+- [ ] **People**: security, cleaners, desk clerk, shop staff, customers via Lane 1's
+      people-in-a-place system — Not started; blocked on Lane 1.
+- [ ] **Parking link** to Lane 10's car park from the P1 lobby — In progress (lobby
+      and lifts built; car park is Lane 10's).
+- [ ] **Placed in Tower Quay and registered** in Lane 15's registry — Blocked on
+      Lane 11 / Lane 2 placing the plaza complex (no Tower Quay place yet).
+- [ ] **Needs improvement:** foliage is lumps, not leaf cards (owner Lane 28's
+      planting kit); light is not baked (owner Lane 23, R-41); the outside of the
+      west glass is a stand-in plaza (owner Lane 11).
 
 ## Lane 15 — Map and navigation (owner: Lane 15; survey 14 Dec 2026, late night)
 

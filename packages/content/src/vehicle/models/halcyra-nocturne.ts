@@ -1,0 +1,117 @@
+/**
+ * Halcyra Nocturne: the luxury saloon (Lane 19).
+ *
+ * A long bonnet, a formal three-box glasshouse with a closed rear pillar,
+ * a short, high boot and big wheels pushed to the corners. The feeling is
+ * a quiet arrival at night: a thin blade of light at each corner, a wide
+ * low lattice grille, chrome round the windows. Measured as a full-size
+ * saloon: 5.18 m long, 1.92 m wide, 1.49 m high, a 3.10 m wheelbase.
+ */
+
+import type { VehicleDesign } from './types.js';
+
+export const HALCYRA_NOCTURNE: VehicleDesign = {
+  id: 'halcyra-nocturne',
+  maker: 'halcyra',
+  name: 'Nocturne',
+  category: 'luxury-saloon',
+  blurb: 'The back seat is the best seat. The driver disagrees.',
+  driverSide: 'left',
+  dims: {
+    lengthM: 5.18,
+    widthM: 1.92,
+    heightM: 1.49,
+    frontAxleZ: 1.61,
+    wheelbaseM: 3.1,
+    trackM: 1.635,
+    wheelRadiusM: 0.365,
+    rimRadiusM: 0.258,
+    tyreWidthM: 0.255,
+    archGapM: 0.035,
+  },
+  body: {
+    shoulder: [
+      [2.59, 0.7],
+      [2.575, 0.755],
+      [2.54, 0.795],
+      [2.45, 0.82],
+      [2.2, 0.85],
+      [1.6, 0.9],
+      [1.05, 0.94],
+      [0, 0.965],
+      [-1, 0.985],
+      [-1.72, 0.998],
+      [-2.2, 1.002],
+      [-2.42, 0.995],
+      [-2.52, 0.96],
+      [-2.57, 0.9],
+      [-2.59, 0.82],
+    ],
+    floor: [
+      [2.59, 0.36],
+      [2.575, 0.29],
+      [2.54, 0.25],
+      [2.45, 0.225],
+      [2.3, 0.205],
+      [1, 0.205],
+      [-1, 0.205],
+      [-2.2, 0.24],
+      [-2.45, 0.29],
+      [-2.55, 0.34],
+      [-2.59, 0.42],
+    ],
+    plan: [
+      [2.59, 0.7],
+      [2.575, 0.8],
+      [2.55, 0.86],
+      [2.48, 0.905],
+      [2.3, 0.935],
+      [2.0, 0.952],
+      [1.6, 0.958],
+      [0, 0.96],
+      [-1.5, 0.96],
+      [-2.2, 0.94],
+      [-2.4, 0.905],
+      [-2.5, 0.86],
+      [-2.56, 0.79],
+      [-2.59, 0.68],
+    ],
+    lowerSquareness: 7,
+    upperSquareness: 3.2,
+    waist: 0.72,
+    tuck: 0.08,
+    crownM: 0.03,
+    archLip: 'none',
+  },
+  cabin: {
+    cowlZ: 1.05,
+    screenTopZ: 0.02,
+    roofRearZ: -0.95,
+    tailZ: -1.72,
+    roofY: 1.49,
+    roofDropM: 0.025,
+    roofHalfWidthM: 0.64,
+    sillInsetM: 0.035,
+    pillars: [
+      { z: -0.2, widthM: 0.1 },
+      { z: -1.08, widthM: 0.05 },
+    ],
+    rearQuarter: 'paint',
+    floorY: 0.32,
+    windowTrim: 'chrome',
+  },
+  lamps: {
+    head: { x: 0.86, y: 0.69, widthM: 0.44, heightM: 0.11 },
+    tail: { x: 0.85, y: 0.88, widthM: 0.46, heightM: 0.1 },
+    tailBar: true,
+    grille: { halfWidthM: 0.36, bottomY: 0.42, topY: 0.66 },
+    intake: { halfWidthM: 0.62, bottomY: 0.25, topY: 0.3 },
+    plateFrontY: 0.35,
+    plateRearY: 0.64,
+  },
+  seats: [
+    { z: -0.05, kind: 'pair' },
+    { z: -0.98, kind: 'pair' },
+  ],
+  doors: { seams: [1.16, -0.22, -1.05], opening: 'swing' },
+};

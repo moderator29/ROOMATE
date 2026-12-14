@@ -7025,6 +7025,11 @@ Queue, in order:
       `arch/ref-modern-villa-evening`, light count per tier in the cost JSON.
 - [ ] **9. W-18 street sections by district.** Seven sections built from data.
       Proof owed: the W-01 street frame in each district, side by side.
+- [ ] **9b. Street neutrals for the material pass.** Correct the nine hexes of
+      `STREET_NEUTRALS` in Lane 34's `packages/content/src/materialPass.ts` to the
+      district palettes, once it reaches this branch. Proof: the corrected set
+      beside `RECS_SURFACES`' road and paving colours, and a vitest that each is
+      within a set distance of its district's surface.
 - [ ] **10. The harness on five real places.** The Mend, the corner-shop street,
       Flat 3B, Green Crate, The Long Night; sheets in
       `docs/screens/lane31-recs/review/`.

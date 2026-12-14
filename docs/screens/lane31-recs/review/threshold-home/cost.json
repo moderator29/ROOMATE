@@ -59,7 +59,7 @@
       "missing": null,
       "cost": {
         "calls": 32,
-        "triangles": 188115,
+        "triangles": 188259,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -75,11 +75,11 @@
       "file": "street-day.jpg",
       "missing": null,
       "cost": {
-        "calls": 32,
-        "triangles": 188115,
-        "geometries": 31,
+        "calls": 31,
+        "triangles": 187539,
+        "geometries": 30,
         "textures": 14,
-        "textureBytes": 8830972,
+        "textureBytes": 8825511,
         "lights": 3
       },
       "voidShare": 0,
@@ -93,7 +93,7 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 187207,
+        "triangles": 187351,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -110,7 +110,7 @@
       "missing": null,
       "cost": {
         "calls": 28,
-        "triangles": 176744,
+        "triangles": 176888,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -127,14 +127,14 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 187207,
+        "triangles": 187351,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
         "lights": 3
       },
       "voidShare": 0,
-      "flatShare": 0.14745139762065965
+      "flatShare": 0.14749975819711772
     },
     {
       "shot": "close-track",
@@ -144,14 +144,14 @@
       "missing": null,
       "cost": {
         "calls": 28,
-        "triangles": 187195,
+        "triangles": 187339,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
         "lights": 3
       },
       "voidShare": null,
-      "flatShare": 0.09439984524615533
+      "flatShare": 0.09454492697552955
     },
     {
       "shot": "close-rail",
@@ -160,8 +160,8 @@
       "file": "close-rail-day.jpg",
       "missing": null,
       "cost": {
-        "calls": 28,
-        "triangles": 187195,
+        "calls": 29,
+        "triangles": 188211,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -178,7 +178,7 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 187207,
+        "triangles": 187351,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -195,7 +195,7 @@
       "missing": null,
       "cost": {
         "calls": 32,
-        "triangles": 188115,
+        "triangles": 188259,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -212,7 +212,7 @@
       "missing": null,
       "cost": {
         "calls": 32,
-        "triangles": 188115,
+        "triangles": 188259,
         "geometries": 31,
         "textures": 14,
         "textureBytes": 8830972,
@@ -229,14 +229,14 @@
       "missing": null,
       "cost": {
         "calls": 33,
-        "triangles": 188311,
+        "triangles": 188419,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": 0,
-      "flatShare": 0.4804139665344811
+      "flatShare": 0.47997872134635844
     },
     {
       "shot": "street",
@@ -246,14 +246,14 @@
       "missing": null,
       "cost": {
         "calls": 33,
-        "triangles": 188311,
+        "triangles": 188419,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": 0,
-      "flatShare": 0.12602766224973402
+      "flatShare": 0.1260760228261921
     },
     {
       "shot": "follow",
@@ -263,14 +263,14 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 187403,
+        "triangles": 187511,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": 0,
-      "flatShare": 0.07167037431086179
+      "flatShare": 0.07186381661669407
     },
     {
       "shot": "entrance",
@@ -280,14 +280,14 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 186683,
-        "geometries": 30,
+        "triangles": 177048,
+        "geometries": 31,
         "textures": 16,
-        "textureBytes": 8825511,
+        "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": 0,
-      "flatShare": 0.3301576554792533
+      "flatShare": 0.3296740497146726
     },
     {
       "shot": "interior",
@@ -296,15 +296,15 @@
       "file": "interior-dusk.jpg",
       "missing": null,
       "cost": {
-        "calls": 28,
-        "triangles": 176220,
-        "geometries": 30,
+        "calls": 30,
+        "triangles": 187511,
+        "geometries": 31,
         "textures": 16,
-        "textureBytes": 8825511,
+        "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": 0,
-      "flatShare": 0.08932198471805784
+      "flatShare": 0.05991875423155044
     },
     {
       "shot": "close-track",
@@ -314,14 +314,14 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 186683,
+        "triangles": 186791,
         "geometries": 30,
         "textures": 16,
         "textureBytes": 8825511,
         "lights": 9
       },
       "voidShare": null,
-      "flatShare": 0.06905890318212593
+      "flatShare": 0.0506818841280588
     },
     {
       "shot": "close-rail",
@@ -331,14 +331,14 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 187391,
+        "triangles": 187499,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": null,
-      "flatShare": 0.08801624915368991
+      "flatShare": 0.10039655672695619
     },
     {
       "shot": "close-table",
@@ -348,14 +348,14 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 188263,
+        "triangles": 187511,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
         "lights": 9
       },
       "voidShare": null,
-      "flatShare": 0.1015572105619499
+      "flatShare": 0.06755972531192572
     },
     {
       "shot": "street",
@@ -364,8 +364,8 @@
       "file": "street-dusk-phone-small.jpg",
       "missing": null,
       "cost": {
-        "calls": 30,
-        "triangles": 187403,
+        "calls": 33,
+        "triangles": 188419,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
@@ -382,7 +382,7 @@
       "missing": null,
       "cost": {
         "calls": 33,
-        "triangles": 188311,
+        "triangles": 188419,
         "geometries": 31,
         "textures": 16,
         "textureBytes": 8830972,
@@ -399,7 +399,7 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 187403,
+        "triangles": 187511,
         "geometries": 31,
         "textures": 17,
         "textureBytes": 8830972,
@@ -416,7 +416,7 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 187403,
+        "triangles": 187511,
         "geometries": 31,
         "textures": 17,
         "textureBytes": 8830972,
@@ -433,7 +433,7 @@
       "missing": null,
       "cost": {
         "calls": 29,
-        "triangles": 187391,
+        "triangles": 187499,
         "geometries": 31,
         "textures": 17,
         "textureBytes": 8830972,
@@ -450,7 +450,7 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 188263,
+        "triangles": 188371,
         "geometries": 31,
         "textures": 17,
         "textureBytes": 8830972,
@@ -467,7 +467,7 @@
       "missing": null,
       "cost": {
         "calls": 30,
-        "triangles": 187403,
+        "triangles": 187511,
         "geometries": 31,
         "textures": 17,
         "textureBytes": 8830972,

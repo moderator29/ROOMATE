@@ -262,8 +262,12 @@ export function buildRoom(def: ThresholdDef): RoomBuild {
   for (let x = 0.9; x < w; x += 1.3) {
     for (let z = 0.9; z < d; z += 1.3) {
       /* The fitting glows on every tier; only the ones over the seats throw a card, or the floor washes out. */
-      parts.push(drum('metalDark', x, h - 0.012, z, 0.13, 0.012), drum('glowWarm', x, h - 0.02, z, 0.09, 0.01));
-      if (Math.abs(x - room.sofa.x) < 0.9 && z < 3) lights.push(lightSlot('soffit-downlight', x, h, z, 0));
+      parts.push(
+        drum('metalDark', x, h - 0.012, z, 0.13, 0.012),
+        drum('glowWarm', x, h - 0.02, z, 0.09, 0.01),
+      );
+      if (Math.abs(x - room.sofa.x) < 0.9 && z < 3)
+        lights.push(lightSlot('soffit-downlight', x, h, z, 0));
     }
   }
 

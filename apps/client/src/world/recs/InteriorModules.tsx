@@ -18,7 +18,10 @@ interface InteriorModulesProps {
   readonly night: number;
 }
 
-export function InteriorModules({ interiorId, night }: InteriorModulesProps): React.JSX.Element | null {
+export function InteriorModules({
+  interiorId,
+  night,
+}: InteriorModulesProps): React.JSX.Element | null {
   const parts = useMemo(
     () => thresholdsIn(interiorId).flatMap((def) => thresholdParts(def, 0).parts),
     [interiorId],

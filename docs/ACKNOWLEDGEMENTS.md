@@ -34,6 +34,38 @@ the founder's photo `boss-standing-on-ward-bed.jpg`.
   anchors, never on a bed or a table, checked by eye and by test.
 - **First task now:** `CAST-AT-WORK.md` and the rota data and rules (item 1).
 
+## Lane 23 — Performance and the asset pipeline (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules and
+every section from the high-gen reorganisation on), `docs/QUALITY-BAR.md`, the
+14 December sections of `docs/DECISIONS.md` (R-27, R-28, the 19:40 render
+foundation), and in
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md` §16
+"Performance and technical quality" and "15. Performance must not be sacrificed
+for appearance" line by line, with the rest skimmed. Also `docs/RESEARCH.md`
+"Budgets to keep" and "Device quality tiers", `docs/BUILD_SPEC.md` "Performance
+budgets" and `docs/FEEL.md` §6.
+
+- **Ownership:** `tools/perf/`, `apps/client/src/perf/`,
+  `packages/content/src/perf/`, `docs/perf/`; the first-load budget (R-27), the
+  asset intake script (R-28), district streaming, LODs and stand-ins, device tiers.
+- **Deliverables:** the budget harness every lane's gate reads; the first-load
+  test; the intake script; the LOD and stand-in system with a measured tier switch;
+  district streaming behind the travel transition.
+- **Dependencies:** Lane 1 for the travel transition streaming hides behind; Lanes
+  2, 10, 11, 12, 17, 19 and 21 as the importers and the owners of what the harness
+  finds over budget; Lane 16 for the licence-log conventions of the sound intake.
+- **Testing duty:** every check the harness makes has a unit test; real numbers are
+  recorded, never estimated by hand; typecheck, lint, format, tests and guards
+  through `tools/dev/heavy.sh` before every hand-back.
+- **Visual-quality duty:** LODs and stand-ins are shot near and far, by day and
+  night, at the four sizes, beside the references; a cheaper far object that reads
+  as a box at its distance is sent back. Performance never by making the near view
+  worse.
+- **First task now:** the budget harness and the first-load test, then the intake
+  script, the LOD system and streaming. No frame rate is ever claimed: this machine
+  has no GPU.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

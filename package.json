@@ -25,7 +25,10 @@
     "portraits": "tsx tools/portraits/render-portraits.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts",
     "meshy:extend": "tsx tools/meshy/extend-clips.ts",
-    "roster:crop": "tsx tools/roster/crop-roster.ts"
+    "roster:crop": "tsx tools/roster/crop-roster.ts",
+    "perf:budgets": "tsx tools/perf/budgets.ts",
+    "perf:first-load": "tsx tools/perf/first-load.ts",
+    "perf:render": "tsx tools/perf/render.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.38.0",

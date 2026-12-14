@@ -2242,6 +2242,20 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   spot or round stop inside a floor object. Why: the founder's photo of a raccoon
   standing on a ward bed.
 
+## 14 December 2026, late night: Lane 23, the budget harness and the first-load test
+
+- **Scene budgets per tier and kind live in `packages/content/src/perf/budgets.ts`.**
+  - What: draw calls, triangles, texture memory, geometry memory and script heap for `outdoor` and `interior` scenes at low, mid and high. Mid is the gate tier: outdoor 150 calls, 300,000 triangles, 150 MB textures; interior 120 calls, 220,000 triangles, 110 MB. Main-thread time per frame is reported and flagged above 12 ms on the measuring machine, never failed.
+  - Why: the 40-call street of `docs/FEEL.md` predates the high-gen look; the 19:40 ruling says the budget is re-measured per tier, not assumed. The numbers come from `docs/BUILD_SPEC.md` (heap, first load, script), `docs/RESEARCH.md` (texture memory, 150k to 250k street triangles on mid) and `docs/design/NIGHTLIFE.md` (140 and 120 calls). Raising one is a new dated line here.
+- **Draw calls and triangles count every pass of the frame** (the probe turns `renderer.info.autoReset` off while it samples). Shadow maps count toward texture memory; the framebuffer is listed apart because it follows the screen.
+- **The scene harness measures the dev server.** The `?at=` instrument that stands a raccoon in a place is dev-only (`placeStore.ts`), and walking there under software rendering takes minutes. Draw calls, triangles and memory are the same in both builds; script time and heap read higher in dev, and `docs/perf/BUDGETS.md` says so.
+- **The first load is a cold session, measured, not summed from files.** The production build under `vite preview`, a fresh Chromium with an empty cache and service workers blocked, one tab: title, character studio, the flat. Each file is counted once, as a compressing host serves it (brotli for text, the file itself for media). Over 8 MB fails. The first screen's script (450 KB) is reported, not failed, until the title stops preloading the game chunks.
+- **CI gains a "Performance budgets" job.** The first load gates. The two CI scenes are measured and uploaded but do not fail the job yet, because Market Row was over its triangle budget on the day the harness landed; the step becomes a gate when the street's LOD work brings it under.
+- **`docs/perf/` is left out of Prettier.** It is written by the tools on every run; Prettier's reflow would make `format:check` fail after each measurement.
+- **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
+  - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
+  - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**

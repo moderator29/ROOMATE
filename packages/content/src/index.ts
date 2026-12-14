@@ -34,6 +34,8 @@ export * from './numbers.js';
 export * from './tuning.js';
 export * from './worldTags.js';
 export * from './performance.js';
+export * from './perf/budgets.js';
+export * from './perf/vehicleBudgets.js';
 export * from './roommates.js';
 export * from './tabs.js';
 export * from './stage.js';

@@ -280,3 +280,15 @@ the last three closely), `docs/QUALITY-BAR.md`, the founder's
   references, and asked "would anyone tell this is a life-sim from this frame?"
   until the answer is no. Real glass, real ground, people in the place.
 - **First task now.** TRAIN.md, then the network data and sim.
+
+### Lane 14 on Cloud A (14 December 2026, late night)
+
+Continued on `cloud-a/lane14-rail` from `claude/cloud-a-city`, after reading the
+common brief, `CLOUD-SESSIONS.md`, `QUALITY-BAR.md`, every 14 December section of
+`DECISIONS.md`, the transport passages of the 14 December prompts, and the benchmark
+images. **What I am matching:** the white-and-blue automated train on a pale concrete
+beam beside a wave-roofed glass terminal (`ref-airport-terminal-monorail-viaduct.jpg`),
+and the long platform with a yellow edge line, a light canopy, lamp columns and a
+barrier wall beside the car park (`ref-airport-tower-terminal-rail-carpark.jpg`), at the
+street-level density and wet light of `ref-board-street-level.jpg`. **First task now:**
+item 2, the network data and the pure sim; then Riverside Central (item 3).

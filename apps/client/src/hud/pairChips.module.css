@@ -14,13 +14,18 @@
 }
 
 /*
- * The dock: the right edge, under the top line and above the action bar,
- * inside the outer quarter of the screen so it never stands over the room's
- * middle or the raccoons in it. It is laid out by the page, not the camera.
+ * The dock: the right edge, under the top line and the Nosy key below pause
+ * (`copilot/copilot.module.css` .key), and above the action bar, inside the
+ * outer quarter of the screen so it never stands over the room's middle or
+ * the raccoons in it. It is laid out by the page, not the camera. It began
+ * one row higher and its "With …" line ran under the Nosy key at every size.
  */
 .dock {
   position: absolute;
-  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-3));
+  top: calc(
+    var(--safe-top) + var(--s-2) + var(--key) + var(--s-2) + var(--key-reach) + var(--key) +
+      var(--s-2)
+  );
   right: calc(var(--safe-right) + var(--s-3));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-3));
   width: min(240px, calc(25vw - var(--s-3)));

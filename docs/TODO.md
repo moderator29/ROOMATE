@@ -6,6 +6,25 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Screens agent (14 December 2026, night; branch `screens`)
+
+Takes Lanes 4, 5, 8, L15, 25, 35, 36, 39 and Lane 24's sheet (`docs/handover/2026-12-14-carry-over.md`).
+
+1. Lane 5
+   - [x] HUD layout at 780x360 with "Yours" hidden: 8.9% of the screen (844x390 8.1%, 1180x820 5.3%, 1440x900 3.9%); under the 10% ruling at every size.
+   - [x] Night shots: the plates read on the dark glass at night. Fixed on the way: a resumed save showed a "Day 1, How it went" recap over the HUD on every load and paid a day's purse for it (`dayTurned` in `state/dayRecap.ts`); the pair chips' "With …" line ran under the Nosy key at every size (dock starts below it). Shots `docs/screens/hud/night/{day,night,rain}-*.jpg`.
+   - [x] Weather in the ClockPill: the clock's icon is the hour and the sky (`hud/skyIcon.ts`, from `weatherOnDay`), shown at every size; the label reads "Afternoon · Rain". The bright weather is named "Clear".
+   - [ ] For World: the flat at 22:30 is lit like the afternoon (`night-*.jpg`); the room does not take the hour.
+2. [ ] Lane 4: phone.spec and streak.spec at four sizes; shots through `jpegShot` (1280 wide at most).
+3. [ ] Lane 8: story and hud-layout e2e at four sizes; title, decision, offer, finding and walk shots; place label at 780x360.
+4. [ ] Lane 35: re-spin at 844/780, cast names, icons through `shell/icons.ts`, home hotbar 44 px at 780x360.
+5. [ ] Lane 36: ItemThumb on Shop, Bag, Larder, Work; ScreenSheet on every life screen.
+6. [ ] Welcome flow (Lane 39, `origin/cloud-d/lane39-welcome`).
+7. [ ] Lane 25 identity (`origin/lane25-identity`), when the main session says.
+8. [ ] The rest of the carry-over queue.
+
+---
+
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 
 Inventory §1, §2 and §5 on Lane 5's v2 kit; Lane 25's families go on when they land.

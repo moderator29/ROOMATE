@@ -2508,3 +2508,15 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **The top bar's coin shows your own purse.** Out in the world, the coin chip shows what the player can spend: their own purse, labelled "yours" at every size. The shared flat purse (household balance, rent) shows in the Jar and on rent screens, labelled "house". Why: the top bar showed 250 (house) while the ticket desk charged 1.3K (yours), so the numbers looked wrong. You spend your own coins at a desk.
 - **Every spend goes through the Jar.** Tickets, bills and every other spend call `useJar.spend`. It moves the purse and writes one Trail entry together, and nothing is granted unless the spend succeeds. No throwaway wallets.
 - **Guests keep a purse in the browser** (the 9 December shop ruling stands). A signed-in player's purse is settled by the server. In both cases a purchase or reward shows only after the spend or credit has returned success, never before.
+- **The interior kit (Lane 7, 14 December night).**
+  - What: interiors on the kit set `style`. Every room-to-room wall is a full-height partition with a doorway. The camera cuts only the walls in front of the player's room, to a 0.16 m lip, and draws ceilings over the rooms behind. Floors are generated PBR textures. Windows are black-framed `glazing` that cuts through to the real outside. API: `docs/design/INTERIOR-KIT.md`.
+  - Why: the founder's high-gen ruling. Low dividers and flat colour read as a life-sim (his photo of the ward, 14 December).
+- **Comfort is a sim rule.**
+  - What: the hour's heat plus the room's warmth, minus powered fans and AC in the room, makes a room comfortable, stuffy or hot. Stuffy and hot drain energy and sanity a little faster. The numbers are in `content/interior/comfort.ts`.
+  - Why: fans and AC moved to Lane 7 with "the comfort logic". A fan has to do something, or it is set dressing.
+- **Material swap keyed on colour.**
+  - What: `Scenery` draws every part as `swap[colour] ?? colour`. The swap for an interior is its style's swap with the interior's own on top (`apps/client/src/scene/props/swap.ts`). So every PROPS and KIT_COLOURS hex is unique, held by a test. Seven shared pairs were nudged apart by a step the eye cannot see.
+  - Why: Cloud C's homes each need their own look from the same builders. Two unrelated things on one hex would recolour together. It costs Flat 3B seven more material batches (49 to 56).
+- **TVs are on by default.**
+  - What: a TV plays its programme unless `powered: false`.
+  - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.

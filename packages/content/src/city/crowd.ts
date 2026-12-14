@@ -382,8 +382,29 @@ export const CROWD = {
    * somewhere of their own within `idleTurnRadians` of their routine's way.
    */
   spacing: {
+    /** Between two people standing still, centre to centre. */
     minGapMetres: 1.5,
-    passes: 12,
+    /**
+     * Between a walker and anybody else, and between anybody and a person
+     * at a fixed post (a keeper, somebody seated). Two shoulders and a
+     * little air: people pass closer than they stand, and a pavement is
+     * two and a half metres wide.
+     */
+    passingGapMetres: 0.8,
+    /**
+     * Most rounds of pushing apart a tick. Each round stops early once
+     * nobody is too close, so a quiet street pays for one.
+     */
+    passes: 6,
+    /**
+     * Most rounds of the preferred spacing (`spaceOut`). Fewer than `passes`:
+     * it is a target eased towards at walking pace, so a gap it leaves for
+     * next tick costs nothing anybody can see, and `passes` of the kept
+     * spacing after it is what guarantees the gap.
+     */
+    preferencePasses: 3,
+    /** Most rounds of the final separation, after the stalls have had their say. */
+    settlePasses: 8,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -401,6 +422,45 @@ export const CROWD = {
      * queue only lengthens; turned, it spreads into a loose group.
      */
     partSkewRadians: 1.2,
+  },
+  /**
+   * Where people stand once they get somewhere, and how many of them
+   * (`packages/sim/src/ai/crowd/posts.ts`).
+   *
+   * Posts run along the pavement either side of a station's door,
+   * `spacingMetres` apart: wider than `spacing.knotMetres`, so a row of
+   * window-shoppers reads as strangers who each stopped for their own
+   * reason rather than a knot turning in to talk, and wider than the three
+   * metres a clump is measured over. `capacity` is how many stand outside
+   * a station of each kind; anybody past it has gone inside. Homes and
+   * workplaces are indoor stops and nobody stands outside them.
+   *
+   * Measured on Market Row at eight in the morning before posts: nineteen
+   * people on the coffee stall, sixteen on one shop step.
+   */
+  posts: {
+    spacingMetres: 2.8,
+    /**
+     * A post is free only if no other post, at any station, is nearer than
+     * this share of `spacingMetres`: stalls stand side by side and their
+     * posts share a pavement.
+     */
+    clearShare: 0.95,
+    /** How many slots past the cap a newcomer looks along for a free one, as a multiple of it. */
+    searchFactor: 2,
+    /**
+     * Somebody paused on their way (a kerb, a window) lines up back along
+     * the way they came, this far behind whoever paused there first: a
+     * little more than `spacing.minGapMetres`, so the spacing pass leaves
+     * the line alone. At most `waitLine` deep; anybody after that stands
+     * where they are.
+     */
+    waitSpacingMetres: 1.6,
+    waitLine: 6,
+    capacity: { home: 0, work: 0, market: 4, green: 4, errand: 3 } satisfies Record<
+      StopKind,
+      number
+    >,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {

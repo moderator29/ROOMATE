@@ -439,11 +439,12 @@ describe('two people at a narrow point give way', () => {
 
   it('does not shove somebody who has stopped for a reason', () => {
     const stopped = { ...walker('stood-1', 0, 0, 0), reason: 'window' as PauseReason };
-    const passing = walker('pass-2', 0.8, 0, 1.3);
+    /* Inside the passing gap (`CROWD.spacing.passingGapMetres`), so somebody has to step round. */
+    const passing = walker('pass-2', 0.4, 0, 1.3);
     const [afterStopped, afterPassing] = spaceOut([stopped, passing], undefined);
     expect(Math.hypot((afterStopped?.x ?? 9) - 0, (afterStopped?.z ?? 9) - 0)).toBeLessThan(0.01);
-    expect(Math.hypot((afterPassing?.x ?? 0) - 0.8, (afterPassing?.z ?? 0) - 0)).toBeGreaterThan(
-      0.4,
+    expect(Math.hypot((afterPassing?.x ?? 0) - 0.4, (afterPassing?.z ?? 0) - 0)).toBeGreaterThan(
+      0.3,
     );
   });
 

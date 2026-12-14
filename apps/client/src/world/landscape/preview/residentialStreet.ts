@@ -17,7 +17,6 @@ import {
   plantSlot,
   plantersAt,
   poolPlanting,
-  scatterIn,
   vergeAlong,
   type Keepouts,
   type LawnRecord,
@@ -195,11 +194,14 @@ export function residentialStreet(band: ClimateBand): ResidentialStreet {
     };
     /* One or two young trees in the front garden, and a bed under the windows. */
     plants.push(
-      ...scatterIn({ id: `${house.id}-tree`, band, setting: 'front-garden', keepouts }, garden, {
-        density: 0.012,
-        minGap: 5,
-        forms: ['broadleaf', 'conifer', 'palm'],
-      }),
+      /* Two garden trees on the garden's centre line, evenly spaced: a
+         neat street, as the founder asked, not a random scatter. */
+      ...plantAlong(
+        { id: `${house.id}-tree`, band, setting: 'front-garden', keepouts },
+        { x: garden.minX, z: (garden.minZ + garden.maxZ) / 2 },
+        { x: garden.maxX, z: (garden.minZ + garden.maxZ) / 2 },
+        { spacing: 8 },
+      ),
     );
     const bedZ = side * (houseAt - 0.9);
     plants.push(

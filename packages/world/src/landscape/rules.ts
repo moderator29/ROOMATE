@@ -48,6 +48,15 @@ export function roll(key: string): number {
 const between = (key: string, low: number, high: number): number => low + (high - low) * roll(key);
 
 /**
+ * Where planting may wander. The founder, 14 December: "make it organized
+ * neat street". Streets, verges, medians, plazas and front gardens keep an
+ * even rhythm; only parks, forest and estate grounds scatter naturally.
+ */
+export function isNatural(setting: PlantingSetting): boolean {
+  return setting === 'park' || setting === 'forest' || setting === 'estate';
+}
+
+/**
  * One species from a band's palette for a setting, by weight. `forms`
  * narrows the choice (trees only on a kerb, low planting only in a verge).
  */
@@ -174,7 +183,11 @@ export function plantAlong(
   for (let i = 0; i < count; i += 1) {
     const id = `${context.id}-${i}`;
     const along =
-      start + i * spacing + between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter;
+      start +
+      i * spacing +
+      (isNatural(context.setting)
+        ? between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter
+        : 0);
     const species =
       options.species ??
       chooseSpecies(context.band, context.setting, id, ['broadleaf', 'conifer', 'palm']);
@@ -299,9 +312,13 @@ export function vergeAlong(
   for (let i = 0; i < count; i += 1) {
     for (let r = 0; r < rows; r += 1) {
       const id = `${context.id}-${i}-${r}`;
-      if (roll(`${id}:skip`) < 0.18) continue;
-      const along = (i + 0.5) * step + between(`${id}:a`, -0.2, 0.2);
-      const across = (r - (rows - 1) / 2) * step + between(`${id}:c`, -0.15, 0.15);
+      const natural = isNatural(context.setting);
+      if (natural && roll(`${id}:skip`) < 0.18) continue;
+      /* A tidy bed staggers its rows by half a step, like a planted border. */
+      const along =
+        (i + 0.5 + (natural ? 0 : (r % 2) * 0.5)) * step +
+        (natural ? between(`${id}:a`, -0.2, 0.2) : 0);
+      const across = (r - (rows - 1) / 2) * step + (natural ? between(`${id}:c`, -0.15, 0.15) : 0);
       const species = chooseSpecies(context.band, 'verge', id, ['grass', 'flowers', 'shrub']);
       if (species === null) continue;
       const record = keep(

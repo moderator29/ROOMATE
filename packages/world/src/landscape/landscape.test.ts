@@ -419,3 +419,49 @@ describe('planting on a roof keeps the lift lobby clear', () => {
     expect(planters.map((p) => p.id)).toEqual(['roof-2']);
   });
 });
+
+describe("neat streets: planting keeps the road kit's even rhythm", () => {
+  const open: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+  const gaps = (records: readonly PlantRecord[]): number[] =>
+    records
+      .slice(1)
+      .map((r, i) => Math.hypot(r.x - (records[i]?.x ?? 0), r.z - (records[i]?.z ?? 0)));
+
+  it('spaces street and residential trees exactly evenly, without jitter', () => {
+    for (const setting of ['street', 'residential', 'median'] as const) {
+      const trees = plantAlong(
+        { id: `even-${setting}`, band: 'temperate', setting, keepouts: open },
+        { x: 0, z: 0 },
+        { x: 90, z: 0 },
+      );
+      expect(trees.length).toBeGreaterThan(5);
+      for (const gap of gaps(trees)) expect(gap).toBeCloseTo(PLANTING_RULES.streetTreeSpacing, 6);
+      for (const t of trees) expect(t.z).toBe(0);
+    }
+  });
+
+  it('a street verge is a regular border: no gaps rolled in, rows on a grid', () => {
+    const verge = vergeAlong(
+      { id: 'tidy', band: 'temperate', setting: 'verge', keepouts: open },
+      { x: 0, z: 0 },
+      { x: 30, z: 0 },
+      1.4,
+    );
+    const step = PLANTING_RULES.bedMinGap * 1.25;
+    const rows = new Set(verge.map((p) => p.z.toFixed(6)));
+    expect(rows.size).toBeLessThanOrEqual(Math.floor(1.4 / step));
+    for (const p of verge) {
+      const phase = (p.x / step) % 0.5;
+      expect(Math.min(phase, 0.5 - phase)).toBeLessThan(1e-6);
+    }
+  });
+
+  it('parks still scatter naturally', () => {
+    const park = plantAlong(
+      { id: 'avenue', band: 'temperate', setting: 'park', keepouts: open },
+      { x: 0, z: 0 },
+      { x: 90, z: 0 },
+    );
+    expect(new Set(gaps(park).map((g) => g.toFixed(3))).size).toBeGreaterThan(1);
+  });
+});

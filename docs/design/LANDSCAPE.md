@@ -83,6 +83,8 @@ Pure, deterministic functions in `packages/world/src/landscape/`. Randomness is 
 
 `PlantingContext` is `{ id, band, setting, keepouts }`; `Keepouts` is `{ roads, footprints, doors, openings }` in district metres.
 
+**Neat streets** (the founder, 14 December: "make it organized neat street"): in every setting except `park`, `forest` and `estate` (`isNatural`), trees stand on an exact rhythm with no jitter, verges and beds are regular staggered borders with no rolled gaps, and front-garden trees sit on the garden's centre line. Natural scatter is kept for parks, forest and wild ground. Tested in `landscape.test.ts` ("neat streets"). The rolled points Lane 2's layout hands over still carry its own ±0.6 m jitter along the kerb; Lane 21's road kit rhythm should replace them (asked in the hand-back).
+
 ## 5. Levels of detail
 
 Each species carries `lod: { near, mid, far }` in metres from the camera (trees 38/95/320, palms 40/100/320, hedges 32/90/200, low planting 26/60/140).

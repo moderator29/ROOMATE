@@ -2247,7 +2247,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
-
 ## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
 
 - **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
@@ -2316,4 +2315,5 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: Lane 2's `dressing` still rolls tree and planter points; `districtPlanting` grows a species there, fits it to the walls (lean away, then prune) or drops it. The kit draws no tree and no planter shrub any more.
   - Why: the founder's "avoid objects intersecting buildings or roads". On Market Row this drops 39 trees that stood within a door's clear circle, 13 on crossing landings and the courtyard trees that stood inside the backs of buildings.
 - **L28-4. Real heights for trees.** Street trees 7.5 to 10 m, garden trees 4 to 7.5 m, palms 3.4 to 10.5 m, against a 1.6 m townsperson and 3 m storeys. The old 6.4 m cap in `streetProps.test.ts` is replaced by a check on the library's street palette (2.4 to 8 times a townsperson).
+- **L28-6. Neat streets.** Street, residential, median, verge, plaza and front-garden planting keeps an exact rhythm; only parks, forest and estate grounds scatter. Why: the founder's "make it organized neat street", 14 December. Tested.
 - **L28-5. A temperate city may plant windmill palms in tubs and pool gardens.** They are hardy in temperate climates; date palms stay on the warm coast and no palm grows in the snowy north (tested).

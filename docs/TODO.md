@@ -6,6 +6,53 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 32 — Recommendations builder B, life and connection (Cloud D, 14 December 2026, late night)
+
+Owner: Lane 32. Branch `cloud-d/lane32-recs-b`. Each item is a new module with an
+adoption note in `docs/design/recs/W-NN.md`; owner files are touched only at the seams
+named there. Screens in `docs/screens/lane32-recs/`. Eight items are always queued.
+
+- [x] **W-09 The sim clock survives a reload** — **Superseded** by Lane 6's
+      `client/src/state/flatSave.ts` (R-21); Lane 32's module was removed on the main
+      coordinator's ruling. Kept: `tests/e2e/lane32-clock.spec.ts`, the hotel-night test,
+      skipped until Lane 27's desk exists. What `flatSave.ts` still lacks is listed for
+      Lane 6 in `docs/design/recs/W-09.md`.
+- [x] **W-07 Interaction points per furniture kind** — **Tested** (Lane 32):
+      `content/src/points/kindPoints.ts`, `sim/src/interact/points.ts`, standalone: no owner file calls it
+      (the `rest.ts` seam is offered to Lane 3 in `docs/design/recs/W-07.md`). Evidence: `content/src/points/kindPoints.test.ts`
+      ("EVERY KIND WITH A SEAT HAS A SEAT POINT"), `sim/src/interact/points.test.ts`
+      ("LANDS ON EVERY AUTHORED SEAT AND BED IN THE GAME", "a walk to a random seat").
+      **Blocked** for play: waits on Lane 3's sleep work, then the seam and the shots.
+
+Queue, in order (each closes with its proof named):
+
+1. [~] **W-13 Built, open, planned and locked on the map** — proof: a vitest that no
+   planned or locked place offers a journey; status chips and legend at the four sizes.
+2. [ ] **W-07 follow-up: a raccoon on a kind-only seat and lying in a bed, photographed
+       in play** — proof: shots at the four sizes with close crops.
+3. [ ] **W-10 Homes that look lived in** — proof: two characters' homes side by side; a
+       test that doing the dishes removes the dish pile.
+4. [ ] **W-16 Home listings with a dusk tour** — proof: listing cards at 844x390 and
+       780x360 with close crops; a tour recorded end to end.
+5. [ ] **W-15 The missing everyday places** (launderette, parcel lockers, charging
+       station, vet, pharmacy first) — proof: per place, a test that its action changes the
+       system it touches.
+6. [ ] **W-21 Story choices seen in the world** — proof: a test that the mark shows once
+       and the remark flag clears after a sim day.
+7. [ ] **W-08 The clips the new places need** (manifest and coverage from
+       `ACTIVITIES.md` §5 and §8 and `CAST-AT-WORK.md` §11; no Meshy here) — proof: a
+       coverage test per slot; CC0 candidates handed to Lane 33.
+8. [ ] **W-19 The big interiors lit once and well** (design note and a baked-light
+       budget test only until Lane 23's intake lands) — proof: cost JSON per tier.
+9. [ ] **W-17 Open house: invite people round** (next in the W-list not picked this
+       round; needs W-07 and W-10) — proof: an e2e with three guests that checks the wallet.
+10. [ ] **W-14 The day trip by train** (waits on Lane 14's rail on this branch and
+        Lane 28's bands) — proof: an e2e that buys a ticket, rides out and back.
+11. [ ] **W-20 A Saturday at the mall** (waits on Lane 20's mall) — proof: a sim test of
+        crowd counts by hour.
+
+---
+
 ## Lane 34 — The Asset Gallery and the intake (14 December 2026, late night)
 
 Owner: Lane 34 (Cloud D). Data and rules: `assets/gallery/README.md`. Tools:

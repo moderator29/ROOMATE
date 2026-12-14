@@ -72,7 +72,7 @@ describe('how a destination stands', () => {
 
   it('a lock on a district locks what stands inside it, and a day opens it', () => {
     const mend = registry.records.find((r) => r.name === 'The Mend');
-    if (mend?.district == null) throw new Error('the Mend is in no district');
+    if (mend === undefined || mend.district === null) throw new Error('the Mend is in no district');
     const lock: DestinationLock = {
       place: mend.district,
       need: { kind: 'day', day: 3 },

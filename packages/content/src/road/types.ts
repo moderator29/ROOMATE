@@ -42,6 +42,11 @@ export interface RoadClass {
   readonly wear: number;
   /** Speed limit in km/h, shown on a sign as a numeral. */
   readonly speedKmh: number;
+  /**
+   * Parking is marked in bays, with double yellow lines where parking would
+   * block a junction or a crossing. Off on quiet streets, as in the references.
+   */
+  readonly markedBays: boolean;
 }
 
 /** Where roads meet, or where one ends. */
@@ -51,6 +56,35 @@ export interface RoadNode {
   readonly z: number;
   /** How the junction is controlled. A dead end is `end`. */
   readonly control: 'signals' | 'give-way' | 'roundabout' | 'end';
+  /** A dead end's turning head (a cul-de-sac): its kerb radius in metres. */
+  readonly head?: number;
+  /** Yellow box hatching across the junction, where queues must not block it. */
+  readonly box?: boolean;
+}
+
+/** A driveway crossing the footway to a lot: the kerb drops for it. */
+export interface DrivewayDef {
+  /** Metres from the segment's start to the driveway's middle. */
+  readonly along: number;
+  readonly side: 'left' | 'right';
+  readonly width: number;
+}
+
+/** A stretch of kerb kept for one use, painted so. */
+export interface KerbZoneDef {
+  readonly from: number;
+  readonly to: number;
+  readonly side: 'left' | 'right';
+  /** `loading` is a yellow box; `no-waiting` double yellow lines; `bays` marked parking. */
+  readonly kind: 'loading' | 'no-waiting' | 'bays';
+}
+
+/** A gated entry: a barrier across the road and a slot for the guardhouse. */
+export interface GateDef {
+  /** Metres from the segment's start. */
+  readonly along: number;
+  /** Which kerb the guardhouse slot stands behind. */
+  readonly side: 'left' | 'right';
 }
 
 /** A painted pedestrian crossing on a segment. */
@@ -73,6 +107,9 @@ export interface RoadSegment {
   readonly via: readonly { readonly x: number; readonly z: number }[];
   /** Mid-block crossings. Crossings at a signalled junction come for free. */
   readonly crossings: readonly CrossingDef[];
+  readonly driveways?: readonly DrivewayDef[];
+  readonly zones?: readonly KerbZoneDef[];
+  readonly gate?: GateDef;
   /** Height above the ground at each end, for a bridge or a ramp. 0 by default. */
   readonly rise?: { readonly from: number; readonly to: number };
 }

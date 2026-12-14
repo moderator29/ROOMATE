@@ -20,24 +20,8 @@ export const MALL_STOREY = {
   balustrade: 1.1,
 } as const;
 
-export const ESCALATOR = {
-  /** Degrees from level. 30 is the standard for a public building. */
-  inclineDeg: 30,
-  /** Tread width in metres: 1000 mm, the mall size. */
-  stepWidth: 1.0,
-  /** Tread depth, which is also the spacing of the steps along the path. */
-  stepDepth: 0.4,
-  /** Level steps at each landing before the comb plate. */
-  flatSteps: 3,
-  /** Metres a second, steps and handrail alike. */
-  speed: 0.5,
-  /** Glass balustrade either side of the steps, outside to outside. */
-  overallWidth: 1.64,
-  /** Height of the moving handrail above the step nose. */
-  handrailHeight: 0.95,
-  /** Depth of the clad truss under the steps. */
-  trussDepth: 1.1,
-} as const;
+/* The escalator standard is the shared vertical kit's (Lane 10), one for every building. */
+export { ESCALATOR } from '../building/vertical.js';
 
 export const MALL_LIFT = {
   /** Car inside, along and across. */
@@ -57,6 +41,18 @@ export const MALL_LIFT = {
   dwellSeconds: 3,
   /** Width of the centre-opening door pair. */
   doorWidth: 1.0,
+} as const;
+
+/**
+ * The mall lift as the shared lift machine reads it (`liftSpec` in
+ * `packages/sim/src/lift`): the same car as every tower's, slower and gentler.
+ */
+export const MALL_LIFT_TUNING = {
+  speed: MALL_LIFT.speed,
+  accel: MALL_LIFT.acceleration,
+  doorTime: MALL_LIFT.doorSeconds,
+  dwell: MALL_LIFT.dwellSeconds,
+  chimeLead: 0.7,
 } as const;
 
 export const MALL_DOORS = {

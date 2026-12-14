@@ -30,10 +30,13 @@ function sources(dir: string): readonly { readonly path: string; readonly text: 
   return out;
 }
 
-/** The screens that draw a back paddle, by the file they live in. */
+/**
+ * The screens that draw a back paddle, by the file they live in: in their
+ * own sub-header, or in the side-sheet frame that carries one.
+ */
 function withBackArrow(): readonly string[] {
   return sources(SCREENS)
-    .filter((file) => /<SubHeader\b/.test(file.text))
+    .filter((file) => /<(?:SubHeader|ScreenSheet)\b/.test(file.text))
     .map((file) => file.path);
 }
 

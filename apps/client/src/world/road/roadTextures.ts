@@ -355,3 +355,60 @@ export function surfaceMaps(
     ),
   };
 }
+
+/**
+ * A gully grate seen from above: a cast frame, a ladder of slots, the dark
+ * of the drain beneath. One tile is one grate.
+ */
+export function gratePixels(size = 128): SurfacePixels {
+  const px = blank(size);
+  const iron = rgb('#4d4b48');
+  const hole = rgb('#0e0e0f');
+  const frame = Math.round(size * 0.08);
+  const slots = 9;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const i = y * size + x;
+      const rust = fbm(x / size, y / size, 6, 3, 61);
+      const inFrame = x < frame || y < frame || x >= size - frame || y >= size - frame;
+      const slotPhase = ((x - frame) / (size - 2 * frame)) * slots;
+      const inSlot = !inFrame && slotPhase % 1 > 0.42 && y > frame * 1.6 && y < size - frame * 1.6;
+      if (inSlot) put(px, i, hole, 1, 0.9, 0);
+      else put(px, i, iron, 0.85 + rust * 0.35, 0.5 + rust * 0.3, inFrame ? 0.7 : 1);
+    }
+  }
+  return px;
+}
+
+/** A round manhole cover: a raised ring, a grid of studs, a worn centre. */
+export function coverPixels(size = 128): SurfacePixels {
+  const px = blank(size);
+  const iron = rgb('#555350');
+  const rim = rgb('#3a3937');
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const i = y * size + x;
+      const u = (x + 0.5) / size - 0.5;
+      const v = (y + 0.5) / size - 0.5;
+      const r = Math.hypot(u, v) * 2;
+      const wear = fbm(x / size, y / size, 5, 3, 71);
+      if (r > 0.94) {
+        put(px, i, rim, 0.9, 0.7, 0.2);
+        continue;
+      }
+      const ring = r > 0.82 && r < 0.88;
+      const stud =
+        r < 0.8 && Math.abs(((u * 16) % 1) - 0.5) < 0.14 && Math.abs(((v * 16) % 1) - 0.5) < 0.14;
+      const polish = 1 - r * 0.4;
+      put(
+        px,
+        i,
+        iron,
+        (0.8 + wear * 0.3) * (stud || ring ? 1.18 : 1),
+        0.55 - polish * 0.2,
+        stud || ring ? 1 : 0.6,
+      );
+    }
+  }
+  return px;
+}

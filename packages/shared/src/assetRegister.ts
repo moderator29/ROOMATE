@@ -329,6 +329,8 @@ export const assetEntrySchema = z.strictObject({
   status: z.enum(ASSET_STATUSES),
   decision: decisionSchema,
   history: z.array(historyEntrySchema),
+  /** Where the intake wrote the game-ready files. Empty until it has run. */
+  productionFiles: z.array(repoPath),
   addedBy: text,
   addedOn: isoDate,
 });
@@ -449,6 +451,9 @@ export function checkEntry(entry: AssetEntry): string[] {
   if (!source.paid && source.price !== null) say('a free asset must not carry a price');
   if (/^free( download)?$/i.test(licence.name)) {
     say('"free" is not a licence; name the licence the page states');
+  }
+  if (entry.productionFiles.length > 0 && !isApprovedStatus(status)) {
+    say('it has production files but is not approved; nothing unapproved goes into the game');
   }
   if (entry.history.length === 0) say('the history is empty');
   const last = entry.history[entry.history.length - 1];

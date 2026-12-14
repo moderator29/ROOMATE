@@ -3,6 +3,29 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 19 — Vehicle design and the vehicle collection (14 December 2026, late night)
+
+- **Ownership:** the fictional makers (names, marks, design language, paints, price
+  tiers), every designed and sourced vehicle (cars, motorbikes, scooters, bicycles) with
+  its interior, LODs and anchors, the shared data contract
+  (`docs/design/VEHICLE-CONTRACT.md`), the sourced shortlist, the vehicle asset pipeline
+  runs, and the showroom harness `apps/client/vehicles.html`. Folders:
+  `packages/content/src/vehicle/`, `apps/client/src/world/vehicle/design/`,
+  `docs/world/VEHICLE-MAKERS.md`.
+- **Deliverables, in order:** the contract; the audit; the shortlist (nothing bought);
+  one car, one superbike and one scooter in the running game; the pipeline; the
+  collection category by category.
+- **Dependencies:** Lane 12 (driving, parking, ownership, traffic), Lane 3 (seated and
+  riding poses), Lane 25 (showroom and cards), Lane 23 (budgets and intake), Lane 11
+  (brand bible and dealerships).
+- **Testing duty:** vitest on every spec (proportions, anchors, names) and every build
+  (budgets per LOD, tyres on the road, outward faces, lamps present); showroom shots by
+  day, night and wet at the four sizes.
+- **Visual-quality duty:** each model beside `ref-rainy-downtown-taxi-sportscar.jpg`,
+  `ref-plaza-car.jpg` and the `2026-12-14-vehicles-residential/` vehicle images; no
+  boxes, no square or floating wheels, no real badge or grille.
+- **First task now:** the data contract, then the audit and shortlist.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

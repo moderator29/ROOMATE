@@ -110,7 +110,8 @@ export function TrafficStreet({
   wet: boolean;
 }): ReactElement {
   const { camera } = useThree();
-  const field = useMemo(() => new TrafficField(sampleStreet(VEHICLE_DESIGNS, STREET_CARS)), []);
+  const cars = useMemo(() => sampleStreet(VEHICLE_DESIGNS, STREET_CARS), []);
+  const field = useMemo(() => new TrafficField(VEHICLE_DESIGNS, STREET_CARS), []);
   const [near, setNear] = useState<readonly TrafficCar[]>([]);
   const nearKey = useRef('');
   useEffect(() => {
@@ -118,7 +119,7 @@ export function TrafficStreet({
   }, [field, lamps]);
   useEffect(() => () => field.dispose(), [field]);
   useFrame(() => {
-    field.update(camera.position);
+    field.update(camera.position, cars);
     const key = field.near.map((c) => `${c.design.id}@${c.x},${c.z}`).join('|');
     if (key !== nearKey.current) {
       nearKey.current = key;

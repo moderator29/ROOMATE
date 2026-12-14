@@ -26,7 +26,7 @@ export const HALCYRA_LEDGER: VehicleDesign = {
     wheelRadiusM: 0.355,
     rimRadiusM: 0.25,
     tyreWidthM: 0.245,
-    archGapM: 0.03,
+    archGapM: 0.018,
   },
   body: {
     shoulder: [

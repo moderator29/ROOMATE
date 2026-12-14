@@ -218,49 +218,40 @@ export function buildBody(pieces: Pieces, shape: BodyShape, detail: Detail): voi
   const half = t.lower + t.upper;
   const glassFoot = (z: number): number => shape.glassFootAt(z);
 
-  // The shoulder line along the widest point of each flank, and the edge
-  // where the wing turns into the bonnet: creases, as on pressed panels.
-  const edge = t.lower + Math.max(1, Math.round(t.upper * 0.45));
-  const creases = new Set([t.lower, ringSize - t.lower, edge, ringSize - edge]);
-  loft(
-    pieces,
-    rings,
-    true,
-    (i, j) => {
-      // Segment j runs from point j to j + 1; mirror the far side onto the near one.
-      const k = j < half ? j : ringSize - 1 - j;
-      // Far away nobody sees the underside or into the cabin: leave them out.
-      if (k < 1) return detail === 'far' ? null : 'under';
-      const z0 = zs[i] ?? 0;
-      const z1 = zs[i + 1] ?? 0;
-      const zMid = (z0 + z1) / 2;
-      // A pickup's bed: dark and open between its rails.
-      const bed = shape.design.bed;
-      if (
-        bed !== undefined &&
-        zMid > bed.fromZ &&
-        zMid < bed.toZ &&
-        k >= t.lower + Math.ceil(t.upper / 2)
-      ) {
-        return 'trim';
+  // Smooth all over: the light breaks only at the shut lines, which are
+  // drawn on the skin (`trim.ts`), never at a crease in the loft.
+  loft(pieces, rings, true, (i, j) => {
+    // Segment j runs from point j to j + 1; mirror the far side onto the near one.
+    const k = j < half ? j : ringSize - 1 - j;
+    // Far away nobody sees the underside or into the cabin: leave them out.
+    if (k < 1) return detail === 'far' ? null : 'under';
+    const z0 = zs[i] ?? 0;
+    const z1 = zs[i + 1] ?? 0;
+    const zMid = (z0 + z1) / 2;
+    // A pickup's bed: dark and open between its rails.
+    const bed = shape.design.bed;
+    if (
+      bed !== undefined &&
+      zMid > bed.fromZ &&
+      zMid < bed.toZ &&
+      k >= t.lower + Math.ceil(t.upper / 2)
+    ) {
+      return 'trim';
+    }
+    if (k >= t.lower && zMid > cabin.tailZ && zMid < cabin.cowlZ) {
+      const ring = rings[i];
+      const a = ring?.[j];
+      const b = ring?.[(j + 1) % ringSize];
+      const foot = glassFoot(zMid);
+      if (a !== undefined && b !== undefined && Math.abs(a.x) < foot && Math.abs(b.x) < foot) {
+        // A closed load box hides the floor behind the cab.
+        const last = cabin.pillars[cabin.pillars.length - 1];
+        const closed = cabin.rearQuarter === 'paint' && last !== undefined && zMid < last.z;
+        return detail === 'far' || closed ? null : 'cabin';
       }
-      if (k >= t.lower && zMid > cabin.tailZ && zMid < cabin.cowlZ) {
-        const ring = rings[i];
-        const a = ring?.[j];
-        const b = ring?.[(j + 1) % ringSize];
-        const foot = glassFoot(zMid);
-        if (a !== undefined && b !== undefined && Math.abs(a.x) < foot && Math.abs(b.x) < foot) {
-          // A closed load box hides the floor behind the cab.
-          const last = cabin.pillars[cabin.pillars.length - 1];
-          const closed = cabin.rearQuarter === 'paint' && last !== undefined && zMid < last.z;
-          return detail === 'far' || closed ? null : 'cabin';
-        }
-      }
-      return 'paint';
-    },
-    false,
-    creases,
-  );
+    }
+    return 'paint';
+  });
   const first = rings[0];
   const last = rings[rings.length - 1];
   if (first !== undefined) cap(pieces, first, 'paint', false);

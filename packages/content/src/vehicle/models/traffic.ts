@@ -34,7 +34,7 @@ export const PEBBLE_DOT: VehicleDesign = {
     wheelRadiusM: 0.31,
     rimRadiusM: 0.21,
     tyreWidthM: 0.195,
-    archGapM: 0.035,
+    archGapM: 0.023,
   },
   body: kitBody({
     lengthM: 3.75,
@@ -108,7 +108,7 @@ export const WRENMOOR_COMMON: VehicleDesign = {
     wheelRadiusM: 0.33,
     rimRadiusM: 0.23,
     tyreWidthM: 0.225,
-    archGapM: 0.035,
+    archGapM: 0.023,
   },
   body: kitBody({
     lengthM: 4.75,
@@ -182,7 +182,7 @@ export const IRONVALE_RIDGE: VehicleDesign = {
     wheelRadiusM: 0.385,
     rimRadiusM: 0.25,
     tyreWidthM: 0.255,
-    archGapM: 0.04,
+    archGapM: 0.028,
   },
   body: kitBody({
     lengthM: 4.85,
@@ -257,7 +257,7 @@ export const EVERYWAY_FARE: VehicleDesign = {
     wheelRadiusM: 0.32,
     rimRadiusM: 0.2,
     tyreWidthM: 0.215,
-    archGapM: 0.04,
+    archGapM: 0.028,
   },
   body: kitBody({
     lengthM: 4.7,
@@ -331,7 +331,7 @@ export const EVERYWAY_HAULER: VehicleDesign = {
     wheelRadiusM: 0.35,
     rimRadiusM: 0.22,
     tyreWidthM: 0.225,
-    archGapM: 0.045,
+    archGapM: 0.033,
   },
   body: kitBody({
     lengthM: 5.1,
@@ -400,7 +400,7 @@ export const IRONVALE_FURROW: VehicleDesign = {
     wheelRadiusM: 0.39,
     rimRadiusM: 0.26,
     tyreWidthM: 0.265,
-    archGapM: 0.045,
+    archGapM: 0.033,
   },
   body: kitBody({
     lengthM: 5.3,
@@ -471,7 +471,7 @@ export const ARROWMERE_FLETCH: VehicleDesign = {
     wheelRadiusM: 0.345,
     rimRadiusM: 0.255,
     tyreWidthM: 0.265,
-    archGapM: 0.025,
+    archGapM: 0.018,
   },
   body: kitBody({
     lengthM: 4.55,

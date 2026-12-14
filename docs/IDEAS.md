@@ -1945,3 +1945,20 @@ wording below.
 3. **An in-game identity sheet at `#gallery`** that renders every icon at every step and every control in every state, day and night, so Lane 5 and the founder can review the whole family on one phone screen. Small: the gallery route already exists.
 4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
 5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.
+
+### 14 December — Lane 11, the brand bible
+
+- **Receipts in the phone with the flat mark.** Every till purchase lands in Papers
+  as a receipt drawn with the brand's receipt mark, its lines and the total. The
+  pipeline already makes the mark; small once the till intent exists.
+- **Loyalty stamps that are honest.** A card per café brand: the tenth coffee is
+  free, and the stamp count is saved. A reason to pick Slow Pour over Grindshift,
+  and it is a real saving (tested like a combo). Small to medium.
+- **Brand adverts from the pipeline.** The media wall at Glasswharf, bus shelters
+  and the phone's feed show ads composed from mark, palette, tagline and one menu
+  line, so no advert is ever drawn by hand or off-brand. Medium.
+- **Recognise it without reading.** A tiny quiz in the phone's city guide shows a
+  flat mark and asks which place it is; a player learns the city's brands the way
+  the brief wants (§12). Small, and a good test of whether the marks work.
+- **Night price boards.** After 22:00, Still Open and Last Drop show a different
+  hot-food board, from the same data with an `hours` field per line. Small.

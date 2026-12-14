@@ -16,16 +16,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BedDouble, HeartPulse, Receipt } from 'lucide-react';
 import {
+  AT_WORK,
   MEND,
   MEND_BED_ID,
   MEND_COPY,
   MEND_DESK_ID,
   MEND_STAFF,
+  MEND_WORKPLACE_ID,
   THE_MEND,
   formatCoinsFull,
   t,
 } from '@roomate/content';
 import {
+  clockAtRotaMinute,
   hudMeters,
   quoteStay,
   simMinute,
@@ -33,7 +36,10 @@ import {
   stayMinutesLeft,
   stayProgress,
   stayStage,
+  rotaMinute,
+  whoIsOn,
   type MendStay,
+  type OnDuty,
   type Needs,
   type SimClock,
   type StayStage,
@@ -46,6 +52,7 @@ import { KeeperFace } from '../venue/KeeperFace.tsx';
 import type { GameApi } from '../../game/types.ts';
 import promptStyles from '../venue/prompt.module.css';
 import styles from './mend.module.css';
+import { OnDutyList } from '../people/OnDutyList.tsx';
 
 /** How close to the desk or the bed's foot a raccoon has to be, in metres. */
 const REACH = 1.7;
@@ -88,6 +95,14 @@ export function MendVisit({
   const [said, setSaid] = useState<string | null>(null);
 
   const now = simMinute(clock);
+  /* Who is on the desk is the rota's answer at this hour (Lane 22). */
+  const rotaStep = Math.floor(rotaMinute(clock) / AT_WORK.auditStepMinutes);
+  const onDuty = useMemo(
+    () => whoIsOn(MEND_WORKPLACE_ID, clockAtRotaMinute(rotaStep * AT_WORK.auditStepMinutes)),
+    [rotaStep],
+  );
+  const deskName =
+    onDuty.find((line) => line.postId === 'front-desk')?.name ?? MEND_STAFF.nurse.name;
   /*
    * Day one, minute nought is the store's untouched clock before the flat
    * has started its own (`localGame.ts`, `startClock`). Read as a time, it
@@ -170,7 +185,7 @@ export function MendVisit({
           </span>
           <span className={promptStyles.text}>
             <span>{MEND_COPY.deskPrompt}</span>
-            <span className={promptStyles.note}>{MEND_STAFF.nurse.name}</span>
+            <span className={promptStyles.note}>{deskName}</span>
           </span>
         </button>
       ) : null}
@@ -206,6 +221,8 @@ export function MendVisit({
         testId="mend-desk"
       >
         <DeskBody
+          deskName={deskName}
+          onDuty={onDuty}
           stay={stay}
           stage={stage}
           now={now}
@@ -279,6 +296,10 @@ function StayChip({
 }
 
 interface DeskBodyProps {
+  /** Who is on the desk this hour, from the rota. */
+  readonly deskName: string;
+  /** Everybody on at the Mend this hour, for the "who's on" list. */
+  readonly onDuty: readonly OnDuty[];
   readonly stay: MendStay | null;
   readonly stage: StayStage | null;
   readonly now: number;
@@ -290,6 +311,8 @@ interface DeskBodyProps {
 }
 
 function DeskBody({
+  deskName,
+  onDuty,
   stay,
   stage,
   now,
@@ -310,16 +333,18 @@ function DeskBody({
     <div className={styles.desk}>
       <div className={styles.keeper}>
         <span className={styles.face}>
-          <KeeperFace look={MEND_STAFF.nurse.look} name={MEND_STAFF.nurse.name} />
+          <KeeperFace look={MEND_STAFF.nurse.look} name={deskName} />
         </span>
         <div className={styles.who}>
-          <p className={styles.name}>{MEND_STAFF.nurse.name}</p>
+          <p className={styles.name}>{deskName}</p>
           <p className={styles.said} data-testid="mend-said">
             {said ?? greeting}
           </p>
         </div>
         <CoinChip amountMinor={coinsMinor} label={t('money.purse.yours')} testId="mend-purse" />
       </div>
+
+      <OnDutyList lines={onDuty} testId="mend-on-duty" />
 
       <p className={styles.health} data-testid="mend-health">
         {MEND_COPY.health} {health} of 100

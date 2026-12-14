@@ -350,12 +350,21 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
        Follow-up: a per-model clearance in content for the fluffy raccoons (the
        Boss's fur pokes through the vest at chest and shoulders). Full costumes
        still wait on the founder's art.
-2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
-       surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
-       first, then the Row's counters. People come and go at shift change, in
-       costume, at their anchors; nobody at every hour. The place panel and the
-       door card show who is working now and until when ("Wren on the desk until
-       19:00", "Shut. Mirek is back at 07:00"), on design system v2 — **Not started**.
+2. [~] **Staff by rota at every counter in normal play, with a "who's on"
+   surface** — **Tested** at the Mend, **In progress** for the Row's counters.
+   - The Mend's people come from the rota at the hour (`sim/atwork/staffing.ts`
+     `staffCrowd`): night nurses at night, day staff by day, in their kit, at
+     their post's anchor; the interior no longer draws a figure on a staff spot.
+     Evidence: `staffing.test.ts`; `docs/screens/at-work/mend-rota-day-*.jpg`,
+     `mend-rota-night-*.jpg`.
+   - Who's on: the desk prompt names whoever is on; the desk sheet lists "On
+     now" with each post and "until 07:00" (`world/people/OnDutyList.tsx`).
+     Evidence: `docs/screens/at-work/mend-whos-on-*.jpg`.
+   - Every Row counter lists who is on, and a shut one says "Shut. Mirek is back
+     at 07:00." (`CounterPanel.tsx`, `counterOf`). Not yet shot.
+   - Still to do: keepers drawn as real raccoons at their counters on their
+     hours (today `VenueCounters.tsx` draws coloured blocks at every hour): item 3.
+     The desk face is still Wren's drawn face for whoever is on.
 3. [ ] **Shopkeepers behind every counter** (the Row's keepers as real raccoons
        at their `KEEPER_BODIES` build, then Lane 11's brands on their hours and
        uniforms) — **Not started**; Lane 11's brands not on this machine yet.
@@ -364,7 +373,8 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
        (`rota.test.ts` "every building works"); drawn in the client: Not
        started, waits on Lane 10's tower and Lane 7's lobby.
 5. [x] **Mall security and cleaners on the rota** — **Tested** as data and
-       rules; drawn: Not started, waits on Lane 20's mall.
+       rules; drawn: **Blocked** on Lane 20 (Lane 9's P1 "nobody is in the mall at
+       13:00"). What Lane 20 must supply is listed in `CAST-AT-WORK.md` §8b.
 6. [ ] **Club security for Lane 13** (door, cloakroom, bar from each
        `NIGHT_VENUES` staff list, on the venue's hours) — **Not started**.
 7. [ ] **Plot Seven's crew and the player's site job** — **Blocked** on Lane 10

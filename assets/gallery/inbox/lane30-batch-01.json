@@ -23,11 +23,7 @@
         "attribution": "\"Generic passenger car pack\" by Comrade1280 (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 69312,
         "vertices": 41463,
         "materials": 41,
@@ -77,11 +73,7 @@
         "attribution": "\"Muscle Car Concept\" by ViktorKom (https://sketchfab.com/3d-models/muscle-car-concept-aa5dbdc7d492478ababfd4d385b8339f), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 137282,
         "vertices": 74844,
         "materials": 2,
@@ -131,11 +123,7 @@
         "attribution": "\"Compact Hatchback\" by RCC Design (https://sketchfab.com/3d-models/compact-hatchback-abbd4e65bbf1475b866d84735088b8ff), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 18668,
         "vertices": 10789,
         "materials": 7,
@@ -185,11 +173,7 @@
         "attribution": "\"Hatchback Concept car\" by MaG80 (https://sketchfab.com/3d-models/hatchback-concept-car-1bae82da97c643efae230cd130f40bfb), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 13162,
         "vertices": 7819,
         "materials": 12,
@@ -239,11 +223,7 @@
         "attribution": "\"Urban '10 - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 16577,
         "vertices": 10484,
         "materials": 8,
@@ -293,11 +273,7 @@
         "attribution": "\"Bokaroo '67 - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 28316,
         "vertices": 17388,
         "materials": 8,
@@ -347,11 +323,7 @@
         "attribution": "\"Conquer '89 Pickup - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 21130,
         "vertices": 12708,
         "materials": 8,
@@ -401,11 +373,7 @@
         "attribution": "\"Stylized SUV Car\" by Nirvana Studio (https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 17637,
         "vertices": 10090,
         "materials": 13,
@@ -455,11 +423,7 @@
         "attribution": "\"Futuristic SUV\" by LagzDesign (https://sketchfab.com/3d-models/futuristic-suv-b312a166e4cd471eac9d41238a4f143b), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 60996,
         "vertices": 34724,
         "materials": 9,
@@ -509,11 +473,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 198296,
         "vertices": 100572,
         "materials": 14,
@@ -563,11 +523,7 @@
         "attribution": "\"Superbike Low Poly (Downloadable)\" by rhcreations (https://sketchfab.com/3d-models/superbike-low-poly-downloadable-48581e4c3ca14d25bca7cdff42db9ef3), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 10473,
         "vertices": 5379,
         "materials": 16,
@@ -617,11 +573,7 @@
         "attribution": "\"Superbike v1.1 (Free Download)\" by rhcreations (https://sketchfab.com/3d-models/superbike-v11-free-download-82b69feb0d314d2f8d4dfab29046a58f), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 93572,
         "vertices": 48102,
         "materials": 24,
@@ -671,11 +623,7 @@
         "attribution": "\"Superbike concept for games 1/6\" by preslife (https://sketchfab.com/3d-models/superbike-concept-for-games-16-a760536d4841461f9b360ce8551af8fa), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 56428,
         "vertices": 27472,
         "materials": 19,
@@ -725,11 +673,7 @@
         "attribution": "\"Sports bike\" by Ezequiel Oliveira (https://sketchfab.com/3d-models/sports-bike-f1d8d0ba41be4fa7884e7b02c978668a), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 70710,
         "vertices": 36527,
         "materials": 10,
@@ -779,11 +723,7 @@
         "attribution": "\"Cafe Racer\" by Andrei Milin (https://sketchfab.com/3d-models/cafe-racer-c02dec85ac0541b8ab6dd56098706b50), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 95326,
         "vertices": 51620,
         "materials": 1,
@@ -833,11 +773,7 @@
         "attribution": "\"Low-Poly Sci-Fi Motorcycle - Cyberpunk Theme\" by Mert Tetik (https://sketchfab.com/3d-models/low-poly-sci-fi-motorcycle-cyberpunk-theme-50c38758e5134a0b8ffa49780e7fe228), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 20634,
         "vertices": 10413,
         "materials": 4,
@@ -887,11 +823,7 @@
         "attribution": "\"Motorcycle\" by animanyarty (https://sketchfab.com/3d-models/motorcycle-38404e2077ca4b209cd2f1db30541b94), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 98524,
         "vertices": 50549,
         "materials": 17,
@@ -941,11 +873,7 @@
         "attribution": "\"Mid poly dirt bike\" by danilloribeiro (https://sketchfab.com/3d-models/mid-poly-dirt-bike-3009c80ec6cc47fcaad27cf96f2a0822), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 18788,
         "vertices": 10577,
         "materials": 7,
@@ -995,11 +923,7 @@
         "attribution": "\"Two-Wheeler Vehicles Pack Low-Poly\" by SymetrikGames (https://sketchfab.com/3d-models/two-wheeler-vehicles-pack-low-poly-4e7fb68bdbfd42719f4ba4353abd6a16), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 30152,
         "vertices": 16120,
         "materials": 1,
@@ -1049,11 +973,7 @@
         "attribution": "\"Old Scooter\" by Nadia Ribitis (https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 1793,
         "vertices": 2180,
         "materials": 2,
@@ -1103,11 +1023,7 @@
         "attribution": "\"Retro Scooter\" by Jdalebozik (https://sketchfab.com/3d-models/retro-scooter-129f71a9a05a40f69d73b99ea1469614), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 10101,
         "vertices": 5074,
         "materials": 6,
@@ -1157,11 +1073,7 @@
         "attribution": "\"Vintage Pink Retro Scooter – Classic 3D Model\" by mata (https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 16478,
         "vertices": 8230,
         "materials": 1,
@@ -1211,11 +1123,7 @@
         "attribution": "\"Scooter\" by re1monsen (https://sketchfab.com/3d-models/scooter-8f5246e6bf854d4cb50dbe0e24e0addc), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 99650,
         "vertices": 52548,
         "materials": 1,
@@ -1265,11 +1173,7 @@
         "attribution": "\"Cyberpunk Scooter\" by Berk Gedik (https://sketchfab.com/3d-models/cyberpunk-scooter-1381b799cab24733b0871d40c106232c), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 65414,
         "vertices": 32819,
         "materials": 1,
@@ -1319,11 +1223,7 @@
         "attribution": "\"Moped, motorcycle.\" by lexpartizan (https://sketchfab.com/3d-models/moped-motorcycle-3dfd252d4f4e4275a5544cdeb07226dc), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 12065,
         "vertices": 6771,
         "materials": 3,
@@ -1373,11 +1273,7 @@
         "attribution": "\"Low Poly Bicycles\" by EdwiixGG (https://sketchfab.com/3d-models/low-poly-bicycles-c256e970e2874ad0ac04dcef730863af), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 85661,
         "vertices": 46483,
         "materials": 21,
@@ -1427,11 +1323,7 @@
         "attribution": "\"3D road bike\" by jamielynne69 (https://sketchfab.com/3d-models/3d-road-bike-43860f8a9f174cb9b9cc15a3f6786fbf), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 82853,
         "vertices": 41683,
         "materials": 1,
@@ -1481,11 +1373,7 @@
         "attribution": "\"Ultra Low Poly Bicycles | set of 3\" by MechanicalOnion (https://sketchfab.com/3d-models/ultra-low-poly-bicycles-set-of-3-fca3293dcac3417ebce7625f5261275c), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 3110,
         "vertices": 1813,
         "materials": 1,
@@ -1535,11 +1423,7 @@
         "attribution": "\"Light Aircraft\" by rhcreations (https://sketchfab.com/3d-models/light-aircraft-a8dd34a73737448f961d226734a3fc59), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 14704,
         "vertices": 8064,
         "materials": 5,
@@ -1589,11 +1473,7 @@
         "attribution": "\"Cessna185\" by manilov.ap (https://sketchfab.com/3d-models/cessna185-6453c2d8d08d4be6b08412794e28b152), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 32441,
         "vertices": 16419,
         "materials": 90,
@@ -1643,11 +1523,7 @@
         "attribution": "\"Stingray MX\" by Evan (https://sketchfab.com/3d-models/stingray-mx-359a1a5511b64de09ac73d451511e05e), licensed under CC BY 4.0"
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "glb",
-          "usdz"
-        ],
+        "formats": ["gltf", "glb", "usdz"],
         "triangles": 7172,
         "vertices": 4262,
         "materials": 3,
@@ -1697,9 +1573,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "fbx"
-        ],
+        "formats": ["fbx"],
         "triangles": 39644,
         "vertices": null,
         "materials": 21,
@@ -1748,11 +1622,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "gltf",
-          "fbx",
-          "obj"
-        ],
+        "formats": ["gltf", "fbx", "obj"],
         "triangles": null,
         "vertices": null,
         "materials": null,
@@ -1796,11 +1666,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "fbx",
-          "obj",
-          "blend"
-        ],
+        "formats": ["fbx", "obj", "blend"],
         "triangles": null,
         "vertices": null,
         "materials": null,
@@ -1844,11 +1710,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "fbx",
-          "obj",
-          "blend"
-        ],
+        "formats": ["fbx", "obj", "blend"],
         "triangles": null,
         "vertices": null,
         "materials": null,
@@ -1892,11 +1754,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "fbx",
-          "obj",
-          "blend"
-        ],
+        "formats": ["fbx", "obj", "blend"],
         "triangles": null,
         "vertices": null,
         "materials": null,
@@ -1940,9 +1798,7 @@
         "attribution": null
       },
       "technical": {
-        "formats": [
-          "unreal"
-        ],
+        "formats": ["unreal"],
         "triangles": null,
         "vertices": null,
         "materials": null,

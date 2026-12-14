@@ -304,6 +304,48 @@ What Lane 1 commits to:
 Known gap at the time of writing: the Mend and its props are still built from
 flat-colour parts; they are re-dressed when Lane 2's material set arrives.
 
+## Lane 1 — Travel and people in places: the high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the reorganisation section of
+`docs/LANES.md`, and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`.
+
+- **Vehicles leave Lane 1** for Lane 12, with the lifecycle, parking and
+  garages. Lane 1 had no vehicle code in progress; the vehicle items in
+  `docs/TODO.md` move to Lane 12.
+- **The people-in-a-place system is foundation work** and comes first: seat
+  before standing, a density cap, staff who lead the player, and customers
+  who queue and keep moving. Lane 11 (commerce) and Lane 7 (people at work)
+  build on it, so its API is documented where it lives
+  (`packages/content/src/city/people.ts`, `apps/client/src/world/people/`).
+- **Nobody stands on a bed.** The founder's photograph of the Boss upright on
+  a ward bed is checked on Lane 1's side: the Mend gives every bed visitor the
+  bed's own `lie` anchor and the `lie` clip, never a standing clip; the
+  upright body is the rig's lie pose, which is Lane 3's fix.
+- **The airport, stations, hotels and ferry follow at the new level:** modern
+  architecture and tall glass halls, at the scale in `content/world/scale.ts`,
+  under Lane 2's pipeline, matched against the references in `BUILD-FLOW.md`.
+- **The founder sees no screenshots** until the frontend sweep is done. Lane 1
+  still shoots and reviews every change at the four sizes for the coordinator.
+
+## Lane 1 — eighteen lanes (14 December 2026, late night)
+
+Read: `docs/BUILD-FLOW.md` (eighteen lanes, machine rule) and
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`
+(the opening, the airport and flights section, the travel flow and the
+crowd performance notes).
+
+- Trains, the bus network and the ferry move to Lane 14. Lane 1 keeps, in
+  order: people in places, the airport and flights, hotels.
+- The airport is rebuilt to the next-gen references: a curved roof over a tall
+  glass hall, a control tower, an apron with aircraft, car parks and a
+  monorail on a viaduct. The rail link and its station are Lane 14's; the seam
+  at the landside kerb is agreed in hand-backs.
+- Every typecheck, lint, test, e2e and build runs through `tools/dev/heavy.sh`;
+  vite runs only to shoot and is stopped afterwards.
+- Hotels move to Lane 27. Lane 1 had no hotel work in progress. Lane 27 uses
+  the people-in-a-place system for guests and staff; its API stays documented
+  in `packages/content/src/city/people.ts`.
+
 ## Lane 14 — Rail and transit network (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (all sections,

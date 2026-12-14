@@ -145,7 +145,7 @@ function place(
  * window, every shopfront and every door in this district has been sealed
  * inside its own building since the kit was written, and that — not the
  * palette and not the polygon count — is why
- * `docs/screens/lane2/street-390x844.png` is a wall with two white bands on
+ * `docs/screens/lane2/street-390x844.jpg` is a wall with two white bands on
  * it and nothing at all at eye level. A pane now straddles the surface, so
  * half of it stands out, and a lit pane stands clear of the glass again.
  */
@@ -361,7 +361,7 @@ function windowsOf(
  * hall is shallow, a shophouse is steep, and no tenement turns into a
  * cottage. Exported because the camera has to know where a roof ends — a
  * lens that clears the walls and then sits *inside* a pitch is the brown
- * slab across the corner of `docs/screens/street/day-corner-shop-844x390.png`.
+ * slab across the corner of `docs/screens/street/day-corner-shop-844x390.jpg`.
  */
 export function roofPitchOf(building: BuildingRecord): number {
   return Math.min(1.5, Math.max(0.55, Math.min(building.width, building.depth) * 0.16));
@@ -1102,6 +1102,27 @@ export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
   }
 
   return out;
+}
+
+/**
+ * The ground inside each block, for a district whose streets the road kit
+ * draws (`apps/client/src/world/road/`, ROADS.md §12): one slab per block,
+ * flush with the kit's footway top, and nothing past the block's edge. The
+ * carriageway, kerbs, footways and paint are the kit's.
+ */
+export function blockGround(layout: DistrictLayout): readonly KitInstance[] {
+  return layout.blocks.map((block) => ({
+    part: 'pavement' as const,
+    x: block.x + block.width / 2,
+    y: 0.07,
+    z: block.z + block.depth / 2,
+    rotationY: 0,
+    tiltX: 0,
+    sx: block.width,
+    sy: 0.14,
+    sz: block.depth,
+    colour: layout.def.palette.pavement,
+  }));
 }
 
 /** The quarter turn a facing is, for anything outside this module. */

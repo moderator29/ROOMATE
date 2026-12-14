@@ -25,10 +25,12 @@ const CLIENT = join(REPO, 'apps/client/src');
 const KIT_DIR = 'apps/client/src/ui/';
 
 /**
- * Plain (non-module) stylesheets cannot `composes`. The join page is the
- * only one that draws a surface, and it is styled as a standalone page.
+ * Plain (non-module) stylesheets cannot `composes`. The multiplayer page's
+ * shared sheet is the only one that draws a surface (its failure panel),
+ * written to the same tokens as `float`. The join page moved onto the kit
+ * (Lane 35, 14 December).
  */
-const PLAIN_SHEETS = new Set(['apps/client/src/net/join.css']);
+const PLAIN_SHEETS = new Set(['apps/client/src/net/net.css']);
 
 const SKIP_DIRS = new Set(['node_modules', 'dist']);
 

@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-armchair-pillows",
+  "file": "assets/gallery/candidates/kk-furn-armchair-pillows/kk-furn-armchair-pillows.glb",
+  "bytes": 28380,
+  "triangles": 614,
+  "vertices": 523,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.8, 1.224, 1.6],
+  "min": [-0.9, 0, -0.75],
+  "max": [0.9, 1.224, 0.85]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "ph-pachira-aquatica-01",
+  "file": "assets/gallery/candidates/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
+  "bytes": 2452896,
+  "triangles": 76914,
+  "vertices": 49228,
+  "meshes": 8,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "pachira_aquatica_01_bark_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128144
+    },
+    {
+      "name": "pachira_aquatica_01_bark_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86868
+    },
+    {
+      "name": "pachira_aquatica_01_bark_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71648
+    },
+    {
+      "name": "pachira_aquatica_01_leaves_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58272
+    },
+    {
+      "name": "pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32854
+    },
+    {
+      "name": "pachira_aquatica_01_leaves_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 30100
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [6.869, 1.904, 0.997],
+  "min": [-2.309, -0.018, -0.591],
+  "max": [4.56, 1.886, 0.406]
+}

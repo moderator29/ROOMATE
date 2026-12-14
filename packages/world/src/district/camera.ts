@@ -7,7 +7,7 @@
  * and the camera sits behind the raccoon at a fixed bearing — so walking to
  * the wrong end of a pavement put the lens inside a facade and the frame
  * became a dark wall with a tree in it. That is what
- * `docs/screens/street/night-market-stalls-844x390.png` is a picture of, and
+ * `docs/screens/street/night-market-stalls-844x390.jpg` is a picture of, and
  * it is `CLAUDE.md` §13: the camera never clips through walls.
  *
  * The fix is the oldest one there is: walk out from the player towards where
@@ -78,7 +78,7 @@ export const CAMERA_CLEARANCE = {
    * single-storey shop was "outside" it — and a roof a metre under the
    * lens is not a roof any more, it is a brown rectangle across a quarter
    * of the frame. That is the slab in the corners of
-   * `docs/screens/street/day-corner-shop-844x390.png`, and it is the same
+   * `docs/screens/street/day-corner-shop-844x390.jpg`, and it is the same
    * complaint as the facade: the camera is in the architecture.
    *
    * A street camera belongs over the street. Three and a half metres is

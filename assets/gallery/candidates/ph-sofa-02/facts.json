@@ -1,0 +1,37 @@
+{
+  "id": "ph-sofa-02",
+  "file": "assets/gallery/candidates/ph-sofa-02/ph-sofa-02.glb",
+  "bytes": 222296,
+  "triangles": 2728,
+  "vertices": 1828,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "sofa_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68584
+    },
+    {
+      "name": "sofa_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 27842
+    },
+    {
+      "name": "sofa_02_metallic-sofa_02_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48240
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.807, 0.709, 0.818],
+  "min": [-0.903, 0, -0.478],
+  "max": [0.904, 0.71, 0.34]
+}

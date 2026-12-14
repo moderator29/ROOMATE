@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Asset preview booth — developer tool</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #dcdad6;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/three/build/three.module.js",
+          "three/addons/": "/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      /*
+       * The studio every candidate is photographed in, so two assets from two
+       * libraries can be judged side by side: the same neutral backdrop, the
+       * same key light and soft sky, the same lens, a shadow on the ground.
+       * `tools/assets/preview.ts` drives it and serves three.js from the
+       * client's own node_modules, so it needs no dev server and no network.
+       */
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+      import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+      import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+      const BACKDROP = 0xdcdad6;
+      const FOV = 28;
+      /** Direction from the subject to the camera, per saved view. */
+      const VIEWS = {
+        front: { dir: [0, 0.14, 1], up: [0, 1, 0] },
+        side: { dir: [1, 0.14, 0], up: [0, 1, 0] },
+        'three-quarter': { dir: [0.74, 0.46, 0.9], up: [0, 1, 0] },
+        top: { dir: [0, 1, 0.0001], up: [0, 0, -1] },
+      };
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.body.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(BACKDROP);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 1;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55));
+      const key = new THREE.DirectionalLight(0xfff4e6, 2.4);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.02;
+      scene.add(key, key.target);
+
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(1, 64),
+        new THREE.ShadowMaterial({ opacity: 0.3 }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 1000);
+      const loader = new GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      loader.setDRACOLoader(
+        new DRACOLoader().setDecoderPath('/three/examples/jsm/libs/draco/gltf/'),
+      );
+      loader.setKTX2Loader(
+        new KTX2Loader()
+          .setTranscoderPath('/three/examples/jsm/libs/basis/')
+          .detectSupport(renderer),
+      );
+
+      let subject = null;
+      const centre = new THREE.Vector3();
+      let radius = 1;
+
+      async function load(url) {
+        if (subject) {
+          scene.remove(subject);
+          subject = null;
+        }
+        const gltf = await loader.loadAsync(url);
+        subject = gltf.scene;
+        subject.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+          }
+        });
+        scene.add(subject);
+        subject.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(subject, true);
+        const size = box.getSize(new THREE.Vector3());
+        box.getCenter(centre);
+        radius = Math.max(size.length() / 2, 0.001);
+
+        ground.position.set(centre.x, box.min.y, centre.z);
+        ground.scale.setScalar(radius * 6);
+        key.position.set(
+          centre.x + radius * 1.6,
+          box.max.y + radius * 3.2,
+          centre.z + radius * 2.2,
+        );
+        key.target.position.copy(centre);
+        const reach = radius * 1.8;
+        Object.assign(key.shadow.camera, {
+          left: -reach,
+          right: reach,
+          top: reach,
+          bottom: -reach,
+          near: radius * 0.1,
+          far: radius * 12,
+        });
+        key.shadow.camera.updateProjectionMatrix();
+        return { size: size.toArray(), min: box.min.toArray(), max: box.max.toArray() };
+      }
+
+      function shot(view, pixels) {
+        const spec = VIEWS[view];
+        if (!spec || !subject) throw new Error(`No view called ${view}, or nothing loaded.`);
+        renderer.setPixelRatio(1);
+        renderer.setSize(pixels, pixels, true);
+        const distance = (radius / Math.sin(THREE.MathUtils.degToRad(FOV / 2))) * 1.06;
+        const dir = new THREE.Vector3(...spec.dir).normalize();
+        camera.position.copy(centre).addScaledVector(dir, distance);
+        camera.up.set(...spec.up);
+        camera.near = distance / 100;
+        camera.far = distance * 10;
+        camera.lookAt(centre);
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+        return renderer.domElement.toDataURL('image/png');
+      }
+
+      window.assetBooth = { load, shot, views: Object.keys(VIEWS) };
+    </script>
+  </body>
+</html>

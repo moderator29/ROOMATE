@@ -136,7 +136,7 @@ test.describe('the journey, told', () => {
     await setOut(page);
     await expect(page.getByTestId('go-story')).toBeVisible();
     await page.screenshot({
-      path: `docs/screens/story/journey-chip-${info.project.name}.png`,
+      path: `docs/screens/story/journey-chip-${info.project.name}.jpg`,
       /* The chip's own entrance is 220 ms and the marks move continuously;
        * holding them still is what makes two runs comparable. */
       animations: 'disabled',

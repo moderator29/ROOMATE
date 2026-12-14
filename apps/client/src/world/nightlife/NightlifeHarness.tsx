@@ -13,6 +13,7 @@
  */
 
 import { useState } from 'react';
+import { DEEP_END, nightCopy } from '@roomate/content';
 import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { QUARTER_VIEWS, type QuarterViewId } from '@roomate/content';
@@ -20,7 +21,11 @@ import { seedFromString } from '@roomate/sim';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { QuarterScene } from './QuarterScene.tsx';
 import type { QuarterTier, QuarterTime } from './mood.ts';
+import { DoorSheet } from './tickets/DoorSheet.tsx';
+import { useTickets } from './tickets/ticketStore.ts';
+import { Button } from '../../ui/index.ts';
 import '../transit/harness.css';
+import './harness.css';
 
 declare global {
   interface Window {
@@ -49,6 +54,13 @@ export function NightlifeHarness(): React.JSX.Element {
   const minute = Number(query('minute') ?? (time === 'night' ? '1380' : '840'));
   const showPanel = query('panel') !== 'off';
   const [cost, setCost] = useState<RenderCost | null>(null);
+  /* At the door view the player can walk up to The Deep End: the queue, the door, the bar. */
+  const [atDoor, setAtDoor] = useState(query('door') === 'open');
+  const tickets = useTickets((s) => s.tickets);
+  const doorClock = {
+    day: Number.isFinite(day) ? day : 2,
+    minuteOfDay: Number.isFinite(minute) ? minute : 1380,
+  };
 
   const record = (sample: RenderCost): void => {
     window.__quarterCost = sample;
@@ -73,6 +85,29 @@ export function NightlifeHarness(): React.JSX.Element {
         />
         <Measure onSample={record} />
       </Canvas>
+      {viewAsked === 'door' && (
+        <div className="harness__action">
+          <Button
+            onClick={() => {
+              setAtDoor(true);
+            }}
+            testId="harness-door"
+          >
+            {nightCopy('door.join')}
+          </Button>
+        </div>
+      )}
+      {atDoor && (
+        <DoorSheet
+          venueId={DEEP_END}
+          clock={doorClock}
+          seed={SEED}
+          guest={{ wearing: [], energy: 100, sanity: 100, groupSize: 1, tickets }}
+          onClose={() => {
+            setAtDoor(false);
+          }}
+        />
+      )}
       {showPanel && cost !== null && (
         <div className="harness__panel">
           <h1 className="harness__title">Lampside</h1>

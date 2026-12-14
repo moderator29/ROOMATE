@@ -2185,3 +2185,10 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     wound back to buy a sold-out night. The server has to own the calendar it sells on.
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
+- **A headline night sells out only in its last three sim hours (coordinator ruling).**
+  - What: `NIGHT_TICKETS.headlineBoost` is 1.043, so the city's purchases reach the
+    whole allocation about three sim hours before the doors, not twelve. Held by
+    `night.test.ts` ("only in the last three sim hours") and `nightTickets.test.ts`
+    ("sells the move-in Friday headline night that afternoon").
+  - Why: the player's first night out must be buyable. "The city got there first"
+    stays, for the player who leaves it to the last minute.

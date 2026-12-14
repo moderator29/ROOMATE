@@ -45,11 +45,7 @@ describe('roomSimClock', () => {
 
 describe('sellTicket', () => {
   const clock = roomSimClock(OPENED, OPENED);
-  /*
-   * Move-in day is a Friday. Its Big Room is a headline night and sold out
-   * to the city by the afternoon, so the sale tested is Saturday's Brass
-   * Night at Loud Neighbours, ticketed at 28.
-   */
+  /* Saturday's Brass Night at Loud Neighbours, ticketed at 28. */
   const eventId = `brass-night:${String(CLOCK.startDay + 1)}`;
 
   it('sells at the content price and reports what is left', () => {
@@ -74,6 +70,20 @@ describe('sellTicket', () => {
     });
     expect(answer.wallet.balanceMinor).toBe(coins(72));
     expect(answer.tickets).toHaveLength(1);
+  });
+
+  it('sells the move-in Friday headline night that afternoon', () => {
+    expect(nightWeekdayOf(CLOCK.startDay)).toBe(4);
+    const answer = sellTicket({
+      wallet: openWallet('ada', coins(100)),
+      tickets: [],
+      roomTickets: [],
+      eventId: `big-room:${String(CLOCK.startDay)}`,
+      requestId: 'first-night',
+      clock,
+      seed: SEED,
+    });
+    expect(answer).toMatchObject({ ok: true, message: { paidMinor: coins(32) } });
   });
 
   it('refuses a headline night the city has sold out by the doors', () => {

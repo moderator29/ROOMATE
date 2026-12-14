@@ -320,17 +320,34 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
 - [x] **Costumes on sockets, as data** — **Implemented** (Lane 22): eleven new
       costumes from five new kit pieces on existing cuts (`work/kit.ts`). Drawn in
       the client: Not started (item 2).
-- [ ] **Item 2: costumes drawn on the cast**, screenshotted beside the T-poses at
-      the four sizes — **Not started** (Lane 22). Includes the old kit defects
-      from Lane 7: belt drawn too low, boots overstretched, tabard narrow, hard-hat
-      ridge too sharp.
-- [ ] **Item 3: staff routines at the Mend first**, then venues as they land —
-      **Not started** (Lane 22). The client reads the rota: people come and go at
-      shift change, wear their costume, stand at their anchors.
-- [ ] **Item 4: Plot Seven's crew and the player's site job** — **Blocked** on
-      Lane 10 (the structure) and Lane 2 (placing it); the rota is ready.
-- [ ] **Item 5: the Hearing House courtroom and small claims** — **Not started**
-      (Lane 22); the shell is Lane 10's.
+      **Queue (ordered, founder's "deep queues" ruling: every item ends in a finished surface in normal play):**
+
+1. [~] **Costumes drawn on the cast**, close crops at the four sizes beside the
+   T-poses — **In progress** (Lane 22). Kit fit rebuilt: vests, aprons and
+   coats wrap the trunk, a long A-line court gown, belts round on the hips
+   on every rig, boots bounded, the hard-hat ridge a seam. Evidence:
+   `apps/client/src/scene/kitStretch.test.ts`, `docs/screens/at-work/`.
+2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
+       surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
+       first, then the Row's counters. People come and go at shift change, in
+       costume, at their anchors; nobody at every hour. The place panel and the
+       door card show who is working now and until when ("Wren on the desk until
+       19:00", "Shut. Mirek is back at 07:00"), on design system v2 — **Not started**.
+3. [ ] **Shopkeepers behind every counter** (the Row's keepers as real raccoons
+       at their `KEEPER_BODIES` build, then Lane 11's brands on their hours and
+       uniforms) — **Not started**; Lane 11's brands not on this machine yet.
+4. [x] **Office towers staffed by the hour** (Ledger House: reception, lobby
+       gates round the clock, desks) — **Tested** as data and rules
+       (`rota.test.ts` "every building works"); drawn in the client: Not
+       started, waits on Lane 10's tower and Lane 7's lobby.
+5. [x] **Mall security and cleaners on the rota** — **Tested** as data and
+       rules; drawn: Not started, waits on Lane 20's mall.
+6. [ ] **Club security for Lane 13** (door, cloakroom, bar from each
+       `NIGHT_VENUES` staff list, on the venue's hours) — **Not started**.
+7. [ ] **Plot Seven's crew and the player's site job** — **Blocked** on Lane 10
+       (structure) and Lane 2 (placing); the rota is ready.
+8. [ ] **The Hearing House and small claims, with its screen** — **Not started**;
+       shell is Lane 10's.
 
 ### Needs improvement (old-look leftovers in the people-at-work area, found 14 December)
 
@@ -355,6 +372,29 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
 Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 `packages/content/src/perf/`, `docs/perf/`. The numbers: `docs/perf/BUDGETS.md`.
 
+### The queue, in order (founder's ruling "Deep queues", 14 December)
+
+Every item ends in something a player or a lane uses, not only a backend.
+
+1. [x] The intake script and its interface doc for Lane 34 — **Tested** (below).
+2. [ ] LODs and stand-ins on the measured offenders: the 44-triangle instanced mesh at
+       about 3,100 copies, the lathe mesh at about 464, the two 2,500-copy boxes, and the
+       Mend's raccoons. Quality first: no pop or blob visible in a frame, proved by a
+       recorded walk at 844x390 by day and night — **Not started** (Lane 23).
+3. [ ] Crowd detail by distance (R-37) with Lane 17: skinned near, vertex-animated middle,
+       cards far, cross-faded — **Not started**.
+4. [ ] District streaming behind the travel transition, with prefetch on "Go here"
+       (R-40) — **Not started**.
+5. [ ] Device tiers with a measured switch (pixel ratio first, then shadows, LOD bands,
+       post) — **Not started**.
+6. [ ] A performance settings screen with quality presets, on Lane 5's v2 kit and Lane
+       25's identity, at the four sizes — **Not started**.
+7. [ ] The title screen's script: lazy-load the game chunks instead of preloading them
+       (778 KB as served against 450 KB), without breaking Lane 5's opening — **Not
+       started**.
+8. [ ] Per-vehicle budget checks for Lane 30: `asset:check` per vehicle class and level,
+       in the gallery and in CI — **Not started**.
+
 - [x] **The budget harness** — **Tested** (Lane 23): `pnpm perf:budgets`; probe
       `apps/client/src/perf/useBudgetProbe.ts` behind `?debug=1`, GPU memory estimate
       `sceneCost.ts`, budgets `packages/content/src/perf/budgets.ts`, ten scenes in
@@ -376,7 +416,7 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
       cheaper or culled per block), with the lanes that own each batch once named.
 - [ ] **Needs improvement** — the Mend's interiors are over the interior triangle
       budget (303,000 and 354,000 against 220,000) and texture budget is close
-      (104 MB of 110): each raccoon is about 10,500 triangles and a 2K texture, and the
+      (104 MB of 110): each raccoon is about 10,500 triangles and a 1024 px texture (about 5.6 MB on the GPU uncompressed), and the
       ward has many. Owner: Lane 23 (distance LOD for people, R-37), with Lane 22
       (people at work) and Lane 17 (crowds).
 - [ ] **Needs improvement** — the street's main-thread time on the measuring machine
@@ -395,9 +435,21 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
       "Vehicles" for Lane 19 to source against. Evidence: `tools/perf/report.test.ts`
       ("the vehicle budgets"). The showroom scene joins `tools/perf/scenes.ts` when
       Lane 25 builds it.
-- [ ] The asset intake script (R-28): simplify, LODs, KTX2 and meshopt, `ASSETS.csv`,
-      licence check — **Not started** (Lane 23), with Lane 16's sound intake for the
-      licence log conventions.
+- [x] **The asset intake script (R-28)** — **Tested** (Lane 23): `pnpm asset:intake`
+      and `pnpm asset:check`, `tools/perf/intake/`; budgets by kind in
+      `packages/content/src/perf/assetBudgets.ts`; interface for Lane 34 in
+      `docs/design/ASSET-INTAKE.md`; client loading in `apps/client/src/perf/gltfLoaders.ts`
+      with the Basis transcoder at `/basis/`. Evidence: `tools/perf/intake/intake.test.ts`,
+      `perf/basisTranscoder.test.ts`, the Boss run through it (10,463 / 4,930 / 1,453
+      triangles) and loaded by three with compressed textures:
+      `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
+- [ ] **Needs improvement** — the intake's levels each carry their own animation clips;
+      a shared clip file would cut a character set from about 1.5 MB to under 1 MB.
+      Owner: Lane 23.
+- [ ] **Needs improvement** — no model in the game has been through the intake yet. The
+      raccoons pass `asset:check --kind character` (10,463 triangles, one 1024 px texture),
+      but ship WebP, not KTX2, and have no LOD1 or LOD2. Owner: Lane 23, with Lane 3 for
+      the raccoon files.
 - [ ] The LOD and stand-in system for far buildings, trees and crowds; device tiers
       with a measured switch — **Not started** (Lane 23). Folds in Lane 9's **R-37**
       (crowds by distance, shared with Lane 17), `docs/IDEAS.md` and
@@ -539,17 +591,40 @@ Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.
       outside the plugged-in registry (seed and a fake one), missing places answered
       without echoing the name, consequential proposals always `confirm: 'required'`,
       real balance and rent, lines of twelve words or fewer, deterministic.
-- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
-      system v2, chips, cards, the confirm card; tested that nothing consequential runs
-      without a confirm. Four sizes into `docs/screens/copilot/`.
-- [ ] **4. The provider interface** — Not started. Knowledge-only provider by default,
-      server route with zod, rate limit and cost cap, `COPILOT_API_KEY` as an empty
-      line in `.env.example` for the founder to fill himself.
-- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
-  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
-  then; switching is one line in `packages/sim/src/copilot/places.ts`.
-- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
-  today's tokens and `Sheet`, and moves to v2 when it lands.
+- [x] **3. The sheet, chips, cards and confirm card** — **Tested** (Lane 24, 14 Dec):
+      `apps/client/src/copilot/` (key on the right edge under pause, right side sheet,
+      chips, place, job, money and control cards, the confirm card, privacy panel, quiet
+      hint). Evidence: `apps/client/src/copilot/dispatch.test.ts` (nothing consequential
+      runs without the confirm), `context.test.ts` (privacy switches honoured),
+      `packages/sim/src/copilot/hint.test.ts`, `tests/e2e/copilot.spec.ts` at four sizes,
+      shots in `docs/screens/copilot/`.
+- [x] **4. Item 4, the engine** — **Moved to Lane 24b** (`lane24b-copilot-engine`) by the
+      coordinator. Lane 24 keeps the client seam.
+
+Deep queue (founder ruling, "Deep queues"), in order:
+
+1. [~] **The Nosy sheet on the new look** — In progress. Built on today's tokens behind
+   Nosy's own `--nosy-*` names; moves to Lane 25's identity parts and Lane 5's v2 kit
+   when they land in `claude/cloud-b-life` (neither is there yet). Owner: Lane 24.
+2. [x] **The client seam to 24b's engine** — **Tested**: `apps/client/src/copilot/api.ts`
+       (`askNosy`, `setNosyTransport`, `NosyPart`), `api.test.ts`. Streaming prose, pencil
+       strokes, Stop key, fallback to the local answer.
+3. [!] **Brand-bible answers** ("where can I eat now", "what is open") cited to brand
+   records. **Blocked:** `content/brands/` is on `origin/claude/audit-2026-12-09`, not yet
+   in `claude/cloud-b-life`. Shape read (`Brand`, `BrandHours`, `BrandDistrict`).
+4. [x] **The switch to Lane 15's registry** — **Tested**: `registryPlaceSource`,
+       `placeWithin`; `copilot.test.ts` "reads the same registry the map draws".
+5. [~] **Contextual hint chip in play** — Implemented (`hint.ts`, `useQuietHint`); needs an
+   e2e that waits out the 20 s stillness and shoots it.
+6. [ ] **Privacy switches in the Den settings** — Not started. Rows are Lane 24's data
+       (`settings.ts`); the Den screen is Lane 5's.
+7. [~] **Loading, empty and error states** — Implemented in the sheet (greeting, pencil
+   strokes, "short version", "a lot of questions"); needs shots with a fake slow and a
+   fake failing transport.
+8. [ ] **The phone app entry** — Not started; with Lane 4's phone.
+9. [ ] **Story hints** — Not started; needs Lane 8's spoiler levels.
+10. [ ] **Show on map focuses the place** — Not started; needs a focus API from Lane 15's map
+        (today it opens the map only).
 
 Found in the survey (each "Needs improvement"):
 
@@ -1256,7 +1331,80 @@ Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branches `lane16-sound`, `lane16-s
 - [ ] **Lane 2's device sounds** (`lane2-homes-b`, now Lane 7's) onto
       `registerEmitter` / `useSoundEmitter` — Not started (owner Lane 7, API
       ready).
-- [ ] **Fill** the first street, Flat 3B and the Mend at the new level — Not started.
+- [x] **D-S1, no score under play** — **Tested**: the calm bed is Flat 3B's
+      living-room radio on the music bus (`rules.test.ts` "music in play";
+      probe in the flat shows `musicPlay` voiced and `music: null`).
+- [x] **Night beds per district** (founder, 14 Dec) — **Tested**: Market Row,
+      the side streets and Lampside each hand over to their own night bed
+      (`rules.test.ts` "the night has its own beds"). Files are ours,
+      synthesised: `tone-night-city`, `lamp-hum`, `siren-far`.
+- [x] **Club music for Lane 13** — **Implemented**: The Deep End (124 BPM) and
+      Thin Air (96 BPM), four stems each, a bar-synced set with a cheer, and
+      the bass through the walls via `registerClubRig` (unit tests in
+      `rules.test.ts` "club music"; in-browser rig probe in the hand-back).
+      Needs Lane 13 to call it from the club scenes. The stems are synthesised
+      placeholders: Needs improvement (a composer's or CC0 stems).
+- [x] **Lifts, escalators and atriums** (LANES.md "Every building works") —
+      **Implemented**: the shared lift crossing plays doors, the car in its
+      shaft (`lift-ride`) and the ding; `mall-atrium`, `tower-lobby` and
+      `hotel-lobby` zones with an atrium bed by day and night; `BUILDING_SOUND`
+      tells Lane 10 how to place escalators (area emitter) and landing dings.
+      Tests: `rules.test.ts` "buildings that go up". Needs Lane 10's places
+      to name the zones and register the escalators.
+
+Placeholders, synthesised by us so the engine has something to play; each
+is **Needs improvement**, owner **Lane 29** (replace at the shipped-game bar
+under the same id, through SOUND.md §14b):
+
+- [ ] Club stems: `club-deep-*` (The Deep End) and `club-air-*` (Thin Air).
+- [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
+- [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
+- [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
+- [ ] Earlier synthesis: `tone-ward`, `monitor-beep`, `call-chime`, the
+      flat's room tones (`tone-room`, `tone-kitchen`, `tone-bathroom`,
+      `tone-balcony`) and `tone-street`.
+
+**Lane 16 queue, in order (founder's "deep queues" ruling, 14 Dec):**
+
+1. [x] Every zone proven in the browser — **Tested**: all twelve zones
+       play their own beds and hear their district through the walls,
+       `tests/e2e/sound-zones.spec.ts` (12 passed, phone 844x390), with the
+       dev-only `?soundZone=` instrument; `tests/e2e/sound.spec.ts` 5 passed.
+       1b. [x] Neat streets sound calm (founder, 14 Dec) — **Tested**: walla, other
+       feet and stall calls follow the people counted within 25 m
+       (`audio/CrowdEar.tsx`, mounted beside Lane 17's crowd in `CityLife`);
+       nobody about means no feet and no calls (`rules.test.ts` "a neat street
+       sounds calm").
+2. [x] Night beds per district (above).
+3. [x] Club music for Lane 13 (above). Lane 13 to call `registerClubRig`.
+4. [x] Lift, escalator and atrium sounds on the shared lift system (above).
+5. [x] Vehicle engine sounds for Lane 30 — **Implemented**: an engine loop
+       per kind of power (`engine-small`, `engine-car`, `engine-diesel`,
+       `bike-freewheel`) and a horn, all ours; `VEHICLE_SOUND` per kind;
+       `TrafficEar` voices the nearest six vehicles at their positions with
+       rate and level from speed and throttle, the player's car included
+       (`Traffic.tsx`, `DriveSeat.tsx` hand it `sound` in `DrawnVehicle`).
+       Tests: `rules.test.ts` "vehicle engines"; on the Row the probe shows
+       `engineCar` voiced. Synthesised placeholders: Needs improvement, Lane 29.
+       Still to do: door slams, tyre hiss when wet, pass-by doppler.
+6. [ ] The UI sound set with Lane 25 — Not started: controls stay silent;
+       only world and event feedback (a toast that lands, a reward, the
+       phone) may sound, and the `ui` bus test keeps it so.
+7. [ ] Item 3 fills — Not started: the first street, Flat 3B and the Mend at
+       the new level (walla with no words, barefoot steps, door and lift
+       sounds at their objects, wind and rain layers, thunder).
+8. [ ] The sound intake script — Not started: trim, seamless loops, loudness
+       per class, Opus and MP3, sample lengths, `ASSETS.csv` and `CREDITS.md`.
+9. [ ] Settings surface for Ambience and Voices — Blocked on Lane 5.
+10. [ ] Replace the synthesised club stems and night beds with a composer's
+        or checked CC0 files through Lane 29, at the shipped-game bar.
+11. [ ] Footsteps and object voices onto the engine (placed, capped).
+12. [ ] Vehicle details: door slams and fob chirps at parked cars, wet-tyre
+        hiss from Lane 2's wetness, a pass-by with doppler for the nearest car.
+13. [ ] Thunder on lightning (distance, delay, low-pass) and the three wind
+        beds by wind speed.
+
+- [ ] **Fill** the first street, Flat 3B and the Mend at the new level — see queue item 7.
 - [ ] **Districts and venues** as Lanes 2, 11, 12, 13, 14 and 17 land them — Not started.
 - [ ] **The intake script** (trim, seamless loops, loudness per class,
       Opus and MP3, sample lengths, `ASSETS.csv` and `CREDITS.md`) — Not started.

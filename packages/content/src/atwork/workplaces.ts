@@ -620,21 +620,115 @@ const CAST_WORKPLACES: readonly WorkplaceDef[] = [
     ['listings in the window', 'a key cabinet with hooks', 'a rent ledger', 'a measuring tape'],
     'back-office',
   ),
+  /*
+   * A tower that works (the founder's ruling, "every building works"):
+   * Ledger House is a 30-storey office tower in Tower Quay. Its lobby has a
+   * reception desk and security at the gates round the clock, and its floors
+   * fill with office workers by the hour. The Bill-Payer's accounts floor is
+   * one of them.
+   */
   planned(
     'ledger-house',
     'Ledger House',
     'office',
     `${TOWER_QUAY}/ledger-house`,
     { structure: 10, interior: 7 },
-    hours(MON_TO_FRI, 8, 18),
+    ALWAYS,
     [
-      post('desk', 'Desk', 'sit', 'office-desk', 'a desk with two screens in an open-plan floor', {
-        capacity: 12,
+      post(
+        'desk',
+        'Desk',
+        'sit',
+        'office-desk',
+        'open-plan desks with two screens, on every floor',
+        {
+          capacity: 40,
+          hours: hours(MON_TO_FRI, 7, 20),
+        },
+      ),
+      post('canteen', 'Canteen', 'sit', 'break', 'a canteen with tables', { capacity: 40 }),
+      post('reception', 'Reception', 'stand', 'desk-front', 'a lobby desk facing the doors', {
+        hours: hours(MON_TO_FRI, 7.5, 18.5),
+        cover: true,
       }),
-      post('canteen', 'Canteen', 'sit', 'break', 'a canteen with tables', { capacity: 20 }),
+      post('gates', 'Lobby gates', 'stand', 'door', 'a spot by the speed gates, beside the lifts', {
+        cover: true,
+      }),
     ],
-    ['open-plan desks with screens', 'a filing cabinet', 'a canteen', 'a water cooler'],
+    [
+      'a double-height lobby with a reception desk',
+      'speed gates and a security podium',
+      'a bank of lifts with floor indicators',
+      'open-plan desks with screens',
+      'a filing cabinet',
+      'a canteen',
+      'a water cooler',
+    ],
     'canteen',
+  ),
+  /*
+   * The mall (Lane 20 builds it inside Lane 11's plaza complex; its name
+   * follows Lane 20's MALL.md when it lands). Security and cleaners walk it
+   * on a rota from an hour before the doors open to an hour after they
+   * shut, and the information desk is never empty while it trades.
+   */
+  planned(
+    'the-mall',
+    'The Mall',
+    'venue',
+    `${TOWER_QUAY}/the-mall`,
+    { structure: 11, interior: 20 },
+    hours(EVERY_DAY, 10, 22),
+    [
+      post('info-desk', 'Information desk', 'stand', 'desk-front', 'a round desk in the atrium', {
+        cover: true,
+      }),
+      post(
+        'security-round',
+        'Security round',
+        'walk',
+        'patrol',
+        'a round of the galleries and escalators',
+        {
+          capacity: 2,
+          cover: true,
+        },
+      ),
+      post(
+        'cleaning-round',
+        'Cleaning round',
+        'walk',
+        'sweep-square',
+        'a round of the food court and toilets',
+        {
+          capacity: 2,
+          cover: true,
+        },
+      ),
+      post(
+        'loading-bay',
+        'Loading bay',
+        'walk',
+        'odd-jobs',
+        'the service corridor behind the shops',
+        {
+          /* Deliveries come before the doors open. */
+          hours: hours(EVERY_DAY, 7, 22),
+        },
+      ),
+      post('staff-room', 'Staff room', 'sit', 'break', 'a staff room off the service corridor', {
+        capacity: 6,
+      }),
+    ],
+    [
+      'an atrium under a skylight',
+      'escalators and glass lifts',
+      'an information desk',
+      'a service corridor and loading bay',
+      'a cleaning cart and a wet-floor sign',
+      'a staff room',
+    ],
+    'staff-room',
   ),
   planned(
     'crypto-desk',

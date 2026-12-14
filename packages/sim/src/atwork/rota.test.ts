@@ -201,3 +201,32 @@ describe('the flatmates', () => {
     }
   });
 });
+
+describe('every building works', () => {
+  it('keeps Ledger House’s lobby gates manned round the clock, every day', () => {
+    for (let day = 1; day <= 7; day += 1) {
+      for (const hour of [3, 12, 21]) {
+        expect(
+          onPostAt('ledger-house', 'gates', at(day, hour)),
+          `day ${day} ${hour}:00`,
+        ).toHaveLength(1);
+      }
+    }
+  });
+
+  it('fills the office floors by day and empties them at night', () => {
+    expect(onPostAt('ledger-house', 'desk', at(MONDAY, 11)).length).toBeGreaterThanOrEqual(6);
+    expect(onPostAt('ledger-house', 'desk', at(MONDAY, 22))).toHaveLength(0);
+    expect(onPostAt('ledger-house', 'desk', at(SUNDAY, 11))).toHaveLength(0);
+  });
+
+  it('walks two security and two cleaners round the mall while it trades', () => {
+    for (let day = 1; day <= 7; day += 1) {
+      for (const hour of [10, 15, 21]) {
+        expect(onPostAt('the-mall', 'security-round', at(day, hour))).toHaveLength(2);
+        expect(onPostAt('the-mall', 'cleaning-round', at(day, hour))).toHaveLength(2);
+        expect(onPostAt('the-mall', 'info-desk', at(day, hour))).toHaveLength(1);
+      }
+    }
+  });
+});

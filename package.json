@@ -36,6 +36,8 @@
     "perf:budgets": "tsx tools/perf/budgets.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",
+    "asset:intake": "tsx tools/perf/intake/intake.ts",
+    "asset:check": "tsx tools/perf/intake/check.ts",
     "brands:board": "tsx tools/brands/brand-board.ts",
     "brands:doc": "tsx tools/brands/brand-doc.ts"
   },
@@ -49,6 +51,7 @@
     "concurrently": "10.1.0",
     "eslint": "9.38.0",
     "eslint-config-prettier": "10.1.9",
+    "ktx2-encoder": "0.5.1",
     "meshoptimizer": "1.3.0",
     "prettier": "3.10.2",
     "sharp": "0.35.6",

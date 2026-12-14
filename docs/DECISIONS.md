@@ -2209,6 +2209,17 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
   - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
 
+- **D-S11. The first club music is ours, synthesised, until a composer's stems replace it.**
+  - What: The Deep End (house, 124 BPM, A minor) and Thin Air (downtempo, 96 BPM, D minor), four eight-bar stems each, rendered by `tools/audio/club-stems.ts` from sine and noise. No sample, no real track, artist or genre trademark. A bar-synced set switches stems and the crowd cheers when the drums return.
+  - Why: the directive allows only original or properly licensed music, and no CC0 club stems were checked on their pages yet. Ours is cleared by construction; Lane 29 or a composer can replace the files under the same ids.
+- **D-S12. Night is its own bed, handed over, not the day turned down.**
+  - What: the street bed ends at 22:00 (Lampside 20:00) and the night bed (`tone-night-city`, the lamps' hum, the side streets' still air) starts an hour before, each fading over half a sim hour. A far siren is the night's scattered life.
+  - Why: the founder, 14 December: night-time must have its own beds per district.
+
+- **D-S13. The walla follows the people near the ear, not the hour.**
+  - What: `CrowdEar` counts the crowd within 25 m twice a second; 20 people is a full street. The market murmur is that share squared; other feet, stall calls and laughter are spaced out and quietened on a quiet street and stop when nobody is about. Traffic keeps following the hour.
+  - Why: the founder's "neat streets, not crowded" ruling. A street drawn with five people must not sound like a hundred.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
@@ -2305,6 +2316,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Vehicle budgets, for the vehicle collection programme** (`packages/content/src/perf/vehicleBudgets.ts`, shown in `docs/perf/BUDGETS.md` "Vehicles").
   - What: every vehicle ships as hero (showroom and the player's own, interior included), LOD0, LOD1, LOD2 and an instanced stand-in per class. Mid tier, a car is 50,000 / 10,000 / 3,000 / 600 triangles with 8 / 4 / 2 / 1 materials and 2048 / 1024 / 512 px / shared atlas; motorcycles, scooters, bicycles and large vehicles have their own rows. Bands end at 25 / 60 / 150 m on mid (15 / 40 / 100 low, 35 / 90 / 220 high), with a cap on how many vehicles draw at each level. Traffic in one street view: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures. The showroom: 60 calls, 160,000 triangles, 96 MB, up to two heroes for Compare. Paint is a material colour, never a texture.
   - Why: the founder asked that vehicles look good up close and at street distance, and that distant traffic not cost what an inspected vehicle costs. These replace the 6,000-triangle near car of `docs/design/VEHICLES.md` §4, which predates the close inspection he asked for; LOD1, LOD2 and the stand-ins pay for the richer hero and LOD0. A unit test holds the mid tier's worst traffic mix inside the traffic budget.
+
+- **The asset intake (R-28) is `pnpm asset:intake`, with `pnpm asset:check` beside it.** Interface: `docs/design/ASSET-INTAKE.md`; budgets by kind: `packages/content/src/perf/assetBudgets.ts`.
+  - What: licence check, clean, simplify per level to the kind's triangle budget, join (named nodes kept), resize, KTX2, meshopt, then `ASSETS.csv` rows and a `CREDITS.md` line for CC-BY. Nothing is written if a level misses its budget. Accepted licences: CC0-1.0, CC-BY-4.0, CC-BY-3.0, ROOMATE-owned.
+  - Why: R-28, and Lane 34's Asset Gallery shares the script, so the contract is written down before anyone imports.
+- **New dev dependency: `ktx2-encoder` 0.5.1 (MIT), pinned.** It wraps the Basis Universal encoder (Apache-2.0) as WebAssembly, so KTX2 is made in Node without a native `toktx` binary, which this machine and a CI runner do not have. Build time only; nothing of it ships. 0.5.1 is from October 2025.
+- **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
+- **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
 
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
@@ -2427,6 +2445,13 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Floor reflections come from one cube probe captured at load**, not a planar
   reflector, so the mall costs one extra six-sided render once and nothing per frame.
   A planar reflector on the atrium floor stays a high-tier option for Lane 23.
+
+## 14 December 2026, late night: Lane 22, costumes drawn and buildings that work
+
+- **Kit is fitted to the body, not held in front of it.** What: vests, aprons, coats and gowns are curved panels round each raccoon's measured trunk, with a 12% clearance over its own clothes; belts are round; boots stretch evenly within 0.85 to 1.3. Why: flat panels read as signs, and the open stretch made belts into ovals and boots into slabs (`kitStretch.test.ts`).
+- **One new cut, the court gown.** What: closed, A-line, knee length; the judge's has a white collar band. No wig, no crest. Why: the doctor's open coat in black read as a waistcoat, not a gown.
+- **Safety boots stay scoped to Plot Seven.** What: crew, foreman, the Boss's site visits and the site patrol; barefoot everywhere else (coordinator, 14 December). A test fails boots on any rota line away from Plot Seven.
+- **Every building works: towers and the mall are staffed by the hour.** What: Ledger House has reception on weekdays, lobby security round the clock and its floors filling 07:30 to 18:30; the mall has two security and two cleaners on the floor whenever it trades, an information desk, and a loading-bay porter. Why: the founder's ruling, "all malls ... and skyscrapers with stuffs"; held by the week-long rota audit.
 
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 

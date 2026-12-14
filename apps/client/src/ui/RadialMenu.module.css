@@ -67,8 +67,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
+  min-height: var(--key);
+  padding: 0 var(--s-3);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--c-night-deep) 96%, transparent);
@@ -184,4 +184,12 @@
   box-shadow:
     0 var(--bevel-h) 0 var(--c-night-deep),
     var(--focus-ring);
+}
+
+/* Drawn at its size, pressed at 44 at least (design system v2). */
+.centre::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch-min)) / 2));
+  border-radius: inherit;
 }

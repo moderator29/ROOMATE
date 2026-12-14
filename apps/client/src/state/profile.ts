@@ -16,6 +16,7 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import {
+  AUDIO_MIX,
   BARE,
   BUILD_RANGE,
   DEFAULT_BUILD,
@@ -125,6 +126,10 @@ const settingsSchema = z
     masterVolume: z.number().min(0).max(1).catch(0.9),
     soundVolume: z.number().min(0).max(1).catch(0.8),
     musicVolume: z.number().min(0).max(1).catch(0.5),
+    /** The city's beds and life (SOUND.md §4): its own bus, not the music's. */
+    ambienceVolume: z.number().min(0).max(1).catch(AUDIO_MIX.defaults.ambience),
+    /** Other players' voice notes and live voice. */
+    voiceVolume: z.number().min(0).max(1).catch(AUDIO_MIX.defaults.voice),
     muted: z.boolean().catch(false),
     quality: z.enum(GRAPHICS_QUALITIES).catch('auto'),
     reducedMotion: z.boolean().catch(false),
@@ -152,6 +157,8 @@ const settingsSchema = z
     masterVolume: 0.9,
     soundVolume: 0.8,
     musicVolume: 0.5,
+    ambienceVolume: AUDIO_MIX.defaults.ambience,
+    voiceVolume: AUDIO_MIX.defaults.voice,
     muted: false,
     quality: 'auto',
     reducedMotion: false,
@@ -313,6 +320,8 @@ const DEFAULTS: PersistedProfile = {
     masterVolume: 0.9,
     soundVolume: 0.8,
     musicVolume: 0.5,
+    ambienceVolume: AUDIO_MIX.defaults.ambience,
+    voiceVolume: AUDIO_MIX.defaults.voice,
     muted: false,
     quality: 'auto',
     reducedMotion: false,

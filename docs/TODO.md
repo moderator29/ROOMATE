@@ -88,9 +88,26 @@ Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.
 - [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
       system v2, chips, cards, the confirm card; tested that nothing consequential runs
       without a confirm. Four sizes into `docs/screens/copilot/`.
-- [ ] **4. The provider interface** — Not started. Knowledge-only provider by default,
-      server route with zod, rate limit and cost cap, `COPILOT_API_KEY` as an empty
-      line in `.env.example` for the founder to fill himself.
+- [x] **4. The engine (Lane 24b)** — **Tested** with the model mocked (Lane 24b, 14 Dec):
+      `packages/copilot` (server only) behind `api/copilot.ts` on Vercel; `CopilotProvider`
+      with a knowledge-only default and an Anthropic provider (`claude-haiku-5-5`) that may
+      only rephrase and choose; five read-only tools; checked `reply`; SSE stream; zod on
+      every request; body, per-player, per-address, token and timeout limits; kill switch
+      (env and admin row); usage counts for the admin panel. `ANTHROPIC_API_KEY=` is in
+      `.env.example`. Evidence: `packages/copilot/src/copilot.test.ts` (28 tests),
+      `apps/client/src/copilot/api.test.ts`, `tools/guards/copilot-secrets.test.ts`,
+      `tools/db/copilot.test.sql` (18 checks on a real Postgres).
+- [ ] **4b. Wire the sheet to `askNosy`** — Not started. Owner: Lane 24 (UI). Replace the
+      direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
+      "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
+      looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
+- [ ] **4c. Admin screen for the kill switch and usage view** — Not started. Owner: Lane 6.
+      Calls `staff_set_copilot_model(enabled, reason)` and `staff_copilot_usage(day)`.
+- [!] **4d. Live model check** — Blocked on the founder's `ANTHROPIC_API_KEY` in Vercel.
+      No real API call has been made; one question through the deployed route proves it.
+- [ ] **Needs improvement** — the brand bible (`packages/content/src/brands/`) is not on
+      this branch, so `find_place` reads names, lines, categories, hours and districts from
+      the registry but no brand facts yet. Owner: Lane 24b, when the bible merges.
 - [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
   cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
   then; switching is one line in `packages/sim/src/copilot/places.ts`.

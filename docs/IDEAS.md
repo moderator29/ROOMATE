@@ -1212,3 +1212,22 @@ wording below.
 - **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
+
+## Lane 24b, 14 December: Nosy's engine
+
+- **A shared limit store.** Move the per-player counters from instance memory to the
+  `copilot_usage` table (one upsert that returns today's count), so limits hold
+  exactly across Vercel instances. Small; one extra database call per model question.
+- **An eval set before the key goes live.** Forty real questions with the knowledge
+  answers as the expected facts, graded on "no invented fact" and "twelve words", run
+  once against the real model to tune effort and the prompt. Small; costs a few cents.
+- **Prompt caching that actually hits.** The system prompt and tools are fixed, but
+  likely under the fast tier's minimum cacheable size. Measure
+  `cache_read_input_tokens` on the first live day; if zero, fold the controls table
+  into the cached prefix so it crosses the threshold. Small.
+- **Brand facts in `find_place`.** When the brand bible merges, give each place its
+  brand's one-liner and signature item, so "where's good coffee" can answer with the
+  brand's own voice, still only from data. Small.
+- **A "why this answer" tap.** Each card already carries its citations; a long-press
+  could show "from the job board, 10:00" so players learn Nosy never guesses. Medium;
+  needs Lane 24's sheet.

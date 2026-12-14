@@ -377,3 +377,29 @@ December sections of `docs/DECISIONS.md`, §20 of
   1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
+
+## Lane 24b — Nosy's engine on the Anthropic API (cloud B), 14 December, late night
+
+Read in full: `CLAUDE.md`, the cloud B common brief, `docs/design/COPILOT.md`, the
+knowledge layer (`packages/sim/src/copilot/`, `packages/content/src/copilot/`), Lane
+24 in `docs/LANES.md`, the navigation registry (`packages/sim/src/navigation/`),
+`docs/DEPLOY.md`, `docs/design/ADMIN.md` §4 from the integration branch and its
+staff migration, and Lane 24's in-progress sheet on `lane24-copilot` (to match its
+seams, not to edit it).
+
+- **Ownership.** `packages/copilot` (server only), `api/copilot.ts`, the wire
+  contract `packages/shared/src/copilot.ts`, the engine numbers
+  `packages/content/src/copilot/engine.ts`, the client seam
+  `apps/client/src/copilot/api.ts`, migration `20261214190000_roomate_copilot_controls.sql`.
+- **Deliverables.** `CopilotProvider` with knowledge-only and Anthropic providers;
+  read-only tools over real data; checked replies; the streamed, zod-validated,
+  rate-limited route on Vercel; kill switch and usage view for the admin panel; the
+  guard that keeps the key out of the client.
+- **Dependencies.** The founder's `ANTHROPIC_API_KEY` in Vercel (he pastes it); Lane
+  24 wires the sheet to `askNosy`; Lane 6 builds the admin screen on the two staff
+  functions; the brand bible when it merges.
+- **Testing duty.** Every promise has a test with the model mocked; no test calls the
+  API. SQL checks run against a real Postgres.
+- **Visual-quality duty.** No screen of its own. Every line it can show is content or a
+  checked model line in Nosy's voice; the sheet's look stays Lane 24's.
+- **First task.** The engine end to end with a mocked provider. Done in this hand-back.

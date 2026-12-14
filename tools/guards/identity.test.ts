@@ -155,8 +155,11 @@ describe('buttons outside the family only go down', () => {
    * built from the family are members by construction.
    */
   const MEMBERS = new Set(['ui/Button.tsx', 'ui/Chip.tsx', 'ui/IconButton.tsx']);
-  /* The two-browser network harness at /net.html: not a screen a player reaches. */
-  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$/;
+  /*
+   * Developer harnesses (the two-browser network page at /net.html, and the
+   * per-lane `harness/` folders): not screens a player reaches.
+   */
+  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$|\/harness\//;
   /*
    * Counted on 14 December after the family landed on Lane 5's v2. Each is
    * a sweep item (IDENTITY.md §11); the number may fall, never rise.

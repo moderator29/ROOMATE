@@ -16,6 +16,7 @@ export { ICON_DEFAULT, ICON_STEPS, familyStroke, snapIconSize, type IconStep } f
 export const Archive = familyIcon(Lucide.Archive);
 export const Armchair = familyIcon(Lucide.Armchair);
 export const ArrowDown = familyIcon(Lucide.ArrowDown);
+export const ArrowDownLeft = familyIcon(Lucide.ArrowDownLeft);
 export const ArrowDownUp = familyIcon(Lucide.ArrowDownUp);
 export const ArrowLeft = familyIcon(Lucide.ArrowLeft);
 export const ArrowRight = familyIcon(Lucide.ArrowRight);

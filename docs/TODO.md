@@ -135,9 +135,18 @@ Screens: `docs/screens/roads/`.
        `<RoadKit>` (the adapter), one road system, not two.
 2. [ ] The road network across the 3600 by 2400 m city and its twelve districts
        (`content/city/riverside-layout.ts`), streamed by district.
-3. [ ] Traffic lights on poles and mast arms, heads driven by `signalAt`, push
-       buttons and pedestrian heads at crossings; signal lights in the road's
-       light uniforms (red reflections in the wet).
+3. [x] Traffic lights on poles and mast arms, heads driven by `signalAt`,
+       walking-figure heads at both ends of every signalled crossing, lit
+       lenses as lights on the road (red in the wet). Tested
+       (`signalPoles.test.ts`), shot (`junction-signals-*`). Push buttons on
+       mid-block crossings: still to do (with `crossingSignalAt`).
+       3b. [x] The kit in the running game on Market Row through the §12 adapter
+       (parity ruling): carriageways, kerbs, footways, crossings, paint,
+       drains and working signals. Tested (`districtNetwork.test.ts`), walked
+       to and shot (`docs/screens/roads/marketrow-game-*`). Needs Lane 2's
+       agreement, routed by the coordinator.
+       3c. [ ] Needs improvement: Market Row by night and in the rain in the game
+       (the street spec has no hour or weather switch; ask Lane 2 or add one).
 4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
        Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
        railings; furniture placed by rule.

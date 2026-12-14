@@ -16,7 +16,8 @@ const QUALITY = 72;
 
 export async function jpegShot(page: Page, path: string, target?: Locator): Promise<void> {
   const options = { type: 'jpeg', quality: QUALITY, scale: 'css' } as const;
-  const shot = target === undefined ? await page.screenshot(options) : await target.screenshot(options);
+  const shot =
+    target === undefined ? await page.screenshot(options) : await target.screenshot(options);
   const width = shot.readUInt16BE(findSof(shot) + 7);
   const out =
     width <= MAX_WIDTH

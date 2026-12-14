@@ -129,8 +129,8 @@ export const TAILWAY_DISTRICTS: readonly TailwayDistrict[] = [
     place: THE_GREEN,
   },
   { id: 'waterfront', name: 'The Waterfront', centre: { x: 390, z: 440 }, radius: 120 },
-  { id: 'airport', name: 'Airport district', centre: { x: 1400, z: 150 }, radius: 260 },
-  { id: 'villa-estate', name: 'The villa estate', centre: { x: -80, z: -720 }, radius: 150 },
+  { id: 'airport', name: 'Riverside Airport', centre: { x: 1400, z: 150 }, radius: 260 },
+  { id: 'villa-estate', name: 'Linden Gate', centre: { x: -80, z: -720 }, radius: 150 },
   {
     id: 'saltmere',
     name: 'Saltmere',

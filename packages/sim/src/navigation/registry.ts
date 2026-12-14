@@ -28,7 +28,9 @@ import {
   type DestinationProminence,
   type PlaceCategory,
   type PlacePurposeId,
+  type TailwayMode,
 } from '@roomate/content';
+import { tailwayNavStops } from '../transit/network/navStops.js';
 import type { NavHours } from './hours.js';
 import {
   ancestorOfKind,
@@ -42,8 +44,8 @@ import {
   type PlaceBook,
 } from './places.js';
 
-/** A way a destination can be reached. Rail, bus, ferry and flight join later. */
-export type ReachMode = 'walk' | 'taxi' | 'loop';
+/** A way a destination can be reached. The Tailway's modes come from Lane 14; flight joins later. */
+export type ReachMode = 'walk' | 'taxi' | 'loop' | TailwayMode;
 
 /** A transport stop: a kerb, a station or a pier, at a point, serving a place. */
 export interface NavStop {
@@ -56,6 +58,10 @@ export interface NavStop {
   /** Which service stops here, by route or line id. */
   readonly lines: readonly string[];
   readonly mode: Exclude<ReachMode, 'walk' | 'taxi'>;
+  /** Its own line for the map; otherwise "Stop for <place>." */
+  readonly line?: string;
+  /** Drawn dimmed and never offered, whatever the place it serves. */
+  readonly listed?: boolean;
 }
 
 /** A door, in the metres of the district it stands in. */
@@ -118,6 +124,16 @@ export interface Registry {
 
 export const STOP_PREFIX = 'stop:';
 
+/** What a player might type to find a stop of each kind. */
+const STOP_WORDS: Readonly<Record<NavStop['mode'], readonly string[]>> = {
+  loop: ['bus'],
+  bus: ['bus'],
+  metro: ['train', 'station', 'metro'],
+  glide: ['train', 'station', 'airport'],
+  intercity: ['train', 'station'],
+  ferry: ['ferry', 'pier', 'boat'],
+};
+
 /** The Loop's kerbs as navigation stops. Market Row's metres are city metres. */
 export function loopStops(book: PlaceBook): readonly NavStop[] {
   return TRANSIT_ROUTES.flatMap((route) =>
@@ -145,7 +161,7 @@ export function defaultRegistryInput(
     places: SEED_PLACES,
     entries: DESTINATIONS,
     venueHours: new Map(VENUES.map((venue) => [venue.place, venue.hours])),
-    stops: loopStops(book),
+    stops: [...loopStops(book), ...tailwayNavStops()],
     taxiInDistricts: TRAVEL_MODES.some(
       (mode) => mode.kind === 'cab' && mode.available === 'district',
     ),
@@ -197,7 +213,7 @@ function reachOf(
   if (kind === 'country' || kind === 'city') return [];
   const modes: ReachMode[] = ['walk'];
   if (input.taxiInDistricts && ancestorOfKind(place, 'district') !== null) modes.push('taxi');
-  if (stops.some((stop) => stop.mode === 'loop')) modes.push('loop');
+  for (const stop of stops) if (!modes.includes(stop.mode)) modes.push(stop.mode);
   return modes;
 }
 
@@ -209,7 +225,7 @@ function placeRecord(
 ): DestinationRecord {
   const purpose = PLACE_PURPOSES[entry.purpose];
   const status = effectiveStatus(book, place.id);
-  const stops = input.stops.filter((stop) => stopServes(stop, place.id));
+  const stops = input.stops.filter((stop) => stop.listed !== true && stopServes(stop, place.id));
   const kind = kindOfId(place.id) ?? 'room';
   return {
     id: place.id,
@@ -237,13 +253,13 @@ function placeRecord(
 
 function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): DestinationRecord {
   const served = book.get(stop.place);
-  const status = effectiveStatus(book, stop.place);
+  const status = stop.listed === true ? 'listed' : effectiveStatus(book, stop.place);
   return {
     id: `${STOP_PREFIX}${stop.id}`,
     source: 'stop',
     place: stop.place,
     name: stop.name,
-    line: served === undefined ? stop.name : `Stop for ${served.name}.`,
+    line: stop.line ?? (served === undefined ? stop.name : `Stop for ${served.name}.`),
     kind: 'stop',
     purpose: 'transport',
     filter: 'transport',
@@ -256,7 +272,7 @@ function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): Desti
     status,
     hours: null,
     activities: [],
-    keywords: ['stop', 'bus', 'transport', ...stop.lines],
+    keywords: ['stop', 'transport', ...STOP_WORDS[stop.mode], ...stop.lines],
     reachedBy:
       status === 'listed'
         ? []

@@ -1,0 +1,133 @@
+/**
+ * The destinations on the map, as buttons a thumb can hit.
+ *
+ * Contextual visibility (directive §9A, "do not fill the map with hundreds of
+ * confusing icons"): the city view shows its districts and landmarks, the
+ * district view adds the major places, and the street view shows everything,
+ * stops included. Labels are placed greedily by prominence and dropped where
+ * they would overlap, so the map never turns into a pile of words.
+ *
+ * Each mark is a 28 px disc in its filter's accent inside a 44 px hit area.
+ */
+
+import { memo } from 'react';
+import { t } from '@roomate/content';
+import type { CityPoint, DestinationRecord } from '@roomate/sim';
+import { cx, vars } from '../../ui/index.ts';
+import { toScreen, type MapCamera, type MapLevelId, type MapViewport } from '../camera.ts';
+import { REGISTRY } from '../registry.ts';
+import { MarkGlyph, accentOf } from './marks.tsx';
+import styles from './CityMap.module.css';
+
+const RANK = { landmark: 0, major: 1, local: 2 } as const;
+
+function shownAt(record: DestinationRecord, level: MapLevelId): boolean {
+  if (record.kind === 'city' || record.kind === 'country') return false;
+  if (record.kind === 'district') return level === 'city';
+  if (level === 'city') return false;
+  if (level === 'district') return record.prominence !== 'local';
+  return true;
+}
+
+interface Box {
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
+}
+
+const overlaps = (a: Box, b: Box): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+
+/** Rough label width at 14 px: wide enough to keep labels from colliding. */
+const labelWidth = (name: string): number => 16 + name.length * 7.4;
+
+export interface MapMarkersProps {
+  readonly camera: MapCamera;
+  readonly viewport: MapViewport;
+  readonly level: MapLevelId;
+  readonly selectedId: string | null;
+  readonly player: CityPoint;
+  readonly onPick: (id: string) => void;
+}
+
+function MapMarkersInner({ camera, viewport, level, selectedId, player, onPick }: MapMarkersProps): React.JSX.Element {
+  const visible = REGISTRY.records
+    .filter((record) => shownAt(record, level) || record.id === selectedId)
+    .map((record) => ({ record, at: toScreen(camera, viewport, record.door ?? record.point) }))
+    .filter(
+      ({ at }) => at.x > viewport.inset - 20 && at.x < viewport.width + 20 && at.z > -20 && at.z < viewport.height + 20,
+    )
+    .sort(
+      (a, b) =>
+        Number(b.record.id === selectedId) - Number(a.record.id === selectedId) ||
+        RANK[a.record.prominence] - RANK[b.record.prominence],
+    );
+
+  const taken: Box[] = [];
+  const marks: { record: DestinationRecord; at: CityPoint; showLabel: boolean }[] = [];
+  for (const { record, at } of visible) {
+    const disc: Box = { x0: at.x - 15, x1: at.x + 15, z0: at.z - 15, z1: at.z + 15 };
+    const chosen = record.id === selectedId;
+    // A mark that would sit on one already placed waits for a closer zoom.
+    if (!chosen && taken.some((box) => overlaps(box, disc))) continue;
+    const label: Box = { x0: at.x + 16, x1: at.x + 16 + labelWidth(record.name), z0: at.z - 10, z1: at.z + 10 };
+    const showLabel = chosen || !taken.some((box) => overlaps(box, label));
+    taken.push(disc);
+    if (showLabel) taken.push(label);
+    marks.push({ record, at, showLabel });
+  }
+
+  const you = toScreen(camera, viewport, player);
+
+  return (
+    <div className={styles.markers}>
+      {marks.map(({ record, at, showLabel }) => {
+        const area = record.kind === 'district';
+        return (
+          <button
+            key={record.id}
+            type="button"
+            className={cx(
+              styles.marker,
+              area && styles.markerArea,
+              record.status !== 'open' && styles.markerDim,
+              record.id === selectedId && styles.markerSelected,
+            )}
+            style={vars({ '--mx': `${at.x}px`, '--mz': `${at.z}px`, '--accent': accentOf(record.filter) })}
+            onClick={() => {
+              onPick(record.id);
+            }}
+            aria-label={record.name}
+            data-testid={`mark-${record.id}`}
+          >
+            {area ? null : (
+              <span className={styles.markerDisc} aria-hidden="true">
+                <MarkGlyph mark={record.mark} />
+              </span>
+            )}
+            {showLabel || area ? (
+              <span className={styles.markerLabel}>
+                {record.name}
+                {area && record.status === 'listed' ? (
+                  <span className={styles.markerNote}>{t('map.listed')}</span>
+                ) : null}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+      <span
+        className={styles.player}
+        style={vars({ '--mx': `${you.x}px`, '--mz': `${you.z}px` })}
+        data-testid="map-player"
+        aria-label={t('map.here')}
+        role="img"
+      >
+        <span className={styles.playerPulse} aria-hidden="true" />
+        <span className={styles.playerDot} aria-hidden="true" />
+      </span>
+    </div>
+  );
+}
+
+export const MapMarkers = memo(MapMarkersInner);

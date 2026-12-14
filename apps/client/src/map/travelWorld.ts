@@ -13,14 +13,13 @@ import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import {
   ancestryOf,
   canAfford,
-  districtDoors,
   travelBetween,
   type PlaceNode,
   type TravelOption,
 } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
+import { DOORS } from './registry.ts';
 
 /**
  * Every place the game can put a player in: the interiors that are built,
@@ -34,7 +33,7 @@ export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DIST
  * metres: the same doors the destination registry measures distances to
  * (`@roomate/world` `districtDoors`), so a journey ends where the map said.
  */
-const DOORSTEPS = districtDoors(MARKET_ROW_LAYOUT);
+const DOORSTEPS = DOORS;
 
 const FACTS: PlaceFacts = {
   offsetOf: (id) => {

@@ -51,7 +51,11 @@ export interface DrapeMesh {
 /** How far into the mattress the sides and foot are tucked. */
 const TUCK = 0.012;
 /** Cells grown around each body point, so a big triangle's middle is covered too. */
-const GROW = 2;
+const GROW = 4;
+/** Within this many cells of a point the cloth keeps its full height over it. */
+const HOLD = 1.5;
+/** Past that, how fast the cloth falls away from him, metres per metre: a drape, not a box. */
+const SLOPE = 0.9;
 /** Cells over which the sides and foot fall into the tuck: a slope, not a cliff. */
 const FALL = 5;
 
@@ -146,7 +150,8 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
           const rr = r + a;
           const ii = i + b;
           if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
-          top = Math.max(top, lying[rr * nx + ii] ?? 0);
+          const away = Math.max(0, Math.hypot(a, b) - HOLD) * t.cell * SLOPE;
+          top = Math.max(top, (lying[rr * nx + ii] ?? 0) - away);
         }
       }
       him[r * nx + i] = top;
@@ -186,8 +191,11 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
       const k = r * nx + i;
       const e = edge / FALL;
       const keep = e * e * (3 - 2 * e);
-      /* Never down through him: where he is near the edge it hangs from there. */
-      h[k] = Math.max((h[k] ?? 0) * keep - TUCK * (1 - keep), him[k] ?? 0);
+      /* Never down through him: where he is near the edge it hangs from there.
+         Where he is not, nothing holds it up and it tucks under the mattress. */
+      const under = him[k] ?? 0;
+      const tucked = (h[k] ?? 0) * keep - TUCK * (1 - keep);
+      h[k] = under > 0 ? Math.max(tucked, under) : tucked;
     }
   }
   return h;

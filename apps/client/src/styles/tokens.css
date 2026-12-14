@@ -225,10 +225,10 @@
    * what a high-end mobile game looks like. 14px stays the floor, never the
    * target. The tablet and desktop step-up is at the foot of this file.
    */
-  --t-display: 2rem;
-  --t-title: 1.5rem;
-  --t-heading: 1.125rem;
-  --t-body: 0.9375rem;
+  --t-display: 1.75rem;
+  --t-title: 1.25rem;
+  --t-heading: 1rem;
+  --t-body: 0.875rem;
   --t-small: 0.875rem; /* 14px: the floor set by CLAUDE.md */
   --lh-heading: 1.12;
   --lh-body: 1.45;
@@ -260,18 +260,33 @@
    *        enough that this corner makes it round — a dot, a pip — stays
    *        round, which is what a dot is for.
    */
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 16px;
-  --radius-xl: 22px;
-  --radius-pill: 10px;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 8px;
 
-  /* A hit area is always 44px, however small the thing drawn inside it. */
+  /*
+   * Design system v2 (the founder, 14 December night; docs/BUILD-FLOW.md
+   * ruling 4): smaller and sharper, first page to last.
+   *
+   *   key    what a control looks like to the eye: 40 px, 36 on a phone
+   *          held sideways. The hit area around it stays 44 (`touch-min`):
+   *          the `reach` rule in ui/surface.module.css draws the rest as
+   *          an invisible margin, so a smaller key never means a smaller
+   *          target.
+   *   chip   a reading or a tag: 28 px to the eye.
+   *   icon   18 px, everywhere, in a key, a row or a chip.
+   */
   --touch-min: 44px;
+  --key: 40px;
+  --key-reach: calc((var(--touch-min) - var(--key)) / 2);
+  --chip: 28px;
+  --icon: 18px;
   /* One key of the in-game action bar: Go, the wheel, emote. */
-  --bar-key: 48px;
-  --outline-w: 2px;
-  --bevel-h: 3px;
+  --bar-key: var(--key);
+  --outline-w: 1px;
+  --bevel-h: 1px;
 
   /*
    * The key: one corner and one lip for every control the thumb aims at.
@@ -283,8 +298,8 @@
    * they all stand on the same solid lip. One value each, here, so the kit
    * cannot drift back into five shapes.
    */
-  --radius-key: 14px;
-  --lip-h: 4px;
+  --radius-key: 10px;
+  --lip-h: 0px;
 
   /* Safe areas, resolved once so every fixed element can use them. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -330,7 +345,7 @@
   --hud-ink: var(--c-cream);
   --hud-quiet: var(--c-cream-soft);
   --hud-blur: blur(8px) saturate(1.1);
-  --hud-radius: 12px;
+  --hud-radius: 10px;
   --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
@@ -342,7 +357,8 @@
    * key. Drawn as an overlay on the upper half of a control, never as a
    * background gradient, so the fill colour stays the colour we measured.
    */
-  --sheen: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 0%) 62%);
+  /* v2: no moulded-plastic highlight; a flat face, lit by the world. */
+  --sheen: none;
 
   /*
    * The keyboard ring, for controls that draw their own box-shadow and would
@@ -350,7 +366,7 @@
    * an ink outline for gold and cream faces, this gold halo for night ones.
    * Shape, not colour alone, so it survives a colour-blind reading.
    */
-  --focus-ring: 0 0 0 5px var(--c-gold);
+  --focus-ring: 0 0 0 3px var(--c-gold);
 
   /*
    * Motion. One scale, five durations and five curves, and every transition
@@ -427,10 +443,10 @@ html[data-motion='reduced'] {
  */
 @media (min-width: 768px) and (min-height: 600px) {
   :root {
-    --t-display: 2.5rem;
-    --t-title: 1.75rem;
-    --t-heading: 1.25rem;
-    --t-body: 1rem;
+    --t-display: 2.25rem;
+    --t-title: 1.5rem;
+    --t-heading: 1.125rem;
+    --t-body: 0.9375rem;
   }
 }
 
@@ -450,15 +466,15 @@ html[data-motion='reduced'] {
  */
 @media (max-height: 560px) {
   :root {
-    --t-display: 1.5rem;
-    --t-title: 1.125rem;
-    --t-heading: 1rem;
+    --t-display: 1.375rem;
+    --t-title: 1rem;
+    --t-heading: 0.9375rem;
     --t-body: 0.875rem;
     --s-5: 1rem;
     --s-6: 1.25rem;
     --s-7: 1.5rem;
     /* The rail is icons with a word under them, not a list of rows. */
     --shell-rail-w: 88px;
-    --bar-key: 44px;
+    --key: 36px;
   }
 }

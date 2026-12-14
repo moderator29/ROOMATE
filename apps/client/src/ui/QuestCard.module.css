@@ -7,20 +7,18 @@
  * kicker reading CURRENT QUEST and a progress bar — an announcement, sitting
  * over the room it was describing.
  *
- * It is now the same container as the action buttons beside it: the same
- * 56px height, the same pill radius, the same padding, the same display
- * face, a round icon on the left and the words beside it. One difference,
- * and it is the point: those are gold because you press them, and this is
- * night because you do not. Same shape, different job, no confusion.
+ * Design system v2 (14 December night): a reading, so it is drawn as one:
+ * one key high where there is room for its name, and a 28 px chip on a
+ * phone held sideways, where it is the one line a player acts on.
  */
 
 .card {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
-  min-height: var(--touch-min);
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  gap: var(--s-2);
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
   /* The HUD's quiet plate (`--hud-glass`, tokens.css): the quest is read,
      never pressed, so it is the quietest thing on the line. */
   border-radius: var(--hud-radius);
@@ -35,9 +33,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: var(--icon);
+  height: var(--icon);
   color: var(--theme-accent);
 }
 
@@ -108,13 +105,10 @@
  */
 @media (max-height: 560px) {
   .card {
-    gap: var(--s-2);
-    max-width: 210px;
-  }
-
-  .icon {
-    width: 26px;
-    height: 26px;
+    gap: var(--s-1);
+    min-height: var(--chip);
+    max-width: 170px;
+    padding: 0 var(--s-2);
   }
 
   .name {

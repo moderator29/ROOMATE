@@ -98,7 +98,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
       >
         <span className={styles.faces} aria-hidden>
           {shown.map((mate) => (
-            <Avatar key={mate.id} characterId={mate.id} size={26} />
+            <Avatar key={mate.id} characterId={mate.id} size={22} />
           ))}
         </span>
         <span className={styles.minis} aria-hidden>

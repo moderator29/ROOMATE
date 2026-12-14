@@ -218,7 +218,7 @@ const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 
  * end, the journey moved into the status card and the keys came down to
  * 44. Measured 14 December: 780x360 alone about 14%.
  */
-const MOST_COVER = { short: 0.15, tall: 0.15 } as const;
+const MOST_COVER = { short: 0.1, tall: 0.1 } as const;
 
 /**
  * The same ruling once the online row is on screen, which the 9 December
@@ -546,9 +546,27 @@ test.describe('HUD layout', () => {
           if (hidden) continue;
           const r = el.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) continue;
-          if (r.width < 44 || r.height < 44) {
+          /*
+           * Design system v2 draws a key at 36 to 40 and lets an invisible
+           * pseudo-element round it take the rest of the 44 px touch (the
+           * 'reach' rule in ui/surface.module.css). The target is the key
+           * plus that margin, read from the stylesheet as the browser
+           * resolved it.
+           */
+          let grow = { x: 0, y: 0 };
+          for (const part of ['::before', '::after']) {
+            const p = getComputedStyle(el, part);
+            if (p.content === 'none' || p.position !== 'absolute') continue;
+            const px = (v) => Math.min(0, parseFloat(v) || 0);
+            const x = -(px(p.left) + px(p.right));
+            const y = -(px(p.top) + px(p.bottom));
+            grow = { x: Math.max(grow.x, x), y: Math.max(grow.y, y) };
+          }
+          const w = r.width + grow.x;
+          const h = r.height + grow.y;
+          if (w < 43.5 || h < 43.5) {
             const name = el.getAttribute('data-testid') ?? el.getAttribute('aria-label') ?? el.tagName;
-            out.push(name + ' is ' + Math.round(r.width) + 'x' + Math.round(r.height));
+            out.push(name + ' is ' + Math.round(w) + 'x' + Math.round(h));
           }
         }
         return out;

@@ -37,6 +37,42 @@ Five rules every screen follows:
 5. **Show what is possible.** A control that cannot do anything now is not
    drawn, or is folded and says why. Never a dead button.
 
+## 1a. Version 2 (14 December night, `docs/BUILD-FLOW.md` ruling 4)
+
+"All the containers buttons icons etc should change and looks smaller." v2 is
+the current system; everything below is written to it.
+
+| Token | Value | Rule |
+| --- | --- | --- |
+| `--key` | 40 px, 36 px under `max-height: 560px` | what a control looks like to the eye |
+| `--touch-min` | 44 px | what a control answers; never smaller |
+| `--key-reach` | `(44 - key) / 2` | the invisible margin that makes up the difference |
+| `--chip` | 28 px | a reading or a tag: the hour, a count, a filter |
+| `--icon` | 18 px | every icon in a control, row, tab or status |
+| `--radius-key` / `-m` / `-l` | 10 / 8 / 12 px | sharper than v1 (14 / 12 / 16) |
+| `--outline-w` | 1 px | few borders; panels use the decorative hairline |
+| `--lip-h`, `--sheen` | 0, none | no moulded-plastic lip or highlight |
+| type | display 22/28/36, title 16/20/24, heading 15/16/18, body 14/14/15 (short/phone/tall) | 14 px is the floor |
+
+How a control gets its 44 px: compose `reach` (or `reachChip` for a 28 px
+chip) from `ui/surface.module.css`. It adds an invisible absolutely
+positioned `::after` round the control, so the control must not clip its
+overflow. The HUD's keys use the same margin as `::before` (their `::after`
+carries the hour's wash). `button` itself has a floor of `--key`, not 44:
+a hand-written button that wants to be pressed composes `reach`.
+`tests/e2e/hud-layout.spec.ts` counts the margin when it checks every HUD
+target clears 44.
+
+Icons: `styles/global.css` draws every Lucide mark inside a control, status,
+tab or image role at `--icon` with stroke 2.25, whatever size the component
+asked for. Art meant to be big opts out with the `art` class.
+
+The kit on v2 (publish order, for Lanes 4, 12 and 15): `Button` (s and m at
+`--key`, l at 44, xl at 48 for the one Play), `IconButton` and `HotKey` at
+`--key`, `Chip` at `--chip`, `ChoiceButton` 48, `MenuRow` 52, `OptionTile` 80,
+`TabBar` 48, `CoinChip` with a purse `label`, and the surfaces in
+`ui/surface.module.css`.
+
 ## 2. Tokens
 
 All in `apps/client/src/styles/tokens.css` and `themes.css`. Nothing in a
@@ -203,8 +239,7 @@ at the four playing sizes.
   the characters.
 - **Hide buttons** (benchmark 05): one key, or H, clears everything but itself
   and pause; the stick still works.
-- Budget: under 15% of 780x360. Measured 14 December: 14.8% before the journey
-  moved into the status card.
+- Budget: under 10% of 780x360 (v2), measured by `tests/e2e/hud-layout.spec.ts`.
 
 ## 8. Responsive
 

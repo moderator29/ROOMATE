@@ -30,13 +30,21 @@
  *           slab on top of it. The benchmark of 14 December draws its whole
  *           HUD in this one material.
  *
+ * And the two rules every control shares (design system v2):
+ *
+ *   reach   a control drawn at `--key` (40, or 36 on a short screen) still
+ *           answers a 44 px thumb: an invisible margin of `--key-reach`
+ *           round it takes the touch. The control must not clip its
+ *           overflow, or the margin is clipped with it.
+ *   chip    a reading at `--chip` (28) high: a count, a time, a tag.
+ *
  * `tools/guards/containers.test.ts` fails the build if a stylesheet outside
  * the kit draws one of these by hand again.
  */
 
 .panel {
   background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-night-edge);
+  border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   color: var(--c-cream);
@@ -44,7 +52,7 @@
 
 .float {
   background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-night-edge);
+  border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-lift);
   color: var(--c-cream);
@@ -94,4 +102,37 @@
   box-shadow: var(--shadow-ambient);
   color: var(--c-cream);
   backdrop-filter: blur(6px);
+}
+
+.reach {
+  position: relative;
+}
+
+.reach::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
+  border-radius: inherit;
+}
+
+.reachChip {
+  position: relative;
+}
+
+.reachChip::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--chip) - var(--touch-min)) / 2) -4px;
+  border-radius: inherit;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--chip);
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--t-small);
+  line-height: 1;
 }

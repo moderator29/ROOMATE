@@ -3,6 +3,33 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 5: design system v2 and the reorganisation (14 December 2026, night)
+
+Read line by line: `docs/BUILD-FLOW.md` (the master plan, which wins over
+older plans), the "Additions to every lane" and Lane 5 sections of
+`docs/LANES.md`, `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`,
+and his photo `docs/refs/founder-bugs/2026-12-14/boss-standing-on-ward-bed.jpg`
+(the HUD too big, "Playing offline" taking a whole row).
+
+- **Ownership now:** design system v2 (tokens, the kit in `ui/`, `styles/`),
+  the HUD, the opening, and every other screen first page to last. The map
+  and the destination registry move to Lane 15, which builds on the v2 kit;
+  Lane 5 had no map work in progress to hand over.
+- **The ruling, applied:** keys 40 px to the eye (36 on a phone held
+  sideways) inside a 44 px touch area drawn as an invisible `reach` margin;
+  icons 18 px with one stroke; chips 28 px; text never under 14 px; the
+  neutral base with place colour as the accent; the HUD under 10% of
+  780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **Deliverables, in order:** (1) foundation: v2 tokens and kit, and the HUD
+  under 10%, published early for Lanes 4, 12 and 15; (2) the sweep, every
+  screen first page to last: opening, menu, creator, pause, settings, phone,
+  wallet, inventory, jobs, housing, travel, help, loading, empty and error
+  states, and the dealership screens for Lane 12.
+- **Testing and visual duty:** gates through `tools/dev/heavy.sh`; shots at
+  the four sizes for Lane 5 and the coordinator only; the founder sees the
+  finished sweep once.
+- **Doing now:** the foundation hand-back.
+
 ## Lane 5: frontend transformation (14 December 2026, evening)
 
 Read: QUALITY-BAR.md including "Added 19:00", and both documents of the

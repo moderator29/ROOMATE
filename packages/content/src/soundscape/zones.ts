@@ -32,6 +32,7 @@ export const SOUND_ZONE_IDS = [
   'hotel-lobby',
   'station-concourse',
   'station-platform',
+  'train-cabin',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -519,6 +520,13 @@ const PLATFORM_LIFE: readonly ZoneScatter[] = [
   { sound: 'bottle', hours: [20, 2], gap: [60, 160], gain: [0.08, 0.18], rate: [0.9, 1.1] },
 ];
 
+/** In a carriage: somebody's bag, a laugh down the car, keys. */
+const CABIN_LIFE: readonly ZoneScatter[] = [
+  { sound: 'neighbourTalk', hours: [6, 24], gap: [25, 70], gain: [0.1, 0.22], rate: [0.9, 1.05] },
+  { sound: 'keys', hours: [0, 24], gap: [40, 110], gain: [0.1, 0.2], rate: [0.92, 1.08] },
+  { sound: 'zip', hours: [0, 24], gap: [50, 140], gain: [0.1, 0.2], rate: [0.92, 1.08] },
+];
+
 /**
  * The Tailway's stations (Lane 14, TRAIN.md §9). Lane 14 names them with
  * `useSoundZone` in the hall and on the platform. The trains themselves,
@@ -554,7 +562,26 @@ const STATION_ZONES = {
     scatters: PLATFORM_LIFE,
     chime: 'noticeChime',
   },
-} as const satisfies Readonly<Record<'station-concourse' | 'station-platform', SoundZone>>;
+  /**
+   * Inside a carriage: the hum and the air always, the wheels following
+   * the train's speed (`setSoundInput('train.speed', 0..1)` from Lane 14),
+   * the next-stop chime as its announcement.
+   */
+  'train-cabin': {
+    id: 'train-cabin',
+    kind: 'interior',
+    outside: 'market-row-side',
+    insulation: 0.05,
+    beds: [
+      { sound: 'trainCabin', gain: 1 },
+      { sound: 'trainRun', gain: 0.8, input: 'train.speed', inputDefault: 0.6 },
+    ],
+    scatters: CABIN_LIFE,
+    chime: 'trainDoorChime',
+  },
+} as const satisfies Readonly<
+  Record<'station-concourse' | 'station-platform' | 'train-cabin', SoundZone>
+>;
 
 /** The nightlife quarter and its clubs (Lane 13). Lanes name these zones with `useSoundZone`. */
 const NIGHTLIFE_ZONES = {

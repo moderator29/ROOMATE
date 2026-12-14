@@ -286,11 +286,14 @@ The ride already exists (`ride.ts`, the Flag, `HAIL_FARE`). The founder's
 **Taxi rank** at the roundabout and the airport: a queue of taxis; walk up
 to the first, no wait.
 
-**Buses** (`city-bus`) on fixed routes through the five districts, every few
-sim minutes, a flat fare from `fare.ts`, with bus stops in `STREETS.md`.
-Boarding: wait, the bus pulls in and kneels, the doors open, tap the card
-(Papers: a bus pass, or pay), find a seat or stand and hold a rail, press
-the stop button, get off. Trains are in `TRAIN.md`.
+**Buses** (`city-bus`): the routes, stops, shelters, the bus station, the
+timetable and the fares moved to **Lane 14** on 14 December and are designed in
+`TRAIN.md` (the Tailway: routes 1, 4, 7, N and the Loop, every 15 to 30 sim
+minutes, fares with a day cap through the Jar). Lane 12 keeps the bus as a
+vehicle: its model, doors, the kneel, and driving it between stops in traffic
+to the times `tailwayVehiclesOn` gives. Boarding: wait, the bus pulls in and
+kneels, the doors open, tap Papers by the driver (the fare is debited then),
+find a seat or stand and hold a rail, press the stop button, get off.
 
 ---
 
@@ -436,14 +439,14 @@ Protocol, each zod-validated:
 
 ## 12. Who builds what
 
-| Lane  | Work                                                                                                                                                                                                                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1** | Sourcing and importing every model with the checklist in §4.3; the four hero cars; kinds and prices; driving with lights, indicators, grip and energy; keeps; fuel station loop; taxis by app; buses on routes; service vehicles on duty; per-district traffic mix |
-| **3** | Fob, open door, step in and sit, belt, hands on the wheel, get out; rear-door taxi entry; bus boarding and holding a rail; the in-car camera that never clips the roof                                                                                             |
-| **2** | Garages with doors, driveways, car parks with bays and a barrier, the fuel station, the forecourt layout at the Short Lease                                                                                                                                        |
-| **4** | The Garage screen, the Cab card, the fuel receipt, the loan screen, the "Get in", "Park" and fob chips on the right edge                                                                                                                                           |
-| **5** | Wet and snowy roads, headlights at dusk on the light rig                                                                                                                                                                                                           |
-| **6** | Tests below; that no vehicle intent can move a car the player does not own                                                                                                                                                                                         |
+| Lane  | Work                                                                                                                                                                                                                                                                                                                                            |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | Sourcing and importing every model with the checklist in §4.3; the four hero cars; kinds and prices; driving with lights, indicators, grip and energy; keeps; fuel station loop; taxis by app; buses driven between Lane 14's stops (routes, stops and timetable are Lane 14's, `TRAIN.md`); service vehicles on duty; per-district traffic mix |
+| **3** | Fob, open door, step in and sit, belt, hands on the wheel, get out; rear-door taxi entry; bus boarding and holding a rail; the in-car camera that never clips the roof                                                                                                                                                                          |
+| **2** | Garages with doors, driveways, car parks with bays and a barrier, the fuel station, the forecourt layout at the Short Lease                                                                                                                                                                                                                     |
+| **4** | The Garage screen, the Cab card, the fuel receipt, the loan screen, the "Get in", "Park" and fob chips on the right edge                                                                                                                                                                                                                        |
+| **5** | Wet and snowy roads, headlights at dusk on the light rig                                                                                                                                                                                                                                                                                        |
+| **6** | Tests below; that no vehicle intent can move a car the player does not own                                                                                                                                                                                                                                                                      |
 
 **Order inside Lane 1:** swap the 12 existing kinds to real models first
 (the biggest visible win, nothing else changes), then lights and indicators,

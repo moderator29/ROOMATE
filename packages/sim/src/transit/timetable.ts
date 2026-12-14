@@ -10,7 +10,8 @@
  */
 
 import type { TransitRoute, TransitStop } from '@roomate/content';
-import { minuteOfDay, minutesFor, withinWindow } from './fare.js';
+import { minuteOfDay, withinWindow } from './fare.js';
+import { tailwaySchedule } from './network/timetable.js';
 
 export function stopIndexOf(route: TransitRoute, stopId: string): number {
   return route.stops.findIndex((stop) => stop.id === stopId);
@@ -47,13 +48,36 @@ export function stopsBetween(route: TransitRoute, fromIndex: number, toIndex: nu
   return (((toIndex - fromIndex) % count) + count) % count;
 }
 
+/**
+ * Whole-minute arrive and depart offsets at every kerb, once round the ring
+ * and back to the first. The same rule as the Tailway's timetable
+ * (`./network/timetable.ts`), where the Loop is line `loop`, so the Kerb
+ * screen and the station boards can never disagree about a minute.
+ */
+function loopSchedule(route: TransitRoute): readonly { arrive: number; depart: number }[] {
+  const first = route.stops[0];
+  if (first === undefined) return [];
+  const ids = [...route.stops.map((stop) => stop.id), first.id];
+  const metres = ids.map((_, i) => (i === 0 ? 0 : legMetres(route, i - 1)));
+  return tailwaySchedule(
+    { speedKph: route.speedKph, accelMinutes: 0, dwellMinutes: route.dwellMinutes },
+    ids,
+    metres,
+  );
+}
+
 /** Sim minutes in the vehicle, including the kerbs it stands at on the way. */
 export function rideMinutes(route: TransitRoute, fromIndex: number, toIndex: number): number {
   const hops = stopsBetween(route, fromIndex, toIndex);
   if (hops === 0) return 0;
-  const rolling = minutesFor(metresBetween(route, fromIndex, toIndex), route.speedKph);
-  const standing = Math.max(0, hops - 1) * route.dwellMinutes;
-  return Math.max(1, Math.round(rolling + standing));
+  const count = route.stops.length;
+  const times = loopSchedule(route);
+  const from = ((fromIndex % count) + count) % count;
+  const to = ((toIndex % count) + count) % count;
+  const leaves = times[from]?.depart ?? 0;
+  const lap = times[count]?.arrive ?? 0;
+  const arrives = to > from ? (times[to]?.arrive ?? 0) : lap + (times[to]?.arrive ?? 0);
+  return Math.max(1, arrives - leaves);
 }
 
 /** Whether the route is running at all at this minute. */
@@ -82,7 +106,8 @@ export function departuresFrom(
   count = 3,
 ): readonly Departure[] {
   if (route.stops.length === 0 || route.headwayMinutes <= 0) return [];
-  const offset = rideMinutes(route, 0, stopIndex);
+  const kerbs = route.stops.length;
+  const offset = loopSchedule(route)[((stopIndex % kerbs) + kerbs) % kerbs]?.depart ?? 0;
   const now = minuteOfDay(minute);
   const out: Departure[] = [];
   for (

@@ -167,6 +167,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
    - a 6-storey residential block with a shopfront ground floor;
    - a glass office tower of 30 storeys;
    - a multi-level car park with ramps and marked bays.
+
 2. **Every existing building replaced** with the kit, district by district, with Lane 2 placing them.
 3. **Homes by character** on the new kit: the Boss's large duplex with pool and double garage; small rooms; studios; family homes; a gated estate.
 4. **Towers and the skyline**, with cheap far stand-ins so every street has a skyline. **Rooftops**: plant, tanks, solar, terraces, lift overruns, antennas.

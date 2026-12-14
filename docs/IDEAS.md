@@ -75,7 +75,7 @@ rewritten at the new standard, as the W item named.
 | R-18 | Characters near the camera dissolve            | **Routed as a bug**        | Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots                                                                  |
 | R-19 | One purse, said plainly                        | **Routed as a bug**        | Lane 6 check, Lane 5 labels                                                                                                     |
 | R-20 | The Mend needs a building                      | **Superseded**             | Lane 10 owns civic exteriors. The front is still a canopy (Gap 2)                                                               |
-| R-21 | One sim clock that survives a reload           | **Carried**                | W-09                                                                                                                            |
+| R-21 | One sim clock that survives a reload           | **Implemented**            | `state/flatSave.ts` (cloud-b-life merge d5ea829); W-09 keeps only its end-to-end test                                           |
 | R-22 | One "people in a place" component              | **Adopted**                | Lane 1 builds it first (`docs/LANES.md`)                                                                                        |
 | R-23 | Staff who lead you                             | **Archived**               | Inside Lane 1's scope                                                                                                           |
 | R-24 | A receipt in Papers                            | **Archived**               | Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet                                               |
@@ -355,6 +355,8 @@ the directive's "every interaction should have purpose".
 - **How tested:** a clip test per pose and a screenshot of each pose at its place.
 
 ### W-09. One sim clock that survives a reload — Tier B
+
+> **Implemented, found 14 December late night** (`docs/design/BACKEND-FRONTEND-PARITY.md` §6): `state/flatSave.ts` saves the clock, household and needs. What is left is the end-to-end test below (a booked hotel night survives a reload), once hotels exist.
 
 - **Why:** carried from R-21, which is still unbuilt. Hotel nights (Lane 27),
   timetables (Lane 14), rent, shifts and the dusk hour (W-05) all need one clock that a
@@ -1166,7 +1168,7 @@ under **Ranks**.
 
 #### R-21. One sim clock that survives a reload — high impact
 
-> **Status, 14 December late night:** **Carried**. W-09.
+> **Status, 14 December late night:** **Implemented**. `state/flatSave.ts` (cloud-b-life merge d5ea829).
 
 - **What:** the sim clock (day and minute) is saved with the game and restored on
   reload, so the day does not start again. A test reloads mid-stay and mid-shift and
@@ -1951,6 +1953,23 @@ wording below.
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
 
+### 14 December — Lane 10, building kit v1
+
+- **Buildings that fade in, not pop.** When a building changes tier, cross-fade
+  the two merged meshes over a quarter second with a dither in the shader.
+  Small; hides the one visible seam of the LOD.
+- **Facade wear by district.** A per-district grime and streak map (rain
+  streaks under sills, darker at the base) multiplied into the facade sets.
+  Medium; the difference between "new render" and "lived-in city".
+- **Window life at night.** Rooms already light by their own hours; let one
+  in twenty flicker blue (a screen) and one in fifty switch on or off while
+  the player watches. Small, shader-only.
+- **A building inspector in the harness.** Click a building to list its
+  doors, slots and floor shells as overlays, so lanes 7, 11 and 2 can check
+  the seams by eye. Small; developer tool.
+- **Shared rooftop life.** Rooftop items as anchors for Lane 17's city life:
+  a worker at the plant, someone on a terrace at dusk. Medium; needs Lane 17.
+
 ## Lane 18 — recreation (14 December 2026, late night)
 
 - **A jump video in the phone.** Record the jump's state every half second (it is
@@ -1986,6 +2005,24 @@ wording below.
 - **The rota as a dev overlay.** A debug panel (dev builds only) with a week
   strip per workplace showing who is on, so lanes can see cover holes at a
   glance. Small; reads `auditRota`.
+
+### 14 December — Lane 3, sleep, speckle, scale and the street camera
+
+- **A camera debug overlay.** With `?debug=1`, draw the player's measured
+  share of the screen height, the lens, pitch and distance in a corner, so
+  every hand-back screenshot carries its own framing numbers. Small.
+- **Get into bed from either side.** `lieStage` already sits him on the side
+  he came from; a double bed could pick the free side when a roommate is in
+  it, and two sleepers would lie side by side. Small to medium.
+- **Story shots from the camera director.** Lane 8 can script establishing
+  shots (a slow pull from the doorstep to the street camera) with
+  `directShot` and an eased `releaseShot`; a few named presets in
+  `content` (doorstep, over-shoulder, two-shot) would keep every scene's
+  framing consistent. Small.
+- **Read the scale table in the guards.** A unit test that walks every
+  interior and building kit part and fails when a door, counter or seat is
+  more than 5 cm off `SCALE`, so the world cannot drift back to two rulers.
+  Small.
 
 ### 14 December — Lane 8, story missions
 
@@ -2032,3 +2069,27 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+## Lane 10, the vertical kit (14 December 2026, late night)
+
+- **Ride-along lift camera.** When the raccoon steps into a car, the camera eases to a fixed corner of the car and the floor display ticks up; doors open on the new floor. Turns a portal fade into a moment. Medium.
+- **Lift etiquette gags.** NPCs hold the doors, press every button, or wait for the next car; the machine already has `liftHoldDoors` and car calls. Small, with Lane 17.
+- **Glass atrium lift in the mall.** The kit's `glazed` bank in Lane 20's atrium, cars lit at night, seen from the food court. Small once the mall shell lands.
+- **Escalator ride.** Inclines already carry speed: let a raccoon stand still and be carried, with a hand on the rail. Small.
+- **Floor directory on every lobby totem.** Read the shaft's plate and each floor's place names onto the totem's lit face. Small.
+
+### 14 December — Lane 1, the airport flight flow
+
+- **Gate announcements that use the board.** When a group is called, the gate's
+  departures row blinks and a soft chime plays once; a raccoon not at the gate
+  gets a phone nudge. Small: the call time already exists (`groupCalledAt`).
+- **A dropped bag you can watch.** The tagged case rides the belt behind the
+  desks into the flap tunnel, with the player's tag colour on it. Small to medium.
+- **Missed flight, kindly.** Gate closed: Marlo rebooks onto the next departure
+  for a small change fee, paid through the wallet, never silently. Medium.
+- **Security trays with your stuff.** At the pass gate, the player's worn
+  accessories appear in a grey tray on the belt and come back on the far side.
+  Medium; reads as care and costs no new art.
+- **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
+  and a small fee in Economy; the seat feeds the in-flight scene. Small once the
+  seat map lands.

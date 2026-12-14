@@ -48,7 +48,8 @@ export type InteractionVerb =
   | 'prepare';
 
 /** The clip the rig should blend to. The scene maps these to real clips. */
-export type AnimHint = 'stand-use' | 'reach' | 'sit' | 'lie' | 'scrub' | 'lean' | 'eat';
+export const ANIM_HINTS = ['stand-use', 'reach', 'sit', 'lie', 'scrub', 'lean', 'eat'] as const;
+export type AnimHint = (typeof ANIM_HINTS)[number];
 
 /**
  * Settling onto furniture, in metres and seconds.
@@ -80,12 +81,66 @@ export const REST = {
    */
   sitSink: 0.2,
   /**
+   * Where the hip bone is held through the `sit` clip, as a share of the
+   * body's height, soles to crown. Read off the rig in a browser on
+   * 14 December (`laneW-sitting.spec.ts`, The Boss at 1.478 m on the sofa:
+   * hips 0.286 m over his origin). `sitSink` is one number for one body;
+   * once people come in several sizes the drop under a seat has to follow
+   * the body, so the client works it out from this (`restFit.ts`).
+   */
+  sitHipShare: 0.1935,
+  /** How far the hip bone stays above the cushion: the backside under it. */
+  sitHipOverSeatM: 0.045,
+  /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of
    * the sheet. Not measured the way `sitSink` now is: nobody has yet read
    * the `lie` clip off the rig.
    */
   lieLift: 0.04,
+  /**
+   * Lying down as a movement, 14 December. The founder put his raccoon to
+   * bed and watched him kneel: the generated `lie` clip is a sleep on the
+   * knees, not on the back. So a lie is staged: sit on the edge of the bed
+   * facing out, then swing round and lie back along it, the body tipped
+   * onto its back about its own feet. Shares of `lieSeconds`, in order.
+   */
+  lieSeconds: 2.6,
+  /** Getting up again, the same stages played backwards. */
+  lieRiseSeconds: 2,
+  /** Where the sit on the edge is done and the lie back begins, 0 to 1. */
+  lieEdgeShare: 0.4,
+  /** How far from the bed's centre line the edge sit is, in metres. */
+  lieEdgeM: 0.32,
+  /**
+   * Feet to the middle of the head, as a share of height: how far from
+   * the pillow the feet go, so a smaller body still has its head on it.
+   */
+  lieHeadShare: 0.86,
+  /** How far the back sits behind the feet' plane, as a share of height. */
+  lieBackShare: 0.075,
+  /**
+   * Asleep: one slow breath, its depth as a share of the body's front-to-back
+   * size, and the cover that comes up over him once he is flat. The cover's
+   * sizes are shares of his height, so a young raccoon gets a smaller one.
+   */
+  breathSeconds: 4.2,
+  breathDepth: 0.035,
+  cover: {
+    /** Feet to chest, along the body. */
+    lengthShare: 0.6,
+    /** Across the bed: over both sides of him, inside the mattress. */
+    widthShare: 0.7,
+    /** The top of the duvet hump over his front, above his own middle. */
+    topShare: 0.21,
+    /** Corner roundness, as a share of the duvet thickness. */
+    roundShare: 0.45,
+    colour: '#e8dfcb',
+    /** The sheet folded back over the top edge at his chest. */
+    fold: { colour: '#f7f2e8', depth: 0.09, proud: 0.012 },
+    /** How flat he has to be before the cover starts to come up, 0 to 1. */
+    from: 0.9,
+  },
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,
   /**
@@ -1306,7 +1361,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     tag: 'Let Air In',
     verb: 'open',
     label: 'Open a window. The flat exhales.',
-    kinds: ['window'],
+    kinds: ['window', 'glazing'],
     durationMinutes: 4,
     needDeltas: { sanity: 6, energy: 3 },
     moneyDelta: 0,
@@ -1318,7 +1373,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     tag: 'Watch The Street',
     verb: 'lean',
     label: 'Lean on the sill. Watch nothing happen.',
-    kinds: ['window'],
+    kinds: ['window', 'glazing'],
     durationMinutes: 14,
     needDeltas: { sanity: 9, social: 2, energy: 2 },
     moneyDelta: 0,
@@ -1411,7 +1466,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     needDeltas: { sanity: 6, energy: 3, hygiene: 2 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
-    anim: 'stand-use',
+    /* Bent over to the pair on the floor, not stood at it (`FOOTWEAR_SWAP`). */
+    anim: 'reach',
   },
   {
     id: 'basket-sort',
@@ -1502,6 +1558,8 @@ export const OBJECT_LABEL: Partial<Record<ObjectKind, string>> = {
   rug: 'the rug',
   lamp: 'the lamp',
   window: 'the window',
+  glazing: 'the window',
+  'floor-lamp': 'the lamp',
   pinboard: 'the noticeboard',
   picture: 'the picture',
   clock: 'the clock',
@@ -1842,3 +1900,18 @@ export const PAIR_OPENERS: Readonly<Record<PairApproachId, readonly [string, str
   gift: ['Here. You looked hungry.', 'Take this before I eat it.', 'Saved you some.'],
   prank: ['Look behind you. No reason.', 'That was me. Obviously.', 'You walked right into it.'],
 };
+
+/**
+ * Changing into slippers as a thing the body does, 14 December. The
+ * founder: bend, take the shoes off, put the slippers on, stand, and the
+ * model changes. Shares of the action's own length, in order: the shoes
+ * come off once he is bent to the floor, the slippers go on once he has
+ * picked them up, and he stands in them for the rest of it.
+ */
+export const FOOTWEAR_SWAP = {
+  interactionId: 'slippers-on',
+  /** The pairs that count as slippers, in the order one is reached for. */
+  slippers: ['house-slippers', 'fur-slippers'],
+  shoesOff: 0.3,
+  slippersOn: 0.6,
+} as const;

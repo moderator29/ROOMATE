@@ -1,7 +1,7 @@
 /**
- * The atrium's glass lifts, working: a car that rides its shaft on the pure
- * state machine in `@roomate/sim`, centre-opening doors on the car and on
- * every landing (the landing pair opens only where the car is), and a lit
+ * The atrium's glass lifts, working: a car that rides its shaft on the one
+ * shared lift machine (`packages/sim/src/lift`, Lane 10's vertical kit),
+ * centre-opening doors on the car and on every landing (the landing pair opens only where the car is), and a lit
  * floor indicator over each landing that counts as the car passes.
  *
  * Calls come from a `LiftDesk`: the harness's panel today, the player's
@@ -19,8 +19,22 @@ import {
   MeshBasicMaterial,
   SRGBColorSpace,
 } from 'three';
-import { MALL_LEVELS, MALL_LIFT, MALL_LIFTS, mallLevelY, type LiftDef } from '@roomate/content';
-import { callLift, liftAt, liftIndicator, stepLift, type LiftState } from '@roomate/sim';
+import {
+  MALL_LEVELS,
+  MALL_LIFT,
+  MALL_LIFT_TUNING,
+  MALL_LIFTS,
+  mallLevelY,
+  type LiftDef,
+} from '@roomate/content';
+import {
+  liftCarCall,
+  liftDisplayStop,
+  liftInit,
+  liftSpec,
+  liftStep,
+  type LiftState,
+} from '@roomate/sim';
 import { playAt } from '../../audio/engine/engine.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
@@ -125,9 +139,10 @@ const ROUNDS: Readonly<Record<string, readonly number[]>> = {
 function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element {
   const materials = mallMaterials();
   const parts = useMemo(() => carGeometry(), []);
-  const stops = useMemo(() => stopsOf(lift), [lift]);
+  const spec = useMemo(() => liftSpec(stopsOf(lift), MALL_LIFT_TUNING), [lift]);
+  const stops = spec.heights;
   const home = Math.max(0, lift.stops.indexOf('g'));
-  const state = useRef<LiftState>(liftAt(stops, home));
+  const state = useRef<LiftState>(liftInit(spec, home));
   const last = useRef<number | null>(null);
   const idleSince = useRef(0);
   const round = useRef(0);
@@ -161,35 +176,40 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     let remaining = last.current === null ? 0 : Math.min(120, now - last.current);
     last.current = now;
     let next = state.current;
-    for (const stop of desk.take(lift.id)) next = callLift(next, stops, stop);
-    if (ambient && next.phase === 'idle' && next.calls.length === 0) {
+    for (const stop of desk.take(lift.id)) next = liftCarCall(spec, next, stop);
+    const resting =
+      next.doors === 'shut' &&
+      next.target === null &&
+      next.carCalls.length + next.hallCalls.length === 0;
+    if (ambient && resting) {
       if (now - idleSince.current > 2.5) {
         const sequence = ROUNDS[lift.id] ?? [home];
         const stop = sequence[round.current % sequence.length] ?? home;
         round.current += 1;
-        next = callLift(next, stops, stop);
+        next = liftCarCall(spec, next, stop);
       }
     } else {
       idleSince.current = now;
     }
-    let arrivedAt: number | null = null;
+    let chimeAt: number | null = null;
     while (remaining > 1e-6) {
       const dt = Math.min(1 / 30, remaining);
-      const stepped = stepLift(next, stops, dt, MALL_LIFT);
-      if (stepped.phase === 'opening' && next.phase !== 'opening') arrivedAt = stepped.y;
-      next = stepped;
+      const stepped = liftStep(spec, next, dt);
+      for (const event of stepped.events)
+        if (event.kind === 'chime') chimeAt = stops[event.stop] ?? null;
+      next = stepped.state;
       remaining -= dt;
     }
-    /* The chime as the car comes level and its doors begin to part: a world sound at the doors. */
-    if (arrivedAt !== null) {
+    /* The chime the machine calls for as the car comes in: a world sound at the doors. */
+    if (chimeAt !== null) {
       const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
-      playAt('liftDing', { x: doorX, y: arrivedAt + 2.4, z: lift.z });
+      playAt('liftDing', { x: doorX, y: chimeAt + 2.4, z: lift.z });
     }
     state.current = next;
     desk.states.set(lift.id, next);
 
     if (car.current !== null) car.current.position.y = next.y;
-    const slide = next.doors * (MALL_LIFT.doorWidth / 2 - 0.02);
+    const slide = next.openness * (MALL_LIFT.doorWidth / 2 - 0.02);
     const half = MALL_LIFT.doorWidth / 4;
     carLeaves.current.forEach((leaf, index) => {
       if (leaf !== null) leaf.position.z = (index === 0 ? -1 : 1) * (half + slide);
@@ -203,8 +223,8 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
           leaf.position.z = lift.z + (side === 0 ? -1 : 1) * (half + open);
       }
     });
-    const floor = liftIndicator(next, stops);
-    const heading = next.phase === 'moving' ? Math.sign(next.velocity) : 0;
+    const floor = liftDisplayStop(spec, next);
+    const heading = Math.sign(next.v);
     const key = `${floor}:${heading}`;
     if (key !== shown.current) {
       shown.current = key;

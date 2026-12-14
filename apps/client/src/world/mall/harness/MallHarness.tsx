@@ -10,8 +10,15 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { ACESFilmicToneMapping, Vector3 } from 'three';
-import { MALL_LEVELS, MALL_LIFTS, MALL_NAME, MALL_UNITS, brandById } from '@roomate/content';
-import { emptyInventory, liftIndicator, openWallet, type Holdings } from '@roomate/sim';
+import {
+  MALL_LEVELS,
+  MALL_LIFT_TUNING,
+  MALL_LIFTS,
+  MALL_NAME,
+  MALL_UNITS,
+  brandById,
+} from '@roomate/content';
+import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import type { Sensed } from '../EntranceDoors.tsx';
 import { LiftDesk } from '../Lifts.tsx';
@@ -69,7 +76,7 @@ export function MallHarness(): React.JSX.Element {
           const stops = lift.stops.map(
             (stop) => MALL_LEVELS.find((level) => level.id === stop)?.y ?? 0,
           );
-          const plate = lift.stops[liftIndicator(state, stops)];
+          const plate = lift.stops[liftDisplayStop(liftSpec(stops, MALL_LIFT_TUNING), state)];
           return MALL_LEVELS.find((level) => level.id === plate)?.plate ?? '-';
         }).join(' / '),
       );
@@ -78,6 +85,7 @@ export function MallHarness(): React.JSX.Element {
   );
   const target = useMemo(() => new Vector3(...framing.target), [framing]);
   const southLift = MALL_LIFTS[0];
+
   const night = hour < 7 || hour >= 19;
   /* A shopper's purse and bag: the sim's own wallet, opened with 300 Coins. */
   const [holdings, setHoldings] = useState<Holdings>(() => ({

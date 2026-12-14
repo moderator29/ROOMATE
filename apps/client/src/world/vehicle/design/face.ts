@@ -18,7 +18,7 @@ import type { Detail } from './materials.ts';
 import { type Frame, type Outline, projectPatch, rect, roundedRect } from './patches.ts';
 import type { Surface } from './surface.ts';
 
-const EDGE_M: Readonly<Record<Detail, number>> = { near: 0.1, mid: 0.18, far: 0.6 };
+const EDGE_M: Readonly<Record<Detail, number>> = { near: 0.14, mid: 0.3, far: 0.6 };
 
 /** A grille's outline: a little wider at the foot, corners rounded. */
 function grilleOutline(halfWidth: number, bottom: number, top: number): Vector2[] {

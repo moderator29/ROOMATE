@@ -1,4 +1,4 @@
-# The lanes (14 December 2026; twelve lanes since the night reorganisation)
+# The lanes (14 December 2026; eighteen lanes since late night)
 
 **Read `docs/BUILD-FLOW.md` first. It is the master plan since 14 December night and wins where this file disagrees.** Then read this file and your own lane below, the newest section first.
 
@@ -215,3 +215,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - Read `docs/BUILD-FLOW.md`, then check your whole area across the repository for old-look leftovers and list them in `docs/TODO.md`.
 - Build at the new scale (`content/world/scale.ts`, from Lane 3) and under the new render pipeline (Lane 2). Use design system v2 for every screen (Lane 5).
 - Record your acknowledgement of the reorganisation in `docs/ACKNOWLEDGEMENTS.md` in your next hand-back.
+
+# Six more lanes, 14 December late night
+
+Read `docs/BUILD-FLOW.md` (the team tables, the new districts and the machine rule) and `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, which holds both pasted directives, line by line.
+
+What moved:
+
+- **Clubs and bars:** from Lane 11 to Lane 13.
+- **Trains, the bus network and the ferry:** from Lanes 1 and 12 to Lane 14. Lane 12 keeps buses as vehicles in traffic.
+- **The map:** from Lane 5 to Lane 15.
+- **Crowds and animals:** from Lane 3 to Lane 17.
+- **Sound:** to Lane 16. Nobody owned it before.
+- **Recreation:** to Lane 18.
+
+Every lane runs heavy commands through `tools/dev/heavy.sh`.

@@ -87,14 +87,18 @@ export interface AreaDef {
 
 const POOL_TOP = OVERNIGHT_POOL.z - OVERNIGHT_POOL.depth / 2;
 
+/**
+ * Calm, not crowded: the founder's "neat street" ruling holds indoors too,
+ * so every cap is low and a place reads as used, never packed.
+ */
 export const OVERNIGHT_AREAS: readonly AreaDef[] = [
-  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 5, from: 6, to: 24, peak: 15, spread: 5 },
-  { id: 'lounge', place: OVERNIGHT_LOBBY, cap: 3, from: 7, to: 23, peak: 18, spread: 5 },
+  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 3, from: 6, to: 24, peak: 15, spread: 5 },
+  { id: 'lounge', place: OVERNIGHT_LOBBY, cap: 2, from: 7, to: 23, peak: 18, spread: 5 },
   { id: 'corridor', place: OVERNIGHT_FLOOR_9, cap: 1, from: 8, to: 23, peak: 12, spread: 6 },
-  { id: 'pool', place: OVERNIGHT_ROOF, cap: 4, from: 7, to: 22, peak: 14, spread: 4 },
-  { id: 'loungers', place: OVERNIGHT_ROOF, cap: 5, from: 8, to: 20, peak: 14, spread: 4 },
-  { id: 'steps', place: OVERNIGHT_ROOF, cap: 5, from: 9, to: 24, peak: 20, spread: 4 },
-  { id: 'bar', place: OVERNIGHT_ROOF, cap: 5, from: 11, to: 25, peak: 21, spread: 4 },
+  { id: 'pool', place: OVERNIGHT_ROOF, cap: 3, from: 7, to: 22, peak: 14, spread: 4 },
+  { id: 'loungers', place: OVERNIGHT_ROOF, cap: 3, from: 8, to: 20, peak: 14, spread: 4 },
+  { id: 'steps', place: OVERNIGHT_ROOF, cap: 3, from: 9, to: 24, peak: 20, spread: 4 },
+  { id: 'bar', place: OVERNIGHT_ROOF, cap: 3, from: 11, to: 25, peak: 21, spread: 4 },
 ];
 
 export const OVERNIGHT_STAFF: readonly StaffDef[] = [

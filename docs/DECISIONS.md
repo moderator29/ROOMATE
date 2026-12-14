@@ -2190,3 +2190,11 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Moves.** Icons, buttons and motion go from Lane 5 to Lane 25 (Lane 5 keeps the screens). Homes other than Flat 3B go from Lane 7 to Lane 26. Hotels go from Lane 1 to Lane 27. Planting and EZ-Tree go from Lane 2 to Lane 28. The sound catalogue and sourcing go to Lane 29; Lane 16 keeps the engine.
 - **Story mode** (Lane 8) adopts Lane 25's parts as they land.
 - **References** are studied, never copied; the galleries are not downloaded into the game.
+
+## 14 December 2026, late night: vehicle collection, residential showcase
+
+- **Vehicles run on existing lanes, as he asked: no new agents.** The owners are Lane 19 (collection, sourcing, fictional makers, pipeline), Lane 12 (gameplay), Lane 3 (raccoon on board), Lane 25 with Lane 5 (showroom and cards), Lane 23 (budgets) and Lane 11 (dealerships). Details are in `docs/LANES.md` "The vehicle collection programme".
+- **Proof before scale.** One car, one superbike and one scooter must work in the running game before the collection expands.
+- **Sourcing.** Paid models are shortlisted with price and licence, and wait for his word. Marketplace licences are checked one by one; "downloadable" is not a licence.
+- **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
+- **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.

@@ -27,6 +27,8 @@ export interface RestObject {
   readonly height: number;
   readonly rotation: number;
   readonly elevation?: number | undefined;
+  /** Across the thing: for a bed, how wide the duvet may be. */
+  readonly width?: number | undefined;
   readonly restAt?: readonly RestAnchor[] | undefined;
 }
 
@@ -112,6 +114,8 @@ export interface RestFrame {
   /** Radians, 0 is +Z, as the mover reports facing. */
   readonly facing: number;
   readonly pose: RestPose;
+  /** Lying, how wide the bed is across him: the duvet stays on it. */
+  readonly across?: number | undefined;
 }
 
 /**
@@ -154,7 +158,11 @@ export function restFrameFor(
   seat: number,
 ): RestFrame | undefined {
   const anchor = restAnchorAt(object, anim, seat);
-  return anchor === undefined ? undefined : restFrame(anchor);
+  if (anchor === undefined) return undefined;
+  const frame = restFrame(anchor);
+  return frame.pose === 'lie' && object.width !== undefined
+    ? { ...frame, across: object.width }
+    : frame;
 }
 
 /**

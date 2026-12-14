@@ -126,20 +126,32 @@ export const REST = {
    */
   breathSeconds: 4.2,
   breathDepth: 0.035,
+  /**
+   * The duvet, draped over the body he actually is in bed: a heightfield
+   * read off his lying pose, so no paw or foot comes through it. Metres
+   * unless it says share; shares are of his height.
+   */
   cover: {
-    /** Feet to chest, along the body. */
-    lengthShare: 0.6,
-    /** Across the bed: over both sides of him, inside the mattress. */
-    widthShare: 0.7,
-    /** The top of the duvet hump over his front, above his own middle. */
-    topShare: 0.21,
-    /** Corner roundness, as a share of the duvet thickness. */
-    roundShare: 0.45,
-    colour: '#e8dfcb',
-    /** The sheet folded back over the top edge at his chest. */
-    fold: { colour: '#f7f2e8', depth: 0.09, proud: 0.012 },
     /** How flat he has to be before the cover starts to come up, 0 to 1. */
     from: 0.9,
+    /** Fabric over the highest point of him: a breath's rise and a little air. */
+    clearance: 0.035,
+    /** Beyond his sides, before it tucks into the mattress. */
+    sideMargin: 0.28,
+    /** Past his toes, before it tucks in at the foot. */
+    footMargin: 0.26,
+    /** Feet to where it stops below his chin. */
+    reachShare: 0.6,
+    /** One cell of the drape. */
+    cell: 0.035,
+    /** Softening passes over the drape: more is a heavier, smoother duvet. */
+    smoothing: 10,
+    /** Seconds he is read for after lying down, so a moving clip is all under it. */
+    readSeconds: 3,
+    /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
+    fold: { depth: 0.1, roll: 0.018 },
+    colour: '#e8dfcb',
+    sheetColour: '#f7f2e8',
   },
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,

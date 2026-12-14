@@ -213,7 +213,12 @@ export function FlatGame({
   const here = landing;
   const start: MoverState = { x: here.x, z: here.z, facing: here.facing, speed: 0 };
 
-  const game = useGame({ spawn, playerId: characterId, ...(seed === undefined ? {} : { seed }) });
+  const game = useGame({
+    spawn,
+    playerId: characterId,
+    interior,
+    ...(seed === undefined ? {} : { seed }),
+  });
 
   /*
    * The stick, with the flat's own hand over it.

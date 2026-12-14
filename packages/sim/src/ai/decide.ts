@@ -17,10 +17,10 @@ import {
   GOAL_NEED,
   GOAL_VERBS,
   NEEDS,
-  type ApartmentDef,
+  type InteriorDef,
   type GoalId,
   type InteractionVerb,
-  type ObjectDef,
+  type InteriorObjectDef,
   type RoommateDef,
 } from '@roomate/content';
 import { pickWeighted, type RngState } from '../core/rng.js';
@@ -35,7 +35,7 @@ import type { Agent, Mess } from './types.js';
 
 /** Everything a scorer is allowed to look at. */
 export interface AiWorld {
-  readonly apartment: ApartmentDef;
+  readonly apartment: InteriorDef;
   readonly clock: SimClock;
   readonly household: HouseholdState;
   /** Washing up and other jobs somebody left behind. */
@@ -97,7 +97,7 @@ function moodMultiplier(goal: GoalId, valence: number): number {
   return 1;
 }
 
-function distance(agent: Agent, object: ObjectDef): number {
+function distance(agent: Agent, object: InteriorObjectDef): number {
   const spot = interactSpot(object);
   return Math.hypot(agent.mover.x - spot.x, agent.mover.z - spot.z);
 }

@@ -217,6 +217,7 @@ export function HouseScene({
         zoom={activeZoom}
         plan={plan}
         indoors
+        rooms={interior.rooms}
       />
       {/*
         Nothing tall is allowed to stand between the camera and the player —

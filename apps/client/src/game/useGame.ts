@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import type { CharacterId } from '@roomate/content';
+import type { CharacterId, InteriorDef } from '@roomate/content';
 import { createLocalGame } from './localGame.ts';
 import type { GameApi } from './types.ts';
 
@@ -16,12 +16,15 @@ export interface UseGameOptions {
   readonly spawn: { readonly x: number; readonly z: number };
   /** The roommate the player drives, so the AI does not drive him too. */
   readonly playerId?: CharacterId;
+  /** The place being played; left out, Flat 3B. */
+  readonly interior?: InteriorDef;
 }
 
 export function useGame(options: UseGameOptions): GameApi {
   const spawn = options.spawn;
   const seed = options.seed;
   const playerId = options.playerId;
+  const interior = options.interior;
   // The flat is built once per mount: a new game object would restart the day.
   const game = useMemo(
     () =>
@@ -29,8 +32,9 @@ export function useGame(options: UseGameOptions): GameApi {
         spawn,
         ...(seed === undefined ? {} : { seed }),
         ...(playerId === undefined ? {} : { playerId }),
+        ...(interior === undefined ? {} : { interior }),
       }),
-    [spawn, seed, playerId],
+    [spawn, seed, playerId, interior],
   );
 
   useEffect(() => {

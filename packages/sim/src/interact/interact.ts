@@ -11,13 +11,13 @@ import {
   INTERACT,
   REFUSAL,
   WORLD_TAGS,
-  type ApartmentDef,
+  type InteriorDef,
   type Footwear,
   type InteractionDef,
   type InteractionTargetKind,
   type InteractionVerb,
   type NeedKey,
-  type ObjectDef,
+  type InteriorObjectDef,
 } from '@roomate/content';
 import type { Needs } from '../needs/needs.js';
 import type { SimClock } from '../clock/clock.js';
@@ -53,7 +53,7 @@ export interface HouseholdState {
 }
 
 export interface InteractWorld {
-  readonly apartment: ApartmentDef;
+  readonly apartment: InteriorDef;
   readonly actors: readonly ActorState[];
   readonly household: HouseholdState;
   readonly clock: SimClock;
@@ -83,16 +83,19 @@ export type InteractResult =
   | { readonly ok: false; readonly reason: string };
 
 /** Where the raccoon has to stand: the authored spot, or the object itself. */
-export function interactSpot(object: ObjectDef): { readonly x: number; readonly z: number } {
+export function interactSpot(object: InteriorObjectDef): {
+  readonly x: number;
+  readonly z: number;
+} {
   return object.interactAt ?? { x: object.x, z: object.z };
 }
 
-export function distanceToObject(actor: ActorState, object: ObjectDef): number {
+export function distanceToObject(actor: ActorState, object: InteriorObjectDef): number {
   const spot = interactSpot(object);
   return Math.hypot(actor.x - spot.x, actor.z - spot.z);
 }
 
-function findObject(apartment: ApartmentDef, objectId: string): ObjectDef | undefined {
+function findObject(apartment: InteriorDef, objectId: string): InteriorObjectDef | undefined {
   return apartment.objects.find((o) => o.id === objectId);
 }
 
@@ -166,7 +169,7 @@ export interface Interactable {
   readonly objectId: string;
   readonly kind: InteractionTargetKind;
   /** The room name, for the prompt. */
-  readonly room: ObjectDef['room'];
+  readonly room: InteriorObjectDef['room'];
   readonly distance: number;
   /**
    * Every verb the object offers, whether or not it would be allowed now —
@@ -229,10 +232,10 @@ export function interactablesInRange(
 
 /** The room a point is in, or undefined when it is in a doorway or a wall. */
 export function roomAt(
-  apartment: ApartmentDef,
+  apartment: InteriorDef,
   x: number,
   z: number,
-): ApartmentDef['rooms'][number] | undefined {
+): InteriorDef['rooms'][number] | undefined {
   return apartment.rooms.find(
     (room) => x >= room.x[0] && x < room.x[1] && z >= room.z[0] && z < room.z[1],
   );
@@ -250,7 +253,7 @@ export function roomAt(
  * the sky over a wall that is cut down to let the camera in, pointing at
  * nothing a player could see.
  */
-export function tagAnchor(object: ObjectDef): readonly [number, number, number] {
+export function tagAnchor(object: InteriorObjectDef): readonly [number, number, number] {
   const above = Math.min(object.height + 0.28, WORLD_TAGS.markCeiling);
   return [object.x, Math.max(above, WORLD_TAGS.markFloor), object.z];
 }

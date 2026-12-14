@@ -1,0 +1,53 @@
+/**
+ * How Tuesday is drawn: its size, and the clip each behaviour plays.
+ *
+ * The model is `apps/client/public/assets/pets/tuesday.glb`, made by
+ * `tools/meshy/make-cat.ts` on Meshy's quadruped rig with the library's cat
+ * clips and the four-legged clips a cat's day needs from its neighbours.
+ * A real cat beside the raccoons, who are people-sized: small.
+ */
+
+import type { CatBehaviourId } from './types.js';
+
+/** The clip names in the model, as `make-cat.ts` renames them. */
+export type CatClip =
+  | 'idle'
+  | 'idle-look'
+  | 'idle-wash'
+  | 'walk'
+  | 'run'
+  | 'sleep'
+  | 'ask'
+  | 'sit'
+  | 'loaf'
+  | 'stretch'
+  | 'eat'
+  | 'sniff'
+  | 'swipe'
+  | 'jump-start'
+  | 'jump-air'
+  | 'jump-land';
+
+export const CAT_LOOK = {
+  /** Floor to the tips of the ears, standing, in metres. A house cat. */
+  heightM: 0.34,
+  /** Walking between spots, metres a second. */
+  walkSpeed: 0.55,
+  /** Running, when it has somewhere to be (the bowl, the larder). */
+  runSpeed: 2.2,
+  /** Seconds a clip takes to blend into the next. */
+  blendSeconds: 0.35,
+  /** What each behaviour looks like once it is there. */
+  clip: {
+    sleeping: 'sleep',
+    loafing: 'loaf',
+    asking: 'ask',
+    underfoot: 'idle-look',
+    knocking: 'swipe',
+    shedding: 'idle-wash',
+    tray: 'sit',
+    raiding: 'eat',
+    'night-yowl': 'ask',
+    hiding: 'loaf',
+  } satisfies Record<CatBehaviourId, CatClip>,
+} as const;

@@ -34,10 +34,12 @@ import {
   VERB_LABEL,
   ROOMMATES,
   objectLabel,
+  t,
   type CharacterId,
   type InteractionVerb,
   type GoalId,
-  type ObjectDef,
+  type InteriorDef,
+  type InteriorObjectDef,
   medicineById,
   type PairApproachId,
   type PersonalityId,
@@ -289,23 +291,30 @@ export interface LocalGameOptions {
    * household AI, so the flat does not also run a copy of him.
    */
   readonly playerId?: CharacterId;
+  /**
+   * The place being played. Left out, Flat 3B. Any interior with `restAt`
+   * and `interactAt` on its furniture plays: sit, sleep and cook are read
+   * from its own objects, not the flat's.
+   */
+  readonly interior?: InteriorDef;
 }
 
 /** The clip a roommate should be blending to, read from the catalogue. */
 function agentAnim(
+  home: InteriorDef,
   objectId: string | null,
   verb: InteractionVerb | null,
   activity: string,
 ): AgentView['anim'] {
   if (activity !== 'using' || objectId === null || verb === null) return null;
-  const kind = FLAT_3B.objects.find((o) => o.id === objectId)?.kind;
+  const kind = home.objects.find((o) => o.id === objectId)?.kind;
   if (kind === undefined) return null;
   return findInteraction(kind, verb)?.anim ?? null;
 }
 
-/** An object in the flat, by id. */
-function objectOf(objectId: string): ObjectDef | undefined {
-  return FLAT_3B.objects.find((o) => o.id === objectId);
+/** An object in the place being played, by id. */
+function objectOf(home: InteriorDef, objectId: string): InteriorObjectDef | undefined {
+  return home.objects.find((o) => o.id === objectId);
 }
 
 /**
@@ -316,9 +325,14 @@ function objectOf(objectId: string): ObjectDef | undefined {
  * a sofa has two, so two roommates sit together rather than inside each
  * other.
  */
-function restOf(objectId: string | null, anim: AgentView['anim'], seat: number): RestFrame | null {
+function restOf(
+  home: InteriorDef,
+  objectId: string | null,
+  anim: AgentView['anim'],
+  seat: number,
+): RestFrame | null {
   if (objectId === null || anim === null) return null;
-  const object = objectOf(objectId);
+  const object = objectOf(home, objectId);
   if (object === undefined) return null;
   return restFrameFor(object, anim, seat) ?? null;
 }
@@ -329,14 +343,14 @@ function personalityOf(id: CharacterId | undefined): PersonalityId {
 }
 
 /** The catalogue entry a given object and verb name, if there is one. */
-function interactionFor(objectId: string, verb: InteractionVerb) {
-  const kind = objectOf(objectId)?.kind;
+function interactionFor(home: InteriorDef, objectId: string, verb: InteractionVerb) {
+  const kind = objectOf(home, objectId)?.kind;
   return kind === undefined ? undefined : findInteraction(kind, verb);
 }
 
 /** What the thing is called on screen: "the sink". Null when nothing is. */
-function objectNameOf(objectId: string): string | null {
-  const kind = objectOf(objectId)?.kind;
+function objectNameOf(home: InteriorDef, objectId: string): string | null {
+  const kind = objectOf(home, objectId)?.kind;
   return kind === undefined ? null : (objectLabel(kind) ?? null);
 }
 
@@ -381,15 +395,17 @@ function cameFromAway(): boolean {
 }
 
 export function createLocalGame(options: LocalGameOptions): GameApi {
-  const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
-  const obstacles = buildObstacles(FLAT_3B);
+  /* The place being played: the flat unless the player is somewhere else. */
+  const home: InteriorDef = options.interior ?? FLAT_3B;
+  const rng = createRng(seedFromString(options.seed ?? home.id));
+  const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
   const household = resumed.household;
   const state: LocalState = {
     clock: resumed.clock,
     agents: createAgents(
-      FLAT_3B,
-      createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`)),
+      home,
+      createRng(seedFromString(`${options.seed ?? home.id}-flat`)),
       options.playerId,
     ),
     needs: resumed.needs,
@@ -438,7 +454,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * same raccoon the same scratch on every machine, which is what keeps the
    * flat identical in two tabs without sending a byte about it.
    */
-  const gestureSeed = seedFromString(options.seed ?? FLAT_3B.id);
+  const gestureSeed = seedFromString(options.seed ?? home.id);
   const playerPersonality = personalityOf(options.playerId);
   /** What his own art has on his feet; anything worn there is read fresh each time. */
   const ownFeet: Footwear =
@@ -456,7 +472,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   function world(): InteractWorld {
     return {
-      apartment: FLAT_3B,
+      apartment: home,
       clock: state.clock,
       household: state.household,
       actors: [
@@ -810,7 +826,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   function push(): void {
     const quest = activeQuest(state.quests, questContext());
-    const room = roomAt(FLAT_3B, state.x, state.z);
+    const room = roomAt(home, state.x, state.z);
     const reachable = interactablesInRange(world(), 'local');
     const next: Partial<GameState> = {
       clock: state.clock,
@@ -852,8 +868,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         ? {
             objectId: state.approach.objectId,
             verb: state.approach.verb,
-            tag: interactionFor(state.approach.objectId, state.approach.verb)?.tag ?? '',
-            objectName: objectNameOf(state.approach.objectId),
+            tag: interactionFor(home, state.approach.objectId, state.approach.verb)?.tag ?? '',
+            objectName: objectNameOf(home, state.approach.objectId),
             phase: state.approach.phase,
           }
         : null,
@@ -874,9 +890,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       daysUntilRent: daysUntilRent(state.clock),
       roommates: roommates.map((mate) => {
         const agent = state.agents.agents.find((a) => a.id === mate.id);
+        /* Where is X: what they are up to and the room they are in, from
+           the same schedule and routes that move them (PARITY §7). */
+        const room = agent === undefined ? undefined : roomAt(home, agent.mover.x, agent.mover.z);
+        const label = agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling';
         return {
           ...mate,
-          doing: agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling',
+          doing:
+            room === undefined
+              ? label
+              : t('hud.roommates.where', { doing: label, room: room.name }),
           /* One mark each, off what they remember rather than off the view:
              see `castMark`. A roommate the flat has not started yet is a
              stranger, which is what the greet prompt already says. */
@@ -893,7 +916,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         };
       }),
       agents: state.agents.agents.map((agent): AgentView => {
-        const anim = agentAnim(agent.targetObjectId, agent.verb, agent.activity);
+        const anim = agentAnim(home, agent.targetObjectId, agent.verb, agent.activity);
         return {
           id: agent.id,
           x: agent.mover.x,
@@ -901,7 +924,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           facing: agent.mover.facing,
           speed: agent.mover.speed,
           anim,
-          rest: restOf(agent.targetObjectId, anim, agent.seat),
+          rest: restOf(home, agent.targetObjectId, anim, agent.seat),
           /*
            * One gesture system, three sources, in order of how much they
            * mean: the answer this raccoon just gave the player, then a look
@@ -960,7 +983,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * the only thing stopping it.
    */
   function playerSeat(objectId: string, anim: AgentView['anim']): number {
-    const object = objectOf(objectId);
+    const object = objectOf(home, objectId);
     if (object === undefined || anim === null) return 0;
     const taken = seatsTaken(state.agents.reservations, objectId, 'local');
     return freeSeat(object, anim, taken) ?? 0;
@@ -984,7 +1007,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
       return;
     }
-    const def = interactionFor(objectId, verb);
+    const def = interactionFor(home, objectId, verb);
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
@@ -992,10 +1015,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       tag: def?.tag ?? VERB_LABEL[verb],
       label: def?.label ?? VERB_LABEL[verb],
       verbLabel: VERB_LABEL[verb],
-      objectName: objectNameOf(objectId),
+      objectName: objectNameOf(home, objectId),
       remainingMinutes: result.effects.durationMinutes,
       totalMinutes: result.effects.durationMinutes,
-      rest: restOf(objectId, result.effects.anim, playerSeat(objectId, result.effects.anim)),
+      rest: restOf(home, objectId, result.effects.anim, playerSeat(objectId, result.effects.anim)),
       startedMinute: simMinute(),
     };
     note('start', nowMs);
@@ -1010,14 +1033,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * the mover a frame at a time through `autoWalk`.
    */
   function beginApproach(objectId: string, verb: InteractionVerb, nowMs: number): void {
-    const object = objectOf(objectId);
+    const object = objectOf(home, objectId);
     if (!object) {
       say(REFUSAL.unknownObject, nowMs);
       note('refuse', nowMs);
       push();
       return;
     }
-    const approach = planApproach(FLAT_3B, here(), object, verb);
+    const approach = planApproach(home, here(), object, verb);
     const step = stepApproach(approach, here(), 0);
     if (step.kind === 'stuck') {
       say(ACTION_COPY.cannotReach, nowMs);
@@ -1125,7 +1148,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       previousClock: previous,
       household: state.household,
       obstacles,
-      apartment: FLAT_3B,
+      apartment: home,
       player: { id: 'local', x: state.x, z: state.z },
       dtSeconds,
       dtMinutes: dtHours * 60,
@@ -1343,7 +1366,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     },
     interactNearest: (verbs: readonly InteractionVerb[]) => {
       const nowMs = performance.now();
-      const found = nearestOffering(FLAT_3B, here(), verbs);
+      const found = nearestOffering(home, here(), verbs);
       if (!found) {
         state.emote = { mark: 'question', at: nowMs };
         push();

@@ -451,6 +451,25 @@ export function ladderIndexOf(level: CameraLevel): number {
  * the flat's walls. The rig reads every number from here, so the feel can be
  * tuned without opening `scene/CameraRig.tsx`.
  */
+/**
+ * Indoors, the frame is the room (`apps/client/src/scene/roomFrame.ts`).
+ * A room narrower than the frame brings the camera in, and the aim slides
+ * back from an outside wall, so a bedroom shot is the bedroom and not the
+ * building's facade round it.
+ */
+export const ROOM_FRAME = {
+  /** How far the aim may slide across, as a share of the half-frame. */
+  hold: 0.6,
+  /** How far it may slide from the near edge, as a share of the floor in front of the aim. */
+  nearHold: 0.85,
+  /** The closest a room shot comes in, as a share of the stop's distance. */
+  fitMin: 0.62,
+  /** Room to spare round a room fitted to the frame, metres each side. */
+  fitSpare: 0.4,
+  /** How long the camera takes to come in to a small room or back out. */
+  fitEaseMs: 700,
+} as const;
+
 export const CAMERA_FEEL = {
   /**
    * Wheel and trackpad sensitivity, in ladder levels per pixel of `deltaY`.

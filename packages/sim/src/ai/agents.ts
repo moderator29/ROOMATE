@@ -22,7 +22,7 @@ import {
   getPersonality,
   type CharacterId,
   type InteractionDef,
-  type ObjectDef,
+  type InteriorObjectDef,
   type RoommateDef,
   type SpeechTrigger,
 } from '@roomate/content';
@@ -97,7 +97,7 @@ export function absoluteMinute(clock: SimClock): number {
   return clock.day * 1440 + clock.minuteOfDay;
 }
 
-function objectById(apartment: AiWorld['apartment'], id: string): ObjectDef | undefined {
+function objectById(apartment: AiWorld['apartment'], id: string): InteriorObjectDef | undefined {
   return apartment.objects.find((o) => o.id === id);
 }
 
@@ -312,7 +312,12 @@ function sleepMinutes(id: CharacterId, def: InteractionDef, clock: SimClock): nu
 /** Movement is sub-stepped so a coarse tick cannot overshoot a doorway. */
 const MAX_MOVE_STEP_SECONDS = 0.2;
 
-function walk(work: Working, object: ObjectDef, input: AgentsStepInput, minute: number): void {
+function walk(
+  work: Working,
+  object: InteriorObjectDef,
+  input: AgentsStepInput,
+  minute: number,
+): void {
   const spot = interactSpot(object);
   let remaining = input.dtSeconds;
 

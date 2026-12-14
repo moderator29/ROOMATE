@@ -10,8 +10,10 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { RoundedBox, useAnimations, useGLTF } from '@react-three/drei';
+import { useAnimations, useGLTF } from '@react-three/drei';
 import {
+  BufferAttribute,
+  BufferGeometry,
   LoopOnce,
   MathUtils,
   Mesh,
@@ -59,6 +61,14 @@ import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
+import {
+  bodyVertexCount,
+  drapeMesh,
+  joinReads,
+  readBody,
+  startDrape,
+  type DrapeGrid,
+} from './duvet.ts';
 import { fitRestFrame, lieStage } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
@@ -638,19 +648,13 @@ export function CharacterRig({
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
-  /** The bed cover, sized once from his height. */
-  const coverSize = useMemo(() => {
-    const height = CHARACTER_HEIGHT_M * scale[1];
-    /* From the mattress, a little sunk into it, up over his front. */
-    const bottom = -height * REST.lieBackShare - 0.02;
-    const top = height * REST.cover.topShare;
-    return {
-      width: height * REST.cover.widthShare,
-      thickness: top - bottom,
-      length: height * REST.cover.lengthShare,
-      lift: (top + bottom) / 2,
-    };
-  }, [scale]);
+  /** The duvet's drape over him, read off his lying body, and how long he has been read. */
+  const drape = useRef<DrapeGrid | null>(null);
+  const readFor = useRef(0);
+  const nextRead = useRef(0);
+  /** Every read of him so far, and how many vertices he had when read. */
+  const reads = useRef<Float32Array[]>([]);
+  const bodySize = useRef(0);
   /*
    * Worn things look their socket up in the rig, which does not exist on the
    * first render. One flag after mount is cheaper than a callback ref that
@@ -705,6 +709,7 @@ export function CharacterRig({
         tipper.scale.set(scale[0], scale[1], scale[2]);
       }
       if (cover.current) cover.current.visible = false;
+      drape.current = null;
       asleepFor.current = 0;
       g.position.set(here.x, 0, here.z);
       g.rotation.y = here.facing;
@@ -730,13 +735,56 @@ export function CharacterRig({
           0.5 *
           (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
       if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
-      /* The cover comes up from his feet once he is flat, and goes as he sits up. */
+      /*
+       * The duvet: once he is flat his body is read and the cloth draped over
+       * it, read again for a few seconds so a paw that moves stays under, and
+       * pulled up from his feet. It breathes with him and goes as he sits up.
+       */
       const sheet = cover.current;
-      if (sheet) {
-        sheet.visible = flat > 0.01;
-        const pulled = Math.max(flat, 0.01);
-        sheet.scale.set(1, 1, pulled);
-        sheet.position.set(0, coverSize.lift, -(coverSize.length * pulled) / 2 + 0.04);
+      if (sheet && tipper) {
+        const flatNow = stage.tip >= 0.995;
+        if (!flatNow) {
+          if (flat <= 0.01) drape.current = null;
+        } else {
+          /* A new body (the model in place of the capsule) starts the reads again. */
+          const size = bodyVertexCount(tipper);
+          const changed = size !== bodySize.current;
+          if (
+            drape.current === null ||
+            changed ||
+            (readFor.current < REST.cover.readSeconds && readFor.current >= nextRead.current)
+          ) {
+            g.updateMatrixWorld(true);
+            const points = readBody(tipper, g);
+            if (drape.current === null) readFor.current = 0;
+            if (drape.current === null || changed) {
+              reads.current = [points];
+              bodySize.current = size;
+              readFor.current = Math.min(readFor.current, 0.8);
+            } else {
+              reads.current.push(points);
+            }
+            drape.current = startDrape(joinReads(reads.current), heightM, REST.cover, {
+              mattressY: seat.origin.y - REST.lieLift - g.position.y,
+              across: seat.across,
+            });
+            nextRead.current = readFor.current + 0.5;
+            const shaped = drapeMesh(drape.current, REST.cover);
+            const geometry = new BufferGeometry();
+            geometry.setAttribute('position', new BufferAttribute(shaped.positions, 3));
+            geometry.setAttribute('color', new BufferAttribute(shaped.colours, 3));
+            geometry.setIndex(new BufferAttribute(shaped.index, 1));
+            geometry.computeVertexNormals();
+            sheet.geometry.dispose();
+            sheet.geometry = geometry;
+            sheet.position.set(0, shaped.origin.y, shaped.origin.z);
+          }
+        }
+        if (drape.current !== null) readFor.current += delta;
+        const drawn = MathUtils.smoothstep(readFor.current, 0, 0.8);
+        const pulled = drape.current === null ? 0 : flatNow ? drawn : Math.min(drawn, flat);
+        sheet.visible = pulled > 0.01;
+        sheet.scale.set(1, breath, Math.max(pulled, 0.01));
       }
     } else {
       g.position.set(
@@ -757,32 +805,10 @@ export function CharacterRig({
 
   return (
     <group ref={group}>
-      {/* The cover in bed: a unit box sized every frame from his height. */}
-      <RoundedBox
-        ref={cover}
-        visible={false}
-        args={[coverSize.width, coverSize.thickness, coverSize.length]}
-        radius={coverSize.thickness * REST.cover.roundShare}
-        smoothness={3}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color={REST.cover.colour} roughness={0.95} />
-        {/* The sheet turned back over the duvet's top edge, at his chest. */}
-        <RoundedBox
-          args={[
-            coverSize.width + REST.cover.fold.proud * 2,
-            coverSize.thickness + REST.cover.fold.proud * 2,
-            REST.cover.fold.depth,
-          ]}
-          position={[0, 0, REST.cover.fold.depth / 2 - coverSize.length / 2]}
-          radius={(coverSize.thickness + REST.cover.fold.proud * 2) * REST.cover.roundShare}
-          smoothness={3}
-          receiveShadow
-        >
-          <meshStandardMaterial color={REST.cover.fold.colour} roughness={0.9} />
-        </RoundedBox>
-      </RoundedBox>
+      {/* The duvet in bed: its shape is draped over him once he lies down. */}
+      <mesh ref={cover} visible={false} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.95} />
+      </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>

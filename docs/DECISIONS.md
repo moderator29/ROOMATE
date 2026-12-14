@@ -2704,6 +2704,24 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
   - What: a TV plays its programme unless `powered: false`.
   - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.
 
+## 14 December late night: Lane 3 — beds, the indoor frame, any interior, PARITY §7
+
+- **The duvet is draped, not a box.**
+  - What: once he lies flat, the rig reads his body's vertices and keeps the highest point under each cell of a grid. The duvet is that grid plus clearance, softened from above, so it is never lower than what it covers. It tucks into the mattress at the sides and the foot, and has a turned-back sheet with a rolled edge at the chest. It is read again for three seconds, so a moving paw stays under. Code: `apps/client/src/scene/duvet.ts`; tuning: `REST.cover`.
+  - Why: the box read as a block with paws through its lid (coordinator review of the Mend and Flat 3B shots). A modelled duvet cannot fit every body and every bed; a drape over the real pose does.
+- **Indoors, the frame is the room.**
+  - What: the house camera slides its aim back from an outside wall along the screen's axes until the floor it sees is the room's. It slides at most 60% of the half-frame, so the raccoon never leaves the screen. A room too small to fill the frame is centred. Code: `apps/client/src/scene/roomFrame.ts`.
+  - Why: a raccoon in bed by the outside wall had the building's facade and windows filling the left third of the frame.
+- **The local game plays any interior.**
+  - What: `createLocalGame` takes the place's `interior`. The sim's AI, routing and interaction take any `InteriorDef`, not only the flat's `ApartmentDef`.
+  - Why: sit, sleep and cook must work in every home (Tern House 12A, hotel room 904), not only Flat 3B.
+- **PARITY §7: schedule, navigate, staging.**
+  - What:
+    - `ai/schedule.ts` and `ai/navigate.ts` are in use. They decide when and by which route the roommates move.
+    - The roommate sheet now shows "where is X": what each roommate is doing and the room they are in.
+    - `ai/staging.ts` (watcher ring, pair anchors) is not used in play yet. It is kept on purpose for pair talk and group beats, and is queued with Lane 3.
+  - Why: the parity audit listed all three as hidden.
+
 ## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
 
 - **The map is a navigation product drawn from the world's own data.**

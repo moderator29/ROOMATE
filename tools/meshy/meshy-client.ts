@@ -82,7 +82,7 @@ export class MeshyClient {
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       let res: Response;
       try {
-        res = await fetch(`${API_BASE}${path}`, {
+        res = await fetch(path.startsWith('https://') ? path : `${API_BASE}${path}`, {
           ...init,
           headers: {
             Authorization: `Bearer ${this.#key}`,
@@ -125,8 +125,20 @@ export class MeshyClient {
   /** Creates a task and returns its id. Each call spends credits. */
   async createTask(endpoint: string, payload: Record<string, unknown>): Promise<string> {
     const res = await this.#request(endpoint, { method: 'POST', body: JSON.stringify(payload) });
-    const task = (await res.json()) as MeshyTask;
-    return task.id;
+    /* v2 routes answer with the task; the v1 image routes with `{ result: id }`. */
+    const body = (await res.json()) as { readonly id?: string; readonly result?: string };
+    const id = body.id ?? body.result;
+    if (id === undefined) throw new MeshyError(`No task id from ${endpoint}`, res.status, null);
+    return id;
+  }
+
+  /**
+   * A task on a route of its own, for the v1 image routes, whose tasks are
+   * not on the v2 `/tasks` route. `url` is the full address of the task.
+   */
+  async getTaskAt<T>(url: string): Promise<T> {
+    const res = await this.#request(url);
+    return (await res.json()) as T;
   }
 
   async getTask<T>(id: string): Promise<MeshyTask<T>> {

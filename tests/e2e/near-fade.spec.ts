@@ -33,11 +33,13 @@ for (const scene of SCENES) {
     await page.goto(scene.query);
     await page.waitForSelector('canvas', { timeout: 120_000 });
     await page.waitForTimeout(6000);
-    await page.screenshot({ path: `${OUT}/${scene.name}-${size}.png` });
+    await page.screenshot({ path: `${OUT}/${scene.name}-${size}.jpg`, type: 'jpeg', quality: 72 });
     const width = Math.round(viewport.width * 0.5);
     const height = Math.round(viewport.height * 0.6);
     await page.screenshot({
-      path: `${OUT}/${scene.name}-crop-${size}.png`,
+      path: `${OUT}/${scene.name}-crop-${size}.jpg`,
+      type: 'jpeg',
+      quality: 72,
       clip: {
         x: Math.round((viewport.width - width) / 2),
         y: Math.round((viewport.height - height) / 2),

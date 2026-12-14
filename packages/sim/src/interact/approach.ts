@@ -21,9 +21,9 @@ import {
   INCIDENTAL_KINDS,
   INTERACT,
   MOVEMENT,
-  type ApartmentDef,
+  type InteriorDef,
   type InteractionVerb,
-  type ObjectDef,
+  type InteriorObjectDef,
 } from '@roomate/content';
 import type { MoveInput } from '../core/movement.js';
 import { clearingStep, type Obstacles } from '../world/collision.js';
@@ -86,9 +86,9 @@ function distance(a: Point, b: ApproachActor): number {
  * cannot tell apart; a walk that goes nowhere ends in `stuck` instead.
  */
 export function planApproach(
-  apartment: ApartmentDef,
+  apartment: InteriorDef,
   from: ApproachActor,
-  object: ObjectDef,
+  object: InteriorObjectDef,
   verb: InteractionVerb,
 ): ApproachState {
   const spot = interactSpot(object);
@@ -235,12 +235,13 @@ export function stepApproach(
  * rooms from the washing up.
  */
 export function nearestOffering(
-  apartment: ApartmentDef,
+  apartment: InteriorDef,
   from: ApproachActor,
   verbs: readonly InteractionVerb[],
-): { readonly object: ObjectDef; readonly verb: InteractionVerb } | undefined {
+): { readonly object: InteriorObjectDef; readonly verb: InteractionVerb } | undefined {
   let best:
-    { object: ObjectDef; verb: InteractionVerb; distance: number; incidental: boolean } | undefined;
+    | { object: InteriorObjectDef; verb: InteractionVerb; distance: number; incidental: boolean }
+    | undefined;
   for (const object of apartment.objects) {
     const match = interactionsForKind(object.kind).find((def) => verbs.includes(def.verb));
     if (!match) continue;

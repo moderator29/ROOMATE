@@ -18,6 +18,8 @@ import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/sleep';
+/** The shots go in the repository as JPEG; anything wider than 1280 is resized after. */
+const JPEG = { type: 'jpeg', quality: 72 } as const;
 
 /** Flat out on the back, give or take the curve of a raccoon. */
 const LYING_DEG = 65;
@@ -65,9 +67,13 @@ test('a raccoon put to bed lies flat on it, and gets up again', async ({ page },
   await expect
     .poll(async () => (await read(page)).tilt, { timeout: 120_000, intervals: [250] })
     .toBeGreaterThan(LYING_DEG);
+  /* Settled, however slowly a cold page draws the last of the lie-back. */
+  await expect
+    .poll(async () => (await read(page)).hipY, { timeout: 30_000, intervals: [250] })
+    .toBeLessThan(QUILT_Y + 0.35);
   await page.waitForTimeout(1500);
   const lying = await read(page);
-  await page.screenshot({ path: `${OUT}/lying-${info.project.name}.png` });
+  await page.screenshot({ path: `${OUT}/lying-${info.project.name}.jpg`, ...JPEG });
   expect(lying.tilt, 'flat on the bed').toBeGreaterThan(LYING_DEG);
   expect(lying.hipY, 'hips on the quilt, not through it').toBeGreaterThan(QUILT_Y - 0.05);
   expect(lying.hipY, 'hips on the quilt, not floating over it').toBeLessThan(QUILT_Y + 0.35);
@@ -79,7 +85,7 @@ test('a raccoon put to bed lies flat on it, and gets up again', async ({ page },
   await page.waitForTimeout(1000);
   const up = await read(page);
   expect(up.hipY, 'back on the floor').toBeLessThan(QUILT_Y + 0.4);
-  await page.screenshot({ path: `${OUT}/up-again-${info.project.name}.png` });
+  await page.screenshot({ path: `${OUT}/up-again-${info.project.name}.jpg`, ...JPEG });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -91,28 +97,25 @@ const MEND = 'mainland/riverside/market-row/block-i/the-mend';
  * lying, never stood on the pillow. The founder's photo of the Boss upright
  * on a Mend bed was exactly this case.
  */
-test('somebody placed on a ward bed starts lying on it, under the cover', async ({
-  page,
-}, info) => {
-  test.setTimeout(300_000);
-  await mkdir(OUT, { recursive: true });
+/** Somebody born in a bed, shot whole and as a close crop round the bed. */
+async function bornInBed(page: Page, url: string, name: string, size: string): Promise<void> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(
-    `/?room&debug=1&character=boss&rest=mend-bed-2&anim=lie&settled&place=${encodeURIComponent(MEND)}`,
-  );
+  await page.goto(url);
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect
     .poll(async () => (await read(page)).tilt, { timeout: 120_000, intervals: [250] })
     .toBeGreaterThan(LYING_DEG);
-  await page.waitForTimeout(2500);
-  await page.screenshot({ path: `${OUT}/mend-bed-2-${info.project.name}.png` });
+  /* Past the duvet's reads and its pull up from the feet. */
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: `${OUT}/${name}-${size}.jpg`, ...JPEG });
   const viewport = page.viewportSize();
   if (viewport) {
     const width = Math.round(viewport.width * 0.5);
     const height = Math.round(viewport.height * 0.6);
     await page.screenshot({
-      path: `${OUT}/mend-bed-2-crop-${info.project.name}.png`,
+      path: `${OUT}/${name}-crop-${size}.jpg`,
+      ...JPEG,
       clip: {
         x: Math.round((viewport.width - width) / 2),
         y: Math.round((viewport.height - height) / 2),
@@ -122,4 +125,30 @@ test('somebody placed on a ward bed starts lying on it, under the cover', async 
     });
   }
   expect(errors, errors.join('\n')).toEqual([]);
+}
+
+test('somebody placed on a ward bed starts lying on it, under the duvet', async ({
+  page,
+}, info) => {
+  test.setTimeout(300_000);
+  await mkdir(OUT, { recursive: true });
+  await bornInBed(
+    page,
+    `/?room&debug=1&character=boss&rest=mend-bed-2&anim=lie&settled&place=${encodeURIComponent(MEND)}`,
+    'mend-bed-2',
+    info.project.name,
+  );
+});
+
+test('asleep in the Flat 3B bed: the duvet over him, the room in the frame', async ({
+  page,
+}, info) => {
+  test.setTimeout(300_000);
+  await mkdir(OUT, { recursive: true });
+  await bornInBed(
+    page,
+    '/?room&debug=1&rest=bed-a&anim=lie&settled',
+    'flat-bed-a',
+    info.project.name,
+  );
 });

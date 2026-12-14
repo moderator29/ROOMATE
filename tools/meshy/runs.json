@@ -792,6 +792,40 @@
       "outputFile": "apps/client/public/assets/city/dog.glb",
       "triangles": 10301,
       "fileSizeBytes": 550828
+    },
+    "cat-tuesday": {
+      "stages": {
+        "sheet": {
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-14T22:53:01.150Z",
+          "creditsSpent": 9,
+          "taskId": "01a276c2-5f73-73a7-bae9-3ed9b4106705"
+        },
+        "mesh": {
+          "taskId": "01a276c2-f59c-7667-9d1b-40f56bd3d7b8",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-14T22:53:39.144Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a276c3-7358-7158-809c-52f1fc7e6d40",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-14T22:54:10.345Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a276c3-8887-7009-a5b0-ac997dfebb21",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-14T22:54:16.509Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a276c4-499d-7791-a8d2-750e2a3ee856",
+          "status": "PENDING",
+          "createdAt": "2026-12-14T22:55:05.636Z",
+          "creditsSpent": 30
+        }
+      }
     }
   },
   "spendLog": [
@@ -1557,6 +1591,48 @@
       "credits": 30,
       "committedAt": "2026-12-10T23:18:58.581Z",
       "taskId": "01a26240-b963-77ca-a988-95c3f6b96047"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "sheet",
+      "credits": 9,
+      "committedAt": "2026-12-14T22:52:59.492Z",
+      "taskId": "01a276c2-5f73-73a7-bae9-3ed9b4106705"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-14T22:53:37.946Z",
+      "taskId": "01a276c2-f59c-7667-9d1b-40f56bd3d7b8"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-14T22:54:10.210Z",
+      "taskId": "01a276c3-7358-7158-809c-52f1fc7e6d40"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-14T22:54:15.639Z",
+      "taskId": "01a276c3-8887-7009-a5b0-ac997dfebb21"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "animationFull",
+      "credits": 48,
+      "committedAt": "2026-12-14T22:54:37.271Z",
+      "orphaned": true
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-14T22:55:05.059Z",
+      "taskId": "01a276c4-499d-7791-a8d2-750e2a3ee856"
     }
   ]
 }

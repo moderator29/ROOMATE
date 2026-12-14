@@ -1081,12 +1081,19 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       `scene/restFit.ts` (`lieStage`), `CharacterRig.tsx`; unit tests in
       `scene/restFit.test.ts`, e2e `tests/e2e/lie-down.spec.ts`, frames in
       `docs/screens/sleep/`. Sitting hips land on the cushion at any height.
-      Breathing while asleep, a duvet with a turned-back sheet, and anyone
-      placed on a bed (the Boss on Mend bed 2) starts lying under it. The sim's
-      rest functions take any interior's furniture (`RestObject`).
-- [ ] Sit, sleep and cook in ANY interior: `localGame.ts` and `FlatGame` still
-      read `FLAT_3B` only; read the current interior's objects instead (Tern
-      House 12A carries `restAt`/`interactAt`) — **Not started** (Lane 3, next).
+      Breathing while asleep, and anyone placed on a bed (the Boss on Mend
+      bed 2) starts lying on it. The sim's rest functions take any interior's
+      furniture (`RestObject`).
+- [ ] The draped duvet: shaped over the lying body and the mattress, no paw
+      or foot through it, a turned-back sheet (`scene/duvet.ts`, unit tests)
+      — **Implemented** (Lane 3, 14 Dec); four-size shots in progress.
+- [ ] Indoors the frame is the room, not the facade past it: the aim slides
+      back from an outside wall (`scene/roomFrame.ts`, unit tests) —
+      **Implemented** (Lane 3, 14 Dec); shots in progress.
+- [ ] Sit, sleep and cook in ANY interior: `createLocalGame` takes the place's
+      `interior` and `FlatGame` passes it; the sim's AI and interaction take any
+      `InteriorDef` — **Implemented** (Lane 3, 14 Dec); not yet played in Tern
+      House 12A or hotel room 904.
 - [x] The speckle — **Tested** (Lane 3, 14 Dec): no `alphaHash`, no Bayer
       dither in the cutaway; a smooth short alpha with depth kept, only for a
       character on the camera-to-player line; the player and anyone in bed
@@ -1095,8 +1102,11 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       framing at about a fifth of the screen, the 28% floor retired (R-26) —
       **Tested** (unit). Street camera (FOV 47, pitch 12, 8 m) implemented;
       its e2e walk-out is flaky, not yet proven by screenshot.
-- [ ] PARITY §7: `sim/ai/schedule.ts`, `staging.ts`, `navigate.ts` — wire them
-      to a "where is X" line or record them unused — **Not started**.
+- [x] PARITY §7 — **Implemented** (Lane 3, 14 Dec): `schedule.ts` and
+      `navigate.ts` drive the roommates; the roommate sheet shows what each is
+      doing and the room they are in. `staging.ts` kept for pair talk (below).
+- [ ] Wire `sim/ai/staging.ts` (`pairAnchors`, `watcherRing`) into roommate
+      pair talk and group beats — **Not started**.
 - [ ] Tuesday the cat (`docs/design/PET.md`, DECISIONS 1ffa3b30): a real small
       cat at the raccoons' quality, model and clips via Meshy (logged before
       spend), behaviour on the existing sim — **Not started**.
@@ -1110,14 +1120,24 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
 - [x] Everyone a little smaller; adult sizes varied; young versions with
       child proportions — **Tested** (Lane 3, 14 Dec): `content/size.ts`,
       `scene/youngBody.ts`, `docs/screens/size/`.
-- [ ] Crowd spacing: no clumps, personal space, a cap per spot — moved to
-      Lane 17; Lane 3 left `sim/ai/crowd/stationCap.ts` as a start (worst 8 m
-      cell at Market Row 13:00 went from 16 to 15 people).
+- [ ] Crowd spacing: no clumps, personal space, a cap per spot — Lane 17
+      (Cloud B) owns it; its `posts.ts` folds in `sim/ai/crowd/stationCap.ts`.
+      Lane 3 does not extend `stationCap.ts`. Lane 17 asks Lane 3 for baked
+      crowd clips and Tuesday the cat.
+- [ ] Baked clips for the crowd (Lane 17) — **Not started**.
+- [ ] From Lane 23's perf pass (a4aaa20d): the follow camera must never sit
+      inside a tree crown, so crowns count as camera occluders
+      (`docs/screens/perf/lod-walk-day.jpg`, `lod-walk-night.jpg`) — **Not started**.
+- [ ] From Lane 23: near-camera dither still reported on Mend raccoons close to
+      the lens. Check it against a4aaa20d (no `alphaHash` or dither is left in
+      Lane 3's code at 01191b73) — **Not started**.
+- [ ] From Lane 23: the Boss has no gold chain at any LOD; his sheet shows one.
+      Proposal: a separate gold-chain mesh worn on the neck socket (the worn-
+      items path), no re-generation and no Meshy spend — **Not started**.
 - [ ] Human movement: hips, spine, arms by speed, level head, lean into
       turns, start and stop, no foot slide. Meshy clips where they pay (log
       each spend first).
-- [ ] The dog and the cat as real four-legged animals (CC0 pack, licence per
-      file), animated: walk, run, sit, sleep, bark, steal food.
+- [x] No pet dog: `docs/design/PET.md` §2 rules it out (dogs are people in ROOMATE).
 
 **Lane 4 — Phone, social and creator.** (Brief: `docs/design/PHONE-AND-STREAKS.md`.)
 

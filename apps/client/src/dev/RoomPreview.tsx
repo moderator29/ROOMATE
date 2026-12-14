@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { characterIdSchema } from '@roomate/shared';
 import {
@@ -13,12 +13,14 @@ import {
   INTERIORS,
   MOVEMENT,
   messObjects,
+  type CatClip,
   type CharacterBuild,
   type InteriorObjectDef,
   type MessId,
 } from '@roomate/content';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
+import { CatRig } from '../scene/CatRig.tsx';
 import { restFrameFor } from '@roomate/sim';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
 
@@ -178,6 +180,30 @@ function RestDriver({
   return null;
 }
 
+/**
+ * Dev only: `?cats` lines Tuesday up across the living-room rug in the
+ * clips the cat's day uses, beside the raccoon for scale, so the model and
+ * every animation can be seen and shot in one frame.
+ */
+const CAT_LINE_UP: readonly { readonly clip: CatClip; readonly x: number; readonly z: number }[] = [
+  { clip: 'walk', x: 3.2, z: 2.4 },
+  { clip: 'sit', x: 3.9, z: 2.9 },
+  { clip: 'loaf', x: 4.6, z: 3.4 },
+  { clip: 'sleep', x: 5.3, z: 2.4 },
+  { clip: 'stretch', x: 4.4, z: 2.0 },
+  { clip: 'idle-wash', x: 5.8, z: 3.2 },
+];
+
+function CatLineUp(): React.JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      {CAT_LINE_UP.map((cat) => (
+        <CatRig key={cat.clip} clip={cat.clip} position={[cat.x, 0, cat.z]} facing={0.8} />
+      ))}
+    </Suspense>
+  );
+}
+
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
 export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const picked = characterIdSchema.safeParse(query.get('character'));
@@ -218,6 +244,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
         <CostMeter />
         <RestDriver query={query} motion={motion} />
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}
+        {query.has('cats') ? <CatLineUp /> : null}
         {query.has('builds') ? (
           LINE_UP.map((entry) => (
             <Standing

@@ -1,0 +1,311 @@
+/**
+ * The duvet over somebody in bed, draped over the body they actually are.
+ *
+ * A box over a lying raccoon read as a block with paws through its lid. This
+ * reads the lying body as points, keeps the highest point under each cell
+ * of a grid, lifts that by the fabric's clearance and softens it the way a
+ * heavy duvet falls: never lower than what it covers, tucked into the
+ * mattress at the sides and the foot, and turned back at the chest as a
+ * sheet with a rolled edge.
+ *
+ * Frame: the rig's outer group. His feet are at the origin, he lies along
+ * -Z, his front is +Y. Pure data in and out, so it is unit-tested without a
+ * renderer; `readBody` is the one function that touches a scene.
+ */
+
+import { type BufferGeometry, Color, type Object3D, Mesh, Vector3 } from 'three';
+
+export interface DrapeTuning {
+  readonly clearance: number;
+  readonly sideMargin: number;
+  readonly footMargin: number;
+  readonly reachShare: number;
+  readonly cell: number;
+  readonly smoothing: number;
+  readonly fold: { readonly depth: number; readonly roll: number };
+  readonly colour: string;
+  readonly sheetColour: string;
+}
+
+/** The highest body point under each cell, kept across several reads. */
+export interface DrapeGrid {
+  readonly half: number;
+  readonly zFoot: number;
+  readonly zTop: number;
+  readonly nx: number;
+  readonly nz: number;
+  readonly mattressY: number;
+  /** How far the skirt hangs below the mattress top at the sides and foot. */
+  readonly hang: number;
+  readonly raw: Float32Array;
+}
+
+export interface DrapeMesh {
+  /** x, y above the mattress, z from the foot end; the mesh sits at `origin`. */
+  readonly positions: Float32Array;
+  readonly colours: Float32Array;
+  readonly index: Uint32Array;
+  readonly origin: { readonly y: number; readonly z: number };
+}
+
+/** How far into the mattress the sides and foot are tucked. */
+const TUCK = 0.012;
+/** Cells grown around each body point, so a big triangle's middle is covered too. */
+const GROW = 2;
+/** Cells over which the sides and foot fall into the tuck: a slope, not a cliff. */
+const FALL = 5;
+
+/**
+ * Start a grid from the first read of the body. Its extent is fixed here;
+ * later reads only raise it.
+ */
+/** The bed under him, where the rig knows it: its top, and its width across him. */
+export interface DrapeBed {
+  readonly mattressY: number;
+  readonly across?: number | undefined;
+}
+
+/** How far the duvet may lip over a bed's edge. */
+const LIP = 0.03;
+/** Over a bed's edge, how far the duvet hangs down its side. */
+const HANG = 0.13;
+
+export function startDrape(
+  points: Float32Array,
+  heightM: number,
+  t: DrapeTuning,
+  bed?: DrapeBed,
+): DrapeGrid {
+  const zFoot = t.footMargin;
+  const zTop = -heightM * t.reachShare;
+  let widest = 0;
+  const lows: number[] = [];
+  for (let p = 0; p < points.length; p += 3) {
+    const z = points[p + 2] ?? 0;
+    if (z > zFoot || z < zTop) continue;
+    widest = Math.max(widest, Math.abs(points[p] ?? 0));
+    lows.push(points[p + 1] ?? 0);
+  }
+  lows.sort((a, b) => a - b);
+  /* His back on the mattress: low, but not the one stray vertex of a tail. */
+  const mattressY =
+    bed?.mattressY ?? (lows.length > 0 ? (lows[Math.floor(lows.length * 0.04)] ?? 0) : 0);
+  /* Over his sides and down, but never off the bed into the air. */
+  const onBed = bed?.across === undefined ? Infinity : bed.across / 2 + LIP;
+  const half = Math.max(widest + 0.02, Math.min(widest + t.sideMargin, onBed));
+  const nx = Math.max(3, Math.ceil((half * 2) / t.cell) + 1);
+  const nz = Math.max(3, Math.ceil((zFoot - zTop) / t.cell) + 1);
+  const grid: DrapeGrid = {
+    half,
+    zFoot,
+    zTop,
+    nx,
+    nz,
+    mattressY,
+    hang: bed?.across === undefined ? TUCK : HANG,
+    raw: new Float32Array(nx * nz).fill(Number.NEGATIVE_INFINITY),
+  };
+  fill(grid, points);
+  return grid;
+}
+
+/** The highest point of him under each cell. */
+function fill(grid: DrapeGrid, points: Float32Array): void {
+  const dx = (grid.half * 2) / (grid.nx - 1);
+  const dz = (grid.zFoot - grid.zTop) / (grid.nz - 1);
+  for (let p = 0; p < points.length; p += 3) {
+    const x = points[p] ?? 0;
+    const y = points[p + 1] ?? 0;
+    const z = points[p + 2] ?? 0;
+    if (z > grid.zFoot || z < grid.zTop || Math.abs(x) > grid.half) continue;
+    const i = Math.round((x + grid.half) / dx);
+    const r = Math.round((grid.zFoot - z) / dz);
+    const k = r * grid.nx + i;
+    if (y > (grid.raw[k] ?? 0)) grid.raw[k] = y;
+  }
+}
+
+/** The surface height at every grid vertex, above the mattress. */
+export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
+  const { nx, nz, raw, mattressY } = grid;
+  const n = nx * nz;
+  const lying = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    const y = raw[k] ?? Number.NEGATIVE_INFINITY;
+    lying[k] = Number.isFinite(y) ? Math.max(0, y - mattressY) + t.clearance : 0;
+  }
+  /* Grow every point by a few cells: the floor the cloth may not go under. */
+  const need = new Float32Array(n);
+  /* The same without the fabric's own floor: only where he actually is. */
+  const him = new Float32Array(n);
+  for (let r = 0; r < nz; r++) {
+    for (let i = 0; i < nx; i++) {
+      let top = 0;
+      for (let a = -GROW; a <= GROW; a++) {
+        for (let b = -GROW; b <= GROW; b++) {
+          const rr = r + a;
+          const ii = i + b;
+          if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
+          top = Math.max(top, lying[rr * nx + ii] ?? 0);
+        }
+      }
+      him[r * nx + i] = top;
+      need[r * nx + i] = Math.max(top, t.clearance * 0.5);
+    }
+  }
+  /* Soften from above: each pass blurs, then nothing sinks below the floor. */
+  let h = Float32Array.from(need);
+  const next = new Float32Array(n);
+  for (let pass = 0; pass < t.smoothing; pass++) {
+    for (let r = 0; r < nz; r++) {
+      for (let i = 0; i < nx; i++) {
+        let sum = 0;
+        let count = 0;
+        for (let a = -1; a <= 1; a++) {
+          for (let b = -1; b <= 1; b++) {
+            const rr = r + a;
+            const ii = i + b;
+            if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
+            sum += h[rr * nx + ii] ?? 0;
+            count++;
+          }
+        }
+        const k = r * nx + i;
+        next[k] = Math.max(sum / count, need[k] ?? 0);
+      }
+    }
+    h = Float32Array.from(next);
+  }
+  /* The sides and the foot fall into the mattress and tuck under it. */
+  for (let r = 0; r < nz; r++) {
+    for (let i = 0; i < nx; i++) {
+      const fromSide = Math.min(i, nx - 1 - i);
+      const fromFoot = r;
+      const edge = Math.min(fromSide, fromFoot);
+      if (edge >= FALL) continue;
+      const k = r * nx + i;
+      const e = edge / FALL;
+      const keep = e * e * (3 - 2 * e);
+      /* Never down through him: where he is near the edge it hangs from there. */
+      h[k] = Math.max((h[k] ?? 0) * keep - TUCK * (1 - keep), him[k] ?? 0);
+    }
+  }
+  return h;
+}
+
+/**
+ * The mesh: the drape, one more row past the chest where the turned sheet
+ * rolls over and down, and a skirt round the sides and foot that hangs over
+ * the bed's edges. Rows run from the foot towards the head.
+ */
+export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
+  const h = drapeHeights(grid, t);
+  const { nx, nz } = grid;
+  const dx = (grid.half * 2) / (nx - 1);
+  const dz = (grid.zFoot - grid.zTop) / (nz - 1);
+  /* Skirt row at the foot, the grid, the rolled edge; skirt columns each side. */
+  const rows = nz + 2;
+  const cols = nx + 2;
+  const positions = new Float32Array(rows * cols * 3);
+  const colours = new Float32Array(rows * cols * 3);
+  const duvet = new Color(t.colour);
+  const sheet = new Color(t.sheetColour);
+  const out = 0.012;
+  for (let r = 0; r < rows; r++) {
+    const skirtRow = r === 0;
+    const last = r === rows - 1;
+    const row = skirtRow ? 0 : last ? nz - 1 : r - 1;
+    /* Distance back from the top edge, for the turned sheet and its roll. */
+    const fromTop = last ? 0 : (nz - 1 - row) * dz;
+    const inFold = !skirtRow && fromTop <= t.fold.depth;
+    const roll = inFold ? t.fold.roll * Math.max(0, 1 - fromTop / t.fold.depth) ** 2 : 0;
+    const c = inFold || last ? sheet : duvet;
+    for (let j = 0; j < cols; j++) {
+      const skirtCol = j === 0 || j === cols - 1;
+      const i = Math.min(nx - 1, Math.max(0, j - 1));
+      const v = (r * cols + j) * 3;
+      const top = h[row * nx + i] ?? 0;
+      const side = j === 0 ? -1 : 1;
+      positions[v] = skirtCol ? side * (grid.half + out) : -grid.half + i * dx;
+      /* The rolled edge turns over and down, showing the duvet's thickness. */
+      positions[v + 1] =
+        skirtRow || skirtCol
+          ? -grid.hang
+          : last
+            ? Math.max(0, top - t.fold.roll * 3)
+            : top + roll;
+      positions[v + 2] = skirtRow
+        ? out
+        : -(row * dz) - (last ? t.fold.roll * 1.5 : 0);
+      colours[v] = c.r;
+      colours[v + 1] = c.g;
+      colours[v + 2] = c.b;
+    }
+  }
+  const index = new Uint32Array((rows - 1) * (cols - 1) * 6);
+  let o = 0;
+  for (let r = 0; r < rows - 1; r++) {
+    for (let j = 0; j < cols - 1; j++) {
+      const a = r * cols + j;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      index.set([a, b, c, b, d, c], o);
+      o += 6;
+    }
+  }
+  return { positions, colours, index, origin: { y: grid.mattressY, z: grid.zFoot } };
+}
+
+/**
+ * Several reads as one: an arm that moves in its sleep is under the duvet
+ * wherever it went.
+ */
+export function joinReads(reads: readonly Float32Array[]): Float32Array {
+  const out = new Float32Array(reads.reduce((sum, read) => sum + read.length, 0));
+  let at = 0;
+  for (const read of reads) {
+    out.set(read, at);
+    at += read.length;
+  }
+  return out;
+}
+
+/**
+ * How many vertices he is drawn with. It changes when the model arrives in
+ * place of the stand-in capsule, and a duvet read off the capsule is too
+ * narrow for the raccoon: the paws were out of both sides of it.
+ */
+export function bodyVertexCount(root: Object3D): number {
+  let count = 0;
+  root.traverseVisible((o) => {
+    if (o instanceof Mesh) {
+      const geometry = o.geometry as BufferGeometry;
+      count += geometry.getAttribute('position')?.count ?? 0;
+    }
+  });
+  return count;
+}
+
+const at = new Vector3();
+
+/**
+ * Every visible vertex under `root`, skinned as it is drawn right now, in
+ * `frame`'s space. World matrices must be current.
+ */
+export function readBody(root: Object3D, frame: Object3D): Float32Array {
+  const out: number[] = [];
+  root.traverseVisible((o) => {
+    if (!(o instanceof Mesh)) return;
+    const geometry = o.geometry as BufferGeometry;
+    const position = geometry.getAttribute('position');
+    if (!position) return;
+    for (let i = 0; i < position.count; i++) {
+      o.getVertexPosition(i, at);
+      at.applyMatrix4(o.matrixWorld);
+      frame.worldToLocal(at);
+      out.push(at.x, at.y, at.z);
+    }
+  });
+  return Float32Array.from(out);
+}

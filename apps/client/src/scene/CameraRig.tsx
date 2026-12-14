@@ -27,6 +27,7 @@ import {
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
+  ROOM_FRAME,
   ZOOM_LEVEL,
   ladderIndexOf,
   type CameraLevel,
@@ -55,6 +56,7 @@ import {
   streetFramingAt,
 } from './cameraLadder.ts';
 import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
@@ -133,6 +135,12 @@ interface CameraRigProps {
    * raccoon from, and eases back out again the moment the way is clear.
    */
   readonly blockers?: readonly CameraBlocker[] | undefined;
+  /**
+   * Indoors, the rooms of the place: the aim slides back from an outside
+   * wall so the frame is the room he is in, not the facade past it
+   * (`roomFrame.ts`).
+   */
+  readonly rooms?: readonly RoomSpan[] | undefined;
 }
 
 export function CameraRig({
@@ -143,6 +151,7 @@ export function CameraRig({
   plan = false,
   indoors = false,
   blockers,
+  rooms,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
@@ -187,6 +196,8 @@ export function CameraRig({
   const easedPush = useRef(1);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
+  /** How far in a small room has brought the camera, eased; null before the first frame. */
+  const fit = useRef<number | null>(null);
   /** How much of the offset was clear last frame, eased so corners glide. */
   const easedClear = useRef(1);
 
@@ -303,8 +314,27 @@ export function CameraRig({
       // the last word, so no view can put the lens inside a wall or lose the
       // raccoon off the end of the screen.
       pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
+      /*
+       * Indoors, a room smaller than the frame brings the camera in until it
+       * fills it: a bedroom shot is the bedroom, not the building's outside
+       * round it. Eased, so walking from the living room into a bedroom is a
+       * glide, and clamped again below so it never ends up inside a wall.
+       */
+      const here = rooms !== undefined && indoors ? roomBoundsAt(rooms, t[0], t[2]) : undefined;
+      const fitWanted =
+        here === undefined
+          ? 1
+          : roomFitScale(here, {
+              distance: framing.distance * view.distanceScale,
+              pitchDegrees: pitch,
+              yawDegrees: easedYaw.current,
+              fovDegrees: fov,
+              aspect,
+            });
+      if (fit.current === null || reducedMotion) fit.current = fitWanted;
+      else fit.current += (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
       framed = clampDistance(
-        framing.distance * easedPush.current * view.distanceScale,
+        framing.distance * easedPush.current * view.distanceScale * fit.current,
         pitch,
         t[1],
         size.height,
@@ -340,6 +370,21 @@ export function CameraRig({
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
     if (shot?.at === undefined) wantedPoint.current.set(t[0], t[1] + aimLift, t[2]);
     else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
+    const room =
+      rooms !== undefined && indoors && !manual && shot?.at === undefined
+        ? roomBoundsAt(rooms, t[0], t[2])
+        : undefined;
+    if (room !== undefined) {
+      const kept = keepRoomInFrame(wantedPoint.current, room, {
+        distance: framed,
+        pitchDegrees: pitch,
+        yawDegrees: easedYaw.current,
+        fovDegrees: fov,
+        aspect,
+      });
+      wantedPoint.current.x = kept.x;
+      wantedPoint.current.z = kept.z;
+    }
     // A soft deadzone: small steps do not shove the room about, a real walk
     // takes the camera with it. The dev tools aim at a fixed point, so they
     // skip the slack and go straight there.

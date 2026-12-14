@@ -12,7 +12,7 @@
  * index, never on the iteration order of a map.
  */
 
-import { MOVEMENT, type ApartmentDef } from '@roomate/content';
+import { MOVEMENT, type InteriorDef } from '@roomate/content';
 import { isWalkable } from '../world/collision.js';
 import { buildObstacles } from '../world/obstacles.js';
 
@@ -40,7 +40,7 @@ const GRIDS = new Map<string, NavGrid>();
  * the body is tempting — it opens doorways that furniture has narrowed — but
  * it only moves the failure from the search to the wall.
  */
-export function buildNavGrid(apartment: ApartmentDef): NavGrid {
+export function buildNavGrid(apartment: InteriorDef): NavGrid {
   const cell = apartment.cellSize;
   const cols = Math.ceil(apartment.width / cell);
   const rows = Math.ceil(apartment.depth / cell);
@@ -57,7 +57,7 @@ export function buildNavGrid(apartment: ApartmentDef): NavGrid {
 }
 
 /** The grid for this apartment, baked on first use and kept. */
-export function navGridFor(apartment: ApartmentDef): NavGrid {
+export function navGridFor(apartment: InteriorDef): NavGrid {
   const found = GRIDS.get(apartment.id);
   if (found) return found;
   const built = buildNavGrid(apartment);
@@ -194,6 +194,6 @@ function direction(grid: NavGrid, from: number, to: number): string {
 }
 
 /** Convenience for callers that only have the apartment. */
-export function routeBetween(apartment: ApartmentDef, from: Point, to: Point): readonly Point[] {
+export function routeBetween(apartment: InteriorDef, from: Point, to: Point): readonly Point[] {
   return findPath(navGridFor(apartment), from, to);
 }

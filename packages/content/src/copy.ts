@@ -811,6 +811,7 @@ export const SHELL_COPY = {
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
+  'hud.roommates.where': '{doing} · {room}',
   'hud.roommates.title': 'Roomates ({here}/{capacity})',
   /* The roster's one mark each: what it means, for a screen reader and for
      anyone who taps and holds it. See `castMark`. */

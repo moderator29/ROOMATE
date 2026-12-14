@@ -41,7 +41,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 
 /** Credit costs from https://docs.meshy.ai/api/pricing, read 5 December 2026. */
-const COST: Record<Stage, number> = {
+const COST: Record<Exclude<Stage, 'sheet'>, number> = {
   mesh: 15, // Image to 3D, Smart Topology + meshy-n1 2K texture
   rigCheck: 1,
   rig: 5,

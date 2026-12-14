@@ -1,0 +1,714 @@
+/*
+ * Nosy, the copilot (`docs/design/COPILOT.md`).
+ *
+ * Built on today's tokens (`styles/tokens.css`) at design system v2's sizes
+ * (BUILD-FLOW ruling 4): keys 40px to the eye inside a 44px touch area,
+ * icons 18px, chips 28px to the eye, text never under 14px. When Lane 5's v2
+ * tokens land, the surfaces move to them; the sizes are already there.
+ *
+ * Placement: the right edge, one rung under the pause key, so it takes no
+ * thumb slot and nothing across the middle. The sheet comes in from the
+ * right and is never a bottom sheet.
+ */
+
+/*
+ * Nosy's own skin, in one place. The coordinator's note of 14 December:
+ * Lane 25 is drawing identity parts for the interface and Lane 5 owns design
+ * system v2, so every colour below reads one of these names and nothing
+ * reads a palette token directly. Moving Nosy to the new identity is this
+ * block, not the file.
+ */
+.key,
+.hint,
+.sheet {
+  --nosy-surface: var(--c-night);
+  --nosy-raised: var(--c-night-lift);
+  --nosy-deep: var(--c-night-deep);
+  --nosy-mine: var(--c-night-rise);
+  --nosy-edge: var(--c-night-edge);
+  --nosy-line: var(--c-night-line);
+  --nosy-text: var(--c-cream);
+  --nosy-text-soft: var(--c-cream-soft);
+  --nosy-accent: var(--c-gold);
+  /* A consequential action, marked without spending the one gold. */
+  --nosy-weighty: var(--c-cream-soft);
+}
+
+.key {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3));
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--nosy-text);
+  isolation: isolate;
+}
+
+/* The face the eye sees: 40px inside the 44px target. */
+.key::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: var(--radius-key);
+  background: var(--nosy-raised);
+  border: var(--outline-w) solid var(--c-ink);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .key:hover::before {
+    background: var(--nosy-line);
+  }
+}
+
+.key:active::before {
+  transform: translateY(2px);
+}
+
+.keyOpen::before {
+  background: var(--nosy-deep);
+  border-color: var(--nosy-weighty);
+}
+
+.key:focus-visible {
+  outline: none;
+}
+
+.key:focus-visible::before {
+  box-shadow: var(--focus-ring);
+}
+
+/* The quiet hint: one line, left of the key, gone in a few seconds. */
+.hint {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3) + var(--touch-min) + var(--s-2));
+  max-width: min(260px, 40vw);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--nosy-surface);
+  border: var(--outline-w) solid var(--nosy-edge);
+  box-shadow: var(--shadow-card);
+  color: var(--nosy-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-align: left;
+  animation: hintIn var(--dur-base) var(--ease);
+}
+
+/* ------------------------------------------------------------- sheet */
+
+.sheet {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(320px + var(--safe-right));
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 0;
+  background: var(--nosy-surface);
+  border-left: var(--outline-w) solid var(--nosy-edge);
+  box-shadow: var(--shadow-lift);
+  color: var(--nosy-text);
+  outline: none;
+  animation: sheetIn var(--dur-base) var(--ease);
+}
+
+@media (min-width: 1000px) {
+  .sheet {
+    width: calc(360px + var(--safe-right));
+  }
+}
+
+@media (min-width: 1300px) {
+  .sheet {
+    width: calc(400px + var(--safe-right));
+  }
+}
+
+.sheetOut {
+  animation: sheetOut var(--dur-base) var(--ease-in) forwards;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
+  border-bottom: 1px solid var(--nosy-line);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--nosy-deep);
+  border: var(--outline-w) solid var(--nosy-edge);
+  color: var(--nosy-text);
+}
+
+.headText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.where {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--t-small);
+  color: var(--nosy-text-soft);
+  line-height: 1.2;
+}
+
+/* A 44px target with a 36px face. */
+.headKey {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--nosy-text);
+  isolation: isolate;
+  position: relative;
+}
+
+.headKey::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--nosy-raised);
+  border: 1px solid var(--nosy-line);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .headKey:hover::before {
+    background: var(--nosy-line);
+  }
+}
+
+.headKey:active::before {
+  background: var(--nosy-deep);
+}
+
+/* Chips: 28px to the eye, a 44px row to the thumb. */
+.chips {
+  display: flex;
+  gap: var(--s-1);
+  padding: 0 var(--s-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  flex: none;
+  height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: 0;
+  background: none;
+  color: var(--nosy-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--nosy-raised);
+  border: 1px solid var(--nosy-edge);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .chip:hover::before {
+    background: var(--nosy-line);
+  }
+}
+
+.chip:active::before {
+  background: var(--nosy-deep);
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.greeting {
+  margin: auto 0;
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--nosy-text-soft);
+}
+
+.asked {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--nosy-mine);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  animation: answerIn var(--dur-base) var(--ease);
+}
+
+.line {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--nosy-raised);
+  border: 1px solid var(--nosy-line);
+}
+
+/* A place card carries its purpose's own tint, as the map does. */
+.purpose-home {
+  background: var(--c-purpose-home);
+}
+
+.purpose-food {
+  background: var(--c-purpose-food);
+}
+
+.purpose-goods {
+  background: var(--c-purpose-goods);
+}
+
+.purpose-clothes {
+  background: var(--c-purpose-clothes);
+}
+
+.purpose-tools {
+  background: var(--c-purpose-tools);
+}
+
+.purpose-homeware {
+  background: var(--c-purpose-homeware);
+}
+
+.purpose-wheels {
+  background: var(--c-purpose-wheels);
+}
+
+.purpose-care {
+  background: var(--c-purpose-care);
+}
+
+.purpose-night {
+  background: var(--c-purpose-night);
+}
+
+.purpose-green {
+  background: var(--c-purpose-green);
+}
+
+.purpose-area {
+  background: var(--c-purpose-area);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.cardTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.tag {
+  flex: none;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--nosy-text-soft);
+  line-height: 1.6;
+}
+
+.tagLive {
+  color: var(--c-ink);
+  background: var(--c-jade);
+}
+
+.cardLine {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--nosy-text-soft);
+}
+
+.cardNote {
+  font-size: var(--t-small);
+  color: var(--c-coral-text);
+}
+
+.facts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.money,
+.controlRows {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+}
+
+.money div,
+.controlRows div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.money dt,
+.controlRows dt {
+  color: var(--nosy-text-soft);
+  flex: none;
+}
+
+.controlRows dd {
+  text-align: right;
+}
+
+.short {
+  color: var(--c-coral-text);
+}
+
+.covered {
+  color: var(--c-jade);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin: 0 calc(-1 * var(--s-1));
+}
+
+/* A 44px target, a 32px face. */
+.action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--touch-min);
+  padding: 0 var(--s-2);
+  border: 0;
+  background: none;
+  color: var(--nosy-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  isolation: isolate;
+}
+
+.action::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--nosy-edge);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+/* A consequential action reads as one: a brighter edge, never gold. */
+.actionWeighty::before {
+  border-color: var(--nosy-weighty);
+}
+
+@media (hover: hover) {
+  .action:hover::before {
+    background: var(--nosy-line);
+  }
+}
+
+.action:active::before {
+  background: var(--nosy-deep);
+}
+
+/* -------------------------------------------------------------- confirm */
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--nosy-deep);
+  border: var(--outline-w) solid var(--nosy-weighty);
+  animation: answerIn var(--dur-base) var(--ease);
+}
+
+.confirmTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.ways {
+  display: grid;
+  gap: var(--s-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.way {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+}
+
+.confirmKeys {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--nosy-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .quiet:hover:not(:disabled) {
+    background: var(--nosy-raised);
+  }
+}
+
+.quiet:disabled {
+  opacity: 0.45;
+}
+
+.quiet:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------------------------------------------------------------- input */
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
+  border-top: 1px solid var(--nosy-line);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--nosy-edge);
+  background: var(--nosy-deep);
+  color: var(--nosy-text);
+  font-family: var(--font-text);
+  /* 16px stops iPhone zooming into the field. */
+  font-size: 1rem;
+}
+
+.input::placeholder {
+  color: var(--nosy-text-soft);
+  opacity: 0.8;
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--nosy-accent);
+}
+
+.send {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--nosy-text);
+  isolation: isolate;
+}
+
+.send::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--nosy-raised);
+  border: 1px solid var(--nosy-edge);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.send:active::before {
+  transform: scale(0.92);
+  background: var(--nosy-deep);
+}
+
+.send:disabled {
+  color: var(--nosy-text-soft);
+}
+
+.send:disabled::before {
+  background: var(--nosy-raised);
+}
+
+.privacy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetOut {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hintIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes answerIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

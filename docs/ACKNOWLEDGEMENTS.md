@@ -536,6 +536,34 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
+(rules, every section from the high-gen reorganisation, Cloud C, the vehicle programme and
+the residential showcase), the 14 December sections of `docs/DECISIONS.md`, the
+14 December chat prompts (the landscaping, forest and weather sections line by line), and
+the villa, estate, pavilion, resort and duplex-street references.
+
+- **Ownership.** The planting library and its placement rules (moved from Lane 2 with R-29):
+  `packages/content/src/landscape/`, `packages/world/src/landscape/`,
+  `apps/client/src/world/landscape/`, `/landscape.html`, and the tree and planter-shrub
+  cases of the district kit.
+- **Deliverables.** `docs/design/LANDSCAPE.md`; species by band and setting; placement rules
+  and `plantSlot` for Lanes 2, 10, 26, 27 and 31; procedural trees, palms, conifers, hedges,
+  shrubs, grasses with LODs, impostors and wind; the planting of the five showcase homes.
+- **Dependencies.** Lane 2 (layout dressing points, weather wind export, the render
+  pipeline), Lane 10 and Lane 26 (estate and home footprints, doors and drives as keepouts),
+  Lane 23 (intake and budget harness, for EZ-Tree later), Lane 33 (sourced plant assets,
+  only with the main coordinator's approval).
+- **Testing duty.** Placement rules tested against roads, doors, drives and footprints;
+  shapes tested for budget, ground contact and wind; typecheck, lint, format and tests
+  through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Shots at the four sizes, by day and night, in
+  `docs/screens/lane28/`, beside `ref-modern-duplex-street.jpg`,
+  `ref-curved-villas-street-dusk.jpg` and `ref-villa-pergola-terrace-pool.jpg`.
+- **First task.** The design and the library with a street tree, a hedge, a palm and a
+  pine in the running game. Done in this hand-back.
+
 ## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, every section from the high-gen reorganisation on, Cloud C, the vehicle programme, the residential showcase, Cloud D and its rulings), the 14 December sections of `docs/DECISIONS.md`, and `2026-12-14-architecture-interiors-galleries.md` line by line; studied the benchmark interface frames in `docs/refs/benchmark/2026-12-14/`.

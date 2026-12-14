@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIGNAL_TIMING } from '@roomate/content';
-import { approachGroups, crossingSignalAt, junctionCycle, signalAt, signalSeconds } from './signal.js';
+import {
+  approachGroups,
+  crossingSignalAt,
+  junctionCycle,
+  signalAt,
+  signalSeconds,
+} from './signal.js';
 
 describe('junction signals', () => {
   it('never shows green to both groups, and never green with a walk', () => {

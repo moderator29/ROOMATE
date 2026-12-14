@@ -3,6 +3,47 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
+section from the high-gen reorganisation on, Lane 21 whole), `docs/CLOUD-SESSIONS.md`,
+`docs/QUALITY-BAR.md`, the 14 December sections of `docs/DECISIONS.md`, the road
+parts of `2026-12-14-next-gen-research-links-more-agents.md` (§4, §5, street-level
+quality, wet roads) line by line, the other 14 December prompts,
+`docs/design/STREETS.md`, `DISTRICT-KITS.md`, `WEATHER.md`,
+`docs/research/library/roads-junctions.md` and R-43 and R-46 in `docs/IDEAS.md`.
+Looked at the downtown crossing, the street-level board, the plaza frames, the
+duplex street, the rainy taxi frame, the night corner cafe, the skyline boulevard
+and the new boulevard, curved-villa and stylised-street frames.
+
+What we match, in two lines: the ground built like the crossing and plaza
+frames (zebra bars along the road, granite kerb with a real step and bevel, buff
+tactile pads at dropped kerbs, slabs with joints, worn paint, patched asphalt),
+and the rainy frame's wet asphalt, where every lamp and signal lies on the road as
+a long reflection.
+
+- **Ownership:** `packages/content/src/road/`, `packages/sim/src/road/`,
+  `apps/client/src/world/road/` (kit, harness), `docs/design/ROADS.md`; estate
+  roads for the residential showcase.
+- **Deliverables:** road classes and construction as data; junctions to the
+  Global Street Design Guide's dimensions; kerbs, gutters, dropped kerbs,
+  tactile, footways, verges, medians; markings; PBR materials with a wet response
+  and light pools; drains, manholes, driveways, bays, loading zones; signals in
+  sync with Lane 12, signs, lamps, shelters and the rest of the furniture;
+  bridges and an elevated road on the shared deck generator (R-43, with Lane 14);
+  an adapter for Lane 2's districts.
+- **Dependencies:** Lane 2 (material sets, layout, weather's `wetness`), Lane 12
+  (traffic reads `signalAt`, driving side), Lane 14 (deck generator), Lane 28
+  (planting in the kit's slots), Lane 23 (budget harness, KTX2), Lane 33/34 and
+  the main coordinator (any third-party asset).
+- **Testing duty:** layout, textures and signals have vitests (dropped kerbs at
+  both ends of every crossing, kerb radii, mouths meeting, seeded wear, signal
+  safety); every view is shot by day, night and wet at the four sizes.
+- **Visual-quality duty:** the road is a hero asset. Nothing flat, nothing
+  floating, nothing worn evenly; shot beside the named references every time.
+- **First task now:** ROADS.md, then surfaces, markings, kerbs and pavements at a
+  signalled junction and a curved residential street.
+
 ## Lane 15 — Map and navigation (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every

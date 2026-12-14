@@ -41,7 +41,8 @@ function merge(boxes: readonly Box[], roof: boolean): BufferGeometry {
   for (const b of boxes) {
     const cos = Math.cos(b.rot);
     const sin = Math.sin(b.rot);
-    const at = (lx: number, lz: number): P2 => p2(b.c.x + lx * cos - lz * sin, b.c.z + lx * sin + lz * cos);
+    const at = (lx: number, lz: number): P2 =>
+      p2(b.c.x + lx * cos - lz * sin, b.c.z + lx * sin + lz * cos);
     const hx = b.w / 2;
     const hz = b.d / 2;
     const corners = [at(-hx, -hz), at(hx, -hz), at(hx, hz), at(-hx, hz)];
@@ -89,7 +90,13 @@ function merge(boxes: readonly Box[], roof: boolean): BufferGeometry {
 }
 
 /** A façade tile: one bay wide and one storey high, a window in a wall. */
-function facadeTexture(wall: string, frame: string, bay: number, storey: number, lit: boolean): CanvasTexture {
+function facadeTexture(
+  wall: string,
+  frame: string,
+  bay: number,
+  storey: number,
+  lit: boolean,
+): CanvasTexture {
   const w = 128;
   const h = Math.round((128 * storey) / bay);
   const canvas = document.createElement('canvas');
@@ -103,8 +110,8 @@ function facadeTexture(wall: string, frame: string, bay: number, storey: number,
         const oy = by * h;
         g.fillStyle = lit ? '#000000' : wall;
         g.fillRect(ox, oy, w, h);
-        const on = ((bx * 7 + by * 13) % 5) < 2;
-        g.fillStyle = lit ? (on ? '#ffd9a0' : '#000000') : frame;
+        const on = (bx * 3 + by * 5 + bx * by) % 7 < 2;
+        g.fillStyle = lit ? (on ? '#c98f4e' : '#000000') : frame;
         g.fillRect(ox + w * 0.14, oy + h * 0.2, w * 0.72, h * 0.62);
         if (!lit) {
           g.fillStyle = '#26313a';
@@ -148,7 +155,12 @@ function styleMaterial(style: keyof typeof STYLE, night: number): MeshStandardMa
  * footway with a clipped hedge, a pale driveway gap, and a two-storey
  * stand-in of the reference duplex (cream above, charcoal below).
  */
-function residentialLots(layout: RoadLayout): { readonly houses: Box[]; readonly bases: Box[]; readonly lawns: Box[]; readonly hedges: Box[] } {
+function residentialLots(layout: RoadLayout): {
+  readonly houses: Box[];
+  readonly bases: Box[];
+  readonly lawns: Box[];
+  readonly hedges: Box[];
+} {
   const houses: Box[] = [];
   const bases: Box[] = [];
   const lawns: Box[] = [];
@@ -204,10 +216,20 @@ export function HarnessContext({
     for (let i = 0; i < 48; i += 1) {
       const a = (i / 48) * Math.PI * 2;
       const r = (residential ? 520 : 320) + ((i * 37) % 90);
-      skyline.push({ c: p2(Math.cos(a) * r, Math.sin(a) * r), w: 24 + (i % 4) * 8, d: 24, y0: 0, h: 40 + ((i * 53) % 110), rot: a });
+      skyline.push({
+        c: p2(Math.cos(a) * r, Math.sin(a) * r),
+        w: 24 + (i % 4) * 8,
+        d: 24,
+        y0: 0,
+        h: 40 + ((i * 53) % 110),
+        rot: a,
+      });
     }
     return {
-      styles: [...byStyle.entries()].map(([style, boxes]) => ({ style, geometry: merge(boxes, true) })),
+      styles: [...byStyle.entries()].map(([style, boxes]) => ({
+        style,
+        geometry: merge(boxes, true),
+      })),
       lots: lots
         ? {
             houses: merge(lots.houses, true),
@@ -227,7 +249,11 @@ export function HarnessContext({
       glass: styleMaterial('glass', night),
       duplex: styleMaterial('duplex', night),
       base: new MeshStandardMaterial({ color: '#3c3d40', roughness: 0.8 }),
-      hedge: new MeshStandardMaterial({ color: '#2f5a2a', roughness: 0.95, map: roadMaterials().verge.map }),
+      hedge: new MeshStandardMaterial({
+        color: '#5b8a45',
+        roughness: 0.95,
+        map: roadMaterials().verge.map,
+      }),
       far: styleMaterial('glass', night),
       ground: new MeshStandardMaterial({ color: '#6d6a63', roughness: 0.95 }),
       field: new MeshStandardMaterial({ color: '#4f6338', roughness: 0.95 }),
@@ -237,15 +263,31 @@ export function HarnessContext({
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} receiveShadow material={residential ? materials.field : materials.ground}>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.04, 0]}
+        receiveShadow
+        material={residential ? materials.field : materials.ground}
+      >
         <planeGeometry args={[1400, 1400]} />
       </mesh>
       {meshes.styles.map(({ style, geometry }) => (
-        <mesh key={style} geometry={geometry} material={materials[style]} castShadow receiveShadow />
+        <mesh
+          key={style}
+          geometry={geometry}
+          material={materials[style]}
+          castShadow
+          receiveShadow
+        />
       ))}
       {meshes.lots ? (
         <>
-          <mesh geometry={meshes.lots.houses} material={materials.duplex} castShadow receiveShadow />
+          <mesh
+            geometry={meshes.lots.houses}
+            material={materials.duplex}
+            castShadow
+            receiveShadow
+          />
           <mesh geometry={meshes.lots.bases} material={materials.base} castShadow receiveShadow />
           <mesh geometry={meshes.lots.lawns} material={roadMaterials().verge} receiveShadow />
           <mesh geometry={meshes.lots.hedges} material={materials.hedge} castShadow receiveShadow />

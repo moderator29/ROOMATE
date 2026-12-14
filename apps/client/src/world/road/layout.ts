@@ -309,7 +309,9 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     const list = (arms.get(node.id) ?? []).sort((p, q) => p.heading - q.heading);
     if (list.length < 2) continue;
     const at = p2(node.x, node.z);
-    const corners = list.map((arm, idx) => cornerBetween(at, arm, list[(idx + 1) % list.length] ?? arm));
+    const corners = list.map((arm, idx) =>
+      cornerBetween(at, arm, list[(idx + 1) % list.length] ?? arm),
+    );
     const back = list.map((_arm, idx) => {
       const mine = corners[idx]?.ti ?? 0;
       const before = corners[(idx - 1 + list.length) % list.length]?.tj ?? 0;
@@ -377,7 +379,10 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
   const paint: Paint[] = [];
   let paintIndex = 0;
   const wearOf = (cls: RoadClass): number =>
-    Math.min(0.95, cls.wear * MARKINGS.wearScale * (0.6 + 0.8 * hash01(network.seed, paintIndex++)));
+    Math.min(
+      0.95,
+      cls.wear * MARKINGS.wearScale * (0.6 + 0.8 * hash01(network.seed, paintIndex++)),
+    );
   const push = (colour: Paint['colour'], tris: P2[], cls: RoadClass): void => {
     if (tris.length > 0) paint.push({ colour, tris, wear: wearOf(cls) });
   };
@@ -397,7 +402,9 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     const bands: BandStrip[] = cls.bands.map((band, b) => ({
       band,
       left: points.map((pt, k) => add(pt, scale(rightOf(dirs[k] ?? p2(1, 0)), offsets[b] ?? 0))),
-      right: points.map((pt, k) => add(pt, scale(rightOf(dirs[k] ?? p2(1, 0)), offsets[b + 1] ?? 0))),
+      right: points.map((pt, k) =>
+        add(pt, scale(rightOf(dirs[k] ?? p2(1, 0)), offsets[b + 1] ?? 0)),
+      ),
       s,
     }));
 
@@ -406,13 +413,25 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     const toNode = nodes.get(segment.to);
     const zebra = MARKINGS.zebra.length;
     const crossings: { from: number; to: number }[] = [];
-    if (fromNode?.control === 'signals') crossings.push({ from: CROSSING.fromMouth, to: CROSSING.fromMouth + zebra });
+    if (fromNode?.control === 'signals')
+      crossings.push({ from: CROSSING.fromMouth, to: CROSSING.fromMouth + zebra });
     if (toNode?.control === 'signals') {
       crossings.push({ from: len - CROSSING.fromMouth - zebra, to: len - CROSSING.fromMouth });
     }
-    for (const c of segment.crossings) crossings.push({ from: c.along - zebra / 2, to: c.along + zebra / 2 });
+    for (const c of segment.crossings)
+      crossings.push({ from: c.along - zebra / 2, to: c.along + zebra / 2 });
 
-    const resolved: ResolvedSegment = { id: segment.id, cls, centre: points, dirs, s, length: len, halfWidth: half, bands, crossings };
+    const resolved: ResolvedSegment = {
+      id: segment.id,
+      cls,
+      centre: points,
+      dirs,
+      s,
+      length: len,
+      halfWidth: half,
+      bands,
+      crossings,
+    };
     segments.push(resolved);
 
     /* The two kerbs, footway outwards. Medians get kerbs of their own. */
@@ -456,8 +475,16 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     const firstAgainst = cls.bands.findIndex((band) => band.flow === -1);
     const approachA = fromNode?.control === 'signals' || fromNode?.control === 'give-way';
     const approachB = toNode?.control === 'signals' || toNode?.control === 'give-way';
-    const stopA = approachA ? (crossings.length > 0 && fromNode?.control === 'signals' ? CROSSING.fromMouth + zebra + MARKINGS.stopBack : 0.6) : 0;
-    const stopB = approachB ? (toNode?.control === 'signals' ? CROSSING.fromMouth + zebra + MARKINGS.stopBack : 0.6) : 0;
+    const stopA = approachA
+      ? crossings.length > 0 && fromNode?.control === 'signals'
+        ? CROSSING.fromMouth + zebra + MARKINGS.stopBack
+        : 0.6
+      : 0;
+    const stopB = approachB
+      ? toNode?.control === 'signals'
+        ? CROSSING.fromMouth + zebra + MARKINGS.stopBack
+        : 0.6
+      : 0;
 
     if (firstAgainst > 0 && cls.bands[firstAgainst - 1]?.flow === 1) {
       const offset = offsets[firstAgainst] ?? 0;
@@ -470,10 +497,16 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
         const count = Math.floor((usable + gap) / pitch);
         const startAt = solidA + (usable - (count * pitch - gap)) / 2;
         for (let k = 0; k < count; k += 1) {
-          push('white', lineAlong(resolved, offset, startAt + k * pitch, startAt + k * pitch + dash, width), cls);
+          push(
+            'white',
+            lineAlong(resolved, offset, startAt + k * pitch, startAt + k * pitch + dash, width),
+            cls,
+          );
         }
-        if (approachA && solidA > stopA) push('white', lineAlong(resolved, offset, stopA, solidA, width), cls);
-        if (approachB && solidB < len - stopB) push('white', lineAlong(resolved, offset, solidB, len - stopB, width), cls);
+        if (approachA && solidA > stopA)
+          push('white', lineAlong(resolved, offset, stopA, solidA, width), cls);
+        if (approachB && solidB < len - stopB)
+          push('white', lineAlong(resolved, offset, solidB, len - stopB, width), cls);
       } else if (cls.centreLine === 'solid' || cls.centreLine === 'double') {
         const from = stopA;
         const to = len - stopB;
@@ -514,7 +547,11 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
       const count = Math.floor((across + gap) / (bar + gap));
       const first = -((count * (bar + gap) - gap) / 2) + bar / 2;
       for (let k = 0; k < count; k += 1) {
-        push('white', lineAlong(resolved, first + k * (bar + gap), crossing.from, crossing.to, bar), cls);
+        push(
+          'white',
+          lineAlong(resolved, first + k * (bar + gap), crossing.from, crossing.to, bar),
+          cls,
+        );
       }
     }
 
@@ -542,7 +579,11 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
           const span = hi - lo;
           for (let t = 0; t + dash <= span; t += dash + gap) {
             const shift = scale(dir, atEnd ? -width / 2 : width / 2);
-            push('white', rect(add(add(a, scale(n, t)), shift), add(add(a, scale(n, t + dash)), shift), width), cls);
+            push(
+              'white',
+              rect(add(add(a, scale(n, t)), shift), add(add(a, scale(n, t + dash)), shift), width),
+              cls,
+            );
           }
           if (band.kind === 'running') {
             const towards = atEnd ? dir : scale(dir, -1);

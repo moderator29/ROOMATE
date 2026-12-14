@@ -35,7 +35,10 @@ export interface Lawn {
 
 export interface HarnessScene {
   readonly network: RoadNetwork;
-  readonly camera: { readonly at: readonly [number, number, number]; readonly look: readonly [number, number, number] };
+  readonly camera: {
+    readonly at: readonly [number, number, number];
+    readonly look: readonly [number, number, number];
+  };
   readonly massing: readonly Massing[];
   readonly lawns: readonly Lawn[];
 }
@@ -95,11 +98,25 @@ function junctionScene(): HarnessScene {
       segments: [
         { id: 'ring-w', classId: 'main', from: 'jn-centre', to: 'jn-west', via: [], crossings: [] },
         { id: 'ring-e', classId: 'main', from: 'jn-centre', to: 'jn-east', via: [], crossings: [] },
-        { id: 'row-n', classId: 'commercial', from: 'jn-centre', to: 'jn-north', via: [], crossings: [{ along: 70, kind: 'zebra' }] },
-        { id: 'row-s', classId: 'commercial', from: 'jn-centre', to: 'jn-south', via: [], crossings: [] },
+        {
+          id: 'row-n',
+          classId: 'commercial',
+          from: 'jn-centre',
+          to: 'jn-north',
+          via: [],
+          crossings: [{ along: 70, kind: 'zebra' }],
+        },
+        {
+          id: 'row-s',
+          classId: 'commercial',
+          from: 'jn-centre',
+          to: 'jn-south',
+          via: [],
+          crossings: [],
+        },
       ],
     },
-    camera: { at: [-7.4, 1.75, 31], look: [3, 2.2, -8] },
+    camera: { at: [-8.5, 2.4, 24], look: [6, 1.2, -6] },
     massing: [
       ...block(-170, -cx, -mz - deep, -mz, 3, styles),
       ...block(cx, 170, -mz - deep, -mz, 7, styles),
@@ -157,11 +174,21 @@ function crossingScene(): HarnessScene {
         { id: 'cr-north', x: 0, z: -140, control: 'end' },
       ],
       segments: [
-        { id: 'row', classId: 'commercial', from: 'cr-south', to: 'cr-north', via: [], crossings: [{ along: 130, kind: 'zebra' }] },
+        {
+          id: 'row',
+          classId: 'commercial',
+          from: 'cr-south',
+          to: 'cr-north',
+          via: [],
+          crossings: [{ along: 130, kind: 'zebra' }],
+        },
       ],
     },
     camera: { at: [-3.2, 1.75, 2], look: [0.5, 1.2, -14] },
-    massing: [...block(-cx - 20, -cx, -140, 140, 5, styles), ...block(cx, cx + 20, -140, 140, 13, styles)],
+    massing: [
+      ...block(-cx - 20, -cx, -140, 140, 5, styles),
+      ...block(cx, cx + 20, -140, 140, 13, styles),
+    ],
     lawns: [],
   };
 }

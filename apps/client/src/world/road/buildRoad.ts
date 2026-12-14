@@ -32,7 +32,16 @@ class Builder {
   private readonly road: number[] = [];
   private readonly colour: number[] = [];
 
-  vertex(x: number, y: number, z: number, n: readonly [number, number, number], u: number, v: number, road: readonly [number, number] = [99, 0], c: Color | null = null): void {
+  vertex(
+    x: number,
+    y: number,
+    z: number,
+    n: readonly [number, number, number],
+    u: number,
+    v: number,
+    road: readonly [number, number] = [99, 0],
+    c: Color | null = null,
+  ): void {
     this.position.push(x, y, z);
     this.normal.push(n[0], n[1], n[2]);
     this.uv.push(u, v);
@@ -47,7 +56,8 @@ class Builder {
     g.setAttribute('normal', new BufferAttribute(new Float32Array(this.normal), 3));
     g.setAttribute('uv', new BufferAttribute(new Float32Array(this.uv), 2));
     g.setAttribute('aRoad', new BufferAttribute(new Float32Array(this.road), 2));
-    if (this.colour.length > 0) g.setAttribute('color', new BufferAttribute(new Float32Array(this.colour), 3));
+    if (this.colour.length > 0)
+      g.setAttribute('color', new BufferAttribute(new Float32Array(this.colour), 3));
     g.computeBoundingSphere();
     g.computeBoundingBox();
     return g;
@@ -82,7 +92,8 @@ function tri(b: Builder, a: Corner3, c: Corner3, d: Corner3, n: V3): void {
   const cy = uz * vx - ux * vz;
   const cz = ux * vy - uy * vx;
   const order = cx * n[0] + cy * n[1] + cz * n[2] >= 0 ? [a, c, d] : [a, d, c];
-  for (const v of order) b.vertex(v.p[0], v.p[1], v.p[2], n, v.uv[0], v.uv[1], v.road, v.colour ?? null);
+  for (const v of order)
+    b.vertex(v.p[0], v.p[1], v.p[2], n, v.uv[0], v.uv[1], v.road, v.colour ?? null);
 }
 
 /** A quad from four points given round its edge, each with its own uv. */
@@ -101,7 +112,12 @@ function quad(
 /** Insert points at a run's drop edges and ramp ends, so the profile bends where it should. */
 function densify(run: KerbRun): KerbRun {
   if (run.drops.length === 0 || run.centre) return run;
-  const marks = run.drops.flatMap((d) => [d.from - KERB.dropRamp, d.from, d.to, d.to + KERB.dropRamp]);
+  const marks = run.drops.flatMap((d) => [
+    d.from - KERB.dropRamp,
+    d.from,
+    d.to,
+    d.to + KERB.dropRamp,
+  ]);
   const points: P2[] = [];
   const outward: P2[] = [];
   const s: number[] = [];
@@ -132,7 +148,8 @@ function densify(run: KerbRun): KerbRun {
   return { ...run, points, outward, s };
 }
 
-const inDrop = (run: KerbRun, s: number): boolean => run.drops.some((d) => s > d.from - 0.01 && s < d.to + 0.01);
+const inDrop = (run: KerbRun, s: number): boolean =>
+  run.drops.some((d) => s > d.from - 0.01 && s < d.to + 0.01);
 
 function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
   const r = densify(run);
@@ -163,15 +180,90 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
 
     /* Gutter channel in front of the kerb face. */
     if (!r.island) {
-      quad(out.gutter, [[ga.x, 0.003, ga.z], [gb.x, 0.003, gb.z], [b.x, 0.003, b.z], [a.x, 0.003, a.z]], [[ga.x, ga.z], [gb.x, gb.z], [b.x, b.z], [a.x, a.z]], UP);
+      quad(
+        out.gutter,
+        [
+          [ga.x, 0.003, ga.z],
+          [gb.x, 0.003, gb.z],
+          [b.x, 0.003, b.z],
+          [a.x, 0.003, a.z],
+        ],
+        [
+          [ga.x, ga.z],
+          [gb.x, gb.z],
+          [b.x, b.z],
+          [a.x, a.z],
+        ],
+        UP,
+      );
     }
     /* Face, arris, top, back. */
-    quad(out.kerb, [[a.x, 0, a.z], [b.x, 0, b.z], [b.x, hb - c, b.z], [a.x, ha - c, a.z]], [[sa, 0], [sb, 0], [sb, hb - c], [sa, ha - c]], face);
+    quad(
+      out.kerb,
+      [
+        [a.x, 0, a.z],
+        [b.x, 0, b.z],
+        [b.x, hb - c, b.z],
+        [a.x, ha - c, a.z],
+      ],
+      [
+        [sa, 0],
+        [sb, 0],
+        [sb, hb - c],
+        [sa, ha - c],
+      ],
+      face,
+    );
     const arris: [number, number, number] = [face[0] * 0.7, 0.7, face[2] * 0.7];
-    quad(out.kerb, [[a.x, ha - c, a.z], [b.x, hb - c, b.z], [cb.x, hb, cb.z], [ca.x, ha, ca.z]], [[sa, 0.2], [sb, 0.2], [sb, 0.24], [sa, 0.24]], arris);
-    quad(out.kerb, [[ca.x, ha, ca.z], [cb.x, hb, cb.z], [bb.x, hb, bb.z], [ba.x, ha, ba.z]], [[sa, 0.3], [sb, 0.3], [sb, 0.3 + W], [sa, 0.3 + W]], UP);
+    quad(
+      out.kerb,
+      [
+        [a.x, ha - c, a.z],
+        [b.x, hb - c, b.z],
+        [cb.x, hb, cb.z],
+        [ca.x, ha, ca.z],
+      ],
+      [
+        [sa, 0.2],
+        [sb, 0.2],
+        [sb, 0.24],
+        [sa, 0.24],
+      ],
+      arris,
+    );
+    quad(
+      out.kerb,
+      [
+        [ca.x, ha, ca.z],
+        [cb.x, hb, cb.z],
+        [bb.x, hb, bb.z],
+        [ba.x, ha, ba.z],
+      ],
+      [
+        [sa, 0.3],
+        [sb, 0.3],
+        [sb, 0.3 + W],
+        [sa, 0.3 + W],
+      ],
+      UP,
+    );
     const backN: [number, number, number] = [-face[0], 0, -face[2]];
-    quad(out.kerb, [[ba.x, ha, ba.z], [bb.x, hb, bb.z], [bb.x, -0.05, bb.z], [ba.x, -0.05, ba.z]], [[sa, 0.7], [sb, 0.7], [sb, 0.9], [sa, 0.9]], backN);
+    quad(
+      out.kerb,
+      [
+        [ba.x, ha, ba.z],
+        [bb.x, hb, bb.z],
+        [bb.x, -0.05, bb.z],
+        [ba.x, -0.05, ba.z],
+      ],
+      [
+        [sa, 0.7],
+        [sb, 0.7],
+        [sb, 0.9],
+        [sa, 0.9],
+      ],
+      backN,
+    );
   }
 
   /* Behind the kerb: verge, then footway, then a skirt down to the ground. */
@@ -197,10 +289,40 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       if (a0 && b0 && a1 && b1) {
         if (dropped || (ha < footTop - 0.005 && !r.island)) {
           /* A paved path across the verge, falling to the dropped kerb. */
-          quad(out.paving, [[a0.x, ha, a0.z], [b0.x, hb, b0.z], [b1.x, footTop, b1.z], [a1.x, footTop, a1.z]], [[sa, W], [sb, W], [sb, W + verge], [sa, W + verge]], UP);
+          quad(
+            out.paving,
+            [
+              [a0.x, ha, a0.z],
+              [b0.x, hb, b0.z],
+              [b1.x, footTop, b1.z],
+              [a1.x, footTop, a1.z],
+            ],
+            [
+              [sa, W],
+              [sb, W],
+              [sb, W + verge],
+              [sa, W + verge],
+            ],
+            UP,
+          );
         } else {
           const top = r.island ? KERB.height - PAVEMENT.vergeDrop : vergeTop;
-          quad(out.verge, [[a0.x, top, a0.z], [b0.x, top, b0.z], [b1.x, top, b1.z], [a1.x, top, a1.z]], [[a0.x, a0.z], [b0.x, b0.z], [b1.x, b1.z], [a1.x, a1.z]], UP);
+          quad(
+            out.verge,
+            [
+              [a0.x, top, a0.z],
+              [b0.x, top, b0.z],
+              [b1.x, top, b1.z],
+              [a1.x, top, a1.z],
+            ],
+            [
+              [a0.x, a0.z],
+              [b0.x, b0.z],
+              [b1.x, b1.z],
+              [a1.x, a1.z],
+            ],
+            UP,
+          );
         }
       }
     }
@@ -212,9 +334,39 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       if (a0 && b0 && a1 && b1) {
         const ia = verge > 0 ? footTop : ha;
         const ib = verge > 0 ? footTop : hb;
-        quad(out.paving, [[a0.x, ia, a0.z], [b0.x, ib, b0.z], [b1.x, footTop, b1.z], [a1.x, footTop, a1.z]], [[sa, W + verge], [sb, W + verge], [sb, W + verge + pave], [sa, W + verge + pave]], UP);
+        quad(
+          out.paving,
+          [
+            [a0.x, ia, a0.z],
+            [b0.x, ib, b0.z],
+            [b1.x, footTop, b1.z],
+            [a1.x, footTop, a1.z],
+          ],
+          [
+            [sa, W + verge],
+            [sb, W + verge],
+            [sb, W + verge + pave],
+            [sa, W + verge + pave],
+          ],
+          UP,
+        );
         const o = r.outward[k] ?? p2(0, 0);
-        quad(out.paving, [[a1.x, footTop, a1.z], [b1.x, footTop, b1.z], [b1.x, -0.05, b1.z], [a1.x, -0.05, a1.z]], [[sa, 0], [sb, 0], [sb, 0.2], [sa, 0.2]], [o.x, 0, o.z]);
+        quad(
+          out.paving,
+          [
+            [a1.x, footTop, a1.z],
+            [b1.x, footTop, b1.z],
+            [b1.x, -0.05, b1.z],
+            [a1.x, -0.05, a1.z],
+          ],
+          [
+            [sa, 0],
+            [sb, 0],
+            [sb, 0.2],
+            [sa, 0.2],
+          ],
+          [o.x, 0, o.z],
+        );
       }
     }
   }
@@ -238,7 +390,22 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       const hb = heights[k] ?? footTop;
       const f = Math.min(1, depth / Math.max(slope, 0.01));
       const lift = 0.004;
-      quad(out.tactile, [[a0.x, ha + lift, a0.z], [b0.x, hb + lift, b0.z], [b1.x, ha + (footTop - ha) * f + lift, b1.z], [a1.x, ha + (footTop - ha) * f + lift, a1.z]], [[sa, 0], [sb, 0], [sb, depth], [sa, depth]], UP);
+      quad(
+        out.tactile,
+        [
+          [a0.x, ha + lift, a0.z],
+          [b0.x, hb + lift, b0.z],
+          [b1.x, ha + (footTop - ha) * f + lift, b1.z],
+          [a1.x, ha + (footTop - ha) * f + lift, a1.z],
+        ],
+        [
+          [sa, 0],
+          [sb, 0],
+          [sb, depth],
+          [sa, depth],
+        ],
+        UP,
+      );
     }
   }
 
@@ -253,7 +420,22 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       const along = k === 0 ? -1 : 1;
       const d = p2(-o.z * along, o.x * along);
       const nrm: [number, number, number] = [d.x, 0, d.z];
-      quad(out.kerb, [[p.x, 0, p.z], [tip.x, 0, tip.z], [tip.x, KERB.height, tip.z], [p.x, KERB.height, p.z]], [[0, 0], [distance(p, tip), 0], [distance(p, tip), KERB.height], [0, KERB.height]], nrm);
+      quad(
+        out.kerb,
+        [
+          [p.x, 0, p.z],
+          [tip.x, 0, tip.z],
+          [tip.x, KERB.height, tip.z],
+          [p.x, KERB.height, p.z],
+        ],
+        [
+          [0, 0],
+          [distance(p, tip), 0],
+          [distance(p, tip), KERB.height],
+          [0, KERB.height],
+        ],
+        nrm,
+      );
     }
   }
 }
@@ -291,7 +473,11 @@ export function buildRoadGeometry(layout: RoadLayout): Partial<Record<RoadPart, 
           const p10 = add(lb, scale(sub(rb, lb), f0));
           const p11 = add(lb, scale(sub(rb, lb), f1));
           const off = (f: number): number => (lane ? (f - 0.5) * w : 99);
-          const at = (p: P2, o: number): Corner3 => ({ p: [p.x, 0, p.z], uv: [p.x, p.z], road: [o, wear] });
+          const at = (p: P2, o: number): Corner3 => ({
+            p: [p.x, 0, p.z],
+            uv: [p.x, p.z],
+            road: [o, wear],
+          });
           tri(out.asphalt, at(p00, off(f0)), at(p10, off(f0)), at(p11, off(f1)), UP);
           tri(out.asphalt, at(p00, off(f0)), at(p11, off(f1)), at(p01, off(f1)), UP);
         }
@@ -321,9 +507,17 @@ export function buildRoadGeometry(layout: RoadLayout): Partial<Record<RoadPart, 
   };
   for (const piece of layout.paint) {
     const colour = colours[piece.colour];
-    const wear: readonly [number, number] = [piece.colour === 'cycle' ? piece.wear * 0.3 : piece.wear, 0];
+    const wear: readonly [number, number] = [
+      piece.colour === 'cycle' ? piece.wear * 0.3 : piece.wear,
+      0,
+    ];
     for (let k = 0; k + 2 < piece.tris.length; k += 3) {
-      const at = (p: P2 | undefined): Corner3 => ({ p: [p?.x ?? 0, MARKINGS.lift, p?.z ?? 0], uv: [p?.x ?? 0, p?.z ?? 0], road: wear, colour });
+      const at = (p: P2 | undefined): Corner3 => ({
+        p: [p?.x ?? 0, MARKINGS.lift, p?.z ?? 0],
+        uv: [p?.x ?? 0, p?.z ?? 0],
+        road: wear,
+        colour,
+      });
       tri(out.paint, at(piece.tris[k]), at(piece.tris[k + 1]), at(piece.tris[k + 2]), UP);
     }
   }

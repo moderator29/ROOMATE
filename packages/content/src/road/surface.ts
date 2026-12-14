@@ -25,9 +25,9 @@ export const ASPHALT = {
   macroStrength: 0.26,
   /** Dry roughness, and how far wheel tracks polish it. */
   roughness: 0.9,
-  trackPolish: 0.12,
+  trackPolish: 0.06,
   /** Oil and tyre darkening down the middle of a lane. */
-  laneStain: 0.12,
+  laneStain: 0.08,
   /** Patches per 100 square metres at full wear. */
   patchDensity: 0.9,
   normalStrength: 0.9,
@@ -87,7 +87,9 @@ export const WET = {
   /** Puddles start forming above this wetness. */
   puddleFrom: 0.35,
   /** Fraction of an open road surface that can hold water when soaked. */
-  puddleCover: 0.22,
+  puddleCover: 0.16,
+  /** How much of the sky a dry, rough surface shows at a grazing angle. */
+  dryReflection: 0.35,
   /** How strongly the sky shows in the wet surface, and more in a puddle. */
   envBoost: 2.6,
   puddleSky: 2.5,

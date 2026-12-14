@@ -192,18 +192,18 @@ float roadTrack = 0.0;
   /* Wheel tracks either side of a lane's middle, oil down the middle. */
   if (vRoad.x < 50.0) {
     float lane = abs(vRoad.x);
-    roadTrack = 1.0 - smoothstep(0.12, 0.45, abs(lane - 0.85));
+    roadTrack = 1.0 - smoothstep(0.1, 0.55, abs(lane - 0.85));
     float stain = 1.0 - smoothstep(0.0, 0.5, lane);
     diffuseColor.rgb *= 1.0 - stain * ${ASPHALT.laneStain.toFixed(3)} * (0.5 + roadFine.g);
-    diffuseColor.rgb *= 1.0 + roadTrack * 0.05;
+    diffuseColor.rgb *= 1.0 + roadTrack * 0.02 * roadFine.r;
   }
 }
 #endif
 #ifdef ROAD_PAINT
 {
   /* Paint worn through: fine world noise against the piece's own wear. */
-  float erode = roadFine.a * 0.55 + roadFine.b * 0.45;
-  if (erode < vRoad.x) discard;
+  float erode = roadFine.b * 0.75 + roadFine.a * 0.25;
+  if (erode < vRoad.x * 0.8) discard;
   diffuseColor.rgb *= 0.86 + 0.14 * roadN.b;
 }
 #endif
@@ -214,7 +214,7 @@ float roadPuddle = 0.0;
   float rise = smoothstep(${WET.puddleFrom.toFixed(2)}, 1.0, roadWet);
   float field = clamp((roadN.g * 0.6 + roadFine.r * 0.4 - 0.3) / 0.4, 0.0, 1.0);
   float level = rise * ${WET.puddleCover.toFixed(3)};
-  roadPuddle = smoothstep(1.0 - level - 0.03, 1.0 - level + 0.03, field) * step(0.001, level);
+  roadPuddle = smoothstep(1.0 - level - 0.06, 1.0 - level + 0.05, field) * step(0.001, level);
 }
 #endif
 diffuseColor.rgb *= mix(1.0, ${WET.darken.toFixed(3)}, roadWet * uPorosity);
@@ -237,7 +237,9 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(roadPuddle, roadWet * 0.8
       .replace(
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
-/* A wet surface mirrors the sky, a puddle most of all. */
+/* Dry, rough stone and asphalt shadow their own grazing reflections, so
+   the sky only shows faintly; a wet surface mirrors it, a puddle most of all. */
+radiance *= mix(${WET.dryReflection.toFixed(2)}, 1.0, roadWet);
 radiance *= 1.0 + roadWet * ${(WET.envBoost - 1).toFixed(2)} + roadPuddle * ${WET.puddleSky.toFixed(2)};
 {
   vec3 roadDown = normalize((viewMatrix * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
@@ -323,7 +325,10 @@ export function roadTextureBytes(): number {
   let bytes = 0;
   const seen = new Set<Texture>();
   const noise = noiseTexture();
-  for (const maps of [...Object.values(set), { map: noise, roughnessMap: noise, normalMap: noise }]) {
+  for (const maps of [
+    ...Object.values(set),
+    { map: noise, roughnessMap: noise, normalMap: noise },
+  ]) {
     for (const t of [maps.map, maps.roughnessMap, maps.normalMap]) {
       if (seen.has(t)) continue;
       seen.add(t);

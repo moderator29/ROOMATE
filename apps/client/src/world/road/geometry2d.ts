@@ -115,7 +115,8 @@ export function smoothThrough(points: readonly P2[], step: number): P2[] {
       const t2 = t * t;
       const t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number): number =>
-        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        0.5 *
+        (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
       out.push(p2(f(p0.x, p1.x, p2_.x, p3.x), f(p0.z, p1.z, p2_.z, p3.z)));
     }
   }

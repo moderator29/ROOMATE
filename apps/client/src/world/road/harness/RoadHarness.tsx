@@ -14,7 +14,15 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ACESFilmicToneMapping, BackSide, Color, PCFShadowMap, ShaderMaterial, SphereGeometry, type DirectionalLight } from 'three';
+import {
+  ACESFilmicToneMapping,
+  BackSide,
+  Color,
+  PCFShadowMap,
+  ShaderMaterial,
+  SphereGeometry,
+  type DirectionalLight,
+} from 'three';
 import { STREETLIGHT } from '@roomate/content';
 import { createGradientEnvironment } from '../../../scene/lighting/gradientEnvironment.ts';
 import { RoadKit, useRoadLayout, useRoadLights } from '../RoadKit.tsx';
@@ -37,7 +45,9 @@ interface Params {
 function triple(text: string | null): readonly [number, number, number] | null {
   if (text === null) return null;
   const [x, y, z] = text.split(',').map(Number);
-  return x !== undefined && y !== undefined && z !== undefined && [x, y, z].every(Number.isFinite) ? [x, y, z] : null;
+  return x !== undefined && y !== undefined && z !== undefined && [x, y, z].every(Number.isFinite)
+    ? [x, y, z]
+    : null;
 }
 
 function readParams(): Params {
@@ -58,7 +68,7 @@ function readParams(): Params {
 function sunAt(hour: number): { readonly elevation: number; readonly bearing: number } {
   const day = (hour - 6.2) / 13.3;
   const elevation = day > 0 && day < 1 ? Math.sin(day * Math.PI) * 52 : -20;
-  return { elevation, bearing: Math.PI * (0.15 + day * 0.7) };
+  return { elevation, bearing: Math.PI * (-0.2 + day * 0.7) };
 }
 
 interface Sky {
@@ -75,8 +85,10 @@ function skyFor(hour: number, wet: boolean): Sky {
   const { elevation } = sunAt(hour);
   const day = Math.max(0, Math.min(1, (elevation + 4) / 18));
   const golden = Math.max(0, 1 - Math.abs(elevation - 6) / 10) * (elevation > -4 ? 1 : 0);
-  const top = new Color('#0b1220').lerp(new Color('#7aa4d4'), day);
-  const horizon = new Color('#1d2536').lerp(new Color('#dfe7ee'), day).lerp(new Color('#f0b07a'), golden * 0.55);
+  const top = new Color('#1a2742').lerp(new Color('#7aa4d4'), day);
+  const horizon = new Color('#1d2536')
+    .lerp(new Color('#dfe7ee'), day)
+    .lerp(new Color('#f0b07a'), golden * 0.55);
   const sun = new Color('#ffe7c4').lerp(new Color('#ff9d5c'), golden);
   if (wet) {
     const grey = new Color('#8c959e').multiplyScalar(0.25 + day * 0.75);
@@ -88,7 +100,7 @@ function skyFor(hour: number, wet: boolean): Sky {
     horizon,
     sun,
     sunIntensity: (wet ? 0.35 : 3.1) * day,
-    hemi: 0.2 + day * (wet ? 1.1 : 0.85),
+    hemi: 0.6 + day * (wet ? 0.75 : 0.45),
     fog: wet ? 0.0085 : 0.0032,
     night: Math.max(0, Math.min(1, (STREETLIGHT.onBelowSunDeg + 2 - elevation) / 6)),
   };
@@ -104,12 +116,24 @@ const skyMaterial = (sky: Sky): ShaderMaterial =>
     fragmentShader: `uniform vec3 top; uniform vec3 horizon; varying vec3 vDir; void main() { float h = clamp(vDir.y, 0.0, 1.0); gl_FragColor = vec4(mix(horizon, top, pow(h, 0.55)), 1.0); }`,
   });
 
-function Lighting({ hour, wet, focus }: { readonly hour: number; readonly wet: boolean; readonly focus: readonly [number, number, number] }): React.JSX.Element {
+function Lighting({
+  hour,
+  wet,
+  focus,
+}: {
+  readonly hour: number;
+  readonly wet: boolean;
+  readonly focus: readonly [number, number, number];
+}): React.JSX.Element {
   const sky = useMemo(() => skyFor(hour, wet), [hour, wet]);
   const { gl, scene } = useThree();
   const { elevation, bearing } = sunAt(hour);
   const e = (Math.max(elevation, 8) * Math.PI) / 180;
-  const sunDir: [number, number, number] = [Math.cos(bearing) * Math.cos(e), Math.sin(e), Math.sin(bearing) * Math.cos(e)];
+  const sunDir: [number, number, number] = [
+    Math.cos(bearing) * Math.cos(e),
+    Math.sin(e),
+    Math.sin(bearing) * Math.cos(e),
+  ];
   useEffect(() => {
     const env = createGradientEnvironment(gl, {
       key: `road-${hour.toFixed(1)}-${wet ? 'w' : 'd'}`,
@@ -129,7 +153,13 @@ function Lighting({ hour, wet, focus }: { readonly hour: number; readonly wet: b
     <>
       <fogExp2 attach="fog" args={[sky.horizon.getHex(), sky.fog]} />
       <mesh geometry={sphere} material={material} />
-      <hemisphereLight args={[sky.top, new Color('#3b3833'), sky.hemi]} />
+      <hemisphereLight
+        args={[
+          sky.top.clone().lerp(new Color('#6d80a8'), sky.night * 0.6),
+          new Color('#3b3833'),
+          sky.hemi,
+        ]}
+      />
       {sky.sunIntensity > 0.01 ? (
         <directionalLight
           position={[focus[0] + sunDir[0] * 120, sunDir[1] * 120, focus[2] + sunDir[2] * 120]}
@@ -188,7 +218,8 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
   const { camera } = useThree();
   useEffect(() => {
     const look = params.look ?? scene.camera.look;
-    const [x, y, z] = params.at ?? (params.top ? [look[0] + 0.01, 90, look[2] + 30] : scene.camera.at);
+    const [x, y, z] =
+      params.at ?? (params.top ? [look[0] + 0.01, 90, look[2] + 30] : scene.camera.at);
     camera.position.set(x, y, z);
     camera.lookAt(look[0], params.top ? 0 : look[1], look[2]);
   }, [camera, scene, params.top, params.at, params.look]);
@@ -197,7 +228,13 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
       <Lighting hour={params.hour} wet={params.wet} focus={scene.camera.look} />
       <RoadKit layout={layout} wetness={params.wet ? 1 : 0} />
       <Streetlights spots={spots} on={sky.night} />
-      <HarnessContext layout={layout} massing={scene.massing} lawns={scene.lawns} night={sky.night} residential={params.view === 'residential'} />
+      <HarnessContext
+        layout={layout}
+        massing={scene.massing}
+        lawns={scene.lawns}
+        night={sky.night}
+        residential={params.view === 'residential'}
+      />
       <Stats />
     </>
   );

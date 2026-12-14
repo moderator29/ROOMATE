@@ -18,7 +18,15 @@ import { layoutRoads, type RoadLayout } from './layout.ts';
 import { roadMaterials, roadUniforms, setRoadWetness } from './roadMaterials.ts';
 
 const CASTS: ReadonlySet<RoadPart> = new Set(['kerb']);
-const ORDER: readonly RoadPart[] = ['asphalt', 'gutter', 'paint', 'kerb', 'verge', 'paving', 'tactile'];
+const ORDER: readonly RoadPart[] = [
+  'asphalt',
+  'gutter',
+  'paint',
+  'kerb',
+  'verge',
+  'paving',
+  'tactile',
+];
 
 /** The layout for a network, memoised on the network object. */
 export function useRoadLayout(network: RoadNetwork): RoadLayout {
@@ -99,7 +107,12 @@ export function useRoadLights(lights: readonly RoadLight[], on: number): void {
       if (!l || !c || !pos || !col) return;
       scratch.set(l.x, l.y, l.z).applyMatrix4(camera.matrixWorldInverse);
       pos.copy(scratch);
-      col.set(c.r * l.intensity * on, c.g * l.intensity * on, c.b * l.intensity * on, l.coneCos ?? -2);
+      col.set(
+        c.r * l.intensity * on,
+        c.g * l.intensity * on,
+        c.b * l.intensity * on,
+        l.coneCos ?? -2,
+      );
       u.uRoadLightRange.value[slot] = l.range;
     });
     u.uRoadLightCount.value = order.length;

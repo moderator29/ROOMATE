@@ -120,7 +120,11 @@ const mix3 = (
   a: readonly [number, number, number],
   b: readonly [number, number, number],
   t: number,
-): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+): [number, number, number] => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 
 /**
  * Asphalt: dark binder, a scatter of light and dark stones, a little fine
@@ -146,13 +150,13 @@ export function asphaltPixels(size = 512): SurfacePixels {
       let colour: readonly [number, number, number] = base;
       let height = 0.35 + mottle * 0.2;
       let rough = ASPHALT.roughness;
-      if (chip > 0.62) {
+      if (chip > 0.67) {
         const tone = pick;
-        colour = tone > 0.55 ? mix3(base, light, 0.35 + tone * 0.5) : mix3(base, dark, 0.6);
-        height = 0.55 + (chip - 0.62) * 1.6;
+        colour = tone > 0.55 ? mix3(base, light, 0.15 + tone * 0.3) : mix3(base, dark, 0.45);
+        height = 0.55 + (chip - 0.67) * 1.4;
         rough = ASPHALT.roughness - 0.15;
       }
-      const grain = 0.88 + lattice(x, y, size, 7) * 0.2;
+      const grain = 0.93 + lattice(x, y, size, 7) * 0.1;
       put(px, i, colour, (0.86 + mottle * 0.28) * grain, rough, height);
     }
   }
@@ -189,7 +193,14 @@ export function pavingPixels(size = 512): SurfacePixels {
       }
       const arris = Math.min(1, (edge - jointPx) / 3);
       const k = tint * (0.9 + grit * 0.18) * pores * (0.92 + 0.08 * arris);
-      put(px, i, base, k, PAVING.roughness + (1 - arris) * 0.05, 0.6 + arris * 0.4 - (1 - grit) * 0.08);
+      put(
+        px,
+        i,
+        base,
+        k,
+        PAVING.roughness + (1 - arris) * 0.05,
+        0.6 + arris * 0.4 - (1 - grit) * 0.08,
+      );
     }
   }
   return px;
@@ -284,7 +295,8 @@ export function worldNoisePixels(size = 256): Uint8Array {
 /** A tangent-space normal map from a height field, wrapping at the edges. */
 export function normalPixels(height: Float32Array, size: number, strength: number): Uint8Array {
   const out = new Uint8Array(size * size * 4);
-  const at = (x: number, y: number): number => height[((y + size) % size) * size + ((x + size) % size)] ?? 0;
+  const at = (x: number, y: number): number =>
+    height[((y + size) % size) * size + ((x + size) % size)] ?? 0;
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
@@ -300,7 +312,12 @@ export function normalPixels(height: Float32Array, size: number, strength: numbe
   return out;
 }
 
-export function toTexture(data: Uint8Array, size: number, colour: boolean, metresPerTile: number): Texture {
+export function toTexture(
+  data: Uint8Array,
+  size: number,
+  colour: boolean,
+  metresPerTile: number,
+): Texture {
   const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
@@ -322,10 +339,19 @@ export interface SurfaceMaps {
   readonly normalMap: Texture;
 }
 
-export function surfaceMaps(px: SurfacePixels, metresPerTile: number, normalStrength: number): SurfaceMaps {
+export function surfaceMaps(
+  px: SurfacePixels,
+  metresPerTile: number,
+  normalStrength: number,
+): SurfaceMaps {
   return {
     map: toTexture(px.albedo, px.size, true, metresPerTile),
     roughnessMap: toTexture(px.rough, px.size, false, metresPerTile),
-    normalMap: toTexture(normalPixels(px.height, px.size, normalStrength * 6), px.size, false, metresPerTile),
+    normalMap: toTexture(
+      normalPixels(px.height, px.size, normalStrength * 6),
+      px.size,
+      false,
+      metresPerTile,
+    ),
   };
 }

@@ -83,7 +83,10 @@ export function Streetlights({
   const arm = useRef<InstancedMesh>(null);
   const lantern = useRef<InstancedMesh>(null);
   const lens = useRef<InstancedMesh>(null);
-  const lensMaterial = useMemo(() => new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), []);
+  const lensMaterial = useMemo(
+    () => new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
+    [],
+  );
   const glow = useMemo(() => {
     const geometry = new BufferGeometry();
     const pos = new Float32Array(spots.length * 3);

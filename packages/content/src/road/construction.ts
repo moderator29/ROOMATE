@@ -63,7 +63,7 @@ export const MARKINGS = {
   white: '#e8e6dc',
   yellow: '#d8ae3a',
   /** 0 fresh to 1 nearly gone. Multiplied by the class's own wear. */
-  wearScale: 0.75,
+  wearScale: 0.45,
 } as const;
 
 /** Where the kit starts and stops a crossing at a junction. */
@@ -88,11 +88,51 @@ export const ROAD_GEOMETRY = {
  * on the main road. Intensity is in the scene's own light units.
  */
 export const STREETLIGHT = {
-  main: { height: 10, spacing: 30, reach: 1.6, colour: '#fff0dc', intensity: 62, range: 20, bothSides: true },
-  commercial: { height: 8, spacing: 24, reach: 1.2, colour: '#ffcf96', intensity: 40, range: 16, bothSides: true },
-  residential: { height: 6, spacing: 28, reach: 0.9, colour: '#ffd9ad', intensity: 24, range: 12, bothSides: false },
-  side: { height: 6, spacing: 22, reach: 0.6, colour: '#ffcf96', intensity: 22, range: 12, bothSides: false },
-  gated: { height: 4.5, spacing: 20, reach: 0.4, colour: '#ffe0bd', intensity: 13, range: 9, bothSides: false },
+  main: {
+    height: 10,
+    spacing: 30,
+    reach: 1.6,
+    colour: '#fff0dc',
+    intensity: 190,
+    range: 20,
+    bothSides: true,
+  },
+  commercial: {
+    height: 8,
+    spacing: 24,
+    reach: 1.2,
+    colour: '#ffcf96',
+    intensity: 120,
+    range: 16,
+    bothSides: true,
+  },
+  residential: {
+    height: 6,
+    spacing: 28,
+    reach: 0.9,
+    colour: '#ffd9ad',
+    intensity: 80,
+    range: 13,
+    bothSides: false,
+  },
+  side: {
+    height: 6,
+    spacing: 22,
+    reach: 0.6,
+    colour: '#ffcf96',
+    intensity: 70,
+    range: 12,
+    bothSides: false,
+  },
+  gated: {
+    height: 4.5,
+    spacing: 20,
+    reach: 0.4,
+    colour: '#ffe0bd',
+    intensity: 42,
+    range: 10,
+    bothSides: false,
+  },
   /** Metres back from the kerb face to the column's centre. */
   setBack: 0.55,
   /** The lamp's cone: light within this cosine of straight down. */

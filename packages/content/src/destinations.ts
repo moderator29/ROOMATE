@@ -24,6 +24,7 @@
 
 import type { PlacePurposeId } from './city/purpose.js';
 import {
+  AIRPORT_DISTRICT,
   CLOTHING_STALL,
   CORNER_SHOP,
   DEALER,
@@ -118,6 +119,16 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'always',
     activities: [],
     keywords: ['district', 'park', 'lake'],
+  },
+  /* The airport district (Lane 1): the terminal is a place inside it. */
+  {
+    place: AIRPORT_DISTRICT,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'airport', 'flights', 'terminal'],
   },
   {
     place: SECOND_CITY,

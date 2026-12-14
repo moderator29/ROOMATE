@@ -108,6 +108,32 @@ market 0.3). **Live.**
 
 ---
 
+### Brand venues by category
+
+Every category in the brand bible (`packages/content/src/brands/`) has a
+bed in `BRAND_CATEGORY_BED` (`placement.ts`): the shipped beds it layers
+today, and the signature sound to source so the category has its own
+identity. Exhaustive by type: a new category fails the build until it has
+a bed.
+
+| Category                                                       | Bed today                                     | Signature to source (CC0)                                                        |
+| -------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
+| Fried chicken, burgers, pizza, noodles, grill house, late food | `toneVenue` + `toneMarket` murmur             | Fryer and baskets; grill hiss; oven roar; wok and burner; charcoal; extractor    |
+| Coffee, bakery                                                 | `toneVenue` (+ murmur)                        | Espresso grind, tamp, steam; oven door, trays, paper bags                        |
+| Ice cream, bubble tea, juice bar                               | `toneVenue` + `fridgeHum`                     | Scoop on tub; shaker and sealer; blender bursts                                  |
+| Food court, fine dining                                        | Big murmur; hushed room with soft music       | Trays at each counter; cutlery on china, a cork                                  |
+| Supermarket, convenience                                       | `fridgeHum` + room                            | Checkout beeps, trolley wheels, door sensor chime, announcement chime + subtitle |
+| Pharmacy, bank                                                 | `acHum` + room                                | Ticket call chime, paper bags; counting machine                                  |
+| Electronics, sportswear, fashion, beauty, shoes, barber        | Room + `toneVenueMusic` (original shop music) | Hangers, curtains, shoe boxes, clippers, sprays                                  |
+| Home furniture, hardware                                       | Big quiet hall; `works`                       | Key cutting, paint shaker, flat-pack boxes                                       |
+| Bookshop, florist, secondhand                                  | `toneRoom` + clock, drip or creak             | Page turns, water spray, paper wrap, door bell                                   |
+| Laundromat                                                     | `acHum` + room                                | Drums turning, spin cycle, coin slot                                             |
+| Market, kiosk                                                  | `toneMarket`, `toneStreet`                    | Stall walla, crates, a hatch                                                     |
+| Cinema, arcade                                                 | Foyer murmur                                  | Popcorn machine, film muffled; our own cabinet bleeps                            |
+| Club, bar, lounge, live music                                  | `toneVenueMusic` + room                       | Lane 13's stems; glasses, taps, ice; a band (original)                           |
+| Gym                                                            | Music + `acHum`                               | Weights set down, treadmills                                                     |
+| Fuel, car dealer, hotel                                        | Street + kiosk fridge; showroom AC; lobby     | Pump click and flow; car door, keys; desk bell, card locks                       |
+
 ## 4. Weather
 
 | Sound                                                             | When                                                  | Where          | Level | Often          | Status                                | Source                                 |

@@ -53,7 +53,7 @@ export function surfaceAt(x: number, z: number): Surface {
     const [minX, maxX] = room.x;
     const [minZ, maxZ] = room.z;
     if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) {
-      return room.floor === 'tile' ? 'tile' : 'board';
+      return room.floor === 'board' ? 'board' : 'tile';
     }
   }
   return 'board';

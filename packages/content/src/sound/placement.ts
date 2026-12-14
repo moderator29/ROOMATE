@@ -6,6 +6,7 @@
  */
 
 import type { AudioLevelName } from '../audio.js';
+import type { BrandCategory } from '../brands/types.js';
 import type { PortalKind } from '../building/types.js';
 import type { WeatherId } from '../city/crowd.js';
 
@@ -183,3 +184,150 @@ export const SQUARE_TONE = {
   /** Rain thins the birds and the crickets; the fountain is water anyway. */
   wetFactor: 0.4,
 } as const;
+
+// --- Brand venues: an ambience bed per category --------------------------------
+
+/**
+ * The bed inside (and at the door of) every brand venue, by its category in
+ * the brand bible (`packages/content/src/brands/`). `beds` are files the game
+ * already ships, layered as the venue's bed today; `signature` is the
+ * dedicated sound the catalogue still has to source for that category
+ * (`docs/design/SOUND-CATALOGUE.md` §3), so two categories never share one
+ * identity for long. Exhaustive by type: a new category fails the build here
+ * until it has a bed.
+ */
+export interface VenueBed {
+  readonly beds: readonly AudioLevelName[];
+  readonly signature: string;
+}
+
+export const BRAND_CATEGORY_BED: Readonly<Record<BrandCategory, VenueBed>> = {
+  'fried-chicken': {
+    beds: ['toneVenue', 'toneMarket'],
+    signature: 'Fryer sizzle with basket shakes, order-ready chime',
+  },
+  burgers: {
+    beds: ['toneVenue', 'toneMarket'],
+    signature: 'Grill hiss, spatula scrape, tray slides',
+  },
+  pizza: { beds: ['toneVenue', 'toneMarket'], signature: 'Oven roar, peel on stone, box folding' },
+  coffee: {
+    beds: ['toneVenue', 'toneNextDoor'],
+    signature: 'Espresso grind, tamp, pour, steam wand, cups',
+  },
+  bakery: { beds: ['toneVenue'], signature: 'Oven door, trays, paper bags, the door bell' },
+  noodles: {
+    beds: ['toneVenue', 'toneMarket'],
+    signature: 'Wok toss and burner roar, ladle on pot',
+  },
+  'grill-house': {
+    beds: ['toneVenue', 'toneMarket'],
+    signature: 'Charcoal crackle, sizzle, cutlery',
+  },
+  'ice-cream': {
+    beds: ['toneVenue', 'fridgeHum'],
+    signature: 'Freezer hum, scoop on tub, cone paper',
+  },
+  'bubble-tea': { beds: ['toneVenue', 'fridgeHum'], signature: 'Shaker, cup sealer, ice' },
+  'juice-bar': { beds: ['toneVenue', 'fridgeHum'], signature: 'Blender bursts, ice, cups' },
+  'food-court': {
+    beds: ['toneMarket', 'toneVenue'],
+    signature: 'Big-space murmur, trays, each counter at its counter',
+  },
+  'fine-dining': {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Hushed room, cutlery on china, a cork, soft piano',
+  },
+  supermarket: {
+    beds: ['toneVenue', 'fridgeHum'],
+    signature: 'Refrigerated aisles, trolley wheels, checkout beeps, announcement chime',
+  },
+  convenience: {
+    beds: ['fridgeHum', 'toneVenue'],
+    signature: 'Fridge hum, door sensor chime, till drawer',
+  },
+  pharmacy: {
+    beds: ['acHum', 'toneVenue'],
+    signature: 'Quiet AC, a ticket call chime, paper bags, pill boxes',
+  },
+  electronics: {
+    beds: ['acHum', 'toneVenueMusic'],
+    signature: 'Demo-screen murmur, soft shop music, packaging',
+  },
+  sportswear: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Upbeat shop music, shoe boxes, a squeak on the test floor',
+  },
+  fashion: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Shop music, hangers, fitting-room curtain',
+  },
+  beauty: { beds: ['acHum', 'toneVenueMusic'], signature: 'Soft music, glass bottles, a spray' },
+  'home-furniture': {
+    beds: ['toneVenue', 'acHum'],
+    signature: 'Big quiet hall, a drawer tested, flat-pack boxes',
+  },
+  hardware: {
+    beds: ['toneVenue', 'works'],
+    signature: 'Key cutting, paint shaker, metal parts in a bin',
+  },
+  bookshop: { beds: ['toneRoom', 'clockTick'], signature: 'Hush, page turns, a creaking floor' },
+  florist: { beds: ['toneRoom', 'drip'], signature: 'Water spray, paper wrap, stems cut' },
+  barber: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Clippers, scissors, a radio, the chair pump',
+  },
+  laundromat: {
+    beds: ['acHum', 'toneVenue'],
+    signature: 'Drums turning, a spin cycle, a coin slot',
+  },
+  market: {
+    beds: ['toneMarket', 'toneStreet'],
+    signature: 'Stall walla, crates, scales (Market Row has it)',
+  },
+  secondhand: {
+    beds: ['toneRoom', 'creak'],
+    signature: 'A floorboard, hangers, a bell on the door',
+  },
+  shoes: { beds: ['toneVenue', 'toneVenueMusic'], signature: 'Shoe boxes, a stool, tissue paper' },
+  kiosk: { beds: ['toneStreet'], signature: 'Street, a hatch, coins on a counter' },
+  cinema: {
+    beds: ['toneVenue', 'toneMarket'],
+    signature: 'Foyer murmur, popcorn machine, the film muffled through doors',
+  },
+  club: {
+    beds: ['toneVenueMusic', 'toneVenue'],
+    signature: "The club's own stems from its speakers (Lane 13)",
+  },
+  bar: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Glasses, a tap pouring, ice, bottles opened',
+  },
+  gym: { beds: ['toneVenueMusic', 'acHum'], signature: 'Weights set down, treadmills, a whistle' },
+  arcade: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Original cabinet bleeps (ours), buttons, a prize bell',
+  },
+  bank: { beds: ['acHum', 'toneRoom'], signature: 'Hush, ticket chime, a counting machine' },
+  fuel: {
+    beds: ['toneStreet', 'fridgeHum'],
+    signature: 'Pump click and flow, forecourt, the kiosk fridge',
+  },
+  'car-dealer': { beds: ['acHum', 'toneVenueMusic'], signature: 'Showroom hush, a car door, keys' },
+  hotel: {
+    beds: ['toneVenue', 'toneVenueMusic'],
+    signature: 'Lobby murmur, desk bell, lift, card locks',
+  },
+  lounge: {
+    beds: ['toneVenueMusic', 'toneVenue'],
+    signature: 'Lounge music, glasses, a fire table hiss',
+  },
+  'live-music': {
+    beds: ['toneVenueMusic', 'toneVenue'],
+    signature: 'A band from the stage (original), crowd swell',
+  },
+  'late-food': {
+    beds: ['toneVenue', 'toneStreet'],
+    signature: 'Extractor hum, fryer, a late street at the door',
+  },
+};

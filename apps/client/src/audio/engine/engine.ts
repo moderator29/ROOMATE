@@ -127,6 +127,7 @@ interface Emitter {
   readonly height: number;
   readonly cls: EmitterClass;
   readonly loop: boolean;
+  readonly bus: 'world' | 'music';
   readonly zone: SoundZoneId | null;
   readonly pulse: { readonly first: number; readonly every: readonly [number, number] } | null;
   gain: number;
@@ -159,6 +160,8 @@ export interface EmitterOptions {
   /** For occlusion; null or absent means wherever the ear is. */
   readonly zone?: SoundZoneId | null;
   readonly loop?: boolean;
+  /** `music` for music from a thing in the world (the home's radio). */
+  readonly bus?: 'world' | 'music';
   readonly gain?: number;
   readonly active?: boolean;
   readonly pulse?: { readonly first: number; readonly every: readonly [number, number] };
@@ -217,6 +220,8 @@ const music = new Map<SoundId, { source: AudioBufferSourceNode; gain: GainNode; 
 
 const counts = { played: 0, dropped: 0, stolen: 0 };
 const cost = { total: 0, count: 0, max: 0 };
+/** Where a tick's time goes, summed over every tick, in milliseconds. */
+const sections = { zones: 0, groups: 0, beds: 0, emitters: 0, scatters: 0, music: 0 };
 
 const chainPool: Chain[] = [];
 
@@ -295,6 +300,7 @@ interface SpatialStart {
   readonly rate: number;
   readonly lowpassHz: number;
   readonly loop: boolean;
+  readonly bus?: 'world' | 'music';
   readonly when: number;
   readonly offset: number;
   readonly fadeIn: number;
@@ -306,7 +312,7 @@ function startSpatial(context: AudioContext, start: SpatialStart): SpatialVoice 
   const url = urlOf(start.sound, start.take);
   const buffer = bank.get(url, context.currentTime);
   if (buffer === null) return null;
-  const chain = takeChain(context, graph.inputs.world);
+  const chain = takeChain(context, graph.inputs[start.bus ?? 'world']);
   const { ref, max, rolloff } = EMITTER_CLASSES[start.cls];
   chain.panner.refDistance = ref;
   chain.panner.maxDistance = max;
@@ -393,6 +399,7 @@ function ensureGroup(context: AudioContext, zone: SoundZoneId): Group {
         cls: emitter.cls,
         zone,
         loop: emitter.loop === true,
+        bus: emitter.bus ?? 'world',
         gain: emitter.gain ?? 1,
         ...(emitter.pulse === undefined ? {} : { pulse: emitter.pulse }),
       }),
@@ -447,15 +454,26 @@ function tick(): void {
   lastContext = mix;
   lastLevels = zoneLevels(zone, listener, [...portals.values()]);
   if (context === null) return;
-
+  let mark = performance.now();
+  const lap = (key: keyof typeof sections): void => {
+    const at = performance.now();
+    sections[key] += at - mark;
+    mark = at;
+  };
+  lap('zones');
   updateGroups(context, now);
+  lap('groups');
   updateBeds(context, now, mix);
+  lap('beds');
   updateEmitters(context, now);
+  lap('emitters');
   if (now - lastScatterAt >= SOUND_ENGINE.scatterEverySeconds) {
     lastScatterAt = now;
     updateScatters(context, now, mix);
   }
+  lap('scatters');
   syncMusic(context);
+  lap('music');
   const reverbInput = SOUND_ZONES[zone].reverbInput;
   setRoomWet(reverbInput === undefined ? 0 : (inputs.get(reverbInput) ?? 0));
 
@@ -617,6 +635,7 @@ function updateEmitters(context: AudioContext, now: number): void {
         rate: emitter.rate,
         lowpassHz: heard.lowpassHz,
         loop: true,
+        bus: emitter.bus,
         when: now,
         offset: loopOffset(emitter.startedAt, now, duration),
         fadeIn: SOUND_ENGINE.voiceFadeIn,
@@ -932,6 +951,7 @@ export function registerEmitter(options: EmitterOptions): EmitterHandle {
     height: options.height ?? 1,
     cls: options.cls ?? (options.box === undefined ? 'medium' : 'area'),
     loop: options.loop === true,
+    bus: options.bus ?? 'world',
     zone: options.zone ?? null,
     pulse: options.pulse ?? null,
     gain: options.gain ?? 1,
@@ -1136,7 +1156,13 @@ export interface SoundProbe {
   readonly stolen: number;
   readonly decoded: number;
   readonly decodedMB: number;
-  readonly tick: { readonly avgMs: number; readonly maxMs: number; readonly count: number };
+  readonly tick: {
+    readonly avgMs: number;
+    readonly maxMs: number;
+    readonly count: number;
+    /** Average milliseconds per tick in each part of it. */
+    readonly parts: Readonly<Record<keyof typeof sections, number>>;
+  };
 }
 
 export function soundProbe(): SoundProbe {
@@ -1183,6 +1209,12 @@ export function soundProbe(): SoundProbe {
       avgMs: cost.count === 0 ? 0 : Math.round((cost.total / cost.count) * 1000) / 1000,
       maxMs: Math.round(cost.max * 1000) / 1000,
       count: cost.count,
+      parts: Object.fromEntries(
+        Object.entries(sections).map(([key, total]) => [
+          key,
+          cost.count === 0 ? 0 : Math.round((total / cost.count) * 1000) / 1000,
+        ]),
+      ) as Record<keyof typeof sections, number>,
     },
   };
 }

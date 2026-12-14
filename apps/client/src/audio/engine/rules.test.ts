@@ -117,6 +117,19 @@ describe('the zone registry', () => {
   });
 });
 
+describe('music in play (D-S1)', () => {
+  it('plays the calm bed from the radio at home, and nowhere else', () => {
+    const radios = SOUND_ZONE_IDS.flatMap((id) =>
+      (SOUND_ZONES[id].emitters ?? [])
+        .filter((emitter) => emitter.sound === 'musicPlay')
+        .map((emitter) => ({ id, emitter })),
+    );
+    expect(radios.map((radio) => radio.id)).toEqual(['flat-3b']);
+    expect(radios[0]?.emitter.bus).toBe('music');
+    expect(radios[0]?.emitter.loop).toBe(true);
+  });
+});
+
 describe('which zone the ear is in', () => {
   it('knows the flat, the stairwell, the Row, the square, the Mend and a shop', () => {
     expect(zoneOf(HOME_UNIT)).toBe('flat-3b');

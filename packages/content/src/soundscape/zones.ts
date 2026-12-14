@@ -91,6 +91,11 @@ export interface ZoneEmitter {
   /** A state of the object, not a mix level. */
   readonly gain?: number;
   readonly loop?: boolean;
+  /**
+   * Music from a thing in the world (the home's radio) rides the music
+   * slider; everything else is world sound. Default `world`.
+   */
+  readonly bus?: 'world' | 'music';
   /** A one-shot that repeats: first after `first` seconds, then every `every`. */
   readonly pulse?: { readonly first: number; readonly every: readonly [number, number] };
 }
@@ -256,8 +261,28 @@ function objectAt(
   return objects.filter((object) => object.kind === kind);
 }
 
+/**
+ * The home's own radio (D-S1): the calm bed that used to follow the player
+ * everywhere now plays from the living room, and only at home. It fades as
+ * you walk to the bedrooms and is gone on the landing.
+ */
+const LIVING = FLAT_3B.rooms.find((room) => room.id === 'living');
+const HOME_RADIO: readonly ZoneEmitter[] =
+  LIVING === undefined
+    ? []
+    : [
+        {
+          id: 'home-radio',
+          sound: 'musicPlay',
+          at: { x: (LIVING.x[0] + LIVING.x[1]) / 2, y: 1, z: LIVING.z[0] + 0.6 },
+          cls: 'medium',
+          loop: true,
+          bus: 'music',
+        },
+      ];
+
 /** The fridge: the one appliance that is always on, heard from the doorway. */
-const FLAT_EMITTERS: readonly ZoneEmitter[] = objectAt(FLAT_3B.objects, 'fridge').map((fridge) => ({
+const FRIDGE: readonly ZoneEmitter[] = objectAt(FLAT_3B.objects, 'fridge').map((fridge) => ({
   id: `hum-${fridge.id}`,
   sound: 'fridgeHum',
   at: { x: fridge.x, y: 0.6, z: fridge.z },
@@ -265,6 +290,8 @@ const FLAT_EMITTERS: readonly ZoneEmitter[] = objectAt(FLAT_3B.objects, 'fridge'
   gain: 2.2,
   loop: true,
 }));
+
+const FLAT_EMITTERS: readonly ZoneEmitter[] = [...HOME_RADIO, ...FRIDGE];
 
 /** The balcony door stands open: on the balcony the street comes in. */
 const BALCONY = FLAT_3B.rooms.find((room) => room.id === 'balcony');

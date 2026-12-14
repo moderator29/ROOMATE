@@ -104,7 +104,16 @@ export const sideboard = tvStand;
  * slab with the picture running out to its edges, which read as a lit
  * rectangle leaning on the furniture rather than as a television.
  */
-export function tv(o: InteriorObjectDef): Part[] {
+/**
+ * Where a set's picture is, in the object's own space: its centre height,
+ * its size and the face it sits on. `KitLife` hangs the programme there.
+ */
+export function tvPicture(o: InteriorObjectDef): {
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly face: number;
+} {
   const { width: w, depth: d, height: h } = o;
   /** How far the neck holds the panel off the surface below it. */
   const lift = Math.min(0.09, h * 0.16);
@@ -112,7 +121,18 @@ export function tv(o: InteriorObjectDef): Part[] {
   const bezel = Math.min(0.045, w * 0.045);
   const chin = bezel * 1.7;
   const picture = panel - bezel - chin;
-  const pictureY = lift + chin + picture / 2;
+  return { y: lift + chin + picture / 2, width: w - bezel * 2, height: picture, face: d / 2 };
+}
+
+/** Above this a set is hung on a wall rather than stood on something. */
+const WALL_HUNG = 1.2;
+
+export function tv(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const lift = Math.min(0.09, h * 0.16);
+  const panel = h - lift;
+  const bezel = Math.min(0.045, w * 0.045);
+  const { y: pictureY, height: picture } = tvPicture(o);
   return [
     round(PROPS.screen, [0, lift + panel / 2, 0], [w, panel, d]),
     // The picture: its own named group, so it can blink and change colour.
@@ -121,11 +141,17 @@ export function tv(o: InteriorObjectDef): Part[] {
       node: NODE.screen,
       pivot: [0, pictureY, d / 2],
     }),
-    box(PROPS.charcoal, [0, lift / 2, 0], [w * 0.1, lift + 0.03, d * 0.8]),
-    /* The foot, raised a hair so its top is inside the set rather than
-       exactly on the stand's surface: flush, the two up-facing faces shared
-       a plane and the shelf flickered through the foot. */
-    round(PROPS.charcoal, [0, -0.039, 0], [w * 0.34, 0.082, d + 0.16]),
+    // High on a wall (a ward, a waiting room) a set hangs on a bracket
+    // behind it; on a stand it has a neck and a foot.
+    ...((o.elevation ?? 0) >= WALL_HUNG
+      ? [box(PROPS.charcoal, [0, lift + panel / 2, -d / 2 - 0.03], [w * 0.3, panel * 0.4, 0.06])]
+      : [
+          box(PROPS.charcoal, [0, lift / 2, 0], [w * 0.1, lift + 0.03, d * 0.8]),
+          /* The foot, raised a hair so its top is inside the set rather than
+             exactly on the stand's surface: flush, the two up-facing faces
+             shared a plane and the shelf flickered through the foot. */
+          round(PROPS.charcoal, [0, -0.039, 0], [w * 0.34, 0.082, d + 0.16]),
+        ]),
     // What the screen throws on the room in front of it.
     ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
   ];

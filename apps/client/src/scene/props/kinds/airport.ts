@@ -77,19 +77,52 @@ function carrierMark(carrier: 'bandit' | 'hopscotch' | 'lumen', at: Vec3, size: 
 /** A check-in desk: timber front, a stone top, a screen and a scale beside it. */
 export function checkinDesk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  /* Desks one and two serve Bandit Air, three and four Hopscotch, as the wall behind says. */
+  const number = Number(/(\d+)$/.exec(o.id)?.[1] ?? '1');
+  const bandit = number <= 2;
+  const accent = bandit ? C.banditGold : C.hopscotchCoral;
+  const body = w * 0.62;
+  const front = d / 2;
   return [
-    round(C.timber, [0, h / 2, 0], [w * 0.62, h, d]),
-    box(C.stone, [0, h + 0.02, 0], [w * 0.66, 0.04, d + 0.06], { surface: 'gloss' }),
-    /* The scale and its little readout, on the passenger's side. */
+    /* The carcass: a cream composite front over a dark recessed kick plate. */
+    round(C.wallUpper, [0, h / 2 + 0.05, 0], [body, h - 0.1, d]),
+    box(C.wallLower, [0, 0.05, -0.04], [body - 0.06, 0.1, d - 0.08]),
+    /* Timber end panels, proud of the front. */
+    box(C.timber, [-body / 2 - 0.02, h / 2, 0.02], [0.05, h, d + 0.04], { surface: 'gloss' }),
+    box(C.timber, [body / 2 + 0.02, h / 2, 0.02], [0.05, h, d + 0.04], { surface: 'gloss' }),
+    /* A carrier strip lit along the front, under the transaction ledge. */
+    box(accent, [0, h - 0.2, front + 0.005], [body - 0.08, 0.05, 0.01], { surface: 'glow' }),
+    /* The agent's worktop, and the raised stone ledge a passenger leans on. */
+    box(C.stone, [0, h - 0.12, -0.06], [body, 0.04, d - 0.12], { surface: 'gloss' }),
+    box(C.stone, [0, h + 0.02, front - 0.1], [body + 0.08, 0.04, 0.3], { surface: 'gloss' }),
+    box(C.steel, [0, h - 0.05, front - 0.2], [body, 0.12, 0.02], { surface: 'gloss' }),
+    /* The scale on the passenger's side, flush steel top and its readout. */
     box(C.steelDark, [w * 0.38, 0.16, 0.05], [w * 0.26, 0.32, d * 0.9]),
     box(C.steel, [w * 0.38, 0.33, 0.05], [w * 0.26, 0.02, d * 0.86], { surface: 'gloss' }),
-    box(C.boardFace, [w * 0.38, 0.52, d / 2 - 0.02], [0.2, 0.1, 0.03]),
-    box(C.gateGo, [w * 0.38, 0.52, d / 2], [0.14, 0.05, 0.01], { surface: 'glow' }),
-    /* The agent's screen, back to the passenger. */
+    box(C.boardFace, [w * 0.38, 0.52, front - 0.02], [0.2, 0.1, 0.03]),
+    box(C.gateGo, [w * 0.38, 0.52, front], [0.14, 0.05, 0.01], { surface: 'glow' }),
+    /* The agent's screen, back to the passenger, and a card reader facing them. */
     box(PROPS.charcoal, [-w * 0.12, h + 0.2, -d * 0.2], [0.42, 0.28, 0.03], { turn: [0.15, 0, 0] }),
     post([-w * 0.12, h, -d * 0.24], 0.08, 0.02, C.steelDark),
-    /* A tag printer. */
-    box(C.fuselage, [w * 0.15, h + 0.07, -d * 0.2], [0.16, 0.1, 0.12]),
+    box(PROPS.charcoal, [w * 0.18, h + 0.07, front - 0.12], [0.09, 0.06, 0.14], {
+      turn: [-0.35, 0, 0],
+    }),
+    /* A tag printer and a stack of tags. */
+    box(C.fuselage, [-w * 0.02, h + 0.07, -d * 0.2], [0.16, 0.1, 0.12]),
+    box(C.signYellow, [-w * 0.02, h + 0.125, -d * 0.2], [0.1, 0.01, 0.06]),
+    /* The desk's header on a steel stem: the carrier's mark, lit. */
+    post([-body / 2 + 0.12, h + 0.04, -d * 0.3], 0.9, 0.025, C.steelDark),
+    box(C.signDark, [-body / 2 + 0.36, h + 1.0, -d * 0.3], [0.62, 0.26, 0.06], {
+      surface: 'gloss',
+    }),
+    box(accent, [-body / 2 + 0.36, h + 0.875, -d * 0.3 + 0.032], [0.6, 0.02, 0.005], {
+      surface: 'glow',
+    }),
+    ...carrierMark(
+      bandit ? 'bandit' : 'hopscotch',
+      [-body / 2 + 0.36, h + 1.01, -d * 0.3 + 0.035],
+      0.3,
+    ),
   ];
 }
 
@@ -766,4 +799,146 @@ export function controlTower(o: InteriorObjectDef): Part[] {
     post([0, h * 0.95, 0], h * 0.12, 0.02, C.steelDark),
     ball(C.hopscotchCoral, [0, h * 1.08, 0], 0.05, { surface: 'glow' }),
   ];
+}
+
+/* ------------------------------------------------------------ wayfinding */
+
+/**
+ * A charcoal granite band set flush into the terrazzo, with a fine brass
+ * line down each edge: the walkways a traveller follows without reading.
+ */
+export function floorInlay(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d } = o;
+  return [
+    decal(C.inlay, [0, 0.006, 0], [w, d], { surface: 'gloss' }),
+    decal(C.inlayEdge, [0, 0.008, d / 2 - 0.03], [w, 0.035], { surface: 'gloss' }),
+    decal(C.inlayEdge, [0, 0.008, -d / 2 + 0.03], [w, 0.035], { surface: 'gloss' }),
+  ];
+}
+
+type Glyph = 'checkin' | 'security' | 'gates' | 'rail' | 'exit';
+
+function glyphOf(id: string): Glyph {
+  if (id.includes('checkin')) return 'checkin';
+  if (id.includes('security')) return 'security';
+  if (id.includes('rail')) return 'rail';
+  if (id.includes('exit')) return 'exit';
+  return 'gates';
+}
+
+/** A pictogram in signal yellow, centred on `at`, on the face at `z`. No words. */
+function glyph(kind: Glyph, x: number, y: number, z: number, s: number): Part[] {
+  const lit = { surface: 'glow' as const };
+  const f = 0.006;
+  if (kind === 'gates') {
+    /* An aircraft seen from above, nose up. */
+    return [
+      box(C.signYellow, [x, y, z], [s * 0.16, s, f], lit),
+      box(C.signYellow, [x, y + s * 0.08, z], [s, s * 0.16, f], lit),
+      box(C.signYellow, [x, y - s * 0.4, z], [s * 0.44, s * 0.12, f], lit),
+    ];
+  }
+  if (kind === 'checkin') {
+    /* A suitcase: the case, its handle and two wheels. */
+    return [
+      box(C.signYellow, [x, y - s * 0.06, z], [s * 0.8, s * 0.6, f], lit),
+      box(C.signYellow, [x, y + s * 0.34, z], [s * 0.36, s * 0.1, f], lit),
+      box(C.signDark, [x, y - s * 0.06, z + 0.001], [s * 0.06, s * 0.5, f], lit),
+    ];
+  }
+  if (kind === 'security') {
+    /* The arch you walk through. */
+    return [
+      box(C.signYellow, [x - s * 0.34, y, z], [s * 0.14, s, f], lit),
+      box(C.signYellow, [x + s * 0.34, y, z], [s * 0.14, s, f], lit),
+      box(C.signYellow, [x, y + s * 0.44, z], [s * 0.82, s * 0.14, f], lit),
+    ];
+  }
+  if (kind === 'rail') {
+    /* The front of a train: the body, its window and two lamps. */
+    return [
+      box(C.signYellow, [x, y, z], [s * 0.7, s * 0.86, f], lit),
+      box(C.signDark, [x, y + s * 0.14, z + 0.001], [s * 0.5, s * 0.26, f], lit),
+      box(C.signDark, [x - s * 0.2, y - s * 0.24, z + 0.001], [s * 0.1, s * 0.1, f], lit),
+      box(C.signDark, [x + s * 0.2, y - s * 0.24, z + 0.001], [s * 0.1, s * 0.1, f], lit),
+    ];
+  }
+  /* The way out: a door and a figure's step through it. */
+  return [
+    box(C.signYellow, [x - s * 0.2, y, z], [s * 0.1, s, f], lit),
+    box(C.signYellow, [x + s * 0.12, y + s * 0.1, z], [s * 0.2, s * 0.5, f], lit),
+    box(C.signYellow, [x + s * 0.12, y - s * 0.32, z], [s * 0.12, s * 0.3, f], lit),
+  ];
+}
+
+/** A chevron arrow pointing along +X (`dir` 1) or -X (`dir` -1), or up (`dir` 0). */
+function arrow(x: number, y: number, z: number, s: number, dir: -1 | 0 | 1): Part[] {
+  const lit = { surface: 'glow' as const };
+  const base = dir === 0 ? Math.PI / 2 : dir === 1 ? 0 : Math.PI;
+  const leg = (k: number): Part => {
+    const angle = base + k * (Math.PI / 4) + Math.PI;
+    return box(
+      C.signYellow,
+      [
+        x + Math.cos(base) * s * 0.12 + Math.cos(angle) * s * 0.22,
+        y + Math.sin(base) * s * 0.12 + Math.sin(angle) * s * 0.22,
+        z,
+      ],
+      [s * 0.48, s * 0.13, 0.006],
+      { ...lit, turn: [0, 0, angle] },
+    );
+  };
+  return [
+    leg(1),
+    leg(-1),
+    box(
+      C.signYellow,
+      [x - Math.cos(base) * s * 0.1, y - Math.sin(base) * s * 0.1, z],
+      [dir === 0 ? s * 0.13 : s * 0.6, dir === 0 ? s * 0.6 : s * 0.13, 0.006],
+      lit,
+    ),
+  ];
+}
+
+/**
+ * A wayfinding sign hung from the roof on two steel rods: a charcoal blade
+ * with a lit pictogram and an arrow on both faces. The pictogram comes from
+ * the sign's id (`checkin`, `security`, `gates`, `rail`, `exit`) and the
+ * arrow from its last part (`-l`, `-r`, otherwise straight on).
+ */
+export function hangingSign(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const panel = 0.42;
+  const y = h - 0.55;
+  const kind = glyphOf(o.id);
+  const dir: -1 | 0 | 1 = o.id.endsWith('-l') ? -1 : o.id.endsWith('-r') ? 1 : 0;
+  const parts: Part[] = [
+    round(C.signDark, [0, y, 0], [w, panel, 0.1]),
+    box(C.steel, [0, y + panel / 2 + 0.01, 0], [w, 0.02, 0.12], { surface: 'gloss' }),
+    post([-w * 0.36, y + panel / 2, 0], h - y - panel / 2, 0.012),
+    post([w * 0.36, y + panel / 2, 0], h - y - panel / 2, 0.012),
+  ];
+  for (const side of [1, -1]) {
+    const z = side * 0.052;
+    /* Read from either side: the pictogram on the reader's left, the arrow on the right. */
+    const inset = w / 2 - 0.34;
+    parts.push(...glyph(kind, -side * inset, y, z, 0.3));
+    parts.push(...arrow(side * inset, y, z, 0.3, dir));
+  }
+  return parts;
+}
+
+/** A recycling station: three steel bins, each with its coloured mouth. */
+export function wasteBin(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const colours = [C.binGeneral, C.binPaper, C.binPlastic];
+  const pitch = w / 3;
+  return colours.flatMap((mouth, i) => {
+    const x = -w / 2 + pitch * (i + 0.5);
+    return [
+      cylinder(C.steel, [x, h / 2, 0], [pitch * 0.44, pitch * 0.42, h], { surface: 'gloss' }),
+      cylinder(mouth, [x, h + 0.015, 0], [pitch * 0.46, pitch * 0.46, 0.03]),
+      cylinder(PROPS.charcoal, [x, h + 0.032, 0], [pitch * 0.2, pitch * 0.2, 0.006]),
+    ];
+  });
 }

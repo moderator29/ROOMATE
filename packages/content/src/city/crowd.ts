@@ -11,6 +11,7 @@
  */
 
 import type { VenueKind } from './venues.js';
+import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
 
 /** Where a person can be, in a routine. `home` and `work` are indoors. */
 export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
@@ -402,6 +403,24 @@ export const CROWD = {
      */
     partSkewRadians: 1.2,
   },
+  /**
+   * How many people may stand at one stop before the rest spread out.
+   *
+   * The founder, 14 December: *"I don't want characters jammed packed in
+   * one area"*. Measured on Market Row at 13:00 before this: ten people
+   * stood within three metres of the coffee stall, sixteen in one 8 m
+   * square, and 85 of 283 people on the street had four others within
+   * three metres. A stall serves a few at a time; whoever else came for it
+   * browses the frontage either side, a window's width apart, the way
+   * people wait their turn in a real street (`stationCap.ts`).
+   */
+  stationCap: {
+    perKind: { market: 2, errand: 2, green: 3, home: 1, work: 1 },
+    /** How far apart along the pavement the overflow stands. */
+    pitchMetres: 2.4,
+    /** The furthest along the frontage anybody is sent, either way. */
+    reachMetres: 16,
+  },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
     metres: 2.6,
@@ -748,6 +767,8 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
+  /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
+  readonly young?: true;
 }
 
 /*
@@ -778,7 +799,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 54,
     species: 'townsfolk',
     headScale: 0.8,
-    heightScale: 1.1,
+    heightScale: 1,
   },
   {
     /* Shorter and broader: the silhouette that makes a group read as a group. */
@@ -786,7 +807,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 20,
     species: 'townsfolk',
     headScale: 0.92,
-    heightScale: 0.9,
+    heightScale: 0.96,
   },
   {
     /*
@@ -797,7 +818,10 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 12,
     species: 'townsfolk',
     headScale: 0.96,
-    heightScale: 0.95,
+    /* About seven tenths of an adult (`CHARACTER_SIZE.young`), with a child's proportions. */
+    heightScale:
+      CHARACTER_SIZE.young.height / ((CHARACTER_SIZE.adult.min + CHARACTER_SIZE.adult.max) / 2),
+    young: true,
   },
 ];
 
@@ -871,7 +895,7 @@ export const CROWD_LOOKS = {
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** Height and girth multipliers, the same narrow range the cast uses. */
-  height: { min: 0.88, max: 1.14 },
+  height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
   girth: { min: 0.9, max: 1.12 },
 } as const;
 
@@ -927,6 +951,20 @@ export const COMMONEST_BUILD = 1.1;
  * 1.6 / (1.19 x 1.1) = 1.222.
  */
 export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);
+
+/**
+ * The factor a person's build is multiplied by to stand them at their real
+ * height: a build of 1 is `PERSON_HEIGHT_M`, the same as the player.
+ *
+ * Split from `BUILD_SCALE` on 14 December, when the founder asked for
+ * smaller people in an unchanged world (`size.ts`). Until then one number
+ * scaled the people and the furniture they stand beside together; now the
+ * furniture stays on the 1.6 m ruler (`BUILD_SCALE`, frozen, with
+ * `COMMONEST_BUILD` kept only as the number it was worked out from) and the
+ * people come down to `CHARACTER_SIZE.everyone` of it, on the same scale as
+ * the player's raccoon, kind for kind.
+ */
+export const PERSON_SCALE = PERSON_HEIGHT_M / FIGURE_HEIGHT_M;
 
 /**
  * The models the city's people are drawn from.

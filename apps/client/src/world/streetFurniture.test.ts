@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { BUILD_SCALE, CROWD_KINDS, MARKET_ROW } from '@roomate/content';
+import { BUILD_SCALE, MARKET_ROW, TOWNSPERSON_HEIGHT_M } from '@roomate/content';
 import {
   generateDistrict,
   planDistrict,
@@ -35,7 +35,6 @@ import {
 } from '@roomate/world';
 import { batchOf } from './districtMaterials.ts';
 import { DISTRICT_LOD } from './lodTuning.ts';
-import { FIGURE } from './life/body.ts';
 
 const LAYOUT = generateDistrict(MARKET_ROW);
 const FURNITURE = streetFurniture(LAYOUT);
@@ -43,21 +42,12 @@ const FURNITURE = streetFurniture(LAYOUT);
 /** Somewhere to stand, so the streaming kit hands over its nearest tier. */
 const ORIGIN = { x: 0, z: 0 };
 
-/*
- * How tall somebody of that build stands on the pavement, with the city's
- * ruler applied. `BUILD_SCALE` is the whole point: the figure is authored a
- * little over a metre tall and the street's people are scaled up to the
- * ruler the flat's raccoon and the architecture already use, so a prop is
- * measured against the person who will really stand beside it.
+/**
+ * The adult a street is built for: the world's ruler. Since 14 December the
+ * people are drawn smaller than it (`size.ts`) and the street did not move,
+ * so a postbox is judged against the ruler, not against who walks past.
  */
-function heightOf(scale: number): number {
-  return (FIGURE.headY + FIGURE.headRadius) * scale * BUILD_SCALE;
-}
-
-/** The commonest person in the crowd, which is who a street is built for. */
-const TOWNSPERSON = heightOf(
-  [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0]?.heightScale ?? 1,
-);
+const TOWNSPERSON = TOWNSPERSON_HEIGHT_M;
 
 /** One piece, stood at the origin facing north, as the kit builds it. */
 function piece(kind: StreetPieceKind): readonly KitInstance[] {

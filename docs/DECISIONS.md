@@ -2142,6 +2142,39 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
 
+## 14 December 2026: Lane 10, the building kit v1
+
+- **Buildings are data plus one pure assembler.**
+  - What: a building is a `BuildingDesign` in `packages/content/src/building/` (volumes of storeys, per-bay facade modules, a roof with rooftop items, a lot, ramps and bay runs). `assembleBuilding` in `packages/world/src/building/` turns it into parts at a tier (near, mid, far) and into records: doors, parking slots, shopfront slots (R-31), floor shells and colliders.
+  - Why: the server and the client read the same doors and colliders. A new building is a data file, not new drawing code. Storey heights: 3.0 m residential, 3.5 m office, 4.5 m shop.
+- **One draw call per family, for every kit building in view.**
+  - What: parts are baked into per-family buffers once per building and tier, then merged across buildings. Fifteen families: four textured facade sets, plain, metal, steel, glass, interior, hedge, foliage, lawn, paint, lamp, water, far.
+  - Why: a street of twelve houses, a block, a tower and a car park cost about 20 kit draw calls before shadows. Instancing would need one mesh per module shape; merging needs none.
+- **Windows are cut, not painted.** Each opening has reveals, a frame set back, glass with real reflections, and an interior-mapped room behind it, lit at night by its own hours. Only the far tier paints a window grid, in the shader.
+- **Facade maps are CC0 Poly Haven sets, baked to 512 px WebP** by `pnpm textures:building` (about 400 KB). They move to KTX2 when Lane 2's pipeline lands. No new dependency: the bake uses sharp, which was already in the repository.
+- **Rooftop items are not ground colliders.** The volume under them already is.
+- **Until Lane 3 publishes `scale.ts`:** door 2.2 m, ceiling 2.8 m, wall 0.3 m (matching `surround.ts`), held in `OPENING` in `kit.ts`.
+
+## 2026-12-14 — Lying down is staged by the rig, not taken from the clip (Lane 3)
+
+Meshy's `lie` clip (Sleep_Normally) is a kneeling sleep: played on its own, the body measures about 7 degrees from upright, which is the founder's "standing on the bed" and "sleep makes him kneel". No Meshy library action lies flat on the back, so the rig does it. `apps/client/src/scene/restFit.ts` `lieStage` walks the character to the bedside, sits him on the edge with the `sit` clip, then tips the whole body back about the feet to flat (the `tipper` group, a rotation about X) with the `idle` clip, head on the pillow; getting up runs the same stages in reverse. The timings and shares are tuning in `REST` (`packages/content/src/interactions.ts`). A character whose first frame is already on a bed starts lying, so a ward patient is never seen standing up there. Sitting drops the hips onto the cushion by a share of the character's height (`REST.sitHipShare`, measured from the Boss's rig), so a 0.9 m young raccoon and a 1.05 m adult both sit on the seat and not above or inside it.
+
+## 2026-12-14 — Characters fade only when they block the player, and fade with alpha (Lane 3)
+
+The near fade used `alphaHash`, which dithers into dots at phone resolution: the founder's "speckle". It also faded every character near the camera, whether or not it hid anything. `apps/client/src/scene/nearFade.ts` now fades a character only when it stands on the camera-to-player line (within `NEAR_FADE.occludeRadius`), to `NEAR_FADE.occludedOpacity` with a 180 ms ease, as plain transparency; a character the camera is inside is hidden outright. Everyone else stays solid.
+
+## 2026-12-14 — One scale table, doors at 2.2 m (Lane 3, to agree with Lane 10)
+
+`packages/content/src/world/scale.ts` is the one place a door, a ceiling, a counter, a seat, a step, a storey and a raccoon's height are read from. The world is built at true scale for a real adult (storeys 3.0, 3.5 and 4.5 m as BUILD-FLOW ruling 2 sets them; clear ceilings 2.6, 2.9 and 3.8; doors 2.2 by 0.9, entrance doors 2.4; counter 0.92, table 0.75, seat 0.45, bar 1.05, bed 0.55; stairs 0.17 by 0.28; kerb 0.14) and the raccoons stand in it at their own heights (1.408 m for build 1, 1.27 to 1.48 for adults, 1.01 young). That is how the characters read smaller without a single approved model being squashed. Flat 3B's front door and the door head in its walls now read `SCALE.door.height`. Lane 10's `content/building/kit.ts` and Lane 7's interior kit are asked to read the same table; any number they need that is not in it is added here, not written locally.
+
+## 2026-12-14 — The street camera: low, behind, a fifth of the screen; the 28% floor is retired (Lane 3)
+
+BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREET` (`palette.ts`): vertical field of view 47 degrees, pitch 12, distance 8 m, the aim lifted 0.7 m to his shoulders, and a bearing that swings lazily (900 ms) to sit behind him while he walks away from or across the camera, and holds while he walks towards it, so the stick's "down" cannot send him and the camera round in circles. The raccoon is 19.8% of the screen height at every playing size (the share depends only on distance, pitch and lens). A pinch out lifts from that view onto the ladder's building stop with distance, pitch, lens and aim eased together, so there is no cut. `CAMERA_READABILITY.minRestingFraction` (0.28), `restingRung` and the 28–34% band in `cameraLadder.test.ts` are gone: the founder's 9 December "still too small" is superseded by his 14 December "characters look smaller", and the later word wins. Indoors keeps the house camera for now, because the flat's walls are cut for one bearing; the interior row of the camera table is part of the camera-modes item. The Settings views' `followsFacing` flag no longer decides anything out of doors; the camera-modes item replaces those views.
+
+## 2026-12-14 — Other lanes direct the camera through a store (Lane 3)
+
+`apps/client/src/scene/cameraDirector.ts`: `directShot({ yaw, distance?, pitch?, fov?, at?, cut })` and `releaseShot()`, read by `CameraRig` every frame. A shot replaces only the values it names; its distance still goes through the rig's clamps, so no shot can put the lens inside a wall. Lane 8's story scenes (low frame behind the player, cut to a doorstep) use it without editing `scene/`. Auto-walk and arrival placement are movement, not camera, and come with the movement item.
+
 ## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
 
 - **D-S1. No single tune under all of play.**
@@ -2317,6 +2350,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Residential showcase first:** five complete homes (bungalow, duplex estate, luxury compound, high-rise, penthouse) before the world expands. Owners: Lanes 26, 10, 28, 21.
 - **Real makers in his images** (and one screenshot from another studio's game) are quality references only, kept under `docs/refs/`.
 
+## 14 December 2026, night: Lane 10, the residential showcase exteriors
+
+- **Five homes, five silhouettes.** Bungalows are one storey and long (a slab under a deep frame, an L under thin overhangs, a pavilion under a deep roof). The family duplexes are the image-2 street. The luxury compound is the Boss's duplex behind white walls and a gate. The apartment tower is a stone podium, a balconied concrete shaft and a glass penthouse under a deep frame. Unit tests check the heights differ.
+  - Why: the founder's "I do not want generic buildings… repetitive houses". Each differs in massing, roofline, material and entrance.
+- **Every building publishes slots for the lanes that finish it.** Floor shells and doors (Lanes 26 and 7), planting slots for beds, tree pits, hedges and roof planters (Lane 28), lot access mouths for drives and paths (Lane 21), shopfront slots (Lane 11). The kit draws a stand-in in each and never edits their files.
+- **Records are the same at every level of detail.** The far tier draws no lot, but it still records the lot's colliders, slots and ways in. The server reads the far tier.
+
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
 - **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
@@ -2373,7 +2413,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
 - **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
-- **Traffic is an instanced field with a near swap.** Seven Lane 19 traffic models (city car, estate, four-by-four, pickup, taxi, panel van, sports coupe) are baked per level into six surfaces and drawn instanced; cars inside 14 m leave the field and are drawn whole by `buildVehicle` at the near level, so only those few have turning wheels and their own lamps. Why: a street of 28 cars costs 77 draw calls in the field, and the near swap keeps the faceted mid level out of close view.
 
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
@@ -2395,34 +2434,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
-
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
-- **Six fictional makers.**
-  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
-  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
-- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-
-## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
-
-- **The map is a navigation product drawn from the world's own data.**
-  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
-  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
-- **The map's controls live in one swappable file until Lane 25's land.**
-  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
-  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
-- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
-  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
-  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
-- **Every registry record carries a category.**
-  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
-  - Why: the map and the copilot (Lane 24) file places by this one field.
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2472,20 +2483,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
 
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
+## 14 December 2026, late night: Lane 10, the shared vertical kit
 
-- **Six fictional makers.**
-  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
-  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
-- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
+- **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
+- **The kit draws what is fixed; the client moves what moves.** Shafts, landing walls, frames, call buttons, displays, stairs, escalators and lobbies are kit parts; cars and door leaves are `LiftShafts` on the client. The kit records every shaft (`LiftShaft`) and incline (`Incline`) at every tier. Why: merged static geometry stays one draw per material; only the cars animate.
+- **Geometry only where it is seen.** A lift landing, a stair flight or an escalator is drawn on open storeys (a lobby behind clear glass, parking decks, glazed stair cores), in glass shafts and on open stairs; behind painted rooms only its records are written. A storey listed in a lobby's `levels` is drawn as real space: no interior-mapped rooms on it. Why: a 27-storey core drawn in full is thousands of triangles nobody sees.
+- **A bank runs through volumes.** `LiftBankDef.through` lets a tower's lifts start in its podium lobby; levels then count from the lowest storey. Why: real towers have one shaft from the lobby to the top, not a lift per volume.
+- **Tern House is the first tower on the kit.** Seventeen floors of flats over a lobby on Tower Quay, two lifts, a stair core, Studio 12A on stop 12 (`TERN_HOUSE_STUDIO_FLOOR`). Placement is Lane 2's.
 
 ## 14 December 2026, late night: Lane 21, roads
 
@@ -2518,3 +2522,49 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
+
+## 14 December late night: which purse the top bar shows (main coordinator, on delegation)
+
+- **The top bar's coin shows your own purse.** Out in the world, the coin chip shows what the player can spend: their own purse, labelled "yours" at every size. The shared flat purse (household balance, rent) shows in the Jar and on rent screens, labelled "house". Why: the top bar showed 250 (house) while the ticket desk charged 1.3K (yours), so the numbers looked wrong. You spend your own coins at a desk.
+- **Every spend goes through the Jar.** Tickets, bills and every other spend call `useJar.spend`. It moves the purse and writes one Trail entry together, and nothing is granted unless the spend succeeds. No throwaway wallets.
+- **Guests keep a purse in the browser** (the 9 December shop ruling stands). A signed-in player's purse is settled by the server. In both cases a purchase or reward shows only after the spend or credit has returned success, never before.
+- **The interior kit (Lane 7, 14 December night).**
+  - What: interiors on the kit set `style`. Every room-to-room wall is a full-height partition with a doorway. The camera cuts only the walls in front of the player's room, to a 0.16 m lip, and draws ceilings over the rooms behind. Floors are generated PBR textures. Windows are black-framed `glazing` that cuts through to the real outside. API: `docs/design/INTERIOR-KIT.md`.
+  - Why: the founder's high-gen ruling. Low dividers and flat colour read as a life-sim (his photo of the ward, 14 December).
+- **Comfort is a sim rule.**
+  - What: the hour's heat plus the room's warmth, minus powered fans and AC in the room, makes a room comfortable, stuffy or hot. Stuffy and hot drain energy and sanity a little faster. The numbers are in `content/interior/comfort.ts`.
+  - Why: fans and AC moved to Lane 7 with "the comfort logic". A fan has to do something, or it is set dressing.
+- **Material swap keyed on colour.**
+  - What: `Scenery` draws every part as `swap[colour] ?? colour`. The swap for an interior is its style's swap with the interior's own on top (`apps/client/src/scene/props/swap.ts`). So every PROPS and KIT_COLOURS hex is unique, held by a test. Seven shared pairs were nudged apart by a step the eye cannot see.
+  - Why: Cloud C's homes each need their own look from the same builders. Two unrelated things on one hex would recolour together. It costs Flat 3B seven more material batches (49 to 56).
+- **TVs are on by default.**
+  - What: a TV plays its programme unless `powered: false`.
+  - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.
+
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.
+
+## 14 December 2026, late night: Lane 15, journeys on the map
+
+- **One taxi fare: the Flag's.**
+  - What: the map's taxi is priced by `HAIL_FARE` through `sim/transit`'s `quoteFlag`, the same table and time-of-day bands the Kerb already charges. The map's old `TRAVEL_MODES` cab is no longer offered by the map (the Go sheet keeps it until Lane 15's Q9).
+  - Why: the coordinator asked for one fare source, the content value the vehicle and transit lanes already use. Two taxis with two prices for one trip is the mismatch the founder would notice first.
+- **One distance and time for a walk, everywhere on the map.**
+  - What: the list, the place panel and the confirm step all measure a walk with `navigation`'s street route at the travel table's walking speed (`map/ways.ts` `walkTo`). Public transport options are exactly what `planJourneys` returns, with its own walks to and from the stations.
+  - Why: the confirm step said "under 1 min" while the panel said 80 m from a different calculation.
+- **A map journey is paid through the sim wallet.**
+  - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
+  - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
+    \=======

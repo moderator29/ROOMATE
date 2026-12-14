@@ -148,6 +148,7 @@ import {
   type ItemUse,
   type PairView,
 } from './store.ts';
+import { tellStory } from '../story/missions/bus.ts';
 
 /**
  * Where the washing up ends up. Cooking dirties the sink, not the cooker,
@@ -1415,6 +1416,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       );
       state.reaction = { actorId: characterId, mark: result.response.mark, at: nowMs };
       state.answerGesture = { agentId: characterId, gesture: result.gesture };
+      tellStory({ type: 'talked', character: characterId });
       note('start', nowMs);
 
       /* The favour is a promise, not a line: go and do the thing. */
@@ -1440,6 +1442,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       }
       state.met.add(characterId);
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
+      tellStory({ type: 'talked', character: characterId });
+      push();
+    },
+    nudgeTrust: (characterId: CharacterId, delta: number) => {
+      if (delta === 0) return;
+      state.agents = {
+        ...state.agents,
+        agents: state.agents.agents.map((one) =>
+          one.id !== characterId
+            ? one
+            : {
+                ...one,
+                relationships: adjustRelationship(one.relationships, 'local', { trust: delta }),
+              },
+        ),
+      };
       push();
     },
     useItem: (itemId: string, held: number) => {

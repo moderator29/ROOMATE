@@ -47,6 +47,14 @@ export interface GameApi {
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**
+   * Move how far a roommate trusts the player, by a story consequence.
+   *
+   * The story keeps the running total in its own save; the flat's agents
+   * are built fresh each session, so the story hands the total over on
+   * mount and each new nudge as it happens (`useStoryTrust`).
+   */
+  readonly nudgeTrust: (characterId: CharacterId, delta: number) => void;
+  /**
    * Take one of the chips standing beside the pair: a hello, a hand, some
    * food, a wind-up.
    *

@@ -34,6 +34,7 @@ import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
 import { usePhone } from './phone.ts';
 import { useProfile } from './profile.ts';
+import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 
 export function wipeSave(): void {
@@ -45,6 +46,7 @@ export function wipeSave(): void {
   useGarage.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
+  useStorySave.getState().reset();
   useMend.getState().reset();
   useActivity.getState().reset();
 }

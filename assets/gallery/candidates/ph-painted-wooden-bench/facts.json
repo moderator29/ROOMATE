@@ -1,0 +1,37 @@
+{
+  "id": "ph-painted-wooden-bench",
+  "file": "assets/gallery/candidates/ph-painted-wooden-bench/ph-painted-wooden-bench.glb",
+  "bytes": 276284,
+  "triangles": 630,
+  "vertices": 677,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "painted_wooden_bench_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 148106
+    },
+    {
+      "name": "painted_wooden_bench_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51610
+    },
+    {
+      "name": "painted_wooden_bench_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 49158
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.165, 0.889, 0.497],
+  "min": [-0.576, 0, -0.254],
+  "max": [0.589, 0.889, 0.243]
+}

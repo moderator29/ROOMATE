@@ -1,0 +1,41 @@
+{
+  "id": "ph-modern-wooden-cabinet",
+  "file": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
+  "bytes": 1347816,
+  "triangles": 24976,
+  "vertices": 31535,
+  "meshes": 3,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "modern_wooden_cabinet_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28660
+    },
+    {
+      "name": "modern_wooden_cabinet_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92562
+    },
+    {
+      "name": "modern_wooden_cabinet_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55902
+    }
+  ],
+  "animations": [
+    "modern_wooden_cabinet_body",
+    "modern_wooden_cabinet_path_l",
+    "modern_wooden_cabinet_path_r"
+  ],
+  "skins": 0,
+  "size": [2.44, 0.68, 0.52],
+  "min": [-1.22, 0, -0.27],
+  "max": [1.22, 0.68, 0.25]
+}

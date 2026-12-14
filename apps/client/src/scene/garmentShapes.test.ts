@@ -124,3 +124,16 @@ describe('garment geometry', () => {
     expect(GARMENT_FIT.leg.long).toBeLessThan(0.5);
   });
 });
+
+describe('the work boot', () => {
+  /* The coordinator's review: boots read as bricks and the wearer seemed to
+     float. A boot stands on its sole at the floor and stays below the shin. */
+  it('stands on the floor and stops at the ankle', () => {
+    const { main, trim } = garmentGeometry('boots');
+    for (const part of [main, trim]) part?.computeBoundingBox();
+    const lowest = Math.min(main.boundingBox?.min.y ?? 1, trim?.boundingBox?.min.y ?? 1);
+    const highest = Math.max(main.boundingBox?.max.y ?? 0, trim?.boundingBox?.max.y ?? 0);
+    expect(lowest).toBeCloseTo(0, 3);
+    expect(highest).toBeLessThan(GARMENT_FIT.kit.foot.height * 1.3);
+  });
+});

@@ -50,6 +50,16 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 17. [ ] A streak chip on the morning recap (IDENTITY.md §7: off-white, gold only at a milestone). Proof: recap shot with a streak and at a milestone.
 18. [ ] Check `docs/design/BACKEND-FRONTEND-PARITY.md` after each merge for rows naming Lane 35 or §1, §2, §5, and queue each. Reshoot every row Cloud C touches once it lands.
 
+**Review notes, 14 December night (coordinator)**
+
+- [x] Home: the rail only from 1180 px (ScreenSheet's rule); below that Friends, Stats and Shop join the hotbar and Ranks is the Leaderboard row.
+- [x] Home: the coin pill and its shop key are neutral; only the coin mark and the level number are `--c-earned` (kit change to `ui/CoinChip.module.css`, flagged to Lane 5).
+- [x] Home: the level bar carries "0 / 120 XP"; the side rows start at the hero's top and share its height.
+- [x] Home: a player with a raccoon is offered "Change your look" (the wardrobe), a new one the creator.
+- [x] Settings: Screen and Camera share one category ("View"), so each pane carries a full category.
+- [x] `hardening.spec.ts` whole flow: updated to the one-panel creator (`next-step` and `personality-messy` went with the stepped creator long before this lane).
+- [ ] **For Lane 6:** `hardening.spec.ts` "doing it wrong on purpose" fails only on `ERR_CONNECTION_REFUSED` console errors when the game server is not running (deep links to Friends, Ranks and the like reach for it). Either start the server in that spec's setup or ignore network refusals there; the screens themselves render.
+
 **Old-look leftovers in this area (tick as they pass)**
 
 - [x] Purple skyline strip behind the welcome card.
@@ -135,9 +145,18 @@ Screens: `docs/screens/roads/`.
        `<RoadKit>` (the adapter), one road system, not two.
 2. [ ] The road network across the 3600 by 2400 m city and its twelve districts
        (`content/city/riverside-layout.ts`), streamed by district.
-3. [ ] Traffic lights on poles and mast arms, heads driven by `signalAt`, push
-       buttons and pedestrian heads at crossings; signal lights in the road's
-       light uniforms (red reflections in the wet).
+3. [x] Traffic lights on poles and mast arms, heads driven by `signalAt`,
+       walking-figure heads at both ends of every signalled crossing, lit
+       lenses as lights on the road (red in the wet). Tested
+       (`signalPoles.test.ts`), shot (`junction-signals-*`). Push buttons on
+       mid-block crossings: still to do (with `crossingSignalAt`).
+       3b. [x] The kit in the running game on Market Row through the §12 adapter
+       (parity ruling): carriageways, kerbs, footways, crossings, paint,
+       drains and working signals. Tested (`districtNetwork.test.ts`), walked
+       to and shot (`docs/screens/roads/marketrow-game-*`). Needs Lane 2's
+       agreement, routed by the coordinator.
+       3c. [ ] Needs improvement: Market Row by night and in the rain in the game
+       (the street spec has no hour or weather switch; ask Lane 2 or add one).
 4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
        Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
        railings; furniture placed by rule.
@@ -232,6 +251,76 @@ Screens: `docs/screens/roads/`.
 | Two-wheel and bicycle anchors in the spec type                                                                                                                                                                                                                                       | Not started                    | contract §4                                                                                                                               |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts`                                                                                                                                                                                      | Needs improvement              | owner Lane 12, to swap onto the contract                                                                                                  |
 
+## Lane 34 — The Asset Gallery and the intake (14 December 2026, late night)
+
+Owner: Lane 34 (Cloud D). Data and rules: `assets/gallery/README.md`. Tools:
+`tools/assets/`. Page: `apps/client/assets.html` (dev server only). Branch
+`cloud-d/lane34-gallery`. Screens: `docs/screens/lane34-gallery/`.
+
+Done:
+
+- [x] **Register schema and approval guard** — **Tested**: `packages/shared/src/assetRegister.ts`,
+      `tools/guards/asset-register.test.ts`, `tools/assets/register.test.ts`. Only
+      `main-coordinator` approves; a hand-edited approval fails the build.
+- [x] **Ingest and status tools** — **Tested**: `pnpm assets:ingest` (idempotent, refuses a
+      second candidate for one source page), `pnpm assets:status` (pipeline rules,
+      conditional approvals with `--conditions`).
+- [x] **One preview renderer** — **Tested on five real files**: `pnpm assets:preview <file|folder>`
+      writes front, side, three-quarter and top views and `facts.json`.
+- [x] **Gallery page on design system v2** — **Tested** (`tests/e2e/asset-gallery-shots.spec.ts`,
+      four sizes, close crops, loading/empty/failed states): tree, search, filters, cards,
+      inspection panel with the 3D viewer, picture carousel for candidates with no file,
+      compare with linked cameras, pipeline, copyable commands.
+- [x] **Intake gate on Lane 23's interface** — **Tested** (unit): `pnpm assets:intake <id> --kind …`
+      refuses anything not approved by the main coordinator (and every conditional approval),
+      passes the register's provenance to `pnpm asset:intake`, records `productionFiles`.
+      Lane 23's script writes the ledgers; the gallery's own ledger code is removed.
+- [x] **Candidate models out of git** — **Tested**: gitignored cache, `pnpm assets:fetch`
+      (114 files re-fetched from Poly Haven and GitHub and matched), guard at 15 MB, the
+      viewer falls back to pictures with the fetch command.
+- [x] **Decisions waiting, and the founder's lists** — **Implemented**: both views in the
+      gallery rail; `docs/design/ASSET-FOUNDER-LIST.md` generated by `pnpm assets:founder-list`
+      with a guard. Screens: `docs/screens/lane34-gallery/decisions-*`, `founder-*`.
+
+Queue, in the Cloud D coordinator's order of 14 December:
+
+- [ ] **1. One approved CC0 seed through the intake, end to end.** Needs `tools/perf/intake/`
+      on this branch (it is on `claude/cloud-b-life`, not yet here). Proof: the command's
+      output, the `ASSETS.csv` rows, `productionFiles` in the register, the LOD0 file opened
+      in the gallery viewer.
+- [ ] **2. Ingest Lane 30's batch 02 and Lane 33's batches 6 and 7** when the branch carries
+      them; record the Lane 21 road approvals for the candidates that arrive (worn asphalt,
+      concrete pavement 02, granite tile, Grate001); reject
+      `veh-sf-superbike-concept-for-games-1-6-a76053` for Lane 30; add Lane 33's `close.webp`
+      to the four shared entries. Proof: ingest output, guard green.
+- [ ] **3. Pre-intake checks per candidate**: pivot at the base centre, +Y up, size against
+      the raccoon, text or a maker's name flagged from names and `qualityNotes`, triangles
+      against `packages/content/src/perf/vehicleBudgets.ts` and Lane 23's `asset:check`.
+      Proof: unit tests, a crop of the panel at the four sizes.
+- [ ] **4. Slot view: the placeholder beside its candidates**, grouped by `replaces`, with the
+      slots from `docs/research/2026-12-14-quality-gaps.md` that have no candidate. Proof:
+      four sizes.
+- [ ] **5. The loading state in a screenshot, and every shot re-opened at all four sizes.**
+      Proof: `state-loading-*`, a list of what was fixed.
+- [ ] **6. Near-duplicate warning at ingest**: same creator and near-identical name or
+      triangle count across two source sites. Proof: unit tests.
+- [ ] **7. Material-pass proof slot.** The style rule says an asset is not in the game until
+      its material-pass shot beside a raccoon passes: a `materialPassShot` on the entry, shown
+      beside the source picture, required by the guard before Approved for a conditional
+      candidate. Proof: schema tests, four sizes.
+- [ ] **8. Draco and KTX2 in the viewer and the booth**, so an intake's output opens in the
+      gallery (`useAssetGLTF` / the Basis transcoder Lane 23 serves). Proof: an intake output
+      rendered in the viewer.
+- [ ] **9. Production view**: source beside intake output in compare, with triangles, bytes
+      and the three levels. Proof: one asset through the pipeline, compare shot.
+- [ ] **10. Animated and rigged candidates**: clip buttons, scrubber, skeleton overlay.
+      Proof: a rigged CC0 model played, four sizes.
+- [ ] **11. Preview diet.** Re-encode oversized preview pictures to 800 px `.webp` (Lane 30's
+      captures are `.jpg`), so new batches fit under the 15 MB guard. Proof: folder size
+      before and after.
+- [ ] **12. Proposed, not built: an in-game "collection" view.** `docs/IDEAS.md`. Waits for
+      the main coordinator's answer.
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.
@@ -252,11 +341,15 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
       the client: Not started (item 2).
       **Queue (ordered, founder's "deep queues" ruling: every item ends in a finished surface in normal play):**
 
-1. [~] **Costumes drawn on the cast**, close crops at the four sizes beside the
-   T-poses — **In progress** (Lane 22). Kit fit rebuilt: vests, aprons and
-   coats wrap the trunk, a long A-line court gown, belts round on the hips
-   on every rig, boots bounded, the hard-hat ridge a seam. Evidence:
-   `apps/client/src/scene/kitStretch.test.ts`, `docs/screens/at-work/`.
+1. [x] **Costumes drawn on the cast**, close crops at the four sizes beside the
+       T-poses — **Implemented** (Lane 22), accepted on review. Vests are thin
+       shells with a V-neck and armholes (`scene/vestShell.ts`), boots stand on the
+       floor, aprons, coats and a knee-length court gown wrap the trunk, belts are
+       round on every rig. Evidence: `vestShell.test.ts`, `kitStretch.test.ts`,
+       `garmentShapes.test.ts` ("the work boot"), `docs/screens/at-work/tpose-*.jpg`.
+       Follow-up: a per-model clearance in content for the fluffy raccoons (the
+       Boss's fur pokes through the vest at chest and shoulders). Full costumes
+       still wait on the founder's art.
 2. [ ] **Staff by rota at every counter in normal play, with a "who's on"
        surface** (top of the queue, `BACKEND-FRONTEND-PARITY.md`): the Mend
        first, then the Row's counters. People come and go at shift change, in
@@ -372,7 +465,10 @@ Every item ends in something a player or a lane uses, not only a backend.
       with the Basis transcoder at `/basis/`. Evidence: `tools/perf/intake/intake.test.ts`,
       `perf/basisTranscoder.test.ts`, the Boss run through it (10,463 / 4,930 / 1,453
       triangles) and loaded by three with compressed textures:
-      `docs/screens/perf/intake-ktx2-lods-844x390.png`.
+      `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
+
+      `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
+
 - [ ] **Needs improvement** — the intake's levels each carry their own animation clips;
       a shared clip file would cut a character set from about 1.5 MB to under 1 MB.
       Owner: Lane 23.
@@ -428,7 +524,7 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       Lane, parked cars, taxis, moving traffic, queues, door hosts, diners, walkers; the
       gable event screen, the marquee and the poster wall read the programme; scoped bloom
       on mid and high tiers. Layout tested in `world/nightlife/quarterLayout.test.ts`.
-      Screens: `docs/screens/nightlife/{corner,lane}-{night,day}-{phone,phone-small,tablet,desktop}.png`,
+      Screens: `docs/screens/nightlife/{corner,lane}-{night,day}-{phone,phone-small,tablet,desktop}.jpg`,
       `door-night-desktop.png`, `parade-night-desktop.png`.
 - [x] The nightlife sign and light kit (`docs/IDEAS.md` R-45) — **Implemented** (Lane 13):
       `world/nightlife/kit/` (`VenueSignage` draws a venue's front from its sign form and
@@ -816,14 +912,14 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       finish, sharps bin, glove box, clipboards, hand gel, posters, ward tone,
       monitor beeps, call chime. Visit flow door, desk, quote, list, called,
       bed, treated, exact bill paid through the wallet, door: evidence
-      `tests/e2e/mend-visit.spec.ts`, `docs/screens/mend/01..05-844x390.png`,
-      `docs/screens/street/the-mend-*.png` at four sizes.
+      `tests/e2e/mend-visit.spec.ts`, `docs/screens/mend/01..05-844x390.jpg`,
+      `docs/screens/street/the-mend-*.jpg` at four sizes.
 - [x] Lying in a bed — **Tested** (Lane 3, 14 Dec): the rig now walks to the
       bedside, sits on the edge, tips flat on its back with the head on the
       pillow, and rises the same way; NPCs placed on a bed start lying. Patient
       poses are Lane 1's again. Evidence `tests/e2e/lie-down.spec.ts` (tilt over
       65 degrees lying, hips 0.51 to 0.91 m; fails at 6.2 degrees on the old
-      code), `docs/screens/sleep/`, `docs/screens/mend/03-in-bed-844x390.png`.
+      code), `docs/screens/sleep/`, `docs/screens/mend/03-in-bed-844x390.jpg`.
 - [ ] The Mend at the quality bar: real materials, light and depth once
       Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
 - [~] **People in a place (R-22/R-23), foundation for Lanes 7 and 11** — In
@@ -883,7 +979,7 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       loading, empty and error states, proof at four sizes.
 - [ ] **Needs improvement (Lane 3):** NPCs given a bed's `lie` anchor and the
       `lie` clip still stand upright on the mattress
-      (`docs/screens/people/mend-bed2-npc-upright-844x390.png`).
+      (`docs/screens/people/mend-bed2-npc-upright-844x390.jpg`).
 - [~] The airport, new: outside drop-off, doors, check-in desks, bag drop,
   security arch and trays, departures board, shops, gate, rows of seats
   with travellers sitting, boarding. Characters walk in, queue, sit, board.
@@ -963,11 +1059,11 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
 - [x] Neutral base (master directive 19:00): charcoal surfaces, off-white type,
       off-white primary key, gold only as `--c-earned`, purple only as
       `--c-identity-*`; acknowledgement in `docs/ACKNOWLEDGEMENTS.md`.
-      **Implemented**; evidence `docs/screens/hud/after-*.png`. Menu screens
+      **Implemented**; evidence `docs/screens/hud/after-*.jpg`. Menu screens
       still to be reviewed one by one against it: **Needs improvement**.
 - [x] Context theme layer, accent only: `packages/content/src/themes.ts`,
       `styles/themes.css`, `useContextTheme()` / `useActivityTheme()`.
-      **Implemented**; evidence `docs/screens/hud/after-choices-*.png`.
+      **Implemented**; evidence `docs/screens/hud/after-choices-*.jpg`.
 - [x] Design system v2 (BUILD-FLOW ruling 4): `--key` 40/36 inside a 44 px
       `reach`, `--chip` 28, `--icon` 18, sharper corners, no lip or sheen,
       type a step smaller; kit moved (Button, IconButton, HotKey, Chip,
@@ -1033,11 +1129,11 @@ Statuses as the founder set them. Evidence is a test name or a screenshot path.
   holds in every interior. Evidence: `packages/sim/src/world/walkInto.test.ts`.
 - **Tested** · Lane 6 · "Inside the wardrobe" (inside-wardrobe.png): the cutaway drew the
   wardrobe over him; it now cuts a clean hole near him. Evidence:
-  `packages/content/src/cutaway.test.ts`, `docs/screens/bugs/wardrobe-cutaway-*.png`.
+  `packages/content/src/cutaway.test.ts`, `docs/screens/bugs/wardrobe-cutaway-*.jpg`.
   Lane 3 owns the speckle from here on.
 - **Tested** · Lane 6 · Slippers only when they fit his feet ("Swap Shoes" in shoes, nothing
   in slippers). Evidence: `packages/sim/src/interact/feet.test.ts`,
-  `docs/screens/bugs/slippers-*.png`. The physical swap is Lane 3's.
+  `docs/screens/bugs/slippers-*.jpg`. The physical swap is Lane 3's.
 - **Implemented** · Lane 6 · Portrait card on the deployed build: the card shows on a fresh
   profile; it is hidden only after "Play upright instead", which is saved for ever. No
   code change; Lane 5 to decide whether that choice should last one session only.
@@ -1101,9 +1197,9 @@ Life-sim tells on screen:
       top left. The single loudest life-sim signal in every frame (founder image 1).
 - [ ] [5] The "Playing offline" chip takes a whole row of the HUD (founder image 1).
 - [ ] [5] The interaction list sits in the middle of the screen over the raccoon
-      (`docs/screens/bugs/wardrobe-cutaway-after-844x390.png`); the middle is the game.
+      (`docs/screens/bugs/wardrobe-cutaway-after-844x390.jpg`); the middle is the game.
 - [ ] [3] Close characters and furniture still break into dots near the camera (the
-      foreground of `docs/screens/bugs/slippers-swap-shoes-844x390.png`, the sofa).
+      foreground of `docs/screens/bugs/slippers-swap-shoes-844x390.jpg`, the sofa).
 
 Low dividers, void and cosy-house parts:
 
@@ -1425,9 +1521,14 @@ under the same id, through SOUND.md §14b):
        Tests: `rules.test.ts` "vehicle engines"; on the Row the probe shows
        `engineCar` voiced. Synthesised placeholders: Needs improvement, Lane 29.
        Still to do: door slams, tyre hiss when wet, pass-by doppler.
-6. [ ] The UI sound set with Lane 25 — Not started: controls stay silent;
-       only world and event feedback (a toast that lands, a reward, the
-       phone) may sound, and the `ui` bus test keeps it so.
+6. [x] Event sounds, controls silent (with Lane 25) — **Tested**: one table of
+       things that happen (`GAME_EVENT_SOUNDS`: a message, a call, a knock,
+       coins landing after the server, a gift, a goal, a level, the day and
+       the hour, needs, a world notice, the connection lost) and `playEvent`.
+       `useGameSounds` uses it. `audio/events.test.ts` holds that no event is
+       a control and every control stays silent. New: `notice-chime` (ours,
+       Needs improvement, Lane 29). Lane 25 to call `playEvent` where a
+       message, a call and a world notice arrive.
 7. [ ] Item 3 fills — Not started: the first street, Flat 3B and the Mend at
        the new level (walla with no words, barefoot steps, door and lift
        sounds at their objects, wind and rain layers, thunder).
@@ -1500,10 +1601,10 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 
 **Queue**
 
-- [x] Brand bible: 34 new brands across every category in BUILD-FLOW, plus the Row's 7 shops on the standard. Data in `packages/content/src/brands/`, prose in `docs/world/BRANDS.md`, names in `docs/world/NAMING.md`. Tested: `brands.test.ts` (20 tests: schema, word limits, whole Coins, combos cheaper than parts, sign contrast 3:1, no shoes, no clashing names, every menu line buyable through `buyable()`). Review sheet: `docs/screens/commerce/brand-board-*.png` (`pnpm brands:board`).
+- [x] Brand bible: 34 new brands across every category in BUILD-FLOW, plus the Row's 7 shops on the standard. Data in `packages/content/src/brands/`, prose in `docs/world/BRANDS.md`, names in `docs/world/NAMING.md`. Tested: `brands.test.ts` (20 tests: schema, word limits, whole Coins, combos cheaper than parts, sign contrast 3:1, no shoes, no clashing names, every menu line buyable through `buyable()`). Review sheet: `docs/screens/commerce/brand-board-*.jpg` (`pnpm brands:board`).
 - [x] Menu lines are buyables: `buyables.ts` answers for them, so they go through `buyItem` and the one wallet.
 - [x] Plaza complex plan: `docs/design/PLAZA-COMPLEX.md` (Glasswharf, Tower Quay), with R-31 (shopfront slot), R-32 (day and night shots) and Lane 7's interior kit written in.
-- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.png`, `sign-atlas-night.png`.
+- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.png`.
 - [x] Next-gen brief: rivals in the big categories (Slow Pour, Hotplate, Off The Rail), a shoe shop (Toe Room), a kiosk (Pocket Stop) and a hotel (The Overnight); `packaging` and `interior` on every brand; logo usage rules in `BRANDS.md`; `pnpm brands:doc` writes the catalogue half of `BRANDS.md` from the data.
 - [x] Retail street fill plan: `docs/design/RETAIL-STREET.md` (Linden Walk, a working name; Lane 2 lays it out).
 - [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
@@ -1712,7 +1813,7 @@ Survey done; no code changed yet. Statuses use the founder's words.
 - [ ] Q3. Live markers: open or shut by hours from the brand bible (`content/brands/`), tonight's events from Lane 13's programme, closures — **Not started**.
 - [ ] Q4. Friends on the map from real presence (never faked), with privacy — **Not started**.
 - [ ] Q5. The route line on the map and in the world (a ground line to the door) — **Not started** (map line done; world line with Lane 21's road kit).
-- [ ] Q6. The journey flow with real options from `planJourneys`: walk, taxi (one fare source, Lane 12's), rail, bus; confirm, then pay through the sim wallet's `debit` — **Not started**.
+- [x] Q6. The journey flow with real options — **Tested** (Lane 15, 14 Dec). `map/ways.ts`: walk on the street route the panel shows, taxi on the one Flag fare (`HAIL_FARE`, DECISIONS), rail, bus and ferry exactly as `planJourneys` returns; the practical choice marked; refusals in words; confirm, then `travelStore.departOn` pays through the Jar's `debit`. Evidence: `apps/client/src/map/ways.test.ts`, `tests/e2e/map.spec.ts` (panel and confirm agree; purse moves by exactly the fare shown, plus the first-visit reward). Still to come: buying a Tailway ticket and riding it (Q7).
 - [ ] Q7. Fast travel by rail or taxi through the travel transition, and the arrival card — **Not started**.
 - [ ] Q8. Search, saved places and collections polished; W-13 stages (open, built, planned, locked) from Lane 32 through the registry's `stage` — **Not started** (`stage` field ready).
 - [ ] Q9. The Go sheet (`hud/go/goPlaces.ts`) reads the registry, not the graph — **Not started** (with Lane 35/36).
@@ -2029,7 +2130,7 @@ needs the founder's eye on what the camera does (`docs/IDEAS.md`, 11 Dec).
 - [x] Townsfolk are real raccoons with LOD, spaced and mixed; no stiff motion; walking toward the camera fixed
 - [x] Meshy: 6 older models upgraded to 10 clips; 10 roster characters made; Boss remade (1047 of 1100 credits)
 - [x] Hospital "The Mend": rules, clinic props, nurse keeper, on the map
-- [x] Roster complete: 18 playable raccoons, landlord story-only (`08cb19e`, `6df4ff9`); lineup in `docs/screens/cast/lineup.png`
+- [x] Roster complete: 18 playable raccoons, landlord story-only (`08cb19e`, `6df4ff9`); lineup in `docs/screens/cast/lineup.jpg`
 - [x] Eyewear rule: creator hides eye-slot items on models with baked eyewear, the renderer never draws them, the shop says "Won't show on your raccoon" (`c4da7de`, `55f559d`)
 - [x] `venues.spec` green on phone; counters and portals read live from the layout (`5ad629e`)
 
@@ -2041,21 +2142,21 @@ needs the founder's eye on what the camera does (`docs/IDEAS.md`, 11 Dec).
       the world off at about that height and a canopy at 3 m and a roundel at 4.3 m were simply not
       in the picture. The block's rolled trees, lamps, benches and parked cars now keep off a
       hand-dressed frontage (`LandmarkDef.ownFront`), and the `?at=the-mend-front` vantage stands on
-      the paving instead of the middle of the road. Shots: `docs/screens/street/the-mend-front-*.png`.
+      the paving instead of the middle of the road. Shots: `docs/screens/street/the-mend-front-*.jpg`.
 - [x] Online bar folded out of the middle of the screen (Look, re-audit item 6, 10 Dec).
       Reviewed the patch hunk by hunk: took its idea of lifting the keys out of the reading row,
       rejected its chip-as-invite-button (a `data-testid` on an `aria-hidden` icon inside a button
       that already carried another), and wrote the `.keys` CSS it referenced but never shipped.
       The chip now reads alone at the left; chat, mic, invite and coin sit as a 2x2 block in the
-      top-right corner. Shots: `docs/screens/audit/flat-connected-*.png`.
+      top-right corner. Shots: `docs/screens/audit/flat-connected-*.jpg`.
 
 **10 Dec — Look lane: the audit findings I own (`docs/AUDIT-2026-12-09.md`)**
 
 - [x] 6 Online bar out of the middle (above)
 - [x] 7 Landing title gets its own panel; chip, keys and nameplates step aside while it shows
-      (`docs/screens/audit/place-title-844x390.png`)
+      (`docs/screens/audit/place-title-844x390.jpg`)
 - [x] 8 Left HUD column and nameplates hidden during a confrontation; asserted in
-      `tests/e2e/journey-shots.spec.ts` (`docs/screens/journey/eviction-844x390.png`)
+      `tests/e2e/journey-shots.spec.ts` (`docs/screens/journey/eviction-844x390.jpg`)
 - [x] 10 Characters fade in the camera's near zone (`scene/nearFade.ts`, `NEAR_FADE` in content,
       measured off `__roomatePerf.nearestRaccoonM`; the blocking roommate sat at 3.9 m)
 - [x] 21 Send Coin: the button taps, the coin plays only when the server says the money moved
@@ -2272,7 +2373,7 @@ band itself was wrong.
       props are sized off that figure — a market counter at 0.69 m, a
       bollard at 0.7 — and at 1.6 the player is a head taller than everyone
       in the street and meets the stall counter at his hip. Visible in
-      `docs/screens/presence/tall-11-standing-street-844x390.png`. The flat
+      `docs/screens/presence/tall-11-standing-street-844x390.jpg`. The flat
       and the street cannot both be right until one ruler wins: either the
       crowd rises with the player or the street's props do. Crowd lane's
       number (`packages/content/src/city/`), not this one.
@@ -2301,7 +2402,7 @@ band itself was wrong.
       playing sizes: street **17.00 m / 9.1% → 7.00 m / 22.2%**, flat 7.00 m
       / 22.2% unchanged, upright 12.00 m / 11.8% unchanged. Nothing in
       `apps/client/src/world/` was touched. Frames:
-      `docs/screens/presence/rest-11-standing-street-*.png`.
+      `docs/screens/presence/rest-11-standing-street-*.jpg`.
 - [x] **`apps/client/src/scene/cameraLadder.test.ts` tested a portrait
       game.** `PHONE` was 390/844 and its size list was portrait-first, both
       older than the move to landscape on 2026-12-08. Landscape leads every
@@ -2327,7 +2428,7 @@ band itself was wrong.
       | bed | 0.60 | 34% | 55% | **38%** |
 
       Looked at, not only computed:
-      `docs/screens/presence/tall-01-standing-flat-1440x900.png` beside
+      `docs/screens/presence/tall-01-standing-flat-1440x900.jpg` beside
       `rest-01-standing-flat-1440x900.png`.
 
 - [ ] **The sofa's seat is the one fitting still out of proportion.** Its
@@ -2336,7 +2437,7 @@ band itself was wrong.
       mesh's, in `scene/props/`, and `restAt.surfaceY` in `flat-3b.ts` only
       follows it. Props lane.
 - [x] **The "Doing now" card was clipped at the bottom edge at 844x390** —
-      `docs/screens/presence/before-05-sitting-844x390.png`. Found by
+      `docs/screens/presence/before-05-sitting-844x390.jpg`. Found by
       measuring rather than by looking: at a 244 px card the words column
       came out around 90 px, which is narrower than "Doing now" standing on
       one line, so the kicker wrapped, the card grew a third line and its
@@ -2355,7 +2456,7 @@ band itself was wrong.
       | tablet 1180x820 | 184 x 143 | y 661-804 | 16 px |
       | desktop 1440x900 | 184 x 143 | y 741-884 | 16 px |
 
-      Frames: `docs/screens/hud/doing-action-running-*.png` and
+      Frames: `docs/screens/hud/doing-action-running-*.jpg` and
       `doing-action-approaching-*.png`.
 
 - [ ] **The ways-out rail is drawn over the actions wheel at 844x390, and
@@ -2578,7 +2679,7 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 
 - [x] Tap fridge: door swings, interior light on, warm spill on floor, raccoon reach, auto-close after a few seconds
       (the warm spill was the last of the five: `scene/feel/DoorSpill.tsx`,
-      proved in `docs/screens/expression/fridge-open-*.png`)
+      proved in `docs/screens/expression/fridge-open-*.jpg`)
 - [ ] Everyone in the room sees it
 - [ ] Emote button pops a "!" mark above the raccoon for everyone
 - [ ] Sounds: footsteps, fridge open/close, emote pop, one soft background loop (CC0, logged in `ASSETS.csv`)
@@ -3236,7 +3337,7 @@ Not committed by me; the lead owns git.
       `docs/screens/laneB/stick-side/`.
 - [ ] **Not mine, seen while hunting:** at 390 the pause button overlaps the
       needs panel in the flat — the "Health" label is half covered
-      (`docs/screens/laneB/stick-side/phone-390x844-left.png`).
+      (`docs/screens/laneB/stick-side/phone-390x844-left.jpg`).
 
 Screens: `docs/screens/laneB/` — `home-lastnight`, `recap-receipts`,
 `week-recap`, `tabs-ranks`, `settings-sound` at all five sizes, plus
@@ -3257,7 +3358,7 @@ Screens: `docs/screens/laneB/` — `home-lastnight`, `recap-receipts`,
       the jade button read "Say Hello / The Freeloader", pressing it took the
       quest bar from 0 to 50 and the roommate answered "Hey. Is there any
       food left, or did you eat it?". Zero console errors.
-      Proof: `docs/screens/laneA/greet/1-offered.png` and `2-greeted.png`.
+      Proof: `docs/screens/laneA/greet/1-offered.jpg` and `2-greeted.png`.
 - [x] **`net/` CSS joined the motion system.** Every raw duration in
       `net.css` is now a `--dur-*` token with a house easing, and its only
       `:hover` is behind `@media (hover: hover)`, which CLAUDE.md §3 requires
@@ -3699,7 +3800,7 @@ Not committed by me; the lead owns git. `packages/sim/src` and
       loops at 40 KB each, and `setSoundGain` / `loopSound` on the bus.
       Measured in the browser: silent at rest, blended at every doorway, the
       bathroom send full inside and nothing through its walls, mute exactly 0.
-- [x] **The hour turning, filmed.** `docs/screens/laneC/hour-turn/*-strip.png`,
+- [x] **The hour turning, filmed.** `docs/screens/laneC/hour-turn/*-strip.jpg`,
       eight frames at 390x844 and 1180x820, driven through the game store from
       the gallery. The first film exposed a blank frame where the new icon
       faded in from nothing; `hourRoll` now starts at 30% opacity, so the pill
@@ -3993,7 +4094,7 @@ next person should start from the measurements, not from the symptom.
 
 ## Lane C, seventh pass (6 Dec) — the founder's morning pack
 
-- [x] **Three decisions, as pictures.** `docs/screens/founder/decide-1-the-sky-band.png`,
+- [x] **Three decisions, as pictures.** `docs/screens/founder/decide-1-the-sky-band.jpg`,
       `decide-2-the-cap-rail.png`, `decide-3-the-camera.png`. Each is the
       game beside the references at one scale, with the question written on
       it in the founder's words.
@@ -4040,7 +4141,7 @@ next person should start from the measurements, not from the symptom.
       the coral a Health bar rests at, 39 from the coral-fill it goes
       critical at, 5.28:1 on a night card. Its only consumer in the whole
       client is the need bar's low state, so nothing else moved.
-      `docs/screens/laneB/q7-needbar/need-bar-three-states.png` is all three
+      `docs/screens/laneB/q7-needbar/need-bar-three-states.jpg` is all three
       tones in all three states, rendered from the real component.
 - [x] **Tuning numbers moved out of components.** `HUD_CURTAIN` in the new
       `packages/content/src/hud.ts`, `NEED_ALERT.criticalRate` in `needs.ts`,
@@ -5210,7 +5311,7 @@ The retail layer on Market Row: six venues, one catalogue, one purchase path.
       which is where the shelves and the till already are.
 - [ ] **The player is a plain capsule inside the grocer.** On the street and
       in the flat the raccoon is rigged; in the shop interior it renders as a
-      brown capsule (`docs/screens/laneK/inside-grocer-*.png`). The scene
+      brown capsule (`docs/screens/laneK/inside-grocer-*.jpg`). The scene
       that draws an interior belongs to the floors lane, so this is theirs to
       confirm — it is not the grocer's own data.
 - [ ] **The market's keeper stands at the end of the stall, not behind it.**
@@ -5248,7 +5349,7 @@ Their work is committed green (`a3c21e2`, `ca8f7cb`, `c32351a`) but
       so the market had no counter at all. It matches by address now, and a
       shut shop says when it opens instead of a keeper refusing to haggle.
 - [x] **The raccoon sat and slept on the floor.** `restAt` seats him on the
-      cushion. Proof: `docs/screens/laneP/phone-sit-sofa.png`.
+      cushion. Proof: `docs/screens/laneP/phone-sit-sofa.jpg`.
 - [x] **The wall frame blinked.** Found by asking the depth buffer rather
       than by looking: a still frame of z-fighting shows one of the two
       answers and looks correct, which is why nobody could point at it all
@@ -5316,7 +5417,7 @@ phone are in `docs/refs/founder/`.
       `showsRing` and drew a beat mark instead of a ring for an everyday
       verb. The **floor** did not: `FocusRing` brightened and span the gold
       ring round whatever was being used, for every verb, which is the ring
-      visible in `docs/screens/laneP/phone-sit-sofa.png`. The mark's job is
+      visible in `docs/screens/laneP/phone-sit-sofa.jpg`. The mark's job is
       to point at what you are about to use, so it now ends when the action
       starts, and only a task the player is waiting on keeps it — the same
       `showsRing` answer the card reads, so floor and card cannot disagree.
@@ -5326,7 +5427,7 @@ phone are in `docs/refs/founder/`.
       choose a floor, travel, walk out — and none is built. Stairs the same.
 - [ ] **§6 The cars do not look like cars; the street is empty.**
       Untouched, and now photographed by us:
-      `docs/screens/lane2/street-390x844.png` is his own complaint taken
+      `docs/screens/lane2/street-390x844.jpg` is his own complaint taken
       again. A car is a brown box with a smaller box on it and a black
       rectangle for glass. The buildings are extruded blocks with white
       banding and nothing at eye level. Not one other living thing is in
@@ -5441,7 +5542,7 @@ social.ts` with its own tests, the room wiring, the schema, and the
       "Number 14"~~ — done. A note that only repeats its label is
       dropped, as a rule with a test over every portal in the game, and
       the door home now says `Ground floor`. Proof:
-      `docs/screens/world/street-390x844.png`.
+      `docs/screens/world/street-390x844.jpg`.
 - [x] **At street distance the raccoon reads as a flat sticker** against
       the pavement. Not lighting and not scale: `StreetScene` draws with
       `shadows={false}`, so there is nothing darker under anybody on that
@@ -5450,7 +5551,7 @@ social.ts` with its own tests, the room wiring, the schema, and the
       mesh for the player and one instanced mesh for the whole crowd.
       `GROUND_SHADOW` in `packages/content` holds the numbers.
 - [x] **Nothing in the flat cast a visible contact shadow.** Raised from
-      `docs/screens/world/living-room-390x844.png`. The patch was the
+      `docs/screens/world/living-room-390x844.jpg`. The patch was the
       prop's own footprint centred underneath it, so the thing casting it
       hid all of it. It is offset to the north-west, where the sun puts the
       shade, and spread wider; and it no longer asks a prop to be `solid`,
@@ -5608,7 +5709,7 @@ made to stand and move like people.
 - [x] **Proved in a browser, not from a file inspection.** All six selected
       in the character test, each one's four clips present and Run absent;
       the Shopkeeper played through every clip at 390x844. Zero console
-      errors. `docs/screens/cast/shopkeeper-*-phone.png`.
+      errors. `docs/screens/cast/shopkeeper-*-phone.jpg`.
 - [ ] **Batch B, the people**: nurse, landlord, student, influencer,
       musician, techbro, cryptodegen, nightowl, gymbro, banker. **His call,
       not ours** — 561 credits at the ten-clip tier would take the total to
@@ -6425,7 +6526,7 @@ is no GPU here.
       on purpose: `docs/GRAPHICS.md` §0 says quality upgrade, never art-style
       replacement. 32 draw calls by day and 33 at night against 40,
       unchanged; 402,124 triangles at 844x390. Proof:
-      `docs/screens/laneS/head-shapes-1440x900.png`, the three shapes head-on
+      `docs/screens/laneS/head-shapes-1440x900.jpg`, the three shapes head-on
       at eight times, rendered off `crowdHeadGeometry` itself.
 - [x] **A head that reads as human.** The founder's directive, §1.1: "the
       raccoons are selectable player characters, not the entire
@@ -6451,13 +6552,13 @@ is no GPU here.
       No new draw call: a human head replaces a head mesh that already
       existed. 32 by day and 33 at night against 40, unchanged; 410,980
       triangles at 844x390, up 8,856, which is the hair. Proof:
-      `docs/screens/laneS/human-head-close.png` and the street at
+      `docs/screens/laneS/human-head-close.jpg` and the street at
       `afternoon-844x390.png`, which is the first frame of this district
       that reads as a city rather than as a cast.
 - [x] **The dog's ears hang.** `earDrop` sat at the raccoon's side-ear
       height and read as two tabs stuck on sideways. It starts high on the
       skull now, falls past the eye and leans out as it falls. Proof:
-      `docs/screens/laneS/dog-ears-close.png`.
+      `docs/screens/laneS/dog-ears-close.jpg`.
 - [x] **The before and the after, in one image.**
       `docs/screens/laneS/before-after-844x390.jpg`: the same district at
       the same hour by the same spec, 03:52 against 06:33, with the
@@ -6950,7 +7051,7 @@ five sizes.
       crown is cut off the top and SETTINGS / LEADERBOARD off the bottom,
       and nothing can scroll to them. Loaded directly, `#title` fits.
       Lane P does not own `src/screens/`. Proof:
-      `docs/screens/platform/title-844x390.png` and `title-780x360.png`.
+      `docs/screens/platform/title-844x390.jpg` and `title-780x360.png`.
 
 ## 8 Dec 2026 — Lane G: the §13 game-feel audit, line by line
 
@@ -7543,7 +7644,7 @@ the other two were not.
       the rendered portraits, with a test that records the check.
 - [x] Proven: the wear grid (every raccoon wearing it, each piece touching
       the body) now runs for a bag from behind, and the four playing sizes
-      are in `docs/screens/wearables/back-wardrobe-*.png` and
+      are in `docs/screens/wearables/back-wardrobe-*.jpg` and
       `worn-flat-*.png`.
 - [ ] **Footwear, gloves, watches, ties and chains are still blocks.**
       `hasWornModel` is only enforced for head, face and back; the other
@@ -7605,3 +7706,16 @@ record — nothing underneath was rebuilt.
 - [ ] **Nothing counts the places found.** The record holds every place a
       player has reached and nothing reads it; the Stats screen and the
       Mileposts both want the number.
+
+## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
+
+- [x] Audit of the most damaging placeholders (`docs/research/2026-12-14-asset-sourcing.md`)
+- [x] Candidate tools: fetch, pack, material ball, five-view previews (`tools/assets/`)
+- [x] Batch 1: surfaces, HDRIs, street (38 candidates, 20 shortlisted)
+- [x] Batch 2: furniture and interiors (45, 12 shortlisted)
+- [x] Batch 3: streets, nature, commercial (43, 3 shortlisted)
+- [x] Batch 4: needs the founder's Sketchfab account (23, listed only)
+- [x] Batch 5: the mall, for Lane 20 (22, 6 shortlisted)
+- [ ] Waiting on a person: Quaternius nature and food packs, Kenney kits (no account needed, but not fetchable from here)
+- [ ] Next: ambientCG zips for the six recorded materials; bathrooms, modern sofas and beds; a modern street lamp and bins; human NPC clothing
+- [ ] Switch to Lane 34's `pnpm assets:preview` when it lands and delete `render-previews.ts`

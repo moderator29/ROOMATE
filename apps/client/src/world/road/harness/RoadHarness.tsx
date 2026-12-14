@@ -6,7 +6,8 @@
  * - `view`: `junction` (default), `crossing`, `residential`, `estate`;
  * - `hour`: 0 to 24, the sun and the lamps follow it;
  * - `wet=1`: a soaked street, as after heavy rain;
- * - `cam=top`: an overhead look at the layout instead of the street camera.
+ * - `cam=top`: an overhead look at the layout instead of the street camera;
+ * - `t=`: the signal clock's starting second, to shoot a chosen phase.
  *
  * It writes `window.__roadStats` (draw calls, triangles, textures, texture
  * memory) after a few frames, which the screenshot script records.
@@ -26,7 +27,9 @@ import {
 import { STREETLIGHT } from '@roomate/content';
 import { createGradientEnvironment } from '../../../scene/lighting/gradientEnvironment.ts';
 import { GateBarriers, RoadFixtures } from '../RoadFixtures.tsx';
-import { RoadKit, useRoadLayout, useRoadLights } from '../RoadKit.tsx';
+import { RoadKit, useRoadLayout, useRoadLights, type RoadLight } from '../RoadKit.tsx';
+import { signalPoles } from '../signalPoles.ts';
+import { TrafficSignals } from '../TrafficSignals.tsx';
 import { roadTextureBytes } from '../roadMaterials.ts';
 import { Streetlights, roadLightsOf } from '../Streetlights.tsx';
 import { streetlightSpots } from '../streetlights.ts';
@@ -40,6 +43,8 @@ interface Params {
   readonly top: boolean;
   /** `at=x,y,z&look=x,y,z`: put the camera anywhere, to inspect a detail. */
   readonly at: readonly [number, number, number] | null;
+  /** `t=`: the signal clock's starting second, so a shot shows a chosen phase. */
+  readonly t: number;
   readonly look: readonly [number, number, number] | null;
 }
 
@@ -62,6 +67,7 @@ function readParams(): Params {
     top: q.get('cam') === 'top',
     at: triple(q.get('at')),
     look: triple(q.get('look')),
+    t: Number(q.get('t') ?? '0') || 0,
   };
 }
 
@@ -214,8 +220,18 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
   const layout = useRoadLayout(scene.network);
   const sky = useMemo(() => skyFor(params.hour, params.wet), [params.hour, params.wet]);
   const spots = useMemo(() => streetlightSpots(layout), [layout]);
-  const lights = useMemo(() => roadLightsOf(spots), [spots]);
-  useRoadLights(lights, sky.night);
+  const lamps = useMemo(() => roadLightsOf(spots), [spots]);
+  const poles = useMemo(() => signalPoles(layout), [layout]);
+  const signalLights = useRef<readonly RoadLight[]>([]);
+  const started = useRef(performance.now());
+  const seconds = useMemo(
+    () => () => params.t + (performance.now() - started.current) / 1000,
+    [params.t],
+  );
+  useRoadLights(() => [
+    ...lamps.map((l) => ({ ...l, intensity: l.intensity * sky.night })),
+    ...signalLights.current,
+  ]);
   const { camera } = useThree();
   useEffect(() => {
     const look = params.look ?? scene.camera.look;
@@ -230,6 +246,7 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
       <RoadKit layout={layout} wetness={params.wet ? 1 : 0} />
       <Streetlights spots={spots} on={sky.night} />
       <RoadFixtures fixtures={layout.fixtures} />
+      <TrafficSignals poles={poles} seconds={seconds} lightsOut={signalLights} />
       <GateBarriers gates={layout.gates} />
       <HarnessContext
         layout={layout}

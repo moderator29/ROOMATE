@@ -477,3 +477,15 @@ The founder: _"don't make it crowded in street no much characters and stuffs....
 - **Ordered street furniture.** Lamps, trees, benches, bins and bollards sit on one rhythm along the kerb line, evenly spaced, aligned, never scattered. Clear walking lines, nothing blocking a doorway or a crossing. Lane 21 sets the rhythm in the road kit; Lane 28 plants to it.
 - **Clean, not cluttered.** No random props on pavements, no overlapping signs, no piles. Every object has a reason to be where it is. Shopfronts are tidy (Lane 11), parked cars sit in bays (Lane 12).
 - Proof: a street shot at the four sizes that reads calm and organised at a glance.
+
+## Lanes 37–39 on Cloud D: the seafront and the welcome flow (14 December, late night)
+
+The founder's directive (`docs/refs/chat-prompts/2026-12-14-coastal-rail-sea-sky-welcome.md`, arriving with Cloud D's push): make our train station, sea, sky, ground and sound like the seafront railway he sent, and bring the whole welcome flow to industry standard.
+
+- **Lane 37: the seafront station and level crossing.** A new place on Cloud A Lane 14's timetable and rail sim. It builds new modules, and its changes to rail files go to Lane 14 as adoption patches. The tram-train is our own design.
+- **Lane 38: sea, sky and ground.**
+  - Lane 38 owns the ocean, beach, foam, wet sand and the ground material kit; Lane 27's pool adopts its water.
+  - The golden-hour sky and light go to Lane 2 as an adoption patch.
+  - The soundscape spec goes to Cloud C Lane 29, on Cloud B Lane 16's engine.
+- **Lane 39: the welcome flow.** It owns boot → title → sign-in → creation → arrival end to end and edits those files directly. Cloud E Lane 35 drops title, loading, creator and the title reveal from its queue.
+- References are technique only: no names, script, livery or landmark from the real line.

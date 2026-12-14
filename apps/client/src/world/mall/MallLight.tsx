@@ -1,0 +1,82 @@
+/**
+ * The mall's light: the luminaires as a warm, even fill that does not
+ * change with the hour; daylight through the skylight and the west glass
+ * by day, with the sun casting the ribs' shadows down the atrium; and an
+ * environment for the polished floor, the steel and the glass to reflect.
+ */
+
+import { useEffect, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
+import { Color, Object3D, PMREMGenerator, Vector3 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { outdoorSky } from '../OutdoorLight.tsx';
+
+interface MallLightProps {
+  readonly hour: number;
+}
+
+/** The luminaires: warm white, 3500 K or so, the same at noon and at midnight. */
+const LAMPS = new Color('#fff1de');
+const FLOOR_BOUNCE = new Color('#cbbfae');
+/** The sky through the skylight after dark. */
+const NIGHT_SKY = new Color('#0b1322');
+
+export function MallLight({ hour }: MallLightProps): React.JSX.Element {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const sky = useMemo(() => outdoorSky(hour, 'bright'), [hour]);
+  /* Daylight by the sun's height: full from mid-morning, none after dusk. */
+  const daylight = Math.max(0, Math.min(1, Math.sin(((hour - 6) / 12) * Math.PI) * 2.5));
+  /* The sun crosses from east to west on the south side of the sky, highest at one. */
+  const sun = useMemo(() => {
+    const arc = ((hour - 6) / 12) * Math.PI;
+    const elevation = Math.max(0.12, Math.sin(arc)) * ((62 * Math.PI) / 180);
+    const flat = Math.cos(elevation);
+    return new Vector3(Math.cos(arc) * flat, Math.sin(elevation), -0.5 * flat)
+      .normalize()
+      .multiplyScalar(90);
+  }, [hour]);
+  const target = useMemo(() => new Object3D(), []);
+
+  useEffect(() => {
+    const pmrem = new PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const environment = pmrem.fromScene(room, 0.04).texture;
+    scene.environment = environment;
+    return () => {
+      scene.environment = null;
+      environment.dispose();
+      room.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  useEffect(() => {
+    scene.environmentIntensity = 0.42 + daylight * 0.2;
+    scene.background = NIGHT_SKY.clone().lerp(sky.behind, daylight);
+  }, [scene, sky, daylight]);
+
+  return (
+    <>
+      <hemisphereLight args={[LAMPS, FLOOR_BOUNCE, 0.42 + daylight * 0.25]} />
+      <ambientLight color={LAMPS} intensity={0.08} />
+      <primitive object={target} position={[0, 0, 0]} />
+      <directionalLight
+        target={target}
+        position={[sun.x, sun.y, sun.z]}
+        color={sky.sun}
+        intensity={sky.sunIntensity * 2.6 * daylight}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+        shadow-camera-left={-48}
+        shadow-camera-right={48}
+        shadow-camera-top={48}
+        shadow-camera-bottom={-48}
+        shadow-camera-near={10}
+        shadow-camera-far={220}
+      />
+    </>
+  );
+}

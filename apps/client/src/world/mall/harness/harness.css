@@ -1,0 +1,64 @@
+.mall-harness {
+  position: fixed;
+  inset: 0;
+  background: #c9d3d6;
+}
+
+.mall-harness canvas {
+  display: block;
+  touch-action: none;
+}
+
+.mall-harness__panel {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(18 19 22 / 80%);
+  color: #f2f0ea;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+
+.mall-harness__panel h1 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.mall-harness__panel dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1px 10px;
+  margin: 0;
+}
+
+.mall-harness__panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mall-harness__lift {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mall-harness__lift button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 10px;
+  background: #2a2c31;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mall-harness__lift button:active {
+  background: #3b3e45;
+}

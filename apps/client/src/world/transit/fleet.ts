@@ -218,14 +218,12 @@ interface Station {
 }
 
 function ringsOf(stations: readonly Station[]): readonly Ring[] {
-  return stations.map(
-    (station): Ring => [
-      [-station.halfWidth, station.bottom, station.z],
-      [station.halfWidth, station.bottom, station.z],
-      [station.halfWidth, station.top, station.z],
-      [-station.halfWidth, station.top, station.z],
-    ],
-  );
+  return stations.map((station): Ring => [
+    [-station.halfWidth, station.bottom, station.z],
+    [station.halfWidth, station.bottom, station.z],
+    [station.halfWidth, station.top, station.z],
+    [-station.halfWidth, station.top, station.z],
+  ]);
 }
 
 /** A closed body: a hull or a cabin. */

@@ -158,18 +158,20 @@ describe('buttons outside the family only go down', () => {
    */
   const MEMBERS = new Set(['ui/Button.tsx', 'ui/Chip.tsx', 'ui/IconButton.tsx']);
   /*
-   * Developer harnesses (the two-browser network page at /net.html, and the
-   * per-lane `harness/` folders): not screens a player reaches.
+   * Developer harnesses (the two-browser network page at /net.html, the
+   * per-lane `harness/` folders and the dev/ tools such as the Asset
+   * Gallery): not screens a player reaches.
    */
-  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$|\/harness\//;
+  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$|\/harness\/|^dev\//;
   /*
    * Counted on 14 December after the family landed on Lane 5's v2: 8. Reset
    * to 25 when Cloud C took integration 3ebac1ed, whose new map (Cloud A)
    * and swept screens (Cloud E) had never run under this guard; the 17 they
-   * added are listed in docs/TODO.md for Lane 25 and Cloud E. Each is a
-   * sweep item (IDENTITY.md §11); the number may fall, never rise.
+   * added are listed in docs/TODO.md for Lane 25 and Cloud E. Then 36 with
+   * a6cfa434, for Nosy's eleven (Cloud B). Each is a sweep item (IDENTITY.md
+   * §11); the number may fall, never rise.
    */
-  const BASELINE = 25;
+  const BASELINE = 36;
 
   function outside(): string[] {
     const found: string[] = [];

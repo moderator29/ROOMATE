@@ -232,16 +232,14 @@ const MARKET_HALL: WorkplaceDef = {
   built: true,
   hours: marketHours(),
   posts: [
-    ...MARKET_ROW_MARKET.stalls.map(
-      (stall): WorkPostDef => ({
-        id: stall.id,
-        label: 'Stall',
-        posture: 'stand',
-        anchor: { kind: 'market-stall', stallId: stall.id },
-        duty: 'stall',
-        cover: true,
-      }),
-    ),
+    ...MARKET_ROW_MARKET.stalls.map((stall): WorkPostDef => ({
+      id: stall.id,
+      label: 'Stall',
+      posture: 'stand',
+      anchor: { kind: 'market-stall', stallId: stall.id },
+      duty: 'stall',
+      cover: true,
+    })),
     {
       id: 'odd-jobs-board',
       label: 'Odd-jobs board',

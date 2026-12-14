@@ -18,13 +18,7 @@ import type { SimClock } from '../clock/clock.js';
 
 /** Where a fact came from. */
 export type CitationSource =
-  | 'place'
-  | 'shift'
-  | 'odd-job'
-  | 'control'
-  | 'economy'
-  | 'wallet'
-  | 'travel';
+  'place' | 'shift' | 'odd-job' | 'control' | 'economy' | 'wallet' | 'travel';
 
 export interface Citation {
   readonly source: CitationSource;

@@ -7,8 +7,8 @@ import {
   Undo2,
   Wallet,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent as LucideIcon,
+} from '../ui/icons/index.ts';
 import {
   COPILOT_ACTIONS,
   COPILOT_AVAILABILITY,

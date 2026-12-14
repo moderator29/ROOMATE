@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../ui/icons/index.ts';
 import { COPILOT_UI } from '@roomate/content';
 import { Toggle } from '../ui/index.ts';
 import { useNosySettings, type NosySettings } from './settings.ts';

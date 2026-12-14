@@ -39,12 +39,7 @@ export interface AssetKindBudget {
 }
 
 export type StaticAssetKind =
-  | 'character'
-  | 'prop-small'
-  | 'prop'
-  | 'furniture'
-  | 'tree'
-  | 'building';
+  'character' | 'prop-small' | 'prop' | 'furniture' | 'tree' | 'building';
 
 export type AssetKind = StaticAssetKind | `vehicle-${VehicleBudgetClass}`;
 

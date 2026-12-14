@@ -944,43 +944,43 @@ Design: `docs/design/TRAIN.md`. Statuses: Not started, In progress, Blocked,
 Implemented, Tested, Needs improvement, each with an owner and evidence.
 
 - [x] 1. `docs/design/TRAIN.md`: the Tailway network, stations, timetable on the
-     sim clock, tickets through the Jar, the journey step by step, buses, ferries,
-     contracts with Lanes 15, 1, 12 — **Implemented** (Lane 14, 14 Dec).
+      sim clock, tickets through the Jar, the journey step by step, buses, ferries,
+      contracts with Lanes 15, 1, 12 — **Implemented** (Lane 14, 14 Dec).
 - [x] 2. Network data (`packages/content/src/rail/`: `network.ts`, `fares.ts`,
-     `show.ts`, `copy.ts`) and pure sim (`packages/sim/src/transit/network/`:
-     geometry, timetable, vehicles, platform show, boards, fares with the day
-     cap, tickets through the Jar's `debit`, gates, `planJourneys` for Lane 15)
-     — **Tested** (Lane 14, Cloud A, 14 Dec). Evidence: `rail.test.ts` (8),
-     `network.test.ts` (17), `journeys.test.ts` (20). Exports prefixed
-     `tailway…` / `RailDeparture`; minutes are absolute sim minutes. The
-     Loop's own screen now uses the same whole-minute rule and a test holds
-     them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
-     Lane 15 in TRAIN.md §11.3.
+      `show.ts`, `copy.ts`) and pure sim (`packages/sim/src/transit/network/`:
+      geometry, timetable, vehicles, platform show, boards, fares with the day
+      cap, tickets through the Jar's `debit`, gates, `planJourneys` for Lane 15)
+      — **Tested** (Lane 14, Cloud A, 14 Dec). Evidence: `rail.test.ts` (8),
+      `network.test.ts` (17), `journeys.test.ts` (20). Exports prefixed
+      `tailway…` / `RailDeparture`; minutes are absolute sim minutes. The
+      Loop's own screen now uses the same whole-minute rule and a test holds
+      them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
+      Lane 15 in TRAIN.md §11.3.
 - [x] 2a. Tailway stops supplied to Lane 15's registry as `NavStop`s
       (`tailwayNavStops`), listed until their district is a place; Block Gate
       moved off the centre line of `street-e2` onto its north pavement —
       **Tested** (Lane 14, 14 Dec). Evidence: `navStops.test.ts`,
       `rail.test.ts` "stands Block Gate on the pavement".
 - [x] 3. Riverside Central at the new level in the `rail.html` harness
-     (`apps/client/src/world/rail/`, measured in `content/rail/station.ts`):
-     glass hall with a curved pale roof and timber soffit oversailing the street,
-     the name in metal letters, three lit entrances; forecourt with slabs, kerb,
-     tactile crossing, bollards, planters, trees, benches, bins, lamps, signage
-     pillar, taxi rank, bus station canopy; concourse with four ticket machines,
-     office windows, the live main board, clock, benches, kiosk, help point, CCTV,
-     lost property, eight gates and a wide gate, stairs and lift to the subway;
-     two island platforms with tactile edges, safety lines, canopies, shelters,
-     benches, screens showing their own departures, number signs, mirrors, stop
-     markers; ballasted track with overhead wires between tunnel portals; four
-     trains driven by the platform show (arrive, doors, board, close, leave), with
-     interiors; seated and standing people — **Implemented** (Lane 14, 14 Dec).
-     Evidence: `docs/screens/rail/` day and night at four sizes;
-     `apps/client/src/world/rail/station.test.ts`. Needs improvement: CC0 or
-     approved models for the train, machines and benches (through Lane 33), the
-     Glide and Express platforms on the upper deck (item 4), real blocks round it
-     (Lanes 10 and 2), Lane 1's people system.
-     **Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
-     no screen is not done"), in order:**
+      (`apps/client/src/world/rail/`, measured in `content/rail/station.ts`):
+      glass hall with a curved pale roof and timber soffit oversailing the street,
+      the name in metal letters, three lit entrances; forecourt with slabs, kerb,
+      tactile crossing, bollards, planters, trees, benches, bins, lamps, signage
+      pillar, taxi rank, bus station canopy; concourse with four ticket machines,
+      office windows, the live main board, clock, benches, kiosk, help point, CCTV,
+      lost property, eight gates and a wide gate, stairs and lift to the subway;
+      two island platforms with tactile edges, safety lines, canopies, shelters,
+      benches, screens showing their own departures, number signs, mirrors, stop
+      markers; ballasted track with overhead wires between tunnel portals; four
+      trains driven by the platform show (arrive, doors, board, close, leave), with
+      interiors; seated and standing people — **Implemented** (Lane 14, 14 Dec).
+      Evidence: `docs/screens/rail/` day and night at four sizes;
+      `apps/client/src/world/rail/station.test.ts`. Needs improvement: CC0 or
+      approved models for the train, machines and benches (through Lane 33), the
+      Glide and Express platforms on the upper deck (item 4), real blocks round it
+      (Lanes 10 and 2), Lane 1's people system.
+      **Queue (coordinator, 14 Dec, founder rulings "every building works" and "a sim with
+      no screen is not done"), in order:**
 
 - [ ] Q1. Riverside Central at full detail: platform, gates, ticket machines, boards,
       benches, people — **In progress** (Lane 14; item 3 above is its first pass).
@@ -1938,7 +1938,7 @@ Survey done; no code changed yet. Statuses use the founder's words.
 
 - [x] 1. The one destination registry — **Tested** (Lane 15, 14 Dec). `content/destinations.ts` entries keyed to `SEED_PLACES` (map facts only); join, distance, hours, search and nearby-first in pure `packages/sim/src/navigation`; doors and streets from the generator via `packages/world/src/navigation.ts`; contract `docs/design/MAP.md`. Evidence: `packages/sim/src/navigation/registry.test.ts` (shipped registry has no mismatches; six planted mismatches each caught), `navigation.test.ts` (street routing, hours across midnight, discovery), `packages/world/src/navigation.test.ts` (every Market Row destination has a real door on its own frontage; navigation and the world graph agree place by place). Dead lists removed: Gate 1 `DESTINATIONS`, `worldMapSource`, `PURPOSE_BY_PLACE`, `KERB_LINES`; `KERB_DESTINATIONS` derived. Found and fixed by the test: the market hall was drawn 35 m from its door, across the street, and Number 14 22 m off (blocks re-measured as `HOME_LOT`, `MARKET_LOT`).
 - [x] 2. The map as a navigation product — **Tested** (Lane 15, 14 Dec). `apps/client/src/map/ui/`: city, district, street and destination levels of one drawing made from the real data (generated streets and footprints, the place tree's districts, the Tailway's tracks); markers by prominence with non-overlapping labels; side sheet with nearby first (street distance), the eight filters, search over real records, saved places; place panel (preview from the same data, open state and hours, distance and walk, what you can do, ways there, near it, first-visit promise, Go here); confirm, journey, arrival; pan, pinch, wheel, zoom buttons, locate; back on every view, Escape steps back. Evidence: `tests/e2e/map.spec.ts` (3 tests x 4 sizes), `apps/client/src/map/camera.test.ts`, shots in `docs/screens/map/`. Old `MapScreen`, `screens/map/*`, `whereabouts`, `stacked`, the map read-contract types, `travel.spec.ts` and `places-shots.spec.ts` removed.
-     **Queue from 14 Dec late night (coordinator's order; ruling "8 or more items"):**
+      **Queue from 14 Dec late night (coordinator's order; ruling "8 or more items"):**
 
 - [~] Q1. The four-level map UI on Lane 5's v2 kit and Lane 25's parts — **In progress** (Lane 15). Controls now wrap the kit (`map/ui/controls.tsx`); Lane 25's parts swap in at that one seam when they land. Evidence: `docs/screens/map/`.
 - [ ] Q2. District labels and landmarks at each level: every district of Lane 2's 3600 by 2400 layout named on the city view, landmarks by prominence, street names once Lane 21 has them — **Not started**.
@@ -2003,9 +2003,9 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
 ### Queue (from the coordinator's brief)
 
 - [x] 1. `docs/design/ACTIVITIES.md` (Implemented, Lane 18). Thirteen activities, each
-     with why go, steps, people, costs, needs, props, sounds, lines; the shared
-     flow; ranked build order; data shapes; who builds what; Lane 3 animation list;
-     acceptance tests.
+      with why go, steps, people, costs, needs, props, sounds, lines; the shared
+      flow; ranked build order; data shapes; who builds what; Lane 3 animation list;
+      acceptance tests.
 - [x] 2. Framework (Tested, Lane 18).
   - `packages/content/src/activity/` (venues, 15 activities as beats, `ACTIVITY`
     grades and skills, `PARACHUTE` tuning, `ACTIVITY_COPY`). Evidence:
@@ -2024,9 +2024,9 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
     that every beat is at least half exercise. Activities attach to Lane 27's places
     by `placeRef` and anchors (`venueAnchors`), per the coordinator's ruling.
 - [ ] 3. Build, in the ranked order of ACTIVITIES.md §2 (Not started): the sports
-     centre gym and pool; the courts and pitch on The Green; jog and picnic; the
-     jump; bowling and the arcade; the cinema; the beach; rooftop events.
-     Placement goes to Lane 2 and buildings to Lane 10, through hand-backs.
+      centre gym and pool; the courts and pitch on The Green; jog and picnic; the
+      jump; bowling and the arcade; the cinema; the beach; rooftop events.
+      Placement goes to Lane 2 and buildings to Lane 10, through hand-backs.
   - [ ] 3a. Multiplayer roster (Not started): `joinActivity` and `leaveActivity`
         intents in `packages/shared/src/protocol.ts`, zod-checked on `PlaceRoom`,
         the server debiting from content prices and broadcasting seats taken.
@@ -7932,6 +7932,7 @@ through `apps/client/src/audio/bus.ts`.
 
 - [ ] [25 / Cloud A] `map/ui/CityMap` searchClear, levelButton; `map/ui/GoPanel` option; `map/ui/MapMarkers` marker; `map/ui/PlaceList` row; `map/ui/PlacePanel` nearRow
 - [ ] [25 / Cloud E] `screens/HomeScreen` hero, row; `screens/SettingsScreen` tab; `screens/SubHeader` back; `screens/den/DenRows` row ×3, option; `screens/pause/PauseCards` cardGo; `screens/pause/WayMap` wayRow; `shell/ScreenSheet` scrim
+- [ ] [25 / Cloud B Lane 24] Nosy, added with a6cfa434 (cap now 36): `copilot/Nosy` ×8, `copilot/NosyCards`, `copilot/NosyConfirm`, `copilot/NosyPrivacy`
 - [ ] [25] the original 8: `hud/StatusChip` ×2, `net/play/PlayNetBar` ×2, `hud/chat/NetSpeechLayer`, `ui/ActionTag`, `ui/Avatar`, `ui/PlayerListPanel`
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)

@@ -432,32 +432,28 @@ const FLAT_PORTALS: readonly ZonePortal[] =
  */
 const MONITOR_PACE = [1, 1.07, 0.94] as const;
 const MEND_EMITTERS: readonly ZoneEmitter[] = [
-  ...objectAt(THE_MEND.objects, 'hospital-bed').map(
-    (bed, index): ZoneEmitter => ({
-      id: `monitor-${bed.id}`,
-      sound: 'monitorBeep',
-      at: { x: bed.x, y: 1.1, z: bed.z },
-      cls: 'small',
-      gain: 0.8,
-      pulse: {
-        first: 0.4 + index * 0.53,
-        every: [
-          MEND_SOUND.beepEvery * (MONITOR_PACE[index % MONITOR_PACE.length] ?? 1),
-          MEND_SOUND.beepEvery * (MONITOR_PACE[index % MONITOR_PACE.length] ?? 1),
-        ],
-      },
-    }),
-  ),
-  ...objectAt(THE_MEND.objects, 'reception-desk').map(
-    (desk): ZoneEmitter => ({
-      id: `chime-${desk.id}`,
-      sound: 'callChime',
-      at: { x: desk.x, y: 2.2, z: desk.z },
-      cls: 'medium',
-      gain: 1.1,
-      pulse: { first: MEND_SOUND.chimeFirst, every: MEND_SOUND.chimeEvery },
-    }),
-  ),
+  ...objectAt(THE_MEND.objects, 'hospital-bed').map((bed, index): ZoneEmitter => ({
+    id: `monitor-${bed.id}`,
+    sound: 'monitorBeep',
+    at: { x: bed.x, y: 1.1, z: bed.z },
+    cls: 'small',
+    gain: 0.8,
+    pulse: {
+      first: 0.4 + index * 0.53,
+      every: [
+        MEND_SOUND.beepEvery * (MONITOR_PACE[index % MONITOR_PACE.length] ?? 1),
+        MEND_SOUND.beepEvery * (MONITOR_PACE[index % MONITOR_PACE.length] ?? 1),
+      ],
+    },
+  })),
+  ...objectAt(THE_MEND.objects, 'reception-desk').map((desk): ZoneEmitter => ({
+    id: `chime-${desk.id}`,
+    sound: 'callChime',
+    at: { x: desk.x, y: 2.2, z: desk.z },
+    cls: 'medium',
+    gain: 1.1,
+    pulse: { first: MEND_SOUND.chimeFirst, every: MEND_SOUND.chimeEvery },
+  })),
 ];
 
 /**

@@ -29,8 +29,7 @@ const USER_AGENT = 'roomate-asset-research/1.0';
 type Recipe = 'polyhaven-model' | 'polyhaven-material' | 'github-gltf';
 
 export type FetchPlan =
-  | { readonly recipe: Recipe }
-  | { readonly recipe: null; readonly refused: string };
+  { readonly recipe: Recipe } | { readonly recipe: null; readonly refused: string };
 
 const refused = (reason: string): FetchPlan => ({ recipe: null, refused: reason });
 

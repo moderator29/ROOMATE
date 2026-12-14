@@ -37,6 +37,12 @@ export type FloorKind = 'board' | 'tile';
  */
 export type RoomWarmth = 'warm' | 'cool';
 
+/** The interior kit's floor materials: `interior/styles.ts` says how each is laid. */
+export type FloorSurface = 'oak' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+
+/** The interior kit's styles: `interior/styles.ts`. */
+export type InteriorStyleId = 'modern-home' | 'clinical';
+
 /**
  * One room of any interior, named by a plain string.
  *
@@ -50,13 +56,24 @@ export interface InteriorRoomDef extends Rect {
   readonly floor: FloorKind;
   /** Left out, a room is warm. */
   readonly warmth?: RoomWarmth;
+  /**
+   * The floor's material on the interior kit, overriding what the style lays
+   * for this `floor` kind: porcelain in one bathroom, terrazzo in a hall.
+   * Read only when the interior has a `style`.
+   */
+  readonly surface?: FloorSurface;
 }
 
 export interface RoomDef extends InteriorRoomDef {
   readonly id: RoomId;
 }
 
-export type WallKind = 'exterior' | 'low';
+/**
+ * `exterior` is the shell and `partition` a full-height wall between rooms,
+ * both floor to ceiling. `low` is a true half-wall (a counter front, a
+ * parapet), never a wall between rooms: `docs/LANES.md`, full-height walls.
+ */
+export type WallKind = 'exterior' | 'partition' | 'low';
 
 export interface WallDef {
   readonly id: string;
@@ -66,6 +83,8 @@ export interface WallDef {
   /** Exterior walls are 2.6 m; low walls are drawn 1.1 m so the camera sees in. */
   readonly kind: WallKind;
   readonly thickness: number;
+  /** Painted in the style's feature colour rather than its wall colour. */
+  readonly feature?: boolean;
   /** Openings along the wall, as distances from `from`, for doors and arches. */
   readonly openings?: readonly { readonly at: number; readonly width: number }[];
 }
@@ -332,7 +351,30 @@ export type ObjectKind =
    * part of the game has to spell out; `messIdOf` reads it back and the
    * scene's builder map is exhaustive over `MessId` instead.
    */
-  | 'mess';
+  | 'mess'
+  /**
+   * The interior kit (`interior/kit.ts`): a big black-framed window with real
+   * glass, a ceiling fan, a wall-hung air conditioner and a flush ceiling
+   * light. The fan and the air conditioner cool a room when `powered`.
+   */
+  | 'glazing'
+  | 'ceiling-fan'
+  | 'air-con'
+  | 'ceiling-light'
+  /**
+   * The kit's home pieces (`interior/kit.ts`, `KIT_COLOURS`): window curtains
+   * on a ceiling track, the small things on a surface, the textiles, and the
+   * architecture of a home with a second floor or a pool.
+   */
+  | 'curtains'
+  | 'cable'
+  | 'charger'
+  | 'towel'
+  | 'throw'
+  | 'floor-lamp'
+  | 'floating-stair'
+  | 'pool-edge'
+  | 'glass-balustrade';
 
 export interface ObjectDef {
   readonly id: string;
@@ -358,6 +400,11 @@ export interface ObjectDef {
   readonly rotation: number;
   /** Whether a raccoon is stopped by it. */
   readonly solid: boolean;
+  /**
+   * Switched on: a TV showing a picture, a ceiling fan turning, the air
+   * conditioning running. Left out, off. Only appliances read it.
+   */
+  readonly powered?: boolean;
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
   /**
@@ -400,6 +447,11 @@ export interface WallFinish {
   readonly dado: number;
   /** Whether the lower band has vertical panel grooves. */
   readonly grooves: boolean;
+  /**
+   * The interior kit's plain wall: one plaster colour floor to ceiling with a
+   * slim skirting, and no dado rail or cornice.
+   */
+  readonly plain?: boolean;
   /** A bumper rail standing proud of the wall, at this height. */
   readonly bumper?: { readonly at: number; readonly colour: string };
   /** A thin coloured stripe along the wall: wayfinding, at this height. */
@@ -411,6 +463,11 @@ export interface InteriorDef {
   readonly name: string;
   /** Left out, the flat's own green panelled wainscot. */
   readonly finish?: WallFinish;
+  /**
+   * The interior kit's style: walls, trim, frames and floors from
+   * `interior/styles.ts`, full-height walls and ceilings. Wins over `finish`.
+   */
+  readonly style?: InteriorStyleId;
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;
@@ -425,6 +482,8 @@ export interface InteriorDef {
 export interface ApartmentDef {
   readonly id: string;
   readonly name: string;
+  /** The interior kit's style, as on `InteriorDef`. */
+  readonly style?: InteriorStyleId;
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;

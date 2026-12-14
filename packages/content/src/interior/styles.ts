@@ -1,0 +1,179 @@
+/**
+ * The interior kit's styles: what the walls, trim, window frames and floors
+ * of an interior are made of.
+ *
+ * Homes follow the ROOMATE architecture (`docs/BUILD-FLOW.md` ruling 1,
+ * `ref-modern-duplex-street.jpg`) carried inside: warm white plaster, a
+ * charcoal accent where the outside has its stone base, black-framed glass,
+ * oak underfoot and porcelain in the wet rooms. The clinic is the same
+ * family made for cleaning: pale walls, a timber-look feature panel, a
+ * bumper rail where a trolley would hit, and seamless vinyl.
+ *
+ * Every colour here is a new one for the scene only where it replaces an
+ * old one on the same surface, so the kit adds looks, not draw calls.
+ */
+
+import type { FloorKind, FloorSurface, InteriorStyleId, WallFinish } from '../apartment/types.js';
+import { KIT_COLOURS } from './kit.js';
+
+/** How a floor material is drawn: its colours, its pattern and its sheen. */
+export interface FloorSurfaceDef {
+  /** The mean colour. */
+  readonly base: string;
+  /** The darker colour the grain, the seams or the flecks are drawn in. */
+  readonly detail: string;
+  /**
+   * `planks`: boards with staggered end joints. `tiles`: square tiles in a
+   * grout. `flecks`: terrazzo. `cloud`: a trowelled or poured sheet.
+   */
+  readonly pattern: 'planks' | 'tiles' | 'flecks' | 'cloud';
+  /** One board's width and length, or one tile's side, in metres. */
+  readonly module: readonly [number, number];
+  /** How much the colour wanders board to board or across the sheet, 0..1. */
+  readonly variation: number;
+  /** 0 is a mirror, 1 is chalk. */
+  readonly roughness: number;
+}
+
+export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
+  oak: {
+    base: '#b58b5f',
+    detail: '#7d5a3a',
+    pattern: 'planks',
+    module: [0.19, 1.5],
+    variation: 0.14,
+    roughness: 0.55,
+  },
+  walnut: {
+    base: '#6f4b34',
+    detail: '#45291a',
+    pattern: 'planks',
+    module: [0.17, 1.2],
+    variation: 0.12,
+    roughness: 0.5,
+  },
+  porcelain: {
+    base: '#d6d2ca',
+    detail: '#aaa59b',
+    pattern: 'tiles',
+    module: [0.6, 0.6],
+    variation: 0.05,
+    roughness: 0.32,
+  },
+  terrazzo: {
+    base: '#d9d3c9',
+    detail: '#8e8578',
+    pattern: 'flecks',
+    module: [0.04, 0.04],
+    variation: 0.06,
+    roughness: 0.38,
+  },
+  concrete: {
+    base: '#a19e98',
+    detail: '#7f7c77',
+    pattern: 'cloud',
+    module: [1.6, 1.6],
+    variation: 0.1,
+    roughness: 0.62,
+  },
+  vinyl: {
+    base: '#cdd5d2',
+    detail: '#a9b4b0',
+    pattern: 'flecks',
+    module: [0.03, 0.03],
+    variation: 0.04,
+    roughness: 0.42,
+  },
+};
+
+export interface InteriorStyle {
+  readonly id: InteriorStyleId;
+  /** Plaster: every wall face that is not a feature wall. */
+  readonly wall: string;
+  /** The accent wall, for a wall marked `feature`. */
+  readonly feature: string;
+  /** Skirting and door linings. */
+  readonly trim: string;
+  /** Window frames and mullions. */
+  readonly frame: string;
+  /** Window curtains. */
+  readonly curtain: string;
+  /** Curtain tracks, rails and brackets. */
+  readonly metal: string;
+  /** The underside of the ceiling, and the slab seen in section. */
+  readonly ceiling: string;
+  /** What each `floor` kind is laid in, unless a room names its own `surface`. */
+  readonly floors: Readonly<Record<FloorKind, FloorSurface>>;
+  /** A bumper rail standing proud of the wall, where a trolley would hit. */
+  readonly bumper?: { readonly at: number; readonly colour: string };
+}
+
+export const INTERIOR_STYLES: Readonly<Record<InteriorStyleId, InteriorStyle>> = {
+  'modern-home': {
+    id: 'modern-home',
+    wall: '#ece6dc',
+    feature: '#3d4043',
+    trim: '#34373a',
+    frame: '#26282b',
+    curtain: '#e4dccd',
+    metal: '#3a3c3f',
+    ceiling: '#f2eee7',
+    floors: { board: 'oak', tile: 'porcelain' },
+  },
+  clinical: {
+    id: 'clinical',
+    wall: '#e9ecea',
+    feature: '#b38d64',
+    trim: '#9aa1a5',
+    frame: '#2b2e31',
+    curtain: '#cfe0db',
+    metal: '#9aa1a5',
+    ceiling: '#f4f5f3',
+    floors: { board: 'vinyl', tile: 'vinyl' },
+    bumper: { at: 0.92, colour: '#c3c9cc' },
+  },
+};
+
+/** The floor a room is laid in, on a style. */
+export function floorSurfaceOf(
+  style: InteriorStyle,
+  room: { readonly floor: FloorKind; readonly surface?: FloorSurface },
+): FloorSurface {
+  return room.surface ?? style.floors[room.floor];
+}
+
+/** A style's walls as a wall finish: one plaster colour, a slim skirting, no rail. */
+export function styleFinish(style: InteriorStyle, feature = false): WallFinish {
+  const plaster = feature ? style.feature : style.wall;
+  return {
+    lower: plaster,
+    upper: plaster,
+    trim: style.trim,
+    dado: 0,
+    grooves: false,
+    plain: true,
+    ...(style.bumper === undefined ? {} : { bumper: style.bumper }),
+  };
+}
+
+/**
+ * A per-interior recolouring: every part drawn in a key colour is drawn in
+ * its value instead. Prop builders keep one house palette; an interior's
+ * look comes from swapping it, so a studio and a villa can share every
+ * builder and still look like two homes.
+ */
+export type MaterialSwap = Readonly<Record<string, string>>;
+
+/** The colour a part is drawn in, through a swap. */
+export function swapColour(swap: MaterialSwap, colour: string): string {
+  return swap[colour] ?? colour;
+}
+
+/** What a kit style swaps by itself: its window frames, curtains and metal. */
+export function styleSwap(style: InteriorStyle): MaterialSwap {
+  return {
+    [KIT_COLOURS.frame]: style.frame,
+    [KIT_COLOURS.curtain]: style.curtain,
+    [KIT_COLOURS.metal]: style.metal,
+  };
+}

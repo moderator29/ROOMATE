@@ -2118,3 +2118,15 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **A shared machine rule.**
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
+- **The interior kit (Lane 7, 14 December night).**
+  - What: interiors on the kit set `style`. Every room-to-room wall is a full-height partition with a doorway. The camera cuts only the walls in front of the player's room, to a 0.16 m lip, and draws ceilings over the rooms behind. Floors are generated PBR textures. Windows are black-framed `glazing` that cuts through to the real outside. API: `docs/design/INTERIOR-KIT.md`.
+  - Why: the founder's high-gen ruling. Low dividers and flat colour read as a life-sim (his photo of the ward, 14 December).
+- **Comfort is a sim rule.**
+  - What: the hour's heat plus the room's warmth, minus powered fans and AC in the room, makes a room comfortable, stuffy or hot. Stuffy and hot drain energy and sanity a little faster. The numbers are in `content/interior/comfort.ts`.
+  - Why: fans and AC moved to Lane 7 with "the comfort logic". A fan has to do something, or it is set dressing.
+- **Material swap keyed on colour.**
+  - What: `Scenery` draws every part as `swap[colour] ?? colour`. The swap for an interior is its style's swap with the interior's own on top (`apps/client/src/scene/props/swap.ts`). So every PROPS and KIT_COLOURS hex is unique, held by a test. Seven shared pairs were nudged apart by a step the eye cannot see.
+  - Why: Cloud C's homes each need their own look from the same builders. Two unrelated things on one hex would recolour together. It costs Flat 3B seven more material batches (49 to 56).
+- **TVs are on by default.**
+  - What: a TV plays its programme unless `powered: false`.
+  - Why: a placed TV that is a blank slab reads as broken. Every home lane hit it.

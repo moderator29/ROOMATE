@@ -83,11 +83,11 @@ export const PROPS = {
   linenBlue: '#7f97c4',
   linenDeep: '#5d6fa0',
   /**
-   * Bathroom porcelain. Deliberately the same hex as `applianceWhite`: the
-   * flat shares one material per colour, so a near-duplicate costs a draw
-   * call and buys nothing the eye can see.
+   * Bathroom porcelain, a breath off `applianceWhite`. They were one hex to
+   * save a draw call, but an interior's material swap is keyed on colour,
+   * and a home that re-tiles its bathroom must not repaint its fridge.
    */
-  porcelain: '#f6f4ec',
+  porcelain: '#f4f2ea',
   tilePale: '#dfe3dc',
   water: '#9ec9d8',
   /** Cork pinboard and the card pinned to it. */
@@ -98,16 +98,16 @@ export const PROPS = {
    * the same reason porcelain does: four flags and three spines that each
    * invented a colour would be seven more draw calls.
    */
-  buntingA: '#cf5a44',
+  buntingA: '#d15c46',
   buntingB: '#f0a92b',
-  buntingC: '#4f9a4a',
-  buntingD: '#7f97c4',
-  bookA: '#c2614a',
-  bookB: '#5d6fa0',
-  bookC: '#f0a92b',
+  buntingC: '#529d4d',
+  buntingD: '#8199c6',
+  bookA: '#c4634c',
+  bookB: '#5f71a2',
+  bookC: '#f2ab2d',
   /** Curtains either side of a window, from references 04 and 25. */
   curtain: '#e5e0cc',
-  curtainBand: '#8fb57f',
+  curtainBand: '#9cbf8c',
   /** Balcony railing and the drying rack. */
   rail: '#6f7a6b',
   /** The gold of the wall sign, from the brand board. */

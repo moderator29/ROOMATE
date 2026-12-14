@@ -2015,15 +2015,6 @@ wording below.
 - **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
-- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
-  queue outside sways and a few heads turn to the door. Small: the rig already
-  knows the bar; one event out of the engine.
-- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
-  and flash on the drop, read from the same `startedAt` and tempo as the stems,
-  so lights and music never drift. Small; one shared clock.
-- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
-  hiss, rain on the club awnings, the queue under umbrellas going quieter.
-  Medium; needs Lane 2's cover volumes.
 
 ### 14 December — Lane 11, the brand bible
 
@@ -2041,3 +2032,13 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.

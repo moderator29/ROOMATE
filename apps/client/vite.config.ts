@@ -9,6 +9,15 @@ import { fileURLToPath } from 'node:url';
  * Vite 8 runs Rolldown, which accepts `manualChunks` only as a function.
  */
 function manualChunks(id: string): string | undefined {
+  /*
+   * The workspace packages in chunks of their own. Left to the bundler,
+   * they were folded into whichever game chunk used them first, and the
+   * title screen, which needs a few of their numbers, imported those game
+   * chunks whole: 944 KB of script before the first screen, against a
+   * 450 KB budget (`docs/perf/BUDGETS.md`).
+   */
+  if (/[/\\]packages[/\\](content|shared)[/\\]/.test(id)) return 'content';
+  if (/[/\\]packages[/\\](sim|world)[/\\]/.test(id)) return 'sim';
   if (!id.includes('node_modules')) return undefined;
   if (/node_modules[/\\](three|three-stdlib)[/\\]/.test(id)) return 'three';
   if (/node_modules[/\\](react|react-dom|scheduler)[/\\]/.test(id)) return 'react';

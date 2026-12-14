@@ -22,25 +22,25 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-14T22:27:24.427Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-14T22:51:26.299Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 3.3 MB as served, against 8.0 MB (3.5 MB uncompressed).
+**PASS**: 3.4 MB as served, against 8.0 MB (3.6 MB uncompressed).
 
-Script for the first screen: 944 KB as served, against 450 KB (over).
+Script for the first screen: 757 KB as served, against 450 KB (over).
 
 | Step | What happens | Files | As served | Uncompressed |
 | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | 26 | 1.8 MB | 2.0 MB |
+| Title | A new player opens the game: the title screen. | 35 | 1.6 MB | 1.8 MB |
 | Character studio | They go on to make their raccoon. | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B and the game draws. | 6 | 1.3 MB | 1.3 MB |
+| The flat | Made, they arrive in Flat 3B and the game draws. | 14 | 1.5 MB | 1.5 MB |
 
 | Kind | As served |
 | --- | ---: |
 | model | 1.8 MB |
-| script | 0.9 MB |
+| script | 1.0 MB |
 | image | 0.4 MB |
 | font | 0.2 MB |
-| style | 0.0 MB |
+| style | 0.1 MB |
 | document | 0.0 MB |
 | other | 0.0 MB |
 
@@ -51,15 +51,15 @@ The twelve largest files:
 | `/assets/raccoon/freeloader.glb` | 604 KB |
 | `/assets/raccoon/boss.glb` | 590 KB |
 | `/assets/raccoon/billpayer.glb` | 582 KB |
-| `/assets/FlatGame-DqdIGPIl.js` | 247 KB |
-| `/assets/WornItems-ipZCubxC.js` | 209 KB |
 | `/assets/three-BjMzyvtD.js` | 196 KB |
-| `/assets/HouseScene-Dxjlt1v5.js` | 123 KB |
-| `/assets/main-MLay1GSs.js` | 75 KB |
+| `/assets/content-BPbFtowB.js` | 195 KB |
+| `/assets/FlatGame-cRjjFQuU.js` | 147 KB |
 | `/assets/portraits/boss-body.png` | 69 KB |
+| `/assets/crossing-CO9uDUG4.js` | 68 KB |
+| `/assets/main-DYeX4_jH.js` | 65 KB |
+| `/assets/sim-bodDK6kj.js` | 59 KB |
 | `/assets/react-b9vXRZYF.js` | 58 KB |
-| `/fonts/nunito-400-latin.woff2` | 39 KB |
-| `/fonts/nunito-700-latin.woff2` | 39 KB |
+| `/assets/react-three-fiber.esm-Df1DjPDi.js` | 49 KB |
 
 ## Scenes
 

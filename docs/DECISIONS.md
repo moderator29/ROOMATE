@@ -2239,6 +2239,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
 
+## 14 December 2026, late night: the room owns the calendar (Lane 6)
+
+- **A room's sim calendar is anchored once and read from real time, never stepped.**
+  - What: `packages/sim/src/clock/calendar.ts` — `openCalendar(openedAtMs, start?)` and
+    `calendarAt(calendar, nowMs)`. `HouseRoom` opens one when the room opens (move-in day,
+    the content's start hour) and reads it for the box office and every ledger line it
+    stamps (vehicles used to be stamped day 0). It is published as `state.calendar`
+    (`day`, whole `minuteOfDay`), written only when the minute moves. `roomSimClock` is
+    gone; `nightTickets.ts` takes the clock it is handed.
+  - Why: a clock a client reports can be wound back. Reading anchor plus elapsed time means
+    a slow or skipped tick cannot lose or gain a minute, and real time that runs backwards
+    cannot rewind the day.
+  - Not yet: the calendar starts again when a room is recreated, and the client in a shared
+    flat still shows its own flat clock. Making the shared flat's HUD follow
+    `state.calendar`, and resuming a room from the host's saved day, are the next steps.
+
 ## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
 
 - **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**

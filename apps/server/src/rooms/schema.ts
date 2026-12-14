@@ -73,10 +73,23 @@ export class FridgeState extends Schema {
   @type('number') closesAt = 0;
 }
 
+/**
+ * The room's sim calendar, read from `calendarAt` once a tick and written
+ * only when the whole minute moves, so it costs a patch every sim minute.
+ */
+export class CalendarState extends Schema {
+  /** Day 1 is move-in day. */
+  @type('number') day = 0;
+  /** Whole minutes since midnight, 0 to 1439. */
+  @type('number') minuteOfDay = 0;
+}
+
 export class HouseState extends Schema {
   @type('string') code = '';
   /** The shared place this room is, or empty for a flat. */
   @type('string') area = '';
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
   @type(FridgeState) fridge = new FridgeState();
+  /** The one calendar this room judges dates by: tickets, ledger lines. */
+  @type(CalendarState) calendar = new CalendarState();
 }

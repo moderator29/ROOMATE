@@ -71,3 +71,4 @@ export * from './spin/index.js';
 export * from './travel/beats.js';
 export * from './humour.js';
 export * from './wardrobe/outfits.js';
+export * from './brands/index.js';

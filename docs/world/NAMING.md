@@ -95,7 +95,7 @@ corner — and a job is named after the work, never after who owns it.
 | **the Mend**        | Where a properly ill raccoon is seen and kept a day.                                    | A hospital, a clinic, a surgery   |
 | **the Tin Lantern** | A room over a shop, sticky floor, one good song.                                        | A club, a bar, a venue name       |
 | **the Watchhouse**  | A bench, a blanket and a cup of tea, after an incident.                                 | Any real force, station or agency |
-| **the Night Class** | Two evenings a week over the market hall, with an exam.                                 | A school, a college, a university |
+| **the Night Class** | The evening timetable of Ringtail Academy: two evenings a week, with an exam.           | A college, a university           |
 
 No institution in ROOMATE is a real one. A place a Spell happens at is
 invented, reads international, and is named for what it does.

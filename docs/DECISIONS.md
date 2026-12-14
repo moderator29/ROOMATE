@@ -1992,3 +1992,8 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec · Camera modes:** first-person eye view, third-person follow, close, wide, elevated, overhead with floor cutaway, orbit, photo. Saved per player. Touch: drag to look, pinch to zoom.
 - **14 Dec · Movement speeds:** slow walk, walk, brisk walk, jog, run; joystick pressure sets the pace on touch, Shift and Ctrl on keyboard. Animation always matches ground speed.
 - **14 Dec · The AI copilot needs a model provider key.** It is designed now and built once he provides a key through the secure form. The game works fully without it.
+- **14 Dec · School and airport designs ruled** (Lane 7, `docs/design/SCHOOL.md`, `docs/design/AIRPORT.md`). He asked for a real school with a gate, gateman, enrolment and exams, and a full airport journey with no visa. So:
+  - (a) the Night Class becomes Ringtail Academy's evening timetable (NAMING.md updated);
+  - (b) the student card is issued on enrolment, and Ringtail Academy Registry issues it;
+  - (c) boarding a flight needs only the resident card ("it's a world", no visa). The travel document becomes an optional Flyer card for online check-in and fast track;
+  - (d) a snowy region, Whitepine in the Northlands, joins the map, with Saltmere as the warm coast, so winter and summer both exist.

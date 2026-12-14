@@ -115,3 +115,15 @@ export const JOURNEY_TUNING = {
   /** A departure stays on the board this long after it has gone, in sim minutes. */
   departedShownMinutes: 1,
 } as const;
+
+/**
+ * Level crossings (`tailwayCrossingWindows`), in sim minutes: the barriers come
+ * down this long before a train's front reaches the crossing, and lift this
+ * long after its tail has cleared it.
+ */
+export const CROSSING_TUNING = {
+  warnMinutes: 1,
+  clearMinutes: 0.5,
+  /** One car and its gap, for how long a train takes to clear the road. */
+  carMetres: 20.4,
+} as const;

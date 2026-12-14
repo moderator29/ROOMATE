@@ -532,6 +532,36 @@ from that point along the kerb, a pace apart, and may time arrivals with
 `tailwayDeparturesAt(stopId, minute)`. Today it lists the Loop's seven kerbs; the other
 bus stops join as Lane 2 places them.
 
+### 11.5c Contract with Lane 37 (the seafront station and its level crossing, Cloud D)
+
+Lane 37 builds the seafront station and a level crossing as a new place on this
+network. It does not edit Lane 14's files; it sends adoption patches that Lane 14
+applies. The pure exports it builds on, all in `@roomate/sim` and `@roomate/content`,
+minutes absolute (day × 1440 + minute of day):
+
+| Need                     | Export                                                 | Returns                                                                                                                            |
+| ------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Timetable at the station | `tailwayCallsAt(stopId, from, to)`                     | Every call in the window: line, direction, day, trip, `arrives`, `departs`, `origin`, `terminus`, in time order                    |
+| Its board                | `tailwayDeparturesAt(stopId, minute, count)`           | The departure board's rows and the "resumes at" list (§6.4)                                                                        |
+| Its platforms            | `tailwayPlatformShow(line, stopId, direction, minute)` | Arrive, doors, board, close at the departure minute, leave (§6.3)                                                                  |
+| Trains passing           | `tailwayVehiclesOn(line, minute)`                      | Every vehicle: distance, point, heading, doors (§6.2)                                                                              |
+| The crossing's place     | `tailwayTrackDistanceAt(line, point)`                  | Distance along the track, and how far off it the point is                                                                          |
+| Barrier timing           | `tailwayCrossingWindows(line, distance, from, to)`     | Merged down/up windows: down `CROSSING_TUNING.warnMinutes` before a train's front arrives, up `clearMinutes` after its tail clears |
+| Barrier now              | `tailwayCrossingAt(line, distance, minute)`            | `down`, and the minute it next changes                                                                                             |
+| Registration check       | `tailwayNetworkProblems(stops, lines, districts)`      | Every problem as a sentence; empty when the patch is right                                                                         |
+
+**How a new station joins (the adoption patch):**
+
+1. Add a `TailwayStop` to `TAILWAY_STOPS` (`content/rail/network.ts`): id, name, kind
+   `station`, district, the entrance in city metres, zone, status and its line.
+2. If its district is new, add a `TAILWAY_DISTRICTS` row (centre and radius from Lane 2's
+   layout, and `place` once the district is a place in `SEED_PLACES`).
+3. Put its id in the serving line's `stops`, in order, and a `via(id)` point in that
+   line's `path` (with `y` for a viaduct), and give it `platforms`.
+4. Run `tailwayNetworkProblems`: it must return nothing. The boards, fares, planner and
+   the map registry (`tailwayNavStops`) then pick the station up with no other change;
+   it is drawn dimmed (listed) on the map until its district has a place.
+
 ### 11.6 Server (Lane 14 with the server lane)
 
 Intents, each zod-validated, decided on the server from the player's position and the

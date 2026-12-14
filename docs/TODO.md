@@ -676,6 +676,15 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       pavements (test `rail.test.ts`). Evidence: `tests/e2e/lane14-kerb-board.spec.ts`,
       `docs/screens/rail/street-kerb-{day,night}-*.jpg`. Riverside Central's own board
       reaches the real game when Lane 2 places the station.
+- [x] P1b. Interfaces for Lane 37's seafront station and level crossing (TRAIN.md
+      §11.5c): `tailwayCallsAt`, `tailwayTrackDistanceAt`, `tailwayCrossingWindows`,
+      `tailwayCrossingAt`, `tailwayNetworkProblems`, `CROSSING_TUNING` — **Tested**
+      (Lane 14, 14 Dec; `network.test.ts`). Also `TAILWAY_STOP_WAITS` for Lane 17
+      (§11.5b) and `planJourneys` taking the map's walk measure (Lane 15).
+- [ ] P1c. Station sound: hook `station-concourse` and `station-platform` with
+      `useSoundZone`; trains, board flaps, gates and ticket printers as emitters —
+      **Blocked** until Lane 16's zones reach `claude/cloud-a-city` (not on it at
+      4201b725).
 - [ ] P2. The ticket machine sheet: quote, buy through the wallet, the ticket held in
       Papers (sheet components by Cloud E's Lane 36; data, intents and wiring Lane 14)
       — **Not started**.

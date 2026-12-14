@@ -1,0 +1,9 @@
+{
+  "id": "ph-hdri-wide-street-01",
+  "kind": "hdri",
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/wide_street_01_1k.hdr",
+    "https://api.polyhaven.com/files/wide_street_01"
+  ],
+  "preview": "the tone-mapped JPG listed by the files endpoint, resized to 1200 px"
+}

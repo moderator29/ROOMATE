@@ -1,0 +1,39 @@
+{
+  "bytes": 547176,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Road012A"],
+  "textures": [
+    {
+      "name": "acg-road012a_orm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 145396
+    },
+    {
+      "name": "acg-road012a_colour",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 69648
+    },
+    {
+      "name": "acg-road012a_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 236624
+    }
+  ],
+  "textureBytes": 451668,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

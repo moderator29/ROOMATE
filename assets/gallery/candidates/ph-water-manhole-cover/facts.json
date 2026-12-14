@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.691, 0.068, 0.691],
   "min": [-0.345, -0.029, -0.345],
-  "max": [0.345, 0.039, 0.345]
+  "max": [0.345, 0.039, 0.345],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+    "https://api.polyhaven.com/files/water_manhole_cover"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts water_manhole_cover <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/water_manhole_cover.gltf ph-water-manhole-cover",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

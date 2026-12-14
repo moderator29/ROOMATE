@@ -1,0 +1,22 @@
+{
+  "id": "acg-grate001",
+  "file": "assets/gallery/candidates/acg-grate001/acg-grate001.glb",
+  "bytes": 530328,
+  "kind": "material",
+  "tileMetres": 0.65,
+  "previewTriangles": 4098,
+  "source": "Grate001",
+  "maps": [
+    "AmbientOcclusion",
+    "Color",
+    "Displacement",
+    "Metalness",
+    "NormalDX",
+    "NormalGL",
+    "Opacity",
+    "Roughness"
+  ],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Grate001_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Grate001 acg-grate001 0.65 <scratch>"
+}

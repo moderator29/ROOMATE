@@ -1,0 +1,43 @@
+{
+  "id": "ph-greenchair-01",
+  "file": "assets/gallery/candidates/ph-greenchair-01/ph-greenchair-01.glb",
+  "bytes": 365452,
+  "triangles": 4213,
+  "vertices": 2934,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "GreenChair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 125844
+    },
+    {
+      "name": "GreenChair_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53744
+    },
+    {
+      "name": "GreenChair_01_metallic-GreenChair_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64750
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.673, 1.059, 0.664],
+  "min": [-0.337, -0.001, -0.378],
+  "max": [0.336, 1.058, 0.286],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GreenChair_01/GreenChair_01_1k.gltf",
+    "https://api.polyhaven.com/files/GreenChair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts GreenChair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/GreenChair_01.gltf ph-greenchair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

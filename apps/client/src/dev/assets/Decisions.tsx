@@ -86,19 +86,28 @@ function Row({
             ? 'triangles not measured'
             : `${formatCount(asset.technical.triangles)} triangles`}
         </p>
-        <div className={styles.cardBadges}>
+        <div className={styles.compareBadges}>
           <LicenceBadge asset={asset} />
           <AccessMarks asset={asset} />
           {noFile !== null && <span className={styles.accessMark}>{noFile}</span>}
         </div>
         <p className={styles.decisionUse}>
           <strong>For:</strong> {asset.intendedUse}
-          {asset.replaces === null ? '' : ` Replaces: ${asset.replaces}`}
         </p>
+        {asset.replaces !== null && (
+          <p className={styles.decisionUse}>
+            <strong>Replaces:</strong> {asset.replaces}
+          </p>
+        )}
         <p className={styles.decisionUse}>
           <strong>{asset.decision.by ?? asset.addedBy} says:</strong>{' '}
           {asset.decision.why ?? 'No reason given.'}
         </p>
+        {asset.notes.map((note, index) => (
+          <p key={`${note.on}-${String(index)}`} className={styles.decisionNote}>
+            <strong>Note, {note.by}:</strong> {note.text}
+          </p>
+        ))}
       </div>
       <div className={styles.decisionRule}>
         <div className={styles.toolGroup} role="group" aria-label={`Ruling for ${asset.name}`}>

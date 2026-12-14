@@ -908,9 +908,9 @@
     display: none;
   }
 
-  /* The hour's colour already tints the HUD; the icon gives its room back,
-     and the day, which turns over once a sitting, waits in the phone. */
-  .chip .phaseIcon,
+  /* The day, which turns over once a sitting, waits in the phone. The sky
+     icon stays: the hour's colour tints the HUD, but nothing else says
+     whether it is raining. */
   .chip .clockDay {
     display: none;
   }

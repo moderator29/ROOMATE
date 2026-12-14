@@ -537,7 +537,7 @@ export type WeatherId = 'bright' | 'overcast' | 'rain';
  */
 export interface WeatherDef {
   readonly id: WeatherId;
-  /** Shown nowhere yet; the HUD lane can read it when it wants it. */
+  /** The sky in a word, on the HUD clock's label: right by day and by night. */
   readonly name: string;
   readonly weight: number;
   readonly sunScale: number;
@@ -559,7 +559,7 @@ export interface WeatherDef {
 export const WEATHERS: readonly WeatherDef[] = [
   {
     id: 'bright',
-    name: 'Bright',
+    name: 'Clear',
     weight: 52,
     sunScale: 1,
     hemisphereScale: 1,

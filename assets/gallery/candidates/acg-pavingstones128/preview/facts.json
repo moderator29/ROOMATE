@@ -1,0 +1,39 @@
+{
+  "bytes": 561540,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["PavingStones128"],
+  "textures": [
+    {
+      "name": "acg-pavingstones128_orm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81378
+    },
+    {
+      "name": "acg-pavingstones128_colour",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 169488
+    },
+    {
+      "name": "acg-pavingstones128_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 215122
+    }
+  ],
+  "textureBytes": 465988,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

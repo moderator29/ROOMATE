@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [0.135, 0.225, 0.131],
   "min": [-0.068, 0, -0.065],
-  "max": [0.068, 0.225, 0.066]
+  "max": [0.068, 0.225, 0.066],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/firehydrant.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_city_builder_bits/Assets/gltf/firehydrant.gltf kk-city-firehydrant",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

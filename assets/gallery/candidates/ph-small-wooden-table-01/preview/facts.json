@@ -1,0 +1,39 @@
+{
+  "bytes": 210936,
+  "triangles": 3410,
+  "vertices": 2249,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["small_wooden_table_01"],
+  "textures": [
+    {
+      "name": "small_wooden_table_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4590
+    },
+    {
+      "name": "small_wooden_table_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55542
+    },
+    {
+      "name": "small_wooden_table_01_metal-small_wooden_table_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56388
+    }
+  ],
+  "textureBytes": 116520,
+  "sizeMetres": [0.916, 0.533, 0.44],
+  "min": [-0.458, 0, -0.22],
+  "max": [0.458, 0.533, 0.22],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

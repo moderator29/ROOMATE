@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.483, 0.751, 0.486],
   "min": [-0.229, 0, -0.244],
-  "max": [0.254, 0.751, 0.242]
+  "max": [0.254, 0.751, 0.242],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bar_chair_round_01/bar_chair_round_01_1k.gltf",
+    "https://api.polyhaven.com/files/bar_chair_round_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts bar_chair_round_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/bar_chair_round_01.gltf ph-bar-chair-round-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

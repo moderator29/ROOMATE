@@ -854,6 +854,8 @@ export const SHELL_COPY = {
   'hud.roommates.mark.zzz': '{name} is out cold.',
   'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
+  /* The hour and the sky, beside the clock and under its icon. */
+  'hud.clock.sky': '{phase} · {weather}',
   /*
    * The player's own coins, named wherever a balance shows (Lane 9's R-19):
    * what the HUD's coin chip shows and a desk charges. The household's

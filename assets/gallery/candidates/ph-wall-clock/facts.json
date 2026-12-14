@@ -40,5 +40,11 @@
   "skins": 0,
   "size": [0.32, 0.32, 0.047],
   "min": [-0.16, -0.16, 0],
-  "max": [0.16, 0.16, 0.047]
+  "max": [0.16, 0.16, 0.047],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wall_clock/wall_clock_1k.gltf",
+    "https://api.polyhaven.com/files/wall_clock"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wall_clock <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wall_clock.gltf ph-wall-clock",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

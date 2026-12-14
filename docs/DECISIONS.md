@@ -2564,6 +2564,27 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+## 14 December 2026, late night: Lane 30, the vehicle collection programme
+
+- **L30-1. A model plays as a kind.**
+  - What: `packages/content/src/vehicle/collection.ts` holds the models a player buys (maker, name, segment, paints, anchors); each names the gameplay kind it drives as (`playsAs`). Until the garage record carries a model id, one model stands for a kind.
+  - Why: the sim, the wallet and the garage are tested and working on kinds. The founder's directive says not to replace working systems; adding a model must change nothing in `packages/sim`.
+- **L30-2. One runtime shape, and the mesh's source is one field.**
+  - What: every hero vehicle is a `BuiltVehicle` from `apps/client/src/world/vehicles/`, posed only through `poseVehicle`. A model's `source` is `stand-in` or `glb`; `adoptVehicle` turns a glb that follows the contract's node names into the same shape and reports what it could not find.
+  - Why: the main coordinator ruled that sourced, approved meshes replace procedural ones. The street, the seat and the showroom are written once, against the seam, and a swap touches no consumer.
+- **L30-3. The first proof runs on our own stand-in models.**
+  - What: a saloon for Halcyra, a superbike for Sabrecut and a retro scooter for Nippa, each drawn to its maker's design language, each inside Lane 23's budgets.
+  - Why: every Sketchfab download needs the founder's account, and the superbike and scooter slots have no approved candidate yet. The founder's step 5 (purchase, ride, park in the running game) could be proved now; waiting would have proved nothing.
+- **L30-4. Lane 23's vehicle budget file is the only budget table.**
+  - What: `packages/content/src/perf/vehicleBudgets.ts`. Lane 19's 16,000/4,000/800 and Lane 30's own first two-wheel figures are withdrawn; the tests import the file.
+  - Why: two tables is one too many. Approved by the main coordinator.
+- **L30-5. The contract continues in its own file until the branches meet.**
+  - What: `docs/design/VEHICLE-CONTRACT-LANE30.md` extends Lane 19's `VEHICLE-CONTRACT.md` under the same section numbers; Lane 30 does not edit Lane 19's file.
+  - Why: the draft arrives through the main coordinator's merge. Two edits of one new file on two machines is a conflict nobody needs.
+- **L30-6. A real maker's design is rejected however good the mesh.**
+  - What: candidates named by their creators as real vehicles (a 1976 scooter, a German hatchback, a 1989 road bicycle) are marked Rejected in the batch; ones that only resemble a type are flagged for the main coordinator to judge.
+  - Why: the founder's directive §3 and the standing rule of no real brands or likenesses.
+
 ## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
 
 - **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
@@ -2732,6 +2753,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **The admin screen is a lazy chunk.** Players never download it; the server refuses
   every staff call regardless of what the client draws.
 
+## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
+
+- **The register is a file, and the tools are the only writers.** `assets/gallery/register.json`
+  is validated by `packages/shared/src/assetRegister.ts` (not exported from the package index:
+  the game and the server never load it). Lanes add candidates through `assets/gallery/inbox/`
+  and `pnpm assets:ingest`; statuses move through `pnpm assets:status`. Reason: five lanes feed
+  it, and a rule kept in a tool and a guard cannot be skipped by a hand edit.
+- **Only `main-coordinator` approves, and the build enforces it.** Approved, Assigned,
+  Integrated and Tested and verified need `decision.approvedBy` to be `main-coordinator`;
+  `tools/guards/asset-register.test.ts` fails otherwise. This is a process control, not
+  authentication: anyone can type the name, and the history line records that they did.
+- **A conditional approval is not a status.** The main coordinator's "approve, on conditions"
+  is `decision.verdict: "conditional-approve"` with `decision.conditions`, and the status stays
+  Shortlisted. The intake refuses it by name. Reason: the pipeline's Approved must keep meaning
+  "may enter the game".
+- **The gallery page ships in no build.** `apps/client/assets.html` is not in the Vite input
+  map and its data is served by a plugin with `apply: 'serve'`, the same way the other
+  developer pages are kept out (6 December ruling). Checked on a production build.
+- **No new dependency.** Previews use Playwright, three and sharp; facts use glTF-Transform.
+  KTX2 encoding, the official glTF validator and Draco reading in Node each need one, and are
+  left to Lane 23's intake script or a later dated line.
+- **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
+  and the bookkeeping only (main coordinator's order, 14 December).
+
 ## 14 December 2026, late night: Lane 29, district nights and crowd walla
 
 - **14 Dec · Walla follows the crowd's own share, three tiers, outdoors and in.**
@@ -2801,6 +2846,36 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **One signal clock**: traffic asks Lane 21's `signalAt` what the heads show (`sim/transit/signals.ts` only finds the junctions and names them `junction:x:z`), with `signalSeconds(day, minute)` of the sim clock, so a car stops on the red a pole shows. A slow nose just over its line on a light that is not green holds there, short of the other street's lanes.
 - **Neat streets** (founder, 14 December): moving traffic peaks at 24 vehicles on the Row, not 40; parked cars 8 per 100 m of kerb, on an even pitch with no nudge, each facing the way the traffic beside it runs.
 - **14 Dec evening · The street's render pipeline, as built (Lane 2).** Tiers `low`/`mid`/`high` live in `packages/content/src/graphics.ts`; Settings' graphics choice picks one, and `auto` draws a small touch screen at `mid` and anything else at `high`. Out of doors the district batches are `MeshStandardMaterial`, lit by a fitted soft shadow map that follows the player (mid, high), a CC0 Poly Haven sky through PMREM at low strength (the sky image carries its own sun and at half strength flattened every shadow), AgX tone mapping, and height fog patched into three's exponential fog chunks. The post stack (`postprocessing` 6.39.6, `n8ao` 2.1.1, both pinned) runs on mid (bloom, grade, vignette, SMAA) and high (plus N8AO at half resolution). Surfaces are three CC0 ambientCG sets baked to 512 px KTX2 by `tools/textures/bake-surfaces.ts` with **`ktx2-encoder` 0.6.0 (MIT), a dev dependency only** — the KTX-Software binaries are not reachable from this machine — and streamed 1.2 s after the street mounts (about 1.3 MB; the 1.4 MB sky likewise). Ground wetness is one shared uniform: a little by day, damp at night, soaked in rain. Night adds 4 (mid) or 8 (high) real point lights that ride to the lamps nearest the player. The skyline is one instanced mesh of seeded towers round every district edge. Draw calls now count every pass when the post stack runs.
+
+## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
+
+The main coordinator's ruling, word for word:
+
+> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
+
+How it is recorded: every such candidate is a conditional approval in the register
+(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
+carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
+nothing reaches the game before the real approval.
+
+## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
+
+- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
+  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
+  source URL in facts.json) and in the same push delete the ones already added. Target the
+  gallery folder under 15 MB."
+- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
+  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
+  refills them from the source page the register records. Only Poly Haven's public API and
+  public GitHub repositories are fetched; a candidate that is paid or needs an account is
+  refused. The guard fails if a model is committed there or the folder passes 15 MB.
+- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
+  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
+- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
+  are and count toward the 15 MB.
+- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
+  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
+  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
 ## 14 December 2026, late night: Lane 29 on Lane 16's engine (one system)
 
@@ -2951,6 +3026,17 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **14 Dec · Story cues are written by us and played on CC0 instrument samples (D-S2).** Seven short loops, one per district, each its own instrument, key and tempo (`tools/audio/make-cues.ts`), rendered from Meta Open Sound's CC0 piano and guitars. Why: SOUND.md §10 wants original music; a CC0 music loop off a sample site cannot be checked for resemblance without a listen, and notes we wrote can.
 - **14 Dec · Engines are three families, chosen per vehicle kind.** Car, motorbike and bus (`ENGINE_SETS`, `ENGINE_OF_KIND`); a bicycle has none. The idle and drive loops are ambience-channel emitters, as the sound set's rule keeps loops off the effects channel.
 
+## 14 December 2026, late night: the gallery's preview policy (Cloud D coordinator)
+
+- **Shortlisted or decided** candidates keep four studio views and a close view at 800 px
+  `.webp`, 90 kB for the set. **Discovered-only** candidates keep one three-quarter view at
+  480 px, 15 kB. Reason: the gallery must stay under 15 MB in git and pictures were most of it.
+- Enforced by `pnpm assets:diet` and by the register guard, per candidate and in total.
+  `pnpm assets:preview` writes the five views inside the budget, including the booth's own
+  close view, so a separate close-crop tool is not needed.
+- Applied on the day: 119 candidates re-encoded or pruned, Lane 30's viewer captures
+  included; the folder went from 12.2 MB to 6.5 MB in git.
+
 ## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
 
 The main coordinator's ruling, word for word:
@@ -3040,9 +3126,18 @@ The founder's words: "stop all other session … push all works to working branc
 
 - **L17-7. One placement rule for rooms and streets** (main coordinator approved CITY-LIFE §12, 14 December). `seatFirst`, `standAt` and `hasRoom` in `packages/sim/src/ai/place/placement.ts`, read from `PEOPLE_PLACEMENT` (`indoor`, `outdoor`) in `packages/content/src/life/placement.ts`. `crowdPlan.ts` is now an adapter that only knows interiors; the street's posts use the outdoor row for how close another line's post may be. `CROWD_SPACING` and `CROWD.posts.clearShare` are retired. The name is `PEOPLE_PLACEMENT` because `PLACEMENT` already names the furniture grid.
 
+- **No paid assets for now; free only** (founder, 14 December night: "I don't have any money use free ones for now"). The five paid packs in `docs/design/ASSET-FOUNDER-LIST.md` are parked, not bought. Vehicles stay built in code; free assets come only from sources that need no account (CC0 sites such as Poly Haven, Kenney, Quaternius, ambientCG), each logged in `ASSETS.csv`. Sketchfab models wait until the founder decides whether to make a free ROOMATE account himself; we never sign up for him and never automate downloads from a signed-in site.
+  - Why: his word, and the game must not depend on a purchase. Nothing on the street is blocked: every vehicle and prop already has a code-built version.
+
 ## 14 December 2026, night: Systems, merging Cloud C onto integration
 
 - **Every icon goes through `ui/icons`.** What: the shell, map and nightlife icon doors now re-export Lane 25's family, and every screen that imported `lucide-react` directly imports the family. Why: one icon set at one grid and stroke (CLAUDE.md §6); the doors were built to make this a one-line move.
 - **Sound: Lane 16's rules, Lane 29's recordings.** What: a bed's gain is gain × drive × phase × input × window × wind band × people band, with `share` scaling the people near the ear for a room's walla. Lane 29's walla drives and tier table, its own footstep table and `toneWind` are gone; its pads fill `STEPS`, which gains `tarmac` so the road and the pavement still sound apart; `ac-hum` is the sourced recording under the synthesised id. Why: the standing rulings (D-S13, Lane 16's round 4 feet rule).
 - **A home built ahead of its district is open.** What: the registry lists everything in a listed district except a place whose own status is open. Only Lane 26's three showcase homes are such places today. Why: Studio 12A, the Glasshouse and Number 4 are playable before Tower Quay and Larkhill are built, and the Go sheet must offer them; the districts themselves stay listed.
 - **One builder per prop kind.** What: `pool`, `lounger` and `parasol` draw with Lane 27's builders; Lane 2's copies are removed. Why: the same kind drawn two ways in two homes is two looks for one object.
+
+- **Comedy is the identity of ROOMATE** (founder, 14 December night: the 130-scenario comedy library, `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`). Built as one engine, the **bit**, designed in `docs/design/COMEDY.md`: a staged scene with a want, a catch, a five-way choice (own it, excuse, blame, bolt, make amends), reactions picked per personality from who is in the room, a real ripple (needs, the real ledger, landlord patience, relationships) and a flat memory that brings it back on later days. Built in four waves; Wave 1 is the kitchen at 3am and the flat's own week. All three agents put it first after their in-flight job.
+  - Why: his words, "we want ROOMATE to be remembered for its humour", "not a collection of static dialogue cards". A bit is staged in 3D first; words come second.
+- **The Boss Lady moves into Flat 3B; the Boss stays.** Two self-appointed heads of one flat is the library's best comedy engine, and "Who appointed you?" lands hardest aimed at him. She is built from our raccoon body with the wardrobe system (glasses on a chain, cardigan, clipboard, whistle) until a sheet he approves goes through Meshy (one model, inside the standing raise, logged first). The approved T-poses are untouched.
+- **The dog belongs to the Freeloader** (the library's "irresponsible owner"). A-069 stands: a real dog on four legs. If no CC0 animated dog can be had without an account, World builds one in code.
+- **Comedy guardrails.** A bit may cause a real economy event, never announce one that did not happen. Crime is always caught and never pays: slapstick, no weapons, no real-world method, police polite. Jokes about the situation, never about what men or women are like. Built to survive translation.

@@ -46,9 +46,17 @@
         side: { dir: [1, 0.14, 0], up: [0, 1, 0] },
         'three-quarter': { dir: [0.74, 0.46, 0.9], up: [0, 1, 0] },
         top: { dir: [0, 1, 0.0001], up: [0, 0, -1] },
+        /* Half the distance, aimed a little above the middle: materials and edges. */
+        close: { dir: [0.74, 0.46, 0.9], up: [0, 1, 0], zoom: 0.5, lift: 0.12 },
+        /* The candidate at its true size next to a real raccoon: the scale check. */
+        'beside-raccoon': { dir: [0.5, 0.3, 1], up: [0, 1, 0], companion: true },
       };
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.shadowMap.enabled = true;
@@ -56,7 +64,8 @@
       document.body.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(BACKDROP);
+      const backdrop = new THREE.Color(BACKDROP);
+      scene.background = backdrop;
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environmentIntensity = 1;
@@ -88,6 +97,32 @@
           .detectSupport(renderer),
       );
 
+      /* The raccoon the candidate is measured against: the game's own model, in its idle pose. */
+      let raccoon = null;
+      async function loadRaccoon(url) {
+        const gltf = await loader.loadAsync(url);
+        raccoon = gltf.scene;
+        const idle = gltf.animations.find((clip) => clip.name === 'idle') ?? gltf.animations[0];
+        if (idle) {
+          const mixer = new THREE.AnimationMixer(raccoon);
+          mixer.clipAction(idle).play();
+          mixer.setTime(0.4);
+        }
+        raccoon.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+            node.frustumCulled = false;
+          }
+        });
+        raccoon.visible = false;
+        scene.add(raccoon);
+        raccoon.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(raccoon, true);
+        return { height: box.max.y - box.min.y };
+      }
+
+      const subjectBox = new THREE.Box3();
       let subject = null;
       const centre = new THREE.Vector3();
       let radius = 1;
@@ -107,7 +142,7 @@
         });
         scene.add(subject);
         subject.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(subject, true);
+        const box = subjectBox.setFromObject(subject, true);
         const size = box.getSize(new THREE.Vector3());
         box.getCenter(centre);
         radius = Math.max(size.length() / 2, 0.001);
@@ -133,24 +168,57 @@
         return { size: size.toArray(), min: box.min.toArray(), max: box.max.toArray() };
       }
 
-      function shot(view, pixels) {
+      /* `transparent` drops the backdrop for a game thumbnail; the ground shadow stays. */
+      function shot(view, pixels, transparent = false) {
         const spec = VIEWS[view];
         if (!spec || !subject) throw new Error(`No view called ${view}, or nothing loaded.`);
+        const withRaccoon = spec.companion === true && raccoon !== null;
+        if (spec.companion === true && raccoon === null) {
+          throw new Error('The raccoon model was not loaded.');
+        }
+        if (raccoon) raccoon.visible = withRaccoon;
+        // Framing: the candidate alone, or the candidate and the raccoon standing past its
+        // front right corner, on the same ground.
+        const framed = subjectBox.clone();
+        if (withRaccoon) {
+          const gap = Math.max(0.3, (subjectBox.max.x - subjectBox.min.x) * 0.1);
+          raccoon.position.set(subjectBox.max.x + gap + 0.35, subjectBox.min.y, subjectBox.max.z);
+          raccoon.updateMatrixWorld(true);
+          framed.union(new THREE.Box3().setFromObject(raccoon, true));
+        }
+        const centre = framed.getCenter(new THREE.Vector3());
+        const radius = Math.max(framed.getSize(new THREE.Vector3()).length() / 2, 0.001);
+        if (withRaccoon) {
+          const reach = radius * 1.8;
+          key.target.position.copy(centre);
+          Object.assign(key.shadow.camera, {
+            left: -reach,
+            right: reach,
+            top: reach,
+            bottom: -reach,
+          });
+          key.shadow.camera.updateProjectionMatrix();
+        }
+        scene.background = transparent ? null : backdrop;
+        renderer.setClearColor(0x000000, transparent ? 0 : 1);
         renderer.setPixelRatio(1);
         renderer.setSize(pixels, pixels, true);
-        const distance = (radius / Math.sin(THREE.MathUtils.degToRad(FOV / 2))) * 1.06;
+        const distance =
+          (radius / Math.sin(THREE.MathUtils.degToRad(FOV / 2))) * 1.06 * (spec.zoom ?? 1);
         const dir = new THREE.Vector3(...spec.dir).normalize();
-        camera.position.copy(centre).addScaledVector(dir, distance);
+        const aim = centre.clone();
+        aim.y += radius * (spec.lift ?? 0);
+        camera.position.copy(aim).addScaledVector(dir, distance);
         camera.up.set(...spec.up);
         camera.near = distance / 100;
         camera.far = distance * 10;
-        camera.lookAt(centre);
+        camera.lookAt(aim);
         camera.updateProjectionMatrix();
         renderer.render(scene, camera);
         return renderer.domElement.toDataURL('image/png');
       }
 
-      window.assetBooth = { load, shot, views: Object.keys(VIEWS) };
+      window.assetBooth = { load, loadRaccoon, shot, views: Object.keys(VIEWS) };
     </script>
   </body>
 </html>

@@ -1,0 +1,40 @@
+{
+  "model": "halcyra-solace",
+  "size": "844x390",
+  "onFoot": {
+    "drawCalls": 44,
+    "triangles": 453780,
+    "x": -22.274131221334464,
+    "z": 22.189688484743062,
+    "speed": 0,
+    "parked": false
+  },
+  "seated": {
+    "drawCalls": 45,
+    "triangles": 458055,
+    "x": -22.520030474103987,
+    "z": 20.6,
+    "speed": 0,
+    "parked": true
+  },
+  "moving": {
+    "drawCalls": 45,
+    "triangles": 460665,
+    "x": -23.148291025848856,
+    "z": 20.60066546825335,
+    "speed": 2.157988602034616,
+    "parked": false
+  },
+  "stopped": {
+    "drawCalls": 45,
+    "triangles": 463390,
+    "x": -27.06033394460402,
+    "z": 20.554009019258185,
+    "speed": 0,
+    "parked": true
+  },
+  "after": {
+    "x": -27.551021697615607,
+    "z": 22.584606352321646
+  }
+}

@@ -2019,3 +2019,10 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec 19:00 · Neutral interface base.** The master directive asks for a black, charcoal and white UI with the world supplying the colour. This supersedes the purple-surface and gold-accent rule. Place colour from the 17:25 theme layer stays as the accent layer only. Gold is kept for things earned; purple is kept in the logo and loading identity only. The identity boards in `docs/refs/identity/` are superseded for UI surfaces.
 - **14 Dec 19:00 · The ground is a hero asset.** Asphalt, paving, kerbs, drains, road paint and plazas are built and textured first, as part of Lane 2's pipeline work.
 - **14 Dec 19:00 · A recommendations agent again.** The directive asks for a recommendations agent whose active queue is reset to the new standard. Lane 7 stays on people at work and interiors, so a ninth lane, **Lane 9 (recommendations and research)**, is started. It writes docs only: it archives superseded ideas, reviews the research library in the prompt, and keeps a ranked queue. Lanes 1–8 keep their roles; the directive's "seven agents" maps onto them.
+- **14 Dec 19:40 · Render foundation approved** (Lane 9 R-01, `docs/RESEARCH.md`). The founder's quality bar requires these, so:
+  - The 5 December "no HDRI" ruling is reversed for the world: CC0 HDRIs from Poly Haven, for day, overcast, sunset and night.
+  - KTX2 is adopted for world textures, streamed after first load.
+  - `postprocessing` and `n8ao` may be added by Lane 2, pinned and with a bundle-size note, used only on mid and high tiers.
+  - The draw-call budget is re-measured per tier by a cost harness, not assumed.
+  - Quaternius assets are used only from packs whose own page says CC0. The paid tier waits for the founder.
+  - Hero cars may use Meshy (Lane 3 spends, within the +500 allowance, logged first).

@@ -1,0 +1,767 @@
+{
+  "measuredAt": "2026-12-14T18:08:31.868Z",
+  "viewport": "844x390 at 1x",
+  "server": "Vite dev server, Chromium with SwiftShader (software GL, no GPU)",
+  "scenes": [
+    {
+      "id": "flat",
+      "label": "Flat 3B, the opening",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 4,
+        "textureBytes": 19922943,
+        "shadowMapBytes": 33554432,
+        "geometries": 37,
+        "geometryBytes": 6432434,
+        "materials": 35,
+        "meshes": 37,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 3,
+        "lights": 3,
+        "shadowLights": 1,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 20242,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 11256,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10321,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10285,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 9908,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 460,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 300,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 42,
+        "triangles": 146660,
+        "passes": 1,
+        "mainThreadMsMean": 27.19,
+        "mainThreadMsP95": 39.5,
+        "gpuTextures": 10,
+        "gpuGeometries": 30,
+        "programs": 14,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 286665431
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "street-day",
+      "label": "Market Row by the corner shop, 11:00",
+      "kind": "outdoor",
+      "tier": "mid",
+      "measured": {
+        "textures": 11,
+        "textureBytes": 25515346,
+        "shadowMapBytes": 0,
+        "geometries": 26,
+        "geometryBytes": 5428292,
+        "materials": 28,
+        "meshes": 33,
+        "instancedMeshes": 15,
+        "instances": 10966,
+        "skinnedMeshes": 11,
+        "lights": 3,
+        "shadowLights": 0,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 137192,
+            "copies": 3118
+          },
+          {
+            "label": "Mesh",
+            "triangles": 55680,
+            "copies": 464
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31356,
+            "copies": 2613
+          },
+          {
+            "label": "Mesh",
+            "triangles": 29196,
+            "copies": 2433
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10508,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10497,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 34,
+        "triangles": 456262,
+        "passes": 1,
+        "mainThreadMsMean": 146.01,
+        "mainThreadMsP95": 211.5,
+        "gpuTextures": 32,
+        "gpuGeometries": 27,
+        "programs": 18,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 219362892
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "street-night",
+      "label": "Market Row by the corner shop, 22:00",
+      "kind": "outdoor",
+      "tier": "mid",
+      "measured": {
+        "textures": 8,
+        "textureBytes": 21321043,
+        "shadowMapBytes": 0,
+        "geometries": 24,
+        "geometryBytes": 4805894,
+        "materials": 23,
+        "meshes": 28,
+        "instancedMeshes": 17,
+        "instances": 12478,
+        "skinnedMeshes": 4,
+        "lights": 3,
+        "shadowLights": 0,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 137192,
+            "copies": 3118
+          },
+          {
+            "label": "Mesh",
+            "triangles": 55680,
+            "copies": 464
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31356,
+            "copies": 2613
+          },
+          {
+            "label": "Mesh",
+            "triangles": 29196,
+            "copies": 2433
+          },
+          {
+            "label": "Mesh",
+            "triangles": 15888,
+            "copies": 1324
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10508,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 29,
+        "triangles": 389985,
+        "passes": 1,
+        "mainThreadMsMean": 48.06,
+        "mainThreadMsP95": 79.4,
+        "gpuTextures": 19,
+        "gpuGeometries": 25,
+        "programs": 20,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 191178738
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "market-hall",
+      "label": "Market Row from the market hall, 11:00",
+      "kind": "outdoor",
+      "tier": "mid",
+      "measured": {
+        "textures": 12,
+        "textureBytes": 26913447,
+        "shadowMapBytes": 0,
+        "geometries": 22,
+        "geometryBytes": 3061976,
+        "materials": 23,
+        "meshes": 28,
+        "instancedMeshes": 15,
+        "instances": 10396,
+        "skinnedMeshes": 11,
+        "lights": 3,
+        "shadowLights": 0,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 127776,
+            "copies": 2904
+          },
+          {
+            "label": "Mesh",
+            "triangles": 55680,
+            "copies": 464
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31900,
+            "copies": 29
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31356,
+            "copies": 2613
+          },
+          {
+            "label": "Mesh",
+            "triangles": 24492,
+            "copies": 2041
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10566,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10508,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 30,
+        "triangles": 447605,
+        "passes": 1,
+        "mainThreadMsMean": 145.19,
+        "mainThreadMsP95": 213.2,
+        "gpuTextures": 37,
+        "gpuGeometries": 25,
+        "programs": 15,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 323041675
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "square",
+      "label": "Fairlight Square, 13:00",
+      "kind": "outdoor",
+      "tier": "mid",
+      "measured": {
+        "textures": 5,
+        "textureBytes": 17126740,
+        "shadowMapBytes": 0,
+        "geometries": 20,
+        "geometryBytes": 3880222,
+        "materials": 18,
+        "meshes": 23,
+        "instancedMeshes": 15,
+        "instances": 10040,
+        "skinnedMeshes": 1,
+        "lights": 3,
+        "shadowLights": 0,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 122408,
+            "copies": 2782
+          },
+          {
+            "label": "Mesh",
+            "triangles": 45600,
+            "copies": 380
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31356,
+            "copies": 2613
+          },
+          {
+            "label": "Mesh",
+            "triangles": 23472,
+            "copies": 1956
+          },
+          {
+            "label": "Mesh",
+            "triangles": 11440,
+            "copies": 220
+          },
+          {
+            "label": "Mesh",
+            "triangles": 10560,
+            "copies": 220
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 9832,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 22,
+        "triangles": 306223,
+        "passes": 1,
+        "mainThreadMsMean": 53.61,
+        "mainThreadMsP95": 85.2,
+        "gpuTextures": 10,
+        "gpuGeometries": 20,
+        "programs": 16,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 164746085
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "mend-front",
+      "label": "The Mend from the street, 13:00",
+      "kind": "outdoor",
+      "tier": "mid",
+      "measured": {
+        "textures": 6,
+        "textureBytes": 18524841,
+        "shadowMapBytes": 0,
+        "geometries": 21,
+        "geometryBytes": 4157582,
+        "materials": 20,
+        "meshes": 25,
+        "instancedMeshes": 15,
+        "instances": 10422,
+        "skinnedMeshes": 3,
+        "lights": 3,
+        "shadowLights": 0,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 134772,
+            "copies": 3063
+          },
+          {
+            "label": "Mesh",
+            "triangles": 55200,
+            "copies": 460
+          },
+          {
+            "label": "Mesh",
+            "triangles": 31356,
+            "copies": 2613
+          },
+          {
+            "label": "Mesh",
+            "triangles": 23196,
+            "copies": 1933
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10444,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10444,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 9860,
+            "copies": 493
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 22,
+        "triangles": 330233,
+        "passes": 1,
+        "mainThreadMsMean": 145.6,
+        "mainThreadMsP95": 271.6,
+        "gpuTextures": 14,
+        "gpuGeometries": 18,
+        "programs": 15,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 144219583
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "mend-desk",
+      "label": "The Mend, front desk",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 13,
+        "textureBytes": 70254588,
+        "shadowMapBytes": 33554432,
+        "geometries": 20,
+        "geometryBytes": 7312136,
+        "materials": 20,
+        "meshes": 22,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 14,
+        "lights": 3,
+        "shadowLights": 1,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 18490,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10566,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10473,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 34,
+        "triangles": 303141,
+        "passes": 1,
+        "mainThreadMsMean": 10.88,
+        "mainThreadMsP95": 15.8,
+        "gpuTextures": 26,
+        "gpuGeometries": 27,
+        "programs": 10,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 253023550
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "mend-ward",
+      "label": "The Mend, the ward",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 13,
+        "textureBytes": 70254588,
+        "shadowMapBytes": 33554432,
+        "geometries": 20,
+        "geometryBytes": 7312136,
+        "materials": 20,
+        "meshes": 22,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 14,
+        "lights": 3,
+        "shadowLights": 1,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 18490,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10566,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10498,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10473,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 39,
+        "triangles": 354430,
+        "passes": 1,
+        "mainThreadMsMean": 11.59,
+        "mainThreadMsP95": 18.8,
+        "gpuTextures": 30,
+        "gpuGeometries": 27,
+        "programs": 10,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 256797699
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "long-night",
+      "label": "The Long Night, inside",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 2,
+        "textureBytes": 8738133,
+        "shadowMapBytes": 33554432,
+        "geometries": 11,
+        "geometryBytes": 4486190,
+        "materials": 9,
+        "meshes": 11,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 1,
+        "lights": 3,
+        "shadowLights": 1,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 18208,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 10452,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 1600,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 816,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 756,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 72,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 28,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 15,
+        "triangles": 83160,
+        "passes": 1,
+        "mainThreadMsMean": 8.43,
+        "mainThreadMsP95": 15.6,
+        "gpuTextures": 6,
+        "gpuGeometries": 22,
+        "programs": 12,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 141112308
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "grocer",
+      "label": "The grocer, at the counter",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 2,
+        "textureBytes": 8738133,
+        "shadowMapBytes": 33554432,
+        "geometries": 12,
+        "geometryBytes": 3214142,
+        "materials": 10,
+        "meshes": 11,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 1,
+        "lights": 3,
+        "shadowLights": 1,
+        "heaviest": [
+          {
+            "label": "Mesh",
+            "triangles": 10540,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 10200,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 968,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 456,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 80,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 28,
+            "copies": 1
+          },
+          {
+            "label": "Mesh",
+            "triangles": 28,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 15,
+        "triangles": 64892,
+        "passes": 1,
+        "mainThreadMsMean": 6.11,
+        "mainThreadMsP95": 13,
+        "gpuTextures": 6,
+        "gpuGeometries": 19,
+        "programs": 11,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 190837293
+      },
+      "failure": null,
+      "errors": []
+    }
+  ]
+}

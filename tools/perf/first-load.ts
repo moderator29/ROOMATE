@@ -1,0 +1,199 @@
+/**
+ * The first-load test: what a new player downloads before playing.
+ *
+ *   tools/dev/heavy.sh pnpm build:client
+ *   tools/dev/heavy.sh pnpm perf:first-load
+ *
+ * Serves the production build with `vite preview` (or uses `--base-url`),
+ * opens it in a fresh headless Chromium with an empty cache and service
+ * workers blocked, and walks a new player's first session in one tab: the
+ * title screen, the character studio, then the flat. Every response is
+ * counted once, from the DevTools protocol; a file the cache answers on a
+ * later step costs nothing, as it would on a phone.
+ *
+ * Two sizes per file: what the preview server sent (it never compresses)
+ * and what a compressing host serves, which is brotli for text and the file
+ * itself for media. The budget (`FIRST_LOAD_BUDGET`, 8 MB, CLAUDE.md §9) is
+ * held against the second. Exit 1 when over.
+ *
+ * Writes `docs/perf/first-load.json` and refreshes `docs/perf/BUDGETS.md`.
+ */
+
+import { brotliCompressSync, constants } from 'node:zlib';
+import { existsSync } from 'node:fs';
+import { devices, type CDPSession, type Page } from '@playwright/test';
+import { flag, launch, seedScript, serve, type Served } from './browser.ts';
+import { compressible, judgeFirstLoad, kindOf, type FirstLoadFile, type LoadedFile, type LoadStep } from './report.ts';
+import { DIST, writeFirstLoad } from './files.ts';
+
+interface Pending {
+  url: string;
+  mimeType: string;
+  cached: boolean;
+}
+
+class Recorder {
+  private readonly pending = new Map<string, Pending>();
+  private readonly inFlight = new Set<string>();
+  private files: LoadedFile[] = [];
+  private bodies: Promise<void>[] = [];
+  lastActivity = Date.now();
+
+  constructor(private readonly cdp: CDPSession) {
+    cdp.on('Network.requestWillBeSent', (event) => {
+      this.inFlight.add(event.requestId);
+      this.lastActivity = Date.now();
+    });
+    cdp.on('Network.responseReceived', (event) => {
+      const { response } = event;
+      this.pending.set(event.requestId, {
+        url: response.url,
+        mimeType: response.mimeType,
+        cached:
+          response.fromDiskCache === true ||
+          response.fromServiceWorker === true ||
+          response.fromPrefetchCache === true ||
+          response.status === 304,
+      });
+    });
+    cdp.on('Network.loadingFailed', (event) => {
+      this.inFlight.delete(event.requestId);
+      this.pending.delete(event.requestId);
+      this.lastActivity = Date.now();
+    });
+    cdp.on('Network.loadingFinished', (event) => {
+      this.inFlight.delete(event.requestId);
+      this.lastActivity = Date.now();
+      const seen = this.pending.get(event.requestId);
+      this.pending.delete(event.requestId);
+      if (seen === undefined || seen.cached || !/^https?:/.test(seen.url)) return;
+      const kind = kindOf(seen.url, seen.mimeType);
+      const wireBytes = event.encodedDataLength;
+      if (!compressible(seen.url, kind)) {
+        this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind });
+        return;
+      }
+      this.bodies.push(
+        this.cdp
+          .send('Network.getResponseBody', { requestId: event.requestId })
+          .then((body) => {
+            const raw = Buffer.from(body.body, body.base64Encoded ? 'base64' : 'utf8');
+            const brotli = brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } });
+            this.files.push({ url: seen.url, wireBytes, servedBytes: Math.min(brotli.byteLength, raw.byteLength), kind });
+          })
+          .catch(() => {
+            this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind });
+          }),
+      );
+    });
+  }
+
+  /** Waits until nothing has been asked for or answered for `quietMs`. */
+  async settle(quietMs: number, timeoutMs: number): Promise<void> {
+    const until = Date.now() + timeoutMs;
+    while (Date.now() < until) {
+      if (this.inFlight.size === 0 && Date.now() - this.lastActivity >= quietMs) break;
+      await new Promise((done) => setTimeout(done, 250));
+    }
+    await Promise.all(this.bodies);
+  }
+
+  /** The files finished since the last call. */
+  async take(): Promise<LoadedFile[]> {
+    await Promise.all(this.bodies);
+    const taken = this.files;
+    this.files = [];
+    this.bodies = [];
+    return taken;
+  }
+}
+
+const QUIET_MS = 3_000;
+const STEP_TIMEOUT_MS = 90_000;
+
+async function step(
+  recorder: Recorder,
+  name: string,
+  description: string,
+  act: () => Promise<void>,
+): Promise<LoadStep> {
+  await act();
+  /* The quiet window starts at the action, not at the last step's final response. */
+  recorder.lastActivity = Date.now();
+  await recorder.settle(QUIET_MS, STEP_TIMEOUT_MS);
+  return { name, description, files: await recorder.take() };
+}
+
+async function visible(page: Page, selector: string): Promise<void> {
+  await page.waitForSelector(selector, { timeout: STEP_TIMEOUT_MS });
+}
+
+async function main(): Promise<void> {
+  const port = Number(flag('port') ?? '51823');
+  const given = flag('base-url');
+  if (given === undefined && !existsSync(`${DIST}/index.html`)) {
+    throw new Error('No production build: run `pnpm build:client` first.');
+  }
+  const served: Served =
+    given === undefined ? await serve('preview', port) : { baseUrl: given.replace(/\/$/, ''), stop: () => undefined };
+  const browser = await launch();
+  try {
+    const viewport = { width: 844, height: 390 };
+    const context = await browser.newContext({
+      ...devices['Pixel 7'],
+      viewport,
+      serviceWorkers: 'block',
+      baseURL: served.baseUrl,
+    });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable');
+    const recorder = new Recorder(cdp);
+
+    const steps: LoadStep[] = [];
+    steps.push(
+      await step(recorder, 'Title', 'A new player opens the game: the title screen.', async () => {
+        await page.goto('/');
+        await visible(page, 'body');
+      }),
+    );
+    steps.push(
+      await step(recorder, 'Character studio', 'They go on to make their raccoon.', async () => {
+        /* A string, because this package is compiled without the DOM's types. */
+        await page.evaluate("window.location.hash = '#create'");
+      }),
+    );
+    steps.push(
+      await step(recorder, 'The flat', 'Made, they arrive in Flat 3B and the game draws.', async () => {
+        await page.addInitScript(seedScript('medium'));
+        await page.goto('/#play');
+        await visible(page, 'canvas');
+      }),
+    );
+
+    const load: FirstLoadFile = {
+      measuredAt: new Date().toISOString(),
+      viewport: `${viewport.width}x${viewport.height}`,
+      steps,
+    };
+    writeFirstLoad(load);
+    const verdict = judgeFirstLoad(load);
+    const mb = (bytes: number): string => (bytes / 1_000_000).toFixed(2);
+    for (const each of steps) {
+      const bytes = each.files.reduce((total, file) => total + file.servedBytes, 0);
+      console.log(`${each.name.padEnd(18)} ${String(each.files.length).padStart(4)} files  ${mb(bytes)} MB as served`);
+    }
+    console.log(
+      `First load: ${mb(verdict.totalServedBytes)} MB as served (${mb(verdict.totalWireBytes)} MB uncompressed); first-screen script ${(verdict.initialScriptBytes / 1000).toFixed(0)} KB. ${verdict.pass ? 'PASS' : 'FAIL'}`,
+    );
+    process.exitCode = verdict.pass ? 0 : 1;
+  } finally {
+    await browser.close();
+    served.stop();
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

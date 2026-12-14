@@ -763,6 +763,27 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December — Lane 23, the budget harness
+
+- **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
+  `window.__roomateBudget.sample()` after each screenshot and writes the row beside
+  the PNG, so every proof pack carries its cost. Small; it makes the gate's numbers
+  free for every lane.
+- **Split the title from the game.** The title screen preloads `FlatGame`,
+  `HouseScene` and `WornItems` (776 KB as served). A title that loads only itself and
+  prefetches the rest after first paint gets the first screen up sooner on 4G.
+  Medium; Lane 23.
+- **A production "measure" build.** A build flag that keeps the `?at=` instrument and
+  nothing else, so script time and heap are measured on minified code rather than the
+  dev server. Small to medium; Lane 23, with a ruling on keeping it off Vercel.
+- **A main-thread flame for the street.** The street spends about 115 ms of script a
+  frame on the measuring machine against 25 ms in the flat. A Chrome trace of one
+  frame, split by system (traffic, crowd, city life), would show which one to make
+  cheaper far away. Small; Lane 23.
+- **A cost trend.** Keep each CI run's `scenes.json` as an artifact and plot draw
+  calls and triangles per scene over time, so a slow creep is seen before it becomes a
+  failure. Medium.
+
 ### 14 December — Lane 1, the Mend visit (ranked: R-21 to R-25)
 
 - **A shared "people in a place" component.** `MendPeople` (sitters on rest

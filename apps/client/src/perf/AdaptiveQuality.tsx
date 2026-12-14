@@ -9,12 +9,17 @@
  *    scene recovers, with a hold in between so it cannot oscillate.
  * 3. Stop rendering entirely while the tab is hidden, and start again on
  *    return.
+ *
+ * Behind `?debug=1` it also opens the budget harness's probe
+ * (`useBudgetProbe.ts`): every game scene mounts this component, so every
+ * game scene can be measured.
  */
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RENDER_QUALITY } from '@roomate/content';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
+import { useBudgetProbe } from './useBudgetProbe.ts';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
 /*
@@ -42,6 +47,8 @@ export function AdaptiveQuality(): null {
   const frames = useRef(0);
   const sampleStart = useRef(performance.now());
   const changedAt = useRef(0);
+
+  useBudgetProbe();
 
   useEffect(() => {
     exposeStatsForDebug();

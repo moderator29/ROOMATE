@@ -1,0 +1,329 @@
+{
+  "measuredAt": "2026-12-14T17:55:44.633Z",
+  "viewport": "844x390",
+  "steps": [
+    {
+      "name": "Title",
+      "description": "A new player opens the game: the title screen.",
+      "files": [
+        {
+          "url": "http://localhost:51823/",
+          "wireBytes": 1410,
+          "servedBytes": 866,
+          "kind": "document"
+        },
+        {
+          "url": "http://localhost:51823/assets/rolldown-runtime-BLXQ4ufn.js",
+          "wireBytes": 1101,
+          "servedBytes": 390,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/HouseScene-Bvbccmz7.css",
+          "wireBytes": 521,
+          "servedBytes": 104,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-CGDsP0cG.css",
+          "wireBytes": 3370,
+          "servedBytes": 2609,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/CharacterRig-BqevKTKj.js",
+          "wireBytes": 8001,
+          "servedBytes": 7015,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatGame-C4mItGnf.css",
+          "wireBytes": 24578,
+          "servedBytes": 20342,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/main-C8j2MIaX.css",
+          "wireBytes": 21436,
+          "servedBytes": 17591,
+          "kind": "style"
+        },
+        {
+          "url": "http://localhost:51823/assets/react-b9vXRZYF.js",
+          "wireBytes": 67840,
+          "servedBytes": 57977,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/screenQuad-C16uYmyi.js",
+          "wireBytes": 1083,
+          "servedBytes": 431,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/PauseWhenHidden-BXo4M384.js",
+          "wireBytes": 1376,
+          "servedBytes": 889,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/main-D-w9Jafl.js",
+          "wireBytes": 81247,
+          "servedBytes": 68019,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-VNwZItoA.js",
+          "wireBytes": 15351,
+          "servedBytes": 13011,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/three-DoS8o8VK.js",
+          "wireBytes": 207538,
+          "servedBytes": 167597,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/WornItems-B6cXgZBQ.js",
+          "wireBytes": 147814,
+          "servedBytes": 125499,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/HouseScene-B8JrJ0sY.js",
+          "wireBytes": 139336,
+          "servedBytes": 120272,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/backdrops/flat-evening.webp",
+          "wireBytes": 36400,
+          "servedBytes": 36400,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/fonts/baloo-2-700-latin.woff2",
+          "wireBytes": 33509,
+          "servedBytes": 33509,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/fonts/nunito-400-latin.woff2",
+          "wireBytes": 39449,
+          "servedBytes": 39449,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatGame-DP5Xseo1.js",
+          "wireBytes": 251669,
+          "servedBytes": 212063,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/boss-body.png",
+          "wireBytes": 69439,
+          "servedBytes": 69439,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/raccoon/boss.glb",
+          "wireBytes": 589705,
+          "servedBytes": 589705,
+          "kind": "model"
+        },
+        {
+          "url": "http://localhost:51823/server.json",
+          "wireBytes": 544,
+          "servedBytes": 177,
+          "kind": "other"
+        },
+        {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 915,
+          "servedBytes": 515,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/RaccoonStage-kXpRmuRQ.js",
+          "wireBytes": 3616,
+          "servedBytes": 2963,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 127,
+          "servedBytes": 515,
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "name": "Character studio",
+      "description": "They go on to make their raccoon.",
+      "files": []
+    },
+    {
+      "name": "The flat",
+      "description": "Made, they arrive in Flat 3B and the game draws.",
+      "files": [
+        {
+          "url": "http://localhost:51823/assets/portraits/freeloader-head.png",
+          "wireBytes": 15641,
+          "servedBytes": 15641,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/cryptodegen-head.png",
+          "wireBytes": 13654,
+          "servedBytes": 13654,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/nightowl-head.png",
+          "wireBytes": 14464,
+          "servedBytes": 14464,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/gymbro-head.png",
+          "wireBytes": 16979,
+          "servedBytes": 16979,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/boss-head.png",
+          "wireBytes": 16717,
+          "servedBytes": 16717,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/billpayer-head.png",
+          "wireBytes": 16298,
+          "servedBytes": 16298,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/nurse-head.png",
+          "wireBytes": 14090,
+          "servedBytes": 14090,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/techbro-head.png",
+          "wireBytes": 16630,
+          "servedBytes": 16630,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/banker-head.png",
+          "wireBytes": 14028,
+          "servedBytes": 14028,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/rider-head.png",
+          "wireBytes": 13110,
+          "servedBytes": 13110,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/cook-head.png",
+          "wireBytes": 12485,
+          "servedBytes": 12485,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/meterreader-head.png",
+          "wireBytes": 15486,
+          "servedBytes": 15486,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/server-head.png",
+          "wireBytes": 14572,
+          "servedBytes": 14572,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/caretaker-head.png",
+          "wireBytes": 13936,
+          "servedBytes": 13936,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/student-head.png",
+          "wireBytes": 13799,
+          "servedBytes": 13799,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/musician-head.png",
+          "wireBytes": 13806,
+          "servedBytes": 13806,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/influencer-head.png",
+          "wireBytes": 13263,
+          "servedBytes": 13263,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/shopkeeper-head.png",
+          "wireBytes": 12710,
+          "servedBytes": 12710,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 127,
+          "servedBytes": 515,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/fonts/baloo-2-600-latin.woff2",
+          "wireBytes": 33509,
+          "servedBytes": 33509,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 127,
+          "servedBytes": 515,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-E6_TyizJ.js",
+          "wireBytes": 374,
+          "servedBytes": 54,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/fonts/nunito-700-latin.woff2",
+          "wireBytes": 39449,
+          "servedBytes": 39449,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/fonts/nunito-600-latin.woff2",
+          "wireBytes": 39449,
+          "servedBytes": 39449,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/assets/raccoon/billpayer.glb",
+          "wireBytes": 582293,
+          "servedBytes": 582293,
+          "kind": "model"
+        },
+        {
+          "url": "http://localhost:51823/assets/raccoon/freeloader.glb",
+          "wireBytes": 604125,
+          "servedBytes": 604125,
+          "kind": "model"
+        }
+      ]
+    }
+  ]
+}

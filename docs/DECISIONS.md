@@ -2161,3 +2161,14 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
+
+## 14 December 2026, late night: Lane 23, the budget harness and the first-load test
+
+- **Scene budgets per tier and kind live in `packages/content/src/perf/budgets.ts`.**
+  - What: draw calls, triangles, texture memory, geometry memory and script heap for `outdoor` and `interior` scenes at low, mid and high. Mid is the gate tier: outdoor 150 calls, 300,000 triangles, 150 MB textures; interior 120 calls, 220,000 triangles, 110 MB. Main-thread time per frame is reported and flagged above 12 ms on the measuring machine, never failed.
+  - Why: the 40-call street of `docs/FEEL.md` predates the high-gen look; the 19:40 ruling says the budget is re-measured per tier, not assumed. The numbers come from `docs/BUILD_SPEC.md` (heap, first load, script), `docs/RESEARCH.md` (texture memory, 150k to 250k street triangles on mid) and `docs/design/NIGHTLIFE.md` (140 and 120 calls). Raising one is a new dated line here.
+- **Draw calls and triangles count every pass of the frame** (the probe turns `renderer.info.autoReset` off while it samples). Shadow maps count toward texture memory; the framebuffer is listed apart because it follows the screen.
+- **The scene harness measures the dev server.** The `?at=` instrument that stands a raccoon in a place is dev-only (`placeStore.ts`), and walking there under software rendering takes minutes. Draw calls, triangles and memory are the same in both builds; script time and heap read higher in dev, and `docs/perf/BUDGETS.md` says so.
+- **The first load is a cold session, measured, not summed from files.** The production build under `vite preview`, a fresh Chromium with an empty cache and service workers blocked, one tab: title, character studio, the flat. Each file is counted once, as a compressing host serves it (brotli for text, the file itself for media). Over 8 MB fails. The first screen's script (450 KB) is reported, not failed, until the title stops preloading the game chunks.
+- **CI gains a "Performance budgets" job.** The first load gates. The two CI scenes are measured and uploaded but do not fail the job yet, because Market Row was over its triangle budget on the day the harness landed; the step becomes a gate when the street's LOD work brings it under.
+- **`docs/perf/` is left out of Prettier.** It is written by the tools on every run; Prettier's reflow would make `format:check` fail after each measurement.

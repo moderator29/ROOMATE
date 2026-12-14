@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import { FIRST_LOAD_BUDGET, SCENE_BUDGETS } from '../../packages/content/src/perf/budgets.ts';
+import {
+  checkScene,
+  compressible,
+  judgeFirstLoad,
+  judgeScene,
+  kindOf,
+  renderBudgets,
+  type FirstLoadFile,
+  type MeasuredScene,
+  type SceneResult,
+} from './report.ts';
+import { PERF_SCENES } from './scenes.ts';
+
+const QUIET: MeasuredScene = {
+  drawCalls: 30,
+  triangles: 50_000,
+  passes: 1,
+  textureBytes: 10_000_000,
+  shadowMapBytes: 0,
+  textures: 4,
+  geometryBytes: 2_000_000,
+  geometries: 10,
+  materials: 8,
+  meshes: 12,
+  instancedMeshes: 2,
+  instances: 40,
+  skinnedMeshes: 1,
+  lights: 2,
+  shadowLights: 0,
+  gpuTextures: 6,
+  gpuGeometries: 10,
+  programs: 5,
+  framebufferBytes: 2_000_000,
+  pixelRatio: 1,
+  heapBytes: 100_000_000,
+  mainThreadMsMean: 4,
+  mainThreadMsP95: 6,
+  frames: 30,
+};
+
+function result(measured: MeasuredScene | null, errors: readonly string[] = []): SceneResult {
+  return {
+    id: 'street-day',
+    label: 'Street',
+    kind: 'outdoor',
+    tier: 'mid',
+    measured,
+    failure: measured === null ? 'no canvas' : null,
+    errors,
+  };
+}
+
+describe('the scene budget check', () => {
+  it('passes a scene inside every budget', () => {
+    expect(judgeScene(result(QUIET)).pass).toBe(true);
+  });
+
+  it('fails a scene one draw call over, and names the metric', () => {
+    const over = { ...QUIET, drawCalls: SCENE_BUDGETS.mid.outdoor.drawCalls + 1 };
+    const failed = checkScene(over, SCENE_BUDGETS.mid.outdoor).filter((check) => !check.pass);
+    expect(failed.map((check) => check.metric)).toEqual(['drawCalls']);
+    expect(judgeScene(result(over)).pass).toBe(false);
+  });
+
+  it('counts shadow maps as texture memory', () => {
+    const shadows = { ...QUIET, shadowMapBytes: SCENE_BUDGETS.mid.outdoor.textureMB * 1_000_000 };
+    expect(judgeScene(result(shadows)).checks.find((c) => c.metric === 'textureMB')?.pass).toBe(false);
+  });
+
+  it('fails a scene that raised a console error, however cheap', () => {
+    expect(judgeScene(result(QUIET, ['boom'])).pass).toBe(false);
+  });
+
+  it('fails a scene that never came up', () => {
+    expect(judgeScene(result(null)).pass).toBe(false);
+  });
+
+  it('flags slow main-thread time without failing on it', () => {
+    const slow = judgeScene(result({ ...QUIET, mainThreadMsMean: 500 }));
+    expect(slow.mainThreadWarning).toBe(true);
+    expect(slow.pass).toBe(true);
+  });
+});
+
+describe('the first-load check', () => {
+  const load = (bytes: number): FirstLoadFile => ({
+    measuredAt: 'now',
+    viewport: '844x390',
+    steps: [
+      {
+        name: 'Title',
+        description: '',
+        files: [
+          { url: 'http://x/assets/main.js', wireBytes: 300_000, servedBytes: 100_000, kind: 'script' },
+          { url: 'http://x/a.glb', wireBytes: bytes, servedBytes: bytes, kind: 'model' },
+        ],
+      },
+      {
+        name: 'Flat',
+        description: '',
+        files: [{ url: 'http://x/assets/game.js', wireBytes: 900_000, servedBytes: 300_000, kind: 'script' }],
+      },
+    ],
+  });
+
+  it('holds the total as served against 8 MB', () => {
+    expect(judgeFirstLoad(load(1_000_000)).pass).toBe(true);
+    expect(judgeFirstLoad(load(FIRST_LOAD_BUDGET.totalBytes)).pass).toBe(false);
+  });
+
+  it('counts only the first step as the first screen’s script', () => {
+    expect(judgeFirstLoad(load(0)).initialScriptBytes).toBe(100_000);
+  });
+
+  it('knows what a host compresses and what it sends as it is', () => {
+    expect(kindOf('http://x/assets/a.js', 'application/javascript')).toBe('script');
+    expect(kindOf('http://x/assets/raccoon/boss.glb', 'model/gltf-binary')).toBe('model');
+    expect(kindOf('http://x/fonts/a.woff2', 'font/woff2')).toBe('font');
+    expect(compressible('http://x/assets/a.js', 'script')).toBe(true);
+    expect(compressible('http://x/manifest.webmanifest', 'other')).toBe(true);
+    expect(compressible('http://x/assets/raccoon/boss.glb', 'model')).toBe(false);
+  });
+});
+
+describe('the scene list', () => {
+  it('has unique ids and a CI set to run on every push', () => {
+    const ids = PERF_SCENES.map((scene) => scene.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(PERF_SCENES.some((scene) => scene.ci)).toBe(true);
+  });
+
+  it('never passes debug in a query: the harness adds it', () => {
+    expect(PERF_SCENES.every((scene) => !scene.query.includes('debug'))).toBe(true);
+  });
+});
+
+describe('BUDGETS.md', () => {
+  it('says plainly that no frame rate is measured, and shows an over-budget row', () => {
+    const page = renderBudgets(
+      {
+        measuredAt: 'now',
+        viewport: '844x390',
+        server: 'test',
+        scenes: [result({ ...QUIET, triangles: 10_000_000 })],
+      },
+      null,
+    );
+    expect(page).toContain('No frame rate is measured or claimed');
+    expect(page).toContain('**OVER**');
+    expect(page).toContain('Not measured yet: run `pnpm perf:first-load`');
+  });
+});

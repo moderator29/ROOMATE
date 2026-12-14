@@ -546,6 +546,7 @@ Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LA
 - **Testing duty.** Every money path tested in the sim and on the server; layout, people and words tested in content; e2e shots and the check-in flow; all checks through `tools/dev/heavy.sh`.
 - **Visual-quality duty.** Every place shot at the four sizes by day and night into `docs/screens/lane27/`, beside the references, asking whether it reads as a life-sim.
 - **First task.** LEISURE.md and The Overnight. Done in this hand-back.
+
 ## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`

@@ -141,6 +141,7 @@ The queue, in order (coordinator, "Deep queues"). Staff and guests through `Plac
 10. [ ] Real floors behind the tower's glass, window lights by the hour (Lane 10 shell, Lane 2 lights). **Blocked.**
 11. [ ] Staff in the bible's plum blazers and brass badges (Lane 22). **Needs improvement.**
 12. [ ] Roof planting is placeholder geometry until Lane 28's library lands. **Needs improvement.**
+
 ## Lane 26 — Homes by price tier (Cloud C, owner: Lane 26; 14 December 2026, late night)
 
 | Item                                                                                                                                                                                            | Status                                 | Evidence                                                                                                                                |

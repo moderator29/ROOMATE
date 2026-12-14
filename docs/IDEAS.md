@@ -1978,6 +1978,7 @@ wording below.
 3. **The towel trick.** Leave a towel on a lounger and it is yours until you leave the roof; other guests walk past it. Comedy and a tiny territory game. Small.
 4. **Hotel as a roommate escape.** When the flat's mood is bad, the phone suggests a night at the Overnight with the price shown; coming home the next day, the roommates react. Medium, with Lane 8.
 5. **Lift with a view.** The roof lift house gets a glass back, so the last two floors of the ride show the skyline before the doors open. Small, once the moving car lands.
+
 ### Lane 26 (homes by price tier), 14 December late night
 
 1. **Material swap per home in the kit** (Lane 7, small): apply `materialSwap(interior.id)` where `Scenery` paints, so one prop set gives every home its own materials. Biggest single visual gain for every home after Flat 3B.

@@ -67,12 +67,10 @@
 }
 
 .room {
+  composes: card from '../../ui/surface.module.css';
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
 }
 
 .roomHead {
@@ -128,15 +126,13 @@
 }
 
 .menuRow {
+  composes: row from '../../ui/surface.module.css';
   display: flex;
   gap: var(--s-3);
   align-items: center;
   justify-content: space-between;
   min-height: var(--touch-min);
   padding: var(--s-1) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
 }
 
 .menuName {
@@ -148,6 +144,7 @@
 /* ---- The key chip, along the top ---- */
 
 .chip {
+  composes: glass from '../../ui/surface.module.css';
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: 50%;
@@ -158,11 +155,6 @@
   max-width: min(300px, 40vw);
   min-height: var(--touch-min);
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-pill);
-  background: var(--c-night);
-  box-shadow: var(--shadow-card);
-  color: var(--c-cream);
   transform: translateX(-50%);
   animation: chipIn var(--dur-base) var(--ease) backwards;
   pointer-events: none;

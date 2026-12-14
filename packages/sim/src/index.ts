@@ -63,6 +63,7 @@ export * from './journey/index.js';
 export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './wardrobe/outfit.js';
+export * from './phone/index.js';
 export * from './mall/index.js';
 export * from './road/index.js';
 export * from './activity/index.js';

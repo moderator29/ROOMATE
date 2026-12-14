@@ -55,7 +55,7 @@ describe('every row of the Den', () => {
 
 describe('the rendered tree', () => {
   it('keeps the order of the tree and drops nothing that is wired', () => {
-    const drawn = wiredDen();
+    const drawn = wiredDen({ nosy: true });
     const wired = DEN.map((section) => section.rows.filter(isWired)).filter(
       (rows) => rows.length > 0,
     );
@@ -66,7 +66,7 @@ describe('the rendered tree', () => {
   });
 
   it('draws no row a player could press for nothing', () => {
-    for (const section of wiredDen()) {
+    for (const section of wiredDen({ nosy: true })) {
       for (const row of section.rows) {
         if (row.kind === 'open') expect(targetFor(row.goes)).toBeDefined();
         if (row.kind === 'switch') expect(switchKeyFor(row.id)).toBeDefined();
@@ -74,6 +74,22 @@ describe('the rendered tree', () => {
         if (row.kind === 'read') expect(READABLE).toContain(row.reads);
       }
     }
+  });
+});
+
+describe("Nosy's switches", () => {
+  it('stay out of the Den until Nosy is in the game', () => {
+    expect(wiredDen({ nosy: false }).map((section) => section.id)).not.toContain('nosy');
+    expect(wiredDen({ nosy: true }).map((section) => section.id)).toContain('nosy');
+  });
+
+  it('each hold a setting of their own', () => {
+    const nosy = DEN.find((section) => section.id === 'nosy');
+    const keys = (nosy?.rows ?? [])
+      .filter((row) => row.kind === 'switch' && isWired(row))
+      .map((row) => switchKeyFor(row.id));
+    expect(keys.length).toBeGreaterThan(0);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 

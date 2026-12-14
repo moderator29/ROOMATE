@@ -236,8 +236,8 @@ export function SettingsScreen(): React.JSX.Element {
                     disabled={settings.muted}
                     onChange={(value) => {
                       setSetting('masterVolume', value);
-                      preview();
                     }}
+                    onRelease={preview}
                     testId="master-volume"
                   />
                   <Slider
@@ -247,8 +247,8 @@ export function SettingsScreen(): React.JSX.Element {
                     disabled={settings.muted}
                     onChange={(value) => {
                       setSetting('soundVolume', value);
-                      preview();
                     }}
+                    onRelease={preview}
                     testId="sound-volume"
                   />
                   <Slider
@@ -268,6 +268,11 @@ export function SettingsScreen(): React.JSX.Element {
                     disabled={settings.muted}
                     onChange={(value) => {
                       setSetting('ambienceVolume', value);
+                    }}
+                    onRelease={() => {
+                      void unlockAudio().then(() => {
+                        playSound('creak');
+                      });
                     }}
                     testId="ambience-volume"
                   />

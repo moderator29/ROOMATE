@@ -3,6 +3,43 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 4 — Phone, social and creator (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the new end of `docs/LANES.md`,
+`docs/QUALITY-BAR.md` (including "Added 19:00"),
+`docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md` and the
+interface sections of
+`docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` (§9
+frontend, §13 complete frontend redesign, branding and colour), with the rest of it
+read for context.
+
+- **Ownership:** the phone (inbox, direct messages, groups and invites, contacts and
+  presence), daily streaks and the notification system, the character studio, and
+  the content of the main menu and the pause hub. Folders: `hud/phone/`, the
+  creator and menu screens, `content/phone`, `content/social`, `sim/phone`, and the
+  phone and group handlers on the server.
+- **Deliverables:** a real inbox where every conversation shows who, last line,
+  time, unread count and presence; direct messages and groups between players,
+  moderated and validated on the server; streaks with milestone rewards granted
+  once through the real wallet; a premium character studio (large lit preview,
+  rotate, zoom, categories, saved looks, wearables on sockets) that is not an
+  adjusted form; menu and pause content, compact.
+- **Dependencies:** Lane 5's design system v2 (I build on its components as they
+  land, and on its tokens where a component has not shipped, flagged in my
+  hand-back); Lane 3 for the phone-in-hand animation (the hook
+  `usePhoneInHand()` is ready) and for socket fitting; Lane 2's lighting for the
+  studio stage; the coordinator before anything touches Supabase.
+- **Testing duty:** typecheck, lint, format and tests green before every hand-back;
+  sim and server tests for every rule; Playwright at the four sizes, including a
+  two-player run against a real server for messages and groups.
+- **Visual-quality duty:** the neutral base (near-black, charcoal, white), place
+  colour only as accents, gold only for things earned; controls 36 to 40 px to
+  the eye in 44 px touch areas, 18 px icons, text never under 14 px; every
+  screen finished and consistent, looked at beside the reference before hand-back.
+  The founder sees nothing until the sweep is done.
+- **First task now:** finish the phone on the neutral, smaller base (inbox, DMs and
+  groups), then the character studio.
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
@@ -795,6 +832,20 @@ December sections of `docs/DECISIONS.md`, §20 of
   1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
+
+## Lane 5 — Lane 24's three asks (14 December, after the 1ffcd86 merge)
+
+- **Nosy key slot.** `apps/client/src/hud/hudSlots.ts` and `HudSlot.tsx`: a named slot
+  in the top-right cluster, left of the hide key and pause, one `--key` in size with
+  its own 44 px reach. Hidden while the HUD is put away and while somebody is at the
+  door. Lane 24 fills it with `registerHudSlot('nosy', NosyKey)`. Driving, cutscene
+  and confrontation hiding is Lane 24's key's own job until those states have one
+  store the HUD can read.
+- **Den privacy rows.** A `nosy` section in `packages/content/src/profile/den.ts`,
+  six settings in the profile with COPILOT.md §8 defaults. The section is drawn only
+  while the slot is filled; Smarter answers and Clear history wait in `NOT_YET`.
+- **One bindings table.** `packages/content/src/controls/bindings.ts`. The hide key
+  reads it now; the other controls move onto it with their owners.
 
 ## Lane 17 — City life (14 December 2026, late night, cloud B)
 

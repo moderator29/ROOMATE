@@ -43,6 +43,11 @@ export const SWITCH_KEYS = {
   reducedMotion: 'reducedMotion',
   nameplates: 'nameplates',
   lightsOut: 'lightsOut',
+  nosyHints: 'nosyHints',
+  nosyPlace: 'nosyPlace',
+  nosyMoney: 'nosyMoney',
+  nosyWork: 'nosyWork',
+  nosyHistory: 'nosyHistory',
 } as const satisfies Readonly<Record<string, keyof Settings>>;
 
 export type SwitchRowId = keyof typeof SWITCH_KEYS;
@@ -180,7 +185,24 @@ export const NOT_YET: Readonly<Record<string, string>> = {
   'den-book': 'Nobody came before yet. The den book arrives with lineage.',
   whatsNew: 'There is no shipped version to have changed since.',
   signOut: 'There are no accounts to sign out of yet.',
+  nosySmarter:
+    'Smarter answers need a language-model key on the server. Lane 24 wires it when the key exists.',
+  nosyClear:
+    "The history lives in Lane 24's sheet and is cleared there, so it lands with the sheet.",
 };
+
+/**
+ * Sections drawn only while the thing they set is in the game.
+ *
+ * Nosy's switches are real settings from the day they are stored, but a
+ * player who has never met Nosy has nothing to switch: the section appears
+ * when Lane 24 fills the HUD's `nosy` slot.
+ */
+export interface DenPresence {
+  readonly nosy: boolean;
+}
+
+const ONLY_WITH: Readonly<Record<string, keyof DenPresence>> = { nosy: 'nosy' };
 
 /** Whether this row can be drawn for a player today. */
 export function isWired(row: DenRow): boolean {
@@ -200,7 +222,7 @@ export function isWired(row: DenRow): boolean {
 }
 
 /** The tree as the Den draws it: every section that has a row left in it. */
-export function wiredDen(): readonly {
+export function wiredDen(present: DenPresence): readonly {
   readonly id: string;
   readonly title: string;
   readonly note?: string;
@@ -211,5 +233,8 @@ export function wiredDen(): readonly {
     title: section.title,
     ...(section.note === undefined ? {} : { note: section.note }),
     rows: section.rows.filter(isWired),
-  })).filter((section) => section.rows.length > 0);
+  })).filter((section) => {
+    const needs = ONLY_WITH[section.id];
+    return section.rows.length > 0 && (needs === undefined || present[needs]);
+  });
 }

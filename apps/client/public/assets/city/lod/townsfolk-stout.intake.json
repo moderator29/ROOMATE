@@ -1,0 +1,59 @@
+{
+  "name": "townsfolk-stout",
+  "kind": "character",
+  "source": "apps/client/public/assets/city/townsfolk-stout.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "docs/refs/characters/townsfolk/townsfolk-stout.png",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "townsfolk-stout",
+    "credit": null
+  },
+  "sourceTriangles": 10497,
+  "levels": [
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 4849,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 512
+      },
+      "bytes": 129808,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/city/lod/townsfolk-stout.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 2425,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2500,
+        "textureSize": 512
+      },
+      "bytes": 103996,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/city/lod/townsfolk-stout.lod2.glb"
+    }
+  ],
+  "totalBytes": 233804,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-14"
+}

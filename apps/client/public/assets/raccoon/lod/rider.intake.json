@@ -1,0 +1,59 @@
+{
+  "name": "rider",
+  "kind": "character",
+  "source": "apps/client/public/assets/raccoon/rider.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "docs/refs/characters/roster/tpose-03-rider.png",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rider",
+    "credit": null
+  },
+  "sourceTriangles": 10312,
+  "levels": [
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 4850,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 512
+      },
+      "bytes": 171040,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/raccoon/lod/rider.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 2424,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 1,
+        "textureSize": 512,
+        "skinned": true,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2500,
+        "textureSize": 512
+      },
+      "bytes": 139752,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/raccoon/lod/rider.lod2.glb"
+    }
+  ],
+  "totalBytes": 310792,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-14"
+}

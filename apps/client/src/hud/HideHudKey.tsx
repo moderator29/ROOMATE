@@ -13,7 +13,7 @@
 
 import { useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { t } from '@roomate/content';
+import { matchesControl, t } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import { tap } from '../ui/index.ts';
 import { useHudHidden } from './hudHidden.ts';
@@ -39,7 +39,7 @@ export function HideHudKey(): React.JSX.Element {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key.toLowerCase() !== 'h' || event.repeat || typing(event.target)) return;
+      if (!matchesControl('hideHud', event) || event.repeat || typing(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       toggle();
     };

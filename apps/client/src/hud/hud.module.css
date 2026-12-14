@@ -333,9 +333,8 @@
 }
 
 /*
- * Whose balance this is: the house jar, not the player's own coins (Lane
- * 9's R-19). Said in words where there is room; on a phone held sideways
- * the words stay for a screen reader and the coin mark carries it.
+ * Whose balance this is: the player's own (Lane 9's R-19, and the ruling
+ * that the top bar shows "yours" at every size, phones included).
  */
 .purseName {
   font-family: var(--font-text);
@@ -344,15 +343,11 @@
   color: var(--hud-quiet);
 }
 
-@media (max-height: 560px) {
-  .purseName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* The one coin: the crown coin in the gold disc. */
+.coinMark {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
 }
 
 .clockPill {
@@ -1137,9 +1132,9 @@
     box-shadow var(--dur-base) var(--ease);
 }
 
+/* No gold edge: gold is the coin and the earned figure, never a border. */
 .coinUp {
   transform: scale(1.1);
-  border-color: var(--c-earned);
   box-shadow: var(--shadow-card), var(--shadow-glow);
 }
 
@@ -1852,4 +1847,15 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/*
+ * A slot another lane fills (`hudSlots.ts`): one key, no bigger. What is
+ * put here is clipped to the key's box so it cannot grow the corner.
+ */
+.slot {
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
 }

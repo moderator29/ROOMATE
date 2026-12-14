@@ -50,26 +50,33 @@
   box-shadow: var(--focus-ring);
 }
 
+/*
+ * Where you are is a state, not the one important action, so the active tab
+ * is not the off-white key face. It is the tab lifted a step, its words at
+ * full strength, and a bar under it (beside it, on the rail) in the theme's
+ * accent: the same mark a selected place or row carries.
+ */
 .active {
-  background: var(--c-gold);
-  border-color: var(--c-ink);
-  color: var(--c-ink);
-  box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--shadow-ambient);
+  background: var(--c-night-lift);
+  border-color: var(--c-night-line);
+  color: var(--c-cream);
+  box-shadow: inset 0 -3px 0 var(--theme-accent);
 }
 
-/* The ring must not swallow the bevel the active tab stands on. */
 .active:focus-visible {
   box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
+    inset 0 -3px 0 var(--theme-accent),
     var(--focus-ring);
 }
 
-.active:active {
+.rail .active {
+  box-shadow: inset 3px 0 0 var(--theme-accent);
+}
+
+.rail .active:focus-visible {
   box-shadow:
-    0 0 0 var(--c-gold-deep),
-    var(--shadow-press);
+    inset 3px 0 0 var(--theme-accent),
+    var(--focus-ring);
 }
 
 .active .icon {

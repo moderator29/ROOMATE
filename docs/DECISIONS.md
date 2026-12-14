@@ -2085,6 +2085,21 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
   - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
+## 14 December 2026, night: Lane 4 phone rulings
+
+- **The phone is a neutral graphite device.**
+  - What: near-black and charcoal surfaces, off-white bubbles for the player's own lines, white for the primary action with black ink; place colour may tint accents through the phone's own variables, never its surfaces. No gold in the phone except money earned.
+  - Why: the 19:00 ruling (neutral base, gold only for things earned, no yellow brand accent).
+- **A group is either roommates or players, never both.**
+  - What: cast groups live on the phone; player groups live on the server for as long as the room does.
+  - Why: the cast answers from the phone's own reply books, players through the server. Mixing them would mean a cast line the other players never see, which is a lie about the group.
+- **"Good night" is not a slur.**
+  - What: the chat floor's folded stem matched "night". An allowlist of night words now passes; tests prove "good night" and "Nightmare of a day" get through.
+  - Why: a group called "Pizza night" was refused as unkind. The floor must not punish ordinary words.
+- **A reply counts as read.**
+  - What: when a player answers, the sender's earlier messages turn to read even if the read mark was lost on the way.
+  - Why: an answer is proof they saw it, and a lost mark should not leave the sender guessing.
+
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
 - **R-26. The 28% resting-framing floor is retired.**
@@ -2324,6 +2339,12 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **KTX2 per slot:** colour maps ETC1S in sRGB, normal maps UASTC with Zstandard in linear space (ETC1S blocks show on normals), data maps ETC1S linear. Mipmaps always.
 - **The Basis transcoder is served from `/basis/`**, copied unchanged from three 0.187.0, not from a CDN, so no player request leaves for a third party. It is fetched only when a KTX2 texture loads, so it costs the first load nothing today. A unit test fails when three is upgraded and the copy is not.
 
+- **Every character has two far levels, and the approved model is never rewritten** (Lane 23, item 2).
+  - What: `pnpm asset:character-lods` writes `lod/<id>.lod1.glb` (about 4,850 triangles) and `lod/<id>.lod2.glb` (about 2,450), 512 px KTX2 (ETC1S), no clips, for all 23 character models. At run time (`apps/client/src/perf/characterLod.ts`) they are bound to the raccoon's own bones and wear copies of his own tuned materials, so clips, poses, tint and shading are his. They are fetched only when a raccoon first stands past the LOD1 band, and nothing waits for them, so the flat fetches none and no raccoon pops in. Bands (`content/perf/lodBands.ts`): mid 9 m and 24 m with 1.5 m hysteresis.
+  - Why: quality first. LOD0 stays the shipped file, so identity cannot drift (`docs/screens/perf/character-lods/`, every model beside its approved sheet). LOD2 was first written at 1,500 triangles and showed texture smears up close; 2,500 removes them, and it only shows past 24 m. KTX2 at LOD0 was tried and rejected: ETC1S visibly blocked the Nurse's badge and scrubs, and UASTC kept the look but added about 1 MB per raccoon to the download.
+- **The district is culled by 60 m tile** (`apps/client/src/perf/tiles.ts`, `DISTRICT_TILE_M`). Each batch becomes one instanced mesh per tile with its own bounding sphere, so tiles out of view are not drawn. It costs about 35 more draw calls on Market Row (68 of 150) and saves about a third of its triangles. Culling only removes what is outside the frame, so it cannot pop.
+- **The budget harness settles for 20 s by default**, so far levels fetched on demand have arrived before the sample.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**
@@ -2552,6 +2573,8 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
 
+- **14 December 2026, Lane 5 — one bindings table, a HUD slot for Nosy, Nosy's switches in the Den.** Every keyboard and touch binding is one row in `packages/content/src/controls/bindings.ts`; code asks `matchesControl(id, event)` instead of comparing keys, so help, Nosy and the Den read the same table. Nosy's key goes in a named HUD slot (`apps/client/src/hud/hudSlots.ts`) the copilot lane fills, so the HUD's size budget stays Lane 5's and the key's content stays Lane 24's. Nosy's privacy switches are profile settings with COPILOT.md's defaults; the Den draws them only while Nosy is in the game, and leaves out Smarter answers (no model key) and Clear history (the history is in Lane 24's sheet) until they can do something. Why: a switch for a helper the player has never met, or a slider that moves nothing, is a dead control.
+
 ## 14 December 2026, late night: Lane 10, the shared vertical kit
 
 - **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
@@ -2719,3 +2742,8 @@ nothing reaches the game before the real approval.
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
 - **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
+
+## 2026-12-14 (night): "Play upright" and the coin label on short screens
+
+- **"Play upright" lasts one session.** It is a way out for someone who can't turn the phone right now, not a setting to keep. The next visit asks to be turned again.
+- **On screens 360 px tall or less, the coin chip shows the crown coin mark without the word "Yours".** "Yours" stays in the accessible label. The HUD has to stay under 10% of the screen at 780x360, and the word cost the margin.

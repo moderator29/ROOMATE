@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-14T18:14:57.176Z",
+  "measuredAt": "2026-12-14T22:40:54.473Z",
   "viewport": "844x390 at 1x",
   "server": "Vite dev server, Chromium with SwiftShader (software GL, no GPU)",
   "scenes": [
@@ -9,22 +9,67 @@
       "kind": "interior",
       "tier": "mid",
       "measured": {
-        "textures": 4,
-        "textureBytes": 19922943,
+        "textures": 6,
+        "textureBytes": 22719145,
         "shadowMapBytes": 33554432,
-        "geometries": 37,
-        "geometryBytes": 6432434,
-        "materials": 35,
-        "meshes": 37,
+        "geometries": 41,
+        "geometryBytes": 6173986,
+        "materials": 39,
+        "meshes": 41,
         "instancedMeshes": 0,
         "instances": 0,
         "skinnedMeshes": 3,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 31069,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 20242,
+            "triangles": 18482,
             "copies": 1
           },
           {
@@ -49,32 +94,32 @@
           },
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 9908,
-            "copies": 1
-          },
-          {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 460,
+            "triangles": 9680,
             "copies": 1
           },
           {
             "label": "Mesh (BufferGeometry, MeshBasicMaterial #ffffff)",
-            "triangles": 300,
+            "triangles": 412,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshBasicMaterial #ffffff)",
+            "triangles": 224,
             "copies": 1
           }
         ],
         "frames": 30,
-        "drawCalls": 42,
-        "triangles": 146660,
+        "drawCalls": 46,
+        "triangles": 132525,
         "passes": 1,
-        "mainThreadMsMean": 22.96,
-        "mainThreadMsP95": 33.2,
-        "gpuTextures": 10,
-        "gpuGeometries": 30,
-        "programs": 14,
+        "mainThreadMsMean": 27.13,
+        "mainThreadMsP95": 49.7,
+        "gpuTextures": 12,
+        "gpuGeometries": 34,
+        "programs": 17,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 132889485
+        "heapBytes": 183463356
       },
       "failure": null,
       "errors": []
@@ -85,48 +130,102 @@
       "kind": "outdoor",
       "tier": "mid",
       "measured": {
-        "textures": 11,
-        "textureBytes": 25515346,
+        "textures": 31,
+        "textureBytes": 29229182,
         "shadowMapBytes": 0,
-        "geometries": 26,
-        "geometryBytes": 5428292,
-        "materials": 28,
-        "meshes": 33,
-        "instancedMeshes": 15,
-        "instances": 10966,
-        "skinnedMeshes": 11,
+        "geometries": 37,
+        "geometryBytes": 12788296,
+        "materials": 37,
+        "meshes": 114,
+        "instancedMeshes": 94,
+        "instances": 7350,
+        "skinnedMeshes": 7,
         "lights": 3,
         "shadowLights": 0,
-        "heaviest": [
+        "skinnedTriangles": 61708,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 137192,
-            "copies": 3118
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          }
+        ],
+        "heaviest": [
           {
             "label": "Mesh (LatheGeometry, MeshLambertMaterial #2a2724)",
             "triangles": 55680,
             "copies": 464
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31356,
-            "copies": 2613
-          },
-          {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 29196,
-            "copies": 2433
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10508,
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 23072,
             "copies": 1
           },
           {
-            "label": "geometry_0",
-            "triangles": 10498,
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 14012,
             "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 11536,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 11000,
+            "copies": 10
           },
           {
             "label": "geometry_0",
@@ -137,20 +236,25 @@
             "label": "geometry_0",
             "triangles": 10497,
             "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
           }
         ],
         "frames": 30,
-        "drawCalls": 34,
-        "triangles": 448562,
+        "drawCalls": 63,
+        "triangles": 336028,
         "passes": 1,
-        "mainThreadMsMean": 121.15,
-        "mainThreadMsP95": 171.4,
-        "gpuTextures": 32,
-        "gpuGeometries": 27,
-        "programs": 18,
+        "mainThreadMsMean": 20.8,
+        "mainThreadMsP95": 73.3,
+        "gpuTextures": 57,
+        "gpuGeometries": 38,
+        "programs": 24,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 132815195
+        "heapBytes": 173581477
       },
       "failure": null,
       "errors": []
@@ -161,47 +265,96 @@
       "kind": "outdoor",
       "tier": "mid",
       "measured": {
-        "textures": 8,
-        "textureBytes": 21321043,
+        "textures": 27,
+        "textureBytes": 26083428,
         "shadowMapBytes": 0,
-        "geometries": 24,
-        "geometryBytes": 4805894,
-        "materials": 23,
-        "meshes": 28,
-        "instancedMeshes": 17,
-        "instances": 12478,
-        "skinnedMeshes": 4,
+        "geometries": 34,
+        "geometryBytes": 12152878,
+        "materials": 35,
+        "meshes": 126,
+        "instancedMeshes": 110,
+        "instances": 8859,
+        "skinnedMeshes": 3,
         "lights": 3,
         "shadowLights": 0,
-        "heaviest": [
+        "skinnedTriangles": 31069,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 137192,
-            "copies": 3118
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          }
+        ],
+        "heaviest": [
           {
             "label": "Mesh (LatheGeometry, MeshLambertMaterial #2a2724)",
             "triangles": 55680,
             "copies": 464
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31356,
-            "copies": 2613
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 23072,
+            "copies": 1
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 29196,
-            "copies": 2433
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 14012,
+            "copies": 1
           },
           {
-            "label": "Mesh (BoxGeometry, MeshBasicMaterial #ffffff)",
-            "triangles": 15888,
-            "copies": 1324
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10508,
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 11536,
             "copies": 1
           },
           {
@@ -213,20 +366,30 @@
             "label": "geometry_0",
             "triangles": 10463,
             "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10108,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 9856,
+            "copies": 224
           }
         ],
         "frames": 30,
-        "drawCalls": 29,
-        "triangles": 389985,
+        "drawCalls": 66,
+        "triangles": 293223,
         "passes": 1,
-        "mainThreadMsMean": 42.06,
-        "mainThreadMsP95": 56.7,
-        "gpuTextures": 19,
-        "gpuGeometries": 25,
-        "programs": 20,
+        "mainThreadMsMean": 8.73,
+        "mainThreadMsP95": 22.8,
+        "gpuTextures": 41,
+        "gpuGeometries": 33,
+        "programs": 26,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 129884565
+        "heapBytes": 158807596
       },
       "failure": null,
       "errors": []
@@ -237,24 +400,78 @@
       "kind": "outdoor",
       "tier": "mid",
       "measured": {
-        "textures": 12,
-        "textureBytes": 26913447,
+        "textures": 33,
+        "textureBytes": 29578734,
         "shadowMapBytes": 0,
-        "geometries": 22,
-        "geometryBytes": 3061976,
-        "materials": 23,
-        "meshes": 28,
-        "instancedMeshes": 15,
-        "instances": 10396,
+        "geometries": 34,
+        "geometryBytes": 10425052,
+        "materials": 36,
+        "meshes": 110,
+        "instancedMeshes": 91,
+        "instances": 6776,
         "skinnedMeshes": 11,
         "lights": 3,
         "shadowLights": 0,
-        "heaviest": [
+        "skinnedTriangles": 86774,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 127776,
-            "copies": 2904
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          }
+        ],
+        "heaviest": [
           {
             "label": "Mesh (LatheGeometry, MeshLambertMaterial #2a2724)",
             "triangles": 55680,
@@ -262,47 +479,52 @@
           },
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31900,
-            "copies": 29
+            "triangles": 33000,
+            "copies": 30
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31356,
-            "copies": 2613
-          },
-          {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 24492,
-            "copies": 2041
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10566,
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 23072,
             "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 14012,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 12012,
+            "copies": 273
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 11536,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 10836,
+            "copies": 903
           },
           {
             "label": "geometry_0",
             "triangles": 10508,
             "copies": 1
-          },
-          {
-            "label": "geometry_0",
-            "triangles": 10498,
-            "copies": 1
           }
         ],
         "frames": 30,
-        "drawCalls": 30,
-        "triangles": 453105,
+        "drawCalls": 76,
+        "triangles": 404542,
         "passes": 1,
-        "mainThreadMsMean": 132.38,
-        "mainThreadMsP95": 207,
-        "gpuTextures": 37,
-        "gpuGeometries": 25,
-        "programs": 15,
+        "mainThreadMsMean": 15.91,
+        "mainThreadMsP95": 27,
+        "gpuTextures": 72,
+        "gpuGeometries": 39,
+        "programs": 23,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 133378690
+        "heapBytes": 174621760
       },
       "failure": null,
       "errors": []
@@ -313,38 +535,97 @@
       "kind": "outdoor",
       "tier": "mid",
       "measured": {
-        "textures": 5,
-        "textureBytes": 17126740,
+        "textures": 25,
+        "textureBytes": 23287226,
         "shadowMapBytes": 0,
-        "geometries": 20,
-        "geometryBytes": 3880222,
-        "materials": 18,
-        "meshes": 23,
-        "instancedMeshes": 15,
-        "instances": 10040,
+        "geometries": 31,
+        "geometryBytes": 11471742,
+        "materials": 31,
+        "meshes": 105,
+        "instancedMeshes": 91,
+        "instances": 6422,
         "skinnedMeshes": 1,
         "lights": 3,
         "shadowLights": 0,
-        "heaviest": [
+        "skinnedTriangles": 10463,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 122408,
-            "copies": 2782
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          }
+        ],
+        "heaviest": [
           {
             "label": "Mesh (LatheGeometry, MeshLambertMaterial #2a2724)",
             "triangles": 45600,
             "copies": 380
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31356,
-            "copies": 2613
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 23072,
+            "copies": 1
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 23472,
-            "copies": 1956
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 14012,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 11536,
+            "copies": 1
           },
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -368,17 +649,17 @@
           }
         ],
         "frames": 30,
-        "drawCalls": 22,
-        "triangles": 306223,
+        "drawCalls": 45,
+        "triangles": 225633,
         "passes": 1,
-        "mainThreadMsMean": 64.25,
-        "mainThreadMsP95": 89.1,
-        "gpuTextures": 10,
-        "gpuGeometries": 22,
-        "programs": 17,
+        "mainThreadMsMean": 8.25,
+        "mainThreadMsP95": 17.4,
+        "gpuTextures": 35,
+        "gpuGeometries": 30,
+        "programs": 22,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 118174429
+        "heapBytes": 149345576
       },
       "failure": null,
       "errors": []
@@ -389,38 +670,97 @@
       "kind": "outdoor",
       "tier": "mid",
       "measured": {
-        "textures": 6,
-        "textureBytes": 18524841,
+        "textures": 26,
+        "textureBytes": 23462002,
         "shadowMapBytes": 0,
-        "geometries": 21,
-        "geometryBytes": 4157582,
-        "materials": 20,
-        "meshes": 25,
-        "instancedMeshes": 15,
-        "instances": 10422,
-        "skinnedMeshes": 3,
+        "geometries": 32,
+        "geometryBytes": 11629894,
+        "materials": 32,
+        "meshes": 109,
+        "instancedMeshes": 94,
+        "instances": 6807,
+        "skinnedMeshes": 2,
         "lights": 3,
         "shadowLights": 0,
-        "heaviest": [
+        "skinnedTriangles": 15311,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 134772,
-            "copies": 3063
+            "label": "image",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "image",
+            "width": 512,
+            "height": 512,
+            "bytes": 1398101,
+            "compressed": false
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          },
+          {
+            "label": "compressed",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 699064,
+            "compressed": true
+          }
+        ],
+        "heaviest": [
           {
             "label": "Mesh (LatheGeometry, MeshLambertMaterial #2a2724)",
             "triangles": 55200,
             "copies": 460
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 31356,
-            "copies": 2613
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 23072,
+            "copies": 1
           },
           {
-            "label": "Mesh (BoxGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 23196,
-            "copies": 1933
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 14012,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshStandardMaterial #ffffff)",
+            "triangles": 11536,
+            "copies": 1
           },
           {
             "label": "geometry_0",
@@ -428,33 +768,33 @@
             "copies": 1
           },
           {
-            "label": "geometry_0",
-            "triangles": 10444,
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 9832,
             "copies": 1
           },
           {
-            "label": "geometry_0",
-            "triangles": 10444,
-            "copies": 1
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 9568,
+            "copies": 184
           },
           {
-            "label": "Mesh (IcosahedronGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 9860,
-            "copies": 493
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 9440,
+            "copies": 1
           }
         ],
         "frames": 30,
-        "drawCalls": 22,
-        "triangles": 330233,
+        "drawCalls": 45,
+        "triangles": 243804,
         "passes": 1,
-        "mainThreadMsMean": 107.37,
-        "mainThreadMsP95": 139.2,
-        "gpuTextures": 14,
-        "gpuGeometries": 18,
-        "programs": 15,
+        "mainThreadMsMean": 12.83,
+        "mainThreadMsP95": 43.3,
+        "gpuTextures": 45,
+        "gpuGeometries": 29,
+        "programs": 20,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 122787535
+        "heapBytes": 160964950
       },
       "failure": null,
       "errors": []
@@ -465,98 +805,81 @@
       "kind": "interior",
       "tier": "mid",
       "measured": {
-        "textures": 13,
-        "textureBytes": 70254588,
+        "textures": 14,
+        "textureBytes": 71652689,
         "shadowMapBytes": 33554432,
-        "geometries": 20,
-        "geometryBytes": 7312136,
-        "materials": 20,
-        "meshes": 22,
+        "geometries": 28,
+        "geometryBytes": 7813700,
+        "materials": 29,
+        "meshes": 32,
         "instancedMeshes": 0,
         "instances": 0,
         "skinnedMeshes": 14,
         "lights": 3,
         "shadowLights": 1,
-        "heaviest": [
+        "skinnedTriangles": 145324,
+        "largestTextures": [
           {
-            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 18490,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10566,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10513,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10513,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10513,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10498,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10473,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           },
           {
-            "label": "geometry_0",
-            "triangles": 10463,
-            "copies": 1
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
           }
         ],
-        "frames": 30,
-        "drawCalls": 34,
-        "triangles": 303141,
-        "passes": 1,
-        "mainThreadMsMean": 9.64,
-        "mainThreadMsP95": 16.9,
-        "gpuTextures": 26,
-        "gpuGeometries": 55,
-        "programs": 11,
-        "framebufferBytes": 10533120,
-        "pixelRatio": 1,
-        "heapBytes": 216025899
-      },
-      "failure": null,
-      "errors": []
-    },
-    {
-      "id": "mend-ward",
-      "label": "The Mend, the ward",
-      "kind": "interior",
-      "tier": "mid",
-      "measured": {
-        "textures": 13,
-        "textureBytes": 70254588,
-        "shadowMapBytes": 33554432,
-        "geometries": 20,
-        "geometryBytes": 7312136,
-        "materials": 20,
-        "meshes": 22,
-        "instancedMeshes": 0,
-        "instances": 0,
-        "skinnedMeshes": 14,
-        "lights": 3,
-        "shadowLights": 1,
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
-            "triangles": 18490,
+            "triangles": 18654,
             "copies": 1
           },
           {
@@ -597,16 +920,151 @@
         ],
         "frames": 30,
         "drawCalls": 39,
-        "triangles": 354430,
+        "triangles": 306329,
         "passes": 1,
-        "mainThreadMsMean": 7.93,
-        "mainThreadMsP95": 12.1,
-        "gpuTextures": 30,
-        "gpuGeometries": 27,
-        "programs": 10,
+        "mainThreadMsMean": 10.87,
+        "mainThreadMsP95": 24.3,
+        "gpuTextures": 29,
+        "gpuGeometries": 61,
+        "programs": 15,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 225799219
+        "heapBytes": 212689200
+      },
+      "failure": null,
+      "errors": []
+    },
+    {
+      "id": "mend-ward",
+      "label": "The Mend, the ward",
+      "kind": "interior",
+      "tier": "mid",
+      "measured": {
+        "textures": 15,
+        "textureBytes": 44739320,
+        "shadowMapBytes": 33554432,
+        "geometries": 29,
+        "geometryBytes": 7349966,
+        "materials": 29,
+        "meshes": 32,
+        "instancedMeshes": 0,
+        "instances": 0,
+        "skinnedMeshes": 14,
+        "lights": 3,
+        "shadowLights": 1,
+        "skinnedTriangles": 106004,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          }
+        ],
+        "heaviest": [
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 18654,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10513,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10463,
+            "copies": 1
+          },
+          {
+            "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
+            "triangles": 10452,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10331,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10321,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10312,
+            "copies": 1
+          },
+          {
+            "label": "geometry_0",
+            "triangles": 10108,
+            "copies": 1
+          }
+        ],
+        "frames": 30,
+        "drawCalls": 49,
+        "triangles": 271481,
+        "passes": 1,
+        "mainThreadMsMean": 10.66,
+        "mainThreadMsP95": 20.9,
+        "gpuTextures": 44,
+        "gpuGeometries": 61,
+        "programs": 17,
+        "framebufferBytes": 10533120,
+        "pixelRatio": 1,
+        "heapBytes": 170094597
       },
       "failure": null,
       "errors": []
@@ -629,6 +1087,23 @@
         "skinnedMeshes": 1,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 10463,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -675,14 +1150,14 @@
         "drawCalls": 15,
         "triangles": 83160,
         "passes": 1,
-        "mainThreadMsMean": 5.09,
-        "mainThreadMsP95": 8.5,
+        "mainThreadMsMean": 6.53,
+        "mainThreadMsP95": 10.1,
         "gpuTextures": 6,
         "gpuGeometries": 20,
         "programs": 11,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 136899707
+        "heapBytes": 123910834
       },
       "failure": null,
       "errors": []
@@ -705,6 +1180,23 @@
         "skinnedMeshes": 1,
         "lights": 3,
         "shadowLights": 1,
+        "skinnedTriangles": 10463,
+        "largestTextures": [
+          {
+            "label": "Material_0_baseColor",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 5592405,
+            "compressed": false
+          },
+          {
+            "label": "PMREM",
+            "width": 256,
+            "height": 256,
+            "bytes": 3145728,
+            "compressed": false
+          }
+        ],
         "heaviest": [
           {
             "label": "Mesh (BufferGeometry, MeshLambertMaterial #ffffff)",
@@ -751,14 +1243,14 @@
         "drawCalls": 15,
         "triangles": 64892,
         "passes": 1,
-        "mainThreadMsMean": 5.23,
-        "mainThreadMsP95": 10.1,
+        "mainThreadMsMean": 5.22,
+        "mainThreadMsP95": 9.7,
         "gpuTextures": 6,
         "gpuGeometries": 21,
         "programs": 12,
         "framebufferBytes": 10533120,
         "pixelRatio": 1,
-        "heapBytes": 138118849
+        "heapBytes": 140972284
       },
       "failure": null,
       "errors": []

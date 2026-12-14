@@ -151,6 +151,43 @@ composes one and writes only its layout:
 scrim or the shell) surfaces are `panel`, `card` and `row`, in charcoal.
 Never a cream card with a gold circle on it.
 
+### The kit: what to reach for (Lanes 4, 8, 35, 36 and everyone else)
+
+Every part below is exported from `apps/client/src/ui/index.ts` and drawn on one
+page in the gallery (`ui/gallery/Gallery.tsx`). A screen is built from these and
+from `surface.module.css`; a hand-drawn button, panel or chip in a screen's own
+stylesheet is a one-off, and the sweep replaces it. If the part you need is not
+here, ask Lane 5 for it rather than drawing your own: it then exists for everyone.
+
+| You need                                 | Use                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| A whole menu screen with a back key      | `Screen` + `SubHeader` (or `TopBar`)                                     |
+| A section of a screen                    | `Panel`                                                                  |
+| A dialog, a confirm, a refusal           | `Modal` (two asks for anything grave)                                    |
+| A side sheet over play                   | `Sheet` (slides from a side, never from the bottom)                      |
+| The one important action                 | `Button` `variant="primary"`                                             |
+| Any other action                         | `Button` `secondary` / `ghost`, sizes `s` `m` `l`                        |
+| A key with only an icon                  | `IconButton` (label required; 44 px reach built in)                      |
+| A list line that opens or does something | `MenuRow`                                                                |
+| A pick between a few options             | `SegmentedControl`, `OptionTile`, `ChoiceButton`                         |
+| On or off, a level                       | `Toggle`, `Slider`                                                       |
+| Five levels in a phone-tall sheet        | `Slider` `compact` (one 44 px row; `onRelease` for a sample)             |
+| A small label or count                   | `Chip`, `Badge`                                                          |
+| Money                                    | `CoinChip` (earned gold, the coin mark, a purse name)                    |
+| A bar that fills                         | `Meter`, `NeedBar`                                                       |
+| Tabs                                     | `TabBar`                                                                 |
+| Waiting, nothing there, it broke         | `LoadingState`/`Skeleton`, `EmptyState`, `FailureState` (always a retry) |
+| A short message                          | `Toast` via `useToasts`                                                  |
+| A key in play, bottom right              | `HotKey`                                                                 |
+| A line of text input                     | `Field`                                                                  |
+
+Rules that come with the kit: sizes are `--key`, `--chip` and `--icon`, never
+pixels; any pressable smaller than 44 px composes `reach` or `reachChip`; colours
+are tokens (a component stylesheet holds no colour literal); icons are Lucide at
+`--icon`, and inside a key, chip or status line the global rule in `styles/global.css` sizes them. Lane 25 is restyling
+the insides of `Button`, `IconButton` and `Chip`; their props stay, so a screen
+built on them today takes the new look with no change.
+
 ### The palette, 19:00
 
 The token names are historic and kept so every lane's stylesheet follows the
@@ -240,6 +277,11 @@ at the four playing sizes.
 - **Hide buttons** (benchmark 05): one key, or H, clears everything but itself
   and pause; the stick still works.
 - Budget: under 10% of 780x360 (v2), measured by `tests/e2e/hud-layout.spec.ts`.
+- **Slots for other lanes:** `hud/hudSlots.ts`. A lane puts its key in the HUD
+  with `registerHudSlot(id, Component)` and never edits the HUD: today one slot,
+  `nosy` (Lane 24), one `--key` left of the hide key, hidden with the HUD.
+- **Bindings:** a key a control answers to is a row in
+  `packages/content/src/controls/bindings.ts`; code asks `matchesControl(id, event)`.
 
 ## 8. Responsive
 

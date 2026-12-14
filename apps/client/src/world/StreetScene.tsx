@@ -37,6 +37,8 @@ import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
 import { SquareView } from './SquareView.tsx';
+import { Planting } from './landscape/Planting.tsx';
+import { MARKET_ROW_PLANTING } from './landscape/marketRowPlanting.ts';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -374,6 +376,7 @@ export function StreetScene({
           hour={sky.hour}
           extra={kit}
         />
+        <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />
         <Traffic
           drivenRef={driven}
           lanes={lanes}

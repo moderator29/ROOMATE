@@ -33,6 +33,7 @@ import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { RIVERSIDE_INTL } from '../flight/terminal.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
+import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
 
 export * from './types.js';
 export * from './lift.js';
@@ -54,6 +55,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [HOSPITAL]: THE_MEND,
   /* Riverside International, reached by cab. */
   [AIRPORT]: RIVERSIDE_INTL,
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_INTERIORS,
 };
 
 /**
@@ -363,6 +366,8 @@ export const PORTALS: readonly PortalDef[] = [
     note: 'The Green Crate',
     seconds: PORTAL_TIMING.street,
   },
+  /* The showcase homes' doors, Lane 26. */
+  ...HOME_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

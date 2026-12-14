@@ -47,7 +47,7 @@
 import { Howler } from 'howler';
 import { LIVE_VOICE, liveGain, livePan } from '@roomate/content';
 import type { RtcSignal, RtcSignalIntent } from '@roomate/shared';
-import { getAudioSettings } from '../../audio/bus.ts';
+import { getAudioSettings, voiceLevel } from '../../audio/bus.ts';
 import { liveSignals } from './liveSignals.ts';
 
 /** Where somebody is standing, in metres on the floor. */
@@ -94,8 +94,7 @@ function levelOf(analyser: AnalyserNode, buffer: Float32Array<ArrayBuffer>): num
 }
 
 function volume(): number {
-  const settings = getAudioSettings();
-  return settings.muted ? 0 : settings.sfx * settings.master;
+  return voiceLevel(getAudioSettings());
 }
 
 export class LiveVoice {

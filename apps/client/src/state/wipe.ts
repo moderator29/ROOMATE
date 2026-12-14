@@ -25,6 +25,7 @@
  * handle from a profile that has already been emptied.
  */
 
+import { useActivity } from './activity.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useFlatSave } from './flatSave.ts';
@@ -50,5 +51,6 @@ export function wipeSave(): void {
   useStorySave.getState().reset();
   useMend.getState().reset();
   useFlatSave.getState().reset();
+  useActivity.getState().reset();
   useSimClockSave.getState().reset();
 }

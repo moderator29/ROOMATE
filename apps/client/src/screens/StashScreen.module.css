@@ -48,13 +48,11 @@
 }
 
 .goal {
+  composes: row from '../ui/surface.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   padding: var(--s-3);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  border: 1px solid var(--c-night-line);
 }
 
 .goalLine {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, House, RefreshCw, ThumbsDown, ThumbsUp, Users } from '../ui/icons/index.ts';
+import { ChevronRight, House, RefreshCw, ThumbsDown, ThumbsUp, Users } from './lifekit/icons.ts';
 import {
   BOND_MOVERS,
   FLAT_3B,
@@ -18,7 +18,6 @@ import {
   Badge,
   Button,
   Meter,
-  Panel,
   Screen,
   Sheet,
   Spinner,
@@ -30,6 +29,8 @@ import { useHousehold } from '../state/household.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
 import shared from './emptyScreen.module.css';
 import styles from './FriendsScreen.module.css';
 
@@ -37,7 +38,7 @@ import styles from './FriendsScreen.module.css';
 const BAND_TONE: Record<BondBandId, MeterTone> = {
   cold: 'coral',
   wary: 'coral',
-  civil: 'violet',
+  civil: 'gold',
   warm: 'jade',
   thick: 'gold',
 };
@@ -83,7 +84,6 @@ export function FriendsScreen(): React.JSX.Element {
 
   return (
     <Screen
-      fill
       wide
       testId="friends-screen"
       header={
@@ -104,130 +104,136 @@ export function FriendsScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('friends.flat.heading')}>
-        <p className={styles.note}>{t('friends.flat.note')}</p>
-        <ul className={styles.folk}>
-          {folk.map((one) => (
-            <li key={one.id} className={styles.person} data-testid={`friend-${one.id}`}>
-              <button
-                type="button"
-                className={styles.open}
-                onClick={() => {
-                  setOpen(one.id);
-                }}
-                aria-label={t('friends.open.n', { name: one.name })}
-                data-testid={`friend-open-${one.id}`}
-              >
-                <Avatar characterId={one.id} size={48} />
-                <span className={styles.text}>
-                  <span className={styles.name}>{one.name}</span>
-                  <span className={styles.note}>{one.focus}</span>
-                </span>
-                <Badge
-                  tone={one.band.id === 'cold' ? 'coral' : 'jade'}
-                  label={t('friends.standing')}
+      <LifeLayout
+        summary={
+          <LifeSection title={t('friends.flat.heading')}>
+            <p className={styles.note}>{t('friends.flat.note')}</p>
+            <ul className={styles.folk}>
+              {folk.map((one) => (
+                <li key={one.id} className={styles.person} data-testid={`friend-${one.id}`}>
+                  <button
+                    type="button"
+                    className={styles.open}
+                    onClick={() => {
+                      setOpen(one.id);
+                    }}
+                    aria-label={t('friends.open.n', { name: one.name })}
+                    data-testid={`friend-open-${one.id}`}
+                  >
+                    <Avatar characterId={one.id} size={48} />
+                    <span className={styles.text}>
+                      <span className={styles.name}>{one.name}</span>
+                      <span className={styles.note}>{one.focus}</span>
+                      <span className={styles.band}>
+                        <Badge
+                          tone={one.band.id === 'cold' ? 'coral' : 'jade'}
+                          label={t('friends.standing')}
+                        >
+                          {one.band.name}
+                        </Badge>
+                      </span>
+                    </span>
+                    <span className={styles.chevron} aria-hidden="true">
+                      <ChevronRight size={18} />
+                    </span>
+                  </button>
+                  <div className={styles.bar}>
+                    <Meter
+                      label={t('friends.standing')}
+                      value={one.bond / 100}
+                      tone={BAND_TONE[one.band.id]}
+                      slim
+                      testId={`friend-bond-${one.id}`}
+                    />
+                  </div>
+                  <span className={styles.note}>
+                    {one.daysShared === 0
+                      ? t('friends.days.none')
+                      : t('friends.days.n', { days: formatNumber(one.daysShared) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </LifeSection>
+        }
+      >
+        <LifeSection title={t('friends.moves.heading')}>
+          <ul className={styles.movers}>
+            {BOND_MOVERS.map((mover) => (
+              <li key={mover.id} className={styles.mover} data-testid={`bond-mover-${mover.id}`}>
+                <span
+                  className={mover.direction === 'up' ? styles.up : styles.down}
+                  aria-hidden="true"
                 >
-                  {one.band.name}
-                </Badge>
-                <span className={styles.chevron} aria-hidden="true">
-                  <ChevronRight size={18} />
+                  {mover.direction === 'up' ? <ThumbsUp size={14} /> : <ThumbsDown size={14} />}
                 </span>
-              </button>
-              <div className={styles.bar}>
-                <Meter
-                  label={t('friends.standing')}
-                  value={one.bond / 100}
-                  tone={BAND_TONE[one.band.id]}
-                  slim
-                  testId={`friend-bond-${one.id}`}
-                />
-              </div>
-              <span className={styles.note}>
-                {one.daysShared === 0
-                  ? t('friends.days.none')
-                  : t('friends.days.n', { days: formatNumber(one.daysShared) })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+                <span className={styles.moverLabel}>{mover.label}</span>
+                <span className={styles.moverWay}>
+                  {mover.direction === 'up' ? t('friends.moves.up') : t('friends.moves.down')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </LifeSection>
 
-      <Panel title={t('friends.moves.heading')}>
-        <ul className={styles.movers}>
-          {BOND_MOVERS.map((mover) => (
-            <li key={mover.id} className={styles.mover} data-testid={`bond-mover-${mover.id}`}>
-              <span
-                className={mover.direction === 'up' ? styles.up : styles.down}
-                aria-hidden="true"
+        <LifeSection title={t('friends.about.heading')}>
+          {state.status === 'loading' ? (
+            <div className={shared.waiting} data-testid="friends-loading">
+              <Spinner size={28} label={t('friends.about.loading')} />
+              <span className={shared.waitingLine}>{t('friends.about.loading')}</span>
+            </div>
+          ) : null}
+
+          {state.status === 'failed' ? (
+            <div className={shared.waiting} data-testid="friends-failed">
+              <span className={shared.failedTitle}>{t('friends.failed.title')}</span>
+              <span className={shared.waitingLine}>{t('friends.failed.line')}</span>
+              <Button
+                size="s"
+                variant="secondary"
+                icon={<RefreshCw size={14} />}
+                onClick={retry}
+                testId="friends-retry"
               >
-                {mover.direction === 'up' ? <ThumbsUp size={14} /> : <ThumbsDown size={14} />}
-              </span>
-              <span className={styles.moverLabel}>{mover.label}</span>
-              <span className={styles.moverWay}>
-                {mover.direction === 'up' ? t('friends.moves.up') : t('friends.moves.down')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-
-      <Panel title={t('friends.about.heading')} fill>
-        {state.status === 'loading' ? (
-          <div className={shared.waiting} data-testid="friends-loading">
-            <Spinner size={28} label={t('friends.about.loading')} />
-            <span className={shared.waitingLine}>{t('friends.about.loading')}</span>
-          </div>
-        ) : null}
-
-        {state.status === 'failed' ? (
-          <div className={shared.waiting} data-testid="friends-failed">
-            <span className={shared.failedTitle}>{t('friends.failed.title')}</span>
-            <span className={shared.waitingLine}>{t('friends.failed.line')}</span>
-            <Button
-              size="s"
-              variant="secondary"
-              icon={<RefreshCw size={14} />}
-              onClick={retry}
-              testId="friends-retry"
-            >
-              {t('friends.failed.retry')}
-            </Button>
-          </div>
-        ) : null}
-
-        {state.status === 'ready' ? (
-          <div className={shared.counts} data-testid="friends-counts">
-            <div className={shared.count}>
-              <span className={shared.countIcon} aria-hidden="true">
-                <House size={18} />
-              </span>
-              <span className={shared.countLabel}>{t('friends.about.flats')}</span>
-              <span className={shared.countValue}>{state.presence.rooms}</span>
+                {t('friends.failed.retry')}
+              </Button>
             </div>
-            <div className={shared.count}>
-              <span className={shared.countIcon} aria-hidden="true">
-                <Users size={18} />
-              </span>
-              <span className={shared.countLabel}>{t('friends.about.players')}</span>
-              <span className={shared.countValue}>{state.presence.players}</span>
+          ) : null}
+
+          {state.status === 'ready' ? (
+            <div className={shared.counts} data-testid="friends-counts">
+              <div className={shared.count}>
+                <span className={shared.countIcon} aria-hidden="true">
+                  <House size={18} />
+                </span>
+                <span className={shared.countLabel}>{t('friends.about.flats')}</span>
+                <span className={shared.countValue}>{state.presence.rooms}</span>
+              </div>
+              <div className={shared.count}>
+                <span className={shared.countIcon} aria-hidden="true">
+                  <Users size={18} />
+                </span>
+                <span className={shared.countLabel}>{t('friends.about.players')}</span>
+                <span className={shared.countValue}>{state.presence.players}</span>
+              </div>
+              <p className={shared.waitingLine}>
+                {state.presence.players === 0 ? t('friends.about.alone') : t('friends.about.some')}
+              </p>
+              <Button
+                size="s"
+                variant="secondary"
+                icon={<House size={18} />}
+                onClick={() => {
+                  go('play');
+                }}
+                testId="friends-play"
+              >
+                {t('friends.empty.action')}
+              </Button>
             </div>
-            <p className={shared.waitingLine}>
-              {state.presence.players === 0 ? t('friends.about.alone') : t('friends.about.some')}
-            </p>
-            <Button
-              size="s"
-              variant="secondary"
-              icon={<House size={18} />}
-              onClick={() => {
-                go('play');
-              }}
-              testId="friends-play"
-            >
-              {t('friends.empty.action')}
-            </Button>
-          </div>
-        ) : null}
-      </Panel>
+          ) : null}
+        </LifeSection>
+      </LifeLayout>
 
       <Sheet
         open={shown !== undefined}

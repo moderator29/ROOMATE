@@ -147,7 +147,7 @@ describe('one motion language', () => {
   });
 });
 
-describe('buttons outside the family only go down', () => {
+describe('no button outside the family', () => {
   /*
    * A hand-written <button> belongs to the family when the first class it is
    * given composes a member from `ui/family.module.css` (in its own sheet,
@@ -155,14 +155,16 @@ describe('buttons outside the family only go down', () => {
    * built from the family are members by construction.
    */
   const MEMBERS = new Set(['ui/Button.tsx', 'ui/Chip.tsx', 'ui/IconButton.tsx']);
-  /* The two-browser network harness at /net.html: not a screen a player reaches. */
-  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$/;
+  /* The two-browser network harness at /net.html and the dev harnesses: not screens a player reaches. */
+  const HARNESS = /^net\/(?:JoinGate|NetHud|NetGame|ConnectionOverlay)\.tsx$|\/harness\//;
   /*
-   * Counted on 14 December after the family landed on Lane 5's v2. Each is
-   * a sweep item (IDENTITY.md §11); the number may fall, never rise.
+   * Not controls in the family's sense: a portrait you tap is the portrait,
+   * and a speech bubble you tap is the line someone said, over their head.
    */
-  const BASELINE = 8;
-
+  const NOT_CONTROLS = new Set([
+    'ui/Avatar.tsx avatar',
+    'hud/chat/NetSpeechLayer.tsx bubbleButton',
+  ]);
   function outside(): string[] {
     const found: string[] = [];
     for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
@@ -182,14 +184,15 @@ describe('buttons outside the family only go down', () => {
         const rule = new RegExp(
           `\\.${first?.[2] ?? '-'} \\{[^}]*composes:[^;]*family\\.module\\.css`,
         );
-        if (!rule.test(css)) found.push(`${name} ${first?.[2] ?? '(no class)'}`);
+        const id = `${name} ${first?.[2] ?? '(no class)'}`;
+        if (!rule.test(css) && !NOT_CONTROLS.has(id)) found.push(id);
       }
     }
     return found;
   }
 
-  it(`has at most ${String(BASELINE)}`, () => {
-    expect(outside().length).toBeLessThanOrEqual(BASELINE);
+  it('has none', () => {
+    expect(outside()).toEqual([]);
   });
 });
 
@@ -213,7 +216,7 @@ const clientCss = (): string[] => files(CLIENT, (n) => n.endsWith('.css'));
 const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
 /** The sheets that define the tokens, and the /net.html harness. */
 const TOKEN_SHEET = /^styles\//;
-const HARNESS_SHEET = /^net\/(?:net|join|actions)\.css$/;
+const HARNESS_SHEET = /^net\/(?:net|join|actions)\.css$|\/harness\//;
 
 describe('[25] icon sizes and strokes', () => {
   const STEPS = new Set([14, 18, 22, 28, 40, 64, 96]);
@@ -223,7 +226,9 @@ describe('[25] icon sizes and strokes', () => {
     for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
       const source = read(path);
       const names = [
-        ...source.matchAll(/import \{([^}]*)\} from '[./]*(?:ui\/)?icons\/index\.ts'/g),
+        ...source.matchAll(
+          /import \{([^}]*)\} from '[./]*(?:ui\/|lifekit\/)?icons(?:\/index)?\.ts'/g,
+        ),
       ]
         .flatMap((m) => (m[1] ?? '').split(','))
         .map((n) => n.trim().split(' as ').pop()?.trim() ?? '')
@@ -266,6 +271,7 @@ describe('[25] inline SVG', () => {
     const drawn = files(CLIENT, (n) => n.endsWith('.tsx'))
       .filter((path) => read(path).includes('<svg'))
       .map(client)
+      .filter((name) => !name.includes('/harness/'))
       .filter((name) => !ICONS.includes(name) && !ART.includes(name));
     expect(drawn).toEqual([]);
   });

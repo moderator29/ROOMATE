@@ -61,7 +61,7 @@ interface FeedbackDef {
  * What replaced the rest is not silence. A chore now answers in the voice of
  * the thing it was done to (`audio/VerbSounds.tsx`), and the flat, the
  * street and the market have beds and scattered life of their own
- * (`audio/useAmbientLife.ts`). That is a louder game than the one with
+ * (the sound engine's zones, `audio/engine/`). That is a louder game than the one with
  * clicking buttons, not a quieter one.
  */
 /** Exported so `feedback.test.ts` can hold the founder's ruling to the table. */

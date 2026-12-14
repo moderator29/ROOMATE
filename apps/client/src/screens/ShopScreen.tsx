@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { BadgeCheck, Store } from '../ui/icons/index.ts';
 import {
   SLOT_EMPTY,
   SLOT_LABEL,
@@ -23,10 +22,8 @@ import {
   Badge,
   Button,
   Chip,
-  CoinChip,
   EmptyState,
   Modal,
-  Panel,
   Screen,
   TabBar,
   cx,
@@ -44,6 +41,11 @@ import { LiveShop } from './account/LiveShop.tsx';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
+import { Coins } from './parts/Coins.tsx';
+import { Figure } from './lifekit/Figure.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
+import { BadgeCheck, Store } from './lifekit/icons.ts';
 import styles from './parts/itemGrid.module.css';
 
 type Filter = ShopCategory | 'all';
@@ -140,7 +142,6 @@ function LocalShop(): React.JSX.Element {
 
   return (
     <Screen
-      fill
       wide
       testId="shop-screen"
       header={
@@ -149,7 +150,6 @@ function LocalShop(): React.JSX.Element {
           onBack={() => {
             back();
           }}
-          right={<CoinChip amountMinor={coinsMinor} testId="shop-purse" />}
         />
       }
       nav={
@@ -162,102 +162,110 @@ function LocalShop(): React.JSX.Element {
         />
       }
     >
-      <div className={styles.filters} role="group" aria-label={t('shop.heading')}>
-        {FILTERS.map((option) => (
-          <Chip
-            key={option.id}
-            selected={filter === option.id}
-            onClick={() => {
-              setFilter(option.id);
-            }}
-            testId={`shop-filter-${option.id}`}
-          >
-            {option.label}
-          </Chip>
-        ))}
-      </div>
-
-      <Panel title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]} fill>
-        <p className={styles.shelfLine}>
-          {filter === 'all'
-            ? t('shop.count.n', { count: formatNumber(shown.length) })
-            : SHOP_CATEGORY_LINE[filter]}
-        </p>
-        {shown.length === 0 ? (
-          <div className={styles.centre}>
+      <LifeLayout
+        summary={
+          <>
+            <Figure
+              label={t('shop.purse')}
+              value={<Coins amountMinor={coinsMinor} size="hero" testId="shop-purse" />}
+              notes={[
+                filter === 'all'
+                  ? t('shop.count.n', { count: formatNumber(shown.length) })
+                  : SHOP_CATEGORY_LINE[filter],
+              ]}
+            />
+            <div className={styles.shelves} role="group" aria-label={t('shop.heading')}>
+              {FILTERS.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={filter === option.id}
+                  onClick={() => {
+                    setFilter(option.id);
+                  }}
+                  testId={`shop-filter-${option.id}`}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          </>
+        }
+      >
+        <LifeSection
+          title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]}
+          count={shown.length}
+        >
+          {shown.length === 0 ? (
             <EmptyState
               icon={<Store size={40} />}
               title={t('shop.empty.title')}
               line={t('shop.empty.line')}
               testId="shop-empty"
             />
-          </div>
-        ) : (
-          <ul className={styles.grid}>
-            {shown.map((item, index) => {
-              const held = owned[item.id] ?? 0;
-              const keepsakeOwned = !item.consumable && held > 0;
-              const short = coinsMinor < item.price;
-              return (
-                <li
-                  key={item.id}
-                  className={styles.tile}
-                  style={vars({ '--i': String(index) })}
-                  data-testid={`shop-item-${item.id}`}
-                >
-                  <span className={styles.art} aria-hidden="true">
-                    <ItemIcon icon={item.icon} />
-                  </span>
-                  <span className={styles.name}>{item.name}</span>
-                  <span className={styles.line}>{item.line}</span>
-                  {hiddenOn(item.id, characterId) ? (
-                    <span className={styles.line} data-testid={`shop-no-show-${item.id}`}>
-                      {t('shop.noShow')}
-                    </span>
-                  ) : null}
-                  <div className={styles.foot}>
-                    <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
-                      <img
-                        className={styles.coin}
-                        src="/brand/coin.svg"
-                        alt=""
-                        width={18}
-                        height={18}
-                      />
-                      {formatCoinsFull(item.price)}
-                    </span>
-                    {keepsakeOwned ? (
-                      <span className={styles.ownedTag}>
-                        <BadgeCheck size={14} aria-hidden />
-                        {t('shop.owned')}
+          ) : (
+            <ul className={styles.grid}>
+              {shown.map((item, index) => {
+                const held = owned[item.id] ?? 0;
+                const keepsakeOwned = !item.consumable && held > 0;
+                const short = coinsMinor < item.price;
+                return (
+                  <li
+                    key={item.id}
+                    className={styles.tile}
+                    style={vars({ '--i': String(index) })}
+                    data-testid={`shop-item-${item.id}`}
+                  >
+                    <div className={styles.tileHead}>
+                      <span className={styles.art} aria-hidden="true">
+                        <ItemIcon icon={item.icon} />
                       </span>
-                    ) : (
-                      <Button
-                        size="s"
-                        variant={short ? 'secondary' : 'primary'}
-                        disabled={short}
-                        onClick={() => {
-                          setTill({ stage: 'ask', item });
-                        }}
-                        testId={`shop-buy-${item.id}`}
-                      >
-                        {short ? t('shop.short') : t('shop.buy')}
-                      </Button>
-                    )}
-                  </div>
-                  {item.consumable && held > 0 ? (
-                    <span className={styles.badge}>
-                      <Badge tone="jade" label={t('shop.held.n', { count: formatNumber(held) })}>
-                        {held}
-                      </Badge>
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Panel>
+                      <span className={styles.name}>{item.name}</span>
+                      <span className={styles.line}>
+                        {hiddenOn(item.id, characterId) ? t('shop.noShow') : item.line}
+                      </span>
+                    </div>
+                    <div className={styles.foot}>
+                      <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
+                        <img
+                          className={styles.coin}
+                          src="/brand/coin.svg"
+                          alt=""
+                          width={16}
+                          height={16}
+                        />
+                        {formatCoinsFull(item.price)}
+                      </span>
+                      {item.consumable && held > 0 ? (
+                        <Badge tone="quiet" label={t('shop.held.n', { count: formatNumber(held) })}>
+                          {t('inventory.stack', { count: formatNumber(held) })}
+                        </Badge>
+                      ) : null}
+                      {keepsakeOwned ? (
+                        <span className={styles.ownedTag}>
+                          <BadgeCheck size={18} aria-hidden />
+                          {t('shop.owned')}
+                        </span>
+                      ) : (
+                        <Button
+                          size="s"
+                          variant="secondary"
+                          disabled={short}
+                          onClick={() => {
+                            setTill({ stage: 'ask', item });
+                          }}
+                          testId={`shop-buy-${item.id}`}
+                        >
+                          {short ? t('shop.short') : t('shop.buy')}
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </LifeSection>
+      </LifeLayout>
 
       <Modal
         open={till !== null}

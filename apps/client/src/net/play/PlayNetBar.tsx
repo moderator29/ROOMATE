@@ -164,7 +164,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
     chip = (
       <button
         type="button"
-        className={cx(styles.chip, styles.chipButton)}
+        className={cx(styles.chipButton, styles.chip)}
         onClick={() => usePlayNet.getState().host()}
         aria-label={mp('net.open')}
         data-testid="play-together"
@@ -177,7 +177,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
     chip = (
       <button
         type="button"
-        className={cx(styles.chip, styles.chipButton, styles.offline)}
+        className={cx(styles.chipButton, styles.chip, styles.offline)}
         onClick={requestRetry}
         aria-label={mp('net.offline.retry')}
         title={mp('net.offline.retry')}

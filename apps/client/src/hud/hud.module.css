@@ -110,6 +110,7 @@
  * it opens the full card under itself rather than pushing the line about.
  */
 .statusChip {
+  composes: chip chipPressable from '../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -213,6 +214,7 @@
 
 /* The way to the journey card, as the last line of the status card. */
 .statusRow {
+  composes: line from '../ui/family.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-2);

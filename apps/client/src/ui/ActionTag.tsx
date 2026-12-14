@@ -52,7 +52,7 @@ export function ActionTag({
   return (
     <button
       type="button"
-      className={cx(styles.tag, styles.pressable)}
+      className={cx(styles.pressable, styles.tag)}
       onClick={() => {
         feedback('tap');
         onClick();

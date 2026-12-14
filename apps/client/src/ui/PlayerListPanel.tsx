@@ -74,7 +74,7 @@ export function PlayerListPanel({
     return (
       <button
         type="button"
-        className={cx(styles.stack, styles.pressable)}
+        className={cx(styles.pressable, styles.stack)}
         onClick={() => {
           feedback('tap');
           onOpen();

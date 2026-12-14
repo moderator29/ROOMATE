@@ -195,3 +195,4 @@ export const WifiOff = familyIcon(Lucide.WifiOff);
 export const Wrench = familyIcon(Lucide.Wrench);
 export const X = familyIcon(Lucide.X);
 export const Zap = familyIcon(Lucide.Zap);
+export const ArrowDownLeft = familyIcon(Lucide.ArrowDownLeft);

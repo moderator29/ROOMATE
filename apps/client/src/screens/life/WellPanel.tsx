@@ -7,10 +7,10 @@
  * down with something can always point at the row that said it was coming.
  */
 
-import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from '../../ui/icons/index.ts';
+import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from '../lifekit/icons.ts';
 import { tl } from '@roomate/content';
 import { riskBand, type RiskCause } from '@roomate/sim';
-import { Panel } from '../../ui/index.ts';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
 import styles from './life.module.css';
 
 const ICON = 18;
@@ -44,7 +44,7 @@ export function WellPanel({ risk, causes }: WellPanelProps): React.JSX.Element {
         : tl('life.risk.safe');
 
   return (
-    <Panel title={tl('life.risk.heading')} testId="life-risk">
+    <LifeSection title={tl('life.risk.heading')} testId="life-risk">
       <p className={styles.line} data-testid="life-risk-band">
         {headline}
       </p>
@@ -72,6 +72,6 @@ export function WellPanel({ risk, causes }: WellPanelProps): React.JSX.Element {
           <p className={styles.quiet}>{tl('life.risk.fix')}</p>
         </>
       )}
-    </Panel>
+    </LifeSection>
   );
 }

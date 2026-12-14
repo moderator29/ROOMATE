@@ -22,6 +22,7 @@ import { perfStats } from '../perf/stats.ts';
 import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
 import { NetProvider, useNet } from './NetProvider.tsx';
 import { NetworkedPlayer } from './NetworkedPlayer.tsx';
@@ -125,6 +126,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
         <RemoteRaccoons />
         <TagProjector />
         <Footsteps motion={motion} />
+        <SoundListener motion={motion} />
         <RoomTone motion={motion} />
       </HouseScene>
 

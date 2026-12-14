@@ -8,10 +8,11 @@
  * so the total on the button is never a number the player has to trust.
  */
 
-import { Martini, TriangleAlert } from '../../ui/icons/index.ts';
+import { Martini, TriangleAlert } from '../lifekit/icons.ts';
 import { tl, type CharacterId, type LifeCopyId } from '@roomate/content';
 import { canAffordNight, quoteNight, type NightLine } from '@roomate/sim';
-import { Button, Panel, SegmentedControl } from '../../ui/index.ts';
+import { Button, SegmentedControl } from '../../ui/index.ts';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
 import { Coins } from '../parts/Coins.tsx';
 import { shortName } from './lifeStore.ts';
 import styles from './life.module.css';
@@ -52,7 +53,7 @@ export function NightPanel({
   ];
 
   return (
-    <Panel title={tl('life.night.heading')} testId="life-night">
+    <LifeSection title={tl('life.night.heading')} testId="life-night">
       <div className={styles.who}>
         <SegmentedControl
           label={tl('life.night.who')}
@@ -92,6 +93,6 @@ export function NightPanel({
           {refusal}
         </p>
       )}
-    </Panel>
+    </LifeSection>
   );
 }

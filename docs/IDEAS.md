@@ -75,7 +75,7 @@ rewritten at the new standard, as the W item named.
 | R-18 | Characters near the camera dissolve            | **Routed as a bug**        | Lane 3 (camera), Lane 6 test. Not confirmed fixed in the shots                                                                  |
 | R-19 | One purse, said plainly                        | **Routed as a bug**        | Lane 6 check, Lane 5 labels                                                                                                     |
 | R-20 | The Mend needs a building                      | **Superseded**             | Lane 10 owns civic exteriors. The front is still a canopy (Gap 2)                                                               |
-| R-21 | One sim clock that survives a reload           | **Carried**                | W-09                                                                                                                            |
+| R-21 | One sim clock that survives a reload           | **Implemented**            | `state/flatSave.ts` (cloud-b-life merge d5ea829); W-09 keeps only its end-to-end test                                           |
 | R-22 | One "people in a place" component              | **Adopted**                | Lane 1 builds it first (`docs/LANES.md`)                                                                                        |
 | R-23 | Staff who lead you                             | **Archived**               | Inside Lane 1's scope                                                                                                           |
 | R-24 | A receipt in Papers                            | **Archived**               | Inside Lane 4's scope. The Mend charges through the wallet; no Papers receipt yet                                               |
@@ -355,6 +355,8 @@ the directive's "every interaction should have purpose".
 - **How tested:** a clip test per pose and a screenshot of each pose at its place.
 
 ### W-09. One sim clock that survives a reload — Tier B
+
+> **Implemented, found 14 December late night** (`docs/design/BACKEND-FRONTEND-PARITY.md` §6): `state/flatSave.ts` saves the clock, household and needs. What is left is the end-to-end test below (a booked hotel night survives a reload), once hotels exist.
 
 - **Why:** carried from R-21, which is still unbuilt. Hotel nights (Lane 27),
   timetables (Lane 14), rent, shifts and the dusk hour (W-05) all need one clock that a
@@ -1166,7 +1168,7 @@ under **Ranks**.
 
 #### R-21. One sim clock that survives a reload — high impact
 
-> **Status, 14 December late night:** **Carried**. W-09.
+> **Status, 14 December late night:** **Implemented**. `state/flatSave.ts` (cloud-b-life merge d5ea829).
 
 - **What:** the sim clock (day and minute) is saved with the game and restored on
   reload, so the day does not start again. A test reloads mid-stay and mid-shift and
@@ -1895,6 +1897,27 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December — Lane 23, the budget harness
+
+- **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
+  `window.__roomateBudget.sample()` after each screenshot and writes the row beside
+  the PNG, so every proof pack carries its cost. Small; it makes the gate's numbers
+  free for every lane.
+- **Split the title from the game.** The title screen preloads `FlatGame`,
+  `HouseScene` and `WornItems` (776 KB as served). A title that loads only itself and
+  prefetches the rest after first paint gets the first screen up sooner on 4G.
+  Medium; Lane 23.
+- **A production "measure" build.** A build flag that keeps the `?at=` instrument and
+  nothing else, so script time and heap are measured on minified code rather than the
+  dev server. Small to medium; Lane 23, with a ruling on keeping it off Vercel.
+- **A main-thread flame for the street.** The street spends about 120 ms of script a
+  frame on the measuring machine against 23 ms in the flat. A Chrome trace of one
+  frame, split by system (traffic, crowd, city life), would show which one to make
+  cheaper far away. Small; Lane 23.
+- **A cost trend.** Keep each CI run's `scenes.json` as an artifact and plot draw
+  calls and triangles per scene over time, so a slow creep is seen before it becomes a
+  failure. Medium.
+
 ### 14 December — Lane 24, the copilot
 
 - **Nosy on the map.** A "Show on map" proposal opens Lane 15's map with the
@@ -1930,6 +1953,42 @@ wording below.
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
 
+## Lane 18 — recreation (14 December 2026, late night)
+
+- **A jump video in the phone.** Record the jump's state every half second (it is
+  already pure data) and replay it as a short clip with the chase camera in the
+  phone's gallery. Shareable, costs almost nothing. Small to medium.
+- **Weekly league nights.** Bowling on Tuesdays, five-a-side on Thursdays, with a
+  table on the venue's board built from settled grades. Gives a reason to return on
+  a day. Medium; data plus a board prop.
+- **Personal bests per skill.** The settled grade and a few numbers (landing
+  distance, lengths swum) kept per activity, shown on the Den's profile. Small.
+- **Roommates come along.** A roommate with a high social or a fitness habit (the Gym
+  Bro) books the same session and is on the court with the player, through the AI
+  schedule. Medium; touches Lane 17's schedules.
+- **Weather-aware suggestions.** In rain the phone's activity card leads with the
+  indoor ones (pool, bowling, cinema). Small, reads the weather Lane 2 owns.
+
+### 14 December — Lane 22, people at work (item 1)
+
+- **Shift change you can watch.** At 07:00 and 19:00 the Mend's night nurse
+  hands over to the day nurse at the desk: two raccoons, a clipboard passed, a
+  yawn. The rota already knows the minute; the client needs a two-person beat.
+  Small, and it is the single best proof that the city runs without you.
+- **"Where is everyone?" on the phone.** A contacts card that says where a cast
+  member is right now ("At Plot Seven until three", "Off today") from
+  `atWorkState`. Lets a player find the Crypto Degen to talk to him. Small; Lane 4
+  owns the phone.
+- **A work-board pin for side jobs.** The cast's side jobs (flyers on Lantern
+  Parade, the Saturday shelf job at the Green Crate) offered to the player as
+  one-off shifts when the cast member is off sick. Medium; reuses `work/jobs.ts`.
+- **Staff remember the player.** A keeper who has served you five times says a
+  different greeting; a nurse who treated you asks how the arm is. Medium; the
+  relationship store already exists.
+- **The rota as a dev overlay.** A debug panel (dev builds only) with a week
+  strip per workplace showing who is on, so lanes can see cover holes at a
+  glance. Small; reads `auditRota`.
+
 ### 14 December — Lane 8, story missions
 
 1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.
@@ -1945,6 +2004,27 @@ wording below.
 3. **An in-game identity sheet at `#gallery`** that renders every icon at every step and every control in every state, day and night, so Lane 5 and the founder can review the whole family on one phone screen. Small: the gallery route already exists.
 4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
 5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.
+
+### 14 December — Lane 16, the sound engine
+
+- **A sound debug layer in the debug overlay.** Draw each emitter as a dot in
+  the world (green voiced, grey virtual), the portals as boxes and the zone
+  name in the corner, from `window.__roomateSound`. Small; makes every lane's
+  emitter placement checkable on a screenshot instead of by ear.
+- **Hear the next room before you enter it.** Sub-zones per room in the Mend
+  and the terminal (reception and ward, landside and airside) with their own
+  portal at each doorway, so a ward's hush opens as you step through. Small
+  on the engine side, data from Lane 1.
+- **Footsteps on the engine.** Move `Footsteps` from Howler to `playAt` at the
+  raccoon's feet, so other players' steps are placed in the room and count
+  against the voice cap. Small; one less decoded copy of each step.
+- **A crossing that carries sound through it.** On a door crossing, keep the
+  room you are leaving audible through the closing door for its hold time
+  (a closed-door portal that shuts as the wipe ends). Small; the beds are
+  already in phase across zones.
+- **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
+  emulation, check the probe's `contextState` is `suspended`, show it, check
+  `running`. Small; acceptance line 9.
 
 ### 14 December — Lane 11, the brand bible
 

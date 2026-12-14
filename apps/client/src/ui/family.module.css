@@ -384,6 +384,41 @@
   cursor: not-allowed;
 }
 
+/* ---------- Line ---------- */
+/*
+ * A pressable line inside a card that already has a surface: a row of a
+ * status card, a link in a list. No surface of its own, only the states.
+ */
+.line {
+  position: relative;
+  min-height: var(--touch-min);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state) var(--ease-standard),
+    transform var(--motion-press) var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .line:hover:not(:disabled) {
+    background: var(--id-hover);
+  }
+}
+
+.line:active:not(:disabled) {
+  background: var(--id-press);
+}
+
+.line:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.line:disabled {
+  color: var(--id-text-faint);
+  cursor: not-allowed;
+}
+
 /* ---------- Shared states ---------- */
 
 /* Chosen: a bright edge on a lifted face, never gold. */

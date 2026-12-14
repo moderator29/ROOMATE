@@ -16,11 +16,14 @@
  */
 
 import { useEffect, useState } from 'react';
-import { HandHeart, HeartPulse } from '../../ui/icons/index.ts';
 import { NEED_KEYS, spellById, tl, type CharacterId } from '@roomate/content';
 import { clockPhase, createNeeds, illnessRisk } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
-import { Button, EmptyState, Panel, Screen } from '../../ui/index.ts';
+import { Button, Screen } from '../../ui/index.ts';
+import { Figure } from '../lifekit/Figure.tsx';
+import { LifeLayout } from '../lifekit/LifeLayout.tsx';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
+import { HandHeart } from '../lifekit/icons.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
@@ -33,7 +36,7 @@ import { cleanlinessNow, fullName, useCarers, useLife, useLifeInStep } from './l
 import type { SpellRefusalId } from '@roomate/sim';
 import styles from './life.module.css';
 
-const ICON = 20;
+const ICON = 18;
 
 /**
  * The sentence behind each refusal. The sim gives the reason, not the words.
@@ -143,6 +146,7 @@ export function LifeScreen(): React.JSX.Element {
 
   return (
     <Screen
+      wide
       header={
         <SubHeader
           title={tl('life.title')}
@@ -156,9 +160,25 @@ export function LifeScreen(): React.JSX.Element {
       }
       testId="life-screen"
     >
-      <div className={styles.stack}>
+      <LifeLayout
+        summary={
+          <>
+            <Figure
+              label={tl('life.summary.label')}
+              value={
+                <span className={styles.state}>
+                  {spell === null ? tl('life.well.title') : tl('life.summary.ill')}
+                </span>
+              }
+              notes={spell === null ? [tl('life.well.line')] : []}
+              testId="life-summary"
+            />
+            <WellPanel risk={risk} causes={causes} />
+          </>
+        }
+      >
         {ending !== null && endingDef !== undefined ? (
-          <Panel title={tl('life.ending.heading')} testId="life-ending">
+          <LifeSection title={tl('life.ending.heading')} testId="life-ending">
             <h2 className={styles.name}>{ending.outcome.name}</h2>
             <p className={styles.line}>{ending.outcome.line}</p>
             {ending.coveredMinor <= 0 ? null : (
@@ -185,7 +205,7 @@ export function LifeScreen(): React.JSX.Element {
             >
               {tl('life.ending.done')}
             </Button>
-          </Panel>
+          </LifeSection>
         ) : null}
 
         {spell !== null && def !== undefined ? (
@@ -204,14 +224,6 @@ export function LifeScreen(): React.JSX.Element {
           />
         ) : (
           <>
-            {ending === null ? (
-              <EmptyState
-                icon={<HeartPulse size={ICON} />}
-                title={tl('life.well.title')}
-                line={tl('life.well.line')}
-              />
-            ) : null}
-            <WellPanel risk={risk} causes={causes} />
             <NightPanel
               carers={carers}
               guests={guests}
@@ -228,7 +240,7 @@ export function LifeScreen(): React.JSX.Element {
             />
           </>
         )}
-      </div>
+      </LifeLayout>
     </Screen>
   );
 }

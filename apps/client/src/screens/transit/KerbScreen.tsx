@@ -11,7 +11,6 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Car, Footprints, Bus, Clock3 } from '../../ui/icons/index.ts';
 import {
   HOME_KERB,
   LOOP_ROUTE,
@@ -24,12 +23,15 @@ import {
 } from '@roomate/content';
 import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
-import { Button, Panel, Screen, Sheet } from '../../ui/index.ts';
+import { Button, Screen, Sheet } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
 import { useProfile } from '../../state/profile.ts';
 import { useJarClock, useJarInStep } from '../../state/jar.ts';
 import { useRouter } from '../../state/router.ts';
 import { SubHeader } from '../SubHeader.tsx';
+import { LifeLayout } from '../lifekit/LifeLayout.tsx';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
+import { Bus, Car, Clock3, Footprints } from '../lifekit/icons.ts';
 import { Coins } from '../parts/Coins.tsx';
 import {
   destinationsFrom,
@@ -44,6 +46,7 @@ import { phaseOf, useKerb, type KerbPhase } from './useKerb.ts';
 import styles from './KerbScreen.module.css';
 
 const ICON = 20;
+const STROKE = 2.4;
 
 /** How often the wait and the ride are counted down, in milliseconds. */
 const TICK_MS = 100;
@@ -211,91 +214,98 @@ export function KerbScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel testId="kerb-here">
-        <p className={styles.here}>{here}</p>
-        <p className={styles.note}>{tt('kerb.note')}</p>
-      </Panel>
-
-      <h2 className={styles.heading}>{tt('kerb.where.heading')}</h2>
-      <ul className={styles.places}>
-        {destinations.map((place) => (
-          <li key={place.id}>
-            <button
-              type="button"
-              className={styles.place}
-              aria-pressed={place.id === destinationId}
-              data-chosen={place.id === destinationId ? 'yes' : 'no'}
-              data-testid={`kerb-to-${place.id}`}
-              disabled={riding}
-              onClick={() => {
-                choose(place.id);
-              }}
-            >
-              <span className={styles.placeName}>{place.name}</span>
-              <span className={styles.placeLine}>{place.line}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {destinationId === null ? (
-        <p className={styles.note} data-testid="kerb-pick-first">
-          {tt('kerb.refuse.none')}
-        </p>
-      ) : (
-        <>
-          <h2 className={styles.heading} ref={waysHeading}>
-            {tt('kerb.how.heading')}
-          </h2>
-          <ul className={styles.ways}>
-            {offers.map((offer) => (
-              <li key={offer.service}>
+      <LifeLayout
+        side="end"
+        summary={
+          <>
+            <div data-testid="kerb-here">
+              <p className={styles.here}>{here}</p>
+              <p className={styles.note}>{tt('kerb.note')}</p>
+            </div>
+            {destinationId === null ? (
+              <p className={styles.note} data-testid="kerb-pick-first">
+                {tt('kerb.refuse.none')}
+              </p>
+            ) : (
+              <>
+                <h2 className={styles.heading} ref={waysHeading}>
+                  {tt('kerb.how.heading')}
+                </h2>
+                <ul className={styles.ways}>
+                  {offers.map((offer) => (
+                    <li key={offer.service}>
+                      <button
+                        type="button"
+                        className={styles.way}
+                        /* A way that cannot be taken is still pressable: tapping
+                     it is how the player is told why, and what to do. */
+                        disabled={riding}
+                        data-testid={`kerb-way-${offer.service}`}
+                        onClick={() => {
+                          open(offer.quote, offer.refusal);
+                        }}
+                      >
+                        <span className={styles.wayIcon} aria-hidden="true">
+                          {SERVICE_ICON[offer.service]}
+                        </span>
+                        <span className={styles.wayText}>
+                          <span className={styles.wayName}>{SERVICE_LABEL[offer.service]}</span>
+                          <span className={styles.wayLine}>{lineFor(offer)}</span>
+                        </span>
+                        <span className={styles.wayFare} data-testid={`kerb-fare-${offer.service}`}>
+                          {offer.quote === null ? (
+                            ''
+                          ) : offer.quote.fareMinor === 0 ? (
+                            tt('kerb.quote.free')
+                          ) : (
+                            <Coins amountMinor={offer.quote.fareMinor} exact size="row" />
+                          )}
+                        </span>
+                      </button>
+                      {offer.service === 'loop' && offer.departures.length > 0 ? (
+                        <p className={styles.timetable} data-testid="kerb-timetable">
+                          <Clock3 size={14} aria-hidden="true" />
+                          <span>{tt('kerb.loop.timetable')}</span>
+                          <span className={styles.times}>
+                            {offer.departures.map((departure) => (
+                              <span key={departure.minuteOfDay} className={styles.time}>
+                                {clockAt(departure.minuteOfDay)}
+                              </span>
+                            ))}
+                          </span>
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        }
+      >
+        <LifeSection title={tt('kerb.where.heading')}>
+          <ul className={styles.places}>
+            {destinations.map((place) => (
+              <li key={place.id}>
                 <button
                   type="button"
-                  className={styles.way}
-                  /* A way that cannot be taken is still pressable: tapping
-                     it is how the player is told why, and what to do. */
+                  className={styles.place}
+                  aria-pressed={place.id === destinationId}
+                  data-chosen={place.id === destinationId ? 'yes' : 'no'}
+                  data-testid={`kerb-to-${place.id}`}
                   disabled={riding}
-                  data-testid={`kerb-way-${offer.service}`}
                   onClick={() => {
-                    open(offer.quote, offer.refusal);
+                    choose(place.id);
                   }}
                 >
-                  <span className={styles.wayIcon} aria-hidden="true">
-                    {SERVICE_ICON[offer.service]}
-                  </span>
-                  <span className={styles.wayText}>
-                    <span className={styles.wayName}>{SERVICE_LABEL[offer.service]}</span>
-                    <span className={styles.wayLine}>{lineFor(offer)}</span>
-                  </span>
-                  <span className={styles.wayFare} data-testid={`kerb-fare-${offer.service}`}>
-                    {offer.quote === null ? (
-                      ''
-                    ) : offer.quote.fareMinor === 0 ? (
-                      tt('kerb.quote.free')
-                    ) : (
-                      <Coins amountMinor={offer.quote.fareMinor} exact size="row" />
-                    )}
-                  </span>
+                  <span className={styles.placeName}>{place.name}</span>
+                  <span className={styles.placeLine}>{place.line}</span>
                 </button>
-                {offer.service === 'loop' && offer.departures.length > 0 ? (
-                  <p className={styles.timetable} data-testid="kerb-timetable">
-                    <Clock3 size={14} aria-hidden="true" />
-                    <span>{tt('kerb.loop.timetable')}</span>
-                    <span className={styles.times}>
-                      {offer.departures.map((departure) => (
-                        <span key={departure.minuteOfDay} className={styles.time}>
-                          {clockAt(departure.minuteOfDay)}
-                        </span>
-                      ))}
-                    </span>
-                  </p>
-                ) : null}
               </li>
             ))}
           </ul>
-        </>
-      )}
+        </LifeSection>
+      </LifeLayout>
 
       <Sheet
         open={sheetOpen}

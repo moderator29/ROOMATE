@@ -31,11 +31,15 @@
 .open {
   composes: row from '../ui/family.module.css';
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
   padding: 0;
   text-align: left;
+}
+
+.band {
+  align-self: flex-start;
 }
 
 .text {
@@ -50,10 +54,7 @@
   font-size: var(--t-heading);
   font-weight: 700;
   color: var(--c-cream);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color var(--motion-state) var(--ease-standard);
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .chevron {
@@ -118,7 +119,7 @@
   line-height: var(--lh-body);
 }
 
-@media (min-width: 768px) {
+@container (min-width: 560px) {
   .folk,
   .movers {
     display: grid;

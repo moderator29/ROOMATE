@@ -10,7 +10,6 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ArrowDownUp, Search } from '../ui/icons/index.ts';
 import { formatNumber, t, type CopyId } from '@roomate/content';
 import {
   filterLedger,
@@ -24,7 +23,10 @@ import {
   type Txn,
   type TxnKind,
 } from '@roomate/sim';
-import { EmptyState, Field, Panel, Screen, SegmentedControl, Sheet, cx } from '../ui/index.ts';
+import { EmptyState, Field, Screen, SegmentedControl, Sheet, cx } from '../ui/index.ts';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeSection } from './lifekit/LifeSection.tsx';
+import { ArrowDownLeft, ArrowDownUp, ArrowUpRight, Search } from './lifekit/icons.ts';
 import { useJar, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -75,8 +77,16 @@ function Line({
         onClick={onOpen}
         data-testid={`trail-line-${String(txn.id)}`}
       >
+        <span className={cx(styles.lineMark, incoming && styles.lineMarkIn)} aria-hidden="true">
+          {incoming ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+        </span>
         <span className={styles.lineWhat}>
-          <span className={styles.lineKind}>{t(KIND_COPY[txn.kind])}</span>
+          <span className={styles.lineKind}>
+            {t(KIND_COPY[txn.kind])}
+            <span className={styles.lineTime}>
+              {formatClock({ day: txn.day, minuteOfDay: txn.minuteOfDay })}
+            </span>
+          </span>
           <span className={styles.lineNote}>
             {txn.note.trim() === '' ? t('trail.line.nonote') : txn.note}
           </span>
@@ -117,9 +127,9 @@ export function TrailScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel testId="trail-head">
-        <div className={styles.head}>
-          <div className={styles.headTabs}>
+      <LifeLayout
+        summary={
+          <>
             <SegmentedControl
               label={t('trail.tabs')}
               options={TABS}
@@ -128,28 +138,26 @@ export function TrailScreen(): React.JSX.Element {
               block
               testId="trail-tabs"
             />
-          </div>
-          <dl className={styles.totals} data-testid="trail-totals">
-            <div className={styles.total}>
-              <dt>{t('trail.totals.in')}</dt>
-              <dd>
-                <Coins amountMinor={sum.inMinor} size="small" />
-              </dd>
-            </div>
-            <div className={styles.total}>
-              <dt>{t('trail.totals.out')}</dt>
-              <dd>
-                <Coins amountMinor={sum.outMinor} size="small" />
-              </dd>
-            </div>
-            <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
-              <dt>{t('trail.totals.net')}</dt>
-              <dd>
-                <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
-              </dd>
-            </div>
-          </dl>
-          <div className={styles.headSearch}>
+            <dl className={styles.totals} data-testid="trail-totals">
+              <div className={styles.total}>
+                <dt>{t('trail.totals.in')}</dt>
+                <dd>
+                  <Coins amountMinor={sum.inMinor} size="small" />
+                </dd>
+              </div>
+              <div className={styles.total}>
+                <dt>{t('trail.totals.out')}</dt>
+                <dd>
+                  <Coins amountMinor={sum.outMinor} size="small" />
+                </dd>
+              </div>
+              <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
+                <dt>{t('trail.totals.net')}</dt>
+                <dd>
+                  <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
+                </dd>
+              </div>
+            </dl>
             <Field
               label={t('trail.search.label')}
               value={query}
@@ -158,72 +166,73 @@ export function TrailScreen(): React.JSX.Element {
               maxLength={24}
               testId="trail-search"
             />
-          </div>
-        </div>
-      </Panel>
-
-      {searching ? (
-        found.length === 0 ? (
-          <Panel>
+          </>
+        }
+        testId="trail-head"
+      >
+        {searching ? (
+          found.length === 0 ? (
             <EmptyState
               icon={<Search size={40} />}
               title={t('trail.search.none.title')}
               line={t('trail.search.none.line')}
               testId="trail-search-empty"
             />
-          </Panel>
-        ) : (
-          <Panel testId="trail-results">
-            <ul className={styles.lines}>
-              {found.map((txn) => (
-                <Line
-                  key={txn.id}
-                  txn={txn}
-                  onOpen={() => {
-                    setOpen(txn);
-                  }}
-                />
-              ))}
-            </ul>
-          </Panel>
-        )
-      ) : days.length === 0 ? (
-        <Panel>
+          ) : (
+            <LifeSection
+              title={t('trail.search.label')}
+              count={found.length}
+              testId="trail-results"
+            >
+              <ul className={styles.lines}>
+                {found.map((txn) => (
+                  <Line
+                    key={txn.id}
+                    txn={txn}
+                    onOpen={() => {
+                      setOpen(txn);
+                    }}
+                  />
+                ))}
+              </ul>
+            </LifeSection>
+          )
+        ) : days.length === 0 ? (
           <EmptyState
             icon={<ArrowDownUp size={40} />}
             title={t('trail.none.title')}
             line={t('trail.none.line')}
             testId="trail-empty"
           />
-        </Panel>
-      ) : (
-        days.map((group) => (
-          <Panel
-            key={group.day}
-            title={t('trail.day', { day: formatNumber(group.day) })}
-            action={
-              <Coins
-                amountMinor={Math.abs(group.totals.netMinor)}
-                size="small"
-                {...way(group.totals.netMinor)}
-              />
-            }
-            testId={`trail-day-${String(group.day)}`}
-          >
-            <ul className={styles.lines}>
-              {group.entries.map((txn) => (
-                <Line
-                  key={txn.id}
-                  txn={txn}
-                  onOpen={() => {
-                    setOpen(txn);
-                  }}
+        ) : (
+          days.map((group) => (
+            <LifeSection
+              key={group.day}
+              title={t('trail.day', { day: formatNumber(group.day) })}
+              action={
+                <Coins
+                  amountMinor={Math.abs(group.totals.netMinor)}
+                  size="small"
+                  {...way(group.totals.netMinor)}
                 />
-              ))}
-            </ul>
-          </Panel>
-        ))
-      )}
+              }
+              testId={`trail-day-${String(group.day)}`}
+            >
+              <ul className={styles.lines}>
+                {group.entries.map((txn) => (
+                  <Line
+                    key={txn.id}
+                    txn={txn}
+                    onOpen={() => {
+                      setOpen(txn);
+                    }}
+                  />
+                ))}
+              </ul>
+            </LifeSection>
+          ))
+        )}
+      </LifeLayout>
 
       <Sheet
         open={open !== null}

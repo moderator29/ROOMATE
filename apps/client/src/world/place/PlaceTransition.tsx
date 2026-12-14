@@ -14,7 +14,7 @@
 
 import { useEffect } from 'react';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
-import { playSound } from '../../audio/index.ts';
+import { playCrossing } from '../../audio/crossing.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
@@ -28,9 +28,7 @@ export function PlaceTransition(): React.JSX.Element | null {
 
   useEffect(() => {
     if (crossing === null) return;
-    if (crossing.kind === 'lift') playSound('hour');
-    else if (crossing.kind === 'stair') playSound('stepRun');
-    else playSound('fridgeOpen');
+    playCrossing(crossing.kind, crossing.seconds);
 
     const timer = window.setTimeout(
       () => {

@@ -48,7 +48,22 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
 - [ ] 2. Network data (`packages/content/src/rail/`) and pure sim
       (`packages/sim/src/transit/network/`): lines, stops, timetables, vehicle
       positions, platform show, boards, fares with the day cap, tickets, gates,
-      `planJourneys` for Lane 15 — **In progress** (Lane 14).
+      `planJourneys` for Lane 15 — **In progress** (Lane 14). Stopped here on
+      14 Dec when the lane moved to a cloud session: **no code written yet**.
+      Plan for the next session: content files `rail/network.ts` (stops and
+      lines from TRAIN.md §4, the Loop's kerbs converted into line `loop`),
+      `rail/fares.ts`, `rail/show.ts` (`PLATFORM_SHOW` per mode,
+      `JOURNEY_TUNING`), `rail/copy.ts`; sim files under
+      `sim/transit/network/` (geometry, timetable, vehicles, show, board,
+      fares, ticket via `economy/wallet.ts` `debit`, planner). Prefix sim
+      exports (`tailway…`, `RailDeparture`) because `sim/transit` already
+      exports `Departure`, `departuresFrom`, `clockAt`, `minuteOfDay`. The
+      query minute is absolute sim minutes (day × 1440 + minute of day), so
+      trips after midnight are found from the previous service day. Watch the
+      content neutrality guard: whole-word "Bolt" and "yen" are forbidden.
+      Item 3 is planned as a `rail.html` harness (like `transit.html`, left
+      out of `build:web`) with `?view=forecourt|concourse|platform|interior`,
+      `?hour=` and `?minute=`, until Lane 2 places the station in the layout.
 - [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
       machines, boards showing real departures, gates, platforms with edge
       markings, seats with people, a train that arrives, opens, boards, departs,

@@ -60,7 +60,8 @@ function frame(b: MallBuilder<MallMaterialKey>, contract: UnitContract, brand: B
   const key = FINISH[brand.signage.finish];
   const colour = brand.signage.finish === 'painted' ? rgb(brand.palette.primary) : undefined;
   const edge = f.w / 2 - MALL_FRONT.pier - 0.09;
-  for (const u of [-edge, edge]) f.put(key, u, MALL_FRONT.glazingTo / 2, -0.07, 0.18, MALL_FRONT.glazingTo, 0.14, colour);
+  for (const u of [-edge, edge])
+    f.put(key, u, MALL_FRONT.glazingTo / 2, -0.07, 0.18, MALL_FRONT.glazingTo, 0.14, colour);
   f.put(key, 0, MALL_FRONT.glazingTo - 0.08, -0.07, edge * 2 + 0.18, 0.16, 0.14, colour);
   f.put(key, 0, 0.006, -0.3, edge * 2, 0.012, 0.6, colour);
 }
@@ -84,7 +85,14 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
     if (cell === undefined) continue;
     const { sign, front } = contract;
     const facing = Math.atan2(front.nx, front.nz);
-    const place = (width: number, height: number, x: number, y: number, z: number, turn: number): void => {
+    const place = (
+      width: number,
+      height: number,
+      x: number,
+      y: number,
+      z: number,
+      turn: number,
+    ): void => {
       const quad = new PlaneGeometry(width, height);
       const uv = quad.getAttribute('uv');
       for (let i = 0; i < uv.count; i += 1) {
@@ -95,11 +103,25 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
       quads.push(quad);
     };
     const height = sign.height * 0.78;
-    place(Math.min(sign.width - 0.3, height * 4), height, sign.x + front.nx * 0.02, sign.y, sign.z + front.nz * 0.02, facing);
+    place(
+      Math.min(sign.width - 0.3, height * 4),
+      height,
+      sign.x + front.nx * 0.02,
+      sign.y,
+      sign.z + front.nz * 0.02,
+      facing,
+    );
     /* The same sign on the back wall, read through the glass from the gallery. */
     const back = contract.depth - 0.25;
     const inner = Math.min(contract.frontage - 1.6, 2.4);
-    place(inner, inner / 4, front.x - front.nx * back, contract.floorY + 3.75, front.z - front.nz * back, facing);
+    place(
+      inner,
+      inner / 4,
+      front.x - front.nx * back,
+      contract.floorY + 3.75,
+      front.z - front.nz * back,
+      facing,
+    );
   }
   if (quads.length === 0) return null;
   const merged = mergeGeometries(quads, false);
@@ -124,7 +146,9 @@ interface ShopFrontsProps {
 export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Element {
   const materials = mallMaterials();
   const tenants = useMemo(() => {
-    const ids = new Set(MALL_UNITS.map((unit) => unit.brandId).filter((id): id is string => id !== null));
+    const ids = new Set(
+      MALL_UNITS.map((unit) => unit.brandId).filter((id): id is string => id !== null),
+    );
     return BRANDS.filter((brand) => ids.has(brand.id));
   }, []);
   const signs = useMemo(() => mallSigns(tenants), [tenants]);
@@ -168,7 +192,10 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
           if (brand === undefined) {
             shutter(b, contract);
             const { front, frontage } = contract;
-            const panel = new PlaneGeometry(Math.min(frontage - 1.4, 5), Math.min(frontage - 1.4, 5) / 2);
+            const panel = new PlaneGeometry(
+              Math.min(frontage - 1.4, 5),
+              Math.min(frontage - 1.4, 5) / 2,
+            );
             panel.rotateY(Math.atan2(front.nx, front.nz));
             panel.translate(front.x - front.nx * 0.3, front.y + 1.7, front.z - front.nz * 0.3);
             shutterQuads.push(panel);
@@ -193,8 +220,16 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
         const alongX = front.nz !== 0;
         return {
           id: unit.id,
-          position: [front.x + front.nx * 0.4, front.y + door.height / 2, front.z + front.nz * 0.4] as const,
-          size: (alongX ? [door.width, door.height, 0.8] : [0.8, door.height, door.width]) as [number, number, number],
+          position: [
+            front.x + front.nx * 0.4,
+            front.y + door.height / 2,
+            front.z + front.nz * 0.4,
+          ] as const,
+          size: (alongX ? [door.width, door.height, 0.8] : [0.8, door.height, door.width]) as [
+            number,
+            number,
+            number,
+          ],
         };
       }),
     [],
@@ -227,7 +262,6 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
               key={key}
               geometry={geometry}
               material={materialOf(key)}
-              castShadow={key !== 'goodsGlow' && key !== 'glass'}
               receiveShadow
             />
           ))}

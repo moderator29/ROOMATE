@@ -119,7 +119,17 @@ export class MallBuilder<Key extends string> {
    * A flat card standing at its centre, turned `rotY` about the vertical and
    * tipped `tilt` from upright: leaves, posters, a printed panel.
    */
-  card(key: Key, x: number, y: number, z: number, w: number, h: number, rotY: number, tilt = 0, options?: PieceOptions): void {
+  card(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rotY: number,
+    tilt = 0,
+    options?: PieceOptions,
+  ): void {
     const geometry = new PlaneGeometry(w, h);
     geometry.rotateX(tilt);
     this.add(key, geometry, x, y, z, { ...options, rotY, rotZ: 0 });

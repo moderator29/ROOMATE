@@ -43,12 +43,21 @@ function crown(b: Builder, cx: number, cz: number, seed: number): void {
       { x: cx, z: cz, rotY: angle },
     );
   }
-  for (let i = 0; i < 90; i += 1) {
+  for (let i = 0; i < 150; i += 1) {
     const angle = next() * Math.PI * 2;
     const reach = Math.sqrt(next()) * 2.1;
     const y = 5.2 + next() * 2.8 - (reach / 2.1) * 0.9;
-    const size = 0.9 + next() * 0.5;
-    b.card('leafCard', cx + Math.cos(angle) * reach, y, cz + Math.sin(angle) * reach, size, size, next() * Math.PI, (next() - 0.5) * 1.4);
+    const size = 1.0 + next() * 0.6;
+    b.card(
+      'leafCard',
+      cx + Math.cos(angle) * reach,
+      y,
+      cz + Math.sin(angle) * reach,
+      size,
+      size,
+      next() * Math.PI,
+      (next() - 0.5) * 1.4,
+    );
   }
 }
 
@@ -57,7 +66,16 @@ function clump(b: Builder, x: number, y: number, z: number, spread: number, seed
   const next = seededNext(seed);
   for (let i = 0; i < 7; i += 1) {
     const size = 0.45 + next() * 0.25;
-    b.card('leafCard', x + (next() - 0.5) * spread, y + size * 0.35, z + (next() - 0.5) * spread * 0.6, size, size, next() * Math.PI, (next() - 0.5) * 0.9);
+    b.card(
+      'leafCard',
+      x + (next() - 0.5) * spread,
+      y + size * 0.35,
+      z + (next() - 0.5) * spread * 0.6,
+      size,
+      size,
+      next() * Math.PI,
+      (next() - 0.5) * 0.9,
+    );
   }
 }
 

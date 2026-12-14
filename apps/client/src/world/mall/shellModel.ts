@@ -335,7 +335,7 @@ function shopFront(
   put('stone', from, y + FASCIA_FROM + SIGN_BAND + 0.05, -0.15, to, y + H - SLAB, 0.04);
 }
 
-/** The inside of a unit before its brand fits it out: lit back wall, party walls, ceiling, a table and two racks. */
+/** The inside of a unit before its brand fits it out: lit back wall, party walls and ceiling. */
 function unitShell(b: Builder, y: number, r: PlanRect, frontZ: number): void {
   const top = y + CEILING;
   b.span('plaster', r.x0, y, r.z0, r.x0 + 0.2, top, r.z1);
@@ -347,7 +347,6 @@ function unitShell(b: Builder, y: number, r: PlanRect, frontZ: number): void {
     const z = frontZ + (backZ - frontZ) * t;
     b.span('lightLine', r.x0 + 0.8, top - 0.02, z - 0.04, r.x1 - 0.8, top, z + 0.04);
   }
-}
 }
 
 function units(b: Builder): void {

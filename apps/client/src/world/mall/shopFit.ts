@@ -24,14 +24,30 @@ export function rgb(hex: string): Rgb {
 }
 
 /** Neutrals that sit between a brand's own colours on a rail or a shelf. */
-const NEUTRALS: readonly Rgb[] = ['#2b2b2d', '#e8e2d6', '#8c7b6a', '#4a5a6a', '#b9aa95', '#f4f1ea'].map(rgb);
+const NEUTRALS: readonly Rgb[] = [
+  '#2b2b2d',
+  '#e8e2d6',
+  '#8c7b6a',
+  '#4a5a6a',
+  '#b9aa95',
+  '#f4f1ea',
+].map(rgb);
 
 /** Unit-local placing: `u` along the front from its middle, `d` inward from the glass, `y` up from the floor. */
 export interface Fitter {
   readonly w: number;
   readonly depth: number;
   readonly floor: number;
-  put(key: MallMaterialKey, u: number, y: number, d: number, su: number, sy: number, sd: number, colour?: Rgb): void;
+  put(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    su: number,
+    sy: number,
+    sd: number,
+    colour?: Rgb,
+  ): void;
   /** A colour from the brand, cycling through its palette and the neutrals. */
   tone(index: number): Rgb;
 }
@@ -40,7 +56,9 @@ export function fitter(b: Builder, contract: UnitContract, brand?: Brand): Fitte
   const { front, frontage, depth, floorY } = contract;
   const alongX = front.nz !== 0;
   const palette =
-    brand === undefined ? [] : [brand.palette.primary, brand.palette.secondary, brand.palette.accent].map(rgb);
+    brand === undefined
+      ? []
+      : [brand.palette.primary, brand.palette.secondary, brand.palette.accent].map(rgb);
   return {
     w: frontage,
     depth,
@@ -60,7 +78,15 @@ export function fitter(b: Builder, contract: UnitContract, brand?: Brand): Fitte
 }
 
 /** Rows of goods on a run of shelving: `rows` shelves, packed in brand and neutral colours. */
-function shelving(f: Fitter, u: number, d: number, length: number, alongU: boolean, rows: number, seed: number): void {
+function shelving(
+  f: Fitter,
+  u: number,
+  d: number,
+  length: number,
+  alongU: boolean,
+  rows: number,
+  seed: number,
+): void {
   const height = 0.4 + rows * 0.42;
   const deep = 0.45;
   /* A run along a side wall faces into the shop: away from the wall it stands on. */
@@ -83,7 +109,14 @@ function shelving(f: Fitter, u: number, d: number, length: number, alongU: boole
 }
 
 /** A rail of hanging garments, the garments in a run of colours. */
-function rail(f: Fitter, u: number, d: number, length: number, alongU: boolean, seed: number): void {
+function rail(
+  f: Fitter,
+  u: number,
+  d: number,
+  length: number,
+  alongU: boolean,
+  seed: number,
+): void {
   const y = 1.55;
   if (alongU) f.put('steel', u, y, d, length, 0.03, 0.03);
   else f.put('steel', u, y, d, 0.03, 0.03, length);
@@ -333,6 +366,7 @@ const FITS: Partial<Readonly<Record<BrandCategory, Fit>>> = {
 /** Fit a let unit out for its brand. Food-court slots take the counter fit whatever the food. */
 export function fitOut(b: Builder, contract: UnitContract, brand: Brand, seed: number): void {
   const f = fitter(b, contract, brand);
-  const fit = contract.unit.category === 'food-court' ? foodCounter : (FITS[brand.category] ?? goodsShop);
+  const fit =
+    contract.unit.category === 'food-court' ? foodCounter : (FITS[brand.category] ?? goodsShop);
   fit(f, brand, seed);
 }

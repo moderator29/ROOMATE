@@ -7,7 +7,14 @@
  */
 
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { SIGN_FACE, signAtlas, signSvg, type Brand, type SignAtlas, type SignTime } from '@roomate/content';
+import {
+  SIGN_FACE,
+  signAtlas,
+  signSvg,
+  type Brand,
+  type SignAtlas,
+  type SignTime,
+} from '@roomate/content';
 
 export interface MallSigns {
   readonly atlas: SignAtlas;
@@ -17,7 +24,11 @@ export interface MallSigns {
   readonly ready: Promise<void>;
 }
 
-function paint(brands: readonly Brand[], atlas: SignAtlas, time: SignTime): { texture: CanvasTexture; ready: Promise<void> } {
+function paint(
+  brands: readonly Brand[],
+  atlas: SignAtlas,
+  time: SignTime,
+): { texture: CanvasTexture; ready: Promise<void> } {
   const element = document.createElement('canvas');
   element.width = atlas.width;
   element.height = atlas.height;
@@ -52,5 +63,10 @@ export function mallSigns(brands: readonly Brand[]): MallSigns {
   const atlas = signAtlas(brands);
   const day = paint(brands, atlas, 'day');
   const night = paint(brands, atlas, 'night');
-  return { atlas, day: day.texture, night: night.texture, ready: Promise.all([day.ready, night.ready]).then(() => undefined) };
+  return {
+    atlas,
+    day: day.texture,
+    night: night.texture,
+    ready: Promise.all([day.ready, night.ready]).then(() => undefined),
+  };
 }

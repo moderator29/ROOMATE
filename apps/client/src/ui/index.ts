@@ -27,6 +27,7 @@ export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';
 export { Modal, type ModalProps } from './Modal.tsx';
 export {
   NeedBar,
+  NEED_COLOUR,
   needLevel,
   NEED_CRITICAL,
   NEED_LOW,

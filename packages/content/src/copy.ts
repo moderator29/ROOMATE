@@ -662,6 +662,11 @@ export const SHELL_COPY = {
   'hud.tabs.menu': 'Menu',
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
+  // The folded status chip and the key that clears the screen (D-001).
+  'hud.status.open': 'How you are',
+  'hud.status.close': 'Fold it away',
+  'hud.hide': 'Hide buttons',
+  'hud.show': 'Show buttons',
   'hud.emote': 'Emote',
   'hud.emote.close': 'Close emotes',
   // The wheel over the right thumb. Five verbs, and every one of them sends

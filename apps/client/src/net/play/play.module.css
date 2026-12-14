@@ -40,6 +40,17 @@
   }
 }
 
+/*
+ * In the flat the chip stands at the end of the HUD's top-left line, so
+ * Play together and the quest read as one slim row (D-001). The fallbacks
+ * are where the line ends before the HUD has measured itself.
+ */
+.barLine {
+  top: var(--hud-line-top, calc(var(--safe-top) + var(--s-2)));
+  left: var(--hud-line-end, calc(var(--safe-left) + 360px));
+  max-width: none;
+}
+
 /* Out of the flat, with nothing published, the row takes the top corner. */
 .barHigh {
   top: var(--hud-left-end, calc(var(--safe-top) + var(--s-3)));
@@ -124,6 +135,37 @@
 .offline {
   border-color: var(--c-ink);
   color: var(--c-cream-soft);
+}
+
+/*
+ * On a phone held sideways the chip is a key: the icon and the dot, with
+ * the words kept for a screen reader. The top line has room for one more
+ * key, not for a sentence.
+ */
+@media (max-height: 560px) {
+  .chip {
+    position: relative;
+    justify-content: center;
+    min-width: var(--touch-min);
+    padding: 0 var(--s-2);
+  }
+
+  .words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The buttons put away for a look at the room. */
+:global(html[data-hud='hidden']) .bar,
+:global(html[data-hud='hidden']) .keys {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .dot {

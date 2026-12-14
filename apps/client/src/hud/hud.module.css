@@ -57,20 +57,20 @@
 /* --- the two top corners ---------------------------------------------- */
 
 /*
- * Top left: who is home and how you are, with the quest under it. The
- * column is held to a quarter of the screen so it never reaches the middle
- * band `hud-layout.spec.ts` keeps clear.
+ * Top left: one line, one key high (D-001). The status chip, then the quest
+ * pill, then the slot Play together stands in. The line keeps above the
+ * middle band `hud-layout.spec.ts` keeps clear, so it may run along the top
+ * edge as far as it needs; it is as wide as what is on it and no wider.
  */
 .topLeft {
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: calc(var(--safe-left) + var(--s-3));
-  width: min(var(--corner-w), calc(25vw - var(--s-3)));
-  display: grid;
+  width: max-content;
+  display: flex;
+  align-items: flex-start;
   gap: var(--s-2);
-  justify-items: start;
   pointer-events: none;
-  --corner-w: 300px;
 }
 
 .topLeft > * {
@@ -101,10 +101,139 @@
 }
 
 .status {
+  position: relative;
+  flex: none;
+}
+
+/*
+ * The folded chip: the faces and three short bars, one key high. Pressed,
+ * it opens the full card under itself rather than pushing the line about.
+ */
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--touch-min);
+  padding: 0 var(--s-2) 0 var(--s-1);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream-soft);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .statusChip:hover {
+    border-color: var(--c-gold);
+  }
+}
+
+.statusChip:active {
+  transform: translateY(2px);
+}
+
+.statusChip:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.statusChipOpen {
+  border-color: var(--c-gold);
+}
+
+.faces {
+  display: flex;
+}
+
+.faces > * + * {
+  margin-left: -10px;
+}
+
+.minis {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+/* One need, standing up: its colour, its level, the same three states. */
+.mini {
+  position: relative;
+  width: 6px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-ink) 85%, transparent);
+}
+
+.miniFill {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--fill);
+  border-radius: inherit;
+  background: var(--need-colour);
+  transition: height var(--dur-slow) var(--ease);
+}
+
+.mini[data-level='low'] .miniFill {
+  background: var(--c-warn);
+}
+
+.mini[data-level='empty'] {
+  box-shadow: 0 0 0 1px var(--c-coral-fill);
+}
+
+.mini[data-level='empty'] .miniFill {
+  background: var(--c-coral-fill);
+}
+
+.statusCaret {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.statusChipOpen .statusCaret {
+  transform: rotate(180deg);
+}
+
+/* The full card, dropped from the chip, inside the left quarter. */
+.statusCard {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: 0;
+  z-index: 2;
   display: grid;
   gap: var(--s-1);
-  width: 100%;
+  width: min(240px, calc(25vw - var(--s-3)));
+  min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
+  animation: rise var(--dur-base) var(--ease);
+}
+
+/* Put away with the rest of the buttons: still mounted, never in the way. */
+.away {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hud > .away {
+  pointer-events: none;
+}
+
+.radial,
+.actions {
+  transition:
+    opacity var(--dur-base) var(--ease),
+    visibility var(--dur-base);
+}
+
+/* The hide key while the buttons are away: the one gold edge on screen. */
+.hideKeyOn {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
 }
 
 /* The household is a reading on the card, not a card on the card. */
@@ -145,9 +274,10 @@
 .chip {
   display: flex;
   align-items: center;
-  gap: var(--s-1);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-2);
+  gap: 0;
+  height: var(--touch-min);
+  padding: 0 var(--s-1);
+  border-radius: var(--radius-key);
 }
 
 /*
@@ -232,7 +362,6 @@
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  width: 100%;
   animation: rise var(--dur-base) var(--ease);
 }
 
@@ -385,8 +514,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: 56px;
-  padding: 0 var(--s-4);
+  min-height: var(--bar-key);
+  padding: 0 var(--s-3);
   border-radius: var(--radius-pill);
   background: var(--c-gold);
   color: var(--c-ink);
@@ -803,22 +932,6 @@
     display: none;
   }
 
-  .topLeft {
-    --corner-w: 196px;
-  }
-
-  /* The three meters side by side under the faces: icon and bar, no word,
-     and the icon pulled in tight so each bar keeps a readable length. */
-  .status .needs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-2);
-  }
-
-  .status .needRow > * {
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    gap: var(--s-1);
-  }
-
   /* The hour's colour already tints the HUD; the icon gives its room back,
      and the day, which turns over once a sitting, waits in the phone. */
   .chip .phaseIcon,
@@ -832,7 +945,7 @@
   }
 
   .actions > button {
-    max-width: 168px;
+    max-width: 150px;
   }
 
   .actionButton > span {

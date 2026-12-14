@@ -137,6 +137,68 @@
   box-shadow: none;
 }
 
+/*
+ * A phone held sideways (D-001): the stack was four 44 pixel rows and a
+ * kicker, two hundred pixels of cream standing in the middle of a room 390
+ * tall. So the chips run in rows instead, and a dimmed chip folds to its
+ * mark: its reason is still its name for a screen reader, and it keeps its
+ * place, so nothing moves under a thumb. Lighter, too: a night plate with a
+ * cream mark rather than a slab of cream, so the room shows through.
+ */
+@media (max-height: 560px) {
+  .stack {
+    flex-flow: row wrap;
+    max-width: 236px;
+  }
+
+  .stack > li {
+    flex: none;
+  }
+
+  .chip {
+    position: relative;
+    width: auto;
+    padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
+    border-color: var(--c-ink);
+    background: color-mix(in srgb, var(--c-night-lift) 92%, transparent);
+    color: var(--c-cream);
+  }
+
+  .chip:active:not(:disabled) {
+    color: var(--c-ink);
+  }
+
+  .mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .shut {
+    justify-content: center;
+    width: var(--touch-min);
+    padding: 0;
+  }
+
+  .why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kicker {
+    padding: 0 var(--s-2);
+  }
+}
+
+@media (max-height: 560px) and (hover: hover) {
+  .chip:hover:not(:disabled) {
+    background: var(--c-night-edge);
+  }
+}
+
 @keyframes chipsIn {
   from {
     opacity: 0;

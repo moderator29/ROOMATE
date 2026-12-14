@@ -2,7 +2,7 @@
  * The HUD out of doors: the same two top corners as the flat, with only what
  * still means something on the street.
  *
- * How the player is doing, top left; the hour, the purse and the phone, top
+ * How the player is doing, folded into one chip top left; the hour, the purse and the phone, top
  * right beside the pause key. The flat's own controls — the household, the
  * quest, the wheel of flat verbs, the action for the thing in reach — stay
  * indoors, and the street's bottom-right corner belongs to Go and the
@@ -12,7 +12,9 @@
 import { useRef } from 'react';
 import { ClockPill } from './ClockPill.tsx';
 import { CoinPill } from './CoinPill.tsx';
-import { NeedsPanel } from './NeedsPanel.tsx';
+import { HideHudKey } from './HideHudKey.tsx';
+import { useHudHidden } from './hudHidden.ts';
+import { StatusChip } from './StatusChip.tsx';
 import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
 import { useSlotBelow } from './useSlotBelow.ts';
@@ -23,22 +25,28 @@ import styles from './hud.module.css';
 export function StreetHud(): React.JSX.Element {
   const phase = useGameStore((s) => s.phase);
   const left = useRef<HTMLDivElement>(null);
-  useSlotBelow(left);
+  const hidden = useHudHidden((s) => s.hidden);
+  useSlotBelow(left, hidden);
 
   return (
     <div className={styles.hud} data-phase={phase} data-testid="street-hud">
-      <div className={styles.topLeft} ref={left}>
-        <div className={cx(styles.card, styles.status)} data-testid="hud-strip">
-          <NeedsPanel />
+      {hidden ? null : (
+        <div className={styles.topLeft} ref={left}>
+          <StatusChip />
         </div>
-      </div>
+      )}
 
       <div className={styles.topRight} data-testid="hud-corner">
-        <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
-          <ClockPill />
-          <CoinPill />
-        </div>
-        <PhoneKey />
+        {hidden ? null : (
+          <>
+            <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
+              <ClockPill />
+              <CoinPill />
+            </div>
+            <PhoneKey />
+          </>
+        )}
+        <HideHudKey />
       </div>
 
       <Phone />

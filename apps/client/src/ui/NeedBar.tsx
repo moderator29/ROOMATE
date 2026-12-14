@@ -7,7 +7,8 @@ import styles from './NeedBar.module.css';
 
 export type NeedTone = 'health' | 'hunger' | 'sanity' | 'energy';
 
-const TONE_COLOUR: Record<NeedTone, string> = {
+/** The colour each need is drawn in, full bar or folded chip. */
+export const NEED_COLOUR: Readonly<Record<NeedTone, string>> = {
   health: 'var(--c-coral)',
   hunger: 'var(--c-gold)',
   sanity: 'var(--c-sky-bar)',
@@ -69,7 +70,7 @@ export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): Rea
         level === 'empty' && styles.critical,
       )}
       data-level={level}
-      style={vars({ '--need-colour': TONE_COLOUR[tone] })}
+      style={vars({ '--need-colour': NEED_COLOUR[tone] })}
       data-testid={testId}
     >
       <span className={styles.icon} aria-hidden="true">

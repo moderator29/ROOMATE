@@ -8,7 +8,7 @@ commits to. Newest first.
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
 (the master directive, the re-split and the twelve-lane section), and line by line
 `docs/refs/chat-prompts/2026-12-14-skyscrapers-plazas-master-directive.md` (§19 admin
-and support, §20 the copilot as mine) and
+and support as mine; §20, the copilot, moved to Lane 24) and
 `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. Looked at
 `docs/refs/founder-bugs/2026-12-14/` and the reference frames named in BUILD-FLOW.
 
@@ -25,7 +25,7 @@ and support, §20 the copilot as mine) and
 - **Dependencies:** Lane 5's design system v2 for the help and admin screens; Lane 3
   for the physical slippers swap and the speckle; Lane 7 for full-height walls; the
   founder for applying the migration to the hosted database, the first super
-  administrator, and a model provider key for the copilot.
+  administrator.
 - **Testing duty:** every fix has a test that fails on the old code; database rules are
   tested against a real Postgres playing every role (`tools/db/test.sh`, CI job
   "Database rules"); typecheck, lint, format and the whole suite green before each

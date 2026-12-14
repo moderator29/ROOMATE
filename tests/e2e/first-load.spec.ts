@@ -75,7 +75,8 @@ test('the opening, the flat and its street come in under 8 MB', async ({ page },
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
   );
-  await page.goto('/');
+  /* `?debug=1` only publishes the position the walk helper steers by. */
+  await page.goto('/?debug=1');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 120_000 });

@@ -663,6 +663,11 @@ export const SHELL_COPY = {
   'hud.tabs.menu': 'Menu',
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
+  // The folded status chip and the key that clears the screen (D-001).
+  'hud.status.open': 'How you are',
+  'hud.status.close': 'Fold it away',
+  'hud.hide': 'Hide buttons',
+  'hud.show': 'Show buttons',
   'hud.emote': 'Emote',
   'hud.emote.close': 'Close emotes',
   // The wheel over the right thumb. Five verbs, and every one of them sends
@@ -690,7 +695,15 @@ export const SHELL_COPY = {
   'hud.roommates.mark.zzz': '{name} is out cold.',
   'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
-  'hud.coins.balance': '{coins} coins',
+  /*
+   * The two purses, named wherever a balance shows (Lane 9's R-19): the
+   * household's shared jar, which the HUD shows and rent comes out of, and
+   * the player's own coins, which a bill at a counter is paid from.
+   */
+  'money.purse.house': 'House jar',
+  'money.purse.house.balance': 'House jar: {coins} coins',
+  'money.purse.yours': 'Your coins',
+  'money.paidFrom.yours': 'Paid from your coins',
   /** The odds under an event choice, and the name of a timed action's ring. */
   'hud.event.chance': '{chance} it goes your way.',
   'hud.action.progress': 'Progress',

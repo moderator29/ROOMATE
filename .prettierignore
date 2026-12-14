@@ -15,3 +15,5 @@ docs/refs/
 *.tsbuildinfo
 docs/refs/chat-prompts/
 .claude/
+# Written by tools/perf; prettier would reflow what the next run rewrites.
+docs/perf/

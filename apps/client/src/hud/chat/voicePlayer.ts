@@ -20,7 +20,7 @@
 
 import { CHAT_GUARD } from '@roomate/content';
 import { CHAT_WIRE, type VoiceMime } from '@roomate/shared';
-import { getAudioSettings, onAudioSettingsChange, type AudioSettings } from '../../audio/bus.ts';
+import { getAudioSettings, onAudioSettingsChange, voiceLevel } from '../../audio/bus.ts';
 import { scheduleDrop, useChatStore } from './chatStore.ts';
 
 /** A little grace past the wire's cap, for the container's own padding. */
@@ -36,10 +36,6 @@ const queue: Queued[] = [];
 let current: HTMLAudioElement | null = null;
 /** Lets go of whatever the clip that is playing is holding. Null when none is. */
 let release: (() => void) | null = null;
-
-function volumeOf(settings: AudioSettings): number {
-  return settings.muted ? 0 : Math.min(1, Math.max(0, settings.sfx * settings.master));
-}
 
 /**
  * Put a clip in line. It plays when the one before it has finished.
@@ -73,9 +69,9 @@ function next(): void {
   const url = URL.createObjectURL(new Blob([clip.data], { type: clip.mime }));
   const audio = new Audio(url);
   current = audio;
-  audio.volume = volumeOf(getAudioSettings());
+  audio.volume = voiceLevel(getAudioSettings());
   const unlisten = onAudioSettingsChange((settings) => {
-    audio.volume = volumeOf(settings);
+    audio.volume = voiceLevel(settings);
   });
 
   let done = false;

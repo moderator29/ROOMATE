@@ -1783,12 +1783,6 @@ export const PAIR = {
    * aimed at; the offer is re-tested when it does.
    */
   lingerMs: 1_400,
-  /**
-   * How far the pair may drift before the chip stack follows them, in
-   * metres. The other half of the pair is a raccoon with somewhere to be,
-   * and a menu that slides a little every frame is a menu a thumb misses.
-   */
-  driftMetres: 0.7,
   /** Sim minutes before the same approach may be aimed at the same raccoon. */
   cooldownMinutes: 45,
   /** The most chips drawn at once. Four fits a 390 px screen; five does not. */

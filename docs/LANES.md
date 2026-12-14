@@ -449,3 +449,22 @@ The founder, 14 December night: _"the frotnend upgrade entire frotnend upgrade s
 - Phone apps (§4) stay with Lane 4 on Lane 5's kit; story (§8) stays with Lane 8.
 - **Dependency:** Lane 25 on Cloud C (icon family, control family, motion language). Cloud E merges `claude/cloud-c-identity-homes` as Lane 25 lands, through the main coordinator. Until then, Lanes 35 and 36 build structure, flows, states and layout on Lane 5's v2 kit and put the families on as they arrive. Nothing is built in the old look.
 - **Done** is the inventory's **New**: on Lane 25's families, shot at 844x390, 780x360, 1180x820, 1440x900 with close crops, day and night, beside the reference, passed by the main coordinator. Each lane ticks its rows in the inventory as they pass.
+
+## Every building works (14 December late night)
+
+The founder: _"make sure all malls etc etc have lifts and stuffs n skyscrapers with stuffs etc road etc"_ (`docs/refs/chat-prompts/2026-12-14-lifts-malls-skyscrapers-roads.md`). Binding on every lane that builds a place:
+
+- **Vertical movement that works.** Every place with more than one floor has stairs and, where a real one would, lifts and escalators the player rides: call button, doors that open and close, a floor panel, the car moving with the player in it, a chime, arrival at the right floor, NPCs using them too. One shared lift and escalator system (Lane 10's kit plus `world/building/liftCar.ts`; Lane 20's mall lift state machine folds into it, never a second copy).
+- **Malls**: escalators, lifts, stairs, atrium, directory totem, wayfinding, toilets, food court, seating, bins, planting, security, cleaners, shoppers, every unit dressed or shuttered (never an empty box).
+- **Skyscrapers and towers**: lobby with reception and security gates, lift bank with floor display, stairwell, and real floors behind the glass: offices with desks, people and lights by the hour; residential floors with corridors and doors; plant room and roof. Window lights follow the time of day. A tower never reads as a lit box from the street.
+- **Roads**: lanes and markings, kerbs, pavements, crossings, traffic lights that change, signs, street lights, drains, bus stops, parking bays, bins, trees, and traffic and pedestrians using them.
+- Proof: ride it in the running game and shoot it at the four playing sizes.
+
+Owners: Lane 10 (shared kit, lifts, stairs, tower shells), Lane 20 (malls), Lane 26 (residential towers and the high-rise development), Lane 27 (hotel towers), Lane 7 (the floors' interiors), Lane 21 (roads), Lane 17 (people using them), Lane 2 (window lights by the hour).
+
+## Deep queues, and the frontend keeps up with the backend (14 December late night)
+
+The founder: _"Load more works to all agent works and also know you would still update all frontend part to update to date same as backend"_ (`docs/refs/chat-prompts/2026-12-14-load-more-work-frontend-matches-backend.md`).
+
+- **Queue depth.** Every lane keeps at least eight concrete items queued in `docs/TODO.md` under its lane heading, ordered, each with its proof. When a lane closes one, it adds one. A cloud coordinator checks this at every report.
+- **Backend–frontend parity.** A backend feature is not done until a player can see and use it in the running game on the new look: its screen, prompt, feedback, sound, loading, empty and error states. Lane 9 keeps `docs/design/BACKEND-FRONTEND-PARITY.md`: every sim system, server intent, content set and database table, the surface that exposes it, its owner, and its status. Every row without a finished surface becomes a queued item for the named owner.

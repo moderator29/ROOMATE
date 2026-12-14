@@ -5,31 +5,25 @@
  * only its surface, because a person is not a kettle and should not be
  * buried in the kettle's verb sheet.
  *
- * It is a night pill with a jade icon rather than a second filled accent.
- * The concept board keeps exactly one saturated fill — gold — for the
- * primary control, and marks its social actions with a coloured icon on a
- * dark pill; stacking a jade fill at the same size directly above the gold
- * one puts two primaries in one corner. This also puts each jade token on
- * the job the palette gives it: `--c-jade` is an accent on a dark surface
- * (4.11 against night lift, over the 3.0 an icon needs), while cream text
- * on that surface is 12.93. Cream on bright jade would have been 3.14,
- * under the 4.5 this project holds itself to.
+ * It is the HUD's quiet plate with a cream mark (the quality bar, 14
+ * December: colour is for meaning, and a greeting needs no colour to read).
+ * The one gold edge stays with the action for the thing in reach.
  */
 
 .greet {
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  border-color: var(--c-ink);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  border-color: var(--hud-edge);
+  box-shadow: var(--shadow-ambient);
 }
 
 .greet svg {
-  color: var(--c-jade);
+  color: var(--hud-ink);
 }
 
 @media (hover: hover) {
   .greet:hover {
-    background: var(--c-night-edge);
+    background: var(--hud-glass-press);
   }
 }
 

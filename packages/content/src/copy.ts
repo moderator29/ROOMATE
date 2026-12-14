@@ -348,7 +348,6 @@ export const SHELL_COPY = {
 
   // Settings, the long form
   'settings.audio.master': 'Master volume',
-  'settings.audio.preview': 'Test sound',
   'settings.audio.note': 'Sound starts after your first tap. That is a phone rule, not ours.',
   'settings.display.heading': 'Display',
   'settings.quality.medium': 'Mid',

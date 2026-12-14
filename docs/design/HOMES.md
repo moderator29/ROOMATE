@@ -22,6 +22,190 @@ moving van, delivery vans, cars in garages), Lane 8 (story scenes at home).**
 
 ---
 
+# Part A. Homes by price tier (Lane 26, Cloud C, 14 December late night)
+
+**Owner: Lane 26.** Lane 7 keeps the interior kit and Flat 3B. Lane 10 builds
+the shells and estates, Lane 28 the planting, Lane 21 the estate roads.
+Part B below is Lane 7's ruled home system and stays in force: homes follow
+the character, roommates still share, Number 9 is the shared house, and rent
+and the start jar are per home. Part A adds the price ladder, the five
+showcase homes, and the standard each interior is built to.
+
+References for every home: `docs/refs/benchmark/2026-12-14-architecture-interiors/`
+(`ref-interior-studio-balcony`, `ref-interior-kitchen-dining-oak`,
+`ref-interior-living-garden-windows`, `ref-penthouse-cutaway-pool`,
+`ref-modern-villa-evening`) and `2026-12-14-vehicles-residential/`
+(`ref-interior-apartment-four-rooms`, `ref-tower-lobby-rooftop-pool`,
+`ref-villa-pergola-terrace-pool`, `ref-curved-villas-street-dusk`). The
+architecture of every home outside is `high-gen/ref-modern-duplex-street.jpg`.
+We learn the quality from them. We never copy the design.
+
+## A1. The ladder
+
+The data is in `packages/content/src/homes/tiers.ts` (`HOME_TIERS`), in minor
+units through `coins()`. A tier is made of the ruled classes of §4, so the
+two tables describe the same homes. Flat 3B's 1,200 a week is the shared
+flat, so the economy that runs today sits in the middle of the ladder.
+
+| Tier         | Classes (§4)                             | Size       | Bedrooms | Tenure | Weekly       | To buy  |
+| ------------ | ---------------------------------------- | ---------- | -------- | ------ | ------------ | ------- |
+| Studio       | `room`, `studio`, `flat-1`               | 18–42 m²   | 0–1      | Rent   | 600          | —       |
+| Shared flat  | `flat-2`, `shared-house`                 | 60–110 m²  | 2–4      | Rent   | 1,200        | —       |
+| Family house | `starter`, `family`, `older`, `bungalow` | 90–160 m²  | 2–4      | Rent   | 1,400        | 180,000 |
+| Duplex       | `duplex`                                 | 150–210 m² | 3        | Own    | 750 upkeep   | 320,000 |
+| Luxury villa | `duplex-pool`, `gated`                   | 280–420 m² | 4–5      | Own    | 1,100 upkeep | 750,000 |
+| Penthouse    | `penthouse`                              | 220–300 m² | 3        | Rent   | 3,000        | —       |
+
+## A2. Each tier: rooms, furniture, materials, lighting, view
+
+Every tier differs in plan, materials, light and what a raccoon does there,
+so no two read as one house restyled.
+
+**Studio.** One main room with a sleeping nook, a kitchen run, a shower
+room, and a balcony on the tower ones. _Furniture:_ a deep two-seat sofa, a
+low table with a laptop, a book and a mug, a standing TV on a low unit, a
+double bed with one bedside lamp, a narrow wardrobe, a kitchen run (fridge,
+sink, two rings, kettle, fruit bowl, herbs), a table for two, a console with
+a key bowl, a coat stand, slippers, a shoe basket, a balcony chair and table.
+_Materials:_ pale oak boards, warm white plaster, linen, stone pots, oak
+joinery. _Lighting:_ daylight through one full-height glazed wall by day;
+three warm lamp pools at night (sofa, bed, kitchen). _View:_ the city from
+the twelfth floor over the parapet. _Doing:_ coffee on the balcony, the sofa,
+cooking for one, sleeping.
+
+**Shared flat.** A hall, a shared living room and kitchen, two to four
+bedrooms off a corridor, one or two bathrooms, a laundry corner. _Furniture:_
+a big sofa and a mismatched armchair, a long table with odd chairs, a rota
+on the fridge, five mugs on the drainer, a bed, desk and wardrobe per
+bedroom. _Materials:_ worn boards, painted walls, tile in the wet rooms.
+_Lighting:_ ceiling pendants, a desk lamp per room, fairy lights in one.
+_View:_ the street and the block opposite. _Doing:_ queueing for the
+bathroom, arguing over the washing up, the sofa together.
+
+**Family house.** Hall, living, kitchen-diner, three bedrooms (one with
+bunk beds), two bathrooms, a utility room, a garden. _Furniture:_ a corner
+sofa, a big dining table for six, children's drawings on the fridge, a toy
+basket, a standing TV, a washing line outside. _Materials:_ oak floors,
+cream walls, painted joinery, patterned rugs. _Lighting:_ a pendant over the
+table, lamps in the living room, a porch light. _View:_ the garden through
+a wide window, the street at the front. _Doing:_ dinner round one table,
+the garden, homework.
+
+**Duplex.** Two floors joined by a stair: open living, kitchen with an
+island, a study, three bedrooms, a balcony and a garage. _Furniture:_ an
+L-sofa, an island with three stools, a wall TV over a floating unit, a desk
+with two screens in the study, a bike on the wall. _Materials:_ light timber
+cladding and charcoal brick outside (the ROOMATE architecture), oak and
+black metal inside, glass balustrade on the stair. _Lighting:_ recessed
+downlights, an island pendant run, LED under the wall units. _View:_ the
+estate's green from the upstairs balcony. _Doing:_ working from home, the
+island breakfast, the garage.
+
+**Luxury villa.** Double-height living, a kitchen with a pantry, four or five
+bedroom suites with dressing rooms, a study, a gym corner, a garage for two,
+a pool terrace with loungers, a pergola, an outdoor shower. _Furniture:_ a
+long low sofa facing the pool, a dining table for ten, a bar cart, a
+chandelier, freestanding bath, loungers and a parasol. _Materials:_ stone
+floor, travertine, walnut, brass, timber louvres, glass from floor to
+ceiling. _Lighting:_ evening glow from inside (`ref-modern-villa-evening`),
+pool lights, path lights, uplit trees. _View:_ the pool and the hill.
+_Doing:_ swimming, the terrace at dusk, hosting.
+
+**Penthouse.** One floor at the top of Tower Nine, a lift that opens into the
+hall, a double-height living room under a gallery, a kitchen with a stone
+island, three suites, a study, and a terrace with a plunge pool
+(`ref-penthouse-cutaway-pool`, `ref-tower-lobby-rooftop-pool`). _Furniture:_
+a modular sofa, an open stair of floating oak treads, a dining table for
+eight, a wine wall, a bed on a plinth, loungers by the pool. _Materials:_
+pale stone, white plaster, fluted oak, bronze screens, glass rails.
+_Lighting:_ daylight from two sides; at night, cove light, the pool's own
+glow, the skyline. _View:_ the whole city. _Doing:_ the pool, the gallery,
+watching the skyline.
+
+## A3. The residential showcase (built first)
+
+Five homes, proved before the world grows (`docs/LANES.md`). Lane 26 builds
+the interiors and the homes inside Lane 10's shells. Where a shell is not
+built yet, the interior stands in the kit's surround (a building of the
+right height on a real street), and that stand-in is listed in each
+hand-back.
+
+| Showcase                        | District   | Tier         | Home                    | Interior         | State               |
+| ------------------------------- | ---------- | ------------ | ----------------------- | ---------------- | ------------------- |
+| High-rise apartment development | Tower Quay | Studio       | Studio 12A, Tern House  | `tern-house-12a` | **Built, playable** |
+| Luxury penthouse                | Tower Quay | Penthouse    | Tower Nine penthouse    | —                | Next                |
+| Modern bungalow neighbourhood   | Larkhill   | Family house | Glasshouse (bungalow B) | —                | Queued              |
+| Family duplex estate            | Larkhill   | Duplex       | A Larkhill duplex       | —                | Queued              |
+| Premium luxury compound         | Hillcrest  | Luxury villa | The Crest               | —                | Queued              |
+
+## A4. Studio 12A, Tern House: what is built
+
+`packages/content/src/homes/tern-house-12a.ts`, matched to
+`ref-interior-studio-balcony.jpg`. 7.8 by 6.4 metres on the twelfth floor:
+balcony, shower room, kitchen, living, sleeping nook, entrance. 70 objects.
+
+- **Walls:** full height on the facade and every partition; the glazed wall
+  to the balcony is a real hole with a pane (`windowHoles`), so the balcony
+  and the city show through it. The balcony has a solid parapet to the hip.
+- **Colliders:** every floor-standing piece blocks walking
+  (`homes.test.ts`), and `packages/sim/src/world/homes.test.ts` floods the
+  plan from the door: every room and every place to stand at an object is
+  reachable, nobody leaves the plan, and walking at the bed, sofa, wardrobe
+  or fridge stops short of it.
+- **No void:** `tests/e2e/lane26-homes.spec.ts` probes for the clear colour
+  at all four sizes, by day and night.
+- **In the game:** it is a home on the Go sheet ("Studio 12A, Tern House").
+  Travel there and the player arrives inside, at the door. The front door's
+  portal says plainly that the lift lobby is not built (Lane 10's shell).
+
+## A4b. Glasshouse, Fern Close, Larkhill: what is built
+
+`packages/content/src/homes/glasshouse.ts`, matched to
+`ref-interior-living-garden-windows.jpg` and, for the kitchen,
+`ref-interior-kitchen-dining-oak.jpg`. A bungalow of 14 by 10 metres on the
+ground: a long living room with three floor-to-ceiling panes, a fireplace
+with a big artwork over it, an L of two sofas round a timber table, two
+woven chairs, a low open shelf with pots, glass pendants; an open kitchen
+with a run, an island with three stools, a table for four under its own
+pendant; a hall with the front door on the west, a console, a mirror, a coat
+stand; a bathroom; a main bedroom with two lamps and a wardrobe; a study
+bedroom with the Tech Bro's desk, a second screen and a single bed. 95
+objects.
+
+How it differs from Studio 12A: on the ground, not in a tower; six rooms
+behind full-height walls rather than one room with a nook; the fire, the
+island and the long table are the activities; its materials (`styles.ts`)
+are polished pale concrete, ash, matt black and grey wool against the
+studio's pale oak and boucle.
+
+Stand-ins: the kit's surround puts it among the Row's terraces until Lane
+10's bungalow shell and Lane 28's garden land; the front door says the
+garden is still being planted, and Go takes the player out.
+
+## A5. What the kit does not do yet (asked of other lanes)
+
+- **Materials per home (Lane 7).** The kit paints every prop from one shared
+  palette, so every home has Flat 3B's red sofa and blue duvet. The data is
+  ready: `homes/styles.ts` (`HOME_STYLES`, `materialSwap(id)`) maps kit
+  colours to the home's own. The kit needs to apply it where it paints an
+  interior (`Scenery` and the floor and wall parts).
+- **Floor finishes (Lane 7):** stone, walnut, concrete and herringbone beside
+  `board` and `tile`; black and bronze window frames; curtains per style.
+- **Kinds (Lane 7):** cable, charger, chopping board, towel, throw, cushion
+  set, floor lamp, wall TV bracket, stair, pool edge, glass balustrade.
+- **Using a home (Lane 3, Lane 32):** sitting, sleeping and cooking run
+  through the flat's game (`localGame.ts` reads `FLAT_3B`). The studio's
+  seats, bed and cooker carry rest anchors and standing spots in the kit's
+  shape, ready for W-07 to drive in any interior.
+- **Shells (Lane 10):** Tern House, its lift lobby and its facade; Tower
+  Nine; the Larkhill and Hillcrest houses.
+
+---
+
+# Part B. The home system (Lane 7, ruled 14 December)
+
+---
+
 ## 1. What it is, in one paragraph
 
 Every playable raccoon starts in a home that says who they are. The Boss

@@ -156,6 +156,8 @@ export function DriveSeat({
       colour: vehicle.colour,
       spin: spin.current,
       steer: next.steer,
+      // The player's engine, heard from the seat; the id is outside the road's.
+      sound: { id: -1, speedMps: next.speedMps, throttle: Math.abs(asked.throttle) },
     };
 
     /*

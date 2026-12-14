@@ -1,16 +1,16 @@
 /**
- * The music, and which screen gets which bed.
+ * The music, and which screen gets it.
  *
- * Two beds, sixteen seconds each and written to loop: a bright one over the
- * title and the menus, and a calm one under play. They cross-fade, so going
- * into the flat is a change of mood rather than a cut, and they ride the
- * music slider in Settings — separate from effects, so a player who wants
- * the flat's own sounds and no tune can have exactly that.
+ * The title and the menus have their theme. Play has no score at all
+ * (D-S1, SOUND.md §10): out of doors the city is the music, in a venue the
+ * music comes from its speakers, and at home the calm bed plays from the
+ * living room's radio, an emitter in Flat 3B's zone that rides the music
+ * slider. One tune following the player everywhere is exactly the "same
+ * ambient loop everywhere" the founder's §15 rules out.
  *
- * Mounted on the shell beside `useSoundscape`, for the same reason: music must
- * not restart every time a scene remounts. It asks on every route change
- * rather than once, because audio only unlocks inside the player's first tap
- * and a bed started before that would never have begun.
+ * Mounted on the shell beside `useSoundscape`, so the theme does not
+ * restart on a screen change. It asks on every route change rather than
+ * once, because audio only unlocks inside the player's first tap.
  */
 
 import { useEffect } from 'react';
@@ -27,11 +27,11 @@ export function useMusicBed(): void {
   const route = useRouter((state) => state.route);
 
   useEffect(() => {
-    if (SILENT.includes(route)) {
+    if (SILENT.includes(route) || IN_PLAY.includes(route)) {
       stopMusic();
       return;
     }
-    const wanted = IN_PLAY.includes(route) ? 'musicPlay' : 'musicTitle';
+    const wanted = 'musicTitle';
     if (audioIsUnlocked()) {
       playMusic(wanted);
       return;

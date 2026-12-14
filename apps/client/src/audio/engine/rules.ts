@@ -13,6 +13,7 @@
 
 import {
   CROWD_DENSITY_BY_HOUR,
+  CROWD_HEARING,
   EMITTER_CLASSES,
   HOME_BUILDING,
   HOME_UNIT,
@@ -28,9 +29,12 @@ import {
   type AmbientScene,
   type AudioLevelName,
   type BedDrive,
+  type EngineSound,
   type EmitterClass,
   type SoundPortalKind,
+  type SetSection,
   type SoundTier,
+  type StemRole,
   type SoundZone,
   type SoundZoneId,
   type WeatherId,
@@ -67,6 +71,11 @@ export interface MixContext {
   readonly weather: WeatherAudio;
   /** Live numbers a scene hands in (the flat's room blend, the bathroom's tile). */
   readonly inputs: ReadonlyMap<string, number>;
+  /**
+   * The share of a busy street's people actually near the ear, 0 to 1, when
+   * a scene counts them; null where nobody counts (indoors, a story).
+   */
+  readonly people?: number | null;
 }
 
 /* ---------------------------------------------------------------- zones */
@@ -230,8 +239,11 @@ export function driveLevel(drive: BedDrive, context: MixContext): number {
       return 1;
     case 'crowd':
       return STREET_QUIET + (1 - STREET_QUIET) * share;
-    case 'stalls':
-      return share * share;
+    case 'stalls': {
+      // The voices of the people who are actually here, when they are counted.
+      const people = context.people ?? share;
+      return clamp01(people) ** 2;
+    }
     case 'rain': {
       const night = inWindow(WEATHER_AUDIO.nightHours, context.hour) ? WEATHER_AUDIO.nightRain : 1;
       return clamp01(context.weather.rain) * night;
@@ -248,11 +260,29 @@ function weatherAllows(wants: 'wet' | 'dry' | undefined, wet: boolean): boolean 
 
 /** One bed's gain now, as a multiplier on the sound's own level. */
 export function bedGain(bed: ZoneBed, context: MixContext): number {
-  if (bed.hours !== undefined && !inWindow(bed.hours, context.hour)) return 0;
+  const window =
+    bed.hours === undefined ? 1 : windowLevel(bed.hours, context.hour, SOUND_ENGINE.layerFadeHours);
+  if (window === 0) return 0;
   if (!weatherAllows(bed.weather, isWet(context.weather))) return 0;
   const input =
     bed.input === undefined ? 1 : (context.inputs.get(bed.input) ?? bed.inputDefault ?? 0);
-  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input);
+  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window);
+}
+
+/**
+ * How far into its hours a time layer is, 0 to 1: it rises over `edge`
+ * hours after it opens and falls over `edge` hours before it closes, so the
+ * night's bed arrives as the day's leaves instead of switching on the hour.
+ * Two layers that overlap by an hour cross-fade across it.
+ */
+export function windowLevel(hours: readonly [number, number], hour: number, edge: number): number {
+  const [from, to] = hours;
+  const span = (((to - from) % 24) + 24) % 24;
+  if (from === to || to - from === 24) return 1;
+  const into = (((hour - from) % 24) + 24) % 24;
+  if (into >= span) return 0;
+  if (edge <= 0) return 1;
+  return clamp01(Math.min(into, span - into) / edge);
 }
 
 /**
@@ -275,8 +305,12 @@ export function bedTargets(
 /** The scattered life a zone may play now. */
 export function scattersNow(zone: SoundZone, context: MixContext): readonly ZoneScatter[] {
   const wet = isWet(context.weather);
+  const nobody = context.people === 0;
   return zone.scatters.filter(
-    (scatter) => inWindow(scatter.hours, context.hour) && weatherAllows(scatter.weather, wet),
+    (scatter) =>
+      inWindow(scatter.hours, context.hour) &&
+      weatherAllows(scatter.weather, wet) &&
+      !(nobody && scatter.drive === 'people'),
   );
 }
 
@@ -359,6 +393,29 @@ export function stealFor(
   return { kind: 'drop' };
 }
 
+/** The share of a busy street that `count` people within the radius make. */
+export function peopleShare(count: number): number {
+  return clamp01(count / CROWD_HEARING.busyCount);
+}
+
+/**
+ * How an engine sounds at a speed with the throttle where it is: the rate
+ * climbs with speed (the throttle pulls it up a little more, so pulling
+ * away is heard), the level with how hard it is working. Throttle is 0 to 1;
+ * a coasting car is 0, which is still a hum at its speed.
+ */
+export function engineVoice(
+  engine: EngineSound,
+  speedMps: number,
+  throttle: number,
+): { readonly rate: number; readonly gain: number } {
+  const pace = clamp01(Math.abs(speedMps) / engine.topMps);
+  const work = clamp01(Math.max(throttle, pace * 0.6));
+  const rate = engine.idleRate + (engine.topRate - engine.idleRate) * clamp01(pace + work * 0.15);
+  const gain = engine.idleGain + (engine.fullGain - engine.idleGain) * Math.max(work, pace);
+  return { rate, gain: clamp01(gain) };
+}
+
 /** The voices a tier may hold at once. */
 export function tierOf(width: number, height: number, coarsePointer: boolean): SoundTier {
   const short = Math.min(width, height);
@@ -386,16 +443,43 @@ export function openingWait(gap: readonly [number, number], random: () => number
   return between(gap, random()) * 0.35;
 }
 
+/**
+ * Which of a club's stems play in a bar of its set, and whether the crowd
+ * cheers on it (the first bar of a section marked `cheer`). The set is a
+ * cycle: bar 40 of a 32-bar set is its bar 8.
+ */
+export function setAtBar(
+  set: readonly SetSection[],
+  bar: number,
+): { readonly stems: ReadonlySet<StemRole>; readonly cheer: boolean } {
+  const total = set.reduce((sum, section) => sum + section.bars, 0);
+  if (total <= 0) return { stems: new Set(), cheer: false };
+  let at = ((Math.floor(bar) % total) + total) % total;
+  for (const section of set) {
+    if (at < section.bars)
+      return { stems: new Set(section.stems), cheer: at === 0 && section.cheer === true };
+    at -= section.bars;
+  }
+  return { stems: new Set(), cheer: false };
+}
+
 /** One instance of a scattered event: how loud, how high, how long until the next. */
 export function shapeScatterIn(
   scatter: ZoneScatter,
   weather: WeatherAudio,
   random: () => number,
+  people: number | null = null,
 ): { readonly gain: number; readonly rate: number; readonly wait: number; readonly pan: number } {
-  const wind = scatter.drive === 'wind' ? windLevel(weather) : null;
-  const gain = between(scatter.gain, random()) * (wind === null ? 1 : 0.6 + wind * 0.8);
+  // How much the driver turns this up: wind for gusts, people for feet and voices.
+  const level =
+    scatter.drive === 'wind'
+      ? windLevel(weather)
+      : scatter.drive === 'people' && people !== null
+        ? clamp01(people)
+        : null;
+  const gain = between(scatter.gain, random()) * (level === null ? 1 : 0.6 + level * 0.8);
   const rate = between(scatter.rate, random());
-  const wait = between(scatter.gap, random()) * (wind === null ? 1 : 1.4 - wind * 0.8);
+  const wait = between(scatter.gap, random()) * (level === null ? 1 : 1.4 - level * 0.8);
   // Somewhere to one side or the other, never dead centre every time.
   const pan = (random() * 2 - 1) * 0.6;
   return { gain, rate, wait, pan };

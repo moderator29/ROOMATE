@@ -33,7 +33,7 @@ player only meets) carries `idle`, `walk`, `lean`, `stand-use`.
 | Slow walk, brisk, jog, sprint | four more gaits, blended by ground speed | Missing (walk and run rescaled)                                   | Not started (movement item)                            |
 | Sit on a chair, sofa, bench   | sit down, seated idle, stand up          | Exists + staged (`restFit.ts`: hips on the cushion at any height) | Tested (`restFit.test.ts`); e2e blocked by a HUD panel |
 | Lie in bed, get up            | edge sit, lie flat on the back, rise     | Staged (`lieStage`: sit clip, then the body tipped flat)          | Tested (`lie-down.spec.ts`, fails on the old code)     |
-| Sleep, any bed, NPCs too      | as above, starts lying if placed there   | Staged                                                            | Tested (`docs/screens/mend/03-in-bed-844x390.png`)     |
+| Sleep, any bed, NPCs too      | as above, starts lying if placed there   | Staged                                                            | Tested (`docs/screens/mend/03-in-bed-844x390.jpg`)     |
 | Slippers on                   | bend, shoes off, slippers on, stand      | Staged (`footwearSwap.ts` on `reach`)                             | Unit tested; not yet seen in the running game          |
 | Bend and pick up              | reach down                               | Exists (`reach`)                                                  | Not tested on its own                                  |
 | Carry                         | arms holding a box or bag while walking  | Missing                                                           | Not started                                            |

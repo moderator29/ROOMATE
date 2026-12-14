@@ -115,7 +115,7 @@ test('sitting down puts the raccoon on the cushion, not on the floor', async ({
   // The settle is 0.6 s of eased movement, not a jump. Give it a beat.
   await page.waitForTimeout(1200);
 
-  await page.screenshot({ path: 'docs/screens/laneP/phone-sit-sofa.png' });
+  await page.screenshot({ path: 'docs/screens/laneP/phone-sit-sofa.jpg' });
 
   const at = await body(page);
   expect(at.y, `sat at y=${at.y}, which is the floor`).toBeGreaterThan(SEAT_Y - 0.06);
@@ -144,7 +144,7 @@ test('a thing across the room is offered, with the way to it', async ({ page }, 
   const sheet = page.getByTestId('verb-sheet');
   await expect(sheet).toBeVisible({ timeout: 10_000 });
   await expect(sheet).toContainText('A few steps away');
-  await page.screenshot({ path: `docs/screens/laneP/${size}-around-you.png` });
+  await page.screenshot({ path: `docs/screens/laneP/${size}-around-you.jpg` });
 
   // One tap on a far thing walks him there. It used to be a refusal.
   // Whichever of the nearest handful the hall happens to offer: the rule
@@ -154,7 +154,7 @@ test('a thing across the room is offered, with the way to it', async ({ page }, 
   // The mark on the floor is drawn for whatever he is walking to, so this
   // is the shot that has it in frame.
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `docs/screens/laneP/${size}-stand-here.png` });
+  await page.screenshot({ path: `docs/screens/laneP/${size}-stand-here.jpg` });
 
   // ...and the walk ends in the thing it was for, rather than nothing.
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 60_000 });
@@ -172,7 +172,7 @@ test('a nap lies the raccoon along the sofa', async ({ page }, testInfo) => {
 
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: 'docs/screens/laneP/phone-nap-sofa.png' });
+  await page.screenshot({ path: 'docs/screens/laneP/phone-nap-sofa.jpg' });
 
   const at = await body(page);
   // Lying, the anchor is the pillow and the body runs along the sofa from

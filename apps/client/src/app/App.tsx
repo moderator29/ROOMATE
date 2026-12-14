@@ -50,7 +50,11 @@ export function App(): React.JSX.Element {
   if (isDev && query.has('weargrid')) {
     return (
       <Suspense fallback={<SceneLoading />}>
-        <WearGrid itemId={query.get('weargrid') ?? ''} from={query.get('from') ?? 'front'} />
+        <WearGrid
+          itemId={query.get('weargrid') ?? ''}
+          from={query.get('from') ?? 'front'}
+          only={query.get('only') ?? ''}
+        />
       </Suspense>
     );
   }

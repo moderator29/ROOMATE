@@ -16,6 +16,8 @@ import {
   WORK_COSTUMES,
   garmentFor,
   wearableFor,
+  workerForCast,
+  type CharacterId,
   type CostumeId,
   type Outfit,
 } from '@roomate/content';
@@ -126,13 +128,31 @@ function Checker({ itemId }: { readonly itemId: string }): null {
   return null;
 }
 
+/**
+ * What a cast member wears on their own main shift (`docs/design/CAST-AT-WORK.md`):
+ * the costume of the first rota line that has one, main jobs before side
+ * jobs. Nothing over their own look when their own look is the uniform.
+ */
+export function shiftCostumeFor(characterId: CharacterId): Outfit {
+  const rota = workerForCast(characterId)?.rota ?? [];
+  const ordered = [
+    ...rota.filter((line) => line.side !== true),
+    ...rota.filter((line) => line.side === true),
+  ];
+  const costume = ordered.find((line) => line.costume !== null)?.costume ?? null;
+  return costume === null ? {} : WORK_COSTUMES[costume];
+}
+
 export function WearGrid({
   itemId,
   from = 'front',
+  only = '',
 }: {
   readonly itemId: string;
   /** `back` turns the row away from the camera: a pack is judged from behind. */
   readonly from?: string;
+  /** Comma-separated character ids: a short row, close up, to judge a fit. */
+  readonly only?: string;
 }): React.JSX.Element {
   /* Degrees: `useStaticMotion` takes them that way round. */
   const facing = from === 'back' ? 180 : 0;
@@ -142,7 +162,13 @@ export function WearGrid({
     ? WORK_COSTUMES[itemId.slice('costume:'.length) as CostumeId]
     : undefined;
   const worn: Outfit = costume ?? (slot === undefined ? {} : { [slot]: itemId });
-  const cast = PLAYABLE_CHARACTERS;
+  /* `?weargrid=atwork` dresses each raccoon for their own shift instead. */
+  const atWork = itemId === 'atwork';
+  const picked = only.split(',').filter((id) => id !== '');
+  const cast =
+    picked.length === 0
+      ? PLAYABLE_CHARACTERS
+      : PLAYABLE_CHARACTERS.filter((character) => picked.includes(character.id));
   /*
    * Two staggered rows once the cast outgrows one: eighteen raccoons in a
    * single file are forty pixels each on a phone, too small to judge a cap.
@@ -178,7 +204,7 @@ export function WearGrid({
               characterId={character.id}
               x={placeOf(i).x}
               z={placeOf(i).z}
-              worn={worn}
+              worn={atWork ? shiftCostumeFor(character.id) : worn}
               facing={facing}
             />
           ))}

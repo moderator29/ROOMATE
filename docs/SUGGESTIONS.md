@@ -592,7 +592,7 @@ looks most like a competent web app and least like a game.
     _medium_ — `scene/`, `hud/OffscreenMarkers.tsx`
 
 77. **The yellow locator pin is bigger than the raccoon on the street.**
-    In `docs/screens/lane2/street-390x844.png` the pin hides the character it
+    In `docs/screens/lane2/street-390x844.jpg` the pin hides the character it
     is pointing at. Shrink it, move it to a shoulder offset, and fade it when
     the raccoon is already readable.
     _tiny_ — `scene/PlayerLocator.tsx`
@@ -674,7 +674,7 @@ looks most like a competent web app and least like a game.
 ## 4. The street and the city
 
 The founder has photographed this twice and we have photographed it once
-more. `docs/screens/lane2/street-390x844.png` is the evidence: a beige wall
+more. `docs/screens/lane2/street-390x844.jpg` is the evidence: a beige wall
 with two white bands, a grey road with no markings, a brown box with a
 smaller box on it standing in for a car, no kerb, no door, no person, no
 sound. The budget is unchanged — 40 draw calls in a street view, the living
@@ -688,7 +688,7 @@ layer costing 4 to 6 of them.
     _small_ — `packages/world/src/`, `scene/props/kinds/`
 
 92. **Cars need to be on the road, in lanes, at speed.**
-    In `docs/screens/laneI/traffic-measured-390x844.png` they sit at odd
+    In `docs/screens/laneI/traffic-measured-390x844.jpg` they sit at odd
     angles across the pavement. Whatever the traffic model says, what is
     drawn is scattered furniture. Snap to lane centrelines and face the
     direction of travel.
@@ -1695,7 +1695,7 @@ and there is a manifest with maskable icons. These are the gaps.
      _medium_ — `perf/stats.ts`, `tests/e2e/`
 
 253. **A debug overlay is visible in a proof shot.**
-     `docs/screens/laneI/traffic-measured-390x844.png` carries a Traffic
+     `docs/screens/laneI/traffic-measured-390x844.jpg` carries a Traffic
      panel with draw calls and triangle counts. Gate every dev overlay behind
      the dev flag and add a test that fails if one renders in a production
      build.

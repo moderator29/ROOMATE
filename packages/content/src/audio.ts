@@ -166,6 +166,35 @@ export const AUDIO_LEVELS = {
   toneWard: 0.3,
   monitorBeep: 0.16,
   callChime: 0.3,
+
+  /*
+   * --- The night's own layers (SOUND.md §5): the city a long way off, the
+   * street lamps' buzz, a siren streets away. Ours, synthesised.
+   */
+  /*
+   * --- Buildings that go up: the lift in its shaft, the escalators, the
+   * atrium of a mall or a tower. Ours, synthesised.
+   */
+  liftRide: 0.22,
+  escalatorHum: 0.2,
+  toneAtrium: 0.3,
+
+  toneNightCity: 0.34,
+  lampHum: 0.1,
+  sirenFar: 0.2,
+
+  /*
+   * --- The clubs' music, four stems each, written by us
+   * (`tools/audio/club-stems.ts`). World sound: it comes from speakers.
+   */
+  clubDeepDrums: 0.42,
+  clubDeepBass: 0.42,
+  clubDeepChords: 0.34,
+  clubDeepTop: 0.26,
+  clubAirDrums: 0.34,
+  clubAirBass: 0.34,
+  clubAirChords: 0.3,
+  clubAirTop: 0.24,
 } as const satisfies Record<string, number>;
 
 export type AudioLevelName = keyof typeof AUDIO_LEVELS;

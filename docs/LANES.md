@@ -391,3 +391,80 @@ Before the world expands, prove the standard with five complete homes. Each has 
 5. a luxury penthouse.
 
 The owners are Lane 26 (interiors and homes), Lane 10 (exteriors and estates), Lane 28 (landscaping) and Lane 21 (estate roads). They must differ in architecture, layout, materials, lighting, furniture and character activities. The references are the three interiors sets and the villa and tower images in `docs/refs/benchmark/2026-12-14-architecture-interiors/` and `2026-12-14-vehicles-residential/`.
+
+## Cloud D and five more lanes (30–34), 14 December, late night
+
+His words: "this vechile program should be done by new agent", "get 2 more agents to start building the recommendations… pick 80% of it", plus the free-asset programme and the Asset Gallery (`docs/refs/chat-prompts/2026-12-14-new-vehicle-agent-assets-gallery-copilot.md`). His chat outranks the pasted line "do not create additional agents". **Cloud D** (branch `claude/cloud-d-assets-vehicles`) runs five lanes.
+
+| Lane | Work                                                                        |
+| ---- | --------------------------------------------------------------------------- |
+| 30   | **The vehicle collection programme**, whole. It takes it over from Lane 19. |
+| 31   | **Recommendations builder A**: world and quality items.                     |
+| 32   | **Recommendations builder B**: life and connection items.                   |
+| 33   | **Free-asset sourcing** across every category.                              |
+| 34   | **The Asset Gallery** and the intake pipeline.                              |
+
+### Lane 30 — Vehicle collection programme
+
+It owns the directive's eight steps end to end: the audit, the sourced shortlist, `docs/design/VEHICLE-CONTRACT.md` (continuing whatever Lane 19 has written), the pipeline, the first proof (one car, one superbike, one scooter working in the game), then the expansion. Lane 19 (Cloud A) keeps the original design language, the fictional makers' look and traffic models, and hands its audit and contract draft to Lane 30. Lanes 12, 3, 25, 23 and 11 keep their parts.
+
+### Lanes 31 and 32 — Building the recommendations
+
+The coordinator picked 17 of Lane 9's 21 new recommendations (W-01 to W-21 in `docs/IDEAS.md`), which is 80%.
+
+- **Lane 31:** W-01 review harness, W-02 designed variation with the no-two-neighbours test, W-03 planter slot and glass threshold, W-05 dusk light, W-06 pool kit, W-11 roof parks, W-12 estate gate and clubhouse, W-18 street sections by district.
+- **Lane 32:** W-07 interaction points per furniture kind, W-08 missing animation clips (with Lane 3), W-09 sim clock that survives a reload (with Lane 6), W-10 homes that look lived in, W-13 built/open/planned/locked on the map, W-15 missing everyday places, W-16 home listings with a tour, W-21 story choices seen in the world (with Lane 8).
+- **W-04**, the five-home showcase as one walk, stays with Lanes 26, 10, 28 and 21.
+- **Not picked this round:** W-14, W-17, W-19, W-20. Each needs places that are not built yet.
+
+Each item is built in the owning lane's files only by agreement through the coordinators; otherwise as a new module the owner adopts.
+
+### Lane 33 — Free-asset sourcing
+
+It researches Poly Haven, ambientCG, Kenney, Quaternius, OpenGameArt, Sketchfab, Fab, CGTrader's free section, BlenderKit, Smithsonian Open Access, NASA 3D and others. For every candidate it reads the licence itself (commercial use, modification, serving files to a browser, attribution) and records source, creator, licence, format, triangles, textures and scale. It presents candidates in the gallery as **Discovered** or **Shortlisted**. It never approves, never buys, never signs up for an account, and never bypasses a paywall or login. It starts with the most damaging placeholders from `docs/research/2026-12-14-quality-gaps.md`.
+
+### Lane 34 — The Asset Gallery
+
+A developer tool page (not shipped to players): categories, a 360° glTF viewer with zoom, side-by-side compare, licence and technical facts, and the status pipeline Discovered → Awaiting inspection → Under review → Shortlisted → Approved by the main coordinator → Assigned → Integrated → Tested and verified, plus Rejected and Needs improvement. Data lives in `assets/gallery/register.json` and `ASSETS.csv`. It also owns the intake script with Lane 23 (simplify, LODs, KTX2, meshopt, validation).
+
+### Approval rule
+
+Only the main coordinator moves an asset to **Approved**, after looking at it from several angles and reading the licence. Implementation lanes use the approved asset exactly; an incompatible asset comes back for a new decision. Old models are replaced only once collisions, interactions and navigation are preserved.
+
+## Other rulings from the same message
+
+- **Story mode is skippable** everywhere: every cutscene, line and cinematic travel beat, with no lost progress or reward (Lane 8). Story screens are restyled each time the game's look changes.
+- **The copilot runs on the Claude API from Anthropic.** The key is `ANTHROPIC_API_KEY`, set by the founder in Vercel; an empty line goes in `.env.example`. Lane 24 builds the server engine: a provider interface, a zod-checked and rate-limited route, tool use limited to the real knowledge layer, a confirm step before anything consequential, and the offline fallback when there is no key.
+- **Night.** Night-time in the world and the interface at night are one uniform look (Lanes 2, 5 and 25).
+
+## Cloud E and two more lanes (35–36): the whole-frontend sweep (14 December night)
+
+The founder, 14 December night: _"the frotnend upgrade entire frotnend upgrade should cover every things every little thing"_ (`docs/refs/chat-prompts/2026-12-14-sleeping-and-whole-frontend-promise.md`). Lane 5's inventory (`docs/design/FRONTEND-INVENTORY.md`) found about 70 surfaces, none New, 60 of them on Lane 5 alone. One lane cannot carry that, so the rows are split.
+
+**Machine:** Cloud E, branch `claude/cloud-e-frontend`.
+
+- **Lane 5 (main machine)** keeps the system: tokens, design system v2, the shared kit (inventory §9) and the in-play HUD (§3). It stays owner of the inventory's completeness, and every other lane builds on its kit.
+- **Lane 35: shell and settings.** Inventory §1 (opening and shell: title, loading, rotate card, sign-in, lobby, transitions), §2 (character screens) and §5 (pause, settings, help). Lane 6 builds the Help and Report data and flows; Lane 35 owns how they look and works with it through the main coordinator.
+- **Lane 36: life screens and places.** Inventory §6 (money, things, work, life: wallet, shop, inventory, jobs, Mend visit, counters) and §7 (travel, map, vehicles, places: portal, drive, lift and counter prompts, map).
+- Phone apps (§4) stay with Lane 4 on Lane 5's kit; story (§8) stays with Lane 8.
+- **Dependency:** Lane 25 on Cloud C (icon family, control family, motion language). Cloud E merges `claude/cloud-c-identity-homes` as Lane 25 lands, through the main coordinator. Until then, Lanes 35 and 36 build structure, flows, states and layout on Lane 5's v2 kit and put the families on as they arrive. Nothing is built in the old look.
+- **Done** is the inventory's **New**: on Lane 25's families, shot at 844x390, 780x360, 1180x820, 1440x900 with close crops, day and night, beside the reference, passed by the main coordinator. Each lane ticks its rows in the inventory as they pass.
+
+## Every building works (14 December late night)
+
+The founder: _"make sure all malls etc etc have lifts and stuffs n skyscrapers with stuffs etc road etc"_ (`docs/refs/chat-prompts/2026-12-14-lifts-malls-skyscrapers-roads.md`). Binding on every lane that builds a place:
+
+- **Vertical movement that works.** Every place with more than one floor has stairs and, where a real one would, lifts and escalators the player rides: call button, doors that open and close, a floor panel, the car moving with the player in it, a chime, arrival at the right floor, NPCs using them too. One shared lift and escalator system (Lane 10's kit plus `world/building/liftCar.ts`; Lane 20's mall lift state machine folds into it, never a second copy).
+- **Malls**: escalators, lifts, stairs, atrium, directory totem, wayfinding, toilets, food court, seating, bins, planting, security, cleaners, shoppers, every unit dressed or shuttered (never an empty box).
+- **Skyscrapers and towers**: lobby with reception and security gates, lift bank with floor display, stairwell, and real floors behind the glass: offices with desks, people and lights by the hour; residential floors with corridors and doors; plant room and roof. Window lights follow the time of day. A tower never reads as a lit box from the street.
+- **Roads**: lanes and markings, kerbs, pavements, crossings, traffic lights that change, signs, street lights, drains, bus stops, parking bays, bins, trees, and traffic and pedestrians using them.
+- Proof: ride it in the running game and shoot it at the four playing sizes.
+
+Owners: Lane 10 (shared kit, lifts, stairs, tower shells), Lane 20 (malls), Lane 26 (residential towers and the high-rise development), Lane 27 (hotel towers), Lane 7 (the floors' interiors), Lane 21 (roads), Lane 17 (people using them), Lane 2 (window lights by the hour).
+
+## Deep queues, and the frontend keeps up with the backend (14 December late night)
+
+The founder: _"Load more works to all agent works and also know you would still update all frontend part to update to date same as backend"_ (`docs/refs/chat-prompts/2026-12-14-load-more-work-frontend-matches-backend.md`).
+
+- **Queue depth.** Every lane keeps at least eight concrete items queued in `docs/TODO.md` under its lane heading, ordered, each with its proof. When a lane closes one, it adds one. A cloud coordinator checks this at every report.
+- **Backend–frontend parity.** A backend feature is not done until a player can see and use it in the running game on the new look: its screen, prompt, feedback, sound, loading, empty and error states. Lane 9 keeps `docs/design/BACKEND-FRONTEND-PARITY.md`: every sim system, server intent, content set and database table, the surface that exposes it, its owner, and its status. Every row without a finished surface becomes a queued item for the named owner.

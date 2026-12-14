@@ -1,5 +1,5 @@
 /*
- * The small key: one icon, 44px, the same rounded square and the same lip as
+ * The small key: one icon, drawn at `--key` inside a 44px reach, the same rounded square and the same lip as
  * every other control in the kit.
  *
  * It was a circle until 2026-12-09. The founder's note — "make most button be
@@ -9,20 +9,19 @@
  */
 
 .button {
-  position: relative;
+  composes: reach from './surface.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
+  width: var(--key);
+  height: var(--key);
   flex: none;
   border-radius: var(--radius-key);
-  border: var(--outline-w) solid var(--c-night-edge);
+  border: var(--outline-w) solid var(--c-night-line);
   background: var(--c-night-lift);
   color: var(--c-cream);
   box-shadow:
     0 var(--lip-h) 0 var(--c-night-deep),
     var(--shadow-ambient);
-  overflow: hidden;
   transition:
     transform var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
@@ -43,7 +42,7 @@
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    border-color: var(--c-gold);
+    border-color: var(--c-cream-soft);
     background: var(--c-night-rise);
   }
 }

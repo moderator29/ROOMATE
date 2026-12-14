@@ -2027,5 +2027,37 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
   - Quaternius assets are used only from packs whose own page says CC0. The paid tier waits for the founder.
   - Hero cars may use Meshy (Lane 3 spends, within the +500 allowance, logged first).
 - **14 Dec 20:00 · Riverside has seven districts.** The five from STREETS.md (Market Row, Larkhill, the Old Lanes, Hillcrest, Tower Quay) plus Lampside (nightlife) and The Green (park, lake and courts), joined by the Ring Road. Lampside and The Green are established names and are kept; nothing is renamed. `docs/design/DISTRICT-KITS.md` is the per-district visual spec, and Lane 2 turns it into a typed `districtKit` table. Health signs never use a cross: the red cross is a protected emblem.
+
+## 14 December 2026, night: high-gen architecture, brands, twelve lanes
+
+The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`. The full plan: `docs/BUILD-FLOW.md`.
+
+- **The ROOMATE architecture is modern, as in his image 2.**
+  - What: flat roofs with parapets; cream or timber-look cladding over a charcoal stone base; large black-framed glazing; glass balconies; hedges, lawns, driveways and garages.
+  - Why: he named the image "how the roomate architecture should look". A pitched-roof cosy house is the strongest life-sim signal we have.
+- **Real heights.**
+  - What: storeys of 3.0, 3.5 and 4.5 m; houses of 2 to 3 storeys; blocks of 4 to 12; towers of 20 to 60. A skyline from every street, with cheap stand-ins far away.
+  - Why: he asked for buildings and roofs to "look high". Short buildings read as toy-like.
+- **Characters read smaller through the camera and true scale, never by squashing the approved models.**
+  - What: the default follow camera holds the player at about a fifth of the screen height on a phone in landscape. One scale table, `content/world/scale.ts`.
+  - Why: the T-poses are preserved. The look he wants is a figure in a large world.
+- **The interface: design system v2, smaller.**
+  - What: controls are 36 to 40 px to the eye in 44 px touch areas; icons are 18 px; text stays 14 px or larger; the HUD takes under 10% of 780x360.
+  - Why: he said containers, buttons and icons should be smaller. The touch and text floors in `CLAUDE.md` still hold.
+- **Brands are original.**
+  - What: real chains are inspiration for the category only. Each brand gets its own name, a mark we draw, colours, a menu with honest prices, staff and a uniform.
+  - Why: he asked for brand shops and restaurants "and make name". No real logo or trade dress, the same rule as always.
+- **No screenshots to the founder until the new frontend system is done, first page to last.**
+  - What: the lanes and the coordinator keep shooting and reviewing internally.
+  - Why: his order, so that he sees the finished level, not steps on the way.
+- **Flat 3B gets the interior upgrade.**
+  - What: the earlier hold on its look ends.
+  - Why: he asked for every inside to be upgraded to high end.
+- **Twelve lanes.**
+  - What: Lane 10 architecture, Lane 11 commerce and brands, Lane 12 vehicles, traffic and parking. Vehicles leave Lane 1, building exteriors and shops leave Lane 2, and fans and AC go to Lane 7.
+  - Why: he asked for more agents, organised deeply. These three are the largest bodies of work. Each is now a lane of its own, with its own folders, so no two lanes edit the same files.
+- **Sleep and the speckle come before anything new in Lane 3.**
+  - What: Lane 3 fixes these two first.
+  - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.

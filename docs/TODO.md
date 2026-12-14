@@ -569,11 +569,43 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       with the people-in-a-place system. The
       terminal-to-station seam (rail link and monorail at the landside
       kerb) is agreed with Lane 14 through hand-backs.
-- [ ] **Needs improvement (Lane 1):** the airport terminal is a flat-roofed
-      44 x 34 box of flat-colour parts; rebuild at the next-gen references
-      (`docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`): curved
-      roof, tall glass hall, control tower, apron with aircraft, car parks,
-      monorail on a viaduct, at the scale table's heights.
+- [~] **Airport rebuild and flight flow** — In progress (Lane 1, 14 Dec
+  night). Done in code: wayfinding (floor inlays with brass edges,
+  hanging signs with pictograms and arrows, recycling bins), two-tone
+  wall finish with a yellow stripe, live departures boards painted from
+  the schedule, and the flow desk, ticket, bag drop, security, gate,
+  boarding with Juno, Officer Pike and Marlo (`world/airport/`,
+  `state/flight.ts`, `sim/flight/ticket.ts` `dropBag`/`boardFlight`).
+  Still owed: the tall roof and glazed hall are out of the default
+  camera's view (it never looks above about 3.5 m), so they wait on
+  Lane 3's framing. Next-gen refs:
+  `docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`.
+
+Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
+
+- [ ] Flight screens on the new look: booking sheet, boarding pass, seat map.
+- [ ] The in-flight scene: cabin interior, seated passengers, crew on the
+      aisle, the window view, a short flight timeline.
+- [ ] Arrival: landing, the arrivals hall, baggage reclaim belt, exit to the
+      destination's street.
+- [ ] The airfield for Lane 18's Cloud B parachuting: small strip, hangar,
+      jump plane, kit-up room with staff.
+- [ ] Mend clinic crowd polish: walkers who give way in aisles, nurse
+      rounds that pause at beds, a cleaner on a loop.
+- [ ] PlacePeople in every place that lacks staff: audit `INTERIORS` and
+      add a `PlaceCrowdDef` for each venue with no posted staff.
+- [ ] The airport's security gate physically holds back a raccoon with no
+      cleared pass (today it only refuses the scan).
+- [ ] Every physical gate gets its own desk (today one gate desk boards
+      gates 1 to 6).
+- [ ] e2e spec for the full flight flow (`tests/e2e/airport-flight.spec.ts`).
+- [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md` at 1ffa3b30): the
+      flight ticket sheet, the boarding pass in Papers and the gate time, with
+      loading, empty and error states, proof at four sizes.
+- [ ] Parity §7: collapse to the Mend: fade out, the ambulance, wake in a bed
+      on the ward, with loading, empty and error states, proof at four sizes.
+- [ ] Parity §7: the pharmacy counter (staff, queue, a real wallet sale), with
+      loading, empty and error states, proof at four sizes.
 - [ ] **Needs improvement (Lane 3):** NPCs given a bed's `lie` anchor and the
       `lie` clip still stand upright on the mattress
       (`docs/screens/people/mend-bed2-npc-upright-844x390.png`).

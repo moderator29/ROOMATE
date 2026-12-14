@@ -2059,3 +2059,19 @@ wording below.
 - **Glass atrium lift in the mall.** The kit's `glazed` bank in Lane 20's atrium, cars lit at night, seen from the food court. Small once the mall shell lands.
 - **Escalator ride.** Inclines already carry speed: let a raccoon stand still and be carried, with a hand on the rail. Small.
 - **Floor directory on every lobby totem.** Read the shaft's plate and each floor's place names onto the totem's lit face. Small.
+
+### 14 December — Lane 1, the airport flight flow
+
+- **Gate announcements that use the board.** When a group is called, the gate's
+  departures row blinks and a soft chime plays once; a raccoon not at the gate
+  gets a phone nudge. Small: the call time already exists (`groupCalledAt`).
+- **A dropped bag you can watch.** The tagged case rides the belt behind the
+  desks into the flap tunnel, with the player's tag colour on it. Small to medium.
+- **Missed flight, kindly.** Gate closed: Marlo rebooks onto the next departure
+  for a small change fee, paid through the wallet, never silently. Medium.
+- **Security trays with your stuff.** At the pass gate, the player's worn
+  accessories appear in a grey tray on the belt and come back on the far side.
+  Medium; reads as care and costs no new art.
+- **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
+  and a small fee in Economy; the seat feeds the in-flight scene. Small once the
+  seat map lands.

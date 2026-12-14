@@ -222,6 +222,9 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'traffic-cone': airport.trafficCone,
   hangar: airport.hangar,
   'control-tower': airport.controlTower,
+  'floor-inlay': airport.floorInlay,
+  'hanging-sign': airport.hangingSign,
+  'waste-bin': airport.wasteBin,
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,

@@ -12,7 +12,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 import { COPILOT_ENGINE_TUNING } from '@roomate/content';
-import { buildRegistry, defaultRegistryInput, seedPlaceSource } from '@roomate/sim';
+import { buildRegistry, defaultRegistryInput, registryPlaceSource } from '@roomate/sim';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createAnthropicProvider, type ModelClient } from '../anthropic.js';
@@ -120,7 +120,7 @@ function route(model: ModelClient | null) {
     provider: model === null ? null : createAnthropicProvider(model),
     flags: { modelOff: () => false },
     limits: createCopilotLimits(now),
-    places: seedPlaceSource,
+    places: registryPlaceSource,
     registry,
     now,
     metric: () => undefined,
@@ -128,7 +128,7 @@ function route(model: ModelClient | null) {
 }
 
 const run = (model: ModelClient | null) =>
-  runEval(COPILOT_EVAL_CASES, route(model), EVAL_CONTEXTS, seedPlaceSource, () => 0);
+  runEval(COPILOT_EVAL_CASES, route(model), EVAL_CONTEXTS, registryPlaceSource, () => 0);
 
 const gaps = COPILOT_EVAL_CASES.filter((c) => c.gap !== undefined).length;
 const graded = COPILOT_EVAL_CASES.length - gaps;
@@ -137,7 +137,7 @@ describe('the eval set', () => {
   it('is a real set: forty-odd questions, unique ids, a real shop', () => {
     expect(COPILOT_EVAL_CASES.length).toBeGreaterThanOrEqual(40);
     expect(new Set(COPILOT_EVAL_CASES.map((c) => c.id)).size).toBe(COPILOT_EVAL_CASES.length);
-    expect(seedPlaceSource.byId(EVAL_SHOP_ID)).toBeDefined();
+    expect(registryPlaceSource.byId(EVAL_SHOP_ID)).toBeDefined();
   });
 
   it('the knowledge layer alone passes every case but the known gaps', async () => {

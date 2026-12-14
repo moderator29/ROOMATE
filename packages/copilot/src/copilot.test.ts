@@ -18,7 +18,7 @@ import {
   answerQuestion,
   buildRegistry,
   defaultRegistryInput,
-  seedPlaceSource,
+  registryPlaceSource,
   type CopilotContext,
 } from '@roomate/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -162,7 +162,7 @@ function harness(over: Partial<RouteDeps> & { model?: FakeModel | null } = {}): 
     provider: model === null ? null : createAnthropicProvider(model.client),
     flags: { modelOff: () => false },
     limits: createCopilotLimits(now),
-    places: seedPlaceSource,
+    places: registryPlaceSource,
     registry,
     now,
     metric: (m) => metrics.push(m),
@@ -236,7 +236,7 @@ describe('no key, no switch, no model', () => {
     const { answer } = await answerOf(response);
     expect(answer.source).toBe('knowledge');
     expect(answer.fallback).toBe('no-key');
-    const local = answerQuestion('Where can I eat?', CONTEXT, seedPlaceSource);
+    const local = answerQuestion('Where can I eat?', CONTEXT, registryPlaceSource);
     expect(answer.answer.lines).toEqual(local.lines);
     expect(answer.notice).toBeUndefined();
   });
@@ -526,9 +526,9 @@ describe('input is checked before a word is read', () => {
 });
 
 describe('the checker', () => {
-  const knowledge = answerQuestion('Where can I eat?', CONTEXT, seedPlaceSource);
+  const knowledge = answerQuestion('Where can I eat?', CONTEXT, registryPlaceSource);
   const grounding = new Grounding();
-  groundAnswer(knowledge, { context: CONTEXT, places: seedPlaceSource, registry, grounding });
+  groundAnswer(knowledge, { context: CONTEXT, places: registryPlaceSource, registry, grounding });
 
   it('keeps a consequential action’s confirm from the grounding, whatever the model says', () => {
     const go = knowledge.proposals.find((p) => p.action === 'go-here');
@@ -567,7 +567,7 @@ describe('the checker', () => {
 
   it('allows names and figures the game said', () => {
     const first = knowledge.cards.find((c) => c.kind === 'place');
-    const place = first?.kind === 'place' ? seedPlaceSource.byId(first.placeId) : undefined;
+    const place = first?.kind === 'place' ? registryPlaceSource.byId(first.placeId) : undefined;
     if (place === undefined) throw new Error('a place card');
     const checked = checkReply(
       { lines: [`Try ${place.name}, it is open.`], cards: [], actions: [] },
@@ -586,7 +586,7 @@ describe('the checker', () => {
     if (record === undefined) throw new Error('its registry record');
     const world = {
       context: CONTEXT,
-      places: seedPlaceSource,
+      places: registryPlaceSource,
       registry,
       grounding: new Grounding(),
     };
@@ -614,7 +614,7 @@ describe('the checker', () => {
   it('a tool refuses input outside its schema', () => {
     const world = {
       context: CONTEXT,
-      places: seedPlaceSource,
+      places: registryPlaceSource,
       registry,
       grounding: new Grounding(),
     };

@@ -10,7 +10,7 @@
  * (these are the eval's own questions, not a player's); the key never is.
  */
 
-import { buildRegistry, defaultRegistryInput, seedPlaceSource } from '@roomate/sim';
+import { buildRegistry, defaultRegistryInput, registryPlaceSource } from '@roomate/sim';
 import { anthropicModelClient, createAnthropicProvider, type ModelClient } from '../anthropic.js';
 import { createCopilotLimits, createCopilotRoute, type CopilotMetric } from '../route.js';
 import { COPILOT_EVAL_CASES, EVAL_CONTEXTS } from './cases.js';
@@ -50,7 +50,7 @@ async function main(): Promise<number> {
     provider: createAnthropicProvider(counting(anthropicModelClient(key), tally)),
     flags: { modelOff: () => false },
     limits: createCopilotLimits(now),
-    places: seedPlaceSource,
+    places: registryPlaceSource,
     registry: buildRegistry(defaultRegistryInput()),
     now,
     metric: (m) => metrics.push(m),
@@ -59,7 +59,7 @@ async function main(): Promise<number> {
     COPILOT_EVAL_CASES,
     route,
     EVAL_CONTEXTS,
-    seedPlaceSource,
+    registryPlaceSource,
     now,
   );
 

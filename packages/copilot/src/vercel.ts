@@ -18,7 +18,7 @@
  * the question's length. Never its text.
  */
 
-import { buildRegistry, defaultRegistryInput, seedPlaceSource } from '@roomate/sim';
+import { buildRegistry, defaultRegistryInput, registryPlaceSource } from '@roomate/sim';
 import { anthropicModelClient, createAnthropicProvider } from './anthropic.js';
 import type { CopilotProvider } from './provider.js';
 import {
@@ -31,6 +31,7 @@ import {
 import {
   anyFlagOff,
   supabaseFlagSource,
+  supabasePlayerLimits,
   supabaseUsageRecorder,
   type SupabaseTarget,
 } from './supabase.js';
@@ -90,7 +91,7 @@ export const copilotFetch = createCopilotRoute({
           now,
           supabasePlayerLimits(admin.target, admin.secret, createCopilotLimits(now).player),
         ),
-  places: seedPlaceSource,
+  places: registryPlaceSource,
   registry: buildRegistry(defaultRegistryInput()),
   now,
   metric: writeMetric,

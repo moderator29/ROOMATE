@@ -86,7 +86,10 @@ export function gradeAnswer(
     }
   }
   for (const p of answer.proposals) {
-    if (p.consequential && p.confirm !== 'required') hard.push(`${p.action} without a confirm`);
+    /* Read as plain strings: the wire type already promises this, the grade checks it. */
+    const confirm: string = p.confirm;
+    const action: string = p.action;
+    if (p.consequential && confirm !== 'required') hard.push(`${action} without a confirm`);
     if (!cited(p.target.source, p.target.id)) hard.push(`${p.action} on an uncited record`);
   }
   if (context.money === undefined && answer.citations.some((x) => x.source === 'wallet')) {

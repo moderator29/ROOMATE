@@ -35,7 +35,7 @@ import {
 } from '@roomate/shared';
 import {
   answerQuestion,
-  seedPlaceSource,
+  registryPlaceSource,
   type Citation,
   type CitationSource,
   type CopilotAnswer,
@@ -85,7 +85,7 @@ export interface NosyApiDeps {
 
 const defaultDeps = (): NosyApiDeps => ({
   fetch: (input, init) => globalThis.fetch(input, init),
-  places: seedPlaceSource,
+  places: registryPlaceSource,
   endpoint: COPILOT_ENDPOINT,
 });
 

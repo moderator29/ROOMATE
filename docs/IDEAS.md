@@ -2384,3 +2384,9 @@ wording below.
 - **Night has weather too.** A wet night on Lampside: the night bed plus tyre
   hiss, rain on the club awnings, the queue under umbrellas going quieter.
   Medium; needs Lane 2's cover volumes.
+
+## Lane 24b, 14 December: the eval and shared limits
+
+- **Grow the eval from real questions.** Once the model is live, sample question lengths and topics from the usage counts (never the text) to see which topics players ask most, and add cases there. Small.
+- **A nightly mocked eval report.** Write the eval summary to `docs/screens/copilot/eval.txt` in CI so a drop in "model answered" shows up in review. Small.
+- **Limit headers for the sheet.** Return the remaining model questions for the minute in the stream's first event, so Nosy can say "two more this minute" before the player hits the wall. Small; Lane 24 draws it.

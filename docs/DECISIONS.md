@@ -2703,3 +2703,11 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+## 14 December 2026, late night: Lane 24b, shared limits and the eval set
+
+- **Per-player limits are counted in the database when it is set up.** `copilot_take_question` checks and counts a player's minute, day and token allowance in one locked row, so every Vercel copy sees the same count. If the database cannot be asked, the copy counts in its own memory.
+  - Why: the founder's cost caps must hold however many copies run, without a new paid service; Supabase is already in the stack. The fallback means an outage never lifts the limits.
+- **An eval set guards the checker, in CI, with the model faked.** 46 questions in players' words, graded on rules (real citations, confirm on anything consequential, private money stays private, no invented names or figures) rather than wording. A faithful fake must be answered by the model at least 95% of the time; a lying fake must be caught every time.
+  - Why: a checker that is too loose lets an invention through; one that is too strict quietly throws good answers away. The eval caught the second: shop answers were capped below what the knowledge layer itself offers.
+- **The engine reads places through `registryPlaceSource`**, the source Lane 24's sheet draws cards with, so every place the server cites is one the sheet can draw.

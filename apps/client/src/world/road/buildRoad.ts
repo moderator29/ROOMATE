@@ -19,7 +19,7 @@
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { KERB, MARKINGS, PAVEMENT } from '@roomate/content';
-import { add, distance, p2, scale, sub, type P2 } from './geometry2d.ts';
+import { add, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
 import { kerbHeightAt, offsetRun, type KerbRun, type RoadLayout } from './layout.ts';
 
 export type RoadPart = 'asphalt' | 'gutter' | 'kerb' | 'paving' | 'tactile' | 'verge' | 'paint';
@@ -182,7 +182,15 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
     const hb = heights[k] ?? KERB.height;
     const sa = r.s[k - 1] ?? 0;
     const sb = r.s[k] ?? 0;
-    const face: [number, number, number] = [-(oa.x + ob.x) / 2, 0, -(oa.z + ob.z) / 2];
+    /* The kerb face looks at the road, square to this stretch of kerb. */
+    const along = normalise(sub(b, a));
+    let fx = -along.z;
+    let fz = along.x;
+    if (fx * (oa.x + ob.x) + fz * (oa.z + ob.z) > 0) {
+      fx = -fx;
+      fz = -fz;
+    }
+    const face: [number, number, number] = [fx, 0, fz];
     const ca = add(a, scale(oa, c));
     const cb = add(b, scale(ob, c));
 

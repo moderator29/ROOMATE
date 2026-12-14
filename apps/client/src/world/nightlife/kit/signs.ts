@@ -288,3 +288,43 @@ export function haloTexture(): CanvasTexture {
   halo = textureOf(canvas);
   return halo;
 }
+
+/**
+ * A lit doorway seen from the street: the room beyond in haze, lit in the
+ * venue's two colours, with a few figures against it, so an open door reads
+ * as a way in and never as a hole.
+ */
+export function doorwayGlow(near: string, far: string): SignTexture {
+  const w = 256;
+  const h = 320;
+  const { canvas, ctx } = canvasOf(w, h);
+  const back = ctx.createLinearGradient(0, 0, 0, h);
+  back.addColorStop(0, far);
+  back.addColorStop(0.6, near);
+  back.addColorStop(1, '#1a0f14');
+  ctx.fillStyle = back;
+  ctx.fillRect(0, 0, w, h);
+  const haze = ctx.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, w * 0.7);
+  haze.addColorStop(0, 'rgba(255,255,255,0.55)');
+  haze.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(10,6,14,0.85)';
+  for (const [x, s] of [
+    [60, 1],
+    [118, 1.15],
+    [170, 0.95],
+    [205, 0.85],
+  ] as const) {
+    const top = h - 150 * s;
+    ctx.beginPath();
+    ctx.arc(x, top, 16 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(x - 24 * s, top + 14 * s, 48 * s, 140 * s, 18 * s);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(0, h - 18, w, 18);
+  return { texture: textureOf(canvas), aspect: w / h };
+}

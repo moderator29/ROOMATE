@@ -135,9 +135,18 @@ Screens: `docs/screens/roads/`.
        `<RoadKit>` (the adapter), one road system, not two.
 2. [ ] The road network across the 3600 by 2400 m city and its twelve districts
        (`content/city/riverside-layout.ts`), streamed by district.
-3. [ ] Traffic lights on poles and mast arms, heads driven by `signalAt`, push
-       buttons and pedestrian heads at crossings; signal lights in the road's
-       light uniforms (red reflections in the wet).
+3. [x] Traffic lights on poles and mast arms, heads driven by `signalAt`,
+       walking-figure heads at both ends of every signalled crossing, lit
+       lenses as lights on the road (red in the wet). Tested
+       (`signalPoles.test.ts`), shot (`junction-signals-*`). Push buttons on
+       mid-block crossings: still to do (with `crossingSignalAt`).
+       3b. [x] The kit in the running game on Market Row through the §12 adapter
+       (parity ruling): carriageways, kerbs, footways, crossings, paint,
+       drains and working signals. Tested (`districtNetwork.test.ts`), walked
+       to and shot (`docs/screens/roads/marketrow-game-*`). Needs Lane 2's
+       agreement, routed by the coordinator.
+       3c. [ ] Needs improvement: Market Row by night and in the rain in the game
+       (the street spec has no hour or weather switch; ask Lane 2 or add one).
 4. [ ] Street signs (pictograms and numerals), bus stops and shelters on
        Lane 14's network, bollards, benches, bins, utility cabinets, bike racks,
        railings; furniture placed by rule.
@@ -475,11 +484,25 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
        `world/nightlife/tickets/tickets.test.ts`. Screens:
        `docs/screens/nightlife/box-office-{list,sheet,bought}-{phone,phone-small,tablet,desktop}.jpg`.
        Lane 36 (Cloud E) builds its sheet parts to `tonight.ts`.
-2. [ ] The ticket in the player's Papers after `ticketBought` — **Not started**.
-3. [ ] The door check at the venue (`checkEntry`, `admitGuest`), the door's line shown, the
-       door price charged once — **Not started**.
-4. [ ] The bar menu (`events/night/bar.ts` `orderAtBar`) ordered through the wallet, with
-       its screen — **Not started**.
+2. [x] The ticket in the player's Papers — **Tested** (Lane 13): Papers → "Tickets"
+       (`world/nightlife/tickets/TicketsPanel.tsx`, one mount in `screens/PapersScreen.tsx`):
+       venue mark, act, night and doors, paid, coming up / on now / been and gone
+       (`ticketState`). Screens `docs/screens/nightlife/papers-tickets-*.jpg`.
+3. [x] The door check at the venue — **Tested** (Lane 13): `tickets/DoorSheet.tsx` and
+       `nightOutStore.ts`: the queue chip from `queueWait`, "Step up to the door" runs
+       `admitGuest` (door rules, then the door price through the purse, once a night), the
+       host's line shown, "Change and come back" on a no. Reached at The Deep End's door in
+       the quarter (harness `?view=door`) until the Lampside mount puts it in the city.
+       Tests `tickets/nightOut.test.ts`. Screens `door-queue-*.jpg`, `door-bar-*.jpg`.
+4. [x] The bar menu through the wallet — **Tested** (Lane 13): inside, the venue's menu
+       orders with `orderAtBar` on the purse; "Neon cooler in hand. 262 left." or the bar's
+       refusal. Online door and bar intents on the server are next (item 4b).
+       4b. [ ] `enterVenue` and `orderDrink` intents (zod) and server handlers, so the door and the
+       bar defer to the room online as the box office does — **Not started** (Lane 13).
+       4c. [x] Review notes (main coordinator): the gable screen hangs on a lit steel frame with
+       brackets; The Deep End's doorway shows a lit room with figures; prices keep no
+       currency sign. Trees and palms stay as slots for Lane 28's `plantSlot` (Cloud C):
+       `layout.ts` `TREES` and `PALMS` are the slot positions — **Blocked** on `plantSlot`.
 5. [ ] The Lampside mount at Lane 2's footprint (380, −260; 220 by 160) — **Blocked** on
        Lane 2's layout reaching `origin/claude/cloud-a-city`.
 6. [ ] Sound wiring: `useSoundZone('lampside' | 'deep-end' | 'thin-air')`,

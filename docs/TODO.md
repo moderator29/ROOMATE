@@ -6,6 +6,54 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 32 — Recommendations builder B, life and connection (Cloud D, 14 December 2026, late night)
+
+Owner: Lane 32. Branch `cloud-d/lane32-recs-b`. Each item is a new module with an
+adoption note in `docs/design/recs/W-NN.md`; owner files are touched only at the seams
+named there. Screens in `docs/screens/lane32-recs/`. Eight items are always queued.
+
+- [x] **W-09 The sim clock survives a reload** — **Tested** (Lane 32): pure save,
+      restore and the capped offline rule (`sim/src/clock/saved.ts`), bookings on the
+      clock (`ClockHold`), the client store working with Lane 6's `flatSave.ts`.
+      Evidence: `sim/src/clock/saved.test.ts` ("A SAVE AND A RELOAD KEEP THE MINUTE",
+      "A BOOKED NIGHT IS STILL BOOKED AFTER A RELOAD"), `client/src/state/simClock.test.ts`,
+      `tests/e2e/lane32-clock.spec.ts`, `docs/screens/lane32-recs/w09-clock/`.
+- [x] **W-07 Interaction points per furniture kind** — **Tested** (Lane 32):
+      `content/src/points/kindPoints.ts`, `sim/src/interact/points.ts`, the fallback in
+      `sim/src/interact/rest.ts`. Evidence: `content/src/points/kindPoints.test.ts`
+      ("EVERY KIND WITH A SEAT HAS A SEAT POINT"), `sim/src/interact/points.test.ts`
+      ("LANDS ON EVERY AUTHORED SEAT AND BED IN THE GAME", "a walk to a random seat").
+      **Needs improvement**: a browser shot of a kind-only seat in use is owed.
+
+Queue, in order (each closes with its proof named):
+
+1. [~] **W-13 Built, open, planned and locked on the map** — proof: a vitest that no
+   planned or locked place offers a journey; status chips and legend at the four sizes.
+2. [ ] **W-09 follow-up: the "while you were away" line** on return, on the v2 kit —
+       proof: an e2e that reloads after a spell away and reads the line; four sizes.
+3. [ ] **W-10 Homes that look lived in** — proof: two characters' homes side by side; a
+       test that doing the dishes removes the dish pile.
+4. [ ] **W-16 Home listings with a dusk tour** — proof: listing cards at 844x390 and
+       780x360 with close crops; a tour recorded end to end.
+5. [ ] **W-15 The missing everyday places** (launderette, parcel lockers, charging
+       station, vet, pharmacy first) — proof: per place, a test that its action changes the
+       system it touches.
+6. [ ] **W-21 Story choices seen in the world** — proof: a test that the mark shows once
+       and the remark flag clears after a sim day.
+7. [ ] **W-08 The clips the new places need** (manifest and coverage from
+       `ACTIVITIES.md` §5 and §8 and `CAST-AT-WORK.md` §11; no Meshy here) — proof: a
+       coverage test per slot; CC0 candidates handed to Lane 33.
+8. [ ] **W-07 follow-up: the kind-only seat photographed in play** — proof: shots at
+       the four sizes with close crops.
+9. [ ] **W-17 Open house: invite people round** (next in the W-list not picked this
+       round; needs W-07 and W-10) — proof: an e2e with three guests that checks the wallet.
+10. [ ] **W-14 The day trip by train** (waits on Lane 14's rail on this branch and
+        Lane 28's bands) — proof: an e2e that buys a ticket, rides out and back.
+11. [ ] **W-20 A Saturday at the mall** (waits on Lane 20's mall) — proof: a sim test of
+        crowd counts by hour.
+
+---
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

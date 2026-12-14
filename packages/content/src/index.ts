@@ -6,6 +6,7 @@ export * from './reasons.js';
 export * from './floorMarks.js';
 export * from './staging.js';
 export * from './destinations.js';
+export * from './destinationStanding.js';
 export * from './copy.js';
 export * from './apartment/types.js';
 export * from './apartment/flat-3b.js';

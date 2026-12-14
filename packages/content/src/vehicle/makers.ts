@@ -19,6 +19,8 @@
  * read these, so a Solenne reads as a Solenne from across the street.
  */
 
+import type { BadgeFinish, PlateStyleId, Upholstery } from './identity.js';
+
 export type MakerId = 'solenne' | 'torvane' | 'ironbark' | 'oriel' | 'ostler' | 'kavra';
 
 /** A point in the mark's unit square, x right and y up. */
@@ -119,6 +121,16 @@ export interface VehicleMaker {
   readonly trimColour: string;
   readonly paints: readonly MakerPaint[];
   readonly cabin: MakerCabin;
+  /** How the badge is finished front and back, and how wide it is, in metres. */
+  readonly badge: {
+    readonly front: BadgeFinish;
+    readonly rear: BadgeFinish;
+    readonly frontM: number;
+    readonly rearM: number;
+  };
+  /** The plate a new car leaves the dealer with. */
+  readonly plate: PlateStyleId;
+  readonly upholstery: Upholstery;
   /** Model ids, in `packages/content/src/vehicle/models/`, best first. */
   readonly lineup: readonly string[];
 }
@@ -335,6 +347,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Burnished Gold', hex: '#8f7648', finish: 'metallic', premium: true },
     ],
     cabin: { seat: '#c9b391', dash: '#2a2420', trim: '#1c1a19', accent: '#b89a6a' },
+    badge: { front: 'lit', rear: 'chrome', frontM: 0.085, rearM: 0.075 },
+    plate: 'private',
+    upholstery: 'leather',
     lineup: ['solenne-nocturne', 'solenne-ledger'],
   },
   {
@@ -360,6 +375,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Storm Grey', hex: '#5b6066', finish: 'matte', premium: true },
     ],
     cabin: { seat: '#1b1b1d', dash: '#141416', trim: '#0d0d0e', accent: '#c8a03a' },
+    badge: { front: 'dark', rear: 'dark', frontM: 0.07, rearM: 0.07 },
+    plate: 'private',
+    upholstery: 'suede',
     lineup: [],
   },
   {
@@ -384,6 +402,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Ember', hex: '#7c2b21', finish: 'metallic', premium: true },
     ],
     cabin: { seat: '#4a3b2e', dash: '#25221f', trim: '#1a1918', accent: '#a07c4c' },
+    badge: { front: 'dark', rear: 'dark', frontM: 0.1, rearM: 0.09 },
+    plate: 'private',
+    upholstery: 'leather',
     lineup: [],
   },
   {
@@ -409,6 +430,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Ash Grey', hex: '#8b8f93', finish: 'metallic', premium: false },
     ],
     cabin: { seat: '#3c3f44', dash: '#2a2c2f', trim: '#1d1e20', accent: '#6d9ec3' },
+    badge: { front: 'chrome', rear: 'chrome', frontM: 0.08, rearM: 0.07 },
+    plate: 'private',
+    upholstery: 'cloth',
     lineup: [],
   },
   {
@@ -432,6 +456,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Workshop Green', hex: '#2f5141', finish: 'solid', premium: false },
     ],
     cabin: { seat: '#34373b', dash: '#2b2d30', trim: '#202123', accent: '#d0a23c' },
+    badge: { front: 'chrome', rear: 'chrome', frontM: 0.11, rearM: 0.09 },
+    plate: 'fleet',
+    upholstery: 'vinyl',
     lineup: [],
   },
   {
@@ -455,6 +482,9 @@ export const VEHICLE_MAKERS: readonly VehicleMaker[] = [
       { name: 'Ice', hex: '#dfe4e7', finish: 'pearl', premium: false },
     ],
     cabin: { seat: '#1c1c1d', dash: '#151516', trim: '#0f0f10', accent: '#b8231c' },
+    badge: { front: 'lit', rear: 'dark', frontM: 0.06, rearM: 0.05 },
+    plate: 'square',
+    upholstery: 'vinyl',
     lineup: [],
   },
 ];

@@ -219,8 +219,16 @@ vehicle                    the root, at the origin
 ├─ wheel-rear-right
 ├─ wheel-front / wheel-rear   two-wheelers
 ├─ door-<side>-<row>       pivot on the hinge line
-└─ contact-shadow          a soft shadow card under the body
+├─ contact-shadow          a soft shadow card under the body
+├─ lamp-head-left|right    empties for the maker's lamp drawing (see below)
+├─ lamp-tail-left|right
+├─ badge-front|rear        empties for the maker's badge
+└─ plate-front|rear        empties for the plate
 ```
+
+The anchor empties are what Lane 19's identity kit dresses (`dressVehicle`,
+`docs/world/VEHICLE-MAKERS.md`): an empty's +Z points out of the skin, its +X is the
+viewer's right, and its scale x and y are the part's width and height in metres.
 
 Materials are named by surface, and the names are the contract: `paint` (the only one
 recoloured), `glass`, `trim`, `chrome`, `rubber`, `rim`, `caliper`, `head`, `drl`,

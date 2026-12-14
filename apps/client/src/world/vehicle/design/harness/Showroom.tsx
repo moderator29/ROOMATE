@@ -46,6 +46,7 @@ import {
 } from '@roomate/content';
 import { buildVehicle, type BuiltVehicle } from '../build.ts';
 import { setVehicleLamps } from '../lights.ts';
+import { IdentitySheet } from './IdentitySheet.tsx';
 import type { Detail } from '../materials.ts';
 import { asphalt, facade } from './backdrop.ts';
 import { type Angle, type Lamps, type Light, readQuery, type ShowroomQuery } from './query.ts';
@@ -232,6 +233,10 @@ function CameraRig({
       from = new Vector3(width * 0.55 + 3, 2.2, 7.5);
       to = new Vector3(0, 0.6, 0);
       fov = 38;
+    } else if (query.view === 'identity') {
+      from = new Vector3(0, 1.05, 12);
+      to = new Vector3(0, 0.95, 0);
+      fov = 40;
     } else if (query.view === 'lods') {
       from = new Vector3(4.5, 1.6, 8.4);
       to = new Vector3(0, 0.6, 0);
@@ -426,7 +431,7 @@ function Stage({ light }: { light: Light }): ReactElement {
             map={ground}
             color={light === 'wet' ? '#4b5357' : '#2a2c30'}
             blur={[360, 120]}
-            resolution={1024}
+            resolution={512}
             mixBlur={1}
             mixStrength={light === 'wet' ? 3.2 : 1.6}
             mixContrast={1}
@@ -652,6 +657,8 @@ export function Showroom(): ReactElement {
         />,
       );
     });
+  } else if (query.view === 'identity') {
+    cars.push(<IdentitySheet key="identity" lamps={lampState(query.lamps, query.light)} />);
   } else if (query.view === 'lods') {
     (['near', 'mid', 'far'] as const).forEach((detail, i) => {
       cars.push(
@@ -721,9 +728,11 @@ export function Showroom(): ReactElement {
         }}
       >
         <div style={{ fontWeight: 700 }}>
-          {maker.name} {design.name}
+          {query.view === 'identity' ? 'Six makers, one kit' : `${maker.name} ${design.name}`}
         </div>
-        <div style={{ opacity: 0.75 }}>{design.blurb}</div>
+        <div style={{ opacity: 0.75 }}>
+          {query.view === 'identity' ? 'Front above, rear below.' : design.blurb}
+        </div>
         {stats !== null && (
           <div style={{ opacity: 0.6, fontSize: '14px' }}>
             {counts.tris.near.toLocaleString()} / {counts.tris.mid.toLocaleString()} /{' '}

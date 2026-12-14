@@ -24,17 +24,30 @@ people only) once item 3 starts. Branch `lane22-people-at-work`.
 - [x] **Costumes on sockets, as data** — **Implemented** (Lane 22): eleven new
       costumes from five new kit pieces on existing cuts (`work/kit.ts`). Drawn in
       the client: Not started (item 2).
-- [ ] **Item 2: costumes drawn on the cast**, screenshotted beside the T-poses at
-      the four sizes — **Not started** (Lane 22). Includes the old kit defects
-      from Lane 7: belt drawn too low, boots overstretched, tabard narrow, hard-hat
-      ridge too sharp.
-- [ ] **Item 3: staff routines at the Mend first**, then venues as they land —
-      **Not started** (Lane 22). The client reads the rota: people come and go at
-      shift change, wear their costume, stand at their anchors.
-- [ ] **Item 4: Plot Seven's crew and the player's site job** — **Blocked** on
-      Lane 10 (the structure) and Lane 2 (placing it); the rota is ready.
-- [ ] **Item 5: the Hearing House courtroom and small claims** — **Not started**
-      (Lane 22); the shell is Lane 10's.
+      **Queue (ordered, founder's "deep queues" ruling: every item ends in a finished surface in normal play):**
+
+1. [~] **Costumes drawn on the cast**, close crops at the four sizes beside the
+   T-poses — **In progress** (Lane 22). Kit fit rebuilt: vests, aprons and
+   coats wrap the trunk, a long A-line court gown, belts round on the hips
+   on every rig, boots bounded, the hard-hat ridge a seam. Evidence:
+   `apps/client/src/scene/kitStretch.test.ts`, `docs/screens/at-work/`.
+2. [ ] **Mend staff on the rota in the client**: people come and go at shift
+       change, in costume, at their anchors; nobody at every hour — **Not started**.
+3. [ ] **Shopkeepers behind every counter** (the Row's keepers as real raccoons
+       at their `KEEPER_BODIES` build, then Lane 11's brands on their hours and
+       uniforms) — **Not started**; Lane 11's brands not on this machine yet.
+4. [x] **Office towers staffed by the hour** (Ledger House: reception, lobby
+       gates round the clock, desks) — **Tested** as data and rules
+       (`rota.test.ts` "every building works"); drawn in the client: Not
+       started, waits on Lane 10's tower and Lane 7's lobby.
+5. [x] **Mall security and cleaners on the rota** — **Tested** as data and
+       rules; drawn: Not started, waits on Lane 20's mall.
+6. [ ] **Club security for Lane 13** (door, cloakroom, bar from each
+       `NIGHT_VENUES` staff list, on the venue's hours) — **Not started**.
+7. [ ] **Plot Seven's crew and the player's site job** — **Blocked** on Lane 10
+       (structure) and Lane 2 (placing); the rota is ready.
+8. [ ] **The Hearing House and small claims, with its screen** — **Not started**;
+       shell is Lane 10's.
 
 ### Needs improvement (old-look leftovers in the people-at-work area, found 14 December)
 

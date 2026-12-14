@@ -2179,3 +2179,31 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
   the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
   absorbs this when theirs lands.
+
+## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
+
+- **The copilot is Nosy, the neighbour who knows everything.**
+  - What: a voice in the margin with Lucide `Ear` as its mark, no body in the world, written in the game's own short dry voice. Never "AI", never an emoji.
+  - Why: the founder asked that it feel native and never a pasted chatbot. A nosy neighbour is a life joke the game already tells, so the helper reads as part of the world.
+- **It lives in the top-right status cluster and opens a side sheet from the right.**
+  - Why: `CLAUDE.md` §3 puts status on the top edge and keeps the action rail and the middle free; a right sheet of 320 px leaves 62% of an 844 px phone to the game.
+- **The knowledge layer is pure and lives in `packages/sim/src/copilot/`, its words in `packages/content/src/copilot/`.**
+  - What: question in, answer out: lines, cards, citations and proposals. It reuses `purposeOfPlace`, `shiftStanding`, `canTakeShift` and `nextRentDay`, so Nosy and the game never disagree.
+  - Why: the founder's rule that it must not invent a place, a purchase or a balance is only checkable if every answer is a pure function of real data. Deterministic word matching keeps it testable; a model may later only rephrase it.
+- **Places are read through one `PlaceSource` interface.**
+  - What: `seedPlaceSource` over `SEED_PLACES` today; Lane 15's registry plugs in when it merges.
+  - Why: the coordinator's instruction, and the registry is still being built on cloud A.
+- **Proposals, never actions.** Each action is typed `looking` or `consequential` in content; a consequential proposal can only be built with `confirm: 'required'`. Nosy has no route of its own to the server.
+- **No model SDK now.** The provider interface comes in item 4 with a knowledge-only default. No dependency is added until a key exists, and then it is logged here first.
+
+## 14 December 2026, late night: three machines, twenty-four lanes
+
+- **Work runs on three machines.**
+  - What: the main session runs Lanes 1 to 12. Cloud A runs Lanes 13, 14, 15, 19, 20 and 21 on `claude/cloud-a-city`. Cloud B runs Lanes 16, 17, 18, 22, 23 and 24 on `claude/cloud-b-life`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`.
+  - Why: the founder approved more machines ("get the extra session and split it"). One machine (4 CPUs, 15 GB) could not carry 18 lanes. Each cloud session costs about as much usage as the main session.
+- **Six more lanes, 19 to 24.**
+  - What: vehicle design, the mall, roads and street construction, people at work and costumes, performance and the asset pipeline, and the AI copilot.
+  - Why: each one was the heaviest remaining part of an overloaded lane (12, 11, 2, 7, 2 and 6, and 6). The founder asked for more agents.
+- **Rail headways are 15 to 30 sim minutes.**
+  - What: Lane 14's proposal is approved.
+  - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.

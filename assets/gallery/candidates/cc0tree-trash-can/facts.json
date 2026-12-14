@@ -1,0 +1,19 @@
+{
+  "id": "cc0tree-trash-can",
+  "file": "assets/gallery/candidates/cc0tree-trash-can/cc0tree-trash-can.glb",
+  "bytes": 18156,
+  "triangles": 234,
+  "vertices": 702,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [],
+  "animations": [],
+  "skins": 0,
+  "size": [47.17, 70, 57.37],
+  "min": [-23.585, 0, -28.685],
+  "max": [23.585, 70, 28.685],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/SkywolfGameStudios/CC0Tree/f7a14607c1580d256ec50da3b33a7a3a09fdcbc1/Assets/SM_TrashCan.fbx"
+  ],
+  "rebuild": "pnpm tsx tools/assets/fbx-to-glb.ts <downloaded.fbx> <scratch>/out.glb && pnpm tsx tools/assets/pack-candidate.ts <scratch>/out.glb cc0tree-trash-can"
+}

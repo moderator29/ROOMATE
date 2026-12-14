@@ -40,5 +40,11 @@
   "skins": 0,
   "size": [3.08, 2.4, 0.3],
   "min": [-0.54, 0, -0.001],
-  "max": [2.54, 2.4, 0.299]
+  "max": [2.54, 2.4, 0.299],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_door/rollershutter_door_1k.gltf",
+    "https://api.polyhaven.com/files/rollershutter_door"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts rollershutter_door <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/rollershutter_door.gltf ph-rollershutter-door",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

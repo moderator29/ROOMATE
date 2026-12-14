@@ -8,7 +8,15 @@
  * command that would, so the approval rule stays in one place.
  */
 
-import { ChevronLeft, ChevronRight, Columns2, ExternalLink, Rotate3d, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Columns2,
+  Contrast,
+  ExternalLink,
+  Rotate3d,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
   MAIN_COORDINATOR,
@@ -147,6 +155,8 @@ export function Inspector({
   const [settings, setSettings] = useState<ViewerSettings>(DEFAULT_SETTINGS);
   /** A saved still shown over the viewer, or null for the live model. */
   const [still, setStill] = useState<string | null>(null);
+  /** Two viewers of the one model: as scanned, and through the material pass. */
+  const [split, setSplit] = useState(false);
   const { source, licence, technical, decision } = asset;
   const cache = useCachedFile(asset.candidateFile);
   const hasModel = asset.candidateFile !== null && cache === 'present';
@@ -188,14 +198,35 @@ export function Inspector({
       <div className={styles.sheetBody}>
         <section className={styles.look}>
           <div className={styles.lookStage}>
-            {hasModel && asset.candidateFile !== null && (
+            {hasModel && asset.candidateFile !== null && !split && (
               <ModelViewer
                 key={asset.id}
                 src={galleryUrl(asset.candidateFile)}
                 viewerId={`inspect-${asset.id}`}
                 settings={settings}
                 label={asset.name}
+                {...(settings.materialPass ? { caption: 'Material pass' } : {})}
               />
+            )}
+            {hasModel && asset.candidateFile !== null && split && (
+              <div className={styles.splitStage} data-testid="split-stage">
+                <ModelViewer
+                  src={galleryUrl(asset.candidateFile)}
+                  viewerId={`inspect-${asset.id}-raw`}
+                  synced
+                  settings={{ ...settings, materialPass: false }}
+                  label={`${asset.name}, as scanned`}
+                  caption="As scanned"
+                />
+                <ModelViewer
+                  src={galleryUrl(asset.candidateFile)}
+                  viewerId={`inspect-${asset.id}-pass`}
+                  synced
+                  settings={{ ...settings, materialPass: true }}
+                  label={`${asset.name}, material pass`}
+                  caption="Material pass"
+                />
+              </div>
             )}
             {shownStill !== null && (
               <img
@@ -241,7 +272,22 @@ export function Inspector({
               <p className={styles.viewerNote}>No picture yet either.</p>
             )}
           </div>
-          {hasModel && <ViewerToolbar settings={settings} onChange={setSettings} />}
+          {hasModel && (
+            <div className={styles.lookTools}>
+              <ViewerToolbar settings={settings} onChange={setSettings} />
+              <Chip
+                selected={split}
+                icon={<Contrast aria-hidden />}
+                testId="toggle-split"
+                onClick={() => {
+                  setSplit(!split);
+                  setStill(null);
+                }}
+              >
+                Raw and pass
+              </Chip>
+            </div>
+          )}
           {asset.previews.length > 0 && cache !== 'checking' && (
             <div className={styles.stills} aria-label="Saved views">
               {hasModel && (
@@ -294,7 +340,11 @@ export function Inspector({
             <Fact label="Download">
               {source.paid ? `Paid: ${source.price ?? 'price not recorded'}` : 'Free'}
               {source.needsAccount ? ', needs an account' : ', no account needed'}
-              {asset.candidateFile === null ? '. Not in the repository.' : '. In the repository.'}
+              {asset.candidateFile === null
+                ? '. Not fetched.'
+                : cache === 'present'
+                  ? '. In the local cache.'
+                  : '. Not in the local cache yet.'}
               <AccessMarks asset={asset} />
             </Fact>
           </dl>
@@ -390,6 +440,17 @@ export function Inspector({
               {decision.assignedLane ?? 'Not assigned'}
             </Fact>
             <Fact label="Integration">{decision.integrationStatus.replace('-', ' ')}</Fact>
+            {asset.notes.length > 0 && (
+              <Fact label="Notes">
+                <ul className={styles.plainList}>
+                  {asset.notes.map((note, index) => (
+                    <li key={`${note.on}-${String(index)}`}>
+                      {note.on}, {note.by}: {note.text}
+                    </li>
+                  ))}
+                </ul>
+              </Fact>
+            )}
             <Fact label="History">
               <ol className={styles.plainList}>
                 {asset.history.map((line, index) => (

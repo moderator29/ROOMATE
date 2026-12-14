@@ -1,0 +1,43 @@
+{
+  "id": "ph-watering-can-metal-01",
+  "file": "assets/gallery/candidates/ph-watering-can-metal-01/ph-watering-can-metal-01.glb",
+  "bytes": 723632,
+  "triangles": 11837,
+  "vertices": 7741,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "watering_can_metal_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 105514
+    },
+    {
+      "name": "watering_can_metal_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 111826
+    },
+    {
+      "name": "watering_can_metal_01_metal-watering_can_metal_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185398
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.191, 0.197, 0.452],
+  "min": [-0.095, -0.001, -0.175],
+  "max": [0.096, 0.196, 0.278],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/watering_can_metal_01/watering_can_metal_01_1k.gltf",
+    "https://api.polyhaven.com/files/watering_can_metal_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts watering_can_metal_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/watering_can_metal_01.gltf ph-watering-can-metal-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

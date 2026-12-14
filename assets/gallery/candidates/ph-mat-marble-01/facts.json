@@ -1,12 +1,15 @@
 {
   "id": "ph-mat-marble-01",
   "file": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
-  "bytes": 176192,
+  "bytes": 176216,
   "kind": "material",
-  "source": "marble_01",
-  "creator": "Rob Tuytel",
   "tileMetres": 1.5,
   "previewTriangles": 4098,
+  "source": "marble_01",
+  "creator": "Rob Tuytel",
   "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
-  "resolution": "1k"
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/marble_01"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts marble_01 ph-mat-marble-01",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
 }

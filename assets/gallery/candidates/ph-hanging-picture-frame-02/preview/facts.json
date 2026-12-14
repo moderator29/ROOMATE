@@ -1,0 +1,64 @@
+{
+  "bytes": 296264,
+  "triangles": 3678,
+  "vertices": 2907,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": [
+    "hanging_picture_frame_02_artwork",
+    "hanging_picture_frame_02",
+    "hanging_picture_frame_02_glass"
+  ],
+  "textures": [
+    {
+      "name": "hanging_picture_frame_02_artwork_nor_gl.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7104
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_diff.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53026
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19024
+    },
+    {
+      "name": "hanging_picture_frame_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15416
+    },
+    {
+      "name": "hanging_picture_frame_02_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 54054
+    },
+    {
+      "name": "hanging_picture_frame_02_metallic-hanging_picture_frame_02_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28366
+    }
+  ],
+  "textureBytes": 176990,
+  "sizeMetres": [0.752, 0.5, 0.033],
+  "min": [-0.376, -0.279, 0.002],
+  "max": [0.376, 0.221, 0.035],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

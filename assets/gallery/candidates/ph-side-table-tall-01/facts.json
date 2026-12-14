@@ -1,0 +1,43 @@
+{
+  "id": "ph-side-table-tall-01",
+  "file": "assets/gallery/candidates/ph-side-table-tall-01/ph-side-table-tall-01.glb",
+  "bytes": 303024,
+  "triangles": 6408,
+  "vertices": 4534,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "side_table_tall_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 23824
+    },
+    {
+      "name": "side_table_tall_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34100
+    },
+    {
+      "name": "side_table_tall_01_metal-side_table_tall_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 59596
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.384, 0.761, 0.384],
+  "min": [-0.192, 0, -0.192],
+  "max": [0.192, 0.761, 0.192],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/side_table_tall_01/side_table_tall_01_1k.gltf",
+    "https://api.polyhaven.com/files/side_table_tall_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts side_table_tall_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/side_table_tall_01.gltf ph-side-table-tall-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

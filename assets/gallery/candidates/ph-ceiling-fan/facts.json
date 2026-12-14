@@ -47,5 +47,11 @@
   "skins": 0,
   "size": [1.463, 0.516, 1.463],
   "min": [-0.732, -0.516, -0.731],
-  "max": [0.731, 0, 0.732]
+  "max": [0.731, 0, 0.732],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceiling_fan/ceiling_fan_1k.gltf",
+    "https://api.polyhaven.com/files/ceiling_fan"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts ceiling_fan <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/ceiling_fan.gltf ph-ceiling-fan",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

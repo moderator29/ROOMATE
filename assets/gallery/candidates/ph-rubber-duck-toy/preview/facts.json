@@ -1,0 +1,39 @@
+{
+  "bytes": 165800,
+  "triangles": 4288,
+  "vertices": 2489,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["rubber_duck_toy"],
+  "textures": [
+    {
+      "name": "rubber_duck_toy_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4086
+    },
+    {
+      "name": "rubber_duck_toy_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 16652
+    },
+    {
+      "name": "rubber_duck_toy_metal-rubber_duck_toy_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37518
+    }
+  ],
+  "textureBytes": 58256,
+  "sizeMetres": [0.214, 0.285, 0.3],
+  "min": [-0.107, 0, -0.146],
+  "max": [0.107, 0.285, 0.154],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_ior", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

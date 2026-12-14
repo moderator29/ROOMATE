@@ -1,0 +1,43 @@
+{
+  "id": "ph-rubber-duck-toy",
+  "file": "assets/gallery/candidates/ph-rubber-duck-toy/ph-rubber-duck-toy.glb",
+  "bytes": 165800,
+  "triangles": 4288,
+  "vertices": 2489,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "rubber_duck_toy_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4086
+    },
+    {
+      "name": "rubber_duck_toy_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 16652
+    },
+    {
+      "name": "rubber_duck_toy_metal-rubber_duck_toy_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37518
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.214, 0.286, 0.3],
+  "min": [-0.107, 0, -0.146],
+  "max": [0.107, 0.285, 0.154],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rubber_duck_toy/rubber_duck_toy_1k.gltf",
+    "https://api.polyhaven.com/files/rubber_duck_toy"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts rubber_duck_toy <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/rubber_duck_toy.gltf ph-rubber-duck-toy",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

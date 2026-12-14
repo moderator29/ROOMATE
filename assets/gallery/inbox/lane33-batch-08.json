@@ -1,0 +1,348 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-mat-worn-asphalt",
+      "name": "Worn Asphalt (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/worn_asphalt",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1112404
+      },
+      "intendedUse": "For Lane 21. Older carriageways and side streets",
+      "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
+      "qualityNotes": "Dark brown-black asphalt with fine exposed aggregate, even, no cracks, so it tiles cleanly. Scan grime: low; a slight brown cast to pull towards neutral. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-worn-asphalt/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-worn-asphalt/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-worn-asphalt/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-worn-asphalt/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-worn-asphalt/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "ph-mat-concrete-pavement-02",
+      "name": "Concrete Pavement 02 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/concrete_pavement_02",
+        "creator": "Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 795304
+      },
+      "intendedUse": "For Lane 21. Pavements and plazas",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Pale square and oblong concrete pavers in warm cream, crisp joints. Scan grime: low, a few darker stones. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-concrete-pavement-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "ph-mat-granite-tile",
+      "name": "Granite Tile (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/granite_tile",
+        "creator": "Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 300448
+      },
+      "intendedUse": "For Lane 21. Kerbs, steps, plaza bands and platform edges",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Warm pink-orange polished granite in small tiles. Scan grime: none. The colour is strong: it needs the palette shift more than any other surface here. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-granite-tile/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-granite-tile/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-granite-tile/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-granite-tile/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-granite-tile/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "acg-grate001",
+      "name": "Grate 001 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Grate001",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (AmbientOcclusion, Color, Displacement, Metalness, NormalDX, NormalGL, Opacity, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.65 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7592915
+      },
+      "intendedUse": "For Lane 21. Drain grates and gully covers set into the road and kerb",
+      "replaces": null,
+      "qualityNotes": "A cast grate pattern with an opacity map, so the slots are really open. The review ball shows it black on white because the preview booth does not apply the opacity map; judge it on the source page. Scan grime: none (it is an approximated set, not a scan). Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-grate001/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-grate001/preview/close.webp",
+        "assets/gallery/candidates/acg-grate001/preview/front.webp",
+        "assets/gallery/candidates/acg-grate001/preview/side.webp",
+        "assets/gallery/candidates/acg-grate001/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "acg-pavingstones128",
+      "name": "Paving Stones 128 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PavingStones128",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 3.5 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 8382429
+      },
+      "intendedUse": "For Lane 21. Wide pavements and squares",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Long pale slabs in mixed creams and greys, laid in bands; procedural, so no dirt. Scan grime: none. Low contrast: check it does not wash out at noon. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-pavingstones128/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-pavingstones128/preview/close.webp",
+        "assets/gallery/candidates/acg-pavingstones128/preview/front.webp",
+        "assets/gallery/candidates/acg-pavingstones128/preview/side.webp",
+        "assets/gallery/candidates/acg-pavingstones128/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "acg-pavingstones150",
+      "name": "Paving Stones 150 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PavingStones150",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.9 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5336973
+      },
+      "intendedUse": "For Lane 21. Fine gravel-set paving for paths and tree pits",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Small rounded pebbles in a sandy bed; reads as a resin-bound path. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-pavingstones150/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-pavingstones150/preview/close.webp",
+        "assets/gallery/candidates/acg-pavingstones150/preview/front.webp",
+        "assets/gallery/candidates/acg-pavingstones150/preview/side.webp",
+        "assets/gallery/candidates/acg-pavingstones150/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    },
+    {
+      "id": "acg-pavingstones152",
+      "name": "Paving Stones 152 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PavingStones152",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 8330306
+      },
+      "intendedUse": "For Lane 21. Brick-paved crossings, lanes and shop forecourts",
+      "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
+      "qualityNotes": "Small red and buff clay pavers in running bond. Scan grime: medium (darker worn patches) that the material pass should even out. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-pavingstones152/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-pavingstones152/preview/close.webp",
+        "assets/gallery/candidates/acg-pavingstones152/preview/front.webp",
+        "assets/gallery/candidates/acg-pavingstones152/preview/side.webp",
+        "assets/gallery/candidates/acg-pavingstones152/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Named as approved for Lane 21 in the main coordinator's message of 14 December; Lane 33 only registers it. Lane 34 records the status."
+    }
+  ]
+}

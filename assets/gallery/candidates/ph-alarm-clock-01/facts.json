@@ -1,0 +1,43 @@
+{
+  "id": "ph-alarm-clock-01",
+  "file": "assets/gallery/candidates/ph-alarm-clock-01/ph-alarm-clock-01.glb",
+  "bytes": 459160,
+  "triangles": 8985,
+  "vertices": 7203,
+  "meshes": 4,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "alarm_clock_01_nor_gl.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48568
+    },
+    {
+      "name": "alarm_clock_01_diff.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56846
+    },
+    {
+      "name": "alarm_clock_01_metal.png-alarm_clock_01_rough.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63958
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.132, 0.174, 0.067],
+  "min": [-0.066, -0.001, -0.024],
+  "max": [0.066, 0.173, 0.043],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/alarm_clock_01/alarm_clock_01_1k.gltf",
+    "https://api.polyhaven.com/files/alarm_clock_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts alarm_clock_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/alarm_clock_01.gltf ph-alarm-clock-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

@@ -1,0 +1,39 @@
+{
+  "bytes": 935992,
+  "triangles": 26406,
+  "vertices": 20013,
+  "meshes": 5,
+  "nodes": 5,
+  "materials": ["drawer_cabinet"],
+  "textures": [
+    {
+      "name": "drawer_cabinet_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13304
+    },
+    {
+      "name": "drawer_cabinet_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 73992
+    },
+    {
+      "name": "drawer_cabinet_metallic.png-drawer_cabinet_roughness.png",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45026
+    }
+  ],
+  "textureBytes": 132322,
+  "sizeMetres": [1.142, 1.881, 0.488],
+  "min": [-0.571, 0, -0.248],
+  "max": [0.571, 1.881, 0.24],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

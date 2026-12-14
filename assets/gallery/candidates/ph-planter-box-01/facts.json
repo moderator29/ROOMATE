@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.913, 0.425, 0.414],
   "min": [-0.457, 0, -0.207],
-  "max": [0.456, 0.425, 0.207]
+  "max": [0.456, 0.425, 0.207],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/planter_box_01/planter_box_01_1k.gltf",
+    "https://api.polyhaven.com/files/planter_box_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts planter_box_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/planter_box_01.gltf ph-planter-box-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

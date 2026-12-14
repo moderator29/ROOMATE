@@ -1,0 +1,119 @@
+/**
+ * The people at Gull Point: sitting on the platform benches, waiting behind
+ * the tactile strip, one at the ticket machine, two at the line map, and a
+ * few on the promenade and waiting at the crossing. Each is a crowd person
+ * the street's renderer draws, with a seeded look, the way Riverside
+ * Central seats its own (`../rail/stationPeople.ts`); Lane 1's
+ * people-in-a-place system takes this over when it adopts places.
+ */
+
+import { COAST_LAYOUT } from '@roomate/content';
+import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
+import { BENCH_XS } from './Platform.tsx';
+
+const P = COAST_LAYOUT.platform;
+const SEA = Math.PI;
+const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
+
+interface Spot {
+  readonly x: number;
+  readonly z: number;
+  /** On the platform: drawn by a crowd lifted to the deck. */
+  readonly deck: boolean;
+  readonly facing: number;
+  readonly activity: CrowdActivity;
+  readonly seatY?: number;
+}
+
+function spots(): Spot[] {
+  const out: Spot[] = [];
+  /* Benches against the back fence, facing the track: about half the seats taken. */
+  BENCH_XS.forEach((x, i) => {
+    out.push({
+      x: x + (i % 2 === 0 ? -0.5 : 0.45),
+      z: P.backZ - 0.75,
+      facing: SEA,
+      activity: 'sitting',
+      seatY: 0.46,
+      deck: true,
+    });
+  });
+  /* Waiting behind the tactile strip. */
+  for (const [x, f] of [
+    [-24, WEST],
+    [-17.5, SEA],
+    [-9, EAST],
+    [-6.8, SEA],
+    [1.5, WEST],
+  ] as const) {
+    out.push({ x, z: P.edgeZ + 1.6, facing: f, activity: 'standing', deck: true });
+  }
+  /* At the ticket machine and the line map. */
+  out.push({ x: -36.2, z: P.backZ - 1.2, facing: 0, activity: 'queuing', deck: true });
+  out.push({ x: -12.6, z: P.backZ - 1.3, facing: 0, activity: 'standing', deck: true });
+  out.push({ x: -11.8, z: P.backZ - 1.5, facing: 0.3, activity: 'standing', deck: true });
+  /* On the promenade, looking at the sea. */
+  for (const x of [-60, -18, 22, 58]) {
+    out.push({
+      x,
+      z: COAST_LAYOUT.seawall.edgeZ + 0.9,
+      facing: SEA,
+      activity: 'standing',
+      deck: false,
+    });
+  }
+  /* Waiting at the crossing on the pavement. */
+  const c = COAST_LAYOUT.crossing;
+  out.push({
+    x: c.centreX - c.roadWidth / 2 - 1.6,
+    z: 7.2,
+    facing: SEA,
+    activity: 'standing',
+    deck: false,
+  });
+  out.push({
+    x: c.centreX + c.roadWidth / 2 + 1.4,
+    z: 7.8,
+    facing: SEA,
+    activity: 'standing',
+    deck: false,
+  });
+  return out;
+}
+
+export interface CoastPeople {
+  /** On the platform, in the deck's frame (the deck top is their ground). */
+  readonly deck: CrowdPerson[];
+  readonly ground: CrowdPerson[];
+}
+
+/** The crowd draws people on the ground or at `seatY`, so those on the platform are kept apart and lifted. */
+export function coastPeople(): CoastPeople {
+  const placed = spots();
+  const looks = makeCitizens(
+    'gull-point',
+    { ways: [], stations: [{ id: 'home', kind: 'home', x: 0, z: 0, facing: 0, way: 0, at: 0 }] },
+    placed.length,
+  );
+  const out: CoastPeople = { deck: [], ground: [] };
+  placed.forEach((spot, index) => {
+    const look = looks[index]?.look;
+    if (look === undefined) return;
+    (spot.deck ? out.deck : out.ground).push({
+      id: `gull-${index}`,
+      index,
+      tier: 'middle',
+      x: spot.x,
+      z: spot.z,
+      facing: spot.facing,
+      speed: 0,
+      activity: spot.activity,
+      look,
+      workwear: null,
+      seatY: spot.seatY ?? null,
+      reason: null,
+    });
+  });
+  return out;
+}

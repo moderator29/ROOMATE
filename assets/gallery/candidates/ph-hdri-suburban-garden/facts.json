@@ -1,0 +1,9 @@
+{
+  "id": "ph-hdri-suburban-garden",
+  "kind": "hdri",
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/suburban_garden_1k.hdr",
+    "https://api.polyhaven.com/files/suburban_garden"
+  ],
+  "preview": "the tone-mapped JPG listed by the files endpoint, resized to 1200 px"
+}

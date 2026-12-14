@@ -66,4 +66,5 @@ export * from './mall/index.js';
 export * from './road/index.js';
 export * from './activity/index.js';
 export * from './story/missions.js';
+export * from './lift/index.js';
 export * from './copilot/index.js';

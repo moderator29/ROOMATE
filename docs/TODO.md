@@ -1032,6 +1032,118 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 
 ---
 
+## Lane 10 — Architecture (14 December 2026)
+
+Owner: Lane 10. The building kit: `packages/content/src/building/kit.ts` and
+`designs/`, `packages/world/src/building/`, `apps/client/src/world/building/kit/`.
+Harness: `/architecture.html`. Shots: `docs/screens/architecture/`.
+
+### Old-look buildings — all "Needs improvement"
+
+Each is replaced by the kit district by district; Lane 2 places them.
+
+- [ ] Market Row's terraces and shops: extruded boxes with painted window
+      quads and a pitched cap (`packages/world/src/district/kit.ts`,
+      `buildingParts`). **Needs improvement.**
+- [ ] Number 14, the player's block: `apps/client/src/world/building/BlockView.tsx`
+      and `blockModel.ts`, flat-colour walls. **Needs improvement.**
+- [ ] The Mend's front (`apps/client/src/world/hospital/mendFront.ts`). **Needs improvement.**
+- [ ] Venue fronts: The Green Crate, The Long Night, The Late Shelf, Second
+      Thread, Nail and Bucket, The Long Room, Market Hall, The Short Lease
+      (district kit boxes plus a sign). Kit shopfronts with R-31 slots for Lane 11.
+      **Needs improvement.**
+- [ ] The painted backdrop skyline (`apps/client/src/scene/lighting/Backdrop.tsx`):
+      replaced in the city by the R-30 stand-in band. **Needs improvement.**
+- [ ] The market square's edges (`SquareView.tsx`): boxes. **Needs improvement.**
+
+### Queue
+
+- [x] Kit v1 data shape: storeys, per-bay facade modules, roofs and rooftop
+      items, lots, ramps, bay runs, LOD, `ShopfrontSlot` (R-31).
+- [x] Pure assembler: facades with real reveals, roofs, lots, parking; doors,
+      parking slots, shopfront slots, floor shells and colliders as records.
+- [x] Designs: duplex ×3 (stack, split, corner), six-storey block over shops,
+      thirty-storey glass tower, multi-level car park with ramps and bays.
+- [x] Client: one merged mesh per family, LOD with hysteresis, CC0 facade maps,
+      interior mapping, glass reflecting a sky, far window-grid shader.
+- [x] R-30 skyline stand-ins (`skylineStandIns`), 260 m to 1,500 m.
+- [x] Unit tests (`packages/world/src/building/assemble.test.ts`).
+- [x] R-32 shots by day, dusk and night at the four sizes, with costs
+      (`docs/screens/architecture/`, `cost-<size>.json`).
+- [x] **Residential showcase exteriors (first priority, LANES.md):**
+  - [x] 1 Modern bungalow neighbourhood: `bungalow-slab` (deep frame, timber
+        screens), `bungalow-court` (L of render and ash boards, thin
+        overhangs), `bungalow-pavilion` (glass under a 2.4 m roof with downlights).
+  - [x] 2 Family duplex estate: `duplex-stack`, `duplex-split`, `duplex-corner`.
+  - [x] 3 Premium luxury compound: `boss-duplex` (white walls, gate, drive,
+        double garage, deep timber-soffit frame, reflecting pool, swimming pool),
+        plus the gated estate `villa-timber`, `villa-glass`, `villa-bronze`,
+        `estate-gatehouse`.
+  - [x] 4 High-rise apartments: `apartment-tower` (stone podium of shops and a
+        double-height lobby, amenity deck with pool and pergola, 22 storeys of
+        balconies).
+  - [x] 5 Penthouse: the glass storeys on its roof under a deep frame, its own
+        terrace pool.
+  - [x] Slots for the other lanes: floor shells and doors (Lanes 26 and 7),
+        planting slots (Lane 28), lot access mouths (Lane 21), shopfront slots (Lane 11).
+- [x] Shopfront slot v2 for Lane 11: fascia sign zone, glazing, door,
+      awning line, display windows, bay size, depth, ceiling.
+- [x] Airport terminal (vault roof, curtain walls, three doors) and control
+      tower (mast part); two car parks beside them.
+- [x] Nightlife facades for Lane 13: `night-stone`, `night-glass`, `night-pale`
+      with neon slab bands and cornices.
+- [x] Board-to-board tone variation and ground grime on facades (Lane 9 hint).
+- [x] Night rooms: the interior material now reads the kit's time uniforms
+      (it was stuck at noon, so towers were dark at night).
+- [x] **Every building works (founder, 14 Dec late night): the shared vertical kit.**
+  - [x] One lift machine, `packages/sim/src/lift` (`liftInit`, `liftStep`,
+        `liftHallCall`, `liftCarCall`, `liftHoldDoors`, `liftDisplayStop`,
+        `liftBankAssign`), 8 tests.
+  - [x] Kit pieces: lift banks (shaft, landing wall, steel frames, call
+        buttons, lit floor display; glazed banks), dog-leg stairs (walled or
+        open), escalator pairs with voids and glass balustrades, lobbies
+        (reception, gates, seating, totem, downlights). Records: `lifts`
+        (`LiftShaft`) and `inclines` (`Incline`) at every tier.
+  - [x] Client: `LiftShafts` runs a car per shaft with doors, landing doors and
+        the lift ding; `callLift`, `pressInLift`, `liftNow` for gameplay;
+        `liftRows(place, portals, stops)` and `shaftPlate` so `LiftPanel` serves any building.
+  - [x] Tern House on Tower Quay, the first tower on the kit (Studio 12A's
+        floor is stop 12). Lifts, stairs and lobbies added to the glass tower,
+        apartment tower, six-storey block, car park and airport terminal.
+  - [ ] Ride it in the running game: a walkable lobby in the city with the
+        lift panel calling a real car (with Lane 2 placing Tern House, Lane 26
+        behind floor 12).
+  - [x] Fold Lane 20's mall lift state machine into `packages/sim/src/lift`:
+        `sim/mall/lift.ts` removed, the mall's cars run on `liftSpec(stops,
+MALL_LIFT_TUNING)`, its five tests kept in `lift/machine.test.ts`;
+        one `ESCALATOR` standard in `content/building/vertical.ts`.
+  - [x] Lobbies name their sound zone (`tower-lobby`, `mall-atrium`;
+        `LobbyDef.zone`), recorded as `lobbies` on every assembled building.
+  - [ ] When Cloud B's engine lands on integration: `useSoundZone` from the
+        `lobbies` records, one `BUILDING_SOUND.escalator` area emitter per
+        escalator incline, and `liftArrives`/`liftDoors` through `playAt`
+        in `LiftShafts` instead of the earshot check.
+  - [ ] Merge the cars into one draw per material (today about 8 meshes a car,
+        drawn only within 60 m).
+  - [ ] People using them (Lane 17): the kit's `callLift` is the hook.
+- [ ] Tower shells with real floors behind the glass: floor plates, cores
+      and plant room as records for Lanes 7, 26, 27; a per-floor assembly
+      entry so an interior scene draws its own landing.
+- [ ] The duplex street to the reference: close crops beside
+      `ref-modern-duplex-street.jpg`, fix what reads as boxes.
+- [ ] Item 2: the kit block by block across every district, Market Row first (with Lane 2).
+- [ ] Roofs with plant and terraces on every flat roof in the city.
+- [ ] Balconies: more kinds (inset loggias, wraparound, Juliet).
+- [ ] Entrances: canopies and lights on every front door; lit house numbers.
+- [ ] Item 3: small rooms and studios (the cheap homes).
+- [ ] Item 4: more tower designs and rooftop variety; a second tower and a skybridge.
+- [ ] Curved slab edges (`ref-curved-villas-street-dusk.jpg`).
+- [ ] Item 5: construction site.
+- [ ] Item 6: courthouse, police station, fire station, school.
+- [ ] Per-pane glass jitter on near glass.
+- [ ] KTX2 for the facade maps once Lane 2's pipeline lands.
+- [ ] Re-dimension to `scale.ts` once Lane 3 publishes it (door 2.2 m, ceiling 2.8 m until then).
+
 ## Lane 20 — The mall (owner: Lane 20, cloud A; 14 December 2026, late night)
 
 Design: `docs/design/MALL.md`. Harness: `apps/client/mall.html` (`?view=`, `?hour=`,

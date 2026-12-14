@@ -40,7 +40,13 @@ import {
   type CopilotProposal,
   type PlaceSource,
 } from '@roomate/sim';
-import { localAnswer, type NosyAsk, type NosyFailure, type NosyPart, type NosyTransport } from './api.ts';
+import {
+  localAnswer,
+  type NosyAsk,
+  type NosyFailure,
+  type NosyPart,
+  type NosyTransport,
+} from './api.ts';
 
 export const COPILOT_ENDPOINT = '/api/copilot';
 

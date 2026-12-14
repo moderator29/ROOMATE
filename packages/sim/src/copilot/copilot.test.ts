@@ -478,7 +478,8 @@ describe('Nosy knows what is open, from the venues and the brand bible', () => {
       return place !== undefined && openAt(place, dawn.clock.minuteOfDay);
     });
     expect(shownOpen).toBe(true);
-    if (answer.cards.length === 0) expect(answer.lines).toContain('Nothing like that is open right now.');
+    if (answer.cards.length === 0)
+      expect(answer.lines).toContain('Nothing like that is open right now.');
   });
 
   it('cites the brand trading at a place, and only brands that exist', () => {

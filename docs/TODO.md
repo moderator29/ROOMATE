@@ -616,9 +616,9 @@ Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.
       `apps/client/src/copilot/api.test.ts`, `tools/guards/copilot-secrets.test.ts`,
       `tools/db/copilot.test.sql` (18 checks on a real Postgres).
 - [x] **4b. Wire the sheet to the engine** — **Tested** (Lane 24): `api.ts` stays the seam; 24b's client is `engineClient.ts`'s `engineTransport`, installed while "Smarter answers" (off by default) is on. Evidence: `engineClient.test.ts`, `api.test.ts`. Was: Owner: Lane 24 (UI). Replace the
-  direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
-  "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
-  looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
+      direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
+      "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
+      looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
 - [ ] **4c. Admin screen for the kill switch and usage view** — Not started. Owner: Lane 6.
       Calls `staff_set_copilot_model(enabled, reason)` and `staff_copilot_usage(day)`.
 - [!] **4d. Live model check** — Blocked on the founder's `ANTHROPIC_API_KEY` in Vercel.
@@ -638,10 +638,10 @@ Deep queue (founder ruling, "Deep queues"), in order:
        (`askNosy`, `setNosyTransport`, `NosyPart`), `api.test.ts`. Streaming prose, pencil
        strokes, Stop key, fallback to the local answer.
 3. [x] **Brand-bible answers** — **Tested**: "what is open" and "where can I eat now" list
-   only places trading at the game's hour; a named place says its hours; the brand at a
-   place is cited as a `brand` record; the card shows an hours tag and the tagline.
-   Evidence: `copilot.test.ts`, "Nosy knows what is open". Brands not yet at a built
-   place are never offered as somewhere to go.
+       only places trading at the game's hour; a named place says its hours; the brand at a
+       place is cited as a `brand` record; the card shows an hours tag and the tagline.
+       Evidence: `copilot.test.ts`, "Nosy knows what is open". Brands not yet at a built
+       place are never offered as somewhere to go.
 4. [x] **The switch to Lane 15's registry** — **Tested**: `registryPlaceSource`,
        `placeWithin`; `copilot.test.ts` "reads the same registry the map draws".
 5. [~] **Contextual hint chip in play** — Implemented (`hint.ts`, `useQuietHint`); needs an

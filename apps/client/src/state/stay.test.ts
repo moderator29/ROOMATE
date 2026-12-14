@@ -45,6 +45,15 @@ describe('checking in through the Jar', () => {
     expect(useStay.getState().opens('904', AT)).toBe(false);
   });
 
+  it('writes a purse the Jar has not seen into its Trail before spending', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(500) });
+    useJar.getState().reset();
+    const done = useStay.getState().checkIn('double', 1, AT, 'req-sync');
+    expect(done.ok).toBe(true);
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(500) - NIGHT);
+    expect(ledgerBalances(useJar.getState().wallet)).toBe(true);
+  });
+
   it('charges a double tap once', () => {
     purseOf(coins(500));
     useStay.getState().checkIn('double', 1, AT, 'req-3');

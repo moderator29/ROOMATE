@@ -25,6 +25,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useJar } from './jar.ts';
+import { useProfile } from './profile.ts';
 
 const STORAGE_KEY = 'roomate.stays.v1';
 
@@ -74,8 +75,13 @@ function write(saved: Saved): void {
   }
 }
 
-/** The Jar's own wallet, so the sim judges the purse the player really has. */
-function purse(): ReturnType<typeof useJar.getState>['wallet'] {
+/**
+ * The Jar's own wallet, so the sim judges the purse the player really has.
+ * Anything that moved the purse outside the Jar is written into its Trail
+ * first (`sync`), so the wallet and the purse agree before a spend.
+ */
+function purse(at: WalletClock): ReturnType<typeof useJar.getState>['wallet'] {
+  useJar.getState().sync(useProfile.getState().coinsMinor, at);
   return useJar.getState().wallet;
 }
 
@@ -119,7 +125,7 @@ export const useStay = create<StayStore>((set, get) => {
 
     checkIn: (roomType, nights, at, requestId) => {
       const done = checkIn({
-        wallet: purse(),
+        wallet: purse(at),
         stays: get().stays,
         /* Offline, the only guest whose stays this device knows is the player. */
         hotelStays: get().stays,
@@ -141,7 +147,7 @@ export const useStay = create<StayStore>((set, get) => {
 
     order: (itemId, at, requestId) => {
       const done = pourAtHotelBar({
-        wallet: purse(),
+        wallet: purse(at),
         hotelId: THE_OVERNIGHT.id,
         itemId,
         at,

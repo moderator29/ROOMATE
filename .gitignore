@@ -15,3 +15,14 @@ tools/meshy/downloads/
 *.tmp.*
 roomate-demo.zip
 .claude/worktrees/
+
+# Asset Gallery: candidate files are a local cache, refilled by `pnpm assets:fetch`.
+# Git keeps each candidate's LICENCE.md, facts.json and preview pictures only.
+assets/gallery/candidates/**/*.glb
+assets/gallery/candidates/**/*.gltf
+assets/gallery/candidates/**/*.bin
+assets/gallery/candidates/**/*.hdr
+assets/gallery/candidates/**/*.exr
+assets/gallery/candidates/**/*.zip
+assets/gallery/candidates/**/*.fbx
+assets/gallery/candidates/**/*.blend

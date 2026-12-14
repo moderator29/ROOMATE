@@ -1,0 +1,12 @@
+{
+  "id": "ph-mat-laminate-floor-02",
+  "file": "assets/gallery/candidates/ph-mat-laminate-floor-02/ph-mat-laminate-floor-02.glb",
+  "bytes": 316408,
+  "kind": "material",
+  "source": "laminate_floor_02",
+  "creator": "Dario Barresi, Charlotte Baglioni",
+  "tileMetres": 1.6999999284744263,
+  "previewTriangles": 4098,
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k"
+}

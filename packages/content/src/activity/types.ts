@@ -27,7 +27,9 @@ export type ActivityId =
   | 'cinema'
   | 'beach-day'
   | 'paddleboard'
-  | 'rooftop-event';
+  | 'rooftop-event'
+  | 'sky-gym'
+  | 'sky-pool';
 
 export type ActivityVenueId =
   | 'sports-centre'
@@ -39,7 +41,8 @@ export type ActivityVenueId =
   | 'arcade-hall'
   | 'picture-house'
   | 'saltmere-sands'
-  | 'quay-roofs';
+  | 'quay-roofs'
+  | 'sky-club';
 
 /** What practice at an activity makes a raccoon better at. */
 export type SkillId = 'fitness' | 'ball' | 'bowling' | 'reflex' | 'sky';
@@ -103,7 +106,24 @@ export interface ActivityVenueDef {
   readonly line: string;
   /** Opening and closing as minutes of the day; null is never shut. */
   readonly hours: { readonly opens: number; readonly closes: number } | null;
+  /**
+   * How the venue is reached from the street. A venue up a tower is reached
+   * by the building's lift (the shared lift system, Lane 10's kit and
+   * `world/building/liftCar.ts`): the ride is part of arriving, before the
+   * desk, and the building's lift must stop at this floor.
+   */
+  readonly access: ActivityAccess;
 }
+
+export type ActivityAccess =
+  | { readonly kind: 'street' }
+  | {
+      readonly kind: 'lift';
+      /** The storey the lift stops at, 0 being the street. */
+      readonly floor: number;
+      /** What the lift's panel calls the stop: a floor number or `Roof`. */
+      readonly stopLabel: string;
+    };
 
 /** When a session can start. */
 export type ActivitySlot =

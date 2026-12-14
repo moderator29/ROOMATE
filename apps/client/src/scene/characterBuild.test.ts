@@ -9,8 +9,8 @@ describe('buildScale', () => {
   });
 
   it('puts height on Y and girth on both X and Z', () => {
-    const [x, y, z] = buildScale({ height: 1.1, girth: 0.95 });
-    expect(y).toBeCloseTo(1.1, 6);
+    const [x, y, z] = buildScale({ height: 1.02, girth: 0.95 });
+    expect(y).toBeCloseTo(1.02, 6);
     expect(x).toBeCloseTo(0.95, 6);
     expect(z).toBeCloseTo(0.95, 6);
   });

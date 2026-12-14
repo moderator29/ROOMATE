@@ -7,7 +7,17 @@
  * the player's own car all drive the same object.
  */
 
-import { type BufferGeometry, Float32BufferAttribute, Group, Mesh, PlaneGeometry } from 'three';
+import {
+  BoxGeometry,
+  ExtrudeGeometry,
+  Shape,
+  Vector2,
+  type BufferGeometry,
+  Float32BufferAttribute,
+  Group,
+  Mesh,
+  PlaneGeometry,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   makerLook,
@@ -22,7 +32,7 @@ import { buildFaces } from './face.ts';
 import { inlayColour } from './identity/badge.ts';
 import { buildInterior } from './interior.ts';
 import { buildLamps } from './lamps.ts';
-import type { Pieces } from './loft.ts';
+import { addPiece, type Pieces } from './loft.ts';
 import { type Detail, type Slot, vehicleMaterials, type VehicleMaterials } from './materials.ts';
 import { Surface } from './surface.ts';
 import { fleetNumber } from './textures.ts';
@@ -99,6 +109,35 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
   buildFaces(pieces, surface, shape, maker, bible.badge, detail);
   buildTrim(pieces, surface, shape, detail);
   buildInterior(pieces, shape, detail);
+  if (design.roofSign === true) {
+    // The taxi's lit roof sign, a hand's width above the roof.
+    const { cabin } = design;
+    const z = (cabin.screenTopZ + cabin.roofRearZ) / 2;
+    // A tapered lantern on a dark foot, its sloping faces lit.
+    const y = shape.roofAt(z);
+    const foot = new BoxGeometry(0.5, 0.03, 0.22);
+    foot.translate(0, y + 0.015, z);
+    addPiece(pieces, 'trim', foot);
+    const lantern = new ExtrudeGeometry(
+      new Shape([
+        new Vector2(-0.12, 0),
+        new Vector2(0.12, 0),
+        new Vector2(0.07, 0.14),
+        new Vector2(-0.07, 0.14),
+      ]),
+      {
+        depth: 0.58,
+        bevelEnabled: detail === 'near',
+        bevelThickness: 0.01,
+        bevelSize: 0.01,
+        bevelSegments: 1,
+      },
+    );
+    // The section is drawn across the car (z, y) and run along x.
+    lantern.rotateY(Math.PI / 2);
+    lantern.translate(-0.29, y + 0.03, z);
+    addPiece(pieces, 'sign', lantern);
+  }
 
   const group = new Group();
   group.name = design.id;

@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { RotateCw } from 'lucide-react';
+import { t } from '@roomate/content';
 import { useNetStore } from './store.ts';
 import { requestRetry } from './NetProvider.tsx';
 import './net.css';
@@ -26,7 +27,7 @@ export interface ErrorPanelProps {
 export function ErrorPanel({
   title,
   message,
-  retryLabel = 'Try again',
+  retryLabel = t('net.action.retry'),
   onRetry,
 }: ErrorPanelProps): React.JSX.Element {
   return (
@@ -70,15 +71,15 @@ export function ConnectionOverlay(): React.JSX.Element | null {
   const status = useNetStore((s) => s.status);
   const failure = useNetStore((s) => s.failure);
 
-  if (status === 'connecting') return <Banner label="Finding the flat" />;
-  if (status === 'reconnecting') return <Banner label="Reconnecting" />;
+  if (status === 'connecting') return <Banner label={t('net.status.connecting')} />;
+  if (status === 'reconnecting') return <Banner label={t('net.status.reconnecting')} />;
 
   if (status === 'failed' && failure) {
     return (
       <ErrorPanel
         title={failure.title}
         message={failure.message}
-        retryLabel={failure.canRetry ? 'Try again' : 'Start a new flat'}
+        retryLabel={failure.canRetry ? t('net.action.retry') : t('net.action.fresh')}
         onRetry={() => {
           if (failure.canRetry) {
             requestRetry();

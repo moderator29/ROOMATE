@@ -70,12 +70,15 @@ const HOVER_M = 0.08;
 /** How far below the seat his lowest toe has to hang. */
 const DANGLE_M = 0.1;
 /**
- * `REST.sitSink`: how far his origin ends up below the seat's surface. A
+ * How far his origin ends up below the seat's surface: `sitDropFor` in
+ * `restFit.ts` for The Boss, 1.408 m x his build of 1.05, so 1.478 x
+ * `REST.sitHipShare` less `REST.sitHipOverSeatM`. Was `REST.sitSink`, one
+ * number for every body, until people came in sizes on 14 December. A
  * frame counts as him being down only once the settle has taken him within
  * two centimetres of there — before that he is still on his way onto it,
  * and after it he is standing up again.
  */
-const SINK_M = 0.2;
+const SINK_M = 0.241;
 const SETTLED_M = 0.02;
 
 const PROFILE = JSON.stringify({

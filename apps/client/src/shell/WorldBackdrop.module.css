@@ -1,0 +1,70 @@
+/*
+ * The world behind a sheet, graded by the hour. The grade is a colour wash
+ * plus a dim, so the sheet always reads, and day and night are visibly two
+ * different hours rather than one picture twice.
+ */
+.world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-night-deep);
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 45%;
+  transform: scale(1.04);
+  filter: blur(1.5px) saturate(1.05);
+  transition: filter var(--dur-slower) var(--ease);
+}
+
+.grade {
+  position: absolute;
+  inset: 0;
+  transition: background var(--dur-slower) var(--ease);
+}
+
+/* Morning and afternoon: the room in daylight, lifted and warm. */
+.world[data-phase='morning'] .still,
+.world[data-phase='afternoon'] .still {
+  filter: blur(1.5px) brightness(1.35) saturate(1.1);
+}
+
+.world[data-phase='morning'] .grade,
+.world[data-phase='afternoon'] .grade {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c-sky-pale) 16%, transparent),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--c-scrim-deep) 28%, transparent);
+}
+
+/* Evening: the lamps on, the still as it was shot. */
+.world[data-phase='evening'] .grade {
+  background: color-mix(in srgb, var(--c-scrim-deep) 38%, transparent);
+}
+
+/* Night: deeper and cooler, the lamps the only warm thing. */
+.world[data-phase='night'] .still {
+  filter: blur(1.5px) brightness(0.62) saturate(0.8) hue-rotate(-8deg);
+}
+
+.world[data-phase='night'] .grade {
+  background:
+    radial-gradient(
+      ellipse 80% 70% at 30% 40%,
+      transparent,
+      color-mix(in srgb, var(--c-scrim-deep) 55%, transparent)
+    ),
+    color-mix(
+      in srgb,
+      var(--c-sky-bar) 8%,
+      color-mix(in srgb, var(--c-scrim-deep) 52%, transparent)
+    );
+}

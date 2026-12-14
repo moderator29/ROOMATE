@@ -191,7 +191,7 @@ The client loads intake output with `useAssetGLTF(url)` from
 `apps/client/src/perf/gltfLoaders.ts`, or with drei's `useGLTF(url, false, true,
 useKtx2())`. Meshopt is decoded by drei; KTX2 goes through one `KTX2Loader` per renderer,
 with the Basis transcoder served from `/basis/` (copied from three; a unit test keeps the
-copy equal to the installed release). Proof: `docs/screens/perf/intake-ktx2-lods-844x390.png`
+copy equal to the installed release). Proof: `docs/screens/perf/intake-ktx2-lods-844x390.jpg`
 shows LOD0, LOD1 and LOD2 of the Boss after an intake, loaded by three with compressed
 textures (Chromium, software GL).
 

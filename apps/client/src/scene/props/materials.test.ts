@@ -33,6 +33,14 @@ const groupsOfFlat = (): ReadonlySet<string> => {
 
 describe('what the flat costs to draw', () => {
   it('asks for no more merged materials than it did before the rebuild', () => {
-    expect(groupsOfFlat().size).toBeLessThanOrEqual(48);
+    // 49 since the interior kit (14 December): the flat lost its bunting, its
+    // slogan sign and its clock and gained black-framed glazing, ceiling
+    // lights, a fan and air conditioning, net one batch. Its floors left this
+    // count altogether for the kit's own textured meshes.
+    // 56 since the material swap (same night): an interior's swap is keyed on
+    // colour, so every prop colour now has its own hex (`palette.test.ts`),
+    // and porcelain, the book spines and the curtain band stopped sharing a
+    // batch with the fridge, the bunting and the rug.
+    expect(groupsOfFlat().size).toBeLessThanOrEqual(56);
   });
 });

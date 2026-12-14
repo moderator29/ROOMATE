@@ -87,7 +87,7 @@ for (const shot of SHOTS) {
     await page.waitForTimeout(700);
     if (shot.then !== undefined) await shot.then(page);
     const suffix = night ? '-night' : '';
-    await page.screenshot({ path: `docs/screens/lane36/${shot.name}${suffix}-${size}.png` });
+    await page.screenshot({ path: `docs/screens/lane36/${shot.name}${suffix}-${size}.jpg` });
     info.annotations.push({ type: 'frame', description: size });
   });
 }

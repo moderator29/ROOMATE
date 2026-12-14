@@ -115,12 +115,52 @@ in the top two rows, rears below; `&light=night&lamps=left|brake`) and
 
 ## Lane 19's models
 
-| Model                             | Maker   | Category                          | Status                                                          |
-| --------------------------------- | ------- | --------------------------------- | --------------------------------------------------------------- |
-| **Nocturne** (`halcyra-nocturne`) | Halcyra | Luxury saloon, 5.18 m             | Built in code, three LODs; hero-distance work stopped by ruling |
-| **Ledger** (`halcyra-ledger`)     | Halcyra | Executive four-door coupe, 4.96 m | Built in code, three LODs; hero-distance work stopped by ruling |
+| Model                             | Maker     | Category                                  | Status                                                                   |
+| --------------------------------- | --------- | ----------------------------------------- | ------------------------------------------------------------------------ |
+| **Nocturne** (`halcyra-nocturne`) | Halcyra   | Luxury saloon, 5.18 m                     | Three levels; hero-distance work stopped by ruling (Lane 30 owns heroes) |
+| **Ledger** (`halcyra-ledger`)     | Halcyra   | Executive four-door coupe, 4.96 m         | As above                                                                 |
+| **Dot** (`pebble-dot`)            | Pebble    | City car, 3.75 m                          | Traffic model, three levels                                              |
+| **Common** (`wrenmoor-common`)    | Wrenmoor  | Family estate, 4.75 m                     | Traffic model                                                            |
+| **Ridge** (`ironvale-ridge`)      | Ironvale  | Four-by-four, 4.85 m, black arch cladding | Traffic model                                                            |
+| **Furrow** (`ironvale-furrow`)    | Ironvale  | Pickup, 5.3 m, open bed                   | Traffic model                                                            |
+| **Fare** (`everyway-fare`)        | Everyway  | Taxi saloon with a lit roof sign          | Traffic model                                                            |
+| **Hauler** (`everyway-hauler`)    | Everyway  | Panel van, 2.15 m tall                    | Traffic model                                                            |
+| **Fletch** (`arrowmere-fletch`)   | Arrowmere | Sports coupe, 1.27 m low                  | Traffic model                                                            |
 
-Next: the cheap traffic models (mid and far levels, instanced stand-ins) per body type.
+Traffic bodies are drawn from a body kit (`content/vehicle/models/kit.ts`): a dozen
+heights and lengths per model, the same rounded nose and tail as every Lane 19 body.
+
+## Traffic at distance (`apps/client/src/world/vehicle/design/traffic.ts`)
+
+```ts
+const field = new TrafficField(
+  cars /* {design, x, z, yaw, paint}[] */,
+  (nearFromM = 14),
+  (farFromM = 45),
+);
+scene.add(field.group);
+field.update(camera.position); // every frame: sorts cars into mid and far, places them
+field.near; // the cars inside 14 m: draw each with buildVehicle(…, 'near')
+field.setLamps({ lights, brake }); // every car's head and tail lamps at once
+field.drawCalls(); // what the field costs now
+```
+
+Each model is built once per level and baked into six surfaces (paint with one colour
+per car from its maker's range, glass, everything else in vertex colours, front lamps,
+rear lamps, a taxi's sign), drawn as instanced meshes, with one instanced soft shadow
+for all cars. Lane 12 owns where cars go and the game's density, which stays moderate
+(the founder's "neat street"); `sampleStreet` is a test street only, with parked rows
+square in evenly spaced bays.
+
+The showroom's test street (`vehicles.html?view=street`) stands the field on Lane 21's
+commercial road (one lane each way, a parking lane at each kerb), with its streetlights
+lighting the road through the kit's shared light uniforms and the four nearest lamps as
+real lights on the cars.
+
+Measured on the 28-car test street (software rendering, no frame rate claimed): the
+field costs about 77 draw calls; the kerb crop with two cars drawn whole is about 205
+calls and 128,000 triangles in frame. Per car: up to 4,000 triangles at mid (3,200 to
+3,920 today), up to 800 at far.
 
 ## Never
 

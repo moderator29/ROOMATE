@@ -232,7 +232,7 @@ function keeperAt(
  * cars on both kerbs — and `outOfBlocks` is the last word on where anybody
  * is drawn, so without this a person who stopped in the gutter was drawn
  * inside a saloon. That is the frame of 8 December
- * (`docs/screens/street/day-market-stalls-844x390.png`).
+ * (`docs/screens/street/day-market-stalls-844x390.jpg`).
  *
  * The push is out of the **flank**, not out of the ends: the block's
  * `through` axis is turned a quarter from the car's nose, so somebody

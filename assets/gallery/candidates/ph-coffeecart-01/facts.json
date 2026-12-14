@@ -1,0 +1,58 @@
+{
+  "id": "ph-coffeecart-01",
+  "file": "assets/gallery/candidates/ph-coffeecart-01/ph-coffeecart-01.glb",
+  "bytes": 1248268,
+  "triangles": 27659,
+  "vertices": 21867,
+  "meshes": 3,
+  "materials": 3,
+  "textures": [
+    {
+      "name": "CoffeeCart_01_cart_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56340
+    },
+    {
+      "name": "CoffeeCart_01_cart_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 40968
+    },
+    {
+      "name": "CoffeeCart_01_cart_metallic-CoffeeCart_01_cart_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58688
+    },
+    {
+      "name": "CoffeeCart_01_props_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 65066
+    },
+    {
+      "name": "CoffeeCart_01_props_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 73594
+    },
+    {
+      "name": "CoffeeCart_01_props_metallic-CoffeeCart_01_props_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92838
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.168, 1.718, 1.073],
+  "min": [-1.397, 0.004, -0.558],
+  "max": [0.771, 1.722, 0.516]
+}

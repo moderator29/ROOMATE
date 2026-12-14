@@ -24,32 +24,42 @@ named there. Screens in `docs/screens/lane32-recs/`. Eight items are always queu
       ("LANDS ON EVERY AUTHORED SEAT AND BED IN THE GAME", "a walk to a random seat").
       **Blocked** for play: waits on Lane 3's sleep work, then the seam and the shots.
 
-Queue, in order (each closes with its proof named):
+Queue, in order. Twelve are always queued; each is done only in normal play on the v2
+kit, at the four sizes with close crops:
 
-1. [~] **W-13 Built, open, planned and locked on the map** — proof: a vitest that no
-   planned or locked place offers a journey; status chips and legend at the four sizes.
-2. [ ] **W-07 follow-up: a raccoon on a kind-only seat and lying in a bed, photographed
-       in play** — proof: shots at the four sizes with close crops.
-3. [ ] **W-10 Homes that look lived in** — proof: two characters' homes side by side; a
-       test that doing the dishes removes the dish pile.
-4. [ ] **W-16 Home listings with a dusk tour** — proof: listing cards at 844x390 and
-       780x360 with close crops; a tour recorded end to end.
-5. [ ] **W-15 The missing everyday places** (launderette, parcel lockers, charging
-       station, vet, pharmacy first) — proof: per place, a test that its action changes the
-       system it touches.
-6. [ ] **W-21 Story choices seen in the world** — proof: a test that the mark shows once
-       and the remark flag clears after a sim day.
-7. [ ] **W-08 The clips the new places need** (manifest and coverage from
-       `ACTIVITIES.md` §5 and §8 and `CAST-AT-WORK.md` §11; no Meshy here) — proof: a
-       coverage test per slot; CC0 candidates handed to Lane 33.
-8. [ ] **W-19 The big interiors lit once and well** (design note and a baked-light
-       budget test only until Lane 23's intake lands) — proof: cost JSON per tier.
-9. [ ] **W-17 Open house: invite people round** (next in the W-list not picked this
-       round; needs W-07 and W-10) — proof: an e2e with three guests that checks the wallet.
-10. [ ] **W-14 The day trip by train** (waits on Lane 14's rail on this branch and
-        Lane 28's bands) — proof: an e2e that buys a ticket, rides out and back.
-11. [ ] **W-20 A Saturday at the mall** (waits on Lane 20's mall) — proof: a sim test of
-        crowd counts by hour.
+1. [~] **W-13 adoption for Cloud A's Lane 15** — exact lines in
+   `docs/design/recs/W-13.md` plus `docs/design/recs/W-13-map.patch`. Proof: the patch
+   applies and the map suite passes with it; shots in `docs/screens/lane32-recs/w13-map/`.
+2. [ ] **W-07 browser proof on Lane 7's kinds** — a raccoon sitting on a kind-only seat,
+       at a counter and at a desk; bed points kept for Lane 3. Proof: four sizes, close crops.
+3. [ ] **W-10 Homes that look lived in by who lives there** — clutter recipes per
+       household, placed on furniture, stand-ins until Lane 33's batch 9 is through intake.
+       Proof: two homes side by side; a test that doing the dishes removes the dish pile.
+4. [ ] **W-16 Home listings with a dusk tour** — cards on the v2 kit (spec line, price
+       class, area), a tour camera; loading, empty and error states. Proof: 844x390 and
+       780x360 with crops; a tour recorded end to end.
+5. [ ] **W-15 The missing everyday places** — the three with the most player value:
+       data, interiors from the kit, people using them. Proof: per place, a test that its
+       action changes the system it touches.
+6. [ ] **W-21 Story choices seen in the world** (with Lane 8, through the coordinator) —
+       proof: the mark shows once; the remark flag clears after a sim day.
+7. [ ] **W-08 Clip manifest and coverage** from `ACTIVITIES.md` §5 and §8 and
+       `CAST-AT-WORK.md` §11; the split with Lane 3 in `W-08.md`. Proof: a coverage test
+       per slot; CC0 candidates handed to Lane 33.
+8. [x] **The hotel-night e2e, kept honest** — `tests/e2e/lane32-clock.spec.ts`, skipped
+       with its reason and the test ids the desk must carry.
+9. [ ] **Parity audit of Lane 32's items** against
+       `docs/design/BACKEND-FRONTEND-PARITY.md` — proof: every row touched names its surface.
+10. [ ] **W-17 Open house: invite people round** (needs W-07 in play and W-10) — proof:
+        an e2e with three guests that checks the wallet and the reactions.
+11. [ ] **W-14 The day trip by train** (when Lane 14's rail and Lane 28's bands are on
+        this branch) — proof: an e2e that buys a ticket, rides out and back.
+12. [ ] **W-20 A Saturday at the mall** (when Lane 20's mall is on this branch) — proof:
+        a sim test of crowd counts by hour.
+13. [ ] **W-19 The big interiors lit once and well** (a design note and a budget test
+        until Lane 23's intake is on integration) — proof: cost JSON per tier.
+14. [!] **W-07 in play** (blocked: Lane 3 owns rest and sleep until its work lands) —
+    proof: the seam adopted, a raccoon lying in a bed with no hand-written anchor.
 
 ---
 
@@ -122,6 +132,42 @@ Queue, in the Cloud D coordinator's order (twelve, 14 December late night):
 - [ ] **13. Ingest Lane 33's batches 6 to 11 when they arrive**, with `--refresh` for corrected
       ids, the `ph-electric-stove` condition (label painted out before intake) and the Lane 21
       road approvals for the candidates not yet registered.
+- [ ] **1. One approved CC0 seed through the intake, end to end.** Needs `tools/perf/intake/`
+      on this branch (it is on `claude/cloud-b-life`, not yet here). Proof: the command's
+      output, the `ASSETS.csv` rows, `productionFiles` in the register, the LOD0 file opened
+      in the gallery viewer.
+- [ ] **2. Ingest Lane 30's batch 02 and Lane 33's batches 6 and 7** when the branch carries
+      them; record the Lane 21 road approvals for the candidates that arrive (worn asphalt,
+      concrete pavement 02, granite tile, Grate001); reject
+      `veh-sf-superbike-concept-for-games-1-6-a76053` for Lane 30; add Lane 33's `close.webp`
+      to the four shared entries. Proof: ingest output, guard green.
+- [ ] **3. Pre-intake checks per candidate**: pivot at the base centre, +Y up, size against
+      the raccoon, text or a maker's name flagged from names and `qualityNotes`, triangles
+      against `packages/content/src/perf/vehicleBudgets.ts` and Lane 23's `asset:check`.
+      Proof: unit tests, a crop of the panel at the four sizes.
+- [ ] **4. Slot view: the placeholder beside its candidates**, grouped by `replaces`, with the
+      slots from `docs/research/2026-12-14-quality-gaps.md` that have no candidate. Proof:
+      four sizes.
+- [ ] **5. The loading state in a screenshot, and every shot re-opened at all four sizes.**
+      Proof: `state-loading-*`, a list of what was fixed.
+- [ ] **6. Near-duplicate warning at ingest**: same creator and near-identical name or
+      triangle count across two source sites. Proof: unit tests.
+- [ ] **7. Material-pass proof slot.** The style rule says an asset is not in the game until
+      its material-pass shot beside a raccoon passes: a `materialPassShot` on the entry, shown
+      beside the source picture, required by the guard before Approved for a conditional
+      candidate. Proof: schema tests, four sizes.
+- [ ] **8. Draco and KTX2 in the viewer and the booth**, so an intake's output opens in the
+      gallery (`useAssetGLTF` / the Basis transcoder Lane 23 serves). Proof: an intake output
+      rendered in the viewer.
+- [ ] **9. Production view**: source beside intake output in compare, with triangles, bytes
+      and the three levels. Proof: one asset through the pipeline, compare shot.
+- [ ] **10. Animated and rigged candidates**: clip buttons, scrubber, skeleton overlay.
+      Proof: a rigged CC0 model played, four sizes.
+- [ ] **11. Preview diet.** Re-encode oversized preview pictures to 800 px `.webp` (Lane 30's
+      captures are `.jpg`), so new batches fit under the 15 MB guard. Proof: folder size
+      before and after.
+- [ ] **12. Proposed, not built: an in-game "collection" view.** `docs/IDEAS.md`. Waits for
+      the main coordinator's answer.
 
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 

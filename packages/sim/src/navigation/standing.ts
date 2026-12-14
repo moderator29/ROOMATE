@@ -1,10 +1,10 @@
 /**
  * Built, open, planned or locked: one reading per destination (W-13).
  *
- * The registry's `status` says what the world has built. This turns it into
- * what a player is told, and into the one answer the map must never get
- * wrong: whether a journey there may be offered at all. A planned place can
- * be seen and never travelled to; a locked one says what opens it.
+ * The registry's `stage` (Lane 15) says how a record stands in the world.
+ * This adds the player to it: a lock on an open place that this player has
+ * not met reads `locked` and says what opens it. And it gives the one answer
+ * the map must never get wrong: whether a journey may be offered at all.
  */
 
 import {
@@ -35,7 +35,7 @@ export interface StandingView {
   readonly how: string | null;
 }
 
-type Standable = Pick<DestinationRecord, 'place' | 'status' | 'reachedBy'>;
+type Standable = Pick<DestinationRecord, 'place' | 'stage' | 'reachedBy'>;
 
 export function lockIsMet(lock: DestinationLock, state: UnlockState): boolean {
   switch (lock.need.kind) {
@@ -61,15 +61,8 @@ export function standingOf(
   locks: readonly DestinationLock[],
   state: UnlockState,
 ): StandingView {
-  const lock = record.status === 'open' ? lockOn(record.place, locks, state) : null;
-  const standing: DestinationStanding =
-    record.status === 'listed'
-      ? 'planned'
-      : record.status === 'closed'
-        ? 'built'
-        : lock === null
-          ? 'open'
-          : 'locked';
+  const lock = record.stage === 'open' ? lockOn(record.place, locks, state) : null;
+  const standing: DestinationStanding = lock === null ? record.stage : 'locked';
   const copy = STANDING_COPY[standing];
   const offersJourney = standing === 'open' && record.reachedBy.length > 0;
   return {

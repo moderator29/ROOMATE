@@ -99,7 +99,7 @@ function useBoardPlaces(sampleLock: boolean): readonly BoardPlace[] {
       activities: record.activities,
       view: standingOf(record, locks, state),
     }));
-    /* The neighbours' doors: real, drawn and shut. In the world, not the registry. */
+    /* The neighbours' doors: real, drawn and shut, with no way in to name. */
     const shut = SEED_PLACES.filter((place) => place.status === 'closed').map(
       (place, index): BoardPlace => ({
         id: place.id,
@@ -110,7 +110,7 @@ function useBoardPlaces(sampleLock: boolean): readonly BoardPlace[] {
         x: -24 + (index - 1) * 9,
         z: 26,
         activities: [],
-        view: standingOf({ place: place.id, status: 'closed', reachedBy: [] }, locks, state),
+        view: standingOf({ place: place.id, stage: 'locked', reachedBy: [] }, locks, state),
       }),
     );
     return [...fromRegistry, ...shut];
@@ -196,7 +196,7 @@ export function StandingBoard({ query }: { readonly query: URLSearchParams }): R
   const counts = useMemo(
     () =>
       standingCounts(
-        places.map((p) => ({ place: p.id, status: 'open' as const, reachedBy: [] })),
+        places.map((p) => ({ place: p.id, stage: 'open' as const, reachedBy: [] })),
         [],
         { papers: [], day: 1 },
       ).map(({ standing }) => ({

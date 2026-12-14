@@ -1170,4 +1170,16 @@ export const CUTAWAY = {
    * completely rather than stippled.
    */
   leafSolid: 0.9,
+  /**
+   * How far along the line from the camera to the raccoon a solid surface
+   * starts to cut cleanly instead of breaking up, and where it cuts cleanly
+   * all the way. A wardrobe right in front of the raccoon used to stay
+   * standing as a ghost of dots drawn over him, and the founder read that,
+   * rightly, as the raccoon standing inside the wardrobe (14 December,
+   * docs/refs/founder-bugs/2026-12-14/inside-wardrobe.png). Past these
+   * fractions nothing is left drawn across him: the furniture has a clean
+   * hole, the raccoon is whole.
+   */
+  clearFrom: 0.58,
+  clearBy: 0.76,
 } as const;

@@ -70,3 +70,18 @@ export const TRAVEL_PLAYBACK = {
   /** Long enough to read where you are going, short enough not to wait. */
   minRealSeconds: 4.5,
 } as const;
+
+/**
+ * Where a journey may put a raccoon down on the street.
+ *
+ * A place's arrival point is written in the world graph and the street's
+ * buildings are placed by the generator, so a landing can fall inside a
+ * building. It is moved to the nearest point this far clear of every wall,
+ * looking out in rings this far apart, no further than this.
+ */
+export const TRAVEL_LANDING = {
+  clearanceM: 0.8,
+  stepM: 0.5,
+  maxM: 30,
+  directions: 16,
+} as const;

@@ -26,14 +26,6 @@ const BUDGET = {
   },
 } as const;
 
-/**
- * The lamp slots are two tiny unlit materials on top of the surface ones,
- * so that a brake lamp can brighten on its own. Lane 23 is asked whether
- * they count against its material figure; until it answers they are
- * counted apart, and the surface materials are held to the budget.
- */
-const LAMP_SLOTS = 2;
-
 function modelOf(form: CollectionModel['form']): CollectionModel {
   const found = COLLECTION_MODELS.find((model) => model.form === form);
   if (found === undefined) throw new Error(`No ${form} in the collection`);
@@ -48,7 +40,7 @@ describe('the stand-in models', () => {
         const budget = BUDGET[model.form][tier];
         expect(cost.triangles).toBeLessThanOrEqual(budget.triangles);
         expect(cost.triangles).toBeGreaterThan(1500);
-        expect(cost.materials - LAMP_SLOTS).toBeLessThanOrEqual(budget.materials);
+        expect(cost.materials).toBeLessThanOrEqual(budget.materials);
         expect(cost.drawCalls).toBeLessThanOrEqual(14);
       });
     }

@@ -139,7 +139,18 @@ export function adoptVehicle(
   const stand = scene.getObjectByName('stand') ?? null;
 
   return {
-    vehicle: { model, tier: options.tier, root, chassis, wheels, fork, stand, paint, tail },
+    vehicle: {
+      model,
+      tier: options.tier,
+      root,
+      chassis,
+      wheels,
+      fork,
+      stand,
+      paint,
+      tailMesh: null,
+      tail,
+    },
     report: { missing },
   };
 }

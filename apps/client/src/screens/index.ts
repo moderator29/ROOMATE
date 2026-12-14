@@ -10,7 +10,6 @@ export { FriendsScreen } from './FriendsScreen.tsx';
 export { HomeScreen } from './HomeScreen.tsx';
 export { InventoryScreen } from './InventoryScreen.tsx';
 export { LeaderboardScreen } from './LeaderboardScreen.tsx';
-export { MapScreen } from './MapScreen.tsx';
 export { ProfileScreen } from './ProfileScreen.tsx';
 export { JarScreen } from './JarScreen.tsx';
 export { SendScreen } from './SendScreen.tsx';

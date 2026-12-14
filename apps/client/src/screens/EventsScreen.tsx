@@ -21,6 +21,7 @@ import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
+import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { useSavedDay } from './lifekit/useSavedDay.ts';
@@ -113,6 +114,8 @@ export function EventsScreen(): React.JSX.Element {
       size="wide"
       testId="events-screen"
     >
+      <TonightPanel />
+
       <LifeLayout
         summary={
           <LifeSection title={t('events.week.heading')}>

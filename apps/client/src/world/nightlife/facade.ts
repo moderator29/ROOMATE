@@ -28,15 +28,18 @@ import { GLSL_COMMON } from './glsl.ts';
 import type { QuarterMood } from './mood.ts';
 
 /** Material slots in the shader. */
-const MATERIAL_SLOT: Readonly<Record<FacadeMaterial | 'glass' | 'roof', number>> = {
-  stone: 0,
-  'dark-brick': 1,
-  'red-brick': 2,
-  render: 3,
-  concrete: 4,
-  glass: 5,
-  roof: 6,
-};
+const MATERIAL_SLOT: Readonly<Record<FacadeMaterial | 'glass' | 'roof' | 'trim' | 'rail', number>> =
+  {
+    stone: 0,
+    'dark-brick': 1,
+    'red-brick': 2,
+    render: 3,
+    concrete: 4,
+    glass: 5,
+    roof: 6,
+    trim: 7,
+    rail: 8,
+  };
 
 /** Day albedo of each slot, in sRGB. */
 const MATERIAL_COLOUR = [
@@ -47,6 +50,8 @@ const MATERIAL_COLOUR = [
   '#a6a49e',
   '#4d6276',
   '#3d4147',
+  '#d8d0c0',
+  '#1c1f24',
 ] as const;
 
 /** What a face is to the shader: a back wall, a street face, a tower, a street face with no shops. */
@@ -280,6 +285,149 @@ function roofPlant(w: Writer, building: QuarterBuilding, top: number, paint: Pai
   });
 }
 
+/** A box standing out from a wall: `along` the wall, `out` from it, `y0` to `y1`. */
+function wallBox(
+  w: Writer,
+  origin: Corner,
+  t: Corner,
+  n: Corner,
+  along: readonly [number, number],
+  out: readonly [number, number],
+  y0: number,
+  y1: number,
+  paint: Paint,
+  kind: number,
+): void {
+  const at = (a: number, o: number): Corner => ({
+    x: origin.x + t.x * a + n.x * o,
+    z: origin.z + t.z * a + n.z * o,
+  });
+  const corners = [
+    at(along[0], out[0]),
+    at(along[1], out[0]),
+    at(along[1], out[1]),
+    at(along[0], out[1]),
+  ];
+  /* Wound counter-clockwise from above whichever way the wall faces. */
+  const area = corners.reduce((sum, c, i) => {
+    const d = corners[(i + 1) % corners.length] ?? c;
+    return sum + (c.x * d.z - d.x * c.z);
+  }, 0);
+  const ccw = area < 0 ? corners : [...corners].reverse();
+  prism(w, ccw, y0, y1, paint, () => kind, paint.slot);
+  /* The underside, so a cornice or a slab seen from the street has a soffit. */
+  const first = ccw[0];
+  if (first === undefined) return;
+  const down = new Vector3(0, -1, 0);
+  for (let i = 1; i < ccw.length - 1; i += 1) {
+    const b = ccw[i];
+    const c = ccw[i + 1];
+    if (b === undefined || c === undefined) continue;
+    triangle(
+      w,
+      new Vector3(first.x, y0, first.z),
+      new Vector3(b.x, y0, b.z),
+      new Vector3(c.x, y0, c.z),
+      down,
+      paint,
+      kind,
+    );
+  }
+}
+
+/** Each wall of a footprint, with its own along and out vectors. */
+function walls(corners: readonly Corner[]): { a: Corner; t: Corner; n: Corner; length: number }[] {
+  const out: { a: Corner; t: Corner; n: Corner; length: number }[] = [];
+  for (let i = 0; i < corners.length; i += 1) {
+    const a = corners[i];
+    const b = corners[(i + 1) % corners.length];
+    if (a === undefined || b === undefined) continue;
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    if (length < 1e-4) continue;
+    const t = { x: (b.x - a.x) / length, z: (b.z - a.z) / length };
+    out.push({ a, t, n: { x: t.z, z: -t.x }, length });
+  }
+  return out;
+}
+
+/**
+ * Depth on the facade, as geometry: a cornice over the shop floor and one
+ * under the parapet, both running round the building, and on the street
+ * faces of render and concrete blocks a balcony (slab and rail) on every
+ * other bay, aligned with the shader's 3 m window bays.
+ */
+function facadeDepth(
+  w: Writer,
+  building: QuarterBuilding,
+  corners: readonly Corner[],
+  height: number,
+  paint: Paint,
+  streetOf: (nx: number, nz: number, chamfer: boolean) => number,
+): void {
+  const trim: Paint = { ...paint, slot: MATERIAL_SLOT.trim };
+  const rail: Paint = { ...paint, slot: MATERIAL_SLOT.rail };
+  const balconied =
+    building.balconies !== false &&
+    (building.material === 'render' || building.material === 'concrete') &&
+    building.storeys >= 5;
+  for (const wall of walls(corners)) {
+    const chamfer = Math.abs(wall.n.x) > 0.1 && Math.abs(wall.n.z) > 0.1;
+    const kind = streetOf(wall.n.x, wall.n.z, chamfer);
+    const reach: readonly [number, number] = [-0.3, wall.length + 0.3];
+    wallBox(
+      w,
+      wall.a,
+      wall.t,
+      wall.n,
+      reach,
+      [0, 0.32],
+      QUARTER_STOREY.ground,
+      QUARTER_STOREY.ground + 0.28,
+      trim,
+      kind,
+    );
+    wallBox(w, wall.a, wall.t, wall.n, reach, [0, 0.42], height - 1.25, height - 0.9, trim, kind);
+    if (!balconied || kind === FACE_KIND.back || chamfer) continue;
+    /* Bay centres in the shader's own coordinate: u = dot(p, (n.z, -n.x)). */
+    const tu = wall.n.z * wall.t.x - wall.n.x * wall.t.z;
+    const u0 = wall.n.z * wall.a.x - wall.n.x * wall.a.z;
+    for (let floor = 2; floor < building.storeys; floor += 1) {
+      const y = QUARTER_STOREY.ground + (floor - 1) * QUARTER_STOREY.upper;
+      const uFrom = Math.min(u0, u0 + tu * wall.length);
+      const uTo = Math.max(u0, u0 + tu * wall.length);
+      for (let k = Math.ceil((uFrom - 1.5) / 3); 3 * k + 1.5 < uTo; k += 1) {
+        if ((k + floor + paint.seed) % 2 !== 0) continue;
+        const along = (3 * k + 1.5 - u0) / tu;
+        if (along < 2 || along > wall.length - 2) continue;
+        wallBox(
+          w,
+          wall.a,
+          wall.t,
+          wall.n,
+          [along - 1.25, along + 1.25],
+          [0, 1.15],
+          y,
+          y + 0.16,
+          trim,
+          kind,
+        );
+        wallBox(
+          w,
+          wall.a,
+          wall.t,
+          wall.n,
+          [along - 1.25, along + 1.25],
+          [1.1, 1.15],
+          y + 0.16,
+          y + 1.12,
+          rail,
+          kind,
+        );
+      }
+    }
+  }
+}
+
 export interface SkylineTower {
   readonly x: number;
   readonly z: number;
@@ -313,7 +461,9 @@ export function buildQuarterGeometry(
       const face = faceOf(nx, nz);
       return face !== null && building.street.includes(face) ? streetKind : FACE_KIND.back;
     };
-    prism(w, footprint(building), 0, height, paint, streetOf, MATERIAL_SLOT.roof);
+    const corners = footprint(building);
+    prism(w, corners, 0, height, paint, streetOf, MATERIAL_SLOT.roof);
+    facadeDepth(w, building, corners, height, paint, streetOf);
     if (building.roof === 'barrel') barrel(w, building, height, paint);
     else roofPlant(w, building, height, paint);
   });
@@ -381,7 +531,7 @@ uniform float uSunStrength;
 uniform vec3 uHemiSky;
 uniform vec3 uHemiGround;
 uniform float uHemiStrength;
-uniform vec3 uBase[7];
+uniform vec3 uBase[9];
 uniform vec3 uSkyTop;
 uniform vec3 uSkyHorizon;
 uniform vec3 uFog;
@@ -423,8 +573,16 @@ void main() {
   vec3 emit = vec3(0.0);
   float gloss = 0.0;
   bool roof = slot == 6;
+  /* Trim (cornices, balcony slabs) and rails are solid parts with no facade drawn on them. */
+  bool plain = slot >= 7;
 
-  if (!roof) {
+  if (plain) {
+    bool streetPart = vInfo.w > 0.5 && vInfo.w < 1.5 || vInfo.w > 2.5;
+    if (slot == 8) gloss = 0.4;
+    if (streetPart) emit += uNight * vWash * albedo * (slot == 8 ? 0.1 : 0.5);
+    /* A cornice's underside sits in its own shadow. */
+    if (n.y < -0.5) albedo *= 0.45;
+  } else if (!roof) {
     vec2 t = normalize(vec2(n.z, -n.x));
     float u = dot(vWorld.xz, t);
     bool tower = kind > 1.5 && kind < 2.5;
@@ -510,7 +668,6 @@ void main() {
       float wx = abs(bx - 1.5);
       float wy = abs(fy - 1.62);
       bool inWindow = every && wx < 0.88 && wy < 0.86;
-      bool frame = inWindow && (wx > 0.8 || wy > 0.78 || wx < 0.035);
       bool sill = every && wx < 1.0 && fy > 0.62 && fy < 0.76;
       if (band) {
         albedo = mix(albedo, vec3(0.86, 0.84, 0.8), slot == 3 ? 0.0 : 0.35);
@@ -518,11 +675,23 @@ void main() {
       } else if (sill) {
         albedo *= 1.18;
       }
+      /* An architrave round each opening on stone and render. */
+      bool surround = every && !inWindow && wx < 1.02 && wy < 0.98 && (slot == 0 || slot == 3);
+      if (surround) albedo = mix(albedo, vec3(0.9, 0.87, 0.8), 0.45);
       if (inWindow) {
-        if (frame) {
+        /*
+         * The opening is set back in the wall: a reveal of wall shows round the
+         * frame, in shadow along the head and the left jamb, lit on the right.
+         */
+        bool reveal = wx > 0.76 || fy > 2.36;
+        bool frame = !reveal && (wx > 0.7 || fy > 2.3 || fy < 0.84 || wx < 0.035);
+        if (reveal) {
+          bool shaded = fy > 2.36 || bx < 1.5;
+          albedo *= shaded ? 0.32 : 0.7;
+        } else if (frame) {
           albedo = vec3(0.07, 0.07, 0.08);
         } else {
-          float sky = clamp((fy - 0.76) / 1.72, 0.0, 1.0);
+          float sky = clamp((fy - 0.84) / 1.46, 0.0, 1.0);
           albedo = mix(uSkyHorizon, uSkyTop, sky) * 0.42 + vec3(0.02);
           gloss = 0.35;
           float h = qHash(vec2(bay, floorIdx) + seed * 1.31);
@@ -530,7 +699,7 @@ void main() {
           float tone = qHash(vec2(bay * 1.7, floorIdx * 3.1) + seed);
           float blind = step(0.72, qHash(vec2(bay + 9.0, floorIdx) + seed)) * smoothstep(1.4, 1.5, fy);
           vec3 inside = windowLight(qHash(vec2(bay, floorIdx + 7.0)), tone);
-          inside *= 0.75 + 0.45 * smoothstep(0.8, 2.4, fy);
+          inside *= 0.75 + 0.45 * smoothstep(0.8, 2.3, fy);
           emit += uNight * on * inside * (1.0 - 0.6 * blind);
         }
       }

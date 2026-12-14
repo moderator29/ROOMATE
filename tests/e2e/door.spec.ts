@@ -69,5 +69,5 @@ test('opening the front door walks there, plays the clip and swings the leaf', a
   // radians a second, so a fifth of a second is plenty and a second is
   // honest about what the screenshot shows.
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: 'docs/screens/door-open-phone.png' });
+  await page.screenshot({ path: 'docs/screens/door-open-phone.jpg' });
 });

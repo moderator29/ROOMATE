@@ -91,6 +91,7 @@
 }
 
 .papers {
+  composes: card from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
@@ -99,10 +100,6 @@
   width: 100%;
   min-height: var(--touch-min);
   padding: var(--s-3);
-  border: 1px solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night);
-  box-shadow: var(--shadow-card);
   text-align: left;
   cursor: pointer;
   transition:

@@ -83,13 +83,11 @@
 }
 
 .helpIcon {
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-gold);
 }
 

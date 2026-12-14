@@ -1,0 +1,97 @@
+/*
+ * The container system: every surface the interface draws, written once.
+ *
+ * The founder, 14 December: "the containers the edges the containers the
+ * users flows looks and everything entirely". Before this file, the same
+ * idea — a card standing inside a panel — was drawn by hand in forty-nine
+ * stylesheets, in five corners, two edge colours and three shadows, so two
+ * screens next to each other never quite matched. Now a stylesheet that
+ * wants a surface composes one of these and writes only its own layout:
+ *
+ *   .tile {
+ *     composes: card from '../../ui/surface.module.css';
+ *     display: grid;
+ *   }
+ *
+ * The family, from the outside in:
+ *
+ *   panel   the section of a screen. `Panel.tsx` draws it with its header.
+ *   float   a card that stands on its own over the world or a scrim: a
+ *           prompt, a refusal, a dialog's body.
+ *   card    a thing in a panel you can pick: an item, a job, an outfit.
+ *   row     one line of a list in a panel. Flatter than a card: a list is
+ *           read, a card is chosen.
+ *   well    sunken: where a value is typed or shown back to you — an input,
+ *           a stepper's number, a preview.
+ *   tag     a small count, a label, a phrase: the chip's shape, not its job.
+ *   disc    a round icon mark or a round key.
+ *   glass   the in-play chrome (D-009): lighter and smaller than the menus,
+ *           a dark see-through plate over the world rather than a purple
+ *           slab on top of it. The benchmark of 14 December draws its whole
+ *           HUD in this one material.
+ *
+ * `tools/guards/containers.test.ts` fails the build if a stylesheet outside
+ * the kit draws one of these by hand again.
+ */
+
+.panel {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+}
+
+.float {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-lift);
+  color: var(--c-cream);
+}
+
+.card {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+}
+
+.row {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  color: var(--c-cream);
+}
+
+.well {
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-press);
+  color: var(--c-cream);
+}
+
+.tag {
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-pill);
+  color: var(--c-cream);
+}
+
+.disc {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: 50%;
+  color: var(--c-cream);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--c-scrim) 66%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-cream) 14%, transparent);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-ambient);
+  color: var(--c-cream);
+  backdrop-filter: blur(6px);
+}

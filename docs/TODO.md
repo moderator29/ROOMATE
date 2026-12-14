@@ -556,6 +556,35 @@ Deep queue (founder ruling, "Deep queues"), in order:
 10. [ ] **Show on map focuses the place** — Not started; needs a focus API from Lane 15's map
         (today it opens the map only).
 
+- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
+      system v2, chips, cards, the confirm card; tested that nothing consequential runs
+      without a confirm. Four sizes into `docs/screens/copilot/`.
+- [x] **4. The engine (Lane 24b)** — **Tested** with the model mocked (Lane 24b, 14 Dec):
+      `packages/copilot` (server only) behind `api/copilot.ts` on Vercel; `CopilotProvider`
+      with a knowledge-only default and an Anthropic provider (`claude-haiku-5-5`) that may
+      only rephrase and choose; five read-only tools; checked `reply`; SSE stream; zod on
+      every request; body, per-player, per-address, token and timeout limits; kill switch
+      (env and admin row); usage counts for the admin panel. `ANTHROPIC_API_KEY=` is in
+      `.env.example`. Evidence: `packages/copilot/src/copilot.test.ts` (28 tests),
+      `apps/client/src/copilot/api.test.ts`, `tools/guards/copilot-secrets.test.ts`,
+      `tools/db/copilot.test.sql` (18 checks on a real Postgres).
+- [ ] **4b. Wire the sheet to `askNosy`** — Not started. Owner: Lane 24 (UI). Replace the
+      direct `answerQuestion` call in `Nosy.tsx` with `askNosy` from `copilot/api.ts`, add the
+      "Smarter answers" switch (default off) to `settings.ts`, show `onProgress` (asking,
+      looking, lines) and `notice`, keep history to `COPILOT_TUNING.modelHistoryTurns`.
+- [ ] **4c. Admin screen for the kill switch and usage view** — Not started. Owner: Lane 6.
+      Calls `staff_set_copilot_model(enabled, reason)` and `staff_copilot_usage(day)`.
+- [!] **4d. Live model check** — Blocked on the founder's `ANTHROPIC_API_KEY` in Vercel.
+  No real API call has been made; one question through the deployed route proves it.
+- [x] **Brand facts in `find_place`** — **Tested** (Lane 24b): the brand trading at a place
+      (tagline, three menu lines with real prices) from the brand bible; a quoted price is
+      checked against it. Evidence: `copilot.test.ts`, "find_place carries the brand bible".
+- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
+  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
+  then; switching is one line in `packages/sim/src/copilot/places.ts`.
+- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
+  today's tokens and `Sheet`, and moves to v2 when it lands.
+
 Found in the survey (each "Needs improvement"):
 
 - [ ] **Needs improvement** — `content/destinations.ts` is the six-entry gate-1 list
@@ -570,6 +599,58 @@ Found in the survey (each "Needs improvement"):
       `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
       `content/copilot/controls.ts` copies them by hand. One bindings table in content
       would let help, Nosy and the Den read the same keys. Owner: Lane 5.
+
+## Lane 24b — Nosy's engine on the Anthropic API (cloud B, 14 December, late night)
+
+Owner: Lane 24b. Branch `lane24b-copilot-engine`. In order; each with its evidence.
+
+1. [x] **The engine end to end with the model mocked** — **Tested.** `packages/copilot`
+       (provider interface, knowledge-only default, Anthropic provider, checked `reply`,
+       route) behind `api/copilot.ts`. Evidence: `packages/copilot/src/copilot.test.ts`.
+2. [x] **Streaming wired to Lane 24's seam** — **Implemented, tested on the client side.**
+       SSE (`status`, checked `line`, one `answer`) read by `askNosy` in
+       `apps/client/src/copilot/api.ts`, which re-checks every id against content and falls
+       back to the local answer on any failure. Evidence: `apps/client/src/copilot/api.test.ts`.
+       **Left for Lane 24:** call `askNosy` from `Nosy.tsx` instead of `answerQuestion`, add
+       the "Smarter answers" switch (default off) to `settings.ts`, draw `onProgress` and
+       `notice` (item 4b in Lane 24's section).
+3. [x] **Brand bible and registry tools** — **Tested.** `find_place` reads the destination
+       registry (category, district, hours, open now, walking minutes) and the brand trading
+       there (tagline, menu lines with real prices); `wallet_balance`, `rent_status`,
+       `jobs_available`, `controls_help` answer through the knowledge layer. Evidence:
+       "find_place carries the brand bible", "looks a place up with a real tool".
+4. [x] **Per-player limits and cost caps** — **Tested.** Per player 6 a minute and 60 a
+       day; per address 30 and 600 (429); 40,000 tokens a day per player, 3,000,000 for
+       everyone; 1,024 output tokens a turn, 3 turns, 8 s; 4 KB bodies. All in
+       `content/copilot/engine.ts`. Evidence: the "limits and caps" tests.
+5. [x] **Kill switch and usage endpoint for `ADMIN.md` §4** — **Tested on a real Postgres.**
+       `copilot_config` + `staff_set_copilot_model` (admin and above, reason, audit log),
+       `copilot_usage` + `staff_copilot_usage` (admin and above, logged), `copilot_model_enabled()`
+       read by the route (10 s cache, unreachable means off), usage written with a server
+       secret. Evidence: `tools/db/copilot.test.sql` (18 checks), "the admin panel's controls".
+       **Needs** the support and staff migration (`20261214170000`, on the integration branch).
+6. [x] **Privacy filtering of context** — **Tested.** The wire schema is strict: only the
+       clock, place, money and work the switches allow; any other key is a 400. The model is
+       told only what is shared; history at most four turns of 280 characters; no question
+       text in logs or usage rows. Evidence: "refuses a context key the switches do not allow",
+       "records counts for the admin panel, never text".
+7. [x] **The bundle guard for the key** — **Tested.** `tools/guards/copilot-secrets.test.ts`:
+       no client source, bundled package or built chunk names the key, the SDK, the engine or
+       the usage secret; no `VITE_` copy.
+8. [x] **Vercel function deploy notes** — **Implemented.** `docs/DEPLOY.md`, "Nosy, the
+       copilot, on the same Vercel project": key, spend limit, kill switch, admin secret, limits,
+       logs, local running.
+9. [!] **Live model check** — **Blocked** on the founder's `ANTHROPIC_API_KEY` in Vercel.
+   One question through the deployed route, then read the `"event":"copilot"` log line.
+10. [ ] **A shared limit store** — Not started. Per-player counts from `copilot_usage` so
+        limits hold exactly across Vercel instances (`docs/IDEAS.md`).
+11. [ ] **An eval set before the key goes live** — Not started. Forty real questions graded
+        on "no invented fact" and "twelve words"; run once live to tune effort and the prompt.
+12. [ ] **Prompt-cache check** — Not started. Read `cache_read_input_tokens` on the first live
+        day; grow the fixed prefix past the fast tier's minimum if it never hits.
+13. [ ] **Admin route for live counters** — Not started. A role-checked `GET` on the route
+        (Supabase JWT, `staff_can('copilot.read')`) for this instance's in-memory counts,
+        if Lane 6 wants them beside the daily table.
 
 ## RESET — the main session, 14 December 2026 (read this first)
 

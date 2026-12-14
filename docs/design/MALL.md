@@ -1,4 +1,4 @@
-# The mall: Quay Galleria (Lane 20, 14 December 2026)
+# The mall: Glasswharf (Lane 20, 14 December 2026)
 
 The mall is the inside of Lane 11's plaza complex in Tower Quay. Lane 11 owns the
 plaza outside, the brand bible and the shops' own fit-outs and menus; Lane 10 owns
@@ -246,3 +246,48 @@ in Tower Quay.
 | Lane 15 | Destination registry                                | Registers the mall once `docs/design/MAP.md` exists.                |
 | Lane 3  | Scale table `content/world/scale.ts`                | Not merged. Storey heights follow the BUILD-FLOW ruling.            |
 | Lane 16 | Mall ambience, escalator hum, lift chime            | Requested.                                                          |
+
+## 9. The unit-slot contract (for Lane 11)
+
+**One name.** The mall is the inside of **Glasswharf**, Lane 11's plaza complex
+(`docs/design/PLAZA-COMPLEX.md`); `MALL_NAME` is `'Glasswharf'`. Its levels map
+one to one: Lane 11's L0, L1 and L2 are the mall's `g`, `l1` and `l2`, and its B1
+car park is reached from the mall's `p1` lift lobby. One difference stays open
+for Lane 11: the mall's storey is 5.5 m on every level (accepted by the
+coordinator), where §1 of the complex plan gives 4.5 m and 5.0 m.
+
+**Where the data is.** `packages/content/src/mall/units.ts`:
+
+- `MALL_UNITS: ShopUnitSlot[]`, with id, level, side (`south`, `north` or `east`
+  for an anchor), frontage `x0..x1`, the `category` the slot is laid out for (a
+  `BrandCategory` from the bible) and `brandId` (a bible id, or `null` when it is
+  shuttered).
+- `unitContract(slot)`, everything needed to fit a brand, derived from the slot
+  so that it can never disagree with the shell:
+
+| Field         | What it is                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `plan`        | The unit's rectangle on plan, metres, mall origin                                            |
+| `floorY`      | Its finished floor height                                                                    |
+| `frontage`    | Width of the front, pier to pier: 7.5 m standard, 15 m double; anchors 24 m                  |
+| `depth`       | Shop line to rear wall: 10 m standard, 10 m deep by 44 m wide for an anchor                  |
+| `clearHeight` | Floor to the dropped ceiling: 4.65 m                                                         |
+| `front`       | Middle of the front at floor level, and its outward normal (`nx`, `nz`), facing the gallery  |
+| `door`        | The open doorway centred on `front`: up to 2.6 m wide, 3.4 m high                            |
+| `sign`        | The sign zone on the fascia: centre and size (frontage less the piers, by 0.8 m), facing out |
+
+- `MALL_FRONT`: the front's fixed numbers (pier 0.35 m, glazing to 3.4 m, sign
+  band 0.8 m, door, clear height).
+
+**Rules for a tenant.**
+
+- The sign is drawn into the sign zone by Lane 11's pipeline (`signSvg`, through
+  `signAtlas`), day and night; nothing else goes on the band.
+- The frame round the glass takes the brand's `signage.finish`; the fluted brass
+  pilasters either side belong to the mall and stay.
+- The fit-out stays inside `plan`, below `clearHeight`, and keeps a 1.2 m clear
+  walk from the doorway into the shop.
+- A food-court slot (`category: 'food-court'`) is one of Forkyard's `tenants`; any
+  other slot holds a brand of exactly its category. `mall.test.ts` checks both.
+- A shuttered unit (`brandId: null`) shows a closed shutter and Glasswharf's own
+  hoarding, never "coming soon".

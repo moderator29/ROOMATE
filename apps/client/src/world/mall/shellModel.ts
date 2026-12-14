@@ -22,7 +22,9 @@ import {
   SERVICE_CORE,
   SHOPFRONT_Z,
   SOUTH_PASSAGE,
+  MALL_FRONT,
   mallLevelY,
+  unitContract,
   type MallLevelId,
   type PlanRect,
   type ShopUnitSlot,
@@ -43,23 +45,18 @@ type Builder = MallBuilder<MallMaterialKey>;
 const H = MALL_STOREY.height;
 const SLAB = MALL_STOREY.slab;
 /** The dropped ceiling over galleries and in the units, above each floor. */
-export const CEILING = H - SLAB - 0.4;
+export const CEILING = MALL_FRONT.clearHeight;
 /** Where the glass of a shop front stops and the fascia begins. */
-const FASCIA_FROM = 3.4;
+const FASCIA_FROM = MALL_FRONT.glazingTo;
 /** The sign band over each shop front: where a brand's name goes. */
-const SIGN_BAND = 0.8;
+const SIGN_BAND = MALL_FRONT.signBand;
 const FINISH = 0.02;
 
 const PUBLIC_LEVELS: readonly MallLevelId[] = ['g', 'l1', 'l2'];
 
 /** The rectangle a unit occupies on plan. */
 export function unitRect(unit: ShopUnitSlot): PlanRect {
-  if (unit.category === 'supermarket' || unit.id.endsWith('anchor')) {
-    return { x0: unit.x0, x1: unit.x1, z0: MALL_FOOTPRINT.z0, z1: MALL_FOOTPRINT.z1 };
-  }
-  return unit.side === 'south'
-    ? { x0: unit.x0, x1: unit.x1, z0: MALL_FOOTPRINT.z0, z1: -SHOPFRONT_Z }
-    : { x0: unit.x0, x1: unit.x1, z0: SHOPFRONT_Z, z1: MALL_FOOTPRINT.z1 };
+  return unitContract(unit).plan;
 }
 
 /** Everything on a level that is not the public mall: units, the core, the closed service fronts. */
@@ -311,7 +308,7 @@ function shopFront(
   }
   const glassFrom = from + 0.35;
   const glassTo = to - 0.35;
-  const door = Math.min(2.6, width * 0.35);
+  const door = Math.min(MALL_FRONT.doorWidth, width * 0.35);
   const mid = (from + to) / 2;
   put('glass', glassFrom, y + 0.08, -0.02, mid - door / 2, y + FASCIA_FROM, 0.0);
   put('glass', mid + door / 2, y + 0.08, -0.02, glassTo, y + FASCIA_FROM, 0.0);
@@ -369,7 +366,7 @@ function units(b: Builder): void {
   for (const unit of MALL_UNITS) {
     const y = mallLevelY(unit.level);
     const r = unitRect(unit);
-    if (r.z1 - r.z0 > 30) {
+    if (unit.side === 'east') {
       /* An anchor: its front faces west onto the lift lobby. */
       shopFront(b, y, 'z', r.x0, -SHOPFRONT_Z, SHOPFRONT_Z, -1);
       b.span('plaster', r.x0 - 0.2, y, r.z0, r.x0, y + H - SLAB, -SHOPFRONT_Z);

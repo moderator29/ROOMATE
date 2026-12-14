@@ -823,33 +823,46 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 ## Lane 20 — The mall (owner: Lane 20, cloud A; 14 December 2026, late night)
 
 Design: `docs/design/MALL.md`. Harness: `apps/client/mall.html` (`?view=`, `?hour=`,
-`?panel=off`). Screens: `docs/screens/mall/`.
+`?panel=off`). Screens: `docs/screens/mall/`. The mall is the inside of Glasswharf.
 
-- [x] **MALL.md** — Implemented. Research, references, plan, moving parts, budget,
-      Lane 9's study folded in.
-- [x] **Layout data** (`packages/content/src/mall/`) — Tested
-      (`packages/content/src/mall/mall.test.ts`).
-- [x] **Escalator and lift rules** (`packages/sim/src/mall/`, pure) — Tested
-      (`packages/sim/src/mall/mall.test.ts`).
-- [x] **Shell: entrances, three-floor atrium, galleries, bridges, balustrades,
-      skylight, escalators moving, lifts riding P1 to 2 with doors and indicators** —
-      Tested (`apps/client/src/world/mall/plan.test.ts`; screenshots
-      `docs/screens/mall/*`).
-- [ ] **Shop units filled with Lane 11's brands** (signs, fit-outs, stock, tills
-      through the wallet) — Not started; blocked on Lane 11's brand bible for names.
-- [ ] **Food court and cinema lobby** — Not started.
-- [ ] **Services**: toilets inside, information desk, directory totems, hanging
-      signs, level plates, bins, wet-floor signs, ATMs, lockers, CCTV, extinguishers —
+Done:
+
+- [x] **MALL.md**, layout data, pure escalator and lift rules — Tested
+      (`packages/content/src/mall/mall.test.ts`, `packages/sim/src/mall/mall.test.ts`).
+- [x] **Shell**: entrances, three-floor atrium, galleries, bridges, balustrades,
+      skylight, moving escalators, lifts P1 to 2 — Tested (`plan.test.ts`;
+      `docs/screens/mall/*`). Merged into `claude/cloud-a-city`.
+- [x] **1. Unit-slot contract for Lane 11** (`content/mall/units.ts`, MALL.md §9),
+      tenants placed from Lane 11's plan, name reconciled to Glasswharf — Tested
+      (`mall.test.ts`, "Glasswharf tenants").
+
+Queue, in order:
+
+- [ ] **2. Shop units dressed** with their tenants (signs through Lane 11's
+      pipeline, frame finish, fit-out by category) or shuttered with Glasswharf's
+      hoarding; browse and buy through the wallet — In progress.
+- [ ] **3. Rideable lifts and escalators on the one shared lift system** (Lane 10's
+      kit plus `world/building/liftCar.ts`, `content/building/lift.ts`): call, doors,
+      panel, moving car, chime, the right floor, NPCs riding; the player rides the
+      escalators — Not started; the motion rules to fold in are written up for Lane 10.
+- [ ] **4. Food court** with Lane 11's Forkyard and its seating; in-house food-court
+      table and chair set, queue posts with belts — Not started.
+- [ ] **5. Cinema lobby** for Quiet Please; in-house box-office counter — Not started.
+- [ ] **6. Toilets, security office, directory and wayfinding**: in-house directory
+      totem and hanging signs on Lane 25's pictograms, no English-only text —
       Not started.
-- [ ] **People**: security, cleaners, desk clerk, shop staff, customers via Lane 1's
-      people-in-a-place system — Not started; blocked on Lane 1.
-- [ ] **Parking link** to Lane 10's car park from the P1 lobby — In progress (lobby
-      and lifts built; car park is Lane 10's).
-- [ ] **Placed in Tower Quay and registered** in Lane 15's registry — Blocked on
-      Lane 11 / Lane 2 placing the plaza complex (no Tower Quay place yet).
-- [ ] **Needs improvement:** foliage is lumps, not leaf cards (owner Lane 28's
-      planting kit); light is not baked (owner Lane 23, R-41); the outside of the
-      west glass is a stand-in plaza (owner Lane 11).
+- [ ] **7. Planting, bins, benches**: Cloud D's approved CC0 calathea, fern and pachira
+      (with LODs) and wet-floor sign from `assets/gallery/register.json`, logged in
+      `ASSETS.csv`, replacing the toy trees; in-house bench with a back and
+      waste and recycling bins — Not started; waiting for the register to merge.
+- [ ] **8. P1 car-park link** with Lane 10's car park — In progress (lobby and lifts
+      built).
+- [ ] **9. People**: security, cleaners, desk host, shop staff, shoppers (Lane 1's
+      people-in-a-place) — Not started; blocked on Lane 1.
+- [ ] **10. Placed in Tower Quay and registered** in Lane 15's registry — Blocked on
+      Lane 2 / Lane 11 placing Glasswharf.
+- [ ] **Needs improvement:** light not baked (Lane 23, R-41); the outside of the west
+      glass is a stand-in plaza (Lane 11).
 
 ## Lane 15 — Map and navigation (owner: Lane 15; survey 14 Dec 2026, late night)
 

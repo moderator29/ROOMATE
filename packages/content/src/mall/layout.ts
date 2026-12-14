@@ -1,5 +1,5 @@
 /**
- * Quay Galleria: the plan of the mall inside Lane 11's plaza complex in
+ * Glasswharf: the plan of the mall inside Lane 11's plaza complex in
  * Tower Quay. The drawing is in `docs/design/MALL.md` §3.
  *
  * Origin at the centre of the ground floor. x runs west to east along the
@@ -14,13 +14,14 @@ import type {
   MallEntrance,
   MallLevel,
   MallLevelId,
-  MallSide,
   PlanRect,
-  ShopUnitSlot,
-  UnitCategory,
 } from './types.js';
 
-export const MALL_NAME = 'Quay Galleria';
+/**
+ * The mall is the inside of Glasswharf, Lane 11's plaza complex
+ * (`docs/design/PLAZA-COMPLEX.md`): one name for the building, inside and out.
+ */
+export const MALL_NAME = 'Glasswharf';
 
 /** The levels, lowest first. */
 export const MALL_LEVELS: readonly MallLevel[] = [
@@ -118,103 +119,6 @@ export const SERVICE_CORE: PlanRect = {
   z0: SHOPFRONT_Z,
   z1: MALL_FOOTPRINT.z1,
 };
-
-/** Frontage of a standard unit. */
-const UNIT = 7.5;
-const UNITS_FROM = -30;
-const UNITS_PER_ROW = 8;
-
-/** What each run of units is laid out for, west to east. */
-const ROW_CATEGORIES: Readonly<
-  Record<'g' | 'l1' | 'l2', Readonly<Record<MallSide, readonly UnitCategory[]>>>
-> = {
-  g: {
-    south: ['phones', 'pharmacy', 'cafe', 'service', 'service', 'beauty', 'shoes', 'books'],
-    north: [
-      'service',
-      'fashion',
-      'fashion',
-      'electronics',
-      'electronics',
-      'sportswear',
-      'cafe',
-      'beauty',
-    ],
-  },
-  l1: {
-    south: ['fashion', 'fashion', 'shoes', 'sportswear', 'home', 'home', 'books', 'phones'],
-    north: [
-      'service',
-      'beauty',
-      'fashion',
-      'sportswear',
-      'electronics',
-      'fashion',
-      'shoes',
-      'cafe',
-    ],
-  },
-  l2: {
-    south: [
-      'cinema',
-      'cinema',
-      'fashion',
-      'beauty',
-      'cafe',
-      'food-counter',
-      'food-counter',
-      'food-counter',
-    ],
-    north: [
-      'service',
-      'books',
-      'phones',
-      'home',
-      'food-counter',
-      'food-counter',
-      'food-counter',
-      'food-counter',
-    ],
-  },
-};
-
-function unitRow(level: 'g' | 'l1' | 'l2', side: MallSide): ShopUnitSlot[] {
-  const categories = ROW_CATEGORIES[level][side];
-  const row: ShopUnitSlot[] = [];
-  for (let index = 0; index < UNITS_PER_ROW; index += 1) {
-    const category = categories[index] ?? 'service';
-    /* The core and the south passage are not lettable. */
-    if (category === 'service') continue;
-    const x0 = UNITS_FROM + UNIT * index;
-    row.push({
-      id: `${level}-${side}-${index + 1}`,
-      level,
-      side,
-      x0,
-      x1: x0 + UNIT,
-      category,
-      brandId: null,
-    });
-  }
-  return row;
-}
-
-/** The two anchors at the east end, full depth, and the units along the galleries. */
-export const MALL_UNITS: readonly ShopUnitSlot[] = [
-  ...(['g', 'l1', 'l2'] as const).flatMap((level) =>
-    [unitRow(level, 'south'), unitRow(level, 'north')].flat(),
-  ),
-  {
-    id: 'g-anchor',
-    level: 'g',
-    side: 'north',
-    x0: 30,
-    x1: 40,
-    category: 'supermarket',
-    brandId: null,
-  },
-  { id: 'l1-anchor', level: 'l1', side: 'north', x0: 30, x1: 40, category: 'home', brandId: null },
-];
 
 /** Raised planters down the ground-floor spine, each with a tree. */
 export const ATRIUM_PLANTERS: readonly PlanRect[] = [

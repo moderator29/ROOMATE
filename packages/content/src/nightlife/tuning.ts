@@ -58,6 +58,15 @@ export const NIGHT_TICKETS = {
   /** Most tickets one player can hold for one night. */
   perPlayer: 1,
   /**
+   * The share of every night's allocation the city never buys: it is held
+   * for players, so a night only sells out when players have bought it up.
+   * Ruling, 14 December: the first night out must be buyable at any hour
+   * before its doors (day 1 included), and the city getting there first
+   * had sold a headline night out from under a player in their first
+   * evening.
+   */
+  playerReserve: 0.06,
+  /**
    * On a headline night the city buys faster: fast enough to sell out, but
    * only in about the last three sim hours before the doors (ruling, 14
    * December), so move-in Friday's headline night is still buyable that
@@ -100,7 +109,7 @@ export const NIGHT_LINES = {
   group: 'Group too big. Pick your best friends.',
   wobbly: 'You look tired. Water is on us. Come back tomorrow.',
   ticketOnly: 'Ticket only tonight. The band insisted.',
-  soldOut: 'Sold out. The city got there first.',
+  soldOut: 'Sold out. Every last ticket has gone.',
   past: 'That night has been and gone.',
   notOnSale: 'Not on sale yet. Check back nearer the night.',
   holding: 'You already have a ticket for this one.',

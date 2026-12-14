@@ -2634,3 +2634,17 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+## 14 December 2026, late night: the first night out is always buyable (Lane 13)
+
+- **The city never buys the players' share: `NIGHT_TICKETS.playerReserve` (6% of every
+  allocation).**
+  - What: `ticketsSoldToCity` caps the city's share at `1 - playerReserve`, so a night sells
+    out only when players have bought the reserve. Supersedes the "last three sim hours"
+    entry above for headline nights.
+  - Why: the phone's Tonight card answered "Sold out" on day 1. Cause: the headline boost
+    let the city's curve reach the whole allocation in a headline night's last three sim
+    hours, and day 1's ticketed night (Big Room, 20:00) is a headline night, so a player
+    opening the phone after 17:00 on move-in day found it gone. Held by
+    `night.test.ts` ("lets a player on move-in day buy every ticketed night, at any hour
+    before its doors").

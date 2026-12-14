@@ -1,0 +1,70 @@
+{
+  "id": "ph-metal-trash-can",
+  "file": "assets/gallery/candidates/ph-metal-trash-can/ph-metal-trash-can.glb",
+  "bytes": 1136752,
+  "triangles": 13960,
+  "vertices": 9282,
+  "meshes": 8,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "metal_trash_can_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 131224
+    },
+    {
+      "name": "metal_trash_can_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63164
+    },
+    {
+      "name": "metal_trash_can_metal-metal_trash_can_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 93730
+    },
+    {
+      "name": "metal_trash_can_rust_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 243546
+    },
+    {
+      "name": "metal_trash_can_rust_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 139276
+    },
+    {
+      "name": "metal_trash_can_rust_metal-metal_trash_can_rust_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 80936
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    1.778,
+    0.906,
+    0.556
+  ],
+  "min": [
+    -0.953,
+    0,
+    -0.278
+  ],
+  "max": [
+    0.825,
+    0.906,
+    0.278
+  ]
+}

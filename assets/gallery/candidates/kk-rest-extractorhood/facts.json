@@ -1,0 +1,35 @@
+{
+  "id": "kk-rest-extractorhood",
+  "file": "assets/gallery/candidates/kk-rest-extractorhood/kk-rest-extractorhood.glb",
+  "bytes": 21408,
+  "triangles": 204,
+  "vertices": 334,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    2,
+    2,
+    1.609
+  ],
+  "min": [
+    -1,
+    2,
+    0
+  ],
+  "max": [
+    1,
+    4,
+    1.609
+  ]
+}

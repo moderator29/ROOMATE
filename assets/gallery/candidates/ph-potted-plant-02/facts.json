@@ -1,0 +1,70 @@
+{
+  "id": "ph-potted-plant-02",
+  "file": "assets/gallery/candidates/ph-potted-plant-02/ph-potted-plant-02.glb",
+  "bytes": 2226276,
+  "triangles": 69806,
+  "vertices": 44794,
+  "meshes": 3,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "potted_plant_02_pot_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50344
+    },
+    {
+      "name": "potted_plant_02_pot_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70548
+    },
+    {
+      "name": "potted_plant_02_pot_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55442
+    },
+    {
+      "name": "potted_plant_02_leaves_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60162
+    },
+    {
+      "name": "potted_plant_02_leaves_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86204
+    },
+    {
+      "name": "potted_plant_02_leaves_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46932
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.701,
+    0.841,
+    0.657
+  ],
+  "min": [
+    -0.397,
+    0,
+    -0.42
+  ],
+  "max": [
+    0.304,
+    0.841,
+    0.237
+  ]
+}

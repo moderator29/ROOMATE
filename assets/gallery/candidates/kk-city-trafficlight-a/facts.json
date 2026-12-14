@@ -1,0 +1,35 @@
+{
+  "id": "kk-city-trafficlight-a",
+  "file": "assets/gallery/candidates/kk-city-trafficlight-a/kk-city-trafficlight-a.glb",
+  "bytes": 40068,
+  "triangles": 508,
+  "vertices": 863,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.174,
+    0.729,
+    0.151
+  ],
+  "min": [
+    -0.135,
+    0,
+    -0.04
+  ],
+  "max": [
+    0.04,
+    0.729,
+    0.111
+  ]
+}

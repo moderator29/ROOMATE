@@ -1,0 +1,35 @@
+{
+  "id": "kk-rest-food-burger",
+  "file": "assets/gallery/candidates/kk-rest-food-burger/kk-rest-food-burger.glb",
+  "bytes": 71896,
+  "triangles": 1622,
+  "vertices": 1643,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.95,
+    0.857,
+    0.95
+  ],
+  "min": [
+    -0.475,
+    0,
+    -0.475
+  ],
+  "max": [
+    0.475,
+    0.857,
+    0.475
+  ]
+}

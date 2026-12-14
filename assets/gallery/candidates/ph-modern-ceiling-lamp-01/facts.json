@@ -1,0 +1,49 @@
+{
+  "id": "ph-modern-ceiling-lamp-01",
+  "file": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
+  "bytes": 265972,
+  "triangles": 5602,
+  "vertices": 3538,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "modern_ceiling_lamp_01_gl_normal",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39036
+    },
+    {
+      "name": "modern_ceiling_lamp_01_basecolor",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 30308
+    },
+    {
+      "name": "modern_ceiling_lamp_01_metallic-modern_ceiling_lamp_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46276
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.432,
+    0.952,
+    0.432
+  ],
+  "min": [
+    -0.216,
+    0.221,
+    -0.214
+  ],
+  "max": [
+    0.216,
+    1.173,
+    0.217
+  ]
+}

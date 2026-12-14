@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-asphalt-02",
+  "file": "assets/gallery/candidates/ph-mat-asphalt-02/ph-mat-asphalt-02.glb",
+  "bytes": 1077552,
+  "kind": "material",
+  "source": "asphalt_02",
+  "creator": "Rob Tuytel",
+  "tileMetres": 3.000000238418579,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

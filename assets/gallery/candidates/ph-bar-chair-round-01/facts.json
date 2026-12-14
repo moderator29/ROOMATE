@@ -1,0 +1,49 @@
+{
+  "id": "ph-bar-chair-round-01",
+  "file": "assets/gallery/candidates/ph-bar-chair-round-01/ph-bar-chair-round-01.glb",
+  "bytes": 1272800,
+  "triangles": 14373,
+  "vertices": 29091,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "bar_chair_round_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48680
+    },
+    {
+      "name": "bar_chair_round_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86166
+    },
+    {
+      "name": "bar_chair_round_01_metal-bar_chair_round_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 118788
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.483,
+    0.751,
+    0.486
+  ],
+  "min": [
+    -0.229,
+    0,
+    -0.244
+  ],
+  "max": [
+    0.254,
+    0.751,
+    0.242
+  ]
+}

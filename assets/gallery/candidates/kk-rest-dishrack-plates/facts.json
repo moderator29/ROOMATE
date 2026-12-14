@@ -1,0 +1,35 @@
+{
+  "id": "kk-rest-dishrack-plates",
+  "file": "assets/gallery/candidates/kk-rest-dishrack-plates/kk-rest-dishrack-plates.glb",
+  "bytes": 47496,
+  "triangles": 880,
+  "vertices": 1020,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    1.2,
+    1.095,
+    1.2
+  ],
+  "min": [
+    -0.6,
+    0,
+    -0.6
+  ],
+  "max": [
+    0.6,
+    1.095,
+    0.6
+  ]
+}

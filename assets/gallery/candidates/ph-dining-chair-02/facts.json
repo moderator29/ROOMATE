@@ -1,0 +1,49 @@
+{
+  "id": "ph-dining-chair-02",
+  "file": "assets/gallery/candidates/ph-dining-chair-02/ph-dining-chair-02.glb",
+  "bytes": 696924,
+  "triangles": 22013,
+  "vertices": 12891,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "dining_chair_02_nor_gl.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52568
+    },
+    {
+      "name": "dining_chair_02_diff.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32168
+    },
+    {
+      "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 65640
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.434,
+    0.973,
+    0.576
+  ],
+  "min": [
+    -0.217,
+    0.001,
+    -0.331
+  ],
+  "max": [
+    0.217,
+    0.975,
+    0.245
+  ]
+}

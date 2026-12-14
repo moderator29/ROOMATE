@@ -1,0 +1,63 @@
+{
+  "id": "ph-ceiling-fan",
+  "file": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
+  "bytes": 614040,
+  "triangles": 16356,
+  "vertices": 11153,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "ceiling_fan_emissive",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 4860
+    },
+    {
+      "name": "ceiling_fan_spec",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 3824
+    },
+    {
+      "name": "ceiling_fan_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44484
+    },
+    {
+      "name": "ceiling_fan_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33858
+    },
+    {
+      "name": "ceiling_fan_metal-ceiling_fan_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68862
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    1.463,
+    0.516,
+    1.463
+  ],
+  "min": [
+    -0.732,
+    -0.516,
+    -0.731
+  ],
+  "max": [
+    0.731,
+    0,
+    0.732
+  ]
+}

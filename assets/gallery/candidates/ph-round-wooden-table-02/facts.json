@@ -1,0 +1,49 @@
+{
+  "id": "ph-round-wooden-table-02",
+  "file": "assets/gallery/candidates/ph-round-wooden-table-02/ph-round-wooden-table-02.glb",
+  "bytes": 331124,
+  "triangles": 4254,
+  "vertices": 3434,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "round_wooden_table_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71914
+    },
+    {
+      "name": "round_wooden_table_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39488
+    },
+    {
+      "name": "round_wooden_table_02_metal-round_wooden_table_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82334
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.796,
+    0.746,
+    0.796
+  ],
+  "min": [
+    -0.398,
+    0,
+    -0.398
+  ],
+  "max": [
+    0.398,
+    0.746,
+    0.398
+  ]
+}

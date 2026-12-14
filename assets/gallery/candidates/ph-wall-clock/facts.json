@@ -1,0 +1,56 @@
+{
+  "id": "ph-wall-clock",
+  "file": "assets/gallery/candidates/ph-wall-clock/ph-wall-clock.glb",
+  "bytes": 269596,
+  "triangles": 3658,
+  "vertices": 3452,
+  "meshes": 4,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "wall_clock_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19762
+    },
+    {
+      "name": "wall_clock_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34774
+    },
+    {
+      "name": "wall_clock_metal-wall_clock_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46430
+    },
+    {
+      "name": "wall_clock_glass_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 31000
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.32,
+    0.32,
+    0.047
+  ],
+  "min": [
+    -0.16,
+    -0.16,
+    0
+  ],
+  "max": [
+    0.16,
+    0.16,
+    0.047
+  ]
+}

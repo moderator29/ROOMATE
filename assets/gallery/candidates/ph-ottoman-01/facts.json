@@ -1,0 +1,49 @@
+{
+  "id": "ph-ottoman-01",
+  "file": "assets/gallery/candidates/ph-ottoman-01/ph-ottoman-01.glb",
+  "bytes": 395232,
+  "triangles": 4240,
+  "vertices": 2805,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "Ottoman_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 156100
+    },
+    {
+      "name": "Ottoman_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56216
+    },
+    {
+      "name": "Ottoman_01_metallic-Ottoman_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 65798
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.885,
+    0.624,
+    0.621
+  ],
+  "min": [
+    -0.44,
+    0,
+    -0.31
+  ],
+  "max": [
+    0.444,
+    0.624,
+    0.311
+  ]
+}

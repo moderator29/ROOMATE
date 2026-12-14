@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-brick-wall-006",
+  "file": "assets/gallery/candidates/ph-mat-brick-wall-006/ph-mat-brick-wall-006.glb",
+  "bytes": 742020,
+  "kind": "material",
+  "source": "brick_wall_006",
+  "creator": "Jan Burghardt",
+  "tileMetres": 3,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

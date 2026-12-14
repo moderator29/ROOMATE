@@ -1,0 +1,35 @@
+{
+  "id": "kk-city-trash-a",
+  "file": "assets/gallery/candidates/kk-city-trash-a/kk-city-trash-a.glb",
+  "bytes": 9988,
+  "triangles": 18,
+  "vertices": 16,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.127,
+    0.052,
+    0.133
+  ],
+  "min": [
+    -0.06,
+    0,
+    -0.067
+  ],
+  "max": [
+    0.067,
+    0.052,
+    0.067
+  ]
+}

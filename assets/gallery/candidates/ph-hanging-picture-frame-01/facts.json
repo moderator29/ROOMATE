@@ -1,0 +1,63 @@
+{
+  "id": "ph-hanging-picture-frame-01",
+  "file": "assets/gallery/candidates/ph-hanging-picture-frame-01/ph-hanging-picture-frame-01.glb",
+  "bytes": 169888,
+  "triangles": 2586,
+  "vertices": 2217,
+  "meshes": 1,
+  "materials": 3,
+  "textures": [
+    {
+      "name": "hanging_picture_frame_01_artwork_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1964
+    },
+    {
+      "name": "hanging_picture_frame_01_diff-hanging_picture_frame_01_opacity",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 26650
+    },
+    {
+      "name": "hanging_picture_frame_01_metallic-hanging_picture_frame_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 25912
+    },
+    {
+      "name": "hanging_picture_frame_01_artwork_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 12460
+    },
+    {
+      "name": "hanging_picture_frame_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 12466
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.594,
+    0.841,
+    0.016
+  ],
+  "min": [
+    -0.297,
+    -0.42,
+    0
+  ],
+  "max": [
+    0.297,
+    0.42,
+    0.016
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "kk-city-watertower",
+  "file": "assets/gallery/candidates/kk-city-watertower/kk-city-watertower.glb",
+  "bytes": 17664,
+  "triangles": 146,
+  "vertices": 231,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.499,
+    0.67,
+    0.499
+  ],
+  "min": [
+    -0.249,
+    0,
+    -0.249
+  ],
+  "max": [
+    0.249,
+    0.67,
+    0.249
+  ]
+}

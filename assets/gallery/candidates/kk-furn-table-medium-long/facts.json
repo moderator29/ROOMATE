@@ -1,0 +1,35 @@
+{
+  "id": "kk-furn-table-medium-long",
+  "file": "assets/gallery/candidates/kk-furn-table-medium-long/kk-furn-table-medium-long.glb",
+  "bytes": 17232,
+  "triangles": 168,
+  "vertices": 260,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    3,
+    1,
+    2
+  ],
+  "min": [
+    -1.5,
+    0,
+    -1
+  ],
+  "max": [
+    1.5,
+    1,
+    1
+  ]
+}

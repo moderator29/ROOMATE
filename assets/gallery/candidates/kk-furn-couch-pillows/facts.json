@@ -1,0 +1,35 @@
+{
+  "id": "kk-furn-couch-pillows",
+  "file": "assets/gallery/candidates/kk-furn-couch-pillows/kk-furn-couch-pillows.glb",
+  "bytes": 35584,
+  "triangles": 808,
+  "vertices": 712,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    3,
+    1.224,
+    1.6
+  ],
+  "min": [
+    -1.5,
+    0,
+    -0.75
+  ],
+  "max": [
+    1.5,
+    1.224,
+    0.85
+  ]
+}

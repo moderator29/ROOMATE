@@ -1,0 +1,49 @@
+{
+  "id": "ph-security-camera-01",
+  "file": "assets/gallery/candidates/ph-security-camera-01/ph-security-camera-01.glb",
+  "bytes": 545108,
+  "triangles": 13571,
+  "vertices": 9544,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "security_camera_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34770
+    },
+    {
+      "name": "security_camera_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70774
+    },
+    {
+      "name": "security_camera_01_metal-security_camera_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 49930
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.17,
+    0.286,
+    0.554
+  ],
+  "min": [
+    -0.085,
+    -0.025,
+    -0.303
+  ],
+  "max": [
+    0.085,
+    0.261,
+    0.25
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "ph-metal-office-desk",
+  "file": "assets/gallery/candidates/ph-metal-office-desk/ph-metal-office-desk.glb",
+  "bytes": 361560,
+  "triangles": 6898,
+  "vertices": 6070,
+  "meshes": 9,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "metal_office_desk_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 17364
+    },
+    {
+      "name": "metal_office_desk_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37590
+    },
+    {
+      "name": "metal_office_desk_metal-metal_office_desk_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 78176
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    2,
+    0.788,
+    0.947
+  ],
+  "min": [
+    -1,
+    0,
+    -0.469
+  ],
+  "max": [
+    1,
+    0.788,
+    0.478
+  ]
+}

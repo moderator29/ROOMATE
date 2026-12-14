@@ -1,0 +1,70 @@
+{
+  "id": "ph-standing-chalkboard-01",
+  "file": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
+  "bytes": 327704,
+  "triangles": 2372,
+  "vertices": 2684,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "standing_chalkboard_01_frame_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37874
+    },
+    {
+      "name": "standing_chalkboard_01_frame_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53482
+    },
+    {
+      "name": "standing_chalkboard_01_frame_metal-standing_chalkboard_01_frame_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71266
+    },
+    {
+      "name": "standing_chalkboard_01_board_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 20584
+    },
+    {
+      "name": "standing_chalkboard_01_board_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8258
+    },
+    {
+      "name": "standing_chalkboard_01_board_metal-standing_chalkboard_01_board_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32652
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.92,
+    1.509,
+    0.759
+  ],
+  "min": [
+    -0.446,
+    0,
+    -0.379
+  ],
+  "max": [
+    0.473,
+    1.509,
+    0.379
+  ]
+}

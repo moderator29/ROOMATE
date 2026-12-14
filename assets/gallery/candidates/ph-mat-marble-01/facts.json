@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-marble-01",
+  "file": "assets/gallery/candidates/ph-mat-marble-01/ph-mat-marble-01.glb",
+  "bytes": 176192,
+  "kind": "material",
+  "source": "marble_01",
+  "creator": "Rob Tuytel",
+  "tileMetres": 1.5,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

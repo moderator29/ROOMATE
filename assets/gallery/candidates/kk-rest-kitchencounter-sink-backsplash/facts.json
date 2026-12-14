@@ -1,0 +1,35 @@
+{
+  "id": "kk-rest-kitchencounter-sink-backsplash",
+  "file": "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/kk-rest-kitchencounter-sink-backsplash.glb",
+  "bytes": 39436,
+  "triangles": 686,
+  "vertices": 806,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    2,
+    1.802,
+    2.042
+  ],
+  "min": [
+    -1,
+    0,
+    -1
+  ],
+  "max": [
+    1,
+    1.802,
+    1.042
+  ]
+}

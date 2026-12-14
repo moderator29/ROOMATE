@@ -1,0 +1,49 @@
+{
+  "id": "ph-water-manhole-cover",
+  "file": "assets/gallery/candidates/ph-water-manhole-cover/ph-water-manhole-cover.glb",
+  "bytes": 538324,
+  "triangles": 6301,
+  "vertices": 5141,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "water_manhole_cover_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 218576
+    },
+    {
+      "name": "water_manhole_cover_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33482
+    },
+    {
+      "name": "water_manhole_cover_metal-water_manhole_cover_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81256
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.691,
+    0.068,
+    0.691
+  ],
+  "min": [
+    -0.345,
+    -0.029,
+    -0.345
+  ],
+  "max": [
+    0.345,
+    0.039,
+    0.345
+  ]
+}

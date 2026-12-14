@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-synthetic-wood",
+  "file": "assets/gallery/candidates/ph-mat-synthetic-wood/ph-mat-synthetic-wood.glb",
+  "bytes": 227720,
+  "kind": "material",
+  "source": "synthetic_wood",
+  "creator": "Dario Barresi, Charlotte Baglioni",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "ph-barbershopchair-01",
+  "file": "assets/gallery/candidates/ph-barbershopchair-01/ph-barbershopchair-01.glb",
+  "bytes": 594756,
+  "triangles": 4280,
+  "vertices": 7587,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "BarberShopChair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 122924
+    },
+    {
+      "name": "BarberShopChair_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 90450
+    },
+    {
+      "name": "BarberShopChair_01_arm.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 110972
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.757,
+    1.489,
+    1.328
+  ],
+  "min": [
+    -0.394,
+    0,
+    -0.442
+  ],
+  "max": [
+    0.363,
+    1.489,
+    0.886
+  ]
+}

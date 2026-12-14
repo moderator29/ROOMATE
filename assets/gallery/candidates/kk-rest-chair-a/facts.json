@@ -1,0 +1,35 @@
+{
+  "id": "kk-rest-chair-a",
+  "file": "assets/gallery/candidates/kk-rest-chair-a/kk-rest-chair-a.glb",
+  "bytes": 26448,
+  "triangles": 428,
+  "vertices": 447,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.75,
+    1.208,
+    0.796
+  ],
+  "min": [
+    -0.375,
+    0,
+    -0.421
+  ],
+  "max": [
+    0.375,
+    1.208,
+    0.375
+  ]
+}

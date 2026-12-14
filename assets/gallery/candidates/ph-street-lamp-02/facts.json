@@ -1,0 +1,49 @@
+{
+  "id": "ph-street-lamp-02",
+  "file": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
+  "bytes": 695040,
+  "triangles": 20338,
+  "vertices": 12752,
+  "meshes": 1,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "street_lamp_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 34998
+    },
+    {
+      "name": "street_lamp_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28218
+    },
+    {
+      "name": "street_lamp_02_metal-street_lamp_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 98312
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.386,
+    1.675,
+    0.807
+  ],
+  "min": [
+    -0.193,
+    -0.395,
+    0
+  ],
+  "max": [
+    0.193,
+    1.28,
+    0.807
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-concrete-pavement",
+  "file": "assets/gallery/candidates/ph-mat-concrete-pavement/ph-mat-concrete-pavement.glb",
+  "bytes": 787636,
+  "kind": "material",
+  "source": "concrete_pavement",
+  "creator": "Charlotte Baglioni",
+  "tileMetres": 1.8000000715255737,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

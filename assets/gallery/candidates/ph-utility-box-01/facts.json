@@ -1,0 +1,49 @@
+{
+  "id": "ph-utility-box-01",
+  "file": "assets/gallery/candidates/ph-utility-box-01/ph-utility-box-01.glb",
+  "bytes": 326900,
+  "triangles": 4404,
+  "vertices": 3629,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "utility_box_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44598
+    },
+    {
+      "name": "utility_box_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56312
+    },
+    {
+      "name": "utility_box_01_metal-utility_box_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81514
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.52,
+    1.12,
+    0.432
+  ],
+  "min": [
+    -0.26,
+    0,
+    -0.21
+  ],
+  "max": [
+    0.26,
+    1.12,
+    0.222
+  ]
+}

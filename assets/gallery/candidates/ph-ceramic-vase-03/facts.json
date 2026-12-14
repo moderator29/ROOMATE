@@ -1,0 +1,49 @@
+{
+  "id": "ph-ceramic-vase-03",
+  "file": "assets/gallery/candidates/ph-ceramic-vase-03/ph-ceramic-vase-03.glb",
+  "bytes": 538244,
+  "triangles": 11136,
+  "vertices": 7263,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "ceramic_vase_03_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 101628
+    },
+    {
+      "name": "ceramic_vase_03_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 54222
+    },
+    {
+      "name": "ceramic_vase_03_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81226
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.112,
+    0.414,
+    0.112
+  ],
+  "min": [
+    -0.056,
+    0,
+    -0.056
+  ],
+  "max": [
+    0.056,
+    0.414,
+    0.056
+  ]
+}

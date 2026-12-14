@@ -1,0 +1,49 @@
+{
+  "id": "ph-mid-century-lounge-chair",
+  "file": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
+  "bytes": 416480,
+  "triangles": 6148,
+  "vertices": 4203,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "mid_century_lounge_chair_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81200
+    },
+    {
+      "name": "mid_century_lounge_chair_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 82588
+    },
+    {
+      "name": "mid_century_lounge_chair_metal-mid_century_lounge_chair_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 79310
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    1.009,
+    1.169,
+    1.19
+  ],
+  "min": [
+    -0.504,
+    0,
+    -0.661
+  ],
+  "max": [
+    0.504,
+    1.169,
+    0.529
+  ]
+}

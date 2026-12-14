@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-white-rough-plaster",
+  "file": "assets/gallery/candidates/ph-mat-white-rough-plaster/ph-mat-white-rough-plaster.glb",
+  "bytes": 701316,
+  "kind": "material",
+  "source": "white_rough_plaster",
+  "creator": "Rob Tuytel",
+  "tileMetres": 1,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

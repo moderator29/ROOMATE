@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-pavement-03",
+  "file": "assets/gallery/candidates/ph-mat-pavement-03/ph-mat-pavement-03.glb",
+  "bytes": 995556,
+  "kind": "material",
+  "source": "pavement_03",
+  "creator": "Dario Barresi, Charlotte Baglioni",
+  "tileMetres": 1.9999996423721313,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

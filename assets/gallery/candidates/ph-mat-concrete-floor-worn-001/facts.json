@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-concrete-floor-worn-001",
+  "file": "assets/gallery/candidates/ph-mat-concrete-floor-worn-001/ph-mat-concrete-floor-worn-001.glb",
+  "bytes": 239744,
+  "kind": "material",
+  "source": "concrete_floor_worn_001",
+  "creator": "Dimitrios Savva, Rico Cilliers",
+  "tileMetres": 3,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

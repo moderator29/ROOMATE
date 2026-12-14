@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-clean-asphalt",
+  "file": "assets/gallery/candidates/ph-mat-clean-asphalt/ph-mat-clean-asphalt.glb",
+  "bytes": 432440,
+  "kind": "material",
+  "source": "clean_asphalt",
+  "creator": "Dimitrios Savva",
+  "tileMetres": 2.0999999046325684,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

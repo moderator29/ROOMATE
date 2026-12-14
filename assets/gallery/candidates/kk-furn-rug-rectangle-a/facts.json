@@ -1,0 +1,35 @@
+{
+  "id": "kk-furn-rug-rectangle-a",
+  "file": "assets/gallery/candidates/kk-furn-rug-rectangle-a/kk-furn-rug-rectangle-a.glb",
+  "bytes": 9696,
+  "triangles": 44,
+  "vertices": 48,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    3,
+    0.1,
+    2
+  ],
+  "min": [
+    -1.5,
+    0,
+    -1
+  ],
+  "max": [
+    1.5,
+    0.1,
+    1
+  ]
+}

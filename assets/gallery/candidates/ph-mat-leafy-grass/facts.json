@@ -1,0 +1,16 @@
+{
+  "id": "ph-mat-leafy-grass",
+  "file": "assets/gallery/candidates/ph-mat-leafy-grass/ph-mat-leafy-grass.glb",
+  "bytes": 1148832,
+  "kind": "material",
+  "source": "leafy_grass",
+  "creator": "Charlotte Baglioni",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "maps": [
+    "base colour",
+    "normal (OpenGL)",
+    "AO + roughness + metal"
+  ],
+  "resolution": "1k"
+}

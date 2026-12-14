@@ -1,0 +1,35 @@
+{
+  "id": "kk-city-dumpster",
+  "file": "assets/gallery/candidates/kk-city-dumpster/kk-city-dumpster.glb",
+  "bytes": 17548,
+  "triangles": 126,
+  "vertices": 232,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [
+    0.566,
+    0.317,
+    0.353
+  ],
+  "min": [
+    -0.283,
+    0,
+    -0.176
+  ],
+  "max": [
+    0.283,
+    0.317,
+    0.176
+  ]
+}

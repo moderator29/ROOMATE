@@ -144,6 +144,9 @@ export function HouseScene({
       ? DEFAULT_FOCUS
       : ([interior.width / 2, 0, interior.depth / 2] as const);
   const aim = devPoint() ?? focus ?? fallback;
+  // The kit's cutaway opens the room the focus is in; a still view (the
+  // room preview, a screenshot) has a fixed aim rather than a player.
+  const stillFocus = useMemo(() => ({ current: aim }), [aim]);
   // A caller's zoom wins; `?zoom=` is the dev override behind it.
   const activeZoom = zoom ?? devZoom() ?? 'close';
   const range = distance ?? devNumber('distance') ?? undefined;
@@ -163,7 +166,9 @@ export function HouseScene({
     ];
     const ids = new Set(shown.map((r) => r.id));
     const mug = interior.objects.find((o) => o.kind === 'mug' && ids.has(o.room));
-    const window = interior.objects.find((o) => o.kind === 'window' && ids.has(o.room));
+    const window = interior.objects.find(
+      (o) => (o.kind === 'window' || o.kind === 'glazing') && ids.has(o.room),
+    );
     return {
       centre: mid,
       steamAt: mug ? topOf(mug) : undefined,
@@ -223,7 +228,12 @@ export function HouseScene({
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
       <Suspense fallback={null}>
         <Surround interior={interior} />
-        <Apartment apartment={interior} rooms={rooms} extras={extras} />
+        <Apartment
+          apartment={interior}
+          rooms={rooms}
+          extras={extras}
+          focusRef={focusRef ?? stillFocus}
+        />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}
       </Suspense>

@@ -1,0 +1,37 @@
+{
+  "id": "ph-planter-box-01",
+  "file": "assets/gallery/candidates/ph-planter-box-01/ph-planter-box-01.glb",
+  "bytes": 539816,
+  "triangles": 8094,
+  "vertices": 6313,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "planter_box_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 91984
+    },
+    {
+      "name": "planter_box_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 93186
+    },
+    {
+      "name": "planter_box_01_metal-planter_box_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 102120
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.913, 0.425, 0.414],
+  "min": [-0.457, 0, -0.207],
+  "max": [0.456, 0.425, 0.207]
+}

@@ -67,9 +67,12 @@ const SWAY = `
 `;
 
 /**
- * An ordered dither, so a dissolving wardrobe breaks up into a fine screen
- * of holes rather than going see-through. Transparency would cost a sorted
- * draw call per prop; this costs nothing and reads as more deliberate.
+ * A clean cut-out: a surface in the way is either drawn or gone, with the
+ * edge following the smooth tube below. It used to break up into an ordered
+ * dither, a screen-door of holes that this game, with no temporal
+ * anti-aliasing to blend it, showed as raw static; the founder circled it in
+ * the airport shot on 14 December. Transparency would cost a sorted draw
+ * call per prop; a clean edge costs nothing and never reads as noise.
  */
 const CUTAWAY_FLARE = CUTAWAY.nearFlare.toFixed(3);
 const CUTAWAY_LEAF = CUTAWAY.leafSolid.toFixed(3);
@@ -80,7 +83,7 @@ const CUTAWAY_CLEAR_BY = CUTAWAY.clearBy.toFixed(3);
  * Where a solid surface starts to break up, as a fraction of the tube's
  * radius. It was 0.45, which left the kitchen counter with a hard-edged
  * rectangle of stipple cut out of it near the camera; a smaller number
- * spreads the same dither over three times the distance, so what the player
+ * spreads the same falloff over three times the distance, so what the player
  * sees is a surface thinning out rather than a hole with a border.
  */
 const CUTAWAY_SOLID = '0.12';
@@ -92,16 +95,6 @@ const CUTAWAY_SOLID = '0.12';
  */
 const CUTAWAY_FOREGROUND_END = '0.18';
 const CUTAWAY_MIDGROUND = '0.5';
-
-const DITHER = `
-  float roomateBayer2(vec2 a) {
-    a = floor(a);
-    return fract(a.x / 2.0 + a.y * a.y * 0.75);
-  }
-  float roomateDither(vec2 a) {
-    return (roomateBayer2(a * 0.5) * 0.25 + roomateBayer2(a)) * 1.0667;
-  }
-`;
 
 /**
  * `thin` is the leaf version: no ghost left standing and a hard edge, so a
@@ -136,11 +129,9 @@ const cutBody = (thin: boolean): string => `
           : `gone *= 1.0 - uCutKeep * (1.0 - nearRaccoon) *
                smoothstep(${CUTAWAY_FOREGROUND_END}, ${CUTAWAY_MIDGROUND}, along / max(cutSpan, 0.001));`
       }
-      // A solid surface breaks up into a fine screen of holes; a leaf goes
-      // or stays. The leaf branch had the dither too, so a plant anywhere
-      // near the edge of the tube came out as a stippled green blob — which
-      // is the broken-renderer look the comment above was written to avoid.
-      if (gone > ${thin ? '0.5' : 'mix(roomateDither(gl_FragCoord.xy), 0.5, nearRaccoon)'}) discard;
+      // Drawn or gone, never stippled: the edge is where the smooth tube
+      // crosses one half.
+      if (gone > 0.5) discard;
     }
   }
 `;
@@ -176,8 +167,7 @@ function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boo
        uniform float uCutRadius;
        uniform float uCutFloor;
        uniform float uCutClearance;
-       uniform float uCutKeep;
-       ${DITHER}`,
+       uniform float uCutKeep;`,
     )
     .replace(
       '#include <clipping_planes_fragment>',
@@ -206,8 +196,8 @@ const depthCache = new Map<string, MeshDepthMaterial>();
  *
  * Without it a wardrobe the camera has cleared away still casts its full
  * shadow, and the player stands in the shade of something they cannot see.
- * It carries exactly the same dither as the surface itself, so the shadow
- * breaks up in step with the prop.
+ * It carries exactly the same cut as the surface itself, so the shadow
+ * goes in step with the prop.
  */
 export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
   const key = sway ? 'leaf' : 'solid';

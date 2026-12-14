@@ -47,6 +47,7 @@ import {
   type LifeRig,
 } from '../../scene/motionLife.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
+import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
@@ -64,6 +65,8 @@ export interface NearSlot {
   /** Metres, soles to crown. */
   height: number;
   girth: number;
+  /** A child: drawn with a child's proportions (`youngBody.ts`). */
+  young: boolean;
   tint: Color;
 }
 
@@ -96,6 +99,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const lifeRig = useRef<LifeRig | null>(null);
   const life = useRef(createLifeState(index * CROWD.near.seedStride + CROWD.near.seedOffset));
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
   const still = useRef(1);
@@ -174,6 +178,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       action.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
     }
     mixer.update(delta);
+    applyYoung(youngRig, slot.young ? 1 : 0);
     clipPose.take();
 
     const standing = speed < BODY_FEEL.gaitStart ? 1 : 0;

@@ -1,5 +1,7 @@
 /*
- * The rotate card. Full bleed, night ground, one idea on it.
+ * The rotate card (FRONTEND-INVENTORY 1.3). Full bleed, neutral charcoal,
+ * one idea on it: a hairline handset that tips onto its side with the
+ * game's horizon inside, the wordmark, two short lines and the way out.
  *
  * Every colour, radius, duration and step of spacing is a token. The only
  * literal numbers are the viewBox of the drawn phone and the degrees it
@@ -14,70 +16,107 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--s-4);
+  gap: var(--s-3);
   padding: calc(var(--s-5) + var(--safe-top)) calc(var(--s-5) + var(--safe-right))
     calc(var(--s-5) + var(--safe-bottom)) calc(var(--s-5) + var(--safe-left));
   background: var(--c-night-deep);
   color: var(--c-cream);
   text-align: center;
-  animation: fade var(--dur-slow) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
-/* The one warm thing on a dark screen, so the eye lands in the middle. */
+/* A soft pool of light behind the handset: neutral, never gold. */
 .glow {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 40% at 50% 46%,
-    color-mix(in srgb, var(--c-gold) 16%, transparent),
+    ellipse 70% 36% at 50% 44%,
+    color-mix(in srgb, var(--c-cream) 7%, transparent),
     transparent 70%
   );
 }
 
 .mark {
   position: relative;
-  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--c-scrim) 70%, transparent));
+  width: min(200px, 56vw);
+  margin-bottom: var(--s-2);
+  animation: rise var(--motion-reveal) var(--ease-enter) backwards;
+}
+
+.mark svg {
+  width: 100%;
+  height: auto;
 }
 
 .art {
   position: relative;
   display: grid;
   place-items: center;
-  margin: var(--s-3) 0;
+  width: 180px;
+  height: 180px;
+  margin: var(--s-2) 0;
+  animation: rise var(--motion-reveal) var(--ease-enter) var(--motion-stagger) backwards;
 }
 
 /*
  * The turn itself: upright, a quarter turn onto its side, a beat there, and
- * back. It is the instruction — the words below only name it.
+ * back. It is the instruction; the words below only name it.
  */
 .phone {
-  width: 96px;
-  height: 160px;
+  width: 84px;
+  height: 140px;
   transform-origin: 50% 50%;
-  animation: tip 3.2s var(--ease-io) infinite;
-  filter: drop-shadow(0 12px 20px color-mix(in srgb, var(--c-scrim) 65%, transparent));
+  animation: tip calc(var(--dur-pulse) * 3) var(--ease-io) infinite;
+  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent));
 }
 
+.body {
+  fill: var(--c-night-lift);
+  stroke: color-mix(in srgb, var(--c-cream) 55%, transparent);
+  stroke-width: 3;
+}
+
+.screen {
+  fill: var(--c-night-deep);
+}
+
+.notch {
+  fill: color-mix(in srgb, var(--c-cream) 40%, transparent);
+}
+
+.sky {
+  fill: color-mix(in srgb, var(--c-sky-pale) 26%, var(--c-night-deep));
+}
+
+.city {
+  fill: color-mix(in srgb, var(--c-cream) 34%, var(--c-night-deep));
+}
+
+.ground {
+  fill: color-mix(in srgb, var(--c-cream) 36%, var(--c-night-deep));
+}
+
+/* The arrow rides the corner and leans into the turn with the handset. */
 .spin {
   position: absolute;
-  right: -34px;
-  top: 50%;
+  right: 6px;
+  top: 10px;
   display: grid;
   place-items: center;
   width: var(--touch-min);
   height: var(--touch-min);
-  transform: translateY(-50%);
-  color: var(--c-gold);
-  animation: nudge 3.2s var(--ease-io) infinite;
+  color: var(--c-cream-soft);
+  animation: nudge calc(var(--dur-pulse) * 3) var(--ease-io) infinite;
 }
 
 .title {
   position: relative;
   font-family: var(--font-display);
   font-size: var(--t-title);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--c-cream);
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 2) backwards;
 }
 
 .line {
@@ -85,6 +124,7 @@
   font-size: var(--t-body);
   color: var(--c-cream-soft);
   max-width: 28ch;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 3) backwards;
 }
 
 .action {
@@ -93,17 +133,25 @@
   flex-direction: column;
   align-items: center;
   gap: var(--s-2);
-  width: min(300px, 80vw);
-  margin-top: var(--s-4);
+  width: min(280px, 78vw);
+  margin-top: var(--s-5);
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 4) backwards;
 }
 
 .hint {
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: color-mix(in srgb, var(--c-cream) 55%, transparent);
 }
 
 @keyframes fade {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
     opacity: 0;
   }
 }
@@ -125,23 +173,22 @@
   }
 }
 
-/* The arrow leans into the turn and comes back with it. */
 @keyframes nudge {
   0%,
   18% {
-    transform: translateY(-50%) rotate(0deg);
+    transform: rotate(0deg);
     opacity: 1;
   }
 
   42%,
   74% {
-    transform: translateY(-50%) rotate(-90deg);
-    opacity: 0.35;
+    transform: rotate(-90deg);
+    opacity: 0.4;
   }
 
   96%,
   100% {
-    transform: translateY(-50%) rotate(0deg);
+    transform: rotate(0deg);
     opacity: 1;
   }
 }

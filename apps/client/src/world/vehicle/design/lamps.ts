@@ -15,7 +15,7 @@ import { type Frame, projectPatch, rect } from './patches.ts';
 import type { Surface } from './surface.ts';
 
 /** The patch edge length per level of detail. */
-const EDGE_M: Readonly<Record<Detail, number>> = { near: 0.06, mid: 0.12, far: 0.6 };
+const EDGE_M: Readonly<Record<Detail, number>> = { near: 0.06, mid: 0.2, far: 0.6 };
 
 export const FRONT_FRAME = (noseZ: number): Frame => ({
   origin: new Vector3(0, 0, noseZ + 0.5),
@@ -50,7 +50,12 @@ function cluster(
         surface,
         frame,
         { contour: part.contour.map(place), holes: (part.holes ?? []).map((h) => h.map(place)) },
-        { lift: part.lift, maxEdge: EDGE_M[detail], uv: 1 },
+        {
+          lift: part.lift,
+          maxEdge: EDGE_M[detail],
+          uv: 1,
+          grazing: detail === 'far' ? 0.02 : 0.25,
+        },
       );
       const slot =
         part.slot === 'indicator' ? (side === 1 ? 'indicatorLeft' : 'indicatorRight') : part.slot;

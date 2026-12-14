@@ -10,11 +10,12 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Color, Vector3 } from 'three';
 import { ROAD_LIGHTS, type RoadNetwork } from '@roomate/content';
 import { buildRoadGeometry, type RoadPart } from './buildRoad.ts';
 import { layoutRoads, type RoadLayout } from './layout.ts';
+import { streamRoadAssets } from './roadAssets.ts';
 import { roadMaterials, roadUniforms, setRoadWetness } from './roadMaterials.ts';
 
 const CASTS: ReadonlySet<RoadPart> = new Set(['kerb']);
@@ -42,6 +43,10 @@ export function RoadKit({
 }): React.JSX.Element {
   const geometries = useMemo(() => buildRoadGeometry(layout), [layout]);
   const materials = roadMaterials();
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    void streamRoadAssets(gl);
+  }, [gl]);
   useEffect(() => setRoadWetness(wetness), [wetness]);
   useEffect(
     () => () => {
@@ -83,16 +88,24 @@ export interface RoadLight {
 /**
  * Feed the nearest lights to the road's shared uniforms, every frame, in
  * view space (where three lights a surface). The nearest to the camera win.
+ * A function `source` is read each frame, so lights that change (a signal
+ * going red, lamps coming up at dusk) need no re-render, and its intensities
+ * are final; a fixed list is scaled by `on`.
  */
-export function useRoadLights(lights: readonly RoadLight[], on: number): void {
-  const colours = useMemo(() => lights.map((l) => new Color(l.colour)), [lights]);
+export function useRoadLights(
+  source: readonly RoadLight[] | (() => readonly RoadLight[]),
+  /** For a fixed list: how far up the lights are, 0 to 1. */
+  on = 1,
+): void {
+  const colours = useMemo(() => new Map<string, Color>(), []);
   const scratch = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
     const u = roadUniforms;
-    if (on <= 0.001) {
-      u.uRoadLightCount.value = 0;
-      return;
-    }
+    const all =
+      typeof source === 'function'
+        ? source()
+        : source.map((l) => ({ ...l, intensity: l.intensity * on }));
+    const lights = all.filter((l) => l.intensity > 0.001);
     camera.updateMatrixWorld();
     const cam = camera.position;
     const order = lights
@@ -101,18 +114,17 @@ export function useRoadLights(lights: readonly RoadLight[], on: number): void {
       .slice(0, ROAD_LIGHTS.maxLights);
     order.forEach(({ i }, slot) => {
       const l = lights[i];
-      const c = colours[i];
       const pos = u.uRoadLightPos.value[slot];
       const col = u.uRoadLightColor.value[slot];
-      if (!l || !c || !pos || !col) return;
+      if (!l || !pos || !col) return;
+      let c = colours.get(l.colour);
+      if (!c) {
+        c = new Color(l.colour);
+        colours.set(l.colour, c);
+      }
       scratch.set(l.x, l.y, l.z).applyMatrix4(camera.matrixWorldInverse);
       pos.copy(scratch);
-      col.set(
-        c.r * l.intensity * on,
-        c.g * l.intensity * on,
-        c.b * l.intensity * on,
-        l.coneCos ?? -2,
-      );
+      col.set(c.r * l.intensity, c.g * l.intensity, c.b * l.intensity, l.coneCos ?? -2);
       u.uRoadLightRange.value[slot] = l.range;
     });
     u.uRoadLightCount.value = order.length;

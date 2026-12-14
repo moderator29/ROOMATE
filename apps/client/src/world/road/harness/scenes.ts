@@ -12,7 +12,7 @@
 
 import { carriagewayWidth, KERB, ROAD_CLASSES, type RoadNetwork } from '@roomate/content';
 
-export type RoadView = 'junction' | 'crossing' | 'residential';
+export type RoadView = 'junction' | 'crossing' | 'residential' | 'estate';
 
 export interface Massing {
   readonly x: number;
@@ -89,7 +89,7 @@ function junctionScene(): HarnessScene {
       id: 'harness-junction',
       seed: 'harness-junction',
       nodes: [
-        { id: 'jn-centre', x: 0, z: 0, control: 'signals' },
+        { id: 'jn-centre', x: 0, z: 0, control: 'signals', box: true },
         { id: 'jn-west', x: -170, z: 0, control: 'end' },
         { id: 'jn-east', x: 170, z: 0, control: 'end' },
         { id: 'jn-north', x: 0, z: -150, control: 'end' },
@@ -105,6 +105,7 @@ function junctionScene(): HarnessScene {
           to: 'jn-north',
           via: [],
           crossings: [{ along: 70, kind: 'zebra' }],
+          zones: [{ from: 30, to: 46, side: 'right', kind: 'loading' }],
         },
         {
           id: 'row-s',
@@ -193,8 +194,59 @@ function crossingScene(): HarnessScene {
   };
 }
 
+/**
+ * A gated estate road (the residential showcase): in through a barrier and
+ * a guardhouse, a gentle curve of driveways either side, and a turning head
+ * at the end.
+ */
+function estateScene(): HarnessScene {
+  const driveways = [
+    { along: 34, side: 'left' as const, width: 3.6 },
+    { along: 40, side: 'right' as const, width: 4.2 },
+    { along: 58, side: 'left' as const, width: 3.6 },
+    { along: 66, side: 'right' as const, width: 4.2 },
+    { along: 84, side: 'left' as const, width: 5.4 },
+    { along: 92, side: 'right' as const, width: 3.6 },
+    { along: 110, side: 'left' as const, width: 3.6 },
+    { along: 118, side: 'right' as const, width: 4.2 },
+  ];
+  return {
+    network: {
+      id: 'harness-estate',
+      seed: 'harness-estate',
+      nodes: [
+        { id: 'es-entry', x: 0, z: 70, control: 'end' },
+        { id: 'es-head', x: 36, z: -82, control: 'end', head: 10 },
+      ],
+      segments: [
+        {
+          id: 'crest-drive',
+          classId: 'gated',
+          from: 'es-entry',
+          to: 'es-head',
+          via: [
+            { x: 0, z: 40 },
+            { x: 8, z: 0 },
+            { x: 24, z: -36 },
+            /* A turning head needs its last stretch straight (ROADS.md §2.3). */
+            { x: 30, z: -50 },
+            { x: 33, z: -66 },
+          ],
+          crossings: [],
+          driveways,
+          gate: { along: 14, side: 'right' },
+        },
+      ],
+    },
+    camera: { at: [-1.5, 2.2, 58], look: [6, 1.2, 24] },
+    massing: [],
+    lawns: [],
+  };
+}
+
 export function harnessScene(view: RoadView): HarnessScene {
   if (view === 'residential') return residentialScene();
   if (view === 'crossing') return crossingScene();
+  if (view === 'estate') return estateScene();
   return junctionScene();
 }

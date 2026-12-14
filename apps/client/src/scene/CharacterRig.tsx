@@ -10,7 +10,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
+import { RoundedBox, useAnimations, useGLTF } from '@react-three/drei';
 import {
   LoopOnce,
   MathUtils,
@@ -55,8 +55,11 @@ import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
-import { nearFadeAt, ownMaterials } from './nearFade.ts';
+import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
+import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { applyYoung, resolveYoungRig } from './youngBody.ts';
+import { fitRestFrame, lieStage } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
@@ -68,6 +71,15 @@ const MIN_PLAUSIBLE_HEIGHT = 0.3;
 const MAX_PLAUSIBLE_OFFSET = 2;
 /** Take whatever we have rather than leave a player invisible for ever. */
 const GIVE_UP_AFTER_FRAMES = 90;
+
+/**
+ * Getting into bed, as the outer rig stages it (`lieStage`) for the inner
+ * one to draw: which clip is under the body, null when not lying down.
+ */
+interface LieDrawing {
+  tip: number;
+  pose: 'sit' | 'idle' | null;
+}
 
 /** What the rig reads each frame. Driven players update this without rendering. */
 export interface Motion {
@@ -129,10 +141,19 @@ function GlbRig({
   motion,
   characterId,
   measured = false,
+  young = false,
+  lie,
+  player = false,
 }: {
+  /** The player's own raccoon: never faded, whatever stands where. */
+  readonly player?: boolean;
+  /** Set while getting into bed: the clip the staging wants under him. */
+  readonly lie?: { readonly current: LieDrawing };
   readonly url: string;
   readonly motion: MotionRef;
   readonly characterId: CharacterId;
+  /** Draw a child's proportions on this body: see `youngBody.ts`. */
+  readonly young?: boolean;
   /** Write this raccoon's spine angle to the debug read-out. See `tiltOf`. */
   readonly measured?: boolean;
 }): React.JSX.Element {
@@ -184,6 +205,7 @@ function GlbRig({
     [scene, characterId],
   );
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
   /*
    * The two bones the debug read-out's spine angle is measured between, or
@@ -285,19 +307,30 @@ function GlbRig({
   useFrame((_, delta) => {
     const group = wrapper.current;
     if (!group) return;
+    /* Before the seating measure, so a young body is seated as it is drawn. */
+    applyYoung(youngRig, young ? 1 : 0);
 
     /*
-     * Thin him out if he is standing between the camera and the room. The
-     * chest is the measuring point, the same height the cutaway tube aims
-     * at, so a raccoon is judged by where his body is rather than by his
-     * feet. The step is eased so a walk-past dithers rather than blinks.
+     * A ghost while he stands between the camera and the player, solid
+     * otherwise (`nearFade.ts`). The chest is the measuring point, the same
+     * height the cutaway tube aims at, and the player is where that tube
+     * points; with no tube running there is no player to hide.
      */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
     const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    solid.current += (nearFadeAt(fromCamera) - solid.current) * ease;
-    for (const material of fading.current) material.opacity = solid.current;
+    const focus = cutaway.uCutRadius.value > 0 ? cutaway.uCutFocus.value : null;
+    /*
+     * Only someone standing in the way fades. The player never does, and
+     * nobody lying in bed does: a sleeper is below every line of sight, and
+     * a body lying across the bed the camera is watching is the subject.
+     */
+    const inBed = (lie?.current.tip ?? 0) > 0.01;
+    const wantedSolid = player || inBed ? 1 : occlusionFade(camera.position, nearPoint, focus);
+    solid.current += (wantedSolid - solid.current) * ease;
+    applyFade(fading.current, solid.current);
+    group.visible = solid.current > 0.02;
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
@@ -356,8 +389,10 @@ function GlbRig({
        * authored standing rest, and the `lie` clip's whole job is to turn
        * the hips through ninety degrees: held, a raccoon put to bed stood
        * bolt upright on the mattress (found in the Mend's ward, 14 December).
+       * Only when that clip is really playing: a bed with a rest frame is
+       * staged by the outer rig on the sit and idle clips, which want it.
        */
-      const lying = motion.current.action === 'lie';
+      const lying = motion.current.action === 'lie' && (lie?.current.pose ?? null) === null;
       const spineWanted = speed < BODY_FEEL.gaitStart && !lying ? 1 : 0;
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
@@ -377,7 +412,9 @@ function GlbRig({
     const action = motion.current.action;
     // An action only holds while they are standing on the spot. The moment
     // they move it drops, so no clip plays over a walk.
-    const want: Pose = gait === 'idle' && action !== null ? action : gait;
+    /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
+    const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
+    const want: Pose = gait === 'idle' && acting !== null ? acting : gait;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
@@ -566,6 +603,8 @@ export interface CharacterRigProps {
    * being placed per model.
    */
   readonly carrying?: readonly string[] | undefined;
+  /** The player's own raccoon, which the near fade never touches. */
+  readonly player?: boolean;
 }
 
 export function CharacterRig({
@@ -575,16 +614,43 @@ export function CharacterRig({
   worn,
   body,
   carrying,
+  player = false,
 }: CharacterRigProps): React.JSX.Element {
   const group = useRef<Group>(null);
-  const seat = useRef<Group>(null);
+  const buildGroup = useRef<Group>(null);
+  /** Getting into bed: the clip to show and how far back he is tipped. */
+  const lie = useRef<LieDrawing>({ tip: 0, pose: null });
   /** How far onto the furniture the raccoon is, 0 on its feet, 1 settled. */
   const settled = useRef(0);
+  /** The cover pulled up over him in bed, and the clock his breathing runs on. */
+  const cover = useRef<Mesh>(null);
+  const asleepFor = useRef(0);
+  /*
+   * Somebody who is already in bed or on a seat when they first appear — a
+   * patient on a ward, a roommate asleep when the player walks in — is
+   * drawn there, not stood on the pillow and walked through getting in.
+   * The founder's photo of the Boss standing on a Mend bed was a body put
+   * on a bed anchor and left on its feet.
+   */
+  const born = useRef(true);
   /** The anchor being settled onto, or the one being left. */
   const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
+  /** The bed cover, sized once from his height. */
+  const coverSize = useMemo(() => {
+    const height = CHARACTER_HEIGHT_M * scale[1];
+    /* From the mattress, a little sunk into it, up over his front. */
+    const bottom = -height * REST.lieBackShare - 0.02;
+    const top = height * REST.cover.topShare;
+    return {
+      width: height * REST.cover.widthShare,
+      thickness: top - bottom,
+      length: height * REST.cover.lengthShare,
+      lift: (top + bottom) / 2,
+    };
+  }, [scale]);
   /*
    * Worn things look their socket up in the rig, which does not exist on the
    * first render. One flag after mount is cheaper than a callback ref that
@@ -603,20 +669,75 @@ export function CharacterRig({
     // The anchor is held after the raccoon lets go of it, so getting up is
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.
-    if (wanted) anchor.current = wanted;
+    const heightM = CHARACTER_HEIGHT_M * scale[1];
+    if (wanted) anchor.current = fitRestFrame(wanted, heightM);
     const seat = anchor.current;
     const target = wanted === null ? 0 : 1;
-    const seconds = target === 1 ? REST.settleSeconds : REST.riseSeconds;
-    // Four time constants is within a pixel of there by `seconds`, and it
-    // eases out, which a straight ramp over the same time does not.
-    settled.current = MathUtils.damp(settled.current, target, 4 / seconds, delta);
+    if (born.current) {
+      born.current = false;
+      if (wanted !== null) settled.current = 1;
+    }
+    const lying = seat?.pose === 'lie';
+    if (lying) {
+      /* Staged, so a straight ramp: each stage eases itself (`lieStage`). */
+      const seconds = target === 1 ? REST.lieSeconds : REST.lieRiseSeconds;
+      settled.current = MathUtils.clamp(
+        settled.current + (target === 1 ? delta : -delta) / seconds,
+        0,
+        1,
+      );
+    } else {
+      const seconds = target === 1 ? REST.settleSeconds : REST.riseSeconds;
+      // Four time constants is within a pixel of there by `seconds`, and it
+      // eases out, which a straight ramp over the same time does not.
+      settled.current = MathUtils.damp(settled.current, target, 4 / seconds, delta);
+    }
     const k = settled.current;
+    const tipper = buildGroup.current;
 
     if (seat === null || k <= 0.001) {
       anchor.current = null;
       settled.current = 0;
+      lie.current.tip = 0;
+      lie.current.pose = null;
+      if (tipper) {
+        tipper.rotation.x = 0;
+        tipper.scale.set(scale[0], scale[1], scale[2]);
+      }
+      if (cover.current) cover.current.visible = false;
+      asleepFor.current = 0;
       g.position.set(here.x, 0, here.z);
       g.rotation.y = here.facing;
+    } else if (lying) {
+      const stage = lieStage(seat, here, k, heightM);
+      g.position.set(stage.x, stage.y, stage.z);
+      g.rotation.y = stage.facing;
+      lie.current.tip = stage.tip;
+      lie.current.pose = stage.pose;
+      /* About the feet, which is the wrapper's origin: he lies back, not over. */
+      if (tipper) tipper.rotation.x = (-Math.PI / 2) * stage.tip;
+      /*
+       * Asleep: a slow breath lifts his front, which once he is on his back
+       * is up. The body is scaled front to back about its own middle, so the
+       * chest rises and the back stays on the mattress.
+       */
+      asleepFor.current += delta;
+      const flat = MathUtils.smoothstep(stage.tip, REST.cover.from, 1);
+      const breath =
+        1 +
+        REST.breathDepth *
+          flat *
+          0.5 *
+          (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
+      if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
+      /* The cover comes up from his feet once he is flat, and goes as he sits up. */
+      const sheet = cover.current;
+      if (sheet) {
+        sheet.visible = flat > 0.01;
+        const pulled = Math.max(flat, 0.01);
+        sheet.scale.set(1, 1, pulled);
+        sheet.position.set(0, coverSize.lift, -(coverSize.length * pulled) / 2 + 0.04);
+      }
     } else {
       g.position.set(
         MathUtils.lerp(here.x, seat.origin.x, k),
@@ -624,6 +745,7 @@ export function CharacterRig({
         MathUtils.lerp(here.z, seat.origin.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
+      if (cover.current) cover.current.visible = false;
     }
 
     if (body) {
@@ -635,8 +757,34 @@ export function CharacterRig({
 
   return (
     <group ref={group}>
+      {/* The cover in bed: a unit box sized every frame from his height. */}
+      <RoundedBox
+        ref={cover}
+        visible={false}
+        args={[coverSize.width, coverSize.thickness, coverSize.length]}
+        radius={coverSize.thickness * REST.cover.roundShare}
+        smoothness={3}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial color={REST.cover.colour} roughness={0.95} />
+        {/* The sheet turned back over the duvet's top edge, at his chest. */}
+        <RoundedBox
+          args={[
+            coverSize.width + REST.cover.fold.proud * 2,
+            coverSize.thickness + REST.cover.fold.proud * 2,
+            REST.cover.fold.depth,
+          ]}
+          position={[0, 0, REST.cover.fold.depth / 2 - coverSize.length / 2]}
+          radius={(coverSize.thickness + REST.cover.fold.proud * 2) * REST.cover.roundShare}
+          smoothness={3}
+          receiveShadow
+        >
+          <meshStandardMaterial color={REST.cover.fold.colour} roughness={0.9} />
+        </RoundedBox>
+      </RoundedBox>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
-      <group ref={seat} scale={scale}>
+      <group ref={buildGroup} scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>
           {model ? (
             <GlbRig
@@ -644,6 +792,9 @@ export function CharacterRig({
               motion={motion}
               characterId={characterId}
               measured={body !== undefined}
+              young={(build ?? character?.build)?.young === true}
+              lie={lie}
+              player={player}
             />
           ) : (
             <CapsuleRig characterId={characterId} />
@@ -658,10 +809,10 @@ export function CharacterRig({
           rather than appearing a beat later than the receipt said it would.
         */}
         {worn === undefined || !mounted ? null : (
-          <WornItems outfit={worn} characterId={characterId} root={seat.current} />
+          <WornItems outfit={worn} characterId={characterId} root={buildGroup.current} />
         )}
         {carrying === undefined || carrying.length === 0 || !mounted ? null : (
-          <CarriedThing root={seat.current} lines={carrying} />
+          <CarriedThing root={buildGroup.current} lines={carrying} />
         )}
       </group>
     </group>

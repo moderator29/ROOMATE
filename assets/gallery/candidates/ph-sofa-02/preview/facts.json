@@ -1,0 +1,39 @@
+{
+  "bytes": 425576,
+  "triangles": 2728,
+  "vertices": 1828,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["sofa_02"],
+  "textures": [
+    {
+      "name": "sofa_02_nor_gl",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 139858
+    },
+    {
+      "name": "sofa_02_diff",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 86514
+    },
+    {
+      "name": "sofa_02_metallic-sofa_02_roughness",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 121752
+    }
+  ],
+  "textureBytes": 348124,
+  "sizeMetres": [1.807, 0.71, 0.818],
+  "min": [-0.903, 0, -0.478],
+  "max": [0.904, 0.71, 0.34],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

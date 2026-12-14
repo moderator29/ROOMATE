@@ -125,6 +125,55 @@ export function platformSignTexture(numbers: string, background: string): Textur
   return texture(c);
 }
 
+/** The header over a ticket machine: the pictogram and a ticket glyph, on the sign colour. */
+export function machineHeaderTexture(background: string): Texture | null {
+  const made = make(512, 96);
+  if (made === null) return null;
+  const { c, g } = made;
+  g.fillStyle = background;
+  g.fillRect(0, 0, c.width, c.height);
+  trainGlyph(g, 26, 8, 80);
+  g.fillStyle = 'white';
+  g.beginPath();
+  g.roundRect(140, 26, 92, 46, 6);
+  g.fill();
+  g.fillStyle = background;
+  g.fillRect(150, 38, 52, 6);
+  g.fillRect(150, 52, 36, 6);
+  g.beginPath();
+  g.arc(140, 49, 8, -Math.PI / 2, Math.PI / 2);
+  g.arc(232, 49, 8, Math.PI / 2, -Math.PI / 2);
+  g.fill();
+  g.fillStyle = 'rgb(255 255 255 / 85%)';
+  g.font = `700 44px ${SANS}`;
+  g.textBaseline = 'middle';
+  g.fillText(RAIL_COPY['machine.header'], 262, 50);
+  return texture(c);
+}
+
+/** The lit end of a ticket gate: a green arrow on dark glass, the way through. */
+export function gateFaceTexture(): Texture | null {
+  const made = make(128, 128);
+  if (made === null) return null;
+  const { c, g } = made;
+  g.fillStyle = '#111417';
+  g.beginPath();
+  g.roundRect(0, 0, c.width, c.height, 18);
+  g.fill();
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = 16;
+  g.strokeStyle = '#3ee07a';
+  g.beginPath();
+  g.moveTo(64, 104);
+  g.lineTo(64, 30);
+  g.moveTo(32, 60);
+  g.lineTo(64, 28);
+  g.lineTo(96, 60);
+  g.stroke();
+  return texture(c);
+}
+
 /** A round station clock face at a time of day. */
 export function clockTexture(minuteOfDay: number): Texture | null {
   const made = make(256, 256);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA, CAMERA_ZOOM, LIGHT_POOL, PALETTE, PROPS, TIME_OF_DAY } from './palette.js';
+import { KIT_COLOURS } from './interior/kit.js';
 import { MARKET_ROW } from './city/market-row.js';
 
 describe('camera zoom', () => {
@@ -94,5 +95,32 @@ describe('the street reads as a street', () => {
     expect(
       luminance(MARKET_ROW.palette.paint) / luminance(MARKET_ROW.palette.road),
     ).toBeGreaterThan(4);
+  });
+});
+
+describe('colours a material swap can key on', () => {
+  /*
+   * An interior's material swap (`interior/styles.ts`) recolours every part
+   * drawn in a given hex. Two unrelated things sharing one hex would move
+   * together: a home that re-tiled its bathroom would repaint its fridge.
+   */
+  const duplicates = (table: Readonly<Record<string, string>>): string[] => {
+    const seen = new Map<string, string>();
+    const clashes: string[] = [];
+    for (const [name, hex] of Object.entries(table)) {
+      const key = hex.toLowerCase();
+      const other = seen.get(key);
+      if (other === undefined) seen.set(key, name);
+      else clashes.push(`${other} and ${name} are both ${key}`);
+    }
+    return clashes;
+  };
+
+  it('gives every prop colour its own hex', () => {
+    expect(duplicates(PROPS)).toEqual([]);
+  });
+
+  it("gives every one of the interior kit's colours its own hex", () => {
+    expect(duplicates(KIT_COLOURS)).toEqual([]);
   });
 });

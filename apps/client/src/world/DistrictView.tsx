@@ -11,13 +11,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color } from 'three';
-import { DISTRICT_SURROUND, SURFACE_DETAIL } from '@roomate/content';
+import { CLOCK, DISTRICT_ROAD_LIGHT, DISTRICT_SURROUND, SURFACE_DETAIL } from '@roomate/content';
 import {
+  blockGround,
   groupBy,
+  lightPools,
   planDistrict,
   planInstances,
   streetFurniture,
-  streetParts,
   type DistrictLayout,
   type DistrictPlan,
   type KitInstance,
@@ -28,6 +29,12 @@ import { type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
 import { DISTRICT_LOD, DISTRICT_TILE_M } from './lodTuning.ts';
 import { batchOfTileKey, tileKey } from '../perf/tiles.ts';
+import { districtRoadNetwork } from './road/districtNetwork.ts';
+import { layoutRoads } from './road/layout.ts';
+import { RoadFixtures } from './road/RoadFixtures.tsx';
+import { RoadKit, useRoadLights, type RoadLight } from './road/RoadKit.tsx';
+import { signalPoles } from './road/signalPoles.ts';
+import { TrafficSignals } from './road/TrafficSignals.tsx';
 
 interface DistrictViewProps {
   readonly layout: DistrictLayout;
@@ -69,9 +76,35 @@ export function DistrictView({
    * costs matrices and not draw calls.
    */
   const fixed = useMemo(
-    () => [...streetParts(layout), ...streetFurniture(layout), ...(extra ?? [])],
+    () => [...blockGround(layout), ...streetFurniture(layout, true), ...(extra ?? [])],
     [layout, extra],
   );
+
+  /*
+   * The streets themselves: the road kit (ROADS.md §12) draws carriageways,
+   * kerbs, footways, crossings, paint, drains and the signals from the
+   * district's own grid. The lamps and lit shopfronts light its surface.
+   */
+  const roads = useMemo(() => layoutRoads(districtRoadNetwork(layout)), [layout]);
+  const poles = useMemo(() => signalPoles(roads), [roads]);
+  const pools = useMemo(
+    (): readonly RoadLight[] =>
+      lightPools(layout, DISTRICT_ROAD_LIGHT.radius).map((pool) => ({
+        x: pool.x,
+        y: DISTRICT_ROAD_LIGHT.height,
+        z: pool.z,
+        colour: DISTRICT_ROAD_LIGHT.colour,
+        intensity: DISTRICT_ROAD_LIGHT.intensity * pool.strength,
+        range: pool.radius * 2.2,
+        coneCos: 0.05,
+      })),
+    [layout],
+  );
+  const signalLights = useRef<readonly RoadLight[]>([]);
+  useRoadLights(() => [
+    ...pools.map((p) => ({ ...p, intensity: p.intensity * night })),
+    ...signalLights.current,
+  ]);
   const [plan, setPlan] = useState<DistrictPlan>(() => planDistrict(layout, viewer, tuning));
   const planRef = useRef(plan);
 
@@ -149,6 +182,13 @@ export function DistrictView({
         <planeGeometry args={[ground.width, ground.depth]} />
         <meshLambertMaterial color={ground.colour} map={ground.map} />
       </mesh>
+      <RoadKit layout={roads} />
+      <RoadFixtures fixtures={roads.fixtures} />
+      <TrafficSignals
+        poles={poles}
+        seconds={() => hour * CLOCK.secondsPerSimHour}
+        lightsOut={signalLights}
+      />
       {draw(parts)}
     </group>
   );

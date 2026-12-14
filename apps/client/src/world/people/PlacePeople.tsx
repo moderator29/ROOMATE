@@ -16,7 +16,8 @@ import { MathUtils } from 'three';
 import type { PlaceCrowdDef, QueueDef, RoundsDef, StanderDef } from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
-import { placeVisitors, type Placement } from './crowdPlan.ts';
+import { castFor, placeVisitors, type Placement } from './crowdPlan.ts';
+import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
 import { queuePose } from './queue.ts';
@@ -27,6 +28,7 @@ const DEG = Math.PI / 180;
 
 /** Somebody standing at their post, or in their place in a queue. */
 function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
+  const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(
     () => ({
       current: {
@@ -39,11 +41,14 @@ function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
     }),
     [def],
   );
-  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+  return (
+    <CharacterRig characterId={castFor(def.model, player)} motion={motion} build={def.build} />
+  );
 }
 
 /** A visitor where the plan put them: settled on a seat, or standing. */
 function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
+  const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
     if (place.kind === 'seat') {
       const frame = restFrame(place.anchor);
@@ -69,7 +74,11 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
     };
   }, [place]);
   return (
-    <CharacterRig characterId={place.visitor.model} motion={motion} build={place.visitor.build} />
+    <CharacterRig
+      characterId={castFor(place.visitor.model, player)}
+      motion={motion}
+      build={place.visitor.build}
+    />
   );
 }
 
@@ -81,6 +90,7 @@ function Queuer({
   readonly def: QueueDef;
   readonly index: number;
 }): React.JSX.Element | null {
+  const player = useProfile((state) => state.characterId);
   const clock = useRef(0);
   const start = queuePose(def, index, 0);
   const motion = useRef<Motion>({
@@ -104,7 +114,9 @@ function Queuer({
   });
   const who = def.people[index];
   if (who === undefined) return null;
-  return <CharacterRig characterId={who.model} motion={motion} build={who.build} />;
+  return (
+    <CharacterRig characterId={castFor(who.model, player)} motion={motion} build={who.build} />
+  );
 }
 
 /** Where the player is, and where an escort is taking them. Null: nobody is being led. */
@@ -125,6 +137,7 @@ function Walker({
   readonly crowd: PlaceCrowdDef;
   readonly lead: LeadRequest | null;
 }): React.JSX.Element {
+  const player = useProfile((state) => state.characterId);
   const plan = useMemo(() => roundsPlan(def), [def]);
   const clock = useRef(offset);
   const start = roundsPose(plan, def.pace, offset);
@@ -170,7 +183,9 @@ function Walker({
     m.facing += turn * MathUtils.clamp(dt * TURN_RATE, 0, 1);
   });
 
-  return <CharacterRig characterId={def.model} motion={motion} build={def.build} />;
+  return (
+    <CharacterRig characterId={castFor(def.model, player)} motion={motion} build={def.build} />
+  );
 }
 
 /**

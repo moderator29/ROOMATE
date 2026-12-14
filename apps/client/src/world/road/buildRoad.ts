@@ -19,7 +19,7 @@
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { KERB, MARKINGS, PAVEMENT } from '@roomate/content';
-import { add, distance, p2, scale, sub, type P2 } from './geometry2d.ts';
+import { add, distance, normalise, p2, scale, sub, type P2 } from './geometry2d.ts';
 import { kerbHeightAt, offsetRun, type KerbRun, type RoadLayout } from './layout.ts';
 
 export type RoadPart = 'asphalt' | 'gutter' | 'kerb' | 'paving' | 'tactile' | 'verge' | 'paint';
@@ -148,8 +148,16 @@ function densify(run: KerbRun): KerbRun {
   return { ...run, points, outward, s };
 }
 
-const inDrop = (run: KerbRun, s: number): boolean =>
-  run.drops.some((d) => s > d.from - 0.01 && s < d.to + 0.01);
+const inDrop = (run: KerbRun, s: number, kind?: 'crossing' | 'driveway'): boolean =>
+  run.drops.some(
+    (d) => (kind === undefined || d.kind === kind) && s > d.from - 0.01 && s < d.to + 0.01,
+  );
+
+/** Within a driveway's drop or its ramps: the crossover is concrete, not footway. */
+const onDriveway = (run: KerbRun, s: number): boolean =>
+  run.drops.some(
+    (d) => d.kind === 'driveway' && s > d.from - KERB.dropRamp && s < d.to + KERB.dropRamp,
+  );
 
 function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
   const r = densify(run);
@@ -174,7 +182,15 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
     const hb = heights[k] ?? KERB.height;
     const sa = r.s[k - 1] ?? 0;
     const sb = r.s[k] ?? 0;
-    const face: [number, number, number] = [-(oa.x + ob.x) / 2, 0, -(oa.z + ob.z) / 2];
+    /* The kerb face looks at the road, square to this stretch of kerb. */
+    const along = normalise(sub(b, a));
+    let fx = -along.z;
+    let fz = along.x;
+    if (fx * (oa.x + ob.x) + fz * (oa.z + ob.z) > 0) {
+      fx = -fx;
+      fz = -fz;
+    }
+    const face: [number, number, number] = [fx, 0, fz];
     const ca = add(a, scale(oa, c));
     const cb = add(b, scale(ob, c));
 
@@ -288,9 +304,10 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
       const b1 = vOut[k];
       if (a0 && b0 && a1 && b1) {
         if (dropped || (ha < footTop - 0.005 && !r.island)) {
-          /* A paved path across the verge, falling to the dropped kerb. */
+          /* A paved path across the verge, falling to the dropped kerb; a
+             driveway's is a concrete crossover. */
           quad(
-            out.paving,
+            onDriveway(r, mid) ? out.kerb : out.paving,
             [
               [a0.x, ha, a0.z],
               [b0.x, hb, b0.z],
@@ -380,7 +397,7 @@ function kerbRun(run: KerbRun, out: Record<RoadPart, Builder>): void {
     for (let k = 1; k < n; k += 1) {
       const sa = r.s[k - 1] ?? 0;
       const sb = r.s[k] ?? 0;
-      if (!inDrop(r, (sa + sb) / 2)) continue;
+      if (!inDrop(r, (sa + sb) / 2, 'crossing')) continue;
       const a0 = tIn[k - 1];
       const b0 = tIn[k];
       const a1 = tOut[k - 1];

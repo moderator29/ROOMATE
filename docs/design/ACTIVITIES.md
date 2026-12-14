@@ -96,21 +96,22 @@ Ranked by the founder's own rule: what integrates with the architecture we have 
 Each ranks on what it reuses (the Mend's session pattern, interiors as data, props
 already built, the crowd) and on how much of the city it brings to life.
 
-| Rank | Activity                       | Where                                      | Why this rank                                                                                                              |
-| ---- | ------------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Gym workout                    | Sports centre (Tower Quay)                 | A session at props, like the Mend. Needs, skill, staff. Lane 11 lists a gym as a brand category. The Gym Bro lives for it. |
-| 2    | Lane swim                      | Sports centre pool                         | Same building and desk as the gym; changing room, shower and lifeguard are interior-kit pieces.                            |
-| 3    | Basketball shootaround         | The Green courts                           | Free, outdoor, no booking: the cheapest real activity; floodlights at night.                                               |
-| 4    | Five-a-side football           | The Green pitch                            | Group play on the roster; ball physics is a simple kinematic ball, no physics engine.                                      |
-| 5    | Tennis court hire              | The Green courts                           | Booked slot, two to four players, split hire.                                                                              |
-| 6    | Jog loop and outdoor gym       | The Green                                  | Reuses `outdoor-gym`, `drinking-fountain`, `park-bench`. Free.                                                             |
-| 7    | Picnic                         | The Green lawn                             | Reuses `picnic-table`; food from the larder. Social, free.                                                                 |
-| 8    | Parachuting, tandem then solo  | Drop zone at the airport district          | Its own full experience (§4.10). Needs Lane 1's airfield and a plane.                                                      |
-| 9    | Bowling                        | Plaza complex (with Lane 20)               | Booked lane, scoring, shoes. Reuses `queue-belt`, `reception-desk`.                                                        |
-| 10   | Arcade                         | Plaza complex                              | Reuses `arcade-cabinet`, `pool-table`, `foosball`. Prize tickets.                                                          |
-| 11   | Cinema showing                 | Mall cinema (Lane 20 lobby, Lane 11 brand) | Fixed showtimes on the sim clock; seats; the auditorium is ours.                                                           |
-| 12   | Beach day and paddleboard hire | Saltmere waterfront                        | Needs the waterfront district and water rendering from Lane 2.                                                             |
-| 13   | Rooftop events                 | Tower Quay rooftops (Lane 10)              | Weekly programme: rooftop cinema, sunset yoga, a barbecue. Lane 13's Thin Air lounge stays Lane 13's.                      |
+| Rank | Activity                          | Where                                      | Why this rank                                                                                                              |
+| ---- | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Gym workout                       | Sports centre (Tower Quay)                 | A session at props, like the Mend. Needs, skill, staff. Lane 11 lists a gym as a brand category. The Gym Bro lives for it. |
+| 2    | Lane swim                         | Sports centre pool                         | Same building and desk as the gym; changing room, shower and lifeguard are interior-kit pieces.                            |
+| 3    | Basketball shootaround            | The Green courts                           | Free, outdoor, no booking: the cheapest real activity; floodlights at night.                                               |
+| 4    | Five-a-side football              | The Green pitch                            | Group play on the roster; ball physics is a simple kinematic ball, no physics engine.                                      |
+| 5    | Tennis court hire                 | The Green courts                           | Booked slot, two to four players, split hire.                                                                              |
+| 6    | Jog loop and outdoor gym          | The Green                                  | Reuses `outdoor-gym`, `drinking-fountain`, `park-bench`. Free.                                                             |
+| 7    | Picnic                            | The Green lawn                             | Reuses `picnic-table`; food from the larder. Social, free.                                                                 |
+| 8    | Parachuting, tandem then solo     | Drop zone at the airport district          | Its own full experience (§4.10). Needs Lane 1's airfield and a plane.                                                      |
+| 9    | Bowling                           | Plaza complex (with Lane 20)               | Booked lane, scoring, shoes. Reuses `queue-belt`, `reception-desk`.                                                        |
+| 10   | Arcade                            | Plaza complex                              | Reuses `arcade-cabinet`, `pool-table`, `foosball`. Prize tickets.                                                          |
+| 11   | Cinema showing                    | Mall cinema (Lane 20 lobby, Lane 11 brand) | Fixed showtimes on the sim clock; seats; the auditorium is ours.                                                           |
+| 12   | Beach day and paddleboard hire    | Saltmere waterfront                        | Needs the waterfront district and water rendering from Lane 2.                                                             |
+| 13   | Rooftop events                    | Tower Quay rooftops (Lane 10)              | Weekly programme: rooftop cinema, sunset yoga, a barbecue. Lane 13's Thin Air lounge stays Lane 13's.                      |
+| 14   | Sky gym and sky pool (Thirty-Two) | Floor 32 of a Tower Quay tower, by lift    | The same stations as rank 1 and 2, on a tower floor: proves the lift arrival and the stations on Lane 27's fit-out.        |
 
 The framework (§6) is built first and every activity above is data on it. Parachuting
 adds one pure phase machine of its own.
@@ -123,7 +124,12 @@ Nothing is skipped. The lane that builds each screen or scene is named.
    price. The phone's activity card lists what is open now and the next showtime.
    Walking past, the venue is alive: people on the court, swimmers behind the glass.
 2. **Arrive.** Walk, bus, cab (Lanes 14, 12). Arrival at the venue's door or the
-   park gate.
+   park gate. **A venue up a tower is reached by the building's lift** (the founder:
+   "make sure all malls etc etc have lifts and stuffs n skyscrapers with stuffs"):
+   in through the tower's lobby, call the lift, the panel (`world/building/liftCar.ts`)
+   offers the venue's floor by its `stopLabel`, the doors close, the floor counter
+   climbs, the doors open on the venue's own reception. The ride is arrival, never a
+   paid beat, and a venue's `access` in content says which floor the lift must serve.
 3. **The desk or the gate.** A side sheet (Lane 18 panel on Lane 5's design system
    v2): name, one line, hours, price, how long, seats left in the next slot, what it
    does for you in plain words ("Tiring. Good for the head."). One action: **Book**
@@ -338,7 +344,22 @@ the work.
 - **Note:** Thin Air, the rooftop lounge, is Lane 13's venue. Lane 18's rooftop
   events are community events on other roofs and never sell drinks.
 
-### 4.14 Later activities from the 14 December directives
+### 4.14 Tower venues: Thirty-Two, the sky gym and pool
+
+- **Where:** the thirty-second floor of a Tower Quay tower (`tower-quay/sky-tower/f32-club`,
+  Lane 10's tower, Lane 27's fit-out), reached by the tower's lift, `access: lift,
+floor 32`. Rooftop evenings are reached the same way (`Roof`, floor 24).
+- **Why go:** the view. A gym and a glass-edged pool with the skyline through floor-
+  to-ceiling glazing; a little dearer than the street centre.
+- **What you do:** the gym on the same stations as §4.1 (treadmill, bike, bench, mat),
+  and lengths in the sky pool, then a lounger by the glass. Every station runs §1b.
+- **Who is there:** a concierge at the club's desk, a lifeguard, residents, players.
+- **Cost:** sky gym 26, sky pool 22.
+- **Anchors Lane 27 owes there:** the gym and pool anchors of the street centre, plus
+  `pool-lounger`; the tower (Lane 10) owes a lift stop at floor 32 and one at the roof.
+- **Lines:** "Thirty-two floors up. Leg day starts in the lift."
+
+### 4.15 Later activities from the 14 December directives
 
 Queued after the ranked thirteen, each on the same framework, each in a Lane 27
 place: beach volleyball and beach games, fishing at a lakeside or pier, rowing and
@@ -377,18 +398,19 @@ on `amphitheatre-step` anchors for that reason.
 
 **Anchors each place owes** (generated from content):
 
-| Venue                    | Place ref                  | Anchors                                                                                                                                                                  |
-| ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tower Quay Sports Centre | `tower-quay/sports-centre` | `locker`, `treadmill`, `exercise-bike`, `weight-bench`, `squat-rack`, `cable-machine`, `gym-mat`, `changing-cubicle`, `shower`, `pool-steps`, `pool-lane`, `pool-ladder` |
-| The Green Courts         | `the-green/courts`         | `ball-rack`, `basketball-court`, `basketball-hoop`, `court-hut`, `tennis-court`, `tennis-net`, `ball-basket`                                                             |
-| The Green Pitch          | `the-green/pitch`          | `bib-basket`, `football-pitch`, `football-goal`, `dugout-bench`                                                                                                          |
-| The Green                | `the-green/park`           | `park-bench`, `jog-path`, `outdoor-gym`, `drinking-fountain`, `picnic-blanket`, `picnic-table`                                                                           |
-| Soft Landing Drop Zone   | `airport/drop-zone`        | `briefing-bench`, `kit-rack`, `jump-plane`, `sky`, `canopy`, `landing-target`, `packing-mat`                                                                             |
-| Ten Down Lanes           | `tower-quay/plaza/bowl`    | `shoe-counter`, `ball-rack`, `bowling-lane`                                                                                                                              |
-| High Score Hall          | `tower-quay/plaza/arcade`  | `card-kiosk`, `arcade-cabinet`, `foosball`, `prize-counter`                                                                                                              |
-| The Picture House        | `tower-quay/mall/cinema`   | `ticket-desk`, `cinema-seat`                                                                                                                                             |
-| Saltmere Sands           | `saltmere/beach`           | `beach-towel`, `sea-zone`, `beach-shower`, `ice-cream-kiosk`, `hire-hut`, `paddleboard`                                                                                  |
-| Tower Quay Roofs         | `tower-quay/roof-terrace`  | `roof-lift`, `roof-terrace`, `amphitheatre-step`                                                                                                                         |
+| Venue                    | Place ref                       | Anchors                                                                                                                                                                  |
+| ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tower Quay Sports Centre | `tower-quay/sports-centre`      | `locker`, `treadmill`, `exercise-bike`, `weight-bench`, `squat-rack`, `cable-machine`, `gym-mat`, `changing-cubicle`, `shower`, `pool-steps`, `pool-lane`, `pool-ladder` |
+| The Green Courts         | `the-green/courts`              | `ball-rack`, `basketball-court`, `basketball-hoop`, `court-hut`, `tennis-court`, `tennis-net`, `ball-basket`                                                             |
+| The Green Pitch          | `the-green/pitch`               | `bib-basket`, `football-pitch`, `football-goal`, `dugout-bench`                                                                                                          |
+| The Green                | `the-green/park`                | `park-bench`, `jog-path`, `outdoor-gym`, `drinking-fountain`, `picnic-blanket`, `picnic-table`                                                                           |
+| Soft Landing Drop Zone   | `airport/drop-zone`             | `briefing-bench`, `kit-rack`, `jump-plane`, `sky`, `canopy`, `landing-target`, `packing-mat`                                                                             |
+| Ten Down Lanes           | `tower-quay/plaza/bowl`         | `shoe-counter`, `ball-rack`, `bowling-lane`                                                                                                                              |
+| High Score Hall          | `tower-quay/plaza/arcade`       | `card-kiosk`, `arcade-cabinet`, `foosball`, `prize-counter`                                                                                                              |
+| The Picture House        | `tower-quay/mall/cinema`        | `ticket-desk`, `cinema-seat`                                                                                                                                             |
+| Saltmere Sands           | `saltmere/beach`                | `beach-towel`, `sea-zone`, `beach-shower`, `ice-cream-kiosk`, `hire-hut`, `paddleboard`                                                                                  |
+| Tower Quay Roofs         | `tower-quay/roof-terrace`       | `roof-terrace`, `amphitheatre-step`                                                                                                                                      |
+| Thirty-Two               | `tower-quay/sky-tower/f32-club` | `locker`, `treadmill`, `exercise-bike`, `weight-bench`, `gym-mat`, `changing-cubicle`, `shower`, `pool-steps`, `pool-lane`, `pool-ladder`, `pool-lounger`                |
 
 An anchor that several players use at once (`pool-lane`, `cinema-seat`,
 `treadmill`) is provided as a numbered set (`pool-lane-1` to `-6`); the activity takes
@@ -539,7 +561,7 @@ Plus `turn-in-place` for the align step (the walk is the existing locomotion).
 `gather-balls`; `stretch-standing`, `drink-fountain`; `lay-blanket`, `eat-sitting`,
 `sit-cross-legged`, `lie-on-back`; `swap-shoes`, `bowl-release`; `tap-card`,
 `play-cabinet`, `play-foosball`, `hand-over`; `sit-seat`, `watch-eat`,
-`stand-stretch`; `eat-standing`, `carry-board`, `paddle-standing`; `ride-lift`,
+`stand-stretch`; `eat-standing`, `carry-board`, `paddle-standing`;
 `wave`, `sit-step`, `talk-standing`.
 
 **The jump:** `sit-listen`, `kit-up`, `sit-plane-bench`, `crouch-at-door`, `exit`,

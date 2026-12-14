@@ -2019,6 +2019,8 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec 19:00 · Neutral interface base.** The master directive asks for a black, charcoal and white UI with the world supplying the colour. This supersedes the purple-surface and gold-accent rule. Place colour from the 17:25 theme layer stays as the accent layer only. Gold is kept for things earned; purple is kept in the logo and loading identity only. The identity boards in `docs/refs/identity/` are superseded for UI surfaces.
 - **14 Dec 19:00 · The ground is a hero asset.** Asphalt, paving, kerbs, drains, road paint and plazas are built and textured first, as part of Lane 2's pipeline work.
 - **14 Dec 19:00 · A recommendations agent again.** The directive asks for a recommendations agent whose active queue is reset to the new standard. Lane 7 stays on people at work and interiors, so a ninth lane, **Lane 9 (recommendations and research)**, is started. It writes docs only: it archives superseded ideas, reviews the research library in the prompt, and keeps a ranked queue. Lanes 1–8 keep their roles; the directive's "seven agents" maps onto them.
+- **14 Dec 20:30 · Lane 7 · Furniture collides by rule, not by flag.** The founder walked through furniture. Instead of fixing each entry, the sim treats every floor-standing furniture kind as solid (`packages/content/src/apartment/footprint.ts`). The one exception is a piece on someone's interaction point, like the chair under a desk, because a raccoon is meant to stand there. A new interior cannot forget its colliders.
+- **14 Dec 20:30 · Lane 7 · Every interior stands in its building.** Each interior is given a storey and a landmark on the Row (`INTERIOR_SETTINGS`). The client draws the storeys below, the street and the block opposite, and haze. The camera never sees a void. This is a cheap stand-in, built from boxes in one merged draw per surface, until Lane 2's exteriors can be drawn round an interior.
 - **14 Dec 19:40 · Render foundation approved** (Lane 9 R-01, `docs/RESEARCH.md`). The founder's quality bar requires these, so:
   - The 5 December "no HDRI" ruling is reversed for the world: CC0 HDRIs from Poly Haven, for day, overcast, sunset and night.
   - KTX2 is adopted for world textures, streamed after first load.
@@ -2059,5 +2061,63 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+
+## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
+
+- **R-26. The 28% resting-framing floor is retired.**
+  - What: `CAMERA_READABILITY.minRestingFraction` and the 28 to 34% band in `cameraLadder.test.ts` change to the new framing, about a fifth of the screen height. Lane 3 does it with the scale table. Lane 3 decides whether the raccoon's 1.6 m height changes; the doors grow to 2.2 m either way.
+  - Why: the founder's ruling that characters read smaller outranks the old floor.
+- **R-27. First load stays under 8 MB.**
+  - What: the first load carries the opening, the flat and its street. Every other district streams in behind the travel transition. Lane 6 adds a test on the first-load size.
+  - Why: HDRIs and PBR textures would break the budget in `CLAUDE.md` §9.
+- **R-28. One asset intake script.**
+  - What: it simplifies, writes LODs, compresses to KTX2 and meshopt, logs the asset in `ASSETS.csv` and checks the licence. Every imported model goes through it. Lane 2 owns it.
+  - Why: the CC0 models we found run from 20,000 to millions of triangles.
+- **R-29. EZ-Tree (MIT licence) is allowed as an offline tree generator.**
+  - What: it runs at build time only and is never shipped. We commit its output as compressed glTF, with impostors for far trees. Hedges are added. Lane 2 owns it.
+  - Why: the tree crowns today are 20-faced balls. The references live on their trees and hedges.
+- **R-30. A fourth skyline band, from 260 m to about 1,500 m.**
+  - What: cheap tower stand-ins fill it. Lane 10 builds them and Lane 2 sets the band.
+  - Why: ruling 2 wants a skyline from every street.
+- **R-31. The seam between buildings and shops.**
+  - What: `content/building/kit.ts` (Lane 10) has a shopfront slot. Lane 11 fills it with the shopfront and the interior. Neither lane edits the other's files.
+  - Why: two new lanes meet at every ground floor.
+- **R-32. Every outdoor hand-back is shot by day and by night.**
+  - What: the night form of each Phase 1 piece (lighting, signs, lit windows) is part of Phase 1.
+  - Why: so Phase 2 places are not built twice.
+- **R-33. One pipeline for brand marks.**
+  - What: each mark goes from one vector to a day and night sign atlas, and to flat versions for the interface, receipts and uniforms. Lane 11 owns it.
+  - Why: one mark has to look right in every place it appears.
+- **R-34. Board crops are saved, one per category.**
+  - What: the board is cut into one image per category in `docs/refs/benchmark/2026-12-14-high-gen/`. Everyday neighbourhood streets now points at `ref-neighbourhood-evening.jpg`.
+  - Why: the old pointer showed the same street as the architecture reference.
+
+## 14 December 2026, late night: eighteen lanes, new districts, the research links
+
+The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`, images in `docs/refs/benchmark/2026-12-14-next-gen/`.
+
+- **Six more lanes, 13 to 18.**
+  - Lane 13: nightlife.
+  - Lane 14: rail and transit.
+  - Lane 15: map and navigation.
+  - Lane 16: sound.
+  - Lane 17: city life.
+  - Lane 18: recreation.
+
+  Why: he asked for more agents and new areas. Each of these is a body of work no lane could finish alongside its own. Moving it out also lightens Lanes 1, 3, 5, 11 and 12. The pasted directive speaks of two agents in one place and seven in another. The current team covers every responsibility it lists, recorded in `docs/BUILD-FLOW.md`.
+
+- **One destination registry.**
+  - What: the world and the map read the same registry (`content/destinations.ts`). Lane 15 owns it.
+  - Why: directive §18. Two lists of places must never disagree.
+- **New districts.**
+  - What: an airport district, a gated villa estate, a nightlife quarter, a pedestrian retail street and a waterfront. Existing district names stay, Number 14 included.
+  - Why: his eight images. The directive preserves the existing places.
+- **The links are studied, not imported.**
+  - What: the Epic City Sample and anything on Fab are licensed for Unreal Engine use. We learn their construction (modular districts, procedural layout, traffic, crowds, lighting) and build our own in three.js. The Unity Shibuya pack is paid. Lane 9 reports its price, licence and value, and nothing is bought without the founder's word.
+  - Why: licences, and the rule on spending money.
+- **A shared machine rule.**
+  - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
+  - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.

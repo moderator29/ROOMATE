@@ -9,7 +9,7 @@
  * lamps). Until a model is built its cars simply stay in the field.
  */
 
-import { Group, type Material, Mesh, type Object3D } from 'three';
+import { Group, Mesh, type Object3D } from 'three';
 import { makerLook, vehicleMakerById, type VehicleDesign } from '@roomate/content';
 import { buildVehicle, type BuiltVehicle } from './build.ts';
 import { inlayColour } from './identity/badge.ts';
@@ -41,7 +41,7 @@ function wheelsOf(root: Object3D, built: BuiltVehicle): Wheel[] {
     const turn = steer?.children[0];
     const spin = turn?.children.find((c) => c instanceof Group);
     if (steer === undefined || spin === undefined) return [];
-    return [{ steer, spin, facing: anchor.at[0] > 0 ? 1 : -1, steers: anchor.steers } as Wheel];
+    return [{ steer, spin, facing: anchor.at[0] > 0 ? 1 : -1, steers: anchor.steers }];
   });
 }
 
@@ -106,7 +106,7 @@ export class NearPool {
     root.traverse((o) => {
       // Each surface gets this car's own material; the shadow card keeps the shared one.
       if (o instanceof Mesh && o.name in materials) {
-        (o as Mesh).material = materials[o.name as Slot] as Material;
+        (o as Mesh).material = materials[o.name as Slot];
       }
     });
     setVehicleLamps({ materials, detail: 'near' }, this.lamps);

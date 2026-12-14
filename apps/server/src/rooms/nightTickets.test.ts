@@ -81,7 +81,7 @@ describe('sellTicket', () => {
     expect(answer).toMatchObject({ ok: true, message: { paidMinor: coins(32) } });
   });
 
-  it('refuses a headline night the city has sold out by the doors', () => {
+  it('sells the move-in Friday headline night an hour before its doors', () => {
     const answer = sellTicket({
       wallet: openWallet('ada', coins(100)),
       tickets: [],
@@ -91,7 +91,7 @@ describe('sellTicket', () => {
       clock: calendarAt(CALENDAR, OPENED + 5 * CLOCK.secondsPerSimHour * 1000),
       seed: SEED,
     });
-    expect(answer).toMatchObject({ ok: false, message: { code: 'sold-out' } });
+    expect(answer).toMatchObject({ ok: true, message: { paidMinor: coins(32) } });
   });
 
   it('refuses a night that does not exist, or is on the wrong day', () => {

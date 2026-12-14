@@ -47,6 +47,8 @@ import {
   buyVehicleIntentSchema,
   buyTicketIntentSchema,
   orderAtCounterIntentSchema,
+  enterVenueIntentSchema,
+  orderDrinkIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -86,6 +88,8 @@ import {
   type SocialRefusal,
   type VehicleBoughtMessage,
   type VehicleRefusedMessage,
+  type EnterVenueIntent,
+  type OrderDrinkIntent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import {
@@ -101,6 +105,7 @@ import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from '
 import { claim } from './reservations.js';
 import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
+import { atTheBar, atTheDoor } from './nightOut.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
@@ -273,6 +278,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #tickets = new Map<string, readonly NightTicket[]>();
   /** Till receipts per session, so a repeat tap at a counter buys nothing twice. */
   readonly #receipts = new Map<string, readonly CounterReceipt[]>();
+  /** `venue:night` keys each session has been let in on: the door charges once a night. */
+  readonly #admissions = new Map<string, readonly string[]>();
+  /** Door and bar answers already given, by session and request id: a repeat moves nothing. */
+  readonly #nightAnswers = new Map<string, Map<string, { name: string; payload: unknown }>>();
   /**
    * The room's sim calendar, opened on move-in day when the room opens.
    * Everything the server judges by date reads it: the box office and the
@@ -813,6 +822,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       if (!parsed.success) return;
       this.#handleOrderAtCounter(client, parsed.data);
     });
+    /* At a venue's door and its bar: names and a request id, never a price. */
+    this.onMessage(CLIENT_MESSAGE.enterVenue, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = enterVenueIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleEnterVenue(client, parsed.data);
+    });
+    this.onMessage(CLIENT_MESSAGE.orderDrink, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = orderDrinkIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleOrderDrink(client, parsed.data);
+    });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
@@ -1246,6 +1268,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#wallets.delete(sessionId);
     this.#tickets.delete(sessionId);
     this.#receipts.delete(sessionId);
+    this.#admissions.delete(sessionId);
+    this.#nightAnswers.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#leaveGroups(sessionId, null);
@@ -1649,6 +1673,79 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#receipts.set(sessionId, answer.receipts);
     player.coinsMinor = answer.wallet.balanceMinor;
     client.send(SERVER_MESSAGE.counterServed, answer.message);
+  }
+
+  /** A repeat of an answered request: the first answer again, nothing moved. */
+  #repeatAnswer(client: Client, requestId: string): boolean {
+    const earlier = this.#nightAnswers.get(client.sessionId)?.get(requestId);
+    if (earlier === undefined) return false;
+    client.send(earlier.name, earlier.payload);
+    return true;
+  }
+
+  #answerNight(client: Client, requestId: string, name: string, payload: unknown): void {
+    const answers =
+      this.#nightAnswers.get(client.sessionId) ??
+      new Map<string, { name: string; payload: unknown }>();
+    /* Bounded: a night out is a handful of presses, not an archive. */
+    if (answers.size >= 64) answers.delete(answers.keys().next().value ?? '');
+    answers.set(requestId, { name, payload });
+    this.#nightAnswers.set(client.sessionId, answers);
+    client.send(name, payload);
+  }
+
+  /** The door: `atTheDoor` decides, and only a yes writes the wallet. Flats only, as tickets. */
+  #handleEnterVenue(client: Client, intent: EnterVenueIntent): void {
+    if (!this.isFlat || this.#code === null) return;
+    if (this.#repeatAnswer(client, intent.requestId)) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const outcome = atTheDoor({
+      wallet,
+      admissions: this.#admissions.get(sessionId) ?? [],
+      tickets: this.#tickets.get(sessionId) ?? [],
+      venueId: intent.venueId,
+      wearing: intent.wearing,
+      requestId: intent.requestId,
+      clock: this.#today(),
+      seed: seedFromString(this.#code),
+    });
+    if (!outcome.ok) {
+      this.#answerNight(client, intent.requestId, SERVER_MESSAGE.venueRefused, outcome.message);
+      return;
+    }
+    this.#wallets.set(sessionId, outcome.wallet);
+    this.#admissions.set(sessionId, outcome.admissions);
+    player.coinsMinor = outcome.wallet.balanceMinor;
+    this.#answerNight(client, intent.requestId, SERVER_MESSAGE.venueEntered, outcome.message);
+  }
+
+  /** The bar: `atTheBar` decides, for a guest the door let in tonight. */
+  #handleOrderDrink(client: Client, intent: OrderDrinkIntent): void {
+    if (!this.isFlat || this.#code === null) return;
+    if (this.#repeatAnswer(client, intent.requestId)) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const outcome = atTheBar({
+      wallet,
+      admissions: this.#admissions.get(sessionId) ?? [],
+      venueId: intent.venueId,
+      lineId: intent.lineId,
+      requestId: intent.requestId,
+      clock: this.#today(),
+      seed: seedFromString(this.#code),
+    });
+    if (!outcome.ok) {
+      this.#answerNight(client, intent.requestId, SERVER_MESSAGE.drinkRefused, outcome.message);
+      return;
+    }
+    this.#wallets.set(sessionId, outcome.wallet);
+    player.coinsMinor = outcome.wallet.balanceMinor;
+    this.#answerNight(client, intent.requestId, SERVER_MESSAGE.drinkServed, outcome.message);
   }
 
   /** The sim time now, on the room's own calendar. */

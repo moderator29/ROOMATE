@@ -27,7 +27,7 @@ export const HALCYRA_NOCTURNE: VehicleDesign = {
     wheelRadiusM: 0.365,
     rimRadiusM: 0.258,
     tyreWidthM: 0.255,
-    archGapM: 0.035,
+    archGapM: 0.023,
   },
   body: {
     shoulder: [

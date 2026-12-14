@@ -35,6 +35,7 @@ import {
   liftStep,
   type LiftState,
 } from '@roomate/sim';
+import { playAt } from '../../audio/engine/engine.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
 
@@ -190,10 +191,19 @@ function LiftCar({ lift, desk, ambient, seconds }: CarProps): React.JSX.Element 
     } else {
       idleSince.current = now;
     }
+    let chimeAt: number | null = null;
     while (remaining > 1e-6) {
       const dt = Math.min(1 / 30, remaining);
-      next = liftStep(spec, next, dt).state;
+      const stepped = liftStep(spec, next, dt);
+      for (const event of stepped.events)
+        if (event.kind === 'chime') chimeAt = stops[event.stop] ?? null;
+      next = stepped.state;
       remaining -= dt;
+    }
+    /* The chime the machine calls for as the car comes in: a world sound at the doors. */
+    if (chimeAt !== null) {
+      const doorX = lift.x + lift.doorsFace * (MALL_LIFT.shaftDepth / 2);
+      playAt('liftDing', { x: doorX, y: chimeAt + 2.4, z: lift.z });
     }
     state.current = next;
     desk.states.set(lift.id, next);

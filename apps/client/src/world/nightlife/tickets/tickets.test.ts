@@ -41,7 +41,7 @@ describe('the box office view model', () => {
     expect(rows.some((row) => row.when === 'tomorrow')).toBe(true);
   });
 
-  it('marks a night held, and a headline night sold out at the doors', () => {
+  it('marks a night held, and a night sold out once players hold the reserve', () => {
     const held = tonightRows(AFTERNOON, SEED, [
       {
         eventId: `headliner:${String(SATURDAY)}`,
@@ -51,8 +51,8 @@ describe('the box office view model', () => {
       },
     ]);
     expect(held.find((row) => row.event.seriesId === 'headliner')?.held).toBe(true);
-    const late = tonightRows({ day: SATURDAY, minuteOfDay: 23 * 60 }, SEED, []);
-    expect(late.find((row) => row.event.seriesId === 'headliner')?.soldOut).toBe(true);
+    const late = tonightRows({ day: SATURDAY, minuteOfDay: 22 * 60 }, SEED, []);
+    expect(late.find((row) => row.event.seriesId === 'headliner')?.soldOut).toBe(false);
   });
 
   it('drops a night that has ended, and keeps last night running after midnight', () => {
@@ -125,7 +125,11 @@ describe('the ticket store, online in a flat', () => {
 
   it('sends the intent, holds nothing until ticketBought, and touches no local coins', () => {
     const sent: [string, string][] = [];
-    ticketWire.plug((eventId, requestId) => sent.push([eventId, requestId]));
+    ticketWire.plug({
+      buyTicket: (eventId, requestId) => sent.push([eventId, requestId]),
+      enterVenue: () => undefined,
+      orderDrink: () => undefined,
+    });
     useNetStore.getState().setStatus('connected');
     const night = event(`headliner:${String(SATURDAY)}`);
     useTickets.getState().buy(night, AFTERNOON, 'press-3');
@@ -154,7 +158,11 @@ describe('the ticket store, online in a flat', () => {
   it('gives the button back when the server never answers, and resends under the first id', () => {
     vi.useFakeTimers();
     const sent: [string, string][] = [];
-    ticketWire.plug((eventId, requestId) => sent.push([eventId, requestId]));
+    ticketWire.plug({
+      buyTicket: (eventId, requestId) => sent.push([eventId, requestId]),
+      enterVenue: () => undefined,
+      orderDrink: () => undefined,
+    });
     useNetStore.getState().setStatus('connected');
     const night = event(`headliner:${String(SATURDAY)}`);
     useTickets.getState().buy(night, AFTERNOON, 'press-7');

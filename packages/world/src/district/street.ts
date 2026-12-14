@@ -627,15 +627,7 @@ function onStreet(street: StreetSegment, along: number, out: number): { x: numbe
  * streets, crossings and blocks, so the same district gives the same
  * street furniture on every device and in every session.
  */
-export function streetFurniture(
-  layout: DistrictLayout,
-  /**
-   * The road kit draws this district's streets (ROADS.md §12): its own
-   * signals, drains and kerbs replace these, so only the pieces the kit does
-   * not yet make (signs, works barriers, postboxes, hydrants) stand here.
-   */
-  onRoadKit = false,
-): readonly KitInstance[] {
+export function streetFurniture(layout: DistrictLayout): readonly KitInstance[] {
   const out: KitInstance[] = [];
   const pavement = layout.def.grid.pavement;
   /*
@@ -653,7 +645,7 @@ export function streetFurniture(
   /* Signals and bollards belong to crossings, because that is what they are
      there for: a crossing is where the street tells somebody on foot where
      to walk, and these are what tell the traffic the same thing. */
-  for (const crossing of onRoadKit ? [] : districtCrossings(layout)) {
+  for (const crossing of districtCrossings(layout)) {
     const alongX = crossing.axis === 'x';
     const half = crossing.span / 2;
     const kerbOut = half + PLACE.signalBackFromKerbM;
@@ -688,8 +680,8 @@ export function streetFurniture(
     const half = street.width / 2;
 
     /* Drains down both gutters. */
-    const drains = onRoadKit ? 0 : Math.max(1, Math.floor(axes.length / PLACE.drainSpacingM));
-    const gap = axes.length / Math.max(1, drains);
+    const drains = Math.max(1, Math.floor(axes.length / PLACE.drainSpacingM));
+    const gap = axes.length / drains;
     for (let i = 0; i < drains; i += 1) {
       for (const side of [-1, 1]) {
         const at = onStreet(street, (i + 0.5) * gap, side * (half - PLACE.drainFromKerbM));
@@ -707,7 +699,7 @@ export function streetFurniture(
     }
 
     /* A bump across the middle of every other street. */
-    if (!onRoadKit && index % PLACE.bumpEveryNthStreet === 0) {
+    if (index % PLACE.bumpEveryNthStreet === 0) {
       const at = onStreet(street, axes.length / 2, 0);
       out.push(...speedBump(at, street.axis, street.width));
     }
@@ -759,7 +751,7 @@ export function streetFurniture(
       z: block.z + block.depth + pavement - PLACE.hydrantBackFromKerbM,
     };
     out.push(...streetPiece('hydrant', { ...hydrantAt, rotationY: facing(0, 1) }));
-    if (!onRoadKit) out.push(...kerbEdge(block, pavement, 0.14));
+    out.push(...kerbEdge(block, pavement, 0.14));
   }
 
   return out;

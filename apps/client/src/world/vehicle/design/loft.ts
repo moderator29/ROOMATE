@@ -49,7 +49,6 @@ export function loft(
   closed: boolean,
   slotOf: SlotOf,
   flip = false,
-  creases: ReadonlySet<number> = new Set(),
 ): void {
   const count = rings[0]?.length ?? 0;
   const segments = closed ? count : count - 1;
@@ -71,10 +70,8 @@ export function loft(
         bySlot.set(slot, target);
       }
       const store = target;
-      // A crease point is two vertices: one for the quads above it, one for
-      // those below, so the light breaks there like a pressed edge.
-      const vertex = (station: number, point: number, at: Vector3, upper: boolean): number => {
-        const key = station * 200_000 + point * 2 + (upper && creases.has(point) ? 1 : 0);
+      const vertex = (station: number, point: number, at: Vector3): number => {
+        const key = station * 100_000 + point;
         const known = store.seen.get(key);
         if (known !== undefined) return known;
         const id = store.positions.length / 3;
@@ -88,10 +85,10 @@ export function loft(
       const p11 = next[k];
       if (p00 === undefined || p01 === undefined || p10 === undefined || p11 === undefined)
         continue;
-      const a = vertex(i, j, p00, true);
-      const b = vertex(i + 1, j, p10, true);
-      const c = vertex(i + 1, k, p11, false);
-      const d = vertex(i, k, p01, false);
+      const a = vertex(i, j, p00);
+      const b = vertex(i + 1, j, p10);
+      const c = vertex(i + 1, k, p11);
+      const d = vertex(i, k, p01);
       const tri = (
         x: number,
         y: number,

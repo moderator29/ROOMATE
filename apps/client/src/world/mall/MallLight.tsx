@@ -7,9 +7,10 @@
 
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Color, Object3D, PMREMGenerator, Vector3 } from 'three';
+import { Color, type MeshStandardMaterial, Object3D, PMREMGenerator, Vector3 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { outdoorSky } from '../OutdoorLight.tsx';
+import { mallMaterials } from './mallMaterials.ts';
 
 interface MallLightProps {
   readonly hour: number;
@@ -20,6 +21,8 @@ const LAMPS = new Color('#ffe9cf');
 const FLOOR_BOUNCE = new Color('#cbbfae');
 /** The sky through the skylight after dark. */
 const NIGHT_SKY = new Color('#0b1322');
+const DAY_GLASS = new Color('#dbeaf0');
+const NIGHT_GLASS = new Color('#122038');
 
 export function MallLight({ hour }: MallLightProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
@@ -52,13 +55,17 @@ export function MallLight({ hour }: MallLightProps): React.JSX.Element {
   }, [gl, scene]);
 
   useEffect(() => {
-    scene.environmentIntensity = 0.42 + daylight * 0.2;
+    scene.environmentIntensity = 0.28 + daylight * 0.34;
     scene.background = NIGHT_SKY.clone().lerp(sky.behind, daylight);
+    /* After dark the skylight is a deep blue roof, not a pale one. */
+    const skylight = mallMaterials().byKey.skyGlass as MeshStandardMaterial;
+    skylight.color.copy(NIGHT_GLASS).lerp(DAY_GLASS, daylight);
+    skylight.opacity = 0.3 + (1 - daylight) * 0.45;
   }, [scene, sky, daylight]);
 
   return (
     <>
-      <hemisphereLight args={[LAMPS, FLOOR_BOUNCE, 0.42 + daylight * 0.25]} />
+      <hemisphereLight args={[LAMPS, FLOOR_BOUNCE, 0.3 + daylight * 0.37]} />
       <ambientLight color={LAMPS} intensity={0.08} />
       <primitive object={target} position={[0, 0, 0]} />
       <directionalLight

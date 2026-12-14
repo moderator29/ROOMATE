@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { HOME_UNIT, HOSPITAL, HOSPITAL_BLOCK, coins } from '@roomate/content';
 import { asPlaceId } from './mapSource.ts';
 import { recordOf } from './registry.ts';
-import { choicesFor, reachable } from './travelWorld.ts';
+import { playerPoint } from './registry.ts';
+import { reachable } from './travelWorld.ts';
+import { waysTo } from './ways.ts';
 
 describe('the Mend on the map and the way there', () => {
   it('is an open destination the map draws by name, with its own door', () => {
@@ -16,9 +18,12 @@ describe('the Mend on the map and the way there', () => {
 
   it('can be travelled to from home, and walking there is free', () => {
     expect(reachable(HOSPITAL)).toBe(true);
-    const walk = choicesFor(HOME_UNIT, HOSPITAL, coins(0)).find(
-      (choice) => choice.option.mode.id === 'walk',
+    const mend = recordOf(HOSPITAL);
+    if (mend === null) throw new Error('no Mend');
+    const walk = waysTo(mend, playerPoint(HOME_UNIT, null), 1440 + 600, 600, coins(0)).find(
+      (way) => way.kind === 'walk',
     );
-    expect(walk).toBeDefined();
+    expect(walk?.available).toBe(true);
+    expect(walk?.fareMinor).toBe(0);
   });
 });

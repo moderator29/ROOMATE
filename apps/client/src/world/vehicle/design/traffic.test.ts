@@ -7,7 +7,7 @@ import { sampleStreet, TrafficField } from './traffic.ts';
 
 describe('the traffic field', () => {
   const cars = sampleStreet(TRAFFIC_DESIGNS, 28);
-  const field = new TrafficField(cars);
+  const field = new TrafficField(TRAFFIC_DESIGNS, cars.length);
 
   it('lays out a test street with parked rows square in their bays', () => {
     expect(cars).toHaveLength(28);
@@ -25,14 +25,19 @@ describe('the traffic field', () => {
   });
 
   it('hands the cars beside the camera back to be drawn whole', () => {
-    field.update(new Vector3(0, 1.5, 0));
+    field.update(new Vector3(0, 1.5, 0), cars);
     for (const car of field.near) expect(Math.hypot(car.x, car.z)).toBeLessThan(14);
     expect(field.near.length).toBeLessThan(cars.length);
   });
 
-  it('draws a whole street in a bounded number of calls, whatever its length', () => {
-    field.update(new Vector3(0, 1.5, -500));
-    // Six surfaces per model per level at most, plus the shadows.
-    expect(field.drawCalls()).toBeLessThanOrEqual(TRAFFIC_DESIGNS.length * 6 * 2 + 1);
+  it('keeps a car that is not built whole yet in the field', () => {
+    field.update(new Vector3(0, 1.5, 0), cars, () => false);
+    expect(field.near).toHaveLength(0);
+  });
+
+  it('draws a whole street of every model in three calls at most', () => {
+    field.update(new Vector3(0, 1.5, -500), cars);
+    // One batched draw per surface, whatever the models, plus the shadows.
+    expect(field.drawCalls()).toBeLessThanOrEqual(3);
   });
 });

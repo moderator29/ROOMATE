@@ -176,3 +176,8 @@ For others: the spin route must match verifySpin; cast models show in T-pose on 
 
 **Lane 36 life screens:** 1. ItemThumb on Shop, Bag, Larder, Work; review notes; seeded save and contrast. 2. ScreenSheet on all §6/§7. 3. Map and Kerb on map/ui; Forecourt through ItemThumb; Put it down in room view. 4. Thumbnails in IndexedDB. 5. §6 sheets and modals. 6. Shift run and pay slip. 7. Buy and cook lists. 8. Ticket sheets (box office, rail, flight). 9. Activity card. 10. Split it. 11. Eating. 12. Eviction warning and final card. 13. Counters. 14. Lift panel. 15. Mend visit. 16. Map search and filters, place, forecourt and 360, journey. 17. Send-coin sheet and live wallet. 18. Night pass and Lane 25 swap.
 Also: zz-populated e2e needs a server in CI or a stated skip; FRONTEND-INVENTORY row 7.1 repoints to map/ui.
+
+## Taken off integration while merging (recover from history)
+
+- **L19's `world/vehicle/design/DesignedTraffic.tsx`** (Cloud A commit 8d8351b3): the traffic-field adapter, built on the old `transit/fleet.ts` that Lane 12 replaced with `world/vehicle/VehicleFleet`. L19 had switched StreetScene and DistrictPreview to it; both are back on Lane 12's `transit/Traffic.tsx`. Port it onto `VehicleFleet.write()` and switch back once it draws through the new fleet.
+- **Lane 11's `commerce/mallTenants.ts`**: superseded by L20's `mall/units.ts`, which carries each unit's tenant from Lane 11's table. A tenant change is now one `brandId` in units.ts.

@@ -20,7 +20,7 @@ import {
   Plus,
   Search,
   X,
-} from 'lucide-react';
+} from './icons.ts';
 import { SEED_CITY, t, type PlaceCategory } from '@roomate/content';
 import {
   discover,
@@ -53,7 +53,8 @@ import { mapMinute } from '../format.ts';
 import { REGISTRY, STREETS, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
 import { useSavedPlaces } from '../saved.ts';
 import { useTravel } from '../travelStore.ts';
-import { MapIconButton } from './controls.tsx';
+import { pointAlong } from '../ways.ts';
+import { MapChip, MapIconButton } from './controls.tsx';
 import { GoPanel } from './GoPanel.tsx';
 import { MapDrawing } from './MapDrawing.tsx';
 import { MapMarkers } from './MapMarkers.tsx';
@@ -287,11 +288,34 @@ export function CityMap(): React.JSX.Element {
       .slice(0, 3);
   }, [selected]);
 
+  /* A journey under way is drawn on the map itself: its line, and the
+     player moving along it at the journey's honest pace. */
+  const journeyRoute = useTravel((s) => s.route);
+  const progress = useTravel((s) =>
+    s.journey === null
+      ? null
+      : s.journey.plan.minutes <= 0
+        ? 1
+        : s.journey.elapsedMinutes / s.journey.plan.minutes,
+  );
+  const travelMode = useTravel((s) =>
+    s.journey?.phase === 'travelling' ? s.journey.plan.modeId : null,
+  );
+  const traveller =
+    journeyRoute === null || progress === null ? null : pointAlong(journeyRoute, progress);
+  const travellingKey = travelMode === null || journeyRoute === null ? null : journeyRoute.length;
+  useEffect(() => {
+    if (travellingKey === null || journeyRoute === null) return;
+    flyTo(fitBounds(boundsAround(journeyRoute, 30), viewport, 24, CITY_TOP_PX));
+    // A journey is framed once, when it starts; the player can pan freely after.
+  }, [travellingKey]);
+
   const route = useMemo(() => {
+    if (journeyRoute !== null && journey !== null) return journeyRoute;
     if (selected === null || selected.kind === 'district' || selected.id === hereId) return null;
     const way = walkRoute(STREETS, player, selected.door ?? selected.point);
     return way.basis === 'street' ? way.points : null;
-  }, [selected, player, hereId]);
+  }, [selected, player, hereId, journeyRoute, journey]);
 
   const pick = useCallback(
     (id: string) => {
@@ -374,7 +398,8 @@ export function CityMap(): React.JSX.Element {
         viewport={viewport}
         level={level}
         selectedId={selectedId}
-        player={player}
+        player={traveller ?? player}
+        travelMode={travelMode}
         onPick={pick}
         onGather={(at) => {
           flyTo(zoomAbout(camera, viewport, 2.4, at));
@@ -411,16 +436,15 @@ export function CityMap(): React.JSX.Element {
                   data-testid="map-search"
                 />
                 {searching ? (
-                  <button
-                    type="button"
-                    className={styles.searchClear}
-                    onClick={() => {
-                      setSearch('');
-                    }}
-                    aria-label={t('nav.search.clear')}
-                  >
-                    <X size={16} strokeWidth={2.4} />
-                  </button>
+                  <span className={styles.searchClear}>
+                    <MapIconButton
+                      icon={<X size={16} strokeWidth={2.4} />}
+                      label={t('nav.search.clear')}
+                      onClick={() => {
+                        setSearch('');
+                      }}
+                    />
+                  </span>
                 ) : null}
               </label>
             </div>
@@ -492,24 +516,21 @@ export function CityMap(): React.JSX.Element {
         />
         <div
           className={styles.levels}
-          role="tablist"
+          role="group"
           aria-label={t('map.level.label')}
           data-testid="map-levels"
         >
           {LEVELS.map((option) => (
-            <button
+            <MapChip
               key={option.id}
-              type="button"
-              role="tab"
-              aria-selected={shownLevel === option.id}
-              className={cx(styles.levelButton, shownLevel === option.id && styles.levelOn)}
+              on={shownLevel === option.id}
               onClick={() => {
                 goLevel(option.id);
               }}
-              data-testid={`map-level-${option.id}`}
+              testId={`map-level-${option.id}`}
             >
               {option.label}
-            </button>
+            </MapChip>
           ))}
         </div>
       </div>

@@ -17,10 +17,12 @@
  * sim wallet when the player confirms.
  */
 
-import { CLOCK, clockLabel, t, tailwayLine } from '@roomate/content';
+import { CLOCK, clockLabel, t, tailwayLine, type TailwayLine } from '@roomate/content';
 import {
   minutesAtSpeed,
   planJourneys,
+  tailwayPoseAlong,
+  tailwayTrack,
   quoteFlag,
   walkRoute,
   type CityPoint,
@@ -49,6 +51,8 @@ export interface Way {
   readonly available: boolean;
   readonly reason: string | null;
   readonly recommended: boolean;
+  /** The way as a line in city metres, for the map to draw and follow. */
+  readonly route: readonly CityPoint[];
 }
 
 /** Real seconds per sim minute, from the one clock. */
@@ -72,6 +76,42 @@ function rideDetail(option: JourneyOption): string {
     .map((leg) => (leg.kind === 'ride' ? (tailwayLine(leg.lineId)?.name ?? leg.lineId) : ''))
     .join(', ');
   return t('nav.way.ride', { lines: names, time: clockLabel(first.departs) });
+}
+
+/** Metres between samples when a ride is drawn along its track. */
+const TRACK_STEP_M = 25;
+
+/** The track between two stops of a line, as points, in the direction ridden. */
+function trackBetween(line: TailwayLine, fromStop: string, toStop: string): readonly CityPoint[] {
+  const track = tailwayTrack(line);
+  const a = track.stopDistances[line.stops.indexOf(fromStop)];
+  const b = track.stopDistances[line.stops.indexOf(toStop)];
+  if (a === undefined || b === undefined) return [];
+  const spans: (readonly [number, number])[] =
+    line.ring && b < a
+      ? [
+          [a, track.length],
+          [0, b],
+        ]
+      : [[a, b]];
+  const points: CityPoint[] = [];
+  for (const [start, end] of spans) {
+    const steps = Math.max(1, Math.ceil(Math.abs(end - start) / TRACK_STEP_M));
+    for (let k = 0; k <= steps; k += 1) {
+      const pose = tailwayPoseAlong(track, start + ((end - start) * k) / steps);
+      points.push({ x: pose.x, z: pose.z });
+    }
+  }
+  return points;
+}
+
+/** A planned journey as one line: its walks, and its rides along their tracks. */
+function routeOf(option: JourneyOption): readonly CityPoint[] {
+  return option.legs.flatMap((leg) => {
+    if (leg.kind === 'walk') return [leg.from, leg.to];
+    const line = tailwayLine(leg.lineId);
+    return line === undefined ? [] : trackBetween(line, leg.fromStop, leg.toStop);
+  });
 }
 
 /** The street walk from here to a place's door: metres, minutes and the line. */
@@ -122,6 +162,7 @@ export function waysTo(
       available: true,
       reason: null,
       recommended: false,
+      route: walk.points,
     });
   }
 
@@ -140,6 +181,7 @@ export function waysTo(
         available: quoted.quote.fareMinor <= balanceMinor,
         reason: quoted.quote.fareMinor <= balanceMinor ? null : t('travel.refuse.coins'),
         recommended: false,
+        route: walk.points,
       });
     } else {
       ways.push({
@@ -153,6 +195,7 @@ export function waysTo(
         available: false,
         reason: TAXI_REFUSAL[quoted.reason],
         recommended: false,
+        route: walk.points,
       });
     }
   }
@@ -173,6 +216,7 @@ export function waysTo(
           available: affordable,
           reason: affordable ? null : t('travel.refuse.coins'),
           recommended: false,
+          route: routeOf(option),
         });
       });
   }
@@ -191,4 +235,29 @@ export function waysTo(
   return ways
     .map((way) => (way === pick ? { ...way, recommended: true } : way))
     .sort((a, b) => Number(b.available) - Number(a.available) || a.minutes - b.minutes);
+}
+
+/** The point a fraction of the way along a line, by length: where a traveller is. */
+export function pointAlong(points: readonly CityPoint[], fraction: number): CityPoint | null {
+  const first = points[0];
+  if (first === undefined) return null;
+  let total = 0;
+  for (let k = 1; k < points.length; k += 1) {
+    const a = points[k - 1];
+    const b = points[k];
+    if (a !== undefined && b !== undefined) total += Math.hypot(b.x - a.x, b.z - a.z);
+  }
+  let left = Math.min(1, Math.max(0, fraction)) * total;
+  for (let k = 1; k < points.length; k += 1) {
+    const a = points[k - 1];
+    const b = points[k];
+    if (a === undefined || b === undefined) continue;
+    const span = Math.hypot(b.x - a.x, b.z - a.z);
+    if (left <= span) {
+      const t = span === 0 ? 0 : left / span;
+      return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+    }
+    left -= span;
+  }
+  return points[points.length - 1] ?? first;
 }

@@ -334,6 +334,97 @@ export const counterRefusedSchema = z.object({
 });
 export type CounterRefusedMessage = z.infer<typeof counterRefusedSchema>;
 
+/**
+ * At a venue's door, and at its bar (`docs/design/NIGHTLIFE.md` §5, steps 7
+ * and 11). The same shape as the box office: names and a request id, never
+ * a price. The server reads the door price and the menu from content and
+ * debits the room's wallet. `wearing` is what the raccoon has on, for the
+ * dress rule only: it can turn a guest away, never make anything cheaper.
+ */
+const venueIdSchema = z
+  .string()
+  .min(1)
+  .max(32)
+  .regex(/^[a-z][a-z-]*$/u);
+
+export const enterVenueIntentSchema = z.object({
+  venueId: venueIdSchema,
+  requestId: z.string().min(1).max(64),
+  wearing: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(40)
+        .regex(/^[a-z0-9][a-z0-9-]*$/u),
+    )
+    .max(16),
+});
+export type EnterVenueIntent = z.infer<typeof enterVenueIntentSchema>;
+
+export const VENUE_REFUSALS = [
+  'unknown',
+  'shut',
+  'last-entry',
+  'full',
+  'group',
+  'sleepwear',
+  'not-smart',
+  'wobbly',
+  'ticket-only',
+  'short',
+] as const;
+
+export const venueEnteredSchema = z.object({
+  requestId: z.string(),
+  venueId: z.string(),
+  line: z.string(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type VenueEnteredMessage = z.infer<typeof venueEnteredSchema>;
+
+export const venueRefusedSchema = z.object({
+  requestId: z.string(),
+  venueId: z.string(),
+  code: z.enum(VENUE_REFUSALS),
+  line: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type VenueRefusedMessage = z.infer<typeof venueRefusedSchema>;
+
+export const orderDrinkIntentSchema = z.object({
+  venueId: venueIdSchema,
+  lineId: z
+    .string()
+    .min(1)
+    .max(48)
+    .regex(/^[a-z][a-z0-9-]*$/u),
+  requestId: z.string().min(1).max(64),
+});
+export type OrderDrinkIntent = z.infer<typeof orderDrinkIntentSchema>;
+
+export const DRINK_REFUSALS = ['unknown', 'not-in', 'bar-shut', 'not-on-menu', 'short'] as const;
+
+export const drinkServedSchema = z.object({
+  requestId: z.string(),
+  venueId: z.string(),
+  lineId: z.string(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type DrinkServedMessage = z.infer<typeof drinkServedSchema>;
+
+export const drinkRefusedSchema = z.object({
+  requestId: z.string(),
+  venueId: z.string(),
+  lineId: z.string(),
+  code: z.enum(DRINK_REFUSALS),
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type DrinkRefusedMessage = z.infer<typeof drinkRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -736,6 +827,8 @@ export const CLIENT_MESSAGE = {
   buyVehicle: 'buyVehicle',
   buyTicket: 'buyTicket',
   orderAtCounter: 'orderAtCounter',
+  enterVenue: 'enterVenue',
+  orderDrink: 'orderDrink',
   chat: 'chat',
   voiceStart: 'voiceStart',
   voiceChunk: 'voiceChunk',
@@ -771,6 +864,14 @@ export const SERVER_MESSAGE = {
   counterServed: 'counterServed',
   /** An order the counter would not serve, with the line to show. */
   counterRefused: 'counterRefused',
+  /** The door let this player in, with what it charged. */
+  venueEntered: 'venueEntered',
+  /** The door said no, with its own line. */
+  venueRefused: 'venueRefused',
+  /** The bar served the drink, with what it cost. */
+  drinkServed: 'drinkServed',
+  /** The bar would not serve it, with the line to show. */
+  drinkRefused: 'drinkRefused',
   /** A typed line from somebody in this flat. */
   chat: 'chat',
   /** A voice note from somebody in this flat. */
@@ -809,6 +910,8 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
   [CLIENT_MESSAGE.buyTicket]: buyTicketIntentSchema,
   [CLIENT_MESSAGE.orderAtCounter]: orderAtCounterIntentSchema,
+  [CLIENT_MESSAGE.enterVenue]: enterVenueIntentSchema,
+  [CLIENT_MESSAGE.orderDrink]: orderDrinkIntentSchema,
   [CLIENT_MESSAGE.chat]: chatIntentSchema,
   [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,

@@ -14,7 +14,7 @@ import { filtersPresent, type Measured } from '@roomate/sim';
 import { cx, vars } from '../../ui/index.ts';
 import { distanceLabel, minutesLabel, openingWord } from '../format.ts';
 import { REGISTRY } from '../registry.ts';
-import { MapChip } from './controls.tsx';
+import { MapChip, MapRow } from './controls.tsx';
 import { MarkGlyph, accentOf } from './marks.tsx';
 import styles from './CityMap.module.css';
 
@@ -120,15 +120,13 @@ export function PlaceList({
               here || record.stage !== 'open' ? null : minutesLabel(walkMinutes),
             ].filter((part): part is string => part !== null);
             return (
-              <li key={record.id}>
-                <button
-                  type="button"
-                  className={cx(styles.row, record.stage !== 'open' && styles.rowDim)}
-                  style={vars({ '--accent': accentOf(record.filter) })}
+              <li key={record.id} style={vars({ '--accent': accentOf(record.filter) })}>
+                <MapRow
+                  dim={record.stage !== 'open'}
                   onClick={() => {
                     onPick(record.id);
                   }}
-                  data-testid={`row-${record.id}`}
+                  testId={`row-${record.id}`}
                 >
                   <span className={styles.rowMark} aria-hidden="true">
                     <MarkGlyph mark={record.mark} />
@@ -142,7 +140,7 @@ export function PlaceList({
                       </span>
                     </span>
                   </span>
-                </button>
+                </MapRow>
               </li>
             );
           })}

@@ -36,13 +36,15 @@ export function DoorSheet({
   const queue = useNightOut((s) => s.queues[venueId]);
   const door = useNightOut((s) => s.door[venueId]);
   const bar = useNightOut((s) => s.bar[venueId]);
-  const admissions = useNightOut((s) => s.admissions);
   const joinQueue = useNightOut((s) => s.joinQueue);
   const atDoor = useNightOut((s) => s.atDoor);
   const order = useNightOut((s) => s.order);
   const [step, setStep] = useState<'outside' | 'queue' | 'door'>('outside');
+  /* One id per order: a second press is a second drink, and is meant to be. */
+  const [orders, setOrders] = useState(0);
   if (venue === undefined) return null;
-  const inside = admissions.some((key) => key.startsWith(`${venue.id}:`)) && door?.ok === true;
+  const inside = door?.kind === 'in';
+  const doorRequest = `door-${venue.id}-${String(clock.day)}-${String(Math.floor(clock.minuteOfDay))}`;
 
   const queueText =
     queue === undefined
@@ -86,8 +88,9 @@ export function DoorSheet({
             <Button
               block
               icon={<ShieldCheck size={18} strokeWidth={2.4} aria-hidden />}
+              loading={door?.kind === 'waiting'}
               onClick={() => {
-                atDoor(venue.id, guest, clock, seed);
+                atDoor(venue.id, guest, clock, seed, doorRequest);
                 setStep('door');
               }}
               testId="door-step-up"
@@ -96,19 +99,19 @@ export function DoorSheet({
             </Button>
           </>
         )}
-        {step === 'door' && door !== undefined && (
+        {step === 'door' && door !== undefined && door.kind !== 'waiting' && (
           <>
             <span className={styles.sectionTitle}>{nightCopy('door.host')}</span>
             <span
-              className={cx(styles.door, !door.ok && styles.doorBad)}
-              data-testid={door.ok ? 'door-welcome' : 'door-refused'}
+              className={cx(styles.door, door.kind === 'refused' && styles.doorBad)}
+              data-testid={door.kind === 'in' ? 'door-welcome' : 'door-refused'}
             >
               {door.line}
-              {!door.ok &&
+              {door.kind === 'refused' &&
                 door.shortByMinor > 0 &&
                 ` ${nightCopy('door.short', { short: formatCoins(door.shortByMinor) })}`}
             </span>
-            {door.ok ? (
+            {door.kind === 'in' ? (
               <span className={styles.note}>
                 {door.paidMinor > 0
                   ? nightCopy('door.paid', { paid: formatCoins(door.paidMinor) })
@@ -137,8 +140,10 @@ export function DoorSheet({
                   size="s"
                   variant="secondary"
                   icon={<Martini size={16} strokeWidth={2.4} aria-hidden />}
+                  loading={bar?.kind === 'waiting'}
                   onClick={() => {
-                    order(venue.id, line.id, clock);
+                    order(venue.id, line.id, clock, `bar-${venue.id}-${String(orders)}`);
+                    setOrders(orders + 1);
                   }}
                   testId={`bar-order-${line.id}`}
                 >
@@ -147,12 +152,12 @@ export function DoorSheet({
               </li>
             ))}
           </ul>
-          {bar !== undefined && (
+          {bar !== undefined && bar.kind !== 'waiting' && (
             <p
-              className={cx(styles.answer, !bar.ok && styles.refused)}
-              data-testid={bar.ok ? 'bar-served' : 'bar-refused'}
+              className={cx(styles.answer, bar.kind === 'refused' && styles.refused)}
+              data-testid={bar.kind === 'served' ? 'bar-served' : 'bar-refused'}
             >
-              {bar.ok
+              {bar.kind === 'served'
                 ? nightCopy('bar.inHand', { name: bar.name, left: formatCoins(bar.leftMinor) })
                 : bar.reason}
             </p>

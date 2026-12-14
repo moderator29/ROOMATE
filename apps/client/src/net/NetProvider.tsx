@@ -34,6 +34,7 @@ import { usePhoneBook } from '../state/phoneBook.ts';
 import { liveSignals } from '../hud/chat/liveSignals.ts';
 import { ticketWire } from '../world/nightlife/tickets/ticketWire.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
+import { useNightOut } from '../world/nightlife/tickets/nightOutStore.ts';
 
 export interface RemoteRaccoon {
   readonly sessionId: string;
@@ -361,11 +362,35 @@ export function NetProvider({
         if (live.current !== connection) return;
         usePhoneBook.getState().dmAcknowledged(ack);
       },
+      onVenueEntered: (entered) => {
+        if (live.current !== connection) return;
+        useNightOut.getState().receiveEntered(entered);
+      },
+      onVenueRefused: (refused) => {
+        if (live.current !== connection) return;
+        useNightOut.getState().receiveRefused(refused);
+      },
+      onDrinkServed: (served) => {
+        if (live.current !== connection) return;
+        useNightOut.getState().receiveServed(served);
+      },
+      onDrinkRefused: (refused) => {
+        if (live.current !== connection) return;
+        useNightOut.getState().receiveDrinkRefused(refused);
+      },
     });
     /* Only a flat has a purse: a shared place sells no tickets (Lane 13). */
     if (area === undefined) {
-      ticketWire.plug((eventId, requestId) => {
-        if (live.current === connection) connection.sendBuyTicket(eventId, requestId);
+      ticketWire.plug({
+        buyTicket: (eventId, requestId) => {
+          if (live.current === connection) connection.sendBuyTicket(eventId, requestId);
+        },
+        enterVenue: (venueId, requestId, wearing) => {
+          if (live.current === connection) connection.sendEnterVenue(venueId, requestId, wearing);
+        },
+        orderDrink: (venueId, lineId, requestId) => {
+          if (live.current === connection) connection.sendOrderDrink(venueId, lineId, requestId);
+        },
       });
     }
 

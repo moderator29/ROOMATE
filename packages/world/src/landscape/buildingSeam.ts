@@ -13,6 +13,7 @@
 import type { ClimateBand } from '@roomate/content';
 import type { Bounds } from '../district/types.js';
 import { hedgeAlong, plantSlot } from './rules.js';
+import { atGround } from './keepout.js';
 import type { Keepouts, LawnRecord, PlantRecord, Point } from './types.js';
 
 export interface BuildingForPlanting {
@@ -97,10 +98,25 @@ export function keepoutsOfBuilding(building: BuildingForPlanting, level = 0): Ke
   }
   return {
     roads: [],
-    footprints: ground ? building.colliders : [],
+    footprints: ground ? wallsOf(building) : [],
     doors: ground ? building.doors.map((door) => ({ x: door.x, z: door.z })) : [],
     openings,
   };
+}
+
+/**
+ * A building's colliders without the ones its planting slots already own:
+ * the kit gives its stand-in hedges and trunks a collider of their own, and
+ * that is the very ground the library plants, so it is not a wall to keep
+ * off. The library's own `plantObstacles` collides there instead.
+ */
+export function wallsOf(building: BuildingForPlanting): readonly Bounds[] {
+  const overlaps = (a: Bounds, b: Bounds): boolean =>
+    a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+  return building.colliders.filter(
+    (collider) =>
+      !building.planting.some((slot) => atGround(slot.y) && overlaps(collider, slot.bounds)),
+  );
 }
 
 /** Two keepout sets as one: the street's and a building's. */

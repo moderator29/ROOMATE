@@ -80,4 +80,15 @@ describe("Lane 10's buildings, planted", () => {
     expect(roof.footprints).toEqual([]);
     expect(ground.footprints).toEqual(TOWER.colliders);
   });
+
+  it("does not keep planting off the kit's own stand-in hedge and trunk colliders", () => {
+    const withStandIns: BuildingForPlanting = {
+      ...TOWER,
+      colliders: [...TOWER.colliders, box(-12, 12, -6.5, -5.7), box(-11.2, -10.8, -2.2, -1.8)],
+    };
+    expect(keepoutsOfBuilding(withStandIns, 0).footprints).toEqual(TOWER.colliders);
+    const planted = plantBuilding(withStandIns, 'temperate').plants;
+    expect(planted.some((p) => p.id.startsWith('lot-hedge'))).toBe(true);
+    expect(planted.some((p) => p.id.startsWith('lot-tree'))).toBe(true);
+  });
 });

@@ -24,6 +24,7 @@ import {
   wholeMinute,
   type Calendar,
   type Garage,
+  type HotelStay,
   type NightTicket,
   type Obstacles,
   type SimClock,
@@ -45,6 +46,8 @@ import {
   type PresenceJoin,
   buyVehicleIntentSchema,
   buyTicketIntentSchema,
+  stayCheckInIntentSchema,
+  barOrderIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -72,11 +75,14 @@ import {
   type SocialRefusal,
   type VehicleBoughtMessage,
   type VehicleRefusedMessage,
+  type StayCheckInIntent,
+  type BarOrderIntent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
 import { sellTicket } from './nightTickets.js';
+import { barServe, deskCheckIn } from './hotelDesk.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
@@ -242,6 +248,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * paid for them. The price and the night are resolved in `nightTickets.ts`.
    */
   readonly #tickets = new Map<string, readonly NightTicket[]>();
+  /**
+   * Hotel stays, one list per session, and the bar orders already served,
+   * beside the wallets that paid. Priced and decided in `hotelDesk.ts`.
+   */
+  readonly #stays = new Map<string, readonly HotelStay[]>();
+  readonly #barServed = new Map<string, readonly string[]>();
   /**
    * The room's sim calendar, opened on move-in day when the room opens.
    * Everything the server judges by date reads it: the box office and the
@@ -596,6 +608,23 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = buyTicketIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
+    });
+
+    /*
+     * A hotel desk and its bar: a hotel, a room type or an item, and a
+     * request id. Priced, roomed and charged on this side (`hotelDesk.ts`).
+     */
+    this.onMessage(CLIENT_MESSAGE.stayCheckIn, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = stayCheckInIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleCheckIn(client, parsed.data);
+    });
+    this.onMessage(CLIENT_MESSAGE.barOrder, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = barOrderIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleBarOrder(client, parsed.data);
     });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
@@ -1025,6 +1054,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     this.#wallets.delete(sessionId);
     this.#tickets.delete(sessionId);
+    this.#stays.delete(sessionId);
+    this.#barServed.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#poses.delete(sessionId);
@@ -1367,6 +1398,61 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#tickets.set(sessionId, answer.tickets);
     player.coinsMinor = answer.wallet.balanceMinor;
     client.send(SERVER_MESSAGE.ticketBought, answer.message);
+  }
+
+  /**
+   * Check in at a hotel desk. Pocket money is the flat's, as with tickets;
+   * nothing is written until `deskCheckIn` says yes.
+   */
+  #handleCheckIn(client: Client, intent: StayCheckInIntent): void {
+    if (!this.isFlat) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const answer = deskCheckIn({
+      wallet,
+      stays: this.#stays.get(sessionId) ?? [],
+      roomStays: [...this.#stays.values()].flat(),
+      hotelId: intent.hotelId,
+      roomType: intent.roomType,
+      nights: intent.nights,
+      requestId: intent.requestId,
+      clock: this.#today(),
+    });
+    if (!answer.ok) {
+      client.send(SERVER_MESSAGE.stayRefused, answer.message);
+      return;
+    }
+    this.#wallets.set(sessionId, answer.wallet);
+    this.#stays.set(sessionId, answer.stays);
+    player.coinsMinor = answer.wallet.balanceMinor;
+    client.send(SERVER_MESSAGE.stayCheckedIn, answer.message);
+  }
+
+  /** Serve one order at a hotel bar, or say why not. */
+  #handleBarOrder(client: Client, intent: BarOrderIntent): void {
+    if (!this.isFlat) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const answer = barServe({
+      wallet,
+      served: this.#barServed.get(sessionId) ?? [],
+      hotelId: intent.hotelId,
+      itemId: intent.itemId,
+      requestId: intent.requestId,
+      clock: this.#today(),
+    });
+    if (!answer.ok) {
+      client.send(SERVER_MESSAGE.stayRefused, answer.message);
+      return;
+    }
+    this.#wallets.set(sessionId, answer.wallet);
+    this.#barServed.set(sessionId, answer.served);
+    player.coinsMinor = answer.wallet.balanceMinor;
+    client.send(SERVER_MESSAGE.barServed, answer.message);
   }
 
   /** The sim time now, on the room's own calendar. */

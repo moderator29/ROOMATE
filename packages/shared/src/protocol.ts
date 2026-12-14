@@ -286,6 +286,85 @@ export const ticketRefusedSchema = z.object({
 });
 export type TicketRefusedMessage = z.infer<typeof ticketRefusedSchema>;
 
+/**
+ * Checking in at a hotel desk (`docs/design/LEISURE.md` §5).
+ *
+ * **No price field**, as with vehicles and tickets: the hotel, the room type
+ * and the nights are named, and the server reads the price from content,
+ * picks the room, and debits the wallet. `requestId` makes a double tap
+ * check in once.
+ */
+export const hotelIdSchema = z
+  .string()
+  .min(1)
+  .max(32)
+  .regex(/^[a-z][a-z-]*$/u);
+
+export const stayCheckInIntentSchema = z.object({
+  hotelId: hotelIdSchema,
+  roomType: z
+    .string()
+    .min(1)
+    .max(32)
+    .regex(/^[a-z][a-z-]*$/u),
+  nights: z.number().int().min(1).max(14),
+  requestId: z.string().min(1).max(64),
+});
+export type StayCheckInIntent = z.infer<typeof stayCheckInIntentSchema>;
+
+/** The key card is cut: the room, the nights and the figures for the receipt. */
+export const stayCheckedInSchema = z.object({
+  requestId: z.string(),
+  hotelId: hotelIdSchema,
+  roomNumber: z.string().max(8),
+  fromDay: z.number().int(),
+  nights: z.number().int().positive(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type StayCheckedInMessage = z.infer<typeof stayCheckedInSchema>;
+
+/** One order at a hotel bar: the item by id, never a price. */
+export const barOrderIntentSchema = z.object({
+  hotelId: hotelIdSchema,
+  itemId: z
+    .string()
+    .min(1)
+    .max(40)
+    .regex(/^[a-z][a-z-]*$/u),
+  requestId: z.string().min(1).max(64),
+});
+export type BarOrderIntent = z.infer<typeof barOrderIntentSchema>;
+
+export const barServedSchema = z.object({
+  requestId: z.string(),
+  itemId: z.string(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type BarServedMessage = z.infer<typeof barServedSchema>;
+
+/** Why a desk or a bar said no, as the sim names it. */
+export const STAY_REFUSALS = [
+  'unknown',
+  'no-rooms',
+  'nights',
+  'already-staying',
+  'short',
+  'bar-closed',
+  'not-on-menu',
+] as const;
+export const stayRefusalSchema = z.enum(STAY_REFUSALS);
+
+/** A check-in or an order the server would not carry out, with the line to show. */
+export const stayRefusedSchema = z.object({
+  requestId: z.string(),
+  code: stayRefusalSchema,
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type StayRefusedMessage = z.infer<typeof stayRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -537,6 +616,8 @@ export const CLIENT_MESSAGE = {
   report: 'report',
   buyVehicle: 'buyVehicle',
   buyTicket: 'buyTicket',
+  stayCheckIn: 'stayCheckIn',
+  barOrder: 'barOrder',
   chat: 'chat',
   voiceStart: 'voiceStart',
   voiceChunk: 'voiceChunk',
@@ -560,6 +641,12 @@ export const SERVER_MESSAGE = {
   ticketBought: 'ticketBought',
   /** A ticket the server would not sell, with the line to show. */
   ticketRefused: 'ticketRefused',
+  /** A hotel key card is in the player's name. */
+  stayCheckedIn: 'stayCheckedIn',
+  /** A drink or a snack was served and paid for. */
+  barServed: 'barServed',
+  /** A check-in or an order the server would not carry out, with the line to show. */
+  stayRefused: 'stayRefused',
   /** A typed line from somebody in this flat. */
   chat: 'chat',
   /** A voice note from somebody in this flat. */
@@ -581,6 +668,8 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.report]: reportIntentSchema,
   [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
   [CLIENT_MESSAGE.buyTicket]: buyTicketIntentSchema,
+  [CLIENT_MESSAGE.stayCheckIn]: stayCheckInIntentSchema,
+  [CLIENT_MESSAGE.barOrder]: barOrderIntentSchema,
   [CLIENT_MESSAGE.chat]: chatIntentSchema,
   [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,

@@ -796,6 +796,17 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 27 — Resorts, hotels and leisure estates (Cloud C), 14 December
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, the reorganisations, Cloud C and Cloud D), the 14 December sections of `docs/DECISIONS.md`, `docs/design/HOTELS.md`, the architecture-interiors and main-session-reset prompts word for word, and the three references plus `ref-tower-lobby-rooftop-pool.jpg`.
+
+- **Ownership.** Hotels (from Lane 1), resorts and leisure estates: `packages/content/src/leisure/`, `packages/sim/src/stay/`, `apps/client/src/world/leisure/`, `apps/client/src/state/stay.ts`, `apps/server/src/rooms/hotelDesk.ts`, `docs/design/LEISURE.md`.
+- **Deliverables.** LEISURE.md; The Overnight playable (front, lobby, desk, lifts, corridor, room, roof pool and bar); check-in, key card and bar through the real wallet; then the lake resort and the clubhouse.
+- **Dependencies.** Lane 11's brand bible (The Overnight), Lane 1's `PlacePeople`, Lane 31's pool kit and roof parks, Lane 33's approved assets, Lane 28's planting, Lane 22's uniforms, Lane 10/2's moving lift car, Lane 29's sounds.
+- **Testing duty.** Every money path tested in the sim and on the server; layout, people and words tested in content; e2e shots and the check-in flow; all checks through `tools/dev/heavy.sh`.
+- **Visual-quality duty.** Every place shot at the four sizes by day and night into `docs/screens/lane27/`, beside the references, asking whether it reads as a life-sim.
+- **First task.** LEISURE.md and The Overnight. Done in this hand-back.
+
 ## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`

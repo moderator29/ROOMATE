@@ -40,6 +40,11 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
   'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
   'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
+  /* The Overnight faces south onto the north street, like the Mend. */
+  'overnight-lobby': { storey: 0, landmark: 'the-overnight', street: 'south' },
+  'overnight-floor-9': { storey: 9, landmark: 'the-overnight', street: 'south' },
+  'overnight-room-904': { storey: 9, landmark: 'the-overnight', street: 'south' },
+  'overnight-roof': { storey: 12, landmark: 'the-overnight', street: 'south' },
   /*
    * Riverside International (Lane 1): the departures kerb is its street, to
    * the south; the apron inside its own plan fills the north. The Row has no

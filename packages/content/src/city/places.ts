@@ -143,6 +143,33 @@ export const HOSPITAL_ANCHOR = { x: -36, z: -40 } as const;
 export const HOSPITAL_LOT = { x: -36.2, z: -40.5, width: 16, depth: 10.3 } as const;
 
 /**
+ * The Overnight: the city hotel, on the same north street as the Mend.
+ *
+ * `docs/design/LEISURE.md` §3 and `docs/design/HOTELS.md` §4. HOTELS.md puts
+ * it in Tower Quay, which nobody can walk yet, so it stands on the Row's
+ * north street until that district is built and then moves with its data.
+ * It faces south for the reason the Mend does: the fixed south-east camera
+ * sees that face, so the canopy, the doors and the doorman are what a
+ * player walks towards. A tower, twelve storeys, on a lot widened to
+ * eighteen metres so it reads as a hotel and not a shophouse.
+ *
+ * Inside, three floors are built: the lobby on the ground, the guest floor
+ * on the ninth with room 904 off it, and the roof with its pool. The lift
+ * plate in `leisure/overnight.ts` names every other floor and says why it is
+ * shut.
+ */
+export const OVERNIGHT_BLOCK = `${SEED_DISTRICT}/block-j`;
+export const OVERNIGHT = `${OVERNIGHT_BLOCK}/the-overnight`;
+export const OVERNIGHT_LOBBY = `${OVERNIGHT}/f0`;
+export const OVERNIGHT_FLOOR_9 = `${OVERNIGHT}/f9`;
+export const OVERNIGHT_ROOM_904 = `${OVERNIGHT_FLOOR_9}/room-904`;
+export const OVERNIGHT_ROOF = `${OVERNIGHT}/roof`;
+/** Where the Overnight wants to stand: the generator takes the nearest lot. */
+export const OVERNIGHT_ANCHOR = { x: 18.5, z: -40 } as const;
+/** The lot it stands on once widened, measured from the generated layout. */
+export const OVERNIGHT_LOT = { x: 18.7, z: -40.5, width: 18, depth: 10.3 } as const;
+
+/**
  * Fairlight Square, and the venue standing on it.
  *
  * The square is a `block` in the address scheme and the venue a `building`
@@ -644,6 +671,68 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     arrival: { x: 6.0, z: 8.4, facing: NORTH },
     status: 'open',
     venue: { kind: 'dealer', ref: 'market-row-dealer' },
+  },
+  /*
+   * The Overnight, the city hotel (`docs/design/LEISURE.md`). The block and
+   * the building are walked to; the lobby, the ninth floor, room 904 and
+   * the roof are walked into. Room 904 is `open` like any place with an
+   * interior: whether its door opens is the key card's business, decided in
+   * `packages/sim/src/stay`, not the map's.
+   */
+  {
+    id: OVERNIGHT_BLOCK,
+    name: 'The Overnight corner',
+    line: 'A gold canopy, a doorman, and a pool on the roof.',
+    position: { x: OVERNIGHT_LOT.x, y: 0, z: OVERNIGHT_LOT.z },
+    size: { width: OVERNIGHT_LOT.width, depth: OVERNIGHT_LOT.depth },
+    arrival: { x: OVERNIGHT_LOT.x, z: OVERNIGHT_LOT.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: OVERNIGHT,
+    /* The brand's house on the Row; the brand's own name is the bible's. */
+    name: 'The Overnight, Market Row',
+    line: 'Twelve floors of hotel and a pool on top.',
+    position: { x: OVERNIGHT_LOT.x, y: 0, z: OVERNIGHT_LOT.z },
+    size: { width: OVERNIGHT_LOT.width, depth: OVERNIGHT_LOT.depth },
+    arrival: { x: OVERNIGHT_LOT.x, z: OVERNIGHT_LOT.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: OVERNIGHT_LOBBY,
+    name: 'The Overnight lobby',
+    line: 'Marble, a long desk, and somebody always checking in.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 18, depth: 13 },
+    arrival: { x: 6, z: 11.6, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: OVERNIGHT_FLOOR_9,
+    name: 'Ninth floor',
+    line: 'A long carpet, quiet doors, a tray outside one.',
+    position: { x: 0, y: 9 * FLOOR_HEIGHT, z: 0 },
+    size: { width: 18, depth: 5 },
+    arrival: { x: 3, z: 2.6, facing: EAST },
+    status: 'open',
+  },
+  {
+    id: OVERNIGHT_ROOM_904,
+    name: 'Room 904',
+    line: 'A big bed, a city view, a minibar with opinions.',
+    position: { x: 0, y: 9 * FLOOR_HEIGHT, z: 0 },
+    size: { width: 9, depth: 7 },
+    arrival: { x: 7, z: 6, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: OVERNIGHT_ROOF,
+    name: 'The Overnight roof',
+    line: 'Pool, loungers, a bar, and the whole Row below.',
+    position: { x: 0, y: 12 * FLOOR_HEIGHT, z: 0 },
+    size: { width: 24, depth: 18 },
+    arrival: { x: 2, z: 5.6, facing: SOUTH },
+    status: 'open',
   },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_PLACES,

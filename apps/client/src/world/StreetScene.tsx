@@ -56,6 +56,7 @@ import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
+import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
@@ -339,6 +340,7 @@ export function StreetScene({
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
+      ...overnightFrontInstances(MARKET_ROW_LAYOUT),
     ],
     [],
   );

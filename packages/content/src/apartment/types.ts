@@ -348,6 +348,38 @@ export type ObjectKind =
   | 'queue-display'
   | 'wayfinding-sign'
   /**
+   * Hotels, pools and leisure (`docs/design/LEISURE.md`, Lane 27): the
+   * water and its edge, the loungers and parasols round it, the towel cart,
+   * the stepped deck people sit on, planted beds and a lawn on a roof, the
+   * pergola over a bar, a glass rail on a parapet, the changing-room
+   * lockers, and the hotel's own small things — the key-card encoder and
+   * the reader on every door, the housekeeping trolley (the porter's cart is
+   * the airport's `luggage-trolley`), a
+   * suitcase, a do-not-disturb hanger, a chandelier, and the hotel's mark.
+   */
+  | 'pool'
+  | 'pool-ladder'
+  | 'pool-shower'
+  | 'pool-sign'
+  | 'lounger'
+  | 'parasol'
+  | 'towel-stack'
+  | 'deck-steps'
+  | 'planter-bed'
+  | 'lawn'
+  | 'pergola'
+  | 'glass-rail'
+  | 'locker'
+  | 'card-encoder'
+  | 'card-reader'
+  | 'housekeeping-trolley'
+  | 'suitcase'
+  | 'door-hanger'
+  | 'chandelier'
+  | 'hotel-emblem'
+  | 'hotel-desk'
+  | 'carpet'
+  /**
    * Riverside International, `packages/content/src/flight/terminal.ts`, from
    * `docs/design/AIRPORT.md` §8: the hall, check-in, security, the gate, the
    * glass and the apron beyond it. Every carrier mark is our own.

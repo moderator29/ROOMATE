@@ -26,6 +26,7 @@ import {
   type VenueDef,
 } from '@roomate/content';
 import { mendFrontStand } from '../hospital/mendFront.ts';
+import { overnightStand } from '../leisure/overnightStands.ts';
 import {
   facingRadians,
   radiansFromDegrees,
@@ -179,6 +180,7 @@ function openPlace(
       },
     };
   }
+  if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);
     if (stand === null) return null;

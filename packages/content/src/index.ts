@@ -65,6 +65,7 @@ export * from './city/people.js';
 export * from './flight/index.js';
 export * from './building/index.js';
 export * from './mall/index.js';
+export * from './leisure/index.js';
 export * from './landscape/index.js';
 export * from './interior/index.js';
 export * from './transit/index.js';

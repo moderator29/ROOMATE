@@ -23,6 +23,7 @@ import * as lounge from './kinds/lounge.ts';
 import * as cafe from './kinds/cafe.ts';
 import * as recreation from './kinds/recreation.ts';
 import * as hospital from './kinds/hospital.ts';
+import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as home from './kinds/home.ts';
@@ -195,6 +196,29 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'queue-display': hospital.queueDisplay,
   'wayfinding-sign': hospital.wayfindingSign,
 
+  /* Hotels and pools: `docs/design/LEISURE.md`. One line each, to swap for Lane 31's kits. */
+  pool: leisure.pool,
+  'pool-ladder': leisure.poolLadder,
+  'pool-shower': leisure.poolShower,
+  'pool-sign': leisure.poolSign,
+  lounger: leisure.lounger,
+  parasol: leisure.parasol,
+  'towel-stack': leisure.towelStack,
+  'deck-steps': leisure.deckSteps,
+  'planter-bed': leisure.planterBed,
+  lawn: leisure.lawn,
+  pergola: leisure.pergola,
+  'glass-rail': leisure.glassRail,
+  locker: leisure.locker,
+  'card-encoder': leisure.cardEncoder,
+  'card-reader': leisure.cardReader,
+  'housekeeping-trolley': leisure.housekeepingTrolley,
+  suitcase: leisure.suitcase,
+  'door-hanger': leisure.doorHanger,
+  chandelier: leisure.chandelier,
+  'hotel-emblem': leisure.hotelEmblem,
+  carpet: leisure.carpet,
+  'hotel-desk': leisure.hotelDesk,
   /** Riverside International: the terminal, the gate and the apron. */
   'checkin-desk': airport.checkinDesk,
   'checkin-backdrop': airport.checkinBackdrop,

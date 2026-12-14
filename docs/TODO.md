@@ -454,6 +454,23 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 - [ ] District streaming behind the travel transition — **Not started** (Lane 23).
       Folds in Lane 9's **R-40** (prefetch on "Go here").
 
+## Lane 27 — Resorts, hotels and leisure (14 December 2026, late night, cloud C)
+
+The queue, in order (coordinator, "Deep queues"). Staff and guests through `PlacePeople`; every backend feature has a finished player surface.
+
+1. [x] **The Overnight: forecourt, lobby, reception, check-in through the wallet.** Tested (`stay.test.ts`, `hotelDesk.test.ts`, `overnight-shots.spec.ts`); shots `docs/screens/lane27/`. Security gates at the lift lobby still to add (Every building works). **Needs improvement.**
+2. [x] **Lift and corridor.** The shared panel and `liftCar.ts` serve the Overnight's 13-stop plate; ridden lobby → 9 → roof in the e2e. The moving car waits on Lane 10's shared part (**Blocked**). The stairwell is a shut fire door today (**Needs improvement**).
+3. [x] **Room 904, with sleep.** Key-card door; sleep restores energy. The shared lie pose stands upright on beds (also in the Mend): **Blocked** on Lane 3's lie-down.
+4. [x] **Roof pool as a park, with the bar.** Implemented; the bar pours the bible's two lines until Lane 11 adds drinks. A plant room on the roof to add. **Needs improvement.**
+5. [ ] **Checkout and the itemised bill** (minibar, room service, late checkout at the bible's 25). **Not started.**
+6. [ ] **Stillwater Lodge, the lake resort** (`docs/design/LEISURE.md` §9). **Not started.**
+7. [ ] **The Commons, clubhouse with pool and park** (§10), on Lane 31's W-12 and W-06. **Not started.**
+8. [ ] **Bookings on the phone and the map**: Stays tab in Away (Lane 4), the key card in Papers, the hotel pin and Go here (Lane 15). **Not started.**
+9. [ ] Swap pool, loungers, parasols and roof park for Lane 31 W-06/W-11 and Lane 33's approved assets. **Blocked.**
+10. [ ] Real floors behind the tower's glass, window lights by the hour (Lane 10 shell, Lane 2 lights). **Blocked.**
+11. [ ] Staff in the bible's plum blazers and brass badges (Lane 22). **Needs improvement.**
+12. [ ] Roof planting is placeholder geometry until Lane 28's library lands. **Needs improvement.**
+
 ## Lane 26 — Homes by price tier (Cloud C, owner: Lane 26; 14 December 2026, late night)
 
 | Item                                                                                                                                                                                            | Status                                 | Evidence                                                                                                                                |

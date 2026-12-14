@@ -247,6 +247,14 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   busIdle: { file: 'bus-idle', channel: 'ambience', loop: true },
   busPullAway: { file: 'bus-pull-away', channel: 'sfx' },
   busPass: { file: 'bus-pass', channel: 'sfx' },
+  // Story mode's district cues (D-S2).
+  storyCueMarketRow: { file: 'story-cue-market-row', channel: 'music', loop: true },
+  storyCueLarkhill: { file: 'story-cue-larkhill', channel: 'music', loop: true },
+  storyCueOldLanes: { file: 'story-cue-old-lanes', channel: 'music', loop: true },
+  storyCueHillcrest: { file: 'story-cue-hillcrest', channel: 'music', loop: true },
+  storyCueTowerQuay: { file: 'story-cue-tower-quay', channel: 'music', loop: true },
+  storyCueLampside: { file: 'story-cue-lampside', channel: 'music', loop: true },
+  storyCueTheGreen: { file: 'story-cue-the-green', channel: 'music', loop: true },
   // Crowd walla by density.
   wallaOutSparse: { file: 'walla-out-sparse', channel: 'ambience', loop: true },
   wallaOutBusy: { file: 'walla-out-busy', channel: 'ambience', loop: true },

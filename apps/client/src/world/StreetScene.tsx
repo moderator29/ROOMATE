@@ -59,6 +59,8 @@ import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
+import { useFeet } from '../audio/useFeet.ts';
+import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
@@ -325,6 +327,7 @@ export function StreetScene({
    * street had had footsteps at all, which it did not.
    */
   const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
+  const feet = useFeet(characterId);
   /*
    * The market's stalls and the pavement counters, drawn in the district's
    * own instanced meshes.
@@ -416,7 +419,7 @@ export function StreetScene({
         body, and the stick answered with nothing until now. Paving and
         tarmac are two samples the flat already carries.
       */}
-        <Footsteps motion={motionRef} surface={underfoot} />
+        <Footsteps motion={motionRef} surface={underfoot} feet={feet} />
         {/* Fairlight Square's garden, night and fountain, by distance. */}
         <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
@@ -449,6 +452,8 @@ export function StreetScene({
             stoppedRef={stopped}
           />
         )}
+        {/* The engine of the car he drives: idle, driving, pulling away. */}
+        {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         {children}
       </Canvas>

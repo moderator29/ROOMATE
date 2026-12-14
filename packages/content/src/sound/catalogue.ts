@@ -1042,6 +1042,64 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
   ),
   busPass: e('one-shot', 'world', 'freesound-110130', 'A bus going past', 'Traffic', 'per pass'),
 
+  // --- Story mode: one cue per district (D-S2), written by us (`make-cues.ts`).
+  storyCueMarketRow: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to Market Row, from the first beat to arrival',
+    'Story mode, over the city (bright steel guitar, 96 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueLarkhill: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to Larkhill, from the first beat to arrival',
+    'Story mode, over the city (gentle nylon guitar, 84 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueOldLanes: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to The Old Lanes, from the first beat to arrival',
+    'Story mode, over the city (soft seventh-chord piano, 72 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueHillcrest: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to Hillcrest, from the first beat to arrival',
+    'Story mode, over the city (sparse high piano with a steel shimmer, 64 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueTowerQuay: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to Tower Quay, from the first beat to arrival',
+    'Story mode, over the city (driving minor piano pulse, 112 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueLampside: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to Lampside, from the first beat to arrival',
+    'Story mode, over the city (low nylon groove with piano, 90 bpm)',
+    'loop while the journey plays',
+  ),
+  storyCueTheGreen: e(
+    'music',
+    'music',
+    'roomate',
+    'A story journey to The Green, from the first beat to arrival',
+    'Story mode, over the city (fingerpicked nylon in D, 76 bpm)',
+    'loop while the journey plays',
+  ),
+
   // --- Fairlight Square.
   toneGarden: e(
     'bed',

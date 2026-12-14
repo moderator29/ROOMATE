@@ -229,6 +229,14 @@ export const AUDIO_LEVELS = {
   busIdle: 0.28,
   busPullAway: 0.4,
   busPass: 0.38,
+  // Story mode's district cues (D-S2): ours, on CC0 instrument samples.
+  storyCueMarketRow: 0.42,
+  storyCueLarkhill: 0.42,
+  storyCueOldLanes: 0.42,
+  storyCueHillcrest: 0.42,
+  storyCueTowerQuay: 0.42,
+  storyCueLampside: 0.42,
+  storyCueTheGreen: 0.42,
   // Crowd walla by density (`WALLA_TIERS`): under the place, never over it.
   wallaOutSparse: 0.22,
   wallaOutBusy: 0.26,

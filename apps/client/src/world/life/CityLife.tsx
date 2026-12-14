@@ -29,6 +29,7 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
+import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import { Lamps } from './Lamps.tsx';
 
@@ -146,6 +147,8 @@ export function CityLife({
 
   return (
     <group>
+      {/* The ear counts the people near it: a neat street sounds calm (Lane 16). */}
+      <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
         capacity={CROWD.population}

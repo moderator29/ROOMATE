@@ -20,6 +20,7 @@ import {
   type TrafficState,
 } from '@roomate/sim';
 import { FleetParts, useFleetHandle } from './FleetParts.tsx';
+import { TrafficEar } from '../../audio/TrafficEar.tsx';
 import { setFleetCounts, writeFleet, type DrawnVehicle } from './fleet.ts';
 
 export interface TrafficSample {
@@ -233,6 +234,7 @@ export function Traffic({
         colour: vehicle.colour,
         spin,
         steer: eased,
+        sound: { id: vehicle.id, speedMps: vehicle.speedMps },
       });
       if (vehicle.speedMps > 0.4) going += 1;
       movedM.current += vehicle.speedMps * delta;
@@ -278,5 +280,11 @@ export function Traffic({
     });
   });
 
-  return <FleetParts capacity={capacity} handle={fleetMeshes} />;
+  return (
+    <>
+      <FleetParts capacity={capacity} handle={fleetMeshes} />
+      {/* The nearest few engines, heard where they are (Lane 16). */}
+      <TrafficEar fleetRef={drawn} />
+    </>
+  );
 }

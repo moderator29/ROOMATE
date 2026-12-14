@@ -24,6 +24,8 @@ import {
   SQUARE_PLACE,
   STREET_QUIET,
   VENUES,
+  VEHICLE_KINDS,
+  VEHICLE_SOUND,
   VOICE_CAPS,
   WEATHER_AUDIO,
 } from '@roomate/content';
@@ -33,11 +35,13 @@ import {
   bedTargets,
   crowdShareAt,
   distanceGain,
+  engineVoice,
   driveLevel,
   emitterScore,
   inScoringRange,
   loopOffset,
   openingWait,
+  peopleShare,
   resolveZone,
   scattersNow,
   setAtBar,
@@ -525,5 +529,100 @@ describe('buildings that go up', () => {
     for (const part of Object.values(BUILDING_SOUND)) {
       expect((SOUND_IDS as readonly string[]).includes(part.sound), part.sound).toBe(true);
     }
+  });
+});
+
+describe('a neat street sounds calm', () => {
+  const row = SOUND_ZONES['market-row'];
+  const withPeople = (count: number) => ({ ...at(12), people: peopleShare(count) });
+
+  it('drives the walla from the people near the ear, not a fixed busy bed', () => {
+    const few = bedTargets(row, withPeople(3)).get('toneMarket') ?? 0;
+    const full = bedTargets(row, withPeople(20)).get('toneMarket') ?? 0;
+    expect(few).toBeLessThan(0.05);
+    expect(full).toBeCloseTo(0.6, 6);
+    expect(few).toBeLessThan(bedTargets(row, at(12)).get('toneMarket') ?? 0);
+  });
+
+  it('stops other feet and stall calls when nobody is about', () => {
+    const empty = scattersNow(row, withPeople(0)).map((s) => s.sound);
+    expect(empty).not.toContain('stallCall1');
+    expect(scattersNow(row, withPeople(8)).map((s) => s.sound)).toContain('stallCall1');
+  });
+
+  it('spaces voices out and quietens them on a quiet street', () => {
+    const call = row.scatters.find((s) => s.sound === 'stallCall1');
+    expect(call?.drive).toBe('people');
+    if (!call) return;
+    const quiet = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(2));
+    const busy = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(20));
+    expect(quiet.gain).toBeLessThan(busy.gain);
+    expect(quiet.wait).toBeGreaterThan(busy.wait);
+  });
+});
+
+describe('vehicle engines', () => {
+  it('gives every kind of vehicle an engine the set can play', () => {
+    for (const kind of VEHICLE_KINDS) {
+      const engine = VEHICLE_SOUND[kind.id];
+      expect((SOUND_IDS as readonly string[]).includes(engine.sound), kind.id).toBe(true);
+      expect(engine.topRate).toBeGreaterThan(engine.idleRate);
+    }
+  });
+
+  it('revs with speed, and harder pulling away than coasting', () => {
+    const car = VEHICLE_SOUND.sedan;
+    const idle = engineVoice(car, 0, 0);
+    const cruise = engineVoice(car, 10, 0.2);
+    const pulling = engineVoice(car, 10, 1);
+    expect(idle.rate).toBeCloseTo(car.idleRate, 6);
+    expect(cruise.rate).toBeGreaterThan(idle.rate);
+    expect(pulling.rate).toBeGreaterThan(cruise.rate);
+    expect(pulling.gain).toBeGreaterThan(cruise.gain);
+    expect(engineVoice(car, 40, 1).rate).toBeLessThanOrEqual(car.topRate);
+  });
+
+  it('keeps a parked bicycle silent and a diesel ticking over', () => {
+    expect(engineVoice(VEHICLE_SOUND.bicycle, 0, 0).gain).toBe(0);
+    expect(engineVoice(VEHICLE_SOUND.coach, 0, 0).gain).toBeGreaterThan(0);
+  });
+
+  it('sounds a van lower than a scooter at the same speed', () => {
+    expect(VEHICLE_SOUND.van.sound).not.toBe(VEHICLE_SOUND.scooter.sound);
+    expect(VEHICLE_SOUND.van.idleRate * 22).toBeLessThan(VEHICLE_SOUND.scooter.idleRate * 45);
+  });
+});
+
+describe('wind and walla', () => {
+  it('blows only when there is wind, louder in a gale', () => {
+    const row = SOUND_ZONES['market-row'];
+    expect(bedTargets(row, at(13, { ...DRY, windMps: 1 })).get('toneWind') ?? 0).toBe(0);
+    const breeze = bedTargets(row, at(13, { ...DRY, windMps: 6 })).get('toneWind') ?? 0;
+    const gale = bedTargets(row, at(13, { ...DRY, windMps: 14 })).get('toneWind') ?? 0;
+    expect(breeze).toBeGreaterThan(0);
+    expect(gale).toBeGreaterThan(breeze);
+  });
+
+  it('puts a crowd with no words on the Row, as loud as the people there', () => {
+    const row = SOUND_ZONES['market-row'];
+    const few = bedTargets(row, { ...at(13), people: peopleShare(2) }).get('toneWalla') ?? 0;
+    const many = bedTargets(row, { ...at(13), people: peopleShare(18) }).get('toneWalla') ?? 0;
+    expect(many).toBeGreaterThan(few);
+  });
+});
+
+describe('stations', () => {
+  it('gives the hall and the platform their own beds and life, with a PA chime', () => {
+    for (const id of ['station-concourse', 'station-platform'] as const) {
+      const zone = SOUND_ZONES[id];
+      expect(zone.chime).toBeDefined();
+      for (const hour of [3, 8, 13, 22]) {
+        expect([...bedTargets(zone, at(hour)).values()].some((gain) => gain > 0)).toBe(true);
+      }
+    }
+    const hall = bedTargets(SOUND_ZONES['station-concourse'], at(13));
+    const platform = bedTargets(SOUND_ZONES['station-platform'], at(13));
+    expect(hall.get('toneAtrium') ?? 0).toBeGreaterThan(0);
+    expect(platform.get('toneWind') ?? 0).toBeGreaterThan(0);
   });
 });

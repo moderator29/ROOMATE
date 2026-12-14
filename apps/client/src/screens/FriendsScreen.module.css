@@ -30,7 +30,7 @@
 
 .open {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--touch-min);
@@ -44,18 +44,22 @@
 }
 
 .open:focus-visible {
-  outline: var(--outline-w) solid var(--c-gold);
+  outline: 2px solid var(--theme-accent);
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .open:hover .name {
-    color: var(--c-gold);
+    color: var(--c-cream);
   }
 }
 
 .open:active {
   transform: translateY(1px);
+}
+
+.band {
+  align-self: flex-start;
 }
 
 .text {
@@ -70,10 +74,7 @@
   font-size: var(--t-heading);
   font-weight: 700;
   color: var(--c-cream);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 160ms ease;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .chevron {
@@ -138,7 +139,7 @@
   line-height: var(--lh-body);
 }
 
-@media (min-width: 768px) {
+@container (min-width: 560px) {
   .folk,
   .movers {
     display: grid;

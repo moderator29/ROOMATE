@@ -1,0 +1,23 @@
+{
+  "id": "kk-city-streetlight",
+  "file": "assets/gallery/candidates/kk-city-streetlight/kk-city-streetlight.glb",
+  "bytes": 16532,
+  "triangles": 176,
+  "vertices": 190,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.269, 0.96, 0.069],
+  "min": [-0.239, 0, -0.035],
+  "max": [0.03, 0.96, 0.035]
+}

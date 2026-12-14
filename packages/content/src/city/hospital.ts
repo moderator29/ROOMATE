@@ -50,6 +50,7 @@ import type { PlaceCrowdDef, VisitorDef } from './people.js';
 import type { CharacterId } from '../characters.js';
 import type { Outfit } from '../wearables.js';
 import { LIFE } from '../life/tuning.js';
+import { INTERIOR_KIT } from '../interior/kit.js';
 
 /* ------------------------------------------------------------------ colour */
 
@@ -672,8 +673,10 @@ const WIDTH = 16;
 const DEPTH = 12;
 /** Where the wall between the front room and the ward stands. */
 const DIVIDE_X = 9;
+/** A ward window's sill: over the bed heads, under the head of the kit's glazing. */
+const WARD_SILL = 1.2;
 /** The ward's doorway in that wall, its centre measured from the north end. */
-const WARD_DOOR_AT = 9.4;
+const WARD_DOOR_AT = 3.6;
 /** Where the door is in the south wall, measured from its west end. */
 const DOOR_AT = 4.6;
 
@@ -690,11 +693,11 @@ const WALLS: readonly WallDef[] = [
     id: 'mend-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: DOOR_AT, width: 1.8 }],
   },
-  { id: 'mend-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'mend-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
   /*
    * The ward's own wall: full height, wall to wall, with a doorway off the
    * waiting room. A ward is a room you go into, not a pen you look over
@@ -705,9 +708,9 @@ const WALLS: readonly WallDef[] = [
     id: 'mend-divide',
     from: [DIVIDE_X, 0],
     to: [DIVIDE_X, DEPTH],
-    kind: 'exterior',
+    kind: 'partition',
     thickness: 0.18,
-    openings: [{ at: WARD_DOOR_AT, width: 1.6 }],
+    openings: [{ at: WARD_DOOR_AT, width: 1.4 }],
   },
 ];
 
@@ -746,6 +749,7 @@ interface Piece {
   readonly solid?: boolean;
   readonly interactAt?: InteriorObjectDef['interactAt'];
   readonly restAt?: InteriorObjectDef['restAt'];
+  readonly powered?: boolean;
 }
 
 /** Seat height of a waiting bench: the moulded seat's top, as the builder draws it. */
@@ -869,7 +873,7 @@ const PIECES: readonly Piece[] = [
     id: 'mend-clock',
     kind: 'clock',
     room: 'mend-front',
-    x: 7.4,
+    x: 8.6,
     z: 0.12,
     width: 0.4,
     depth: 0.05,
@@ -1230,12 +1234,13 @@ const PIECES: readonly Piece[] = [
     id: 'mend-emblem-ward',
     kind: 'mend-emblem',
     room: 'mend-ward',
-    x: 12.7,
-    z: 0.14,
+    x: 9.12,
+    z: 7.8,
     width: 0.6,
     depth: 0.06,
     height: 0.6,
     elevation: 1.85,
+    rotation: 90,
   },
 
   // --- The exam bay, in front of the beds ---
@@ -1369,7 +1374,7 @@ const PIECES: readonly Piece[] = [
     kind: 'sharps-bin',
     room: 'mend-ward',
     x: 9.16,
-    z: 4.6,
+    z: 5.95,
     width: 0.26,
     depth: 0.16,
     height: 0.3,
@@ -1392,7 +1397,7 @@ const PIECES: readonly Piece[] = [
     kind: 'glove-box',
     room: 'mend-ward',
     x: 9.14,
-    z: 3.9,
+    z: 5.4,
     width: 0.26,
     depth: 0.12,
     height: 0.14,
@@ -1471,12 +1476,13 @@ const PIECES: readonly Piece[] = [
     id: 'mend-poster-ward',
     kind: 'health-poster',
     room: 'mend-ward',
-    x: 9.9,
-    z: 0.12,
+    x: 9.12,
+    z: 9.2,
     width: 0.5,
     depth: 0.03,
     height: 0.7,
     elevation: 1.3,
+    rotation: 90,
   },
   {
     id: 'mend-vending',
@@ -1515,12 +1521,12 @@ const PIECES: readonly Piece[] = [
     id: 'mend-clock-ward',
     kind: 'clock',
     room: 'mend-ward',
-    x: 15.1,
+    x: 11.6,
     z: 0.12,
     width: 0.36,
     depth: 0.05,
     height: 0.36,
-    elevation: 1.95,
+    elevation: 2.2,
   },
   // --- Order in the waiting room: a ticket, a lane, a board, the way to go ---
   {
@@ -1591,6 +1597,213 @@ const PIECES: readonly Piece[] = [
     height: 1.75,
     rotation: 180,
   },
+  // --- The interior kit: windows over the beds, TVs that are on, light, cool air ---
+  {
+    id: 'mend-window-1',
+    kind: 'glazing',
+    room: 'mend-ward',
+    x: 10.5,
+    z: 0,
+    width: 0.9,
+    depth: 0.2,
+    height: INTERIOR_KIT.glazing.head - WARD_SILL,
+    elevation: WARD_SILL,
+  },
+  {
+    id: 'mend-window-2',
+    kind: 'glazing',
+    room: 'mend-ward',
+    x: 12.7,
+    z: 0,
+    width: 0.9,
+    depth: 0.2,
+    height: INTERIOR_KIT.glazing.head - WARD_SILL,
+    elevation: WARD_SILL,
+  },
+  {
+    id: 'mend-window-3',
+    kind: 'glazing',
+    room: 'mend-ward',
+    x: 14.9,
+    z: 0,
+    width: 0.9,
+    depth: 0.2,
+    height: INTERIOR_KIT.glazing.head - WARD_SILL,
+    elevation: WARD_SILL,
+  },
+  {
+    id: 'mend-tv-1',
+    kind: 'tv',
+    room: 'mend-ward',
+    x: 11.25,
+    z: 0.16,
+    width: 0.5,
+    depth: 0.05,
+    height: 0.36,
+    elevation: 1.42,
+    powered: true,
+  },
+  {
+    id: 'mend-tv-2',
+    kind: 'tv',
+    room: 'mend-ward',
+    x: 13.45,
+    z: 0.16,
+    width: 0.5,
+    depth: 0.05,
+    height: 0.36,
+    elevation: 1.42,
+    powered: true,
+  },
+  {
+    id: 'mend-tv-3',
+    kind: 'tv',
+    room: 'mend-ward',
+    x: 15.62,
+    z: 0.16,
+    width: 0.5,
+    depth: 0.05,
+    height: 0.36,
+    elevation: 1.42,
+    powered: true,
+  },
+  {
+    id: 'mend-tv-waiting',
+    kind: 'tv',
+    room: 'mend-front',
+    x: 7.25,
+    z: 0.16,
+    width: 1.1,
+    depth: 0.06,
+    height: 0.66,
+    elevation: 1.5,
+    powered: true,
+  },
+  {
+    id: 'mend-light-1',
+    kind: 'ceiling-light',
+    room: 'mend-ward',
+    x: 10.5,
+    z: 1.5,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-2',
+    kind: 'ceiling-light',
+    room: 'mend-ward',
+    x: 12.7,
+    z: 1.5,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-3',
+    kind: 'ceiling-light',
+    room: 'mend-ward',
+    x: 14.9,
+    z: 1.5,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-4',
+    kind: 'ceiling-light',
+    room: 'mend-ward',
+    x: 12.5,
+    z: 5.2,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-5',
+    kind: 'ceiling-light',
+    room: 'mend-ward',
+    x: 12.5,
+    z: 9.8,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-6',
+    kind: 'ceiling-light',
+    room: 'mend-front',
+    x: 2.6,
+    z: 3.2,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-7',
+    kind: 'ceiling-light',
+    room: 'mend-front',
+    x: 6.4,
+    z: 3.2,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-8',
+    kind: 'ceiling-light',
+    room: 'mend-front',
+    x: 2.6,
+    z: 9.4,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-light-9',
+    kind: 'ceiling-light',
+    room: 'mend-front',
+    x: 6.4,
+    z: 9.4,
+    width: 0.4,
+    depth: 0.4,
+    height: INTERIOR_KIT.ceilingLight.drop,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.ceilingLight.drop,
+  },
+  {
+    id: 'mend-aircon-ward',
+    kind: 'air-con',
+    room: 'mend-ward',
+    x: 9.2,
+    z: 10.4,
+    width: 0.95,
+    depth: 0.22,
+    height: 0.3,
+    rotation: 90,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.airCon.belowCeiling - 0.3,
+    powered: true,
+  },
+  {
+    id: 'mend-aircon-front',
+    kind: 'air-con',
+    room: 'mend-front',
+    x: 0.21,
+    z: 5.2,
+    width: 0.95,
+    depth: 0.22,
+    height: 0.3,
+    rotation: 90,
+    elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.airCon.belowCeiling - 0.3,
+    powered: true,
+  },
 ];
 
 /**
@@ -1627,6 +1840,7 @@ const OBJECTS: readonly InteriorObjectDef[] = [
     solid: piece.solid ?? false,
     ...(piece.interactAt === undefined ? {} : { interactAt: piece.interactAt }),
     ...(piece.restAt === undefined ? {} : { restAt: piece.restAt }),
+    ...(piece.powered === undefined ? {} : { powered: piece.powered }),
   })),
   DOOR,
 ];
@@ -1651,6 +1865,8 @@ export const THE_MEND: InteriorDef = {
   id: 'the-mend',
   name: 'The Mend',
   finish: MEND_WALL_FINISH,
+  /** The interior kit's clinic: pale walls, timber-look panel, seamless vinyl. */
+  style: 'clinical',
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

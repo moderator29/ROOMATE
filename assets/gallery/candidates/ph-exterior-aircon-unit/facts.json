@@ -1,0 +1,100 @@
+{
+  "id": "ph-exterior-aircon-unit",
+  "file": "assets/gallery/candidates/ph-exterior-aircon-unit/ph-exterior-aircon-unit.glb",
+  "bytes": 1479692,
+  "triangles": 18986,
+  "vertices": 13682,
+  "meshes": 2,
+  "materials": 4,
+  "textures": [
+    {
+      "name": "exterior_aircon_unit_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60840
+    },
+    {
+      "name": "exterior_aircon_unit_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 69826
+    },
+    {
+      "name": "exterior_aircon_unit_01_metal-exterior_aircon_unit_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81318
+    },
+    {
+      "name": "exterior_aircon_unit_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 200672
+    },
+    {
+      "name": "exterior_aircon_unit_02_diff-exterior_aircon_unit_01_opacity",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 87508
+    },
+    {
+      "name": "exterior_aircon_unit_02_metal-exterior_aircon_unit_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55052
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 83618
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 94744
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_01_metal-exterior_aircon_unit_rusted_01_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 87670
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 201558
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_02_diff-exterior_aircon_unit_rusted_02_opacity",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 94356
+    },
+    {
+      "name": "exterior_aircon_unit_rusted_02_metal-exterior_aircon_unit_rusted_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81108
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.8, 0.928, 0.374],
+  "min": [-0.893, -0.32, -0.216],
+  "max": [0.907, 0.608, 0.158]
+}

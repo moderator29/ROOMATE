@@ -13,10 +13,13 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ShieldAlert, Send as SendIcon, UserRound } from 'lucide-react';
 import { coins, t } from '@roomate/content';
 import { canSend, contacts, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
 import { Button, Chip, Field, Panel, Screen, Sheet } from '../ui/index.ts';
+import { Figure } from './lifekit/Figure.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeQuiet, LifeSection } from './lifekit/LifeSection.tsx';
+import { Send as SendIcon, ShieldAlert, UserRound } from './lifekit/icons.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -168,8 +171,12 @@ export function SendScreen(): React.JSX.Element {
     );
   }
 
+  const named = to.trim().toLowerCase();
+  const afterMinor = wallet.balanceMinor - amountMinor;
+
   return (
     <Screen
+      wide
       testId="send-screen"
       header={
         <SubHeader
@@ -179,46 +186,58 @@ export function SendScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
-        <div className={styles.footer}>
-          <Button
-            block
-            size="l"
-            disabled={!ready || !started}
-            loading={sending}
-            loadingLabel={t('send.working')}
-            onClick={attempt}
-            feedback="confirm"
-            testId="send-submit"
-          >
-            {t('send.action')}
-          </Button>
-        </div>
-      }
     >
-      <Panel title={t('send.recent.heading')} testId="send-recent">
-        {known.length === 0 ? (
-          <p className={styles.quiet}>{t('send.recent.none')}</p>
-        ) : (
-          <div className={styles.people}>
-            {known.map((contact) => (
-              <Chip
-                key={contact.username}
-                icon={<UserRound size={16} strokeWidth={2.6} aria-hidden />}
-                selected={contact.username === to.trim().toLowerCase()}
-                onClick={() => {
-                  setTo(contact.username);
-                }}
-                testId={`contact-${contact.username}`}
-              >
-                {contact.username}
-              </Chip>
-            ))}
-          </div>
-        )}
-      </Panel>
+      <LifeLayout
+        side="end"
+        summary={
+          <>
+            <Figure
+              label={t('send.preview.label')}
+              value={<Coins amountMinor={amountMinor} size="hero" exact testId="send-preview" />}
+              notes={[
+                named === '' ? t('send.preview.nobody') : t('send.preview.to', { name: named }),
+                <>
+                  {t('send.preview.after')}
+                  <Coins amountMinor={Math.max(0, afterMinor)} size="small" exact />
+                </>,
+              ]}
+            />
+            <Button
+              block
+              disabled={!ready || !started}
+              loading={sending}
+              loadingLabel={t('send.working')}
+              onClick={attempt}
+              feedback="confirm"
+              testId="send-submit"
+            >
+              {t('send.action')}
+            </Button>
+          </>
+        }
+      >
+        <LifeSection title={t('send.recent.heading')} testId="send-recent">
+          {known.length === 0 ? (
+            <LifeQuiet>{t('send.recent.none')}</LifeQuiet>
+          ) : (
+            <div className={styles.people}>
+              {known.map((contact) => (
+                <Chip
+                  key={contact.username}
+                  icon={<UserRound size={18} aria-hidden />}
+                  selected={contact.username === named}
+                  onClick={() => {
+                    setTo(contact.username);
+                  }}
+                  testId={`contact-${contact.username}`}
+                >
+                  {contact.username}
+                </Chip>
+              ))}
+            </div>
+          )}
+        </LifeSection>
 
-      <Panel>
         <div className={styles.form}>
           <Field
             label={t('send.who.label')}
@@ -249,54 +268,54 @@ export function SendScreen(): React.JSX.Element {
             showCount
             testId="send-note"
           />
-        </div>
 
-        {stops.length === 0 || !started ? null : (
-          <ul className={styles.stops} data-testid="send-stops">
-            {stops.map((finding) => (
-              <li key={finding.code} className={styles.stop}>
-                <ShieldAlert size={16} strokeWidth={2.6} aria-hidden="true" />
-                {finding.reason}
-              </li>
-            ))}
-          </ul>
-        )}
+          {stops.length === 0 || !started ? null : (
+            <ul className={styles.stops} data-testid="send-stops">
+              {stops.map((finding) => (
+                <li key={finding.code} className={styles.stop}>
+                  <ShieldAlert size={18} aria-hidden="true" />
+                  {finding.reason}
+                </li>
+              ))}
+            </ul>
+          )}
 
-        {lookalike?.about === undefined ? null : (
-          <button
-            type="button"
-            className={styles.didYouMean}
-            onClick={() => {
-              setTo(lookalike.about ?? '');
-            }}
-            data-testid="send-didyoumean"
-          >
-            <span className={styles.didYouMeanLine}>
-              {t('send.didyoumean', { name: lookalike.about })}
-            </span>
-            <span className={styles.didYouMeanAction}>
-              {t('send.didyoumean.use', { name: lookalike.about })}
-            </span>
-          </button>
-        )}
-
-        {failure === null ? null : (
-          <div className={styles.failure} role="alert" data-testid="send-failure">
-            <p className={styles.failureLine}>{t('send.failed')}</p>
-            <p className={styles.failureReason}>{failure}</p>
-            <Button
-              size="s"
-              variant="secondary"
+          {lookalike?.about === undefined ? null : (
+            <button
+              type="button"
+              className={styles.didYouMean}
               onClick={() => {
-                setFailure(null);
+                setTo(lookalike.about ?? '');
               }}
-              testId="send-retry"
+              data-testid="send-didyoumean"
             >
-              {t('send.retry')}
-            </Button>
-          </div>
-        )}
-      </Panel>
+              <span className={styles.didYouMeanLine}>
+                {t('send.didyoumean', { name: lookalike.about })}
+              </span>
+              <span className={styles.didYouMeanAction}>
+                {t('send.didyoumean.use', { name: lookalike.about })}
+              </span>
+            </button>
+          )}
+
+          {failure === null ? null : (
+            <div className={styles.failure} role="alert" data-testid="send-failure">
+              <p className={styles.failureLine}>{t('send.failed')}</p>
+              <p className={styles.failureReason}>{failure}</p>
+              <Button
+                size="s"
+                variant="secondary"
+                onClick={() => {
+                  setFailure(null);
+                }}
+                testId="send-retry"
+              >
+                {t('send.retry')}
+              </Button>
+            </div>
+          )}
+        </div>
+      </LifeLayout>
 
       <Sheet
         open={asking}
@@ -309,7 +328,7 @@ export function SendScreen(): React.JSX.Element {
         <ul className={styles.cares}>
           {cares.map((finding) => (
             <li key={finding.code} className={styles.care} data-testid={`care-${finding.code}`}>
-              <ShieldAlert size={18} strokeWidth={2.6} aria-hidden="true" />
+              <ShieldAlert size={18} aria-hidden="true" />
               <span>
                 {finding.reason}
                 {about(finding)}

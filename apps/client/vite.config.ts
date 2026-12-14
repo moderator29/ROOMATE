@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -76,8 +78,58 @@ function absoluteShareCard(): Plugin {
   };
 }
 
+/**
+ * The Asset Gallery's data, for the dev server only.
+ *
+ * `/assets.html` is a developer tool: the page where third-party candidates
+ * are inspected before the main coordinator approves them. Its register and
+ * the candidate files live in `assets/gallery/` at the repository root, not
+ * in `public/`, precisely so that none of it can reach a player. This serves
+ * that one folder under `/__gallery/` while `vite dev` runs. `apply: 'serve'`
+ * keeps it out of every build, and `assets.html` is not in `input` below, so
+ * a production build has neither the page nor a byte of its data.
+ */
+const GALLERY_ROOT = resolve(fileURLToPath(new URL('../../assets/gallery', import.meta.url)));
+const GALLERY_TYPES: Readonly<Record<string, string>> = {
+  '.json': 'application/json',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+function assetGalleryData(): Plugin {
+  return {
+    name: 'roomate-asset-gallery-data',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__gallery', (request, response) => {
+        const path = decodeURIComponent((request.url ?? '/').split('?')[0] ?? '/');
+        const file = resolve(GALLERY_ROOT, `.${path}`);
+        const inside = file.startsWith(GALLERY_ROOT + sep);
+        if (!inside || !existsSync(file) || !statSync(file).isFile()) {
+          // A candidate file that has not been fetched must read as missing,
+          // not fall through to the app shell with a 200.
+          response.statusCode = 404;
+          response.end('not found');
+          return;
+        }
+        response.setHeader(
+          'Content-Type',
+          GALLERY_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+        );
+        response.setHeader('Cache-Control', 'no-cache');
+        createReadStream(file).pipe(response);
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), absoluteShareCard()],
+  plugins: [react(), absoluteShareCard(), assetGalleryData()],
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside
    * it. Vite looks in the app folder by default, so every `VITE_` variable

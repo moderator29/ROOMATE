@@ -2,7 +2,7 @@
  * The Mend, photographed from the pavement and from its own front desk.
  *
  * Two frames and the numbers behind them. The founder's shot of 9 December
- * (`docs/screens/tour/37-the-mend-front-844x390.png`) is seven tenths empty
+ * (`docs/screens/tour/37-the-mend-front-844x390.jpg`) is seven tenths empty
  * tarmac with the hospital off the top right corner, and audit finding 27
  * has the player standing in the reception desk. Both are about where a
  * raccoon is put down and what is in front of him when he lands, so both are

@@ -9,13 +9,19 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
 import {
   AIRPORT_COLOURS,
   FLOOR,
+  INTERIOR_KIT,
+  INTERIOR_STYLES,
+  styleFinish,
+  type InteriorStyle,
   PALETTE,
   PROPS,
+  SCALE,
   WALL_TRIM,
   type InteriorDef,
   type InteriorObjectDef,
@@ -24,14 +30,18 @@ import {
   type WallFinish,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
+import { interiorSwap } from './props/swap.ts';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
 import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
+import { InteriorFloors } from './InteriorFloors.tsx';
+import { KitLife } from './KitLife.tsx';
+import { useCameraLevel } from './cameraView.ts';
 
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
-/** The top of a doorway in a full-height wall: a raccoon-sized door, 2.1 m. */
-const DOOR_HEAD = 2.1;
+/** The top of a doorway in a full-height wall: the scale table's door. */
+const DOOR_HEAD = SCALE.door.height;
 /** Where the green wainscot stops, from docs/VISUAL_TARGET.md. */
 const RAIL_HEIGHT = 1.6;
 const RAIL_THICKNESS = 0.05;
@@ -39,6 +49,27 @@ const RAIL_THICKNESS = 0.05;
 const CUT_HEIGHT = 0.16;
 /** The floor above, seen in section on the wall tops: how thick, how far in. */
 const CEILING = { slab: 0.22, reach: 0.2, colour: PROPS.steel } as const;
+
+/** How tall each kind of wall stands, and where a doorway in a full one stops. */
+interface WallHeights {
+  readonly full: number;
+  readonly low: number;
+  readonly doorHead: number;
+}
+
+/** The flat as it was built before the interior kit. */
+const LEGACY_HEIGHTS: WallHeights = {
+  full: EXTERIOR_HEIGHT,
+  low: LOW_HEIGHT,
+  doorHead: DOOR_HEAD,
+};
+
+/** The interior kit: floor to ceiling, with doors to the kit's head height. */
+const KIT_HEIGHTS: WallHeights = {
+  full: INTERIOR_KIT.ceiling,
+  low: INTERIOR_KIT.halfWall,
+  doorHead: INTERIOR_KIT.doorHead,
+};
 
 interface WallRun {
   readonly key: string;
@@ -68,7 +99,12 @@ export interface WallHole {
  * A wall minus its doorways: each opening splits the wall into the solid runs
  * either side of it, so a doorway is a real gap rather than a painted-on one.
  */
-function wallRuns(wall: WallDef, cutLow: boolean, holes: readonly WallHole[] = []): WallRun[] {
+function wallRuns(
+  wall: WallDef,
+  cutLow: boolean,
+  holes: readonly WallHole[] = [],
+  heights: WallHeights = LEGACY_HEIGHTS,
+): WallRun[] {
   const [x1, z1] = wall.from;
   const [x2, z2] = wall.to;
   const dx = x2 - x1;
@@ -80,7 +116,7 @@ function wallRuns(wall: WallDef, cutLow: boolean, holes: readonly WallHole[] = [
   // project's facing convention here instead (0 is +Z) would lay every wall
   // across the room at ninety degrees to where the plan puts it.
   const angle = Math.atan2(-dz, dx);
-  const height = cutLow ? CUT_HEIGHT : wall.kind === 'exterior' ? EXTERIOR_HEIGHT : LOW_HEIGHT;
+  const height = cutLow ? CUT_HEIGHT : wall.kind === 'low' ? heights.low : heights.full;
 
   // An opening's `at` is its centre, as the sim's obstacle grid reads it and
   // as every door object in the data is placed. Turned into start and end here.
@@ -111,7 +147,7 @@ function wallRuns(wall: WallDef, cutLow: boolean, holes: readonly WallHole[] = [
     // A doorway in a full-height wall stops at a door head, with wall over it,
     // so it reads as a door and not a slot cut up to the ceiling.
     const span = Math.min(opening.end, length) - Math.max(opening.start, 0);
-    if (!cutLow && height > DOOR_HEAD && span > 0.01) {
+    if (!cutLow && height > heights.doorHead && span > 0.01) {
       const mid = Math.max(opening.start, 0) + span / 2;
       runs.push({
         key: `${wall.id}-head-${index}`,
@@ -120,7 +156,7 @@ function wallRuns(wall: WallDef, cutLow: boolean, holes: readonly WallHole[] = [
         angle,
         thickness: wall.thickness,
         height,
-        band: [DOOR_HEAD, height],
+        band: [heights.doorHead, height],
       });
       index += 1;
     }
@@ -175,13 +211,13 @@ export function windowHoles(
 ): WallHole[] {
   const holes: WallHole[] = [];
   for (const o of objects) {
-    if (o.kind !== 'window') continue;
+    if (o.kind !== 'window' && o.kind !== 'glazing') continue;
     const turn = ((o.rotation % 180) + 180) % 180;
     if ((turn !== 0 && turn !== 90) || o.width < o.depth) continue;
     const alongX = turn === 0;
     const bottom = o.elevation ?? 0;
     for (const wall of walls) {
-      if (wall.kind !== 'exterior' || cut.has(wall.id)) continue;
+      if (wall.kind === 'low' || cut.has(wall.id)) continue;
       const [fx, fz] = wall.from;
       const [tx, tz] = wall.to;
       const runsX = Math.abs(tz - fz) < 0.01;
@@ -273,6 +309,97 @@ function slabFloor(room: InteriorRoomDef): Part[] {
     parts.push(decal(joint, [x, 0.004, cz], [SLAB.joint, d], { surface: 'floor' }));
   }
   return parts;
+}
+
+/** A room's footprint, for the cutaway. */
+type Footprint = Pick<InteriorRoomDef, 'x' | 'z'>;
+
+/**
+ * The interior kit's cutaway: which walls come down for the camera.
+ *
+ * Every wall on the kit is full height, so the camera at its shallow
+ * landscape pitch would see nothing past the first one. As a cutaway
+ * drawing of a real building does, only what stands between the camera and
+ * the room the player is in is cut: the walls on the room's south and east
+ * sides and anything further out on those sides, plus the shell's own south
+ * and east faces. Every other wall stands to the ceiling. With no room to
+ * look into (the whole-interior stop), it is the old rule.
+ */
+export function cutForRoom(wall: WallDef, bounds: Bounds, room: Footprint | null): boolean {
+  if (room === null) return occludes(wall, bounds);
+  const eastWest = Math.abs(wall.to[1] - wall.from[1]) < 0.01;
+  const minX = Math.min(wall.from[0], wall.to[0]);
+  const minZ = Math.min(wall.from[1], wall.to[1]);
+  const shellFront = eastWest
+    ? minZ >= bounds.maxZ - 0.01
+    : minX >= bounds.maxX - 0.01 && Math.max(wall.from[0], wall.to[0]) >= bounds.maxX - 0.01;
+  return shellFront || minZ >= room.z[1] - 0.05 || minX >= room.x[1] - 0.05;
+}
+
+/**
+ * The room the player is in, read from the moving focus every frame and
+ * set only when it changes: walking through a door is a handful of renders
+ * in a session, walking round a room is none.
+ */
+function useFocusRoom(
+  rooms: readonly InteriorRoomDef[],
+  focusRef: { readonly current: readonly [number, number, number] } | undefined,
+  enabled: boolean,
+): InteriorRoomDef | null {
+  const [room, setRoom] = useState<InteriorRoomDef | null>(null);
+  const last = useRef<InteriorRoomDef | null>(null);
+  useFrame(() => {
+    if (!enabled || focusRef === undefined) return;
+    const [x, , z] = focusRef.current;
+    const inside = rooms.find((r) => x >= r.x[0] && x < r.x[1] && z >= r.z[0] && z < r.z[1]);
+    // In a doorway the player is in no room: keep the last one rather than
+    // throw the walls up and down while they cross the threshold.
+    if (inside === undefined || inside === last.current) return;
+    last.current = inside;
+    setRoom(inside);
+  });
+  return enabled ? room : null;
+}
+
+/**
+ * The lining round every doorway in a full-height wall: a jamb each side
+ * and a head across the top, in the style's trim, standing proud of both
+ * faces. In the wall's own space, origin at its middle.
+ */
+function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] {
+  const length = Math.hypot(wall.to[0] - wall.from[0], wall.to[1] - wall.from[1]);
+  const { width: a, proud } = INTERIOR_KIT.architrave;
+  const depth = wall.thickness + proud * 2;
+  const parts: Part[] = [];
+  for (const opening of wall.openings ?? []) {
+    const start = Math.max(0, opening.at - opening.width / 2) - length / 2;
+    const end = Math.min(length, opening.at + opening.width / 2) - length / 2;
+    if (end - start < 0.3) continue;
+    const head = heights.doorHead;
+    parts.push(
+      box(trim, [start + a / 2, head / 2, 0], [a, head, depth]),
+      box(trim, [end - a / 2, head / 2, 0], [a, head, depth]),
+      box(trim, [(start + end) / 2, head + a / 2, 0], [end - start, a, depth]),
+    );
+  }
+  return parts;
+}
+
+/** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
+function roomCeiling(room: Footprint, colour: string): Part {
+  const w = room.x[1] - room.x[0];
+  const d = room.z[1] - room.z[0];
+  const top = INTERIOR_KIT.ceiling;
+  return box(
+    colour,
+    [room.x[0] + w / 2, top + INTERIOR_KIT.ceilingSlab / 2, room.z[0] + d / 2],
+    [w, INTERIOR_KIT.ceilingSlab, d],
+  );
+}
+
+/** Whether a room lies wholly in front of the room the player is in. */
+function inFrontOf(room: Footprint, focus: Footprint): boolean {
+  return room.z[0] >= focus.z[1] - 0.05 || room.x[0] >= focus.x[1] - 0.05;
 }
 
 /** The floor of one room: its surface, then the joints painted on it. */
@@ -376,6 +503,42 @@ const PANELLED: WallFinish = {
   grooves: true,
 };
 
+/** Every layer that falls inside a run's band, as boxes. */
+function clippedLayers(
+  run: WallRun,
+  layers: readonly (readonly [string, number, number, number])[],
+): Part[] {
+  const [low, high] = run.band ?? [0, run.height];
+  const parts: Part[] = [];
+  for (const [colour, from, to, depth] of layers) {
+    const bottom = Math.max(from, low);
+    const top = Math.min(to, high);
+    if (top - bottom > 0.005) {
+      parts.push(box(colour, [0, (bottom + top) / 2, 0], [run.length, top - bottom, depth]));
+    }
+  }
+  return parts;
+}
+
+/**
+ * The interior kit's wall: plaster floor to ceiling and a slim skirting
+ * standing proud of it. No rail, no cornice, no panelling: the modern clean
+ * line of `ref-modern-duplex-street.jpg`, carried inside.
+ */
+function plainWall(run: WallRun, finish: WallFinish): Part[] {
+  const { thickness: t, height: h } = run;
+  const skirting = INTERIOR_KIT.skirting;
+  const layers: (readonly [string, number, number, number])[] = [
+    [finish.lower, 0, h, t],
+    [finish.trim, 0, skirting.height, t + skirting.proud * 2],
+  ];
+  if (finish.bumper !== undefined && finish.bumper.at < h - 0.1) {
+    const { at, colour } = finish.bumper;
+    layers.push([colour, at - 0.06, at + 0.06, t + 0.05]);
+  }
+  return clippedLayers(run, layers);
+}
+
 /** One wall run, in its own space: length on X, height on Y. */
 function wallParts(run: WallRun, finish: WallFinish): Part[] {
   const { length: l, thickness: t, height: h } = run;
@@ -388,6 +551,8 @@ function wallParts(run: WallRun, finish: WallFinish): Part[] {
       box(FLOOR.slabEdge, [0, 0.02, t / 2 + 0.004], [l, 0.04, 0.008]),
     ];
   }
+
+  if (finish.plain === true) return plainWall(run, finish);
 
   const full = h > LOW_HEIGHT + 0.001;
   const rail = full ? Math.min(finish.dado, h - 0.4) : h - WALL_TRIM.cornice - RAIL_THICKNESS;
@@ -458,13 +623,33 @@ export interface ApartmentProps {
    * an ordinary `InteriorObjectDef` before it ever reaches the scene.
    */
   readonly extras?: readonly InteriorObjectDef[] | undefined;
+  /**
+   * Where the player is, read every frame. On the interior kit it decides
+   * which room the cutaway opens; left out, the whole interior is cut the
+   * old way.
+   */
+  readonly focusRef?: { readonly current: readonly [number, number, number] } | undefined;
 }
 
-export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.JSX.Element {
+export function Apartment({
+  apartment,
+  rooms,
+  extras,
+  focusRef,
+}: ApartmentProps): React.JSX.Element {
   const visible = useMemo(
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
     [apartment.rooms, rooms],
   );
+  const style: InteriorStyle | undefined =
+    apartment.style === undefined ? undefined : INTERIOR_STYLES[apartment.style];
+  const heights = style === undefined ? LEGACY_HEIGHTS : KIT_HEIGHTS;
+  const swap = useMemo(
+    () => interiorSwap(apartment.id, apartment.style),
+    [apartment.id, apartment.style],
+  );
+  const close = useCameraLevel() === 'character';
+  const focusRoom = useFocusRoom(visible, focusRef, style !== undefined && close);
 
   const bounds = useMemo<Bounds>(
     () => ({
@@ -498,26 +683,59 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
   );
 
   /** The ones cut down to a lip, whose fixtures have to go with them. */
-  const cutWalls = useMemo(() => walls.filter((wall) => occludes(wall, bounds)), [walls, bounds]);
+  const cutWalls = useMemo(
+    () =>
+      walls.filter((wall) =>
+        style === undefined ? occludes(wall, bounds) : cutForRoom(wall, bounds, focusRoom),
+      ),
+    [walls, bounds, style, focusRoom],
+  );
+  const cutIds = useMemo(() => new Set(cutWalls.map((wall) => wall.id)), [cutWalls]);
 
   /** The windows cut through a wall, so the street shows through them. */
   const holes = useMemo(
-    () => windowHoles(walls, apartment.objects, new Set(cutWalls.map((wall) => wall.id))),
-    [walls, apartment.objects, cutWalls],
+    () => windowHoles(walls, apartment.objects, cutIds),
+    [walls, apartment.objects, cutIds],
   );
 
   const structure = useMemo<PlacedPart[]>(() => {
     const world = new Matrix4();
-    const flat: Part[] = [...slab(bounds), ...visible.flatMap(roomFloor)];
+    // On the kit the floors are their own lit, textured meshes.
+    const flat: Part[] =
+      style === undefined ? [...slab(bounds), ...visible.flatMap(roomFloor)] : slab(bounds);
+    if (style !== undefined && focusRoom !== null) {
+      // The ceiling over every room behind the one the player is in, so the
+      // building reads as storeys rather than open-topped boxes.
+      for (const room of visible) {
+        if (room === focusRoom || inFrontOf(room, focusRoom)) continue;
+        flat.push(roomCeiling(room, CEILING.colour));
+      }
+    }
     const placed = placeParts(flat, world);
-    const runs = walls.flatMap((wall) => wallRuns(wall, occludes(wall, bounds), holes));
-    for (const run of runs) {
-      placed.push(
-        ...placeParts(
-          wallParts(run, apartment.finish ?? PANELLED),
-          new Matrix4().makeRotationY(run.angle).setPosition(run.centre[0], 0, run.centre[1]),
-        ),
-      );
+    for (const wall of walls) {
+      const cut = cutIds.has(wall.id);
+      const finish =
+        style === undefined ? (apartment.finish ?? PANELLED) : styleFinish(style, wall.feature);
+      for (const run of wallRuns(wall, cut, holes, heights)) {
+        placed.push(
+          ...placeParts(
+            wallParts(run, finish),
+            new Matrix4().makeRotationY(run.angle).setPosition(run.centre[0], 0, run.centre[1]),
+          ),
+        );
+      }
+      if (style !== undefined && !cut && wall.kind !== 'low') {
+        const [x1, z1] = wall.from;
+        const [x2, z2] = wall.to;
+        placed.push(
+          ...placeParts(
+            doorLinings(wall, heights, style.trim),
+            new Matrix4()
+              .makeRotationY(Math.atan2(-(z2 - z1), x2 - x1))
+              .setPosition((x1 + x2) / 2, 0, (z1 + z2) / 2),
+          ),
+        );
+      }
     }
     /*
      * The ceiling, cut. Over every wall the camera looks at rather than over,
@@ -526,8 +744,10 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
      * of the ceiling is lifted away for the camera (`docs/QUALITY-BAR.md`:
      * ceilings indoors, faded only for an overhead camera).
      */
+    const ceiling = heights.full;
     for (const wall of walls) {
-      if (wall.kind !== 'exterior' || occludes(wall, bounds)) continue;
+      const carries = style === undefined ? wall.kind === 'exterior' : wall.kind !== 'low';
+      if (!carries || cutIds.has(wall.id)) continue;
       const [x1, z1] = wall.from;
       const [x2, z2] = wall.to;
       const length = Math.hypot(x2 - x1, z2 - z1);
@@ -538,13 +758,13 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
             /* Concrete in section, with the dark line the floor slab has. */
             box(
               CEILING.colour,
-              [0, EXTERIOR_HEIGHT + CEILING.slab / 2, 0],
+              [0, ceiling + CEILING.slab / 2, 0],
               [length + wall.thickness, CEILING.slab, wall.thickness + CEILING.reach * 2],
             ),
             ...[-1, 1].map((side) =>
               box(
                 FLOOR.slabEdge,
-                [0, EXTERIOR_HEIGHT + 0.012, side * (CEILING.reach + wall.thickness / 2 + 0.002)],
+                [0, ceiling + 0.012, side * (CEILING.reach + wall.thickness / 2 + 0.002)],
                 [length + wall.thickness, 0.024, 0.01],
               ),
             ),
@@ -556,7 +776,7 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
       );
     }
     return placed;
-  }, [apartment.finish, bounds, visible, walls, holes]);
+  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));
@@ -577,5 +797,11 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
    */
   const props = useMemo(() => objects.filter((o) => o.kind !== 'staff'), [objects]);
 
-  return <Scenery objects={props} structure={structure} />;
+  return (
+    <>
+      <Scenery objects={props} structure={structure} swap={swap} />
+      {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
+      <KitLife objects={objects} />
+    </>
+  );
 }

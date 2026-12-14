@@ -54,8 +54,10 @@ is the same door the map measured to.
    pavement.
 5. **Transport stops** (Lane 14): supply them as `NavStop` (`id`, `name`, `place` it
    serves, `at` in city metres, `lines`, `mode`). The Loop's kerbs are joined today by
-   `loopStops`; Tailway stops join the same way from `TAILWAY_STOPS`. Each stop
-   becomes a `transport` destination `stop:<id>` behind the place it serves.
+   `loopStops`; Tailway stops join from `TAILWAY_STOPS` through `tailwayNavStops`
+   (Lane 14, `sim/transit/network/navStops.ts`), carrying their own `line` and a
+   `listed` flag while their district is not yet a place (`TAILWAY_DISTRICTS[].place`).
+   Each stop becomes a `transport` destination `stop:<id>` behind the place it serves.
 
 Run `pnpm exec vitest run packages/sim/src/navigation packages/world/src/navigation.test.ts`.
 It fails, with a sentence naming the place, on any of:
@@ -63,6 +65,11 @@ It fails, with a sentence naming the place, on any of:
 - a destination with no place behind it;
 - a place with a venue, or a city or district, that the registry does not list;
 - an entry entered twice;
+- **a record filed under no category, or under the wrong one.** Every record carries
+  `filter`: one of the eight (Food, Shopping, Entertainment, Recreation, Transport,
+  Health, Housing, Services), or `area` for a city or a district and for nothing
+  else. The map's filters and Lane 24's copilot ("Nosy") file places by this one
+  field, so they can never file the same place two ways;
 - hours that disagree (an entry says `venue` and nothing trades there, or says
   `always` while its venue keeps hours);
 - a venue or a stop at a place that does not exist;
@@ -75,22 +82,23 @@ It fails, with a sentence naming the place, on any of:
 
 `DestinationRecord` (`packages/sim/src/navigation/registry.ts`):
 
-| Field              | Meaning                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`               | The place id, or `stop:<id>`                                                                                                                                                   |
-| `name`, `line`     | Straight from the place                                                                                                                                                        |
-| `kind`             | `district`, `building`, `unit`, … or `stop`                                                                                                                                    |
-| `purpose`          | What you go there to do (`content/city/purpose.ts`), or `transport`                                                                                                            |
-| `filter`           | One of the eight filters: Food, Shopping, Entertainment, Recreation, Transport, Health, Housing, Services (and `area` for districts and cities, which are opened, not visited) |
-| `mark`             | The icon id; the client maps it to one Lucide icon. No two kinds of place share a mark                                                                                         |
-| `prominence`       | Which zoom level first shows it                                                                                                                                                |
-| `district`, `city` | Address ancestors                                                                                                                                                              |
-| `point`            | Centre, city metres (x east, z south, Market Row's origin at 0, 0)                                                                                                             |
-| `door`             | The doorstep, city metres, with facing; null where the world has laid no door yet                                                                                              |
-| `status`           | `open`, `closed` (a shut neighbour) or `listed` (drawn, never offered); inherited down                                                                                         |
-| `hours`            | From the venue; null means never shuts                                                                                                                                         |
-| `reachedBy`        | `walk`, `taxi`, `loop` today; rail, bus, ferry and flight join from the planners                                                                                               |
-| `stops`            | The stop ids serving it                                                                                                                                                        |
+| Field              | Meaning                                                                                                                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | The place id, or `stop:<id>`                                                                                                                                                                                                                                                                        |
+| `name`, `line`     | Straight from the place                                                                                                                                                                                                                                                                             |
+| `kind`             | `district`, `building`, `unit`, … or `stop`                                                                                                                                                                                                                                                         |
+| `purpose`          | What you go there to do (`content/city/purpose.ts`), or `transport`                                                                                                                                                                                                                                 |
+| `filter`           | One of the eight filters: Food, Shopping, Entertainment, Recreation, Transport, Health, Housing, Services (and `area` for districts and cities, which are opened, not visited)                                                                                                                      |
+| `mark`             | The icon id; the client maps it to one Lucide icon. No two kinds of place share a mark                                                                                                                                                                                                              |
+| `prominence`       | Which zoom level first shows it                                                                                                                                                                                                                                                                     |
+| `district`, `city` | Address ancestors                                                                                                                                                                                                                                                                                   |
+| `point`            | Centre, city metres (x east, z south, Market Row's origin at 0, 0)                                                                                                                                                                                                                                  |
+| `door`             | The doorstep, city metres, with facing; null where the world has laid no door yet                                                                                                                                                                                                                   |
+| `status`           | `open`, `closed` (a shut neighbour) or `listed` (drawn, never offered); inherited down                                                                                                                                                                                                              |
+| `stage`            | **What the map shows**: `open` (go now), `built` (drawn, nothing reaches it yet), `planned` (listed, not built), `locked` (built and shut to the player). Derived from `status` and `reachedBy`; an entry may set `stage: 'locked'` to lock a built place, so Lane 32's W-13 is data, not a rewrite |
+| `hours`            | From the venue; null means never shuts                                                                                                                                                                                                                                                              |
+| `reachedBy`        | `walk`, `taxi`, `loop` today; rail, bus, ferry and flight join from the planners                                                                                                                                                                                                                    |
+| `stops`            | The stop ids serving it                                                                                                                                                                                                                                                                             |
 
 ## 4. Distance and time are real
 

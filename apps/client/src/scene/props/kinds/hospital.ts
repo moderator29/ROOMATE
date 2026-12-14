@@ -21,6 +21,7 @@
  */
 
 import {
+  INTERIOR_KIT,
   MEND_COLOURS,
   PALETTE,
   PROPS,
@@ -322,27 +323,39 @@ export function hospitalBed(o: InteriorObjectDef): Part[] {
 }
 
 /**
- * Clinic kit cells 4 and 17 — the curtain screen: a steel frame on castors
- * and a drape of mint curtain, gathered in folds.
+ * A bay curtain on a ceiling track, as a modern ward hangs them: a slim
+ * track at the ceiling, a band of open mesh at the top so light and air
+ * pass over the bays, and one colour of fabric falling in soft folds to a
+ * hand above the floor. It replaced a striped screen on castors, which read
+ * as a playset in the founder's photo of the ward
+ * (`docs/refs/founder-bugs/2026-12-14/boss-standing-on-ward-bed.jpg`).
+ * The footprint stays the object's, so the collision is unchanged.
  */
 export function wardCurtain(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  const parts: Part[] = [];
-  for (const x of [-w / 2 + 0.03, w / 2 - 0.03]) {
-    parts.push(pole([x, 0.08, 0], h - 0.08), box(PROPS.steel, [x, 0.06, 0], [0.05, 0.03, 0.36]));
-    parts.push(castor(x, -0.15, 0.035), castor(x, 0.15, 0.035));
-  }
-  parts.push(box(PROPS.steel, [0, h, 0], [w, 0.03, 0.03]));
-  const folds = Math.max(4, Math.round(w / 0.22));
-  const pitch = (w - 0.1) / folds;
+  const { width: w } = o;
+  const top = INTERIOR_KIT.ceiling - (o.elevation ?? 0);
+  const meshBand = 0.32;
+  const hem = 0.32;
+  const fabricTop = top - 0.06 - meshBand;
+  const parts: Part[] = [
+    box(PROPS.steel, [0, top - 0.02, 0], [w, 0.04, 0.05]),
+    box(C.mint, [0, top - 0.06 - meshBand / 2, 0], [w - 0.02, meshBand, 0.012], {
+      surface: 'soft',
+      opacity: 0.55,
+    }),
+  ];
+  const folds = Math.max(6, Math.round(w / 0.16));
+  const pitch = (w - 0.04) / folds;
   for (let i = 0; i < folds; i += 1) {
-    const x = -w / 2 + 0.05 + pitch * (i + 0.5);
+    const x = -w / 2 + 0.02 + pitch * (i + 0.5);
     parts.push(
       box(
-        i % 2 === 0 ? C.curtain : C.mint,
-        [x, h * 0.54, i % 2 === 0 ? 0.02 : -0.02],
-        [pitch + 0.01, h * 0.82, 0.025],
-        { surface: 'leaf' },
+        C.curtain,
+        [x, (fabricTop + hem) / 2, i % 2 === 0 ? 0.025 : -0.025],
+        [pitch + 0.012, fabricTop - hem, 0.022],
+        {
+          surface: 'leaf',
+        },
       ),
     );
   }

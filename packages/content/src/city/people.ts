@@ -132,6 +132,12 @@ export interface PlaceCrowdDef {
  * "characters jam-packed in one place"); a queue is spaced by staff data,
  * not by this.
  */
+/**
+ * Who stands in for a member of a crowd cast as the player's own raccoon, so
+ * nobody walks past their twin. The first one that is not the player is used.
+ */
+export const CROWD_STAND_INS: readonly CharacterId[] = ['caretaker', 'student'];
+
 export const CROWD_SPACING = {
   radius: 1.2,
   maxNear: 2,

@@ -791,6 +791,62 @@ const NIGHT_RECIPES: readonly Recipe[] = [
   },
   {
     /*
+     * Wind in a street: a broad rush that gusts and drops on its own slow
+     * cycle, with a thin whistle on the strongest gusts. Played at a level
+     * that follows the wind speed, so a still day is silent.
+     */
+    id: 'tone-wind',
+    seconds: 16,
+    seed: 223,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const rush = lowPass(700);
+      const floor = lowPass(90);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const gust = 0.35 + 0.65 * (0.5 + 0.5 * sine(t, 0.125)) * (0.6 + 0.4 * sine(t, 0.3125));
+        const air = (rush(noise) - floor(noise)) * 2.2 * gust;
+        const whistle = sine(t, 880 + 60 * sine(t, 0.25)) * 0.04 * Math.max(0, gust - 0.7);
+        return (air + whistle) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * People talking with no words in it: a dozen voices, each a band of
+     * noise at a speaking pitch, opening and closing at its own syllable
+     * pace. Up close it is a crowd; it never says anything.
+     */
+    id: 'tone-walla',
+    seconds: 16,
+    seed: 224,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const voices = Array.from({ length: 12 }, (_, i) => ({
+        low: lowPass(500 + (i % 4) * 180),
+        high: lowPass(1_600 + (i % 3) * 400),
+        // Syllable paces that divide into 16 s, so the loop joins.
+        pace: 3 + (i % 5) * 0.5,
+        phase: i * 0.37,
+        level: 0.6 + (i % 3) * 0.2,
+      }));
+      return (t: number, random: () => number): number => {
+        let sum = 0;
+        for (const voice of voices) {
+          const noise = random() * 2 - 1;
+          const band = voice.high(noise) - voice.low(noise);
+          const syllable = Math.max(0, sine(t + voice.phase, voice.pace)) ** 2;
+          const phrase = 0.5 + 0.5 * sine(t + voice.phase * 3, 0.25);
+          sum += band * syllable * phrase * voice.level;
+        }
+        return sum * 0.45;
+      };
+    })(),
+  },
+  {
+    /*
      * The street lamps: a faint electrical buzz, a hundred cycles and its
      * overtones, with a little grit. Heard under everything late at night,
      * when nothing else is loud enough to cover it.
@@ -903,6 +959,220 @@ const BUILDING_RECIPES: readonly Recipe[] = [
   },
 ];
 
+/**
+ * Vehicles (SOUND.md §14, Lane 30): one engine loop per kind of power,
+ * played at a rate that follows speed and throttle. Every partial divides
+ * into the two-second loop, so the seam is clean at any playback rate.
+ */
+const VEHICLE_RECIPES: readonly Recipe[] = [
+  {
+    /* A small two-stroke: a scooter or a light motorcycle. Buzzy, nasal. */
+    id: 'engine-small',
+    seconds: 2,
+    seed: 240,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const rasp = lowPass(2_500);
+      return (t: number, random: () => number): number => {
+        let tone = 0;
+        for (let k = 1; k <= 9; k += 1) tone += sine(t, 45 * k) / (k * 0.8);
+        const grit = rasp(random() * 2 - 1) * 0.3;
+        return (tone * 0.22 + grit) * (0.9 + 0.1 * sine(t, 3));
+      };
+    })(),
+  },
+  {
+    /* A four-cylinder car: a round, even firing note and a little intake air. */
+    id: 'engine-car',
+    seconds: 2,
+    seed: 241,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const intake = lowPass(800);
+      return (t: number, random: () => number): number => {
+        const firing =
+          sine(t, 30) * 0.55 + sine(t, 60) * 0.35 + sine(t, 90) * 0.15 + sine(t, 120) * 0.1;
+        const air = intake(random() * 2 - 1) * 0.5;
+        return (firing + air) * 0.6 * (0.94 + 0.06 * sine(t, 2));
+      };
+    })(),
+  },
+  {
+    /* A diesel: a van, a delivery truck, the coach. Low, with a clatter on top. */
+    id: 'engine-diesel',
+    seconds: 2,
+    seed: 242,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const knock = lowPass(1_400);
+      return (t: number, random: () => number): number => {
+        const body = sine(t, 22) * 0.6 + sine(t, 44) * 0.4 + sine(t, 66) * 0.2;
+        const beat = (t * 22) % 1;
+        const clatter = beat < 0.12 ? knock(random() * 2 - 1) * (1 - beat / 0.12) : knock(0) * 0.2;
+        return (body + clatter * 0.7) * 0.6;
+      };
+    })(),
+  },
+  {
+    /* A bicycle rolling: the freewheel's ticks and tyres on tarmac. */
+    id: 'bike-freewheel',
+    seconds: 2,
+    seed: 243,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const tyre = lowPass(1_200);
+      const under = lowPass(250);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const tick = (t * 14) % 1;
+        const click = tick < 0.02 ? sine(tick, 3_000) * Math.exp(-tick * 300) : 0;
+        return (click * 0.6 + (tyre(noise) - under(noise)) * 0.8) * 0.7;
+      };
+    })(),
+  },
+  {
+    /*
+     * A world notice: one warm glass-like note with a soft fifth over it,
+     * short. Not the call chime's falling pair, not the lift's single strike,
+     * and not anything a phone maker owns.
+     */
+    id: 'notice-chime',
+    seconds: 1.1,
+    seed: 245,
+    bitrate: '56k',
+    shape: (t) => {
+      const strike = 1 - Math.exp(-t * 500);
+      const note = sine(t, 740) + sine(t, 1_110) * 0.35 + sine(t, 2_220) * 0.05;
+      return note * strike * decay(t, 4) * 0.6;
+    },
+  },
+  /*
+   * The raccoons' own feet (barefoot by default, CLAUDE.md §0) and house
+   * slippers. Shoes keep the recorded steps.
+   */
+  {
+    /* A bare paw on the floor, take 1: a soft padded thud and a little skin. */
+    id: 'step-bare-1',
+    seconds: 0.16,
+    seed: 250,
+    bitrate: '48k',
+    shape: (() => {
+      const pad = lowPass(260);
+      const skin = lowPass(2_400);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const thud = pad(noise) * 3 * Math.exp(-t * 38) * Math.min(1, t / 0.004);
+        const slap = (skin(noise) - pad(noise)) * 0.25 * Math.exp(-t * 90);
+        return (thud + slap) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A bare paw on the floor, take 2: a soft padded thud and a little skin. */
+    id: 'step-bare-2',
+    seconds: 0.16,
+    seed: 251,
+    bitrate: '48k',
+    shape: (() => {
+      const pad = lowPass(240);
+      const skin = lowPass(2_400);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const thud = pad(noise) * 3 * Math.exp(-t * 38) * Math.min(1, t / 0.004);
+        const slap = (skin(noise) - pad(noise)) * 0.3 * Math.exp(-t * 90);
+        return (thud + slap) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A bare paw on the floor, take 3: a soft padded thud and a little skin. */
+    id: 'step-bare-3',
+    seconds: 0.16,
+    seed: 252,
+    bitrate: '48k',
+    shape: (() => {
+      const pad = lowPass(280);
+      const skin = lowPass(2_400);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const thud = pad(noise) * 3 * Math.exp(-t * 38) * Math.min(1, t / 0.004);
+        const slap = (skin(noise) - pad(noise)) * 0.2 * Math.exp(-t * 90);
+        return (thud + slap) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A slipper, take 1: a soft sole scuffing the floor as it lands. */
+    id: 'step-slipper-1',
+    seconds: 0.22,
+    seed: 255,
+    bitrate: '48k',
+    shape: (() => {
+      const sole = lowPass(1600);
+      const under = lowPass(300);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const land = under(noise) * 2 * Math.exp(-t * 30);
+        const scuff =
+          (sole(noise) - under(noise)) * 0.7 * Math.exp(-t * 14) * Math.min(1, t / 0.02);
+        return (land + scuff) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A slipper, take 2: a soft sole scuffing the floor as it lands. */
+    id: 'step-slipper-2',
+    seconds: 0.22,
+    seed: 256,
+    bitrate: '48k',
+    shape: (() => {
+      const sole = lowPass(1400);
+      const under = lowPass(300);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const land = under(noise) * 2 * Math.exp(-t * 30);
+        const scuff =
+          (sole(noise) - under(noise)) * 0.7 * Math.exp(-t * 14) * Math.min(1, t / 0.02);
+        return (land + scuff) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A slipper, take 3: a soft sole scuffing the floor as it lands. */
+    id: 'step-slipper-3',
+    seconds: 0.22,
+    seed: 257,
+    bitrate: '48k',
+    shape: (() => {
+      const sole = lowPass(1800);
+      const under = lowPass(300);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const land = under(noise) * 2 * Math.exp(-t * 30);
+        const scuff =
+          (sole(noise) - under(noise)) * 0.7 * Math.exp(-t * 14) * Math.min(1, t / 0.02);
+        return (land + scuff) * 0.8;
+      };
+    })(),
+  },
+  {
+    /* A horn: two notes together, short. Nobody's brand. */
+    id: 'horn-car',
+    seconds: 0.45,
+    seed: 244,
+    bitrate: '48k',
+    shape: (t) => {
+      const square = (hz: number): number => Math.tanh(sine(t, hz) * 4);
+      const body = square(410) * 0.5 + square(515) * 0.5;
+      return body * Math.min(1, t / 0.01) * Math.min(1, (0.45 - t) / 0.03) * 0.6;
+    },
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -915,6 +1185,7 @@ function main(): void {
     ...RECIPES,
     ...NIGHT_RECIPES,
     ...BUILDING_RECIPES,
+    ...VEHICLE_RECIPES,
     ...CLUB_RECIPES,
   ];
   for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {

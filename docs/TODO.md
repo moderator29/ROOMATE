@@ -14,9 +14,27 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 - [x] Design brief `docs/design/NIGHTLIFE.md` — **Implemented** (Lane 13): the quarter
       (Lantern Parade and Late Lane in Lampside), five venues, the events system, the
       thirteen-step player flow, lighting by tier, data shapes, who builds what, tests.
-- [~] Events system: venues, series, acts and tuning in `content/nightlife/`; pure
-  programme, tickets, entry, queue and occupancy in `sim/events/`; `buyTicket`
-  intent validated with zod, handled on the server — **In progress** (Lane 13).
+- [x] Nightlife content exported from `@roomate/content` (no name clashes) —
+      **Implemented** (Lane 13): `packages/content/src/index.ts`.
+- [x] Pure night-events sim in `packages/sim/src/events/night/`: programme
+      (`programmeFor`, `nightEventById`, `venueNightAt`), tickets through the wallet
+      debit (`buyTicket`, idempotent request ids, city sales curve), the door
+      (`checkEntry`, `admitGuest` charging once a night), `occupancyAt`, `queueWait`,
+      bar orders (`orderAtBar`) — **Tested** (Lane 13):
+      `packages/sim/src/events/night/night.test.ts`, 38 cases including short, sold out,
+      past, not on sale, door-only, shut, last entry, over capacity, group, dress, wobbly.
+- [x] `buyTicket` intent: `buyTicketIntentSchema`, `ticketBoughtSchema`,
+      `ticketRefusedSchema` in `packages/shared/src/protocol.ts`; the box office in
+      `apps/server/src/rooms/nightTickets.ts`, wired into `HouseRoom` (flats only, as
+      vehicles) — **Tested** (Lane 13): `packages/shared/src/ticket.test.ts`,
+      `apps/server/src/rooms/nightTickets.test.ts` (pure sale and a real flat over
+      Colyseus: content price whatever the wire says, request id sells once, malformed
+      intent ignored, unknown night refused).
+- [ ] **Needs improvement** — the room's calendar for ticket sales starts at move-in
+      when the room opens (`roomSimClock`); it must read the one server-owned sim clock
+      once Lane 6 lands it. Owner: Lane 6, with Lane 13.
+- [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
+      `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
 - [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
       wet road, string-lit trees, queue and security, taxis, terrace, groups; bloom on
       mid and high tiers — **Not started** (Lane 13).
@@ -30,7 +48,7 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 - [ ] **Blocked on Lane 3:** dance clips (three styles), bar lean, cheer.
 - [ ] **Blocked on Lane 16:** club music and muffled bass, original or licensed only.
 - [ ] **Blocked on Lane 11:** Thin Air, Loud Neighbours and Small Hours entered in the
-      brand bible (data offered in `content/nightlife/brands.ts`).
+      brand bible (data offered in `content/nightlife/venues.ts`).
 
 ### Needs improvement (old-look leftovers in the nightlife area, found 14 December)
 
@@ -39,17 +57,59 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       kit, low walls cut to a lip for the old fixed camera, no light show, no door,
       no staff flow. Owner: Lane 13 (rebuild to the club standard once Lane 7's
       interior kit lands; keep the name).
-- [ ] **Needs improvement** — `content/destinations.ts` still offers a locked
-      "Nightlife strip" with "Opens after the flat". Owner: Lane 15 (destination
-      registry), fed from `content/nightlife/`.
-- [ ] **Needs improvement** — Lampside's map line "Clubs, bars and late buses. Opens
-      after Market Row." and the Kerb's "Nothing runs there yet." Owners: Lane 15 and
-      Lane 14 once Lane 2 places the quarter.
+- [x] ~~`content/destinations.ts` still offers a locked "Nightlife strip"~~ — removed
+      with the Gate 1 list (Lane 15, 14 Dec). Lampside's venues register through
+      `docs/design/MAP.md` once Lane 2 places the quarter.
+- [~] Lampside's map line now reads "Clubs, bars, live music and late food. Being
+  built." (Lane 15, 14 Dec). The Kerb's "Nothing runs there yet." stays until the
+  quarter is placed (owner: Lane 14).
 - [ ] **Needs improvement** — no post-processing anywhere: night signs and lamps do
       not bloom (`world/OutdoorLight.tsx` is lights only). Lane 13 ships a scoped bloom
       for the quarter; owner of the pipeline-wide version: Lane 2.
 - [ ] **Needs improvement** — `ui/NightCity.tsx` strip is still the drawn cartoon
       skyline. Owner: Lane 5.
+
+## Lane 24 — The AI copilot, Nosy (14 December 2026, late night)
+
+Owner: Lane 24 (cloud B). Branch `lane24-copilot`. Design: `docs/design/COPILOT.md`.
+
+- [x] **1. The design** — **Implemented** (Lane 24, 14 Dec): `docs/design/COPILOT.md`.
+      Identity (Nosy, the neighbour who knows), entry point in the top-right status
+      cluster, right side sheet, cards from real records, contextual chips and one
+      quiet hint, confirm before anything consequential, loading and error states,
+      privacy switches, architecture, the registry seam.
+- [x] **2. The knowledge layer** — **Tested** (Lane 24, 14 Dec):
+      `packages/sim/src/copilot/` (pure) and `packages/content/src/copilot/` (words,
+      controls, topics, actions, tuning). Evidence: `packages/sim/src/copilot/copilot.test.ts`,
+      31 tests: every citation resolves, every card and proposal is cited, never a place
+      outside the plugged-in registry (seed and a fake one), missing places answered
+      without echoing the name, consequential proposals always `confirm: 'required'`,
+      real balance and rent, lines of twelve words or fewer, deterministic.
+- [ ] **3. The interface and the confirm flow** — Not started. Side sheet on design
+      system v2, chips, cards, the confirm card; tested that nothing consequential runs
+      without a confirm. Four sizes into `docs/screens/copilot/`.
+- [ ] **4. The provider interface** — Not started. Knowledge-only provider by default,
+      server route with zod, rate limit and cost cap, `COPILOT_API_KEY` as an empty
+      line in `.env.example` for the founder to fill himself.
+- [!] **Blocked on Lane 15:** the destination registry (`content/destinations.ts`,
+  cloud A). Nosy reads `SEED_PLACES` through the `PlaceSource` interface until
+  then; switching is one line in `packages/sim/src/copilot/places.ts`.
+- [!] **Blocked on Lane 5:** design system v2 is not in this branch. Item 3 starts on
+  today's tokens and `Sheet`, and moves to v2 when it lands.
+
+Found in the survey (each "Needs improvement"):
+
+- [ ] **Needs improvement** — `content/destinations.ts` is the six-entry gate-1 list
+      (one open, five "locked"), not the world the game draws. Owner: Lane 15.
+- [ ] **Needs improvement** — the pause menu's "How to play" panel (`flat.help.*` in
+      `content/copy.ts`) still says "Watch the three bars, top right", which the compact
+      HUD (D-001) no longer has. Owner: Lane 6 (help), with Lane 5's HUD.
+- [ ] **Needs improvement** — `coins.earn.where` says Coins come from chores in the
+      flat; shifts and odd jobs pay most of them now. Owner: Lane 6.
+- [ ] **Needs improvement** — no shared keyboard map: bindings live in
+      `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
+      `content/copilot/controls.ts` copies them by hand. One bindings table in content
+      would let help, Nosy and the Den read the same keys. Owner: Lane 5.
 
 ## RESET — the main session, 14 December 2026 (read this first)
 
@@ -90,25 +150,16 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
 - [x] 1. `docs/design/TRAIN.md`: the Tailway network, stations, timetable on the
       sim clock, tickets through the Jar, the journey step by step, buses, ferries,
       contracts with Lanes 15, 1, 12 — **Implemented** (Lane 14, 14 Dec).
-- [ ] 2. Network data (`packages/content/src/rail/`) and pure sim
-      (`packages/sim/src/transit/network/`): lines, stops, timetables, vehicle
-      positions, platform show, boards, fares with the day cap, tickets, gates,
-      `planJourneys` for Lane 15 — **In progress** (Lane 14). Stopped here on
-      14 Dec when the lane moved to a cloud session: **no code written yet**.
-      Plan for the next session: content files `rail/network.ts` (stops and
-      lines from TRAIN.md §4, the Loop's kerbs converted into line `loop`),
-      `rail/fares.ts`, `rail/show.ts` (`PLATFORM_SHOW` per mode,
-      `JOURNEY_TUNING`), `rail/copy.ts`; sim files under
-      `sim/transit/network/` (geometry, timetable, vehicles, show, board,
-      fares, ticket via `economy/wallet.ts` `debit`, planner). Prefix sim
-      exports (`tailway…`, `RailDeparture`) because `sim/transit` already
-      exports `Departure`, `departuresFrom`, `clockAt`, `minuteOfDay`. The
-      query minute is absolute sim minutes (day × 1440 + minute of day), so
-      trips after midnight are found from the previous service day. Watch the
-      content neutrality guard: whole-word "Bolt" and "yen" are forbidden.
-      Item 3 is planned as a `rail.html` harness (like `transit.html`, left
-      out of `build:web`) with `?view=forecourt|concourse|platform|interior`,
-      `?hour=` and `?minute=`, until Lane 2 places the station in the layout.
+- [x] 2. Network data (`packages/content/src/rail/`: `network.ts`, `fares.ts`,
+      `show.ts`, `copy.ts`) and pure sim (`packages/sim/src/transit/network/`:
+      geometry, timetable, vehicles, platform show, boards, fares with the day
+      cap, tickets through the Jar's `debit`, gates, `planJourneys` for Lane 15)
+      — **Tested** (Lane 14, Cloud A, 14 Dec). Evidence: `rail.test.ts` (8),
+      `network.test.ts` (17), `journeys.test.ts` (20). Exports prefixed
+      `tailway…` / `RailDeparture`; minutes are absolute sim minutes. The
+      Loop's own screen now uses the same whole-minute rule and a test holds
+      them equal. Headways ruled in DECISIONS (14 Dec, Lane 14). Contract for
+      Lane 15 in TRAIN.md §11.3.
 - [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
       machines, boards showing real departures, gates, platforms with edge
       markings, seats with people, a train that arrives, opens, boards, departs,
@@ -124,14 +175,21 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
   price `train` and `bus` by straight-line distance with no network behind
   them: a train is offered where no rail runs. Superseded by `planJourneys`;
   Lane 15 swaps the map's call (owner: Lane 15, with Lane 14's API).
-- `packages/content/src/destinations.ts` has a locked "Transport hub" card with
-  no place behind it. It becomes Riverside Central once the station is placed
-  (owner: Lane 15's registry, Lane 14 supplies the stop).
+- ~~`packages/content/src/destinations.ts` has a locked "Transport hub" card~~ —
+  removed (Lane 15, 14 Dec). Riverside Central joins the registry as a `NavStop`
+  from `TAILWAY_STOPS` (contract: `docs/design/MAP.md` §2.5).
 - `packages/content/src/transit/routes.ts` `KERB_DESTINATIONS` says of Lampside
   and The Green "Nothing runs there yet": true until those districts are built;
   then the Copper and Moss Lines and bus 1 reach them (owner: Lane 14).
-- `docs/design/VEHICLES.md` §7 (buses) and `docs/design/STREETS.md` §11 still
-  name Lane 1 for buses and stops; both moved to Lane 14 (owner: Lane 14, docs).
+- ~~`docs/design/VEHICLES.md` §7 (buses) and `docs/design/STREETS.md` still
+  name Lane 1 for buses and stops~~ — fixed 14 Dec (Lane 14): routes, stops and
+  the bus station are Lane 14's, the bus as a vehicle in traffic Lane 12's.
+- `packages/content/src/rail/network.ts` `TAILWAY_DISTRICTS` holds Lane 14's
+  proposed district centres for the unbuilt districts and the airport; Lane 2
+  owns the layout and moves them in that one table (owner: Lane 2, with Lane 14).
+- Saltmere Central and Saltmere Pier are `listed`: the Express and the coast
+  ferry run and show on boards, but nobody can travel there until Saltmere opens
+  (owner: Lane 14, when the coast city is built).
 - The Loop's coach has no shelter or timetable panel at its kerbs in the
   world; its kerbs are pins (owner: Lane 14, item 5).
 - No station, stop, pier, track or train exists in the 3D world today
@@ -419,9 +477,18 @@ Survey done; no code changed yet. Statuses use the founder's words.
 
 **Queue:**
 
-- [ ] 1. Destination registry in `content/destinations.ts` (Not started). Plan: entries keyed to `SEED_PLACES` ids, carrying only map facts (kind, category of the eight filters, description, activities, hours source → `VENUES`/Mend, price source → venue stock, availability source, art, prominence); stations derived from `TRANSIT_ROUTES` stops; join and maths in `packages/sim/src/navigation` (pure); tests: every non-structural place has an entry, every entry's place exists, every Market Row door from `generateDistrict` matches its entry's entrance; contract in `docs/design/MAP.md`.
-- [ ] 2. Map screen at four levels, side-sheet panel, search, filters, saved places, nearby-first (Not started).
-- [ ] 3. Journey flow with confirm, real options (walk, cab, Loop, own vehicle; flight once Lane 1 lands), payment through a sim `debit` (Not started).
+- [x] 1. The one destination registry — **Tested** (Lane 15, 14 Dec). `content/destinations.ts` entries keyed to `SEED_PLACES` (map facts only); join, distance, hours, search and nearby-first in pure `packages/sim/src/navigation`; doors and streets from the generator via `packages/world/src/navigation.ts`; contract `docs/design/MAP.md`. Evidence: `packages/sim/src/navigation/registry.test.ts` (shipped registry has no mismatches; six planted mismatches each caught), `navigation.test.ts` (street routing, hours across midnight, discovery), `packages/world/src/navigation.test.ts` (every Market Row destination has a real door on its own frontage; navigation and the world graph agree place by place). Dead lists removed: Gate 1 `DESTINATIONS`, `worldMapSource`, `PURPOSE_BY_PLACE`, `KERB_LINES`; `KERB_DESTINATIONS` derived. Found and fixed by the test: the market hall was drawn 35 m from its door, across the street, and Number 14 22 m off (blocks re-measured as `HOME_LOT`, `MARKET_LOT`).
+- [ ] 2. Map screen at four levels, side-sheet panel, search, filters, saved places, nearby-first — **Not started** (Lane 15, next).
+- [ ] 3. Journey flow with confirm, real options (walk, taxi, Loop, own vehicle; rail from Lane 14's `planJourneys`; flight once Lane 1 lands), payment through a sim `debit`, route line, arrival — **Not started** (Lane 15).
+- [ ] 4. Friends from presence and closures with hours on the map — **Not started** (Lane 15).
+
+**Needs improvement (found by Lane 15, 14 Dec):**
+
+- [ ] **Needs improvement** — `content/transit/routes.ts` `HOME_KERB` sits at (-36, 26), on the centre line of the street `street-e2`; the Loop's kerbs are anchor offsets, not measured from the generated pavements. Owner: Lane 14 (kerbs), Lane 21 (pavements).
+- [ ] **Needs improvement** — The Long Night has no opening hours in its data (the registry says it never shuts, which is today's truth). Owner: Lane 13.
+- [ ] **Needs improvement** — two taxi systems quote different fares: `TRAVEL_MODES` cab (map) and the Kerb's Flag (`sim/transit/fare.ts`). Lane 15 picks one in item 3, with Lane 12.
+- [ ] **Needs improvement** — the Market Row district arrival is still at the old home anchor (-40, 32). Owner: Lane 2.
+- [ ] **Needs improvement** — The Green's line "Opens after Lampside" ties it to another district's build; reword when Lane 2 schedules it. Owner: Lane 2.
 - [ ] 4. Friends on the map under privacy settings; closures shown (Not started).
 
 ## Lane 18 — Recreation and activities (14 December 2026, late night)

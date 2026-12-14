@@ -16,9 +16,11 @@ import {
   emptyInventory,
   normaliseUsername,
   openWallet,
+  seedFromString,
   stepMovement,
   isWalkable,
   type Garage,
+  type NightTicket,
   type Obstacles,
   type Wallet,
   type WalletClock,
@@ -37,6 +39,7 @@ import {
   type Pose,
   type PresenceJoin,
   buyVehicleIntentSchema,
+  buyTicketIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -68,6 +71,7 @@ import {
 import { HouseState, PlayerState } from './schema.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
+import { roomSimClock, sellTicket } from './nightTickets.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
@@ -228,6 +232,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * costs. `docs/VEHICLE-CONTRACT.md` §4.
    */
   readonly #garages = new Map<string, Garage>();
+  /**
+   * Tickets for nights out, one list per session, beside the wallets that
+   * paid for them. The price and the night are resolved in `nightTickets.ts`.
+   */
+  readonly #tickets = new Map<string, readonly NightTicket[]>();
+  /** When the room opened, for its own sim calendar (`roomSimClock`). */
+  readonly #openedAt = Date.now();
   readonly #social = new Map<string, SocialState>();
   /**
    * Reports filed in this room, newest last and bounded.
@@ -565,6 +576,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = buyVehicleIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       this.#handleBuyVehicle(client, parsed.data.kindId, parsed.data.requestId);
+    });
+
+    /*
+     * Buying a ticket for a night out. A night's id and a request id, never
+     * a price: the night is rebuilt and priced on this side.
+     */
+    this.onMessage(CLIENT_MESSAGE.buyTicket, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = buyTicketIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
     });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
@@ -992,6 +1014,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * rules forbid.
      */
     this.#wallets.delete(sessionId);
+    this.#tickets.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#poses.delete(sessionId);
@@ -1304,6 +1327,36 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       leftMinor: done.leftMinor,
     };
     client.send(SERVER_MESSAGE.vehicleBought, bought);
+  }
+
+  /**
+   * Sell one ticket for a night out. Pocket money is the flat's, so a
+   * shared place sells none, as it buys no vehicles. Nothing is written
+   * until `sellTicket` says yes; a repeat request id moves nothing.
+   */
+  #handleBuyTicket(client: Client, eventId: string, requestId: string): void {
+    if (!this.isFlat || this.#code === null) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const answer = sellTicket({
+      wallet,
+      tickets: this.#tickets.get(sessionId) ?? [],
+      roomTickets: [...this.#tickets.values()].flat(),
+      eventId,
+      requestId,
+      clock: roomSimClock(this.#openedAt, Date.now()),
+      seed: seedFromString(this.#code),
+    });
+    if (!answer.ok) {
+      client.send(SERVER_MESSAGE.ticketRefused, answer.message);
+      return;
+    }
+    this.#wallets.set(sessionId, answer.wallet);
+    this.#tickets.set(sessionId, answer.tickets);
+    player.coinsMinor = answer.wallet.balanceMinor;
+    client.send(SERVER_MESSAGE.ticketBought, answer.message);
   }
 
   /**

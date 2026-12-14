@@ -362,3 +362,32 @@ The founder sent sixteen architecture and interiors images (`docs/refs/benchmark
 
 1. Write `docs/design/SOUND-CATALOGUE.md`: every sound, the moment it plays, where, how loud, how often, and its licence. District beds, venue beds, weather, vehicles, footsteps by surface, doors, appliances, phone, story beats, rewards (only after the real transaction), crowds by density.
 2. Source CC0 or credited CC-BY sounds, log them in `ASSETS.csv`, and wire them through Lane 16's engine. Controls stay silent.
+
+## The vehicle collection programme, 14 December, late night
+
+His directive (`docs/refs/chat-prompts/2026-12-14-vehicle-collection-and-directives.md`) asks for a real automotive world: cars from hatchbacks to hypercars, two-wheelers from retro scooters to superbikes, and real bicycles. Each model needs its own silhouette, and the collection belongs to fictional makers with dealerships, a 360° showroom and full gameplay. He asked for **no new agents and no duplicate owners**, so it runs on lanes that already exist:
+
+| Owner                         | Part                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lane 19 (Cloud A)             | **The collection.** It runs his execution steps 1–3 and 6–7: the audit of the vehicle code, a sourced shortlist (Fab, CGTrader, Superhive, Sketchfab, Poly Haven, Quaternius, Kenney) with previews from several angles, licence, format, triangles, price; the fictional makers, model names and badges (with Lane 11's brand bible); the asset pipeline; expansion category by category. |
+| Lane 12 (main)                | **Gameplay.** Steering, throttle, brakes, reverse, wheels that turn and spin, parking, ownership, storage, traffic, dealership purchase through the real wallet.                                                                                                                                                                                                                           |
+| Lane 3 (main)                 | **Raccoon on board.** Door entry and exit, the seated driving pose, mounting and dismounting, riding poses for motorcycle and scooter. The approved T-poses are unchanged.                                                                                                                                                                                                                 |
+| Lane 25 (Cloud C) with Lane 5 | **The showroom and the cards.** The 360° showcase (orbit, zoom, front, rear, sides, top, interior, paint swap, compare, specs, price class) on phone and desktop, and the premium purchase card.                                                                                                                                                                                           |
+| Lane 23 (Cloud B)             | **Budgets.** Close inspection detail versus street distance, LODs, traffic stand-ins, texture sizes.                                                                                                                                                                                                                                                                                       |
+| Lane 11 (main)                | **Dealerships** as complete places.                                                                                                                                                                                                                                                                                                                                                        |
+
+**First milestone, his step 5:** one car, one superbike and one scooter that work in the running game, from purchase to driving or riding to parking. Expansion starts only after that.
+
+**Money rule.** Nothing is bought or imported until the licence is checked. Every paid item goes to the founder as a shortlist with price and licence, and waits for his word. CC0 and credited CC-BY can be used under `CLAUDE.md` §12. Meshy stays with Lane 3, inside his allowance.
+
+## The residential showcase, first (his fifth directive §13)
+
+Before the world expands, prove the standard with five complete homes. Each has its exterior surroundings and accessible, furnished interiors:
+
+1. a modern bungalow neighbourhood;
+2. a family duplex estate;
+3. a premium luxury compound;
+4. a high-rise apartment development;
+5. a luxury penthouse.
+
+The owners are Lane 26 (interiors and homes), Lane 10 (exteriors and estates), Lane 28 (landscaping) and Lane 21 (estate roads). They must differ in architecture, layout, materials, lighting, furniture and character activities. The references are the three interiors sets and the villa and tower images in `docs/refs/benchmark/2026-12-14-architecture-interiors/` and `2026-12-14-vehicles-residential/`.

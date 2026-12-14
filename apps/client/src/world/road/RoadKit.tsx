@@ -88,15 +88,24 @@ export interface RoadLight {
 /**
  * Feed the nearest lights to the road's shared uniforms, every frame, in
  * view space (where three lights a surface). The nearest to the camera win.
- * `source` is read each frame, so lights that change (a signal going red,
- * lamps coming up at dusk) need no re-render; intensities are final.
+ * A function `source` is read each frame, so lights that change (a signal
+ * going red, lamps coming up at dusk) need no re-render, and its intensities
+ * are final; a fixed list is scaled by `on`.
  */
-export function useRoadLights(source: () => readonly RoadLight[]): void {
+export function useRoadLights(
+  source: readonly RoadLight[] | (() => readonly RoadLight[]),
+  /** For a fixed list: how far up the lights are, 0 to 1. */
+  on = 1,
+): void {
   const colours = useMemo(() => new Map<string, Color>(), []);
   const scratch = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
     const u = roadUniforms;
-    const lights = source().filter((l) => l.intensity > 0.001);
+    const all =
+      typeof source === 'function'
+        ? source()
+        : source.map((l) => ({ ...l, intensity: l.intensity * on }));
+    const lights = all.filter((l) => l.intensity > 0.001);
     camera.updateMatrixWorld();
     const cam = camera.position;
     const order = lights

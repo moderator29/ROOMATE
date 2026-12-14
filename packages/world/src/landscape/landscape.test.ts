@@ -465,3 +465,34 @@ describe("neat streets: planting keeps the road kit's even rhythm", () => {
     expect(new Set(gaps(park).map((g) => g.toFixed(3))).size).toBeGreaterThan(1);
   });
 });
+
+describe('blossom is an accent', () => {
+  it('lets at most one flowering tree in six stand in a street run', () => {
+    const open: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+    const trees = plantAlong(
+      { id: 'accent', band: 'temperate', setting: 'residential', keepouts: open },
+      { x: 0, z: 0 },
+      { x: 300, z: 0 },
+    );
+    const flowering = trees.filter((t) => SPECIES[t.species].flower !== undefined).length;
+    expect(flowering).toBeLessThanOrEqual(Math.ceil(trees.length / 6));
+  });
+});
+
+describe('plants in containers stay in proportion', () => {
+  it('never lets a low plant spill wider than its planter or pot', () => {
+    const open: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
+    const points = Array.from({ length: 40 }, (_, i) => ({ x: i * 3, z: 0, y: 4 }));
+    for (const container of ['planter', 'pot'] as const) {
+      const planted = plantersAt(
+        { id: `c-${container}`, band: 'warm-coast', setting: 'roof-terrace', keepouts: open },
+        points,
+        { container },
+      );
+      for (const p of planted) {
+        if (hasCrown(p)) continue;
+        expect(p.spread, p.species).toBeLessThanOrEqual(container === 'pot' ? 0.85 : 1.25);
+      }
+    }
+  });
+});

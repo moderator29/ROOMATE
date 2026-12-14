@@ -77,7 +77,13 @@ export class PlantBuilder {
     normal: Vec3,
     flutter = 1,
   ): void {
-    const uv = cellUv(cell);
+    const cellArea = cellUv(cell);
+    /* Every other card is mirrored, so neighbouring clusters never repeat
+       the same leaf silhouette side by side. */
+    const uv =
+      (this.positions.length / 4) % 2 === 1
+        ? { ...cellArea, u: cellArea.u + cellArea.du, du: -cellArea.du }
+        : cellArea;
     const corner = (s: number, t: number): Vec3 => [
       base[0] + right[0] * s + up[0] * t,
       base[1] + right[1] * s + up[1] * t,

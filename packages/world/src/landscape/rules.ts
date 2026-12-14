@@ -47,6 +47,15 @@ export function roll(key: string): number {
 
 const between = (key: string, low: number, high: number): number => low + (high - low) * roll(key);
 
+/** How often a flowering accent tree may stand in a street run. */
+const ACCENT_EVERY = 6;
+
+/** A tree grown for its blossom. */
+export function isFlowering(id: SpeciesId): boolean {
+  const def = speciesOf(id);
+  return def.flower !== undefined && (def.form === 'broadleaf' || def.form === 'conifer');
+}
+
 /**
  * Where planting may wander. The founder, 14 December: "make it organized
  * neat street". Streets, verges, medians, plazas and front gardens keep an
@@ -65,9 +74,12 @@ export function chooseSpecies(
   setting: PlantingSetting,
   key: string,
   forms?: readonly PlantForm[],
+  green = false,
 ): SpeciesId | null {
   const palette = plantingPalette(band, setting).filter(
-    (entry) => forms === undefined || forms.includes(speciesOf(entry.species).form),
+    (entry) =>
+      (forms === undefined || forms.includes(speciesOf(entry.species).form)) &&
+      !(green && isFlowering(entry.species)),
   );
   const total = palette.reduce((sum, entry) => sum + entry.weight, 0);
   if (total <= 0) return null;
@@ -188,9 +200,25 @@ export function plantAlong(
       (isNatural(context.setting)
         ? between(`${id}:slip`, -1, 1) * PLANTING_RULES.streetTreeJitter
         : 0);
-    const species =
+    const picked =
       options.species ??
       chooseSpecies(context.band, context.setting, id, ['broadleaf', 'conifer', 'palm']);
+    /* Blossom is an accent: on a street, a flowering tree only every sixth
+       pit; anywhere else in the run it gives way to a green one. */
+    const species =
+      picked !== null &&
+      options.species === undefined &&
+      !isNatural(context.setting) &&
+      isFlowering(picked) &&
+      i % ACCENT_EVERY !== ACCENT_EVERY / 2
+        ? chooseSpecies(
+            context.band,
+            context.setting,
+            `${id}:green`,
+            ['broadleaf', 'conifer', 'palm'],
+            true,
+          )
+        : picked;
     if (species === null) continue;
     out.push(
       keep(
@@ -399,6 +427,22 @@ export function poolPlanting(
   return records.filter((record) => clearOf(record, keepouts));
 }
 
+/** The widest a low plant may grow in a planter or a pot, in metres. */
+const CONTAINER_REACH = { planter: 1.25, pot: 0.85, pit: Infinity } as const;
+
+/**
+ * A plant in a container is kept in proportion to it: a paddle plant in a
+ * terrace box is a young one, not a full-grown clump spilling over the edge.
+ * Trees keep their own size; their container is a deep planter.
+ */
+export function fitContainer(record: PlantRecord): PlantRecord {
+  if (record.container === undefined || hasCrown(record)) return record;
+  const reach = CONTAINER_REACH[record.container];
+  if (record.spread <= reach) return record;
+  const shrink = reach / record.spread;
+  return { ...record, spread: reach, height: record.height * shrink };
+}
+
 /** Raised planters, as a roof terrace, a balcony or a plaza has them. */
 export function plantersAt(
   context: PlantingContext,
@@ -412,7 +456,7 @@ export function plantersAt(
       const id = `${context.id}-${i}`;
       const species = chooseSpecies(context.band, context.setting, id);
       if (species === null) return null;
-      return keep(grow(id, species, point, { container, soil }), context.keepouts);
+      return keep(fitContainer(grow(id, species, point, { container, soil })), context.keepouts);
     }),
   );
 }

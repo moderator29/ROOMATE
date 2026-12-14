@@ -60,6 +60,7 @@ export * from './city/hospital.js';
 export * from './city/people.js';
 export * from './flight/index.js';
 export * from './building/index.js';
+export * from './mall/index.js';
 export * from './transit/index.js';
 export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';

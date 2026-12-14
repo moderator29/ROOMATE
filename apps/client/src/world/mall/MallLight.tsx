@@ -16,7 +16,7 @@ interface MallLightProps {
 }
 
 /** The luminaires: warm white, 3500 K or so, the same at noon and at midnight. */
-const LAMPS = new Color('#fff1de');
+const LAMPS = new Color('#ffe9cf');
 const FLOOR_BOUNCE = new Color('#cbbfae');
 /** The sky through the skylight after dark. */
 const NIGHT_SKY = new Color('#0b1322');

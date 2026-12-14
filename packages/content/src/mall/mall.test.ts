@@ -13,10 +13,14 @@ import {
 import { MALL_STOREY } from './tuning.js';
 
 describe('Quay Galleria layout', () => {
-  it('keeps the BUILD-FLOW shop storey of 4.5 m on every level', () => {
-    expect(MALL_STOREY.height).toBe(4.5);
+  it('keeps one mall storey, inside the 5 to 6 m band, on every level', () => {
+    expect(MALL_STOREY.height).toBeGreaterThanOrEqual(5);
+    expect(MALL_STOREY.height).toBeLessThanOrEqual(6);
     for (let i = 1; i < MALL_LEVELS.length; i += 1) {
-      expect((MALL_LEVELS[i]?.y ?? 0) - (MALL_LEVELS[i - 1]?.y ?? 0)).toBeCloseTo(4.5, 9);
+      expect((MALL_LEVELS[i]?.y ?? 0) - (MALL_LEVELS[i - 1]?.y ?? 0)).toBeCloseTo(
+        MALL_STOREY.height,
+        9,
+      );
     }
   });
 

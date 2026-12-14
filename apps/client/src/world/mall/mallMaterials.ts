@@ -44,7 +44,8 @@ export type MallMaterialKey =
   | 'leaf'
   | 'leafDark'
   | 'bark'
-  | 'carpet';
+  | 'carpet'
+  | 'brass';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -73,8 +74,8 @@ export function mallMaterials(): MallMaterials {
     parameters: ConstructorParameters<typeof MeshStandardMaterial>[0],
   ): MeshStandardMaterial => new MeshStandardMaterial(parameters);
   const byKey: Record<MallMaterialKey, Material> = {
-    floor: standard({ map: terrazzo, roughness: 0.16, metalness: 0, envMapIntensity: 1.1 }),
-    inlay: standard({ map: dark, roughness: 0.2, metalness: 0, envMapIntensity: 1.1 }),
+    floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
+    inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
     unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
     plaster: standard({ color: new Color('#f2efe9'), roughness: 0.85 }),
     stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),
@@ -101,11 +102,11 @@ export function mallMaterials(): MallMaterials {
     }),
     timber: standard({ map: timber, roughness: 0.62 }),
     /* A light line is what it lights with: drawn at full white, untouched by the tone map. */
-    lightLine: new MeshBasicMaterial({ color: new Color('#fff4e2'), toneMapped: false }),
+    lightLine: new MeshBasicMaterial({ color: new Color('#ffe7c4'), toneMapped: false }),
     shopGlow: standard({
       color: new Color('#f6ead8'),
-      emissive: new Color('#ffdcae'),
-      emissiveIntensity: 0.55,
+      emissive: new Color('#ffd49a'),
+      emissiveIntensity: 0.8,
       roughness: 0.9,
     }),
     fascia: standard({ color: new Color('#1f2024'), roughness: 0.5, metalness: 0.3 }),
@@ -115,6 +116,7 @@ export function mallMaterials(): MallMaterials {
     leafDark: standard({ color: new Color('#34592c'), roughness: 0.85 }),
     bark: standard({ color: new Color('#6b5a4a'), roughness: 0.9 }),
     carpet: standard({ color: new Color('#3b2a2c'), roughness: 1 }),
+    brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
   };
   const step = standard({ map: tread, roughness: 0.4, metalness: 0.7, vertexColors: true });
   const handrailUp = standard({ map: rubberUp, roughness: 0.45 });

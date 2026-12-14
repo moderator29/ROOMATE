@@ -6,8 +6,12 @@
  */
 
 export const MALL_STOREY = {
-  /** Floor to floor on every mall level: the 4.5 m shop ground-floor ruling. */
-  height: 4.5,
+  /**
+   * Floor to floor on every mall level. Malls run 5 to 6 m (Lane 9's study,
+   * `docs/research/library/mall-interior.md`); the 4.5 m BUILD-FLOW figure is the
+   * floor of a street shop. `docs/DECISIONS.md`, 14 December, Lane 20.
+   */
+  height: 5.5,
   /** Structural slab, finish included. */
   slab: 0.45,
   /** The skylight's ridge above the roof slab. */

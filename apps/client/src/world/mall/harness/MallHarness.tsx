@@ -13,12 +13,11 @@ import { ACESFilmicToneMapping, Vector3 } from 'three';
 import { MALL_LEVELS, MALL_LIFTS, MALL_NAME } from '@roomate/content';
 import { liftIndicator } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
-import { EntranceDoors, type Sensed } from '../EntranceDoors.tsx';
-import { Escalators } from '../Escalators.tsx';
-import { LiftDesk, Lifts } from '../Lifts.tsx';
+import type { Sensed } from '../EntranceDoors.tsx';
+import { LiftDesk } from '../Lifts.tsx';
+import { Mall } from '../Mall.tsx';
 import { MallLight } from '../MallLight.tsx';
 import { MallOutside } from '../MallOutside.tsx';
-import { MallShell } from '../MallShell.tsx';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
 import '../../../styles/tokens.css';
@@ -88,10 +87,7 @@ export function MallHarness(): React.JSX.Element {
         camera={{ fov: framing.fov, near: 0.1, far: 600, position: [...framing.position] }}
       >
         <MallLight hour={hour} />
-        <MallShell />
-        <Escalators seconds={seconds} />
-        <Lifts desk={desk} ambient seconds={seconds} />
-        <EntranceDoors sensed={readSensed} />
+        <Mall desk={desk} seconds={seconds} sensed={readSensed} ambient />
         <MallOutside hour={hour} />
         <CameraSensor into={sensed} />
         <OrbitControls target={target} enableDamping={false} />

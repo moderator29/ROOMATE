@@ -16,6 +16,7 @@ import {
   Float32BufferAttribute,
   Matrix4,
   Quaternion,
+  TorusGeometry,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -145,6 +146,14 @@ export class MallBuilder<Key extends string> {
     for (let i = 0; i < uv.count; i += 1)
       uv.setXY(i, uv.getX(i) * Math.PI * 2 * radius, uv.getY(i) * height);
     this.add(key, geometry, x, y + height / 2, z);
+  }
+
+  /** A level ring by its centre: a band of a pendant light, a rim. */
+  ring(key: Key, x: number, y: number, z: number, radius: number, tube: number, flatten = 1): void {
+    const geometry = new TorusGeometry(radius, tube, 6, Math.max(24, Math.round(radius * 28)));
+    geometry.scale(1, 1, flatten);
+    geometry.rotateX(Math.PI / 2);
+    this.add(key, geometry, x, y, z);
   }
 
   /** A rounded lump, squashed by `squash` on the vertical: a crown of leaves, a shrub. */

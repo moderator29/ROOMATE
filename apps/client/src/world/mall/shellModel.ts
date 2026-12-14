@@ -11,7 +11,6 @@
  */
 
 import {
-  ATRIUM_PLANTERS,
   ENTRANCE_HALL,
   MALL_FOOTPRINT,
   MALL_LIFTS,
@@ -44,9 +43,11 @@ type Builder = MallBuilder<MallMaterialKey>;
 const H = MALL_STOREY.height;
 const SLAB = MALL_STOREY.slab;
 /** The dropped ceiling over galleries and in the units, above each floor. */
-export const CEILING = 3.7;
+export const CEILING = H - SLAB - 0.4;
 /** Where the glass of a shop front stops and the fascia begins. */
-const FASCIA_FROM = 3.05;
+const FASCIA_FROM = 3.4;
+/** The sign band over each shop front: where a brand's name goes. */
+const SIGN_BAND = 0.8;
 const FINISH = 0.02;
 
 const PUBLIC_LEVELS: readonly MallLevelId[] = ['g', 'l1', 'l2'];
@@ -114,6 +115,13 @@ function floors(b: Builder, level: MallLevelId): void {
       b.span('inlay', x - 0.15, 0, v.z0, x + 0.15, 0.003, v.z1);
     return;
   }
+  /* A dark polished walkway band along the shop fronts, as the gallery reference has. */
+  for (const z of [-SHOPFRONT_Z, SHOPFRONT_Z]) {
+    const inward = z < 0 ? 1 : -1;
+    const za = z + inward * 0.6;
+    const zb = z + inward * 2.2;
+    b.span('inlay', -30, y - FINISH, Math.min(za, zb), 30, y + 0.003, Math.max(za, zb));
+  }
   for (const edge of voidEdges(level, false)) {
     const band = 0.6;
     const r = edgeStrip(edge, 0, band);
@@ -145,6 +153,8 @@ function slabEdges(b: Builder, level: MallLevelId): void {
   for (const edge of voidEdges(level, false)) {
     const face = proud(edge, 0, 0.12);
     b.span('plaster', face.x0, under, face.z0, face.x1, y, face.z1);
+    const trim = proud(edge, 0.12, 0.15);
+    b.span('brass', trim.x0, y - 0.32, trim.z0, trim.x1, y - 0.26, trim.z1);
     const line = edgeStrip(edge, 0.12, 0.2);
     b.span('lightLine', line.x0, under - 0.03, line.z0, line.x1, under, line.z1);
     const lip = proud(edge, 0.02, 0.1);
@@ -288,8 +298,17 @@ function shopFront(
     else b.span(key, at + d0 * facing, y0, a0, at + d1 * facing, y1, a1);
   };
   const width = to - from;
-  put('stone', from, y, -0.15, from + 0.35, y + CEILING, 0.12);
-  put('stone', to - 0.35, y, -0.15, to, y + CEILING, 0.12);
+  /* Fluted brass pilasters between fronts: the gallery's rhythm. */
+  for (const [p0, p1] of [
+    [from, from + 0.35],
+    [to - 0.35, to],
+  ] as const) {
+    put('stone', p0, y, -0.15, p1, y + CEILING, 0.1);
+    for (let k = 0; k < 4; k += 1) {
+      const a = p0 + 0.03 + k * 0.08;
+      put('brass', a, y + 0.05, 0.1, a + 0.05, y + CEILING - 0.05, 0.15);
+    }
+  }
   const glassFrom = from + 0.35;
   const glassTo = to - 0.35;
   const door = Math.min(2.6, width * 0.35);
@@ -305,9 +324,18 @@ function shopFront(
     if (Math.abs(m - mid) > door)
       put('darkMetal', m - 0.03, y + 0.08, -0.05, m + 0.03, y + FASCIA_FROM, 0.03);
   }
-  put('fascia', from + 0.35, y + FASCIA_FROM, -0.05, to - 0.35, y + CEILING, 0.1);
-  put('lightLine', from + 0.5, y + FASCIA_FROM - 0.0, 0.1, to - 0.5, y + FASCIA_FROM + 0.025, 0.13);
-  put('plaster', from, y + CEILING, -0.15, to, y + H - SLAB, 0.05);
+  put('fascia', from + 0.35, y + FASCIA_FROM, -0.05, to - 0.35, y + FASCIA_FROM + SIGN_BAND, 0.1);
+  put(
+    'brass',
+    from + 0.35,
+    y + FASCIA_FROM + SIGN_BAND,
+    -0.05,
+    to - 0.35,
+    y + FASCIA_FROM + SIGN_BAND + 0.05,
+    0.12,
+  );
+  put('lightLine', from + 0.5, y + FASCIA_FROM, 0.1, to - 0.5, y + FASCIA_FROM + 0.025, 0.13);
+  put('stone', from, y + FASCIA_FROM + SIGN_BAND + 0.05, -0.15, to, y + H - SLAB, 0.04);
 }
 
 /** The inside of a unit before its brand fits it out: lit back wall, party walls, ceiling, a table and two racks. */
@@ -432,7 +460,7 @@ function entranceHall(b: Builder): void {
   for (const [z0, z1] of doors) b.span('glass', x - 0.02, doorHead, z0, x + 0.02, glassTop, z1);
   for (let z = hall.z0; z <= hall.z1 + 1e-6; z += 1.5)
     b.span('darkMetal', x - 0.12, 0, z - 0.04, x + 0.08, glassTop, z + 0.04);
-  for (const y of [doorHead, 5.6])
+  for (const y of [doorHead, 6.2, 8.6])
     b.span('darkMetal', x - 0.12, y - 0.05, hall.z0, x + 0.08, y + 0.05, hall.z1);
   b.span('darkMetal', x - 0.3, glassTop - 0.2, hall.z0, x + 0.1, glassTop + 0.3, hall.z1);
   /* Stone above the glass, where the cinema lobby is, and either side of the hall. */
@@ -503,75 +531,40 @@ function outerWalls(b: Builder): void {
 }
 
 /**
- * An indoor tree's crown: many small lumps of leaves in an open, uneven
- * dome, two greens mixed, placed by a seeded hash so every tree differs
- * and every load draws the same tree.
+ * The atrium's statement lights: tiers of brass rings hung under the
+ * skylight, each with a warm light line on its underside, on fine steel
+ * rods. Our own design, read from the reference's sense of occasion.
  */
-function crown(b: Builder, cx: number, cz: number, seed: number): void {
-  let s = Math.abs(Math.floor(seed * 9301)) % 233280;
-  const next = (): number => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-  for (let i = 0; i < 34; i += 1) {
-    const angle = next() * Math.PI * 2;
-    const reach = Math.sqrt(next()) * 1.9;
-    const y = 4.9 + next() * 2.4 - (reach / 1.9) * 0.6;
-    const radius = 0.38 + next() * 0.32;
-    b.blob(
-      next() < 0.55 ? 'leaf' : 'leafDark',
-      cx + Math.cos(angle) * reach,
-      y,
-      cz + Math.sin(angle) * reach,
-      radius,
-      0.8,
-      i,
-    );
-  }
-  for (let i = 0; i < 5; i += 1) {
-    const angle = (i / 5) * Math.PI * 2 + 0.4;
-    b.sweep(
-      'bark',
-      [
-        [0, 4.2],
-        [1.2, 5.4],
-      ],
-      { height: 0.07, depth: 0.07 },
-      { x: cx, z: cz, rotY: angle },
-    );
-  }
-}
-
-/** Raised stone planters down the spine, each with an indoor tree and a skirt of shrubs. */
-function planting(b: Builder): void {
-  for (const r of ATRIUM_PLANTERS) {
-    const rim = 0.55;
-    b.span('stone', r.x0, 0, r.z0, r.x1, rim, r.z0 + 0.3);
-    b.span('stone', r.x0, 0, r.z1 - 0.3, r.x1, rim, r.z1);
-    b.span('stone', r.x0, 0, r.z0, r.x0 + 0.3, rim, r.z1);
-    b.span('stone', r.x1 - 0.3, 0, r.z0, r.x1, rim, r.z1);
-    b.span('timber', r.x0 - 0.05, rim, r.z0 - 0.05, r.x1 + 0.05, rim + 0.06, r.z0 + 0.4);
-    b.span('timber', r.x0 - 0.05, rim, r.z1 - 0.4, r.x1 + 0.05, rim + 0.06, r.z1 + 0.05);
-    b.span('soil', r.x0 + 0.3, 0, r.z0 + 0.3, r.x1 - 0.3, rim - 0.08, r.z1 - 0.3);
-    const cx = (r.x0 + r.x1) / 2;
-    const cz = (r.z0 + r.z1) / 2;
-    b.cylinder('bark', cx, rim - 0.1, cz, 0.16, 4.2, 10);
-    b.cylinder('bark', cx + 0.5, rim + 1.6, cz + 0.2, 0.08, 2.6, 8);
-    crown(b, cx, cz, r.x0 * 7 + r.z0);
-    const span = r.x1 - r.x0 - 1;
-    for (let i = 0; i < 6; i += 1) {
-      const x = r.x0 + 0.8 + (span * i) / 5;
-      b.blob(i % 2 === 0 ? 'leaf' : 'leafDark', x, rim + 0.1, r.z0 + 0.7, 0.38, 0.75, i);
-      b.blob(i % 2 === 0 ? 'leafDark' : 'leaf', x + 0.3, rim + 0.1, r.z1 - 0.7, 0.38, 0.75, i + 3);
-    }
-  }
-  /* Planters with grasses along the galleries' glass, every other bay. */
-  for (const level of ['l1', 'l2'] as const) {
-    const y = mallLevelY(level);
-    for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
-      for (const x of [-18.75, 11.25]) {
-        b.span('darkMetal', x - 1.2, y, z - 0.4, x + 1.2, y + 0.5, z + 0.4);
-        for (let i = 0; i < 4; i += 1) b.blob('leaf', x - 0.9 + i * 0.6, y + 0.55, z, 0.34, 0.9, i);
+function pendants(b: Builder): void {
+  const top = MALL_ROOF_Y + 0.4;
+  const hangs: readonly (readonly [number, number, number])[] = [
+    [-1, 0, 1],
+    [16, 0, 0.7],
+  ];
+  for (const [x, z, size] of hangs) {
+    const tiers: readonly (readonly [number, number])[] = [
+      [4.6, 0],
+      [3.5, 0.55],
+      [2.4, 1.05],
+      [1.4, 1.5],
+    ];
+    const low = top - 3.2;
+    for (const [radius, rise] of tiers) {
+      const r = radius * size;
+      const y = low + rise * size;
+      b.ring('brass', x, y, z, r, 0.09, 2.4);
+      b.ring('lightLine', x, y - 0.16, z, r, 0.035);
+      for (let k = 0; k < 3; k += 1) {
+        const angle = (k / 3) * Math.PI * 2 + rise;
+        b.cylinder(
+          'steel',
+          x + Math.cos(angle) * r,
+          y + 0.2,
+          z + Math.sin(angle) * r,
+          0.008,
+          top - y - 0.2,
+          4,
+        );
       }
     }
   }
@@ -718,8 +711,8 @@ export function buildMallShell(b: Builder): void {
   entranceHall(b);
   southFront(b);
   outerWalls(b);
-  planting(b);
   seating(b);
+  pendants(b);
   parkingLobby(b);
   liftShaftsFabric(b);
 }

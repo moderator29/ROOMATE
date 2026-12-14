@@ -3,7 +3,7 @@ import { ESCALATOR, MALL_LIFT, MALL_STOREY } from '@roomate/content';
 import { escalatorHeight, escalatorPath, escalatorStepU, handrailTravel } from './escalator.js';
 import { callLift, liftAt, liftIndicator, stepLift, type LiftState } from './lift.js';
 
-const STOPS = [-4.5, 0, 4.5, 9];
+const STOPS = [-5.5, 0, 5.5, 11];
 
 function run(
   state: LiftState,
@@ -85,7 +85,7 @@ describe('mall lift', () => {
       if (after.phase === 'open') opened = true;
     });
     expect(opened).toBe(true);
-    expect(state.y).toBe(9);
+    expect(state.y).toBe(11);
     expect(liftIndicator(state, STOPS)).toBe(3);
     expect(state.calls).toEqual([]);
   });
@@ -97,9 +97,9 @@ describe('mall lift', () => {
       state = stepLift(state, STOPS, 1 / 30, MALL_LIFT);
       seconds += 1 / 30;
     }
-    /* 4.5 m at 1 m/s with acceleration and braking: more than 4.5 s, under 8. */
-    expect(seconds).toBeGreaterThan(4.5);
-    expect(seconds).toBeLessThan(8);
+    /* 5.5 m at 1 m/s with acceleration and braking: more than 5.5 s, under 9. */
+    expect(seconds).toBeGreaterThan(5.5);
+    expect(seconds).toBeLessThan(9);
   });
 
   it('stops on the way for a floor called ahead of it', () => {
@@ -107,7 +107,7 @@ describe('mall lift', () => {
     state = run(state, 0.5);
     state = callLift(state, STOPS, 2);
     while (state.phase !== 'opening') state = stepLift(state, STOPS, 1 / 30, MALL_LIFT);
-    expect(state.y).toBe(4.5);
+    expect(state.y).toBe(5.5);
     expect(state.calls).toEqual([3]);
   });
 

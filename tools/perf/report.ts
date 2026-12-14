@@ -16,6 +16,12 @@ import {
   type SceneBudget,
   type SceneKind,
 } from '../../packages/content/src/perf/budgets.ts';
+import {
+  SHOWROOM_BUDGET,
+  TRAFFIC_BUDGET,
+  VEHICLE_BUDGETS,
+  VEHICLE_TIER,
+} from '../../packages/content/src/perf/vehicleBudgets.ts';
 
 /** What `window.__roomateBudget.sample()` answers, as the harness stores it. */
 export interface MeasuredScene {
@@ -356,6 +362,50 @@ function budgetTable(): string[] {
   return lines;
 }
 
+function vehicleSection(): string[] {
+  const texture = (size: number): string => (size === 0 ? 'shared atlas' : `${size} px`);
+  const lines = [
+    '## Vehicles',
+    '',
+    "From `packages/content/src/perf/vehicleBudgets.ts`, for the vehicle collection programme (`docs/LANES.md`). Lane 19 sources against these numbers; the intake script reduces a source model to them. Every vehicle ships as a set: **hero** (showroom, and the player's own vehicle up close, interior included), **LOD0** (street distance near the camera), **LOD1** (mid distance, no interior), **LOD2** (far, one merged mesh on a shared atlas), then an instanced **stand-in** per class. Paint is a material colour, never a texture, so a paint swap costs nothing. Textures are KTX2; maps are base colour, ORM and normal.",
+    '',
+    'Per vehicle, mid tier (triangles, materials = draw calls, largest texture):',
+    '',
+    '| Class | Examples | Hero | LOD0 | LOD1 | LOD2 | Download, whole set |',
+    '| --- | --- | --- | --- | --- | --- | ---: |',
+  ];
+  for (const budget of Object.values(VEHICLE_BUDGETS)) {
+    const at = (key: 'hero' | 'lod0' | 'lod1' | 'lod2'): string => {
+      const l = budget.levels[key];
+      return `${fmt(l.triangles)} tris, ${l.materials} mat, ${texture(l.textureSize)}`;
+    };
+    lines.push(
+      `| ${budget.label} | ${budget.examples} | ${at('hero')} | ${at('lod0')} | ${at('lod1')} | ${at('lod2')} | ${mb(budget.downloadBytes)} |`,
+    );
+  }
+  lines.push(
+    '',
+    'By tier (triangle budgets above are multiplied by the scale; a vehicle past the last band is a stand-in; past the count at a level, the farthest drop a level):',
+    '',
+    '| Tier | Triangle scale | LOD0 / LOD1 / LOD2 end at | Largest texture | Most at LOD0 / LOD1 / LOD2 |',
+    '| --- | ---: | --- | ---: | --- |',
+  );
+  for (const tier of ['low', 'mid', 'high'] as const) {
+    const t = VEHICLE_TIER[tier];
+    lines.push(
+      `| ${tier} | ${t.triangleScale} | ${t.bandsM.join(' / ')} m | ${t.maxTextureSize} px | ${t.maxAtLevel.lod0} / ${t.maxAtLevel.lod1} / ${t.maxAtLevel.lod2} |`,
+    );
+  }
+  lines.push(
+    '',
+    `**Traffic in one street view**, parked vehicles included, mid tier: ${fmt(TRAFFIC_BUDGET.triangles)} triangles, ${TRAFFIC_BUDGET.drawCalls} draw calls, ${TRAFFIC_BUDGET.textureMB} MB of vehicle textures loaded at once. It sits inside the street's own budget above.`,
+    '',
+    `**The showroom** (Lane 25): ${SHOWROOM_BUDGET.drawCalls} draw calls, ${fmt(SHOWROOM_BUDGET.triangles)} triangles, ${SHOWROOM_BUDGET.textureMB} MB of textures, with up to ${SHOWROOM_BUDGET.heroes} hero vehicles (Compare). It is measured as a scene once it is added to \`tools/perf/scenes.ts\`.`,
+    '',
+  );
+  return lines;
+}
+
 const HOW = [
   '# Performance budgets',
   '',
@@ -382,5 +432,11 @@ const HOW = [
 ];
 
 export function renderBudgets(scenes: ScenesFile | null, load: FirstLoadFile | null): string {
-  return [...HOW, ...firstLoadSection(load), ...scenesSection(scenes), ...budgetTable()].join('\n');
+  return [
+    ...HOW,
+    ...firstLoadSection(load),
+    ...scenesSection(scenes),
+    ...budgetTable(),
+    ...vehicleSection(),
+  ].join('\n');
 }

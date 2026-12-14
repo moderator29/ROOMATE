@@ -11,6 +11,12 @@ import {
   type MeasuredScene,
   type SceneResult,
 } from './report.ts';
+import {
+  SHOWROOM_BUDGET,
+  TRAFFIC_BUDGET,
+  VEHICLE_BUDGETS,
+  VEHICLE_TIER,
+} from '../../packages/content/src/perf/vehicleBudgets.ts';
 import { PERF_SCENES } from './scenes.ts';
 
 const QUIET: MeasuredScene = {
@@ -164,5 +170,37 @@ describe('BUDGETS.md', () => {
     expect(page).toContain('No frame rate is measured or claimed');
     expect(page).toContain('**OVER**');
     expect(page).toContain('Not measured yet: run `pnpm perf:first-load`');
+  });
+});
+
+describe('the vehicle budgets', () => {
+  it('get cheaper with every level, for every class', () => {
+    for (const budget of Object.values(VEHICLE_BUDGETS)) {
+      const { hero, lod0, lod1, lod2 } = budget.levels;
+      expect(hero.triangles).toBeGreaterThan(lod0.triangles);
+      expect(lod0.triangles).toBeGreaterThan(lod1.triangles);
+      expect(lod1.triangles).toBeGreaterThan(lod2.triangles);
+      expect(lod2.materials).toBe(1);
+    }
+  });
+
+  it('fit two hero cars in the showroom with room to spare', () => {
+    expect(SHOWROOM_BUDGET.heroes * VEHICLE_BUDGETS.car.levels.hero.triangles).toBeLessThan(
+      SHOWROOM_BUDGET.triangles,
+    );
+  });
+
+  it('let the mid tier draw its most-detailed cars inside the traffic budget', () => {
+    const { maxAtLevel } = VEHICLE_TIER.mid;
+    const car = VEHICLE_BUDGETS.car.levels;
+    const worst =
+      maxAtLevel.lod0 * car.lod0.triangles +
+      maxAtLevel.lod1 * car.lod1.triangles +
+      maxAtLevel.lod2 * car.lod2.triangles;
+    expect(worst).toBeLessThanOrEqual(TRAFFIC_BUDGET.triangles);
+  });
+
+  it('are on the budgets page', () => {
+    expect(renderBudgets(null, null)).toContain('## Vehicles');
   });
 });

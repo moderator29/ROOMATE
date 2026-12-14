@@ -122,3 +122,29 @@ From `packages/content/src/perf/budgets.ts`. A change is a dated line in `docs/D
 | high | interior | 220 | 450,000 | 220 | 96 | 450 |
 
 First load: 8.0 MB in all, 450 KB of script for the first screen. Main-thread time above 12 ms a frame is flagged, never failed.
+
+## Vehicles
+
+From `packages/content/src/perf/vehicleBudgets.ts`, for the vehicle collection programme (`docs/LANES.md`). Lane 19 sources against these numbers; the intake script reduces a source model to them. Every vehicle ships as a set: **hero** (showroom, and the player's own vehicle up close, interior included), **LOD0** (street distance near the camera), **LOD1** (mid distance, no interior), **LOD2** (far, one merged mesh on a shared atlas), then an instanced **stand-in** per class. Paint is a material colour, never a texture, so a paint swap costs nothing. Textures are KTX2; maps are base colour, ORM and normal.
+
+Per vehicle, mid tier (triangles, materials = draw calls, largest texture):
+
+| Class | Examples | Hero | LOD0 | LOD1 | LOD2 | Download, whole set |
+| --- | --- | --- | --- | --- | --- | ---: |
+| Car | hatchback, saloon, coupe, SUV, convertible, supercar, taxi | 50,000 tris, 8 mat, 2048 px | 10,000 tris, 4 mat, 1024 px | 3,000 tris, 2 mat, 512 px | 600 tris, 1 mat, shared atlas | 3.0 MB |
+| Large | pickup, van, delivery van, bus, fire engine | 60,000 tris, 8 mat, 2048 px | 14,000 tris, 4 mat, 1024 px | 3,500 tris, 2 mat, 512 px | 800 tris, 1 mat, shared atlas | 3.5 MB |
+| Motorcycle | superbike, sports, naked, cruiser, adventure, cafe racer, commuter | 40,000 tris, 6 mat, 2048 px | 8,000 tris, 3 mat, 1024 px | 2,000 tris, 2 mat, 512 px | 400 tris, 1 mat, shared atlas | 2.5 MB |
+| Scooter | maxi-scooter, retro, electric, everyday | 25,000 tris, 5 mat, 2048 px | 6,000 tris, 3 mat, 1024 px | 1,500 tris, 2 mat, 512 px | 300 tris, 1 mat, shared atlas | 1.8 MB |
+| Bicycle | city, road, cruiser, e-bike; spokes as an alpha texture from LOD1 | 20,000 tris, 4 mat, 1024 px | 5,000 tris, 2 mat, 1024 px | 1,200 tris, 1 mat, 512 px | 250 tris, 1 mat, shared atlas | 1.2 MB |
+
+By tier (triangle budgets above are multiplied by the scale; a vehicle past the last band is a stand-in; past the count at a level, the farthest drop a level):
+
+| Tier | Triangle scale | LOD0 / LOD1 / LOD2 end at | Largest texture | Most at LOD0 / LOD1 / LOD2 |
+| --- | ---: | --- | ---: | --- |
+| low | 0.5 | 15 / 40 / 100 m | 1024 px | 2 / 8 / 20 |
+| mid | 1 | 25 / 60 / 150 m | 2048 px | 4 / 10 / 30 |
+| high | 1.6 | 35 / 90 / 220 m | 2048 px | 6 / 14 / 40 |
+
+**Traffic in one street view**, parked vehicles included, mid tier: 90,000 triangles, 20 draw calls, 40 MB of vehicle textures loaded at once. It sits inside the street's own budget above.
+
+**The showroom** (Lane 25): 60 draw calls, 160,000 triangles, 96 MB of textures, with up to 2 hero vehicles (Compare). It is measured as a scene once it is added to `tools/perf/scenes.ts`.

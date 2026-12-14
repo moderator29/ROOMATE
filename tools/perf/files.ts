@@ -36,7 +36,7 @@ export function readScenes(): ScenesFile | null {
   return readJson<ScenesFile>(scenesPath());
 }
 
-function refresh(): void {
+export function refresh(): void {
   write(
     join(outDir(), 'BUDGETS.md'),
     renderBudgets(readScenes(), readJson<FirstLoadFile>(firstLoadPath())),

@@ -45,6 +45,12 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 - [ ] **Needs improvement** — the first-load journey stops in the flat; R-27 counts
       the street outside it too, which a production build can only reach by walking.
       Owner: Lane 23 (a walked street step, or a production-safe streaming manifest).
+- [x] **Vehicle budgets** for the vehicle collection programme — **Implemented**
+      (Lane 23): hero, LOD0–2 and stand-in per class, tier bands, traffic and showroom
+      budgets in `packages/content/src/perf/vehicleBudgets.ts`, on `docs/perf/BUDGETS.md`
+      "Vehicles" for Lane 19 to source against. Evidence: `tools/perf/report.test.ts`
+      ("the vehicle budgets"). The showroom scene joins `tools/perf/scenes.ts` when
+      Lane 25 builds it.
 - [ ] The asset intake script (R-28): simplify, LODs, KTX2 and meshopt, `ASSETS.csv`,
       licence check — **Not started** (Lane 23), with Lane 16's sound intake for the
       licence log conventions.

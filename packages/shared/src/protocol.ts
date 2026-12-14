@@ -286,6 +286,54 @@ export const ticketRefusedSchema = z.object({
 });
 export type TicketRefusedMessage = z.infer<typeof ticketRefusedSchema>;
 
+/**
+ * An order at a brand's counter: Forkyard, a café, a bar's food side.
+ *
+ * **No price field**, for the same reason a ticket has none: the server reads
+ * the price off the brand's menu in content. A brand and a line are named by
+ * their content ids; `requestId` makes a double tap one order. The client
+ * announces nothing until `counterServed` comes back.
+ */
+const contentIdSchema = z
+  .string()
+  .min(2)
+  .max(64)
+  .regex(/^[a-z0-9][a-z0-9-]*$/u);
+
+export const orderAtCounterIntentSchema = z.object({
+  brandId: contentIdSchema,
+  lineId: contentIdSchema,
+  // A loose bound for the wire; the sim holds the content's real limit.
+  count: z.number().int().min(1).max(99),
+  requestId: z.string().min(1).max(64),
+});
+export type OrderAtCounterIntent = z.infer<typeof orderAtCounterIntentSchema>;
+
+/** The till's receipt, with the figures the player is shown. */
+export const counterServedSchema = z.object({
+  requestId: z.string(),
+  brandId: z.string(),
+  lineId: z.string(),
+  count: z.number().int().positive(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type CounterServedMessage = z.infer<typeof counterServedSchema>;
+
+/** Why an order was not served. The words for each live in content. */
+export const COUNTER_REFUSALS = ['unknown', 'not-on-menu', 'closed', 'count', 'short'] as const;
+export type CounterRefusal = (typeof COUNTER_REFUSALS)[number];
+
+/** An order the server would not serve, with the line to show. */
+export const counterRefusedSchema = z.object({
+  requestId: z.string(),
+  brandId: z.string(),
+  code: z.enum(COUNTER_REFUSALS),
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type CounterRefusedMessage = z.infer<typeof counterRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -687,6 +735,7 @@ export const CLIENT_MESSAGE = {
   report: 'report',
   buyVehicle: 'buyVehicle',
   buyTicket: 'buyTicket',
+  orderAtCounter: 'orderAtCounter',
   chat: 'chat',
   voiceStart: 'voiceStart',
   voiceChunk: 'voiceChunk',
@@ -718,6 +767,10 @@ export const SERVER_MESSAGE = {
   ticketBought: 'ticketBought',
   /** A ticket the server would not sell, with the line to show. */
   ticketRefused: 'ticketRefused',
+  /** An order at a counter went through: the receipt. */
+  counterServed: 'counterServed',
+  /** An order the counter would not serve, with the line to show. */
+  counterRefused: 'counterRefused',
   /** A typed line from somebody in this flat. */
   chat: 'chat',
   /** A voice note from somebody in this flat. */
@@ -755,6 +808,7 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.report]: reportIntentSchema,
   [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
   [CLIENT_MESSAGE.buyTicket]: buyTicketIntentSchema,
+  [CLIENT_MESSAGE.orderAtCounter]: orderAtCounterIntentSchema,
   [CLIENT_MESSAGE.chat]: chatIntentSchema,
   [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,

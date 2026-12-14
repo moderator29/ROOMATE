@@ -690,19 +690,19 @@ export const SHOP_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A plumb bob hanging dead true on its line.',
       shapes: [
-        { shape: 'rect', x: 20, y: 6, w: 60, h: 6, rx: 3, fill: 'primary' },
-        { shape: 'rect', x: 48.5, y: 10, w: 3, h: 42, fill: 'ink' },
+        { shape: 'rect', x: 12, y: 4, w: 76, h: 12, rx: 6, fill: 'primary' },
+        { shape: 'rect', x: 45, y: 12, w: 10, h: 36, fill: 'ink' },
         {
           shape: 'polygon',
           points: [
-            [50, 48],
-            [66, 62],
-            [50, 94],
-            [34, 62],
+            [50, 40],
+            [76, 60],
+            [50, 97],
+            [24, 60],
           ],
           fill: 'secondary',
         },
-        { shape: 'rect', x: 42, y: 56, w: 16, h: 4, rx: 2, fill: 'accent' },
+        { shape: 'rect', x: 34, y: 55, w: 32, h: 9, rx: 4.5, fill: 'accent' },
       ],
     },
     palette: {
@@ -941,14 +941,13 @@ export const SHOP_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A comb whose teeth step down like a short back and sides.',
       shapes: [
-        { shape: 'rect', x: 8, y: 18, w: 84, h: 16, rx: 6, fill: 'primary' },
-        { shape: 'rect', x: 14, y: 34, w: 6, h: 44, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 26, y: 34, w: 6, h: 38, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 38, y: 34, w: 6, h: 32, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 50, y: 34, w: 6, h: 26, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 62, y: 34, w: 6, h: 20, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 74, y: 34, w: 6, h: 14, rx: 2, fill: 'primary' },
-        { shape: 'rect', x: 8, y: 84, w: 84, h: 4, rx: 2, fill: 'accent' },
+        { shape: 'rect', x: 6, y: 14, w: 88, h: 22, rx: 8, fill: 'primary' },
+        { shape: 'rect', x: 10, y: 32, w: 12, h: 54, rx: 3, fill: 'primary' },
+        { shape: 'rect', x: 27, y: 32, w: 12, h: 45, rx: 3, fill: 'primary' },
+        { shape: 'rect', x: 44, y: 32, w: 12, h: 36, rx: 3, fill: 'primary' },
+        { shape: 'rect', x: 61, y: 32, w: 12, h: 27, rx: 3, fill: 'primary' },
+        { shape: 'rect', x: 78, y: 32, w: 12, h: 18, rx: 3, fill: 'primary' },
+        { shape: 'rect', x: 6, y: 88, w: 88, h: 7, rx: 3.5, fill: 'accent' },
       ],
     },
     palette: {

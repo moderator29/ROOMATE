@@ -46,6 +46,16 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * district has its own buildings (Lane 2 and Lane 10).
    */
   'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south' },
+  /*
+   * Glasswharf (Lane 11): the plaza and the showrooms at street level, the
+   * food court on the podium's top floor. The Row has no podium, so the
+   * market hall's colours stand in until the district has its own
+   * buildings (Lane 2 and Lane 10), as for the airport.
+   */
+  'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south' },
+  forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
+  'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
+  'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
 };
 
 /** A room nobody has placed yet still stands on a street, never in void. */

@@ -22,17 +22,21 @@ export * from './makers.js';
 export {
   flatColours,
   flatInkSlots,
+  contrastRatio,
   flatMarkSvg,
   markShapes,
   markSvg,
   signAtlas,
+  signColours,
   signFaceSlot,
   signSvg,
   signText,
+  SIGN_CONTRAST_FLOOR,
   SIGN_FACE,
   type AtlasCell,
   type FlatUse,
   type SignAtlas,
+  type SignColours,
   type SignTime,
 } from './pipeline.js';
 

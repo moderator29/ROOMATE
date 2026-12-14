@@ -24,6 +24,7 @@ import {
   wholeMinute,
   type Calendar,
   type Garage,
+  type CounterReceipt,
   type NightTicket,
   type Obstacles,
   type SimClock,
@@ -45,6 +46,7 @@ import {
   type PresenceJoin,
   buyVehicleIntentSchema,
   buyTicketIntentSchema,
+  orderAtCounterIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -97,6 +99,7 @@ import {
 } from './groups.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
+import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
@@ -268,6 +271,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * paid for them. The price and the night are resolved in `nightTickets.ts`.
    */
   readonly #tickets = new Map<string, readonly NightTicket[]>();
+  /** Till receipts per session, so a repeat tap at a counter buys nothing twice. */
+  readonly #receipts = new Map<string, readonly CounterReceipt[]>();
   /**
    * The room's sim calendar, opened on move-in day when the room opens.
    * Everything the server judges by date reads it: the box office and the
@@ -798,6 +803,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#handleBuyTicket(client, parsed.data.eventId, parsed.data.requestId);
     });
 
+    /*
+     * An order at a brand's counter. Brand, line, count and request id,
+     * never a price: the menu is read on this side (`counterOrders.ts`).
+     */
+    this.onMessage(CLIENT_MESSAGE.orderAtCounter, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = orderAtCounterIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleOrderAtCounter(client, parsed.data);
+    });
+
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
       const parsed = reachIntentSchema.safeParse(payload);
@@ -1225,6 +1241,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     this.#wallets.delete(sessionId);
     this.#tickets.delete(sessionId);
+    this.#receipts.delete(sessionId);
     this.#social.delete(sessionId);
     this.#chat.delete(sessionId);
     this.#leaveGroups(sessionId, null);
@@ -1598,6 +1615,36 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#tickets.set(sessionId, answer.tickets);
     player.coinsMinor = answer.wallet.balanceMinor;
     client.send(SERVER_MESSAGE.ticketBought, answer.message);
+  }
+
+  /**
+   * Serve one order at a counter. The flat's wallet pays, as for a ticket;
+   * nothing is written until `serveOrder` says yes, and the client shows
+   * the receipt only when `counterServed` arrives.
+   */
+  #handleOrderAtCounter(
+    client: Client,
+    order: { brandId: string; lineId: string; count: number; requestId: string },
+  ): void {
+    if (!this.isFlat) return;
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const answer = serveOrder({
+      wallet,
+      receipts: this.#receipts.get(sessionId) ?? [],
+      ...order,
+      clock: this.#today(),
+    });
+    if (!answer.ok) {
+      client.send(SERVER_MESSAGE.counterRefused, answer.message);
+      return;
+    }
+    this.#wallets.set(sessionId, answer.wallet);
+    this.#receipts.set(sessionId, answer.receipts);
+    player.coinsMinor = answer.wallet.balanceMinor;
+    client.send(SERVER_MESSAGE.counterServed, answer.message);
   }
 
   /** The sim time now, on the room's own calendar. */

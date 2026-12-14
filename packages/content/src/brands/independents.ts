@@ -8,19 +8,19 @@
  * everything else a brand has: a mark, a sign style, staff beyond the
  * keeper, a uniform. That is what these entries give them.
  *
- * Their stock and hours stay the venue's (`city/venues.ts`): an entry here
- * names its venue and reads the hours off it, so the sign on the door and
- * the rule at the till can never disagree. Colours start from each keeper's
- * own outfit, so the person behind the counter already wears the brand.
+ * The bible is the source: each venue in `city/venues.ts` names its brand
+ * and reads its name, line and opening hours from the entry here, so the
+ * sign on the door, the counter panel and the rule at the till can never
+ * disagree (`docs/design/BACKEND-FRONTEND-PARITY.md` §7). The venue keeps
+ * only what a brand does not say: its shelves, prices and keeper. Colours
+ * start from each keeper's own outfit, so the person behind the counter
+ * already wears the brand.
  */
 
-import { venueById, type OpeningHours } from '../city/venues.js';
 import type { Brand } from './types.js';
 
-/** The venue's own hours. A missing venue is a test failure, not a guess. */
-function hoursOf(venueId: string): OpeningHours {
-  return venueById(venueId)?.hours ?? { opens: 0, closes: 0 };
-}
+/** An hour and minutes, as minutes since midnight. */
+const at = (hour: number, minute = 0): number => hour * 60 + minute;
 
 export const INDEPENDENT_BRANDS: readonly Brand[] = [
   {
@@ -79,7 +79,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'browse-and-till',
     district: 'market-row',
-    hours: hoursOf('corner-shop'),
+    hours: { opens: at(7), closes: at(23) },
     staff: [
       {
         id: 'keeper',
@@ -115,8 +115,8 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
       idea: 'A slatted crate seen end-on with one leaf rising from it.',
       shapes: [
         { shape: 'rect', x: 12, y: 46, w: 76, h: 46, rx: 4, fill: 'primary' },
-        { shape: 'rect', x: 12, y: 58, w: 76, h: 4, fill: 'paper' },
-        { shape: 'rect', x: 12, y: 72, w: 76, h: 4, fill: 'paper' },
+        { shape: 'rect', x: 12, y: 59, w: 76, h: 6, fill: 'paper' },
+        { shape: 'rect', x: 12, y: 74, w: 76, h: 6, fill: 'paper' },
         {
           shape: 'polygon',
           points: [
@@ -127,7 +127,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
           ],
           fill: 'secondary',
         },
-        { shape: 'rect', x: 49, y: 20, w: 2, h: 24, fill: 'primary' },
+        { shape: 'rect', x: 47.5, y: 20, w: 5, h: 26, fill: 'primary' },
       ],
     },
     palette: {
@@ -149,7 +149,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'browse-and-till',
     district: 'market-row',
-    hours: hoursOf('grocer'),
+    hours: { opens: at(8), closes: at(20) },
     staff: [
       {
         id: 'keeper',
@@ -185,7 +185,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
       idea: 'A two-hole button, sewn back on with one bright stitch.',
       shapes: [
         { shape: 'circle', cx: 50, cy: 50, r: 42, fill: 'primary' },
-        { shape: 'ring', cx: 50, cy: 50, r: 33, width: 4, fill: 'accent' },
+        { shape: 'ring', cx: 50, cy: 50, r: 33, width: 6, fill: 'accent' },
         { shape: 'circle', cx: 36, cy: 50, r: 7, fill: 'paper' },
         { shape: 'circle', cx: 64, cy: 50, r: 7, fill: 'paper' },
         { shape: 'rect', x: 34, y: 46, w: 32, h: 8, rx: 4, fill: 'secondary' },
@@ -209,7 +209,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'browse-and-till',
     district: 'market-row',
-    hours: hoursOf('clothing-stall'),
+    hours: { opens: at(8), closes: at(13) },
     staff: [
       {
         id: 'keeper',
@@ -271,7 +271,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'browse-and-till',
     district: 'market-row',
-    hours: hoursOf('hardware-stall'),
+    hours: { opens: at(7), closes: at(18) },
     staff: [
       {
         id: 'keeper',
@@ -360,7 +360,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'hall-of-counters',
     district: 'market-row',
-    hours: hoursOf('market-stalls'),
+    hours: { opens: at(6), closes: at(16) },
     staff: [
       {
         id: 'keeper',
@@ -399,25 +399,45 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
         {
           shape: 'polygon',
           points: [
-            [6, 12],
-            [94, 12],
-            [62, 40],
-            [38, 40],
+            [4, 8],
+            [96, 8],
+            [64, 38],
+            [36, 38],
           ],
           fill: 'secondary',
         },
         {
           shape: 'polygon',
           points: [
-            [6, 88],
-            [94, 88],
-            [62, 60],
-            [38, 60],
+            [4, 92],
+            [96, 92],
+            [64, 62],
+            [36, 62],
           ],
           fill: 'primary',
         },
-        { shape: 'rect', x: 38, y: 40, w: 24, h: 20, fill: 'paper' },
-        { shape: 'circle', cx: 50, cy: 47, r: 4, fill: 'accent' },
+        {
+          shape: 'polygon',
+          points: [
+            [4, 8],
+            [36, 38],
+            [36, 62],
+            [4, 92],
+          ],
+          fill: 'ink',
+        },
+        {
+          shape: 'polygon',
+          points: [
+            [96, 8],
+            [64, 38],
+            [64, 62],
+            [96, 92],
+          ],
+          fill: 'ink',
+        },
+        { shape: 'rect', x: 36, y: 38, w: 28, h: 24, fill: 'paper' },
+        { shape: 'circle', cx: 50, cy: 48, r: 7, fill: 'accent' },
       ],
     },
     palette: {
@@ -438,7 +458,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'showroom',
     district: 'market-row',
-    hours: hoursOf('homeware-showroom'),
+    hours: { opens: at(10), closes: at(18) },
     staff: [
       {
         id: 'keeper',
@@ -468,11 +488,10 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     mark: {
       idea: 'A short stretch of road ending in a key bow.',
       shapes: [
-        { shape: 'rect', x: 6, y: 42, w: 62, h: 16, rx: 3, fill: 'primary' },
-        { shape: 'rect', x: 12, y: 49, w: 10, h: 2, fill: 'paper' },
-        { shape: 'rect', x: 30, y: 49, w: 10, h: 2, fill: 'paper' },
-        { shape: 'rect', x: 48, y: 49, w: 10, h: 2, fill: 'paper' },
-        { shape: 'ring', cx: 78, cy: 50, r: 14, width: 7, fill: 'secondary' },
+        { shape: 'rect', x: 4, y: 36, w: 58, h: 28, rx: 5, fill: 'primary' },
+        { shape: 'rect', x: 10, y: 47, w: 12, h: 6, rx: 2, fill: 'paper' },
+        { shape: 'rect', x: 30, y: 47, w: 12, h: 6, rx: 2, fill: 'paper' },
+        { shape: 'ring', cx: 76, cy: 50, r: 16, width: 12, fill: 'secondary' },
       ],
     },
     palette: {
@@ -494,7 +513,7 @@ export const INDEPENDENT_BRANDS: readonly Brand[] = [
     },
     format: 'showroom',
     district: 'market-row',
-    hours: hoursOf('market-row-dealer'),
+    hours: { opens: at(9), closes: at(19) },
     staff: [
       {
         id: 'keeper',

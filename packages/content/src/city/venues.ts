@@ -28,6 +28,7 @@ import {
   type CatalogueCategory,
   type CatalogueItem,
 } from '../catalogue/index.js';
+import { INDEPENDENT_BRANDS } from '../brands/independents.js';
 import { KEEPERS, type KeeperDef } from './keepers.js';
 import {
   CLOTHING_STALL,
@@ -59,6 +60,8 @@ export interface OpeningHours {
 
 export interface VenueDef {
   readonly id: string;
+  /** The brand bible entry this venue trades as; its name, line and hours are read from it. */
+  readonly brandId: string;
   readonly name: string;
   /** Twelve words or fewer. Never filler. */
   readonly line: string;
@@ -76,17 +79,24 @@ export interface VenueDef {
   readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
 }
 
-/** An hour and minutes, as minutes since midnight. Keeps the table readable. */
-const at = (hour: number, minute = 0): number => hour * 60 + minute;
-
 /** Facing out of the counter, towards the raccoon being served. */
 const FACING_STREET = Math.PI;
+
+/**
+ * What a venue reads from the brand bible: the brand, its name, its line
+ * and its opening hours. A venue naming a brand the bible lacks is a build
+ * error at load, not a silent default.
+ */
+function fromBible(brandId: string): Pick<VenueDef, 'brandId' | 'name' | 'line' | 'hours'> {
+  const brand = INDEPENDENT_BRANDS.find((entry) => entry.id === brandId);
+  if (brand === undefined) throw new Error(`No brand ${brandId} in the bible.`);
+  return { brandId, name: brand.name, line: brand.tagline, hours: brand.hours };
+}
 
 export const VENUES: readonly VenueDef[] = [
   {
     id: 'market-stalls',
-    name: 'Market Row stalls',
-    line: 'Cheapest food in the city. Bring your own bag.',
+    ...fromBible('market-hall'),
     kind: 'market',
     place: MARKET_BUILDING,
     /*
@@ -110,7 +120,6 @@ export const VENUES: readonly VenueDef[] = [
      */
     staples: ['fresh-milk', 'eggs-dozen', 'block-cheese', 'butter-block'],
     priceMultiplier: 0.72,
-    hours: { opens: at(6), closes: at(16) },
     carryLimit: 8,
     keeper: KEEPERS.pell,
     stand: { x: 0, z: 6.5, facing: FACING_STREET },
@@ -118,8 +127,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'corner-shop',
-    name: 'The Late Shelf',
-    line: 'Dearer than the market. Nearer than the market.',
+    ...fromBible('the-late-shelf'),
     kind: 'shop',
     place: CORNER_SHOP,
     /* The six cheapest of a few staples: what you run out of at eleven. */
@@ -131,7 +139,6 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'stationery', depth: 4, end: 'cheap' },
     ],
     priceMultiplier: 1.28,
-    hours: { opens: at(7), closes: at(23) },
     carryLimit: 6,
     keeper: KEEPERS.mirek,
     stand: { x: 4, z: 6.4, facing: FACING_STREET },
@@ -139,8 +146,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'grocer',
-    name: 'The Green Crate',
-    line: 'Crates, shelves, and a grocer who never haggles.',
+    ...fromBible('the-green-crate'),
     kind: 'grocer',
     place: GROCER,
     shelves: [
@@ -153,7 +159,6 @@ export const VENUES: readonly VenueDef[] = [
      * has packed up at four and you still have a pan out. */
     staples: ['fresh-milk', 'eggs-dozen', 'block-cheese', 'butter-block', 'cooking-oil'],
     priceMultiplier: 0.94,
-    hours: { opens: at(8), closes: at(20) },
     carryLimit: 10,
     keeper: KEEPERS.orla,
     stand: { x: 9.4, z: 2.6, facing: Math.PI / 2 },
@@ -161,8 +166,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'clothing-stall',
-    name: 'Second Thread',
-    line: 'Mornings only. Worn once by somebody, priced for you.',
+    ...fromBible('second-thread'),
     kind: 'stall',
     place: CLOTHING_STALL,
     shelves: [
@@ -183,12 +187,12 @@ export const VENUES: readonly VenueDef[] = [
     staples: ['backpack-day', 'shoulder-bag', 'round-glasses', 'dark-sunglasses'],
     priceMultiplier: 0.86,
     /*
-     * A half day, and it is the lesson the street teaches first: hours are
-     * real. Tam sets up at eight and is packed away by one, so a raccoon
+     * A half day (Second Thread's hours in the bible), and it is the lesson
+     * the street teaches first: hours are real. Tam sets up at eight and is
+     * packed away by one, so a raccoon
      * who strolls down in the afternoon finds a shut stall with the hour on
      * it, learns something, and comes back earlier.
      */
-    hours: { opens: at(8), closes: at(13) },
     carryLimit: 6,
     keeper: KEEPERS.tam,
     stand: { x: 4.5, z: 5.6, facing: FACING_STREET },
@@ -196,8 +200,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'hardware-stall',
-    name: 'Nail and Bucket',
-    line: 'Whatever broke this morning, it is on this stall.',
+    ...fromBible('nail-and-bucket'),
     kind: 'stall',
     place: HARDWARE_STALL,
     shelves: [
@@ -207,7 +210,6 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'oddment', depth: 5, end: 'cheap' },
     ],
     priceMultiplier: 0.97,
-    hours: { opens: at(7), closes: at(18) },
     carryLimit: 6,
     keeper: KEEPERS.bruno,
     stand: { x: 4.5, z: 5.6, facing: FACING_STREET },
@@ -215,8 +217,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'homeware-showroom',
-    name: 'The Long Room',
-    line: 'Sofas, lamps and pans, none of them cheap.',
+    ...fromBible('the-long-room'),
     kind: 'showroom',
     place: SHOWROOM,
     /*
@@ -232,7 +233,6 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'plants', depth: 8, end: 'spread' },
     ],
     priceMultiplier: 1.14,
-    hours: { opens: at(10), closes: at(18) },
     carryLimit: 4,
     keeper: KEEPERS.noor,
     stand: { x: 10, z: 8.4, facing: FACING_STREET },
@@ -248,13 +248,11 @@ export const VENUES: readonly VenueDef[] = [
      * door on the Row, a keeper, hours, and a spot to stand at.
      */
     id: 'market-row-dealer',
-    name: 'The Short Lease',
-    line: 'Wheels, from a bicycle up. Nothing here bites.',
+    ...fromBible('the-short-lease'),
     kind: 'dealer',
     place: DEALER,
     shelves: [],
     priceMultiplier: 1,
-    hours: { opens: at(9), closes: at(19) },
     carryLimit: 1,
     keeper: KEEPERS.dace,
     stand: { x: 8, z: 8.4, facing: FACING_STREET },

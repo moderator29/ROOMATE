@@ -55,12 +55,17 @@ import {
   PRESENCE_MESSAGE,
   coinReceivedSchema,
   coinResultSchema,
+  counterRefusedSchema,
+  counterServedSchema,
   ticketBoughtSchema,
   ticketRefusedSchema,
   type TicketBoughtMessage,
   type TicketRefusedMessage,
   type CoinReceived,
   type CoinResult,
+  type CounterRefusedMessage,
+  type CounterServedMessage,
+  type OrderAtCounterIntent,
   type Pose,
   type PoseIntent,
 } from '@roomate/shared';
@@ -149,6 +154,12 @@ export interface ConnectionHandlers {
   readonly onGroupGone: (id: string) => void;
   readonly onGroupMessage: (message: GroupMessage) => void;
   readonly onGroupAck: (ack: DmAck) => void;
+  /** The answer to this player's own order at a counter. */
+  readonly onCounterAnswer?: (
+    answer:
+      | { readonly ok: true; readonly served: CounterServedMessage }
+      | { readonly ok: false; readonly refused: CounterRefusedMessage },
+  ) => void;
   /** The box office sold this player a ticket (Lane 13). */
   readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
   /** The box office would not sell it, with the line to show (Lane 13). */
@@ -646,6 +657,16 @@ export class HouseConnection {
       if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
     });
 
+    room.onMessage(SERVER_MESSAGE.counterServed, (payload: unknown) => {
+      const parsed = counterServedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onCounterAnswer?.({ ok: true, served: parsed.data });
+    });
+
+    room.onMessage(SERVER_MESSAGE.counterRefused, (payload: unknown) => {
+      const parsed = counterRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onCounterAnswer?.({ ok: false, refused: parsed.data });
+    });
+
     room.onMessage(PRESENCE_MESSAGE.coinReceived, (payload: unknown) => {
       const parsed = coinReceivedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onCoinReceived?.(parsed.data);
@@ -749,6 +770,11 @@ export class HouseConnection {
     accessToken: string;
   }): void {
     this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
+  }
+
+  /** An order at a counter: names, a count and a request id. Never a price. */
+  orderAtCounter(intent: OrderAtCounterIntent): void {
+    this.#room?.send(CLIENT_MESSAGE.orderAtCounter, intent);
   }
 
   /** Ask the box office for a ticket: a night's id and this press's id, never a price. */

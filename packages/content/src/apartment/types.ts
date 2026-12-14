@@ -384,6 +384,13 @@ export type ObjectKind =
   | 'hanging-sign'
   | 'waste-bin'
   /**
+   * A brand's own fitting: a food-court counter, a shopfront, a showroom
+   * plinth. Collision and data only: the prop registry draws nothing for it,
+   * and `world/commerce/` draws the brand's colours, sign and menu from the
+   * place's unit slots, so one kind serves every brand in the bible.
+   */
+  | 'brand-fitting'
+  /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it
    * spoils. Which state an object is is carried in its id, because fifteen

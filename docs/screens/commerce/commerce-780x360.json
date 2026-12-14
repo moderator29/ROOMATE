@@ -1,0 +1,102 @@
+{
+  "size": "780x360",
+  "seen": [
+    {
+      "at": "glasswharf",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "glasswharf",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "glasswharf-fronts",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "glasswharf-fronts",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "forkyard",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    },
+    {
+      "at": "forkyard",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    },
+    {
+      "at": "forkyard-counter-0",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    },
+    {
+      "at": "forkyard-counter-0",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    },
+    {
+      "at": "keyturn",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/motor-row/keyturn-motors",
+      "errors": []
+    },
+    {
+      "at": "keyturn",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/motor-row/keyturn-motors",
+      "errors": []
+    },
+    {
+      "at": "short-lease-glasswharf",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/motor-row/short-lease-glasswharf",
+      "errors": []
+    },
+    {
+      "at": "short-lease-glasswharf",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/motor-row/short-lease-glasswharf",
+      "errors": []
+    },
+    {
+      "at": "glasswharf-fronts-wide",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "glasswharf-fronts-wide",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/glasswharf-plaza",
+      "errors": []
+    },
+    {
+      "at": "forkyard-wide",
+      "light": "day",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    },
+    {
+      "at": "forkyard-wide",
+      "light": "night",
+      "place": "mainland/riverside/glasswharf/plaza-block/forkyard",
+      "errors": []
+    }
+  ],
+  "purse": 115800
+}

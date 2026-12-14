@@ -105,6 +105,10 @@ function atlasPage(time: SignTime): string {
   return `<!doctype html><html><head><meta charset="utf-8"><style>* { margin: 0; } body { width: ${atlas.width}px; height: ${atlas.height}px; position: relative; background: #000; }</style></head><body>${cells}</body></html>`;
 }
 
+/** Shots are JPEG, at most this wide, so checkouts stay small (coordinator, 14 December). */
+const MAX_SHOT_WIDTH = 1280;
+const JPEG_QUALITY = 84;
+
 /** The image's own Chromium where there is one, as `playwright.config.ts` does. */
 function chromiumPath(): string | undefined {
   const named = process.env['PLAYWRIGHT_CHROMIUM'];
@@ -120,18 +124,26 @@ async function main(): Promise<void> {
   try {
     const html = page();
     for (const size of SIZES) {
-      const view = await browser.newPage({ viewport: { width: size.width, height: size.height } });
+      const view = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+        deviceScaleFactor: Math.min(1, MAX_SHOT_WIDTH / size.width),
+      });
       await view.setContent(html);
-      await view.screenshot({ path: join(OUT, `brand-board-${size.name}.png`), fullPage: true });
+      await view.screenshot({
+        path: join(OUT, `brand-board-${size.name}.jpg`),
+        fullPage: true,
+        quality: JPEG_QUALITY,
+      });
       await view.close();
     }
     const atlas = signAtlas(BRANDS);
     for (const time of ['day', 'night'] as const) {
       const view = await browser.newPage({
         viewport: { width: atlas.width, height: atlas.height },
+        deviceScaleFactor: Math.min(1, MAX_SHOT_WIDTH / atlas.width),
       });
       await view.setContent(atlasPage(time));
-      await view.screenshot({ path: join(OUT, `sign-atlas-${time}.png`) });
+      await view.screenshot({ path: join(OUT, `sign-atlas-${time}.jpg`), quality: JPEG_QUALITY });
       await view.close();
     }
   } finally {

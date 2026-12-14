@@ -13,15 +13,23 @@
 
 import {
   AIRPORT,
+  FORKYARD_ARRIVAL,
+  FORKYARD_COUNTERS,
+  FORKYARD_PLACE,
+  GLASSWHARF,
+  GLASSWHARF_ARRIVAL,
   AIRPORT_GATE_DESK_ID,
   AIRPORT_GATES,
   AIRPORT_PASS_GATE_ID,
   CHECKIN_DESK_ID,
   HOSPITAL,
+  KEYTURN_PLACE,
+  SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
+  playerOrderSpot,
   venueAt,
   type InteriorObjectDef,
   type VenueDef,
@@ -164,6 +172,15 @@ export function interiorCounter(
  * which is the frame that has the fountain, the bandstand and the venue's
  * front in it at once. `the-long-night` stands just inside the door.
  */
+/** A content arrival (degrees, 0 is +Z) as a landing. */
+function arrivalLanding(at: {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+}): Landing {
+  return { x: at.x, z: at.z, facing: radiansFromDegrees(at.facing) };
+}
+
 function openPlace(
   layout: DistrictLayout,
   id: string,
@@ -230,6 +247,29 @@ function openPlace(
       place: AIRPORT,
       landing: { x: at.x, z: at.z, facing: (at.facing * Math.PI) / 180 },
     };
+  }
+  /* Glasswharf, Forkyard and the two showrooms: Lane 11's places. */
+  if (id === 'glasswharf') {
+    return { place: GLASSWHARF, landing: arrivalLanding(GLASSWHARF_ARRIVAL) };
+  }
+  if (id === 'glasswharf-fronts') {
+    /* Mid-plaza, looking up at the shopfronts and the gallery above them. */
+    return { place: GLASSWHARF, landing: { x: 21, z: 13.5, facing: Math.PI } };
+  }
+  if (id === 'forkyard') {
+    return { place: FORKYARD_PLACE, landing: arrivalLanding(FORKYARD_ARRIVAL) };
+  }
+  if (id.startsWith('forkyard-counter-')) {
+    /* At the head of one counter's queue, looking at the till. */
+    const slot = FORKYARD_COUNTERS[Number(id.slice('forkyard-counter-'.length))];
+    if (slot === undefined) return null;
+    return { place: FORKYARD_PLACE, landing: arrivalLanding(playerOrderSpot(slot)) };
+  }
+  if (id === 'keyturn' || id === 'short-lease-glasswharf') {
+    const place = id === 'keyturn' ? KEYTURN_PLACE : SHORT_LEASE_SHOWROOM_PLACE;
+    const spawn = interiorAt(place)?.spawnPoints[0];
+    if (spawn === undefined) return null;
+    return { place, landing: { x: spawn.x, z: spawn.z, facing: Math.PI } };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

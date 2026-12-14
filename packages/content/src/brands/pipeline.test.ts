@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   BRANDS,
+  contrastRatio,
   flatColours,
   flatInkSlots,
   flatMarkSvg,
+  SIGN_CONTRAST_FLOOR,
   SIGN_FACE,
   signAtlas,
+  signColours,
   signFaceSlot,
   signSvg,
   signText,
   type FlatUse,
+  type MarkShape,
 } from './index.js';
 
 const USES: readonly FlatUse[] = ['interface', 'receipt', 'uniform'];
@@ -103,6 +107,116 @@ describe('sign faces (R-33)', () => {
       if (brand.signage.letterCase === 'lower') expect(text).toBe(brand.name.toLowerCase());
       if (brand.signage.letterCase === 'title') expect(text).toBe(brand.name);
     }
+  });
+});
+
+/** A shape's thinnest dimension in the 100-unit box. Polygons are judged by eye on the board. */
+function thickness(shape: MarkShape): number {
+  if (shape.shape === 'ring') return shape.width;
+  if (shape.shape === 'circle') return shape.r * 2;
+  if (shape.shape === 'rect') return Math.min(shape.w, shape.h);
+  return Number.POSITIVE_INFINITY;
+}
+
+/** The widest run of a shape list across the box, in units. */
+function span(shapes: readonly MarkShape[]): number {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const shape of shapes) {
+    if (shape.shape === 'polygon') {
+      for (const [x, y] of shape.points) {
+        xs.push(x);
+        ys.push(y);
+      }
+    } else if (shape.shape === 'rect') {
+      xs.push(shape.x, shape.x + shape.w);
+      ys.push(shape.y, shape.y + shape.h);
+    } else {
+      xs.push(shape.cx - shape.r, shape.cx + shape.r);
+      ys.push(shape.cy - shape.r, shape.cy + shape.r);
+    }
+  }
+  return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+}
+
+/**
+ * Readability at 24 px and at thirty metres (creative review, 14 December).
+ * Five units of the 100-unit box is just over a pixel at 24 px, and about
+ * three centimetres on a 0.6 m fascia mark: the least a stroke can be and
+ * still be seen across a street. A hairline is allowed as a detail, never as
+ * the figure.
+ */
+describe('marks read at 24 px and from 30 m', () => {
+  const STROKE = 5;
+  it('draw the figure in bold shapes: hairlines are at most half of any mark', () => {
+    for (const brand of BRANDS) {
+      const thin = brand.mark.shapes.filter((shape) => thickness(shape) < STROKE);
+      expect(thin.length, `${brand.id} is mostly hairline`).toBeLessThanOrEqual(
+        brand.mark.shapes.length / 2,
+      );
+    }
+  });
+
+  it('fill the box: the bold shapes alone span at least two thirds of it', () => {
+    for (const brand of BRANDS) {
+      const bold = brand.mark.shapes.filter((shape) => thickness(shape) >= STROKE);
+      expect(span(bold), `${brand.id} is too small in its box`).toBeGreaterThanOrEqual(66);
+    }
+  });
+
+  it('never draw a ring thinner than a stroke: an outline is the figure', () => {
+    for (const brand of BRANDS) {
+      for (const shape of brand.mark.shapes) {
+        if (shape.shape === 'ring') {
+          expect(shape.width, `${brand.id} has a hairline ring`).toBeGreaterThanOrEqual(STROKE);
+        }
+      }
+    }
+  });
+
+  it('keep the five the review named, and their neighbours, in bold strokes only', () => {
+    const named = [
+      'loud-neighbours',
+      'sweat-equity',
+      'thin-air',
+      'half-measures',
+      'short-back',
+      'ninth-course',
+      'the-long-room',
+      'ember-wing',
+      'plumb-line',
+      'the-short-lease',
+    ];
+    for (const id of named) {
+      const brand = BRANDS.find((entry) => entry.id === id);
+      if (brand === undefined) throw new Error(`${id} is not in the bible`);
+      for (const shape of brand.mark.shapes) {
+        expect(thickness(shape), `${id} still has a hairline`).toBeGreaterThanOrEqual(STROKE);
+      }
+    }
+  });
+});
+
+describe('sign names never vanish', () => {
+  it('hold the contrast floor against the face, by day and by night, for every brand', () => {
+    for (const brand of BRANDS) {
+      for (const time of ['day', 'night'] as const) {
+        const { textFill, back } = signColours(brand, time);
+        expect(
+          contrastRatio(textFill, back),
+          `${brand.id} at ${time}: ${textFill} on ${back}`,
+        ).toBeGreaterThanOrEqual(SIGN_CONTRAST_FLOOR);
+      }
+    }
+  });
+
+  it('light a dark name on a dimmed halo face rather than lose it', () => {
+    const room = BRANDS.find((entry) => entry.id === 'the-long-room');
+    if (room === undefined) throw new Error('the-long-room is not in the bible');
+    expect(room.signage.light).toBe('halo');
+    const night = signColours(room, 'night');
+    expect(night.textFill).not.toBe(room.palette[room.signage.letters]);
+    expect(signSvg(room, 'night')).toContain(`fill="${night.textFill}"`);
   });
 });
 

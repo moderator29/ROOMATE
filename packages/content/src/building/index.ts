@@ -11,7 +11,11 @@ import { FLAT_3B } from '../apartment/flat-3b.js';
 import type { InteriorDef } from '../apartment/types.js';
 import {
   AIRPORT,
+  FORKYARD_PLACE,
+  GLASSWHARF,
   GROCER,
+  KEYTURN_PLACE,
+  SHORT_LEASE_SHOWROOM_PLACE,
   HOSPITAL,
   SOCIAL_VENUE,
   GROUND_FLOOR,
@@ -31,6 +35,9 @@ import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
  * map's Go, never through a door onto a street it is not on.
  */
 import { RIVERSIDE_INTL } from '../flight/terminal.js';
+import { FORKYARD } from '../commerce/forkyard.js';
+import { GLASSWHARF_PLAZA } from '../commerce/glasswharf.js';
+import { KEYTURN_SHOWROOM, SHORT_LEASE_SHOWROOM } from '../commerce/dealerships.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
 
@@ -57,6 +64,11 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [HOSPITAL]: THE_MEND,
   /* Riverside International, reached by cab. */
   [AIRPORT]: RIVERSIDE_INTL,
+  /* Glasswharf (Lane 11): the plaza, its food court and the motor row. */
+  [GLASSWHARF]: GLASSWHARF_PLAZA,
+  [FORKYARD_PLACE]: FORKYARD,
+  [KEYTURN_PLACE]: KEYTURN_SHOWROOM.interior,
+  [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
 };
 
 /**
@@ -64,7 +76,13 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
  * priced and confirmed, never by a door. An airport stands at the edge of
  * the city; a door from its hall onto Market Row would be a free cab.
  */
-export const LEFT_BY_JOURNEY: readonly string[] = [AIRPORT];
+export const LEFT_BY_JOURNEY: readonly string[] = [
+  AIRPORT,
+  /* Glasswharf's streets are Lane 10's, not drawn yet: its places are reached from the map. */
+  GLASSWHARF,
+  KEYTURN_PLACE,
+  SHORT_LEASE_SHOWROOM_PLACE,
+];
 
 export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;
@@ -365,6 +383,28 @@ export const PORTALS: readonly PortalDef[] = [
     label: 'Into the grocer',
     note: 'The Green Crate',
     seconds: PORTAL_TIMING.street,
+  },
+
+  // ---- Glasswharf: the plaza's lift to the food court, and the escalator down ----
+  {
+    id: 'glasswharf-up',
+    from: GLASSWHARF,
+    objectId: 'gw-doors',
+    kind: 'lift',
+    to: FORKYARD_PLACE,
+    label: 'Up to Forkyard',
+    note: 'Top floor, the food court',
+    seconds: lift(2),
+  },
+  {
+    id: 'forkyard-down',
+    from: FORKYARD_PLACE,
+    objectId: 'fy-escalator',
+    kind: 'stair',
+    to: GLASSWHARF,
+    label: 'Down to the plaza',
+    note: 'Two floors down',
+    seconds: flights(2),
   },
 ];
 

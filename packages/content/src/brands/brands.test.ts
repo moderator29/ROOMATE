@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buyable } from '../buyables.js';
 import { CATALOGUE, catalogueItem } from '../catalogue/index.js';
 import { KEEPERS } from '../city/keepers.js';
-import { SEED_PLACES } from '../city/places.js';
+import { FORKYARD_PLACE, KEYTURN_PLACE, SEED_PLACES } from '../city/places.js';
 import { venueById, VENUES } from '../city/venues.js';
 import { NIGHT_VENUES } from '../nightlife/index.js';
 import { SHOP_ITEMS } from '../shop.js';
@@ -156,10 +156,12 @@ describe('the brand bible', () => {
   });
 
   it('names nothing a player already knows as something else', () => {
+    const OWN_PREMISES = new Set([FORKYARD_PLACE, KEYTURN_PLACE]);
     const taken = new Set(
       [
         ...ESTABLISHED,
-        ...SEED_PLACES.map((place) => place.name),
+        /* A brand's own premises carry its name: the same identity, not a clash. */
+        ...SEED_PLACES.filter((place) => !OWN_PREMISES.has(place.id)).map((place) => place.name),
         ...VENUES.map((venue) => venue.name),
         ...Object.values(KEEPERS).map((keeper) => keeper.name),
         ...SHOP_ITEMS.map((entry) => entry.name),
@@ -376,5 +378,60 @@ describe('marks', () => {
 
   it('carry no lettering: a mark is shapes, never a typed word', () => {
     for (const brand of BRANDS) expect(markSvg(brand)).not.toMatch(/<text\b/u);
+  });
+});
+
+/** Hue in degrees, saturation and lightness, 0 to 1, of a `#rrggbb`. */
+function hsl(hex: string): readonly [number, number, number] {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+describe('the interface keeps its own colours', () => {
+  /*
+   * Charcoal and gold together is the game's own pairing: the night chrome
+   * and the one gold action. A brand wearing it reads as the menu, not as a
+   * shop (Lane 25, 14 December). Ink and paper are outline and ground, so
+   * the rule reads the face colours a front is known by.
+   */
+  it('lets no brand pair a charcoal face with gold', () => {
+    for (const brand of BRANDS) {
+      const { primary, secondary, accent } = brand.palette;
+      const charcoal = [primary, secondary].some((colour) => {
+        const [, s, l] = hsl(colour);
+        return l < 0.3 && s < 0.25;
+      });
+      const gold = [primary, secondary, accent].some((colour) => {
+        const [h, s, l] = hsl(colour);
+        return h >= 36 && h <= 54 && s > 0.55 && l > 0.4 && l < 0.75;
+      });
+      expect(charcoal && gold, `${brand.id} wears the interface's charcoal and gold`).toBe(false);
+    }
+  });
+});
+
+describe('venues read the bible', () => {
+  it('takes every venue name, line and opening hours from its brand', () => {
+    for (const venue of VENUES) {
+      const brand = BRANDS.find((entry) => entry.id === venue.brandId);
+      expect(brand, venue.id).toBeDefined();
+      expect(brand?.venueId, venue.id).toBe(venue.id);
+      expect(venue.name).toBe(brand?.name);
+      expect(venue.line).toBe(brand?.tagline);
+      expect(venue.hours).toEqual(brand?.hours);
+    }
   });
 });

@@ -2302,6 +2302,11 @@ wording below.
   the brief wants (§12). Small, and a good test of whether the marks work.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
+- **A ticket number over the counter (Lane 11, 14 December night).** After an order at Forkyard the counter's screen shows your number and calls it when the food is up; you walk to collect. Medium: a small timer per order on the server.
+- **Receipts in the phone.** The served orders the server already keeps (`receiptsKept`) shown as a receipt list with each brand's flat mark. Small to medium.
+- **Tray in hand.** The raccoon carries a tray from the counter to a seat and the seat then plays the eating rest. Medium; reuses carrying.
+- **Busy hours.** Queue length at each Forkyard counter follows the sim clock (lunch rush, dead mid-afternoon), from a per-brand curve in content. Small.
+- **Window shopping marks.** Walking past a Glasswharf front shows the brand's mark and hours as a small world tag. Small.
 
 ## Lane 17 — city life (14 December 2026, late night)
 

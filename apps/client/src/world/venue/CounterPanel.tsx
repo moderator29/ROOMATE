@@ -150,7 +150,8 @@ export function CounterPanel({
 
         {open ? (
           <p className={styles.hours} data-testid="counter-hours">
-            Open until {clockLabel(venue.hours.closes)}.
+            {/* The brand's hours from the bible (`venue.hours` is read from it). */}
+            Open {clockLabel(venue.hours.opens)} to {clockLabel(venue.hours.closes)}.
           </p>
         ) : (
           <p className={cx(styles.hours, styles.shut)} data-testid="counter-shut">

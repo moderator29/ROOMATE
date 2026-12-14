@@ -237,6 +237,22 @@ export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as cons
  * than the part that is built — and the one thing that is not allowed is a
  * grey tile with nothing behind it, or the words the style guide bans.
  */
+/**
+ * Glasswharf: the plaza complex, its food court and the motor row.
+ *
+ * `docs/design/PLAZA-COMPLEX.md`. A district of its own until Lane 10's
+ * Tower Quay streets are drawn around it; the plaza, Forkyard and the two
+ * showrooms are places with insides, reached by a journey from the map the
+ * way the airport is, and the plaza's lift runs up to Forkyard.
+ */
+export const GLASSWHARF_DISTRICT = `${SEED_CITY}/glasswharf`;
+export const GLASSWHARF_BLOCK = `${GLASSWHARF_DISTRICT}/plaza-block`;
+export const GLASSWHARF = `${GLASSWHARF_BLOCK}/glasswharf-plaza`;
+export const FORKYARD_PLACE = `${GLASSWHARF_BLOCK}/forkyard`;
+export const MOTOR_ROW_BLOCK = `${GLASSWHARF_DISTRICT}/motor-row`;
+export const KEYTURN_PLACE = `${MOTOR_ROW_BLOCK}/keyturn-motors`;
+export const SHORT_LEASE_SHOWROOM_PLACE = `${MOTOR_ROW_BLOCK}/short-lease-glasswharf`;
+
 export const LAMPSIDE = `${SEED_CITY}/lampside`;
 export const THE_GREEN = `${SEED_CITY}/the-green`;
 export const SECOND_CITY = `${SEED_COUNTRY}/saltmere`;
@@ -442,6 +458,69 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     size: { width: 300, depth: 200 },
     arrival: { x: 0, z: 0, facing: SOUTH },
     status: 'listed',
+  },
+  {
+    id: GLASSWHARF_DISTRICT,
+    name: 'Glasswharf',
+    line: 'Glass fronts, a food court and a row of showrooms.',
+    position: { x: 460, y: 0, z: 380 },
+    size: { width: 260, depth: 180 },
+    arrival: { x: 0, z: 0, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: GLASSWHARF_BLOCK,
+    name: 'The plaza',
+    line: 'Slabs, planters and a wall of lit shopfronts.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 60, depth: 40 },
+    arrival: { x: 24, z: 30.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: GLASSWHARF,
+    name: 'Glasswharf Plaza',
+    line: 'Every front lit in its own colours after dark.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 48, depth: 32 },
+    arrival: { x: 24, z: 30.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: FORKYARD_PLACE,
+    name: 'Forkyard',
+    line: 'Eight counters, one hall, a queue at each.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 40, depth: 28 },
+    arrival: { x: 20, z: 25.8, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: MOTOR_ROW_BLOCK,
+    name: 'Motor Row',
+    line: 'Two showrooms, glass to the floor.',
+    position: { x: 80, y: 0, z: 0 },
+    size: { width: 60, depth: 20 },
+    arrival: { x: 13, z: 14.8, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: KEYTURN_PLACE,
+    name: 'Keyturn Motors',
+    line: 'Cars on turntables. Sign here, smell the seats.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 26, depth: 16 },
+    arrival: { x: 13, z: 14.8, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: SHORT_LEASE_SHOWROOM_PLACE,
+    name: 'The Short Lease, Glasswharf',
+    line: 'Bikes in a row, two small cars on the floor.',
+    position: { x: 30, y: 0, z: 0 },
+    size: { width: 26, depth: 16 },
+    arrival: { x: 13, z: 14.8, facing: NORTH },
+    status: 'open',
   },
   {
     id: SECOND_CITY,

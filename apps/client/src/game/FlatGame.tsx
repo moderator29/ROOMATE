@@ -38,6 +38,7 @@ import {
   neighbourAtDoor,
   type CharacterId,
   type PortalDef,
+  type UnitSlot,
   type VenueDef,
   venueById,
 } from '@roomate/content';
@@ -69,6 +70,9 @@ import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
+import { COMMERCE_PLACES, CommercePlace } from '../world/commerce/CommercePlace.tsx';
+import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
+import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { AirportVisit } from '../world/airport/AirportVisit.tsx';
@@ -150,6 +154,8 @@ export function FlatGame({
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
   const inAirport = place === AIRPORT;
+  /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
+  const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
 
   /*
@@ -373,6 +379,17 @@ export function FlatGame({
     if (counter === null) setAtCounter(null);
   }, [counter]);
 
+  /*
+   * A food-court till, and its order screen. Same rule as the stalls:
+   * walking away from the till closes the screen.
+   */
+  const orderCounter = useOrderCounter({ place, at: motion, enabled: crossing === null });
+  const [ordering, setOrdering] = useState<UnitSlot | null>(null);
+  useEffect(() => {
+    if (orderCounter === null) setOrdering(null);
+  }, [orderCounter]);
+  const commerceLight = inCommerce ? commerceHour(clock.minuteOfDay) : undefined;
+
   /* The story hears where the raccoon gets to, and the flat hears the story. */
   useStoryWhereabouts({ place, at: motion, counter });
   useStoryTrust(game);
@@ -484,7 +501,12 @@ export function FlatGame({
             <PlayPresence motion={motion} projector />
           </StreetScene>
         ) : (
-          <HouseScene focusRef={focus} interior={interior} extras={scenery}>
+          <HouseScene
+            focusRef={focus}
+            interior={interior}
+            extras={scenery}
+            {...(commerceLight === undefined ? {} : { hours: commerceLight })}
+          >
             <LocalPlayer
               characterId={characterId}
               start={start}
@@ -539,6 +561,9 @@ export function FlatGame({
               <PlacePeople crowd={MEND_CROWD} lead={mendLead} />
             ) : (
               <>
+                {commerceLight === undefined ? null : (
+                  <CommercePlace place={place} hour={commerceLight} />
+                )}
                 {inAirport ? (
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />
@@ -597,6 +622,9 @@ export function FlatGame({
         {atCounter === null && !driving ? (
           <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
         ) : null}
+        {ordering === null && !driving ? (
+          <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />
+        ) : null}
         {inMend && !driving ? (
           <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
         ) : null}
@@ -611,6 +639,14 @@ export function FlatGame({
             setAtCounter(null);
           }}
           onBuy={onBuyHere}
+        />
+        <OrderPanel
+          slot={ordering}
+          clock={clock}
+          balanceMinor={coinsMinor}
+          onClose={() => {
+            setOrdering(null);
+          }}
         />
         <Joystick onChange={input.setStick} side={stickSide} />
         <PlayNetBar selfAt={focus} />

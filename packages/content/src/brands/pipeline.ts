@@ -34,6 +34,18 @@ function luminance(hex: string): number {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
 
+/** WCAG contrast ratio between two `#rrggbb` colours, 1 to 21. */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * The least contrast a sign's name keeps against its face, day or night.
+ * WCAG's floor for large type; a fascia read across a street is large type.
+ */
+export const SIGN_CONTRAST_FLOOR = 3;
+
 function n(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
@@ -179,9 +191,11 @@ const LETTERING: Readonly<
   },
   'condensed-caps': { family: 'system-ui, sans-serif', weight: 700, spacing: 2, width: 0.66 },
   'wide-geometric': { family: 'system-ui, sans-serif', weight: 600, spacing: 6, width: 0.72 },
-  'high-contrast-serif': { family: 'Georgia, serif', weight: 400, spacing: 3, width: 0.66 },
+  // Serif and monoline are drawn heavier than their book weights: a hairline
+  // vanishes on a fascia thirty metres away (creative review, 14 December).
+  'high-contrast-serif': { family: 'Georgia, serif', weight: 700, spacing: 2, width: 0.68 },
   slab: { family: 'Rockwell, Georgia, serif', weight: 700, spacing: 1, width: 0.68 },
-  monoline: { family: 'system-ui, sans-serif', weight: 300, spacing: 4, width: 0.6 },
+  monoline: { family: 'system-ui, sans-serif', weight: 500, spacing: 4, width: 0.62 },
   stencil: { family: 'ui-monospace, monospace', weight: 700, spacing: 3, width: 0.62 },
   'hand-painted': { family: 'cursive, serif', weight: 600, spacing: 0, width: 0.58 },
 };
@@ -207,6 +221,62 @@ function dim(hex: string, keep: number): string {
   return `#${channel(1)}${channel(3)}${channel(5)}`;
 }
 
+/** What a sign face is painted in at one time of day. */
+export interface SignColours {
+  /** The face behind the name. */
+  readonly back: string;
+  /** The tile the mark sits on. */
+  readonly markGround: string;
+  /** The name. */
+  readonly textFill: string;
+  /** An SVG filter with id `g` for the name's glow, or empty for none. */
+  readonly glow: string;
+}
+
+/**
+ * The sign's colours by day or by night.
+ *
+ * By night the face follows the brand's `signage.light`. Whatever the light
+ * does, the name never drops below `SIGN_CONTRAST_FLOOR` against its face: a
+ * dark name in front of a dimmed face (a halo sign, an unlit board) is lit
+ * instead in the palette's paper or ink, whichever reads, so no wordmark
+ * vanishes after dark (creative review, 14 December).
+ */
+export function signColours(brand: Brand, time: SignTime): SignColours {
+  const face = brand.palette[signFaceSlot(brand)];
+  const letters = brand.palette[brand.signage.letters];
+  const light = brand.signage.light;
+  let back = face;
+  let markGround = brand.palette.paper;
+  let textFill = letters;
+  let glow = '';
+  if (time === 'night') {
+    if (light === 'neon') {
+      back = '#0b0c10';
+      markGround = '#0b0c10';
+      glow = `<filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    } else if (light === 'halo') {
+      back = dim(face, 0.45);
+      glow = `<filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feMorphology operator="dilate" radius="2" in="SourceAlpha" result="d"/><feFlood flood-color="#fff1cc" flood-opacity="0.45"/><feComposite in2="d" operator="in"/><feGaussianBlur stdDeviation="4" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    } else if (light === 'spot-lit') {
+      back = dim(face, 0.6);
+    } else if (light === 'unlit') {
+      back = dim(face, 0.3);
+      markGround = dim(brand.palette.paper, 0.3);
+      textFill = dim(letters, 0.4);
+    }
+    // 'face-lit' and 'backlit' keep their day colours: the face is the light.
+  }
+
+  if (contrastRatio(textFill, back) < SIGN_CONTRAST_FLOOR) {
+    const options = [brand.palette.paper, brand.palette.ink, '#ffffff', '#000000'];
+    textFill = options.reduce((best, next) =>
+      contrastRatio(next, back) > contrastRatio(best, back) + 0.5 ? next : best,
+    );
+  }
+  return { back, markGround, textFill, glow };
+}
+
 /**
  * The sign face as SVG, `SIGN_FACE` in size: the mark on the left, the name
  * beside it in the brand's lettering.
@@ -217,8 +287,6 @@ function dim(hex: string, keep: number): string {
  */
 export function signSvg(brand: Brand, time: SignTime): string {
   const { width, height } = SIGN_FACE;
-  const face = brand.palette[signFaceSlot(brand)];
-  const letters = brand.palette[brand.signage.letters];
   const style = LETTERING[brand.signage.lettering];
   const text = escapeXml(signText(brand));
   const markSize = height * 0.72;
@@ -231,33 +299,9 @@ export function signSvg(brand: Brand, time: SignTime): string {
   const fontSize = Math.min(height * 0.42, (room / length - style.spacing) / style.width);
   const estimate = length * (fontSize * style.width + style.spacing);
   const fit = estimate > room ? ` textLength="${n(room)}" lengthAdjust="spacingAndGlyphs"` : '';
+  const { back, markGround, textFill, glow } = signColours(brand, time);
+  const filterAttr = glow === '' ? '' : ' filter="url(#g)"';
   const light = brand.signage.light;
-
-  let back = face;
-  let markGround = brand.palette.paper;
-  let textFill = letters;
-  let glow = '';
-  let filterAttr = '';
-  if (time === 'night') {
-    if (light === 'neon') {
-      back = '#0b0c10';
-      markGround = '#0b0c10';
-      glow = `<filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-      filterAttr = ' filter="url(#g)"';
-    } else if (light === 'halo') {
-      back = dim(face, 0.45);
-      glow = `<filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feMorphology operator="dilate" radius="2" in="SourceAlpha" result="d"/><feFlood flood-color="#fff1cc" flood-opacity="0.45"/><feComposite in2="d" operator="in"/><feGaussianBlur stdDeviation="4" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-      filterAttr = ' filter="url(#g)"';
-    } else if (light === 'spot-lit') {
-      back = dim(face, 0.6);
-    } else if (light === 'unlit') {
-      back = dim(face, 0.3);
-      markGround = dim(brand.palette.paper, 0.3);
-      textFill = dim(letters, 0.4);
-    }
-    // 'face-lit' and 'backlit' keep their day colours: the face is the light.
-  }
-
   const spot =
     time === 'night' && light === 'spot-lit'
       ? `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6" stop-opacity="0.35"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#s)"/>`

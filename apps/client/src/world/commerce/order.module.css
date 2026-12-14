@@ -1,0 +1,22 @@
+/*
+ * The till screen's own touches, on top of the venue counter's layout.
+ *
+ * The brand shows in two places only: its mark tile and a thin stripe of its
+ * primary colour under the head. Everything else stays the game's surface,
+ * so a brand never repaints the interface (the gold button stays gold).
+ */
+
+.mark {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-card);
+}
+
+.stripe {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand, var(--c-night-line));
+}

@@ -58,7 +58,7 @@ A brand's mark is one vector, the `shapes` list. Every other version of it is ma
 4. **Two colours means the flat split.** Where a surface prints only two colours, the flat version is used, never a full-colour mark with colours dropped. The split keeps the figure: shapes nearer the darkest colour print and the rest cut through, unless a brand sets `mark.flat` by hand (Crumbcoat, Bunline, Drip Theory, Pearlwell, The Ninth Course, Late Bloom). A flat mark that prints its own backdrop always has something cut from it (tested).
 5. **The name is always the sign text,** in the brand's case and lettering (`signText`), never retyped.
 
-`pnpm brands:board` draws every version of every brand on one sheet, and writes the full day and night atlases (`docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.png`).
+`pnpm brands:board` draws every version of every brand on one sheet, and writes the full day and night atlases (`docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.jpg`).
 
 ## Who builds what (R-31, and the late-night lanes)
 
@@ -157,10 +157,10 @@ _Crunch first. Questions later._
 _Hot, hotter, and please sign here._
 
 - **Category:** fried-chicken. **Format:** counter. **First branch:** lampside. **Hours:** 12:00 to 02:00.
-- **Mark:** Three stepped feathers making a wing, the top one a flame tip. (5 shapes.)
+- **Mark:** A heat dial, its needle hard over into the red. (8 shapes.)
 - **Packaging:** Black boxes with a flame stripe, wet wipes, sauce pots. **Interior:** Dark room, a neon heat scale on the wall, high stools.
-- **Palette:** primary `#232326`, secondary `#f0532d`, accent `#ffc23a`, ink `#232326`, paper `#f7f2ea`.
-- **Signage:** neon with a blade, condensed-caps lettering in upper case, secondary letters, neon at night, a black-steel frame. Black front, ember neon, a heat scale painted down the door.
+- **Palette:** primary `#4a120c`, secondary `#e8291c`, accent `#ff8c1a`, ink `#2b0a06`, paper `#f7f2ea`.
+- **Signage:** neon with a blade, condensed-caps lettering in upper case, accent letters, neon at night, a black-steel frame. Black front, ember neon, a heat scale painted down the door.
 - **Staff:** Counter x1 (Asks how hot. Asks again. Writes it down); Wing cook x2 (Fries, tosses in sauce, keeps the gloves on); Runner x1 (Calls names and hands over the boxes and wipes).
 - **Uniform:** tee, bib-apron, beanie, gloves; primary with secondary trim. Black tee, ember bib apron, beanie, sauce gloves.
 - **Menu (Coins):** Six wings 34 · Twelve wings 62 · Ember bun 40 · Dusted fries 15 · Milk cooler 12 · Lemon fizz 9 · Late box 52.
@@ -237,7 +237,7 @@ _Slow fire. Fast plates._
 - **Category:** grill-house. **Format:** table-service. **First branch:** old-lanes. **Hours:** 12:00 to 23:00.
 - **Mark:** A grill grate of four bars over a diamond of coal glow. (6 shapes.)
 - **Packaging:** Brown paper parcels, a branded board, a tin cup. **Interior:** Brick and steel, an open charcoal grill, heavy timber tables.
-- **Palette:** primary `#3a2f2a`, secondary `#b84a2b`, accent `#e9c46a`, ink `#1f1a17`, paper `#f3e9dc`.
+- **Palette:** primary `#3a2f2a`, secondary `#b84a2b`, accent `#f4a261`, ink `#1f1a17`, paper `#f3e9dc`.
 - **Signage:** fascia-letters with a blade, stencil lettering in upper case, accent letters, spot-lit at night, a brick frame. Dark brick, steel fascia, an open fire seen past the bar.
 - **Staff:** Host x1 (Greets at the door, walks you to the table); Server x3 (Takes the order, brings the plates, checks back once); Grill chef x2 (Works the open fire, rests the meat, plates it); Kitchen porter x1 (Washes up, carries crates, keeps the floor dry).
 - **Uniform:** shirt, bib-apron, waistcoat; ink with secondary trim. Charcoal shirt, rust bib apron; chefs in dark jackets.
@@ -301,7 +301,7 @@ _Eight kitchens. One argument about where to sit._
 _Small plates. Big bill. Worth it once._
 
 - **Category:** fine-dining. **Format:** table-service. **First branch:** hillcrest. **Hours:** 18:00 to 23:30.
-- **Mark:** Nine small brass dots set in a circle round one plate. (10 shapes; flat split set by hand.)
+- **Mark:** Nine brass dots set in a circle round one plate. (10 shapes; flat split set by hand.)
 - **Packaging:** No bags. Leftovers leave in a plain cream box. **Interior:** Low light, linen, an open pass, nine courses on cards.
 - **Palette:** primary `#101820`, secondary `#c5a880`, accent `#7a1e2c`, ink `#101820`, paper `#f5f1e9`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in title case, secondary letters, halo at night, a dark-stone frame. Black stone, brass letters, curtains half drawn on candlelight.
@@ -465,7 +465,7 @@ _Flowers for when you forgot._
 _Short back. Long chat._
 
 - **Category:** barber. **Format:** chair-service. **First branch:** market-row. **Hours:** 09:00 to 19:00.
-- **Mark:** A comb whose teeth step down like a short back and sides. (8 shapes.)
+- **Mark:** A comb whose teeth step down like a short back and sides. (7 shapes.)
 - **Packaging:** No bags. A card with the next date pencilled in. **Interior:** Three chairs, a mirror wall, a striped pole by the door.
 - **Palette:** primary `#1b263b`, secondary `#e0e1dd`, accent `#c9a227`, ink `#0d1321`, paper `#f8f8f5`.
 - **Signage:** blade with a fascia-letters, condensed-caps lettering in upper case, accent letters, halo at night, a tile frame. Navy front, three chairs in a row facing big mirrors.
@@ -523,7 +523,7 @@ _Full glasses. Half decisions._
 - **Category:** bar. **Format:** door-and-bar. **First branch:** lampside. **Hours:** 16:00 to 01:00.
 - **Mark:** A glass filled exactly halfway, drawn level. (4 shapes.)
 - **Packaging:** Beer mats with the half-glass mark, paper napkins. **Interior:** Dark wood, a long bar, low lamps, a back room.
-- **Palette:** primary `#2f3e46`, secondary `#e9c46a`, accent `#84a98c`, ink `#1b2428`, paper `#f6f1e7`.
+- **Palette:** primary `#2f3e46`, secondary `#e8913a`, accent `#84a98c`, ink `#1b2428`, paper `#f6f1e7`.
 - **Signage:** blade with a fascia-letters, hand-painted lettering in title case, secondary letters, spot-lit at night, a timber frame. Slate front, standing tables outside, string lights in the tree.
 - **Staff:** Bartender x2 (Pours, polishes, remembers your usual); Glass collector x1 (Collects glasses, wipes tables, lights the candles).
 - **Uniform:** shirt, apron; primary with secondary trim. Slate shirt, long amber apron, sleeves rolled.
@@ -534,7 +534,7 @@ _Full glasses. Half decisions._
 _The only investment that hurts on purpose._
 
 - **Category:** gym. **Format:** ticketed. **First branch:** tower-quay. **Hours:** 06:00 to 22:00.
-- **Mark:** A dumbbell whose bar rises like a chart going up. (4 shapes.)
+- **Mark:** A dumbbell whose bar rises like a chart going up. (3 shapes; flat split set by hand.)
 - **Packaging:** Drawstring gym bags, a towel with the mark, a key tag. **Interior:** Rubber floor, racks of weights, a studio, lockers and showers.
 - **Palette:** primary `#14171c`, secondary `#c6f432`, accent `#ff6b35`, ink `#14171c`, paper `#f2f2f2`.
 - **Signage:** lightbox, condensed-caps lettering in upper case, secondary letters, backlit at night, a black-steel frame. Black glass, a row of treadmills facing the street.
@@ -685,7 +685,7 @@ _Clean sheets. Nobody else’s dishes._
 _Nine floors up. Keep your voice down._
 
 - **Category:** lounge. **Format:** door-and-bar. **First branch:** lampside. **Hours:** 17:00 to 01:00.
-- **Mark:** A thin crescent over three rising rooflines. (6 shapes.)
+- **Mark:** A thick crescent moon over three rising rooflines. (6 shapes.)
 - **Packaging:** Heavy glasses, linen napkins, a brass table number. **Interior:** Low sofas, fire tables, a glass rail, a pergola of bulbs.
 - **Palette:** primary `#0f3d3e`, secondary `#e8b04b`, accent `#f3e3c3`, ink `#0a1f20`, paper `#f7f1e3`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in title case, secondary letters, halo at night, a dark-stone frame. A lit lift lobby at street level, a host with a list.
@@ -699,7 +699,7 @@ _Nine floors up. Keep your voice down._
 _Sorry about the noise. Not really._
 
 - **Category:** live-music. **Format:** ticketed. **First branch:** lampside. **Hours:** 19:00 to 23:30.
-- **Mark:** Two house fronts side by side, sound rings coming off one. (4 shapes.)
+- **Mark:** Two bold gables touching at the eaves, sound rings off the roof. (6 shapes.)
 - **Packaging:** Paper wristbands, plastic cups, a ticket stub to keep. **Interior:** A standing floor, a horseshoe balcony, a stage, a merch desk.
 - **Palette:** primary `#7a0f1c`, secondary `#fff1d6`, accent `#ffb627`, ink `#1a0a0c`, paper `#fff8ec`.
 - **Signage:** marquee, condensed-caps lettering in upper case, secondary letters, face-lit at night, a painted frame. A marquee of chaser bulbs, tonight’s band in loose letters.
@@ -788,7 +788,7 @@ _Cheapest food in the city. Bring your own bag._
 _Sofas, lamps and pans, none of them cheap._
 
 - **Category:** home-furniture. **Format:** showroom. **First branch:** market-row. **Hours:** 10:00 to 18:00. **Trades as venue:** `homeware-showroom`.
-- **Mark:** A long room in perspective, a lamp at the far end. (4 shapes.)
+- **Mark:** A long room in perspective, a lamp at the far end. (6 shapes.)
 - **Packaging:** Wrapped in blankets, tied with string, delivered by van. **Interior:** One long room, lamps lit, sofas to sit on, pans hung.
 - **Palette:** primary `#8aa8c4`, secondary `#d9cdbc`, accent `#e0a53f`, ink `#2a3440`, paper `#fbf8f2`.
 - **Signage:** fascia-letters, high-contrast-serif lettering in title case, ink letters, halo at night, a dark-stone frame. Tall windows, a sofa and a lamp lit in each one.
@@ -800,7 +800,7 @@ _Sofas, lamps and pans, none of them cheap._
 _Wheels, from a bicycle up. Nothing here bites._
 
 - **Category:** car-dealer. **Format:** showroom. **First branch:** market-row. **Hours:** 09:00 to 19:00. **Trades as venue:** `market-row-dealer`.
-- **Mark:** A short stretch of road ending in a key bow. (5 shapes.)
+- **Mark:** A short stretch of road ending in a key bow. (4 shapes.)
 - **Packaging:** A paper tag on the handlebar, and the keys. **Interior:** Bikes in a row, scooters out front, cars in the yard.
 - **Palette:** primary `#4e6470`, secondary `#e0a53f`, accent `#d9cdbc`, ink `#222a30`, paper `#fafaf6`.
 - **Signage:** fascia-letters with a totem, condensed-caps lettering in upper case, paper letters, face-lit at night, a painted frame. Forecourt of bikes and scooters, small cars behind glass.

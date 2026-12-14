@@ -1824,7 +1824,7 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 - [x] Brand bible: 34 new brands across every category in BUILD-FLOW, plus the Row's 7 shops on the standard. Data in `packages/content/src/brands/`, prose in `docs/world/BRANDS.md`, names in `docs/world/NAMING.md`. Tested: `brands.test.ts` (20 tests: schema, word limits, whole Coins, combos cheaper than parts, sign contrast 3:1, no shoes, no clashing names, every menu line buyable through `buyable()`). Review sheet: `docs/screens/commerce/brand-board-*.jpg` (`pnpm brands:board`).
 - [x] Menu lines are buyables: `buyables.ts` answers for them, so they go through `buyItem` and the one wallet.
 - [x] Plaza complex plan: `docs/design/PLAZA-COMPLEX.md` (Glasswharf, Tower Quay), with R-31 (shopfront slot), R-32 (day and night shots) and Lane 7's interior kit written in.
-- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.png`.
+- [x] Mark pipeline (R-33): `brands/pipeline.ts` makes the full-colour mark, the day and night sign faces, the district sign atlas and the three flat marks (interface, receipt, uniform) from one shape list. Tested in `pipeline.test.ts`. Atlases: `docs/screens/commerce/sign-atlas-day.jpg`, `sign-atlas-night.jpg`.
 - [x] Next-gen brief: rivals in the big categories (Slow Pour, Hotplate, Off The Rail), a shoe shop (Toe Room), a kiosk (Pocket Stop) and a hotel (The Overnight); `packaging` and `interior` on every brand; logo usage rules in `BRANDS.md`; `pnpm brands:doc` writes the catalogue half of `BRANDS.md` from the data.
 - [x] Retail street fill plan: `docs/design/RETAIL-STREET.md` (Linden Walk, a working name; Lane 2 lays it out).
 - [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
@@ -1834,13 +1834,23 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 - [x] Vehicle makers (founder's vehicle directive §3): 12 fictional makers in `brands/makers.ts`, cars and two wheels at four tiers, each with badge, palette, segments, design language, light signature and dealership; tested (`makers.test.ts`); listed at the end of `BRANDS.md` for Lane 19.
 - [ ] Dealerships as complete places: Keyturn Motors (Pebble, Everyway, Wrenmoor, Ironvale), The Short Lease (Nippa, Hushride, Gravelle), and the own showrooms of Halcyra, Arrowmere, Kestrava, Longstroke and Sabrecut. Each with a showroom floor, display vehicles from Lane 19, a sales desk with staff, a test-drive bay, a service counter and customers; purchase through the wallet with Lane 12.
 - [ ] Badges on the brand board and as key-fob and grille textures from the pipeline.
-- [ ] Glasswharf: the plaza outside (ground, furniture, water jets) and the unit list as data (`content/commerce/glasswharf.ts`) with tests. The mall interior is Lane 20's since late night; Lane 11's brands fill its units.
-- [ ] Forkyard's 8 counters and kitchens in Lane 20's food court hall; order flow through `buyAtVenue` with brand menus; receipt number and wait.
+- [x] Creative review fixes: ten marks thickened for 24 px and 30 m, the night name contrast floor, Ember Wing's own idea (a heat dial), no brand on charcoal and gold. Tested (`pipeline.test.ts`, `brands.test.ts`). DECISIONS L11-15 to L11-17.
+- [x] Glasswharf: the plaza outside (ground, podium, gallery, water jets, planters, lamps, people) and the unit list as data (`content/commerce/glasswharf.ts`); L0 tenants placed with lit signs from the sign atlas, day and night. Built against Lane 11's own `UnitSlot` until Lane 10 and Lane 20 publish (L11-19).
+- [x] Forkyard: eight counters with kitchens, menu boards, staff, queues, seated diners and cleaners (`content/commerce/forkyard.ts`, `world/commerce/`); order and pay through the server's wallet (`orderAtCounter`, L11-18), announced only when settled.
+- [ ] Forkyard: a ticket number and a wait before the food is up.
 - [ ] Aisle Nine, then the L0 shops, then L1; Quiet Please with screen 1.
 - [ ] Brand venues in their districts: Proof Hour, Still Open, Well Kept, Short Back, The Lint Trap (Market Row); Ember Wing (Lampside); Hotplate (Larkhill); The Overnight (Tower Quay); Coalyard Grill, Dog-Ear Books (Old Lanes); Late Bloom (Larkhill); The Ninth Course (Hillcrest); Grindshift, Sweat Equity, Copperhold (Tower Quay); Nestwell, Plumb Line, Last Drop, Keyturn Motors (Ring Road).
 - [ ] Services wired to the wallet (haircut, wash, ticket, fuel, gym pass) with the sim clock advancing by `minutes`.
 - [ ] Brand menu lines edible: the larder's ready-made and drink defaults extended to brand lines.
-- [ ] Server: a zod-validated "buy at brand counter" intent (brand id and line id only, never a price).
+- [x] Server: a zod-validated "buy at brand counter" intent (brand id and line id only, never a price): `orderAtCounter`.
+- [x] Dealership shells: Keyturn Motors and The Short Lease (Glasswharf) with plinths, turntables, desks, service counter and staff; vehicles are fleet stand-ins until Cloud D Lane 30's models arrive (`content/commerce/dealerships.ts`).
+- [ ] Linden Walk shops dressed (fronts, windows, stock, people), once Lane 2's plot lands.
+- [ ] Market Row stalls rebuilt on the new look (rails, pegboards, awnings, traders).
+- [ ] Every brand's shop screen on the new look: menu, basket, pay with the real wallet.
+- [ ] Receipts in the phone, from the server's kept receipts.
+- [ ] Opening hours honoured everywhere: shut fronts dark, staff gone, prompts say when they open.
+- [ ] Cloud A mall tenants placed in Lane 20's 45 units (`content/mall`), mapping `UnitSlot` onto theirs.
+- [ ] Live flat: the order panel's balance from the room wallet instead of the profile purse.
 
 **Old-look venues, found in the survey (status: Needs improvement)**
 

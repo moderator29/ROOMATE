@@ -94,6 +94,7 @@ export * from './road/index.js';
 export * from './activity/index.js';
 export * from './atwork/index.js';
 export * from './brands/index.js';
+export * from './commerce/index.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';

@@ -10,6 +10,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
+import { useCounterOrder } from '../state/counterOrder.ts';
 import type {
   EmoteMark,
   GiftId,
@@ -202,6 +203,10 @@ export function NetProvider({
       onStatus: (status, failure) => {
         if (live.current !== connection) return;
         if (failure?.kind === 'roomNotFound') joined.current = null;
+        // The counters order through the room only while there is one to answer.
+        useCounterOrder
+          .getState()
+          .setSender(status === 'connected' ? (intent) => connection.orderAtCounter(intent) : null);
         useNetStore.getState().setStatus(status, failure);
       },
       onState: (view, receivedAt) => {
@@ -305,6 +310,12 @@ export function NetProvider({
         if (live.current !== connection) return;
         useNetStore.getState().setCoinReceived(received);
       },
+      onCounterAnswer: (answer) => {
+        if (live.current !== connection) return;
+        useCounterOrder
+          .getState()
+          .settle(answer.ok ? { ok: true, ...answer.served } : { ok: false, ...answer.refused });
+      },
       onTicketBought: (bought) => {
         if (live.current !== connection) return;
         useTickets.getState().receiveBought(bought);
@@ -397,6 +408,7 @@ export function NetProvider({
       // Each mount owns its own connection, so React's development
       // double-mount can never close the one that is actually playing.
       if (live.current === connection) live.current = null;
+      useCounterOrder.getState().setSender(null);
       ticketWire.plug(null);
       remotes.current.clear();
       pending.current = [];

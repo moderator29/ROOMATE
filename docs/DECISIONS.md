@@ -2576,6 +2576,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+- **L11-15. Every mark reads at 24 px and from 30 m (14 December night).**
+  - What: no mark has more than half its shapes thinner than 5 units of 128; bold shapes span at least 66; no ring is thinner than 5. The ten brands the creative review named have no hairline at all. Ember Wing's mark is now its own idea, a heat dial with the needle hard over into the red.
+  - Why: the creative director's review of the brand board. A sign is read across a street and a mark on a receipt is 24 px. Held by `pipeline.test.ts` ("marks read at 24 px and from 30 m").
+- **L11-16. A sign's name never falls under 3:1 against its own face, day or night.**
+  - What: `signColours(brand, time)` in the pipeline picks the letters and ground; if the brand's pair falls under `SIGN_CONTRAST_FLOOR`, the letters fall back to the best of paper, ink, white or black. Tested for every brand, both times.
+  - Why: The Ninth Course and The Long Room vanished on their dark night faces.
+- **L11-17. No brand pairs charcoal with gold.**
+  - What: Ember Wing moved to ember reds and orange, Coalyard's accent to a warm orange, Half Measures' secondary to amber (mirrored in `nightlife/venues.ts`, Lane 13's). Tested in `brands.test.ts`.
+  - Why: charcoal and gold is the interface's own pairing (Lane 25's note); a brand wearing it reads as a button.
+- **L11-18. Ordering at a brand counter is one intent the server settles.**
+  - What: `orderAtCounter` carries brand id, line id, count and a request id, never a price. The server checks it with zod, runs the pure rule in `sim/commerce/counterOrder.ts` (menu, count, opening hours, funds) on the flat's wallet, and answers `counterServed` or `counterRefused`. A repeated request id is served once. The client announces nothing (no till sound, no toast) until the answer for its own request id arrives. Solo, the same rule runs against the profile purse.
+  - Why: the brief, "never announce a purchase before the transaction settles", and CLAUDE.md §8 (the client sends intents, never results).
+- **L11-19. Lane 11 builds against its own unit slot until Lane 10's and Lane 20's arrive.**
+  - What: `content/commerce/slots.ts` (`UnitSlot`: brand, position, width, depth, height, facing, sign zone) is the seam Glasswharf, Forkyard and the showrooms use. When Lane 10's shopfront slot and Lane 20's 45 mall units land, the slot is mapped onto theirs, not the other way round.
+  - Why: neither had published when the work started; waiting would have idled the lane.
+- **L11-20. Glasswharf is a district reached by journey, and fittings are one object kind.**
+  - What: Glasswharf, Keyturn Motors and The Short Lease showroom are places reached from the map (`LEFT_BY_JOURNEY`), not yet streets on Lane 2's plan; Forkyard is up the lift from the plaza. Counters, fronts and plinths are `brand-fitting` objects: collision only, drawn by `world/commerce/` from the slots.
+  - Why: one kind serves every brand; the street plot belongs to Lane 2 and Lane 10.
+- **L11-21. The mall's units are let by Lane 11's list, by trade.**
+  - What: `content/commerce/mallTenants.ts` maps Lane 20's unit ids to brands; a brand trades only from a unit built for its kind (`UNIT_TRADES`), one unit each, the cinema across two; a unit with no brand of its kind stays unlet. `letMallUnits()` fills the slots and never overrides one the mall let itself.
+  - Why: the mall publishes units by kind and names no brand; the bible is Lane 11's.
+- **L11-22. Venues read their identity from the brand bible.**
+  - What: each Row venue names its brand (`brandId`) and takes its name, line and opening hours from it; the counter panel shows the brand's hours, open to close. Market Row stalls now read as Market Hall.
+  - Why: parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md`): nothing read the bible yet.
 
 ## 14 December 2026, late night: Lane 17, crowd spacing (`docs/design/CITY-LIFE.md` §10)
 

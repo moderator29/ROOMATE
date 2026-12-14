@@ -235,6 +235,9 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'hanging-sign': airport.hangingSign,
   'waste-bin': airport.wasteBin,
 
+  /** Drawn by `world/commerce/` in the brand's own colours, never here. */
+  'brand-fitting': () => [],
+
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,
 

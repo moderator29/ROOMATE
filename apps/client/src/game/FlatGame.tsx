@@ -70,6 +70,8 @@ import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
+import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
+import { DeskKiosks } from '../world/activity/DeskKiosks.tsx';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
@@ -531,6 +533,7 @@ export function FlatGame({
             ) : (
               <>
                 {inAirport ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}
+                <DeskKiosks place={place} />
                 <RoomTone motion={motion} />
               </>
             )}
@@ -584,6 +587,17 @@ export function FlatGame({
         ) : null}
         {inMend && !driving ? (
           <MendVisit at={motion} clock={clock} needs={needs} coinsMinor={coinsMinor} game={game} />
+        ) : null}
+        {!driving ? (
+          <ActivityDesk
+            place={place}
+            at={motion}
+            clock={clock}
+            needs={needs}
+            coinsMinor={coinsMinor}
+            game={game}
+            characterId={characterId}
+          />
         ) : null}
         <CounterPanel
           venue={atCounter}

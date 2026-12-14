@@ -1212,11 +1212,18 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
 **Queue, in order (founder, 14 Dec: every backend feature ends in a finished player
 surface in normal play, on the new look):**
 
-- [ ] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`): the activity card in
-      normal play, on `state/activity.ts` (book with price, pay, under way, collect),
-      a skill line in the Profile, and one activity station in the world, the
-      parachute jump first (desk, briefing, plane, jump scene and camera on the pure
-      phase machine, landing, certificate) (Not started).
+- [x] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`) (Tested, Lane 18):
+      the activity card in normal play (`world/activity/ActivityDesk.tsx`: prompt at the
+      drop zone's desk in the airport's landside hall, card with exact price, length,
+      next start and seats, book and pay through `state/activity.ts`, the chip while
+      it runs, leave or cancel with refund, collect with grade, practice and prize);
+      the skills line in the Profile (`screens/account/SkillsPanel.tsx`); the jump as
+      the first in-world station (`JumpExperience.tsx`, `JumpScene.tsx`: briefing
+      bench, kit-up, boarding, climb, door, freefall, canopy, landing, certificate,
+      the tandem instructor steering and flaring). Evidence: a full run in play at
+      four sizes (`docs/screens/activities/jump-*.jpg`): 380 debited at booking,
+      session settled, sky practice added; `tests/e2e/activity-jump.spec.ts`;
+      `parachute.test.ts` (tandem instructor).
 - [ ] 4. Gym and pool reachable from the world: a door portal from the street into the
       sports centre, the booking sheet (price, hours, seats, effect), the in-progress
       HUD chip (beat, time left, leave), the result card (grade, practice, prize), all

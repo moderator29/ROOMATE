@@ -8,6 +8,7 @@ import {
   isAirborne,
   jumpPrompt,
   stepJump,
+  tandemAssist,
   type JumpInput,
   type JumpKind,
   type JumpState,
@@ -140,5 +141,21 @@ describe('the jump', () => {
     const fine = at(0.1);
     const coarse = at(0.5);
     expect(coarse.landing?.distance).toBeCloseTo(fine.landing?.distance ?? -1, 1);
+  });
+});
+
+describe('the tandem instructor', () => {
+  it('flies an untouched tandem to the ring and lands it soft', () => {
+    for (const seed of [1, 2, 3]) {
+      const { end } = fly('tandem', seed, (s) => tandemAssist(s, NO_INPUT));
+      expect(end.landing?.soft).toBe(true);
+      expect(end.landing?.distance).toBeLessThanOrEqual(PARACHUTE.grade.decent);
+    }
+  });
+
+  it('never helps a solo jumper', () => {
+    const state = createJump('solo', createRng(1)).state;
+    const canopy = { ...state, phase: 'canopy' as const, altitude: 5 };
+    expect(tandemAssist(canopy, NO_INPUT)).toEqual(NO_INPUT);
   });
 });

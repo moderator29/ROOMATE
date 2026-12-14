@@ -205,6 +205,10 @@ function openPlace(
   if (id === 'airport-gate') {
     return { place: AIRPORT, landing: { x: 33.2, z: 26.5, facing: Math.PI } };
   }
+  if (id === 'airport-skydive') {
+    /* At the drop zone's desk in the landside hall (Lane 18), facing the counter. */
+    return { place: AIRPORT, landing: { x: 2.4, z: 29.4, facing: -Math.PI / 2 } };
+  }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);
     const spawn = interior?.spawnPoints[0];

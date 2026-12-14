@@ -1,7 +1,7 @@
 .mall-harness {
   position: fixed;
   inset: 0;
-  background: #c9d3d6;
+  background: var(--c-sky-pale);
 }
 
 .mall-harness canvas {
@@ -16,8 +16,8 @@
   max-width: 240px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgb(18 19 22 / 80%);
-  color: #f2f0ea;
+  background: rgb(18 18 18 / 80%);
+  color: var(--c-trim-white);
   font:
     14px/1.35 system-ui,
     sans-serif;
@@ -52,7 +52,7 @@
   min-height: 44px;
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 10px;
-  background: #2a2c31;
+  background: rgb(255 255 255 / 10%);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -60,5 +60,5 @@
 }
 
 .mall-harness__lift button:active {
-  background: #3b3e45;
+  background: rgb(255 255 255 / 20%);
 }

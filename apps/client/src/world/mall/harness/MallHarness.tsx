@@ -21,6 +21,7 @@ import { MallOutside } from '../MallOutside.tsx';
 import { MallShell } from '../MallShell.tsx';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
+import '../../../styles/tokens.css';
 import './harness.css';
 
 function query(name: string): string | null {

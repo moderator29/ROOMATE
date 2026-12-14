@@ -38,7 +38,7 @@ export const AUDIO_LEVELS = {
    * Story mode's three accents (`docs/design/STORY-SOUND.md`, layer 5).
    * Low on purpose: they sit on top of the world's own bed, which keeps
    * playing underneath, and the score ducks for them on the existing
-   * `duckTo` / `duckMs` rather than them being turned up to be heard.
+   * `AUDIO_DUCKING.accent` rather than them being turned up to be heard.
    *
    * `storyBeat` is the one a player hears most - four or five times a
    * journey, many journeys a day - so it is the quietest of the three.
@@ -125,7 +125,7 @@ export const AUDIO_LEVELS = {
 
   /*
    * --- The living background. Every one of these is ridden by its own
-   * entry in `AMBIENT_SCATTERS` or `AMBIENT_BEDS` as well, so the level
+   * bed or scatter in the zone registry (`soundscape/zones.ts`) as well, so the level
    * here is the top of its range rather than where it usually sits.
    */
   toneCrickets: 0.3,

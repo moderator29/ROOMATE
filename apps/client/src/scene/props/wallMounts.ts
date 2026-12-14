@@ -39,6 +39,7 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'glazing',
   'air-con',
   'curtains',
+  'towel-rail',
   'door',
   'mirror',
   'postbox',

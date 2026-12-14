@@ -1,0 +1,43 @@
+{
+  "id": "ph-classic-laptop",
+  "file": "assets/gallery/candidates/ph-classic-laptop/ph-classic-laptop.glb",
+  "bytes": 732788,
+  "triangles": 14450,
+  "vertices": 13182,
+  "meshes": 3,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "classic_laptop_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 66490
+    },
+    {
+      "name": "classic_laptop_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68848
+    },
+    {
+      "name": "classic_laptop_metal-classic_laptop_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 84816
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.652, 0.543, 0.486],
+  "min": [-0.326, -0.001, -0.242],
+  "max": [0.326, 0.542, 0.244],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/classic_laptop/classic_laptop_1k.gltf",
+    "https://api.polyhaven.com/files/classic_laptop"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts classic_laptop <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/classic_laptop.gltf ph-classic-laptop",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

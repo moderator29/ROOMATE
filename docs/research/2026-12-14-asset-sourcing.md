@@ -72,6 +72,13 @@ in its `qualityNotes`.
 - **No free modern house was downloadable here.** The CC0 buildings (KayKit) are the
   same toy blocks the quality-gap review calls the problem. Modern villas and duplexes
   exist on Sketchfab under CC BY, behind a login, at 14,000 to 190,000 triangles.
+- **No free vehicle clears the bar without an account.** The only no-account cars are
+  KayKit's five toy cars. No superbike, scooter or bicycle exists on Poly Haven or in
+  the KayKit packs. Quaternius has Cars and Public Transport packs that a person can
+  download.
+- **Poly Haven's bedroom and dining furniture is antique.** Beds, wardrobes, nightstands
+  and dining chairs are carved period pieces. A modern bedroom cannot be furnished from
+  CC0 sources reachable here.
 - **No tree could be fetched.** Poly Haven's are film assets. The stylised Quaternius
   sets are the right kind and could not be downloaded from this machine.
 - **Stylised or realistic is a decision, not a detail.** Poly Haven is photoreal;
@@ -83,14 +90,38 @@ in its `qualityNotes`.
   wet-floor sign, the manhole cover, the utility box, the wall clock). Each is flagged;
   none may be used until repainted.
 
-## 5. The tools
+## 5. The decimation trial
 
-| Script                                    | What it does                                                                            |
-| ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| `tools/assets/fetch-polyhaven.ts`         | Downloads one Poly Haven model through the API and checks every md5                     |
-| `tools/assets/pack-candidate.ts`          | Packs a glTF as a preview GLB (1K WebP textures) and writes facts counted from the file |
-| `tools/assets/pack-polyhaven-material.ts` | Packs a Poly Haven texture set as a review ball on a slab at real tiling                |
-| `tools/assets/render-previews.ts`         | Renders three-quarter, front, side, top and a close crop at 800 px, and a contact sheet |
+Asked by the main coordinator: can the heavy plants be used at all? Sheets:
+`docs/screens/lane33-assets/decimation-trial.webp` (even cuts) and
+`decimation-under-8k.webp` (a budget per mesh, with close crops).
 
-`render-previews.ts` is a stopgap: Lane 34's `pnpm assets:preview` replaces it when it
-lands, so there is one preview script.
+| Candidate                               | As downloaded | Result | Verdict                                                                                                                                                                                                |
+| --------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ph-potted-plant-02`                    | 69,806        | 7,600  | Passes. 54,000 of its triangles were soil; the leaves were already alpha cards and keep 5,600                                                                                                          |
+| `ph-anthurium-botany-01` (seven plants) | 67,152        | 7,699  | Passes. About 1,100 to 1,500 a plant                                                                                                                                                                   |
+| `ph-pachira-aquatica-01` (four plants)  | 76,914        | 11,649 | Passes at about 2,900 a plant                                                                                                                                                                          |
+| `ph-potted-plant-01`                    | 176,226       | 7,878  | Fails close up: its hundreds of small leaves turn to shards. It holds at 19,863. Under 8,000 it needs its leaf clusters re-authored as cards by hand, which this machine cannot do (no modelling tool) |
+| `ph-street-lamp-01`                     | 30,610        | 2,543  | Passes: silhouette and lantern intact                                                                                                                                                                  |
+| `ph-street-lamp-02`                     | 20,338        | 2,533  | Passes                                                                                                                                                                                                 |
+
+What it taught: in these scans the weight is rarely where it looks. Soil, pots and
+stems carried most of it. A budget per mesh (`simplify-trial.ts --per-mesh`) keeps the
+leaves and takes the triangles from everything else.
+
+## 6. The tools
+
+| Script                                                                                      | What it does                                                                            |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tools/assets/fetch-polyhaven.ts`                                                           | Downloads one Poly Haven model through the API and checks every md5                     |
+| `tools/assets/pack-candidate.ts`                                                            | Packs a glTF as a preview GLB (1K WebP textures) and writes facts counted from the file |
+| `tools/assets/pack-polyhaven-material.ts`, `pack-ambientcg-material.ts`, `material-ball.ts` | Pack a tiling surface as a review ball on a slab at real tiling                         |
+| `tools/assets/fbx-to-glb.ts`                                                                | Converts an FBX-only pack with three.js in headless Chromium; no new dependency         |
+| `tools/assets/simplify-trial.ts`                                                            | The decimation trial, evenly or with a budget per mesh                                  |
+| `tools/assets/close-crop.ts`                                                                | Adds the close crop to previews made by `pnpm assets:preview --size 1600`               |
+
+Previews are made by Lane 34's `pnpm assets:preview`; Lane 33's own renderer is gone.
+Packed files are no longer committed: each `facts.json` carries the source download
+URLs and the command that rebuilds the file.
+
+The build briefs for what no free source covers are in `docs/design/briefs/`.

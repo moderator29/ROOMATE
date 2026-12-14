@@ -1,0 +1,39 @@
+{
+  "bytes": 724056,
+  "triangles": 12170,
+  "vertices": 12922,
+  "meshes": 5,
+  "nodes": 5,
+  "materials": ["GothicCabinet_01"],
+  "textures": [
+    {
+      "name": "GothicCabinet_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 76748
+    },
+    {
+      "name": "GothicCabinet_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55598
+    },
+    {
+      "name": "GothicCabinet_01_metallic-GothicCabinet_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 99808
+    }
+  ],
+  "textureBytes": 232154,
+  "sizeMetres": [1.72, 2.361, 1.116],
+  "min": [-0.86, 0, -0.457],
+  "max": [0.86, 2.361, 0.659],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

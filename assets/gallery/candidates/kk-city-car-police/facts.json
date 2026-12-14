@@ -1,0 +1,29 @@
+{
+  "id": "kk-city-car-police",
+  "file": "assets/gallery/candidates/kk-city-car-police/kk-city-car-police.glb",
+  "bytes": 62972,
+  "triangles": 1172,
+  "vertices": 1604,
+  "meshes": 4,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "citybits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 7894
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.419, 0.413, 0.938],
+  "min": [-0.209, -0.061, -0.472],
+  "max": [0.209, 0.352, 0.466],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_police.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_city_builder_bits/Assets/gltf/car_police.gltf kk-city-car-police",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
+}

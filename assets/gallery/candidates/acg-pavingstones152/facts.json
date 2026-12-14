@@ -1,0 +1,13 @@
+{
+  "id": "acg-pavingstones152",
+  "file": "assets/gallery/candidates/acg-pavingstones152/acg-pavingstones152.glb",
+  "bytes": 535124,
+  "kind": "material",
+  "tileMetres": 1.3,
+  "previewTriangles": 4098,
+  "source": "PavingStones152",
+  "maps": ["AmbientOcclusion", "Color", "Displacement", "NormalDX", "NormalGL", "Roughness"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=PavingStones152_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts PavingStones152 acg-pavingstones152 1.3 <scratch>"
+}

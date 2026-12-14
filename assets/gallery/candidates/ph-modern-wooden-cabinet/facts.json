@@ -37,5 +37,11 @@
   "skins": 0,
   "size": [2.44, 0.68, 0.52],
   "min": [-1.22, 0, -0.27],
-  "max": [1.22, 0.68, 0.25]
+  "max": [1.22, 0.68, 0.25],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf",
+    "https://api.polyhaven.com/files/modern_wooden_cabinet"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts modern_wooden_cabinet <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/modern_wooden_cabinet.gltf ph-modern-wooden-cabinet",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -1,0 +1,39 @@
+{
+  "bytes": 538244,
+  "triangles": 11136,
+  "vertices": 7263,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["ceramic_vase_03"],
+  "textures": [
+    {
+      "name": "ceramic_vase_03_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 101628
+    },
+    {
+      "name": "ceramic_vase_03_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 54222
+    },
+    {
+      "name": "ceramic_vase_03_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81226
+    }
+  ],
+  "textureBytes": 237076,
+  "sizeMetres": [0.112, 0.414, 0.112],
+  "min": [-0.056, 0, -0.056],
+  "max": [0.056, 0.414, 0.056],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

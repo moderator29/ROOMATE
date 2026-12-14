@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [2.042, 1.827, 1.002],
   "min": [-1, 0, -0.5],
-  "max": [1.042, 1.827, 0.502]
+  "max": [1.042, 1.827, 0.502],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/96d5930a8dbdb363409bbc2d3341718b00e17c9c/addons/kaykit_furniture_bits/Assets/gltf/cabinet_medium_decorated.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_furniture_bits/Assets/gltf/cabinet_medium_decorated.gltf kk-furn-cabinet-medium-decorated",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

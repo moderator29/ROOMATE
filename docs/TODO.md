@@ -7512,3 +7512,19 @@ Queue, in order:
 - [ ] **11. W-19 big interiors lit once** (not picked this round; queued behind
       the eight): a baked-light probe for the clubhouse hall, measured in the cost
       JSON.
+      Done: the audit and sources (`docs/research/2026-12-14-asset-sourcing.md`); the candidate tools (`tools/assets/`); batches 1 to 11 in `assets/gallery/inbox/` (252 candidates, none approved by this lane); the decimation trial; the build briefs in `docs/design/briefs/`; the switch to Lane 34's preview tool.
+
+The queue, in the main coordinator's order. Each item's proof is a committed inbox batch (licence note, facts with source URLs, measured triangles, four views and a close crop), or the file named.
+
+1. [ ] Grime notes on every conditionally approved Poly Haven model from batches 2, 3 and 5 (how much scan dirt each carries), pushed with `pnpm assets:ingest --refresh`. Proof: updated entries.
+2. [ ] Decimate `ph-desk-lamp-arm-01` to under 6,000 and the two plants that passed to their intake budgets, with close crops. Proof: `lod-trial/` previews.
+3. [ ] Rail, second pass for Lane 14: a CC0 tactile platform strip, station clock, platform canopy surfaces, signal and overhead-line references. Proof: batch 12.
+4. [ ] Roads, second pass for Lane 21: kerb stone, road-marking and crack decals, a second grate, tree-pit grilles, from Poly Haven and ambientCG. Proof: batch 13.
+5. [ ] Wall and facade surfaces for Lane 10's kit: dark base brick or stone, black metal panel, glass with a subtle tint, soffit timber. Proof: batch 14.
+6. [ ] Interior surfaces for Lane 7's kit: two more timber floors, wall paint with soft texture, bathroom tile, kitchen splashback, carpet and rug patterns. Proof: batch 15.
+7. [ ] Planting from the Quaternius nature packs once a person has downloaded them: convert, measure, preview, compare with EZ-Tree output. Proof: batch 16.
+8. [ ] No-account two-wheelers with original silhouettes: keep looking on creators' own sites; record every dead end. Proof: batch 17 or a dead-end list.
+9. [ ] Characters and animation: clothing sets and everyday clips that retarget to the townsfolk rig (never the raccoons). Proof: batch 18.
+10. [ ] A leaf-card authoring recipe for Lane 28, from what the trial showed (triangles per leaf cluster, atlas layout), with one worked example. Proof: a note in `docs/design/briefs/`.
+
+Waiting on a person (no account needed, but not fetchable from this machine): the Quaternius packs on Google Drive and itch.io, and the Kenney kits.

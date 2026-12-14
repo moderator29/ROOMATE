@@ -1,0 +1,19 @@
+{
+  "id": "cc0tree-pine-tree",
+  "file": "assets/gallery/candidates/cc0tree-pine-tree/cc0tree-pine-tree.glb",
+  "bytes": 28216,
+  "triangles": 374,
+  "vertices": 1122,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [],
+  "animations": [],
+  "skins": 0,
+  "size": [487.155, 600, 556.458],
+  "min": [-243.578, 0, -278.229],
+  "max": [243.578, 600, 278.229],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/SkywolfGameStudios/CC0Tree/f7a14607c1580d256ec50da3b33a7a3a09fdcbc1/Assets/SM_Pine_Tree.fbx"
+  ],
+  "rebuild": "pnpm tsx tools/assets/fbx-to-glb.ts <downloaded.fbx> <scratch>/out.glb && pnpm tsx tools/assets/pack-candidate.ts <scratch>/out.glb cc0tree-pine-tree"
+}

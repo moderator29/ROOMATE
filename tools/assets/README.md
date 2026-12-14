@@ -90,18 +90,23 @@ angles. `tests/e2e/character-shots.spec.ts` saves those shots to
 Meshy API output on a paid plan belongs to ROOMATE. Every generated file is
 logged in `ASSETS.csv` with its source image, task ids and date.
 
-## Gallery candidates (Lane 33)
+## Fetching and packing candidates (Lane 33)
 
-Third-party candidates for the Asset Gallery never go near `apps/client/public/`.
-They are fetched, packed and photographed into `assets/gallery/candidates/<id>/`:
+Candidates are fetched and packed outside `apps/client/public/`, then photographed
+with `pnpm assets:preview`. Packed files are not committed: `facts.json` in each
+candidate folder lists the source download URLs and the command that rebuilds it.
 
 ```bash
 NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts <slug> <scratch-dir>
 pnpm tsx tools/assets/pack-candidate.ts <scratch-dir>/<slug>.gltf <asset-id>
 NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts <slug> <asset-id>
-pnpm tsx tools/assets/render-previews.ts <asset-id>... [--sheet out.webp] [--sheet-only]
+NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts <AssetId> <asset-id> <tile-metres> <scratch-dir>
+pnpm tsx tools/assets/fbx-to-glb.ts <source.fbx> <out.glb>
+pnpm tsx tools/assets/simplify-trial.ts <asset-id> <target-triangles>...
+pnpm tsx tools/assets/simplify-trial.ts <asset-id> --per-mesh <label> <mesh>=<triangles>...
+pnpm assets:preview assets/gallery/candidates/<asset-id>/<asset-id>.glb --size 1600
+pnpm tsx tools/assets/close-crop.ts <asset-id>...
 ```
 
-`render-previews.ts` is a stopgap until Lane 34's `pnpm assets:preview` lands.
-See `assets/gallery/README.md` for the register and
-`docs/research/2026-12-14-asset-sourcing.md` for the sources and the batches.
+See `docs/research/2026-12-14-asset-sourcing.md` for the sources, the batches and the
+decimation trial.

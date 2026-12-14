@@ -1,0 +1,39 @@
+{
+  "bytes": 400340,
+  "triangles": 11416,
+  "vertices": 6311,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["pot_enamel_01"],
+  "textures": [
+    {
+      "name": "pot_enamel_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 24798
+    },
+    {
+      "name": "pot_enamel_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60096
+    },
+    {
+      "name": "pot_enamel_01_metal-pot_enamel_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 42342
+    }
+  ],
+  "textureBytes": 127236,
+  "sizeMetres": [0.262, 0.178, 0.18],
+  "min": [-0.131, 0, -0.09],
+  "max": [0.131, 0.178, 0.09],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

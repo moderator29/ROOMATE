@@ -1,0 +1,39 @@
+{
+  "bytes": 516476,
+  "triangles": 2715,
+  "vertices": 2000,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["vintage_day_bed"],
+  "textures": [
+    {
+      "name": "vintage_day_bed_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 175454
+    },
+    {
+      "name": "vintage_day_bed_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 155990
+    },
+    {
+      "name": "vintage_day_bed_metal-vintage_day_bed_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 102790
+    }
+  ],
+  "textureBytes": 434234,
+  "sizeMetres": [1.972, 1.127, 0.854],
+  "min": [-0.986, 0, -0.469],
+  "max": [0.986, 1.127, 0.385],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

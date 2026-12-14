@@ -1,0 +1,13 @@
+{
+  "id": "acg-terrazzo018",
+  "file": "assets/gallery/candidates/acg-terrazzo018/acg-terrazzo018.glb",
+  "bytes": 460604,
+  "kind": "material",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "source": "Terrazzo018",
+  "maps": ["Color", "Displacement", "NormalDX", "NormalGL", "Roughness"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Terrazzo018_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Terrazzo018 acg-terrazzo018 2 <scratch>"
+}

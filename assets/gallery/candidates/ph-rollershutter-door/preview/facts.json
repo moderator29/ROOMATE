@@ -1,0 +1,46 @@
+{
+  "bytes": 293748,
+  "triangles": 1104,
+  "vertices": 1340,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["rollershutter_door", "rollershutter_door_graffiti"],
+  "textures": [
+    {
+      "name": "rollershutter_door_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 26928
+    },
+    {
+      "name": "rollershutter_door_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70582
+    },
+    {
+      "name": "rollershutter_door_metal-rollershutter_door_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 61806
+    },
+    {
+      "name": "rollershutter_door_graffiti_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 106766
+    }
+  ],
+  "textureBytes": 266082,
+  "sizeMetres": [3.08, 2.4, 0.3],
+  "min": [-0.54, 0, -0.001],
+  "max": [2.54, 2.4, 0.299],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_ior", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

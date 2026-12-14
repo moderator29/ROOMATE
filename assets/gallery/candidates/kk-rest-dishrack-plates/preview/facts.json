@@ -1,0 +1,25 @@
+{
+  "bytes": 47496,
+  "triangles": 880,
+  "vertices": 1020,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["restaurant"],
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "textureBytes": 8098,
+  "sizeMetres": [1.2, 1.095, 1.2],
+  "min": [-0.6, 0, -0.6],
+  "max": [0.6, 1.095, 0.6],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

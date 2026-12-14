@@ -1,0 +1,39 @@
+{
+  "bytes": 250968,
+  "triangles": 3174,
+  "vertices": 2717,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": ["wooden_display_shelves_01"],
+  "textures": [
+    {
+      "name": "wooden_display_shelves_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 11980
+    },
+    {
+      "name": "wooden_display_shelves_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 57818
+    },
+    {
+      "name": "wooden_display_shelves_01_metal-wooden_display_shelves_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71004
+    }
+  ],
+  "textureBytes": 140802,
+  "sizeMetres": [0.372, 1.557, 1.078],
+  "min": [-0.186, 0, -0.539],
+  "max": [0.186, 1.557, 0.539],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

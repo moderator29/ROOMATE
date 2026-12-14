@@ -1,0 +1,60 @@
+{
+  "bytes": 327704,
+  "triangles": 2372,
+  "vertices": 2684,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["standing_chalkboard_01_frame", "standing_chalkboard_01_board"],
+  "textures": [
+    {
+      "name": "standing_chalkboard_01_frame_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37874
+    },
+    {
+      "name": "standing_chalkboard_01_frame_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53482
+    },
+    {
+      "name": "standing_chalkboard_01_frame_metal-standing_chalkboard_01_frame_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 71266
+    },
+    {
+      "name": "standing_chalkboard_01_board_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 20584
+    },
+    {
+      "name": "standing_chalkboard_01_board_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8258
+    },
+    {
+      "name": "standing_chalkboard_01_board_metal-standing_chalkboard_01_board_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32652
+    }
+  ],
+  "textureBytes": 224116,
+  "sizeMetres": [0.919, 1.509, 0.758],
+  "min": [-0.446, 0, -0.379],
+  "max": [0.473, 1.509, 0.379],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

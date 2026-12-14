@@ -96,5 +96,11 @@
   "skins": 0,
   "size": [1.8, 0.928, 0.374],
   "min": [-0.893, -0.32, -0.216],
-  "max": [0.907, 0.608, 0.158]
+  "max": [0.907, 0.608, 0.158],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+    "https://api.polyhaven.com/files/exterior_aircon_unit"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts exterior_aircon_unit <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/exterior_aircon_unit.gltf ph-exterior-aircon-unit",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

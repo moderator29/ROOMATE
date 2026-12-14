@@ -1,0 +1,46 @@
+{
+  "bytes": 320524,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Facade021A"],
+  "textures": [
+    {
+      "name": "acg-facade021a_orm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 90046
+    },
+    {
+      "name": "acg-facade021a_colour",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 99558
+    },
+    {
+      "name": "acg-facade021a_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33264
+    },
+    {
+      "name": "acg-facade021a_emission",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1926
+    }
+  ],
+  "textureBytes": 224794,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "ph-ornate-mirror-01",
+  "file": "assets/gallery/candidates/ph-ornate-mirror-01/ph-ornate-mirror-01.glb",
+  "bytes": 512192,
+  "triangles": 14246,
+  "vertices": 8978,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "ornate_mirror_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 26748
+    },
+    {
+      "name": "ornate_mirror_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53988
+    },
+    {
+      "name": "ornate_mirror_01_arm.png",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56750
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.486, 0.744, 0.026],
+  "min": [-0.243, -0.411, 0],
+  "max": [0.243, 0.333, 0.026],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ornate_mirror_01/ornate_mirror_01_1k.gltf",
+    "https://api.polyhaven.com/files/ornate_mirror_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts ornate_mirror_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/ornate_mirror_01.gltf ph-ornate-mirror-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

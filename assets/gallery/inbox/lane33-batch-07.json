@@ -1,0 +1,1638 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-drawer-cabinet",
+      "name": "Drawer Cabinet",
+      "category": "Furniture and household objects",
+      "subcategory": "Wardrobes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/drawer_cabinet",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 26406,
+        "vertices": 20013,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "drawer_cabinet_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 13304
+          },
+          {
+            "name": "drawer_cabinet_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 73992
+          },
+          {
+            "name": "drawer_cabinet_metallic.png-drawer_cabinet_roughness.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 45026
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.141, 1.881, 0.488],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1143429
+      },
+      "intendedUse": "For Lane 26's homes. Bedroom storage: open shelves over drawers, the nearest free thing to a modern wardrobe",
+      "replaces": null,
+      "qualityNotes": "Black steel frame with pale timber shelves and four drawers; the same family as ph-steel-frame-shelves-01, so a room can be furnished as a set. 26,406 triangles: simplify to about 5,000. It is an open unit, not a wardrobe with doors; no free modern wardrobe was found.",
+      "previews": [
+        "assets/gallery/candidates/ph-drawer-cabinet/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-drawer-cabinet/preview/close.webp",
+        "assets/gallery/candidates/ph-drawer-cabinet/preview/front.webp",
+        "assets/gallery/candidates/ph-drawer-cabinet/preview/side.webp",
+        "assets/gallery/candidates/ph-drawer-cabinet/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-drawer-cabinet/ph-drawer-cabinet.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-wooden-display-shelves-01",
+      "name": "Wooden Display Shelves 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_display_shelves_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3174,
+        "vertices": 2717,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_display_shelves_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 11980
+          },
+          {
+            "name": "wooden_display_shelves_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 57818
+          },
+          {
+            "name": "wooden_display_shelves_01_metal-wooden_display_shelves_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71004
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.372, 1.556, 1.078],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 471129
+      },
+      "intendedUse": "For Lane 26's homes. Cube shelving for living rooms, children's rooms and studies",
+      "replaces": null,
+      "qualityNotes": "Pale birch cube unit, three by four, with white back panels in the lower row. Clean flat-pack modern, 3,174 triangles. Empty: it wants books and boxes from set dressing.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-electric-stove",
+      "name": "Electric Stove",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/electric_stove",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 13914,
+        "vertices": 11989,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "electric_stove_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39658
+          },
+          {
+            "name": "electric_stove_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48538
+          },
+          {
+            "name": "electric_stove_metal-electric_stove_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87772
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.503, 0.859, 0.648],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2045696
+      },
+      "intendedUse": "For Lane 26's homes. Free-standing cooker (hob and oven) for studios and affordable homes",
+      "replaces": "The primitive cooker in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "White four-ring electric cooker with an oven door and knobs. Plain and believable; right for a starter flat, too modest for a luxury kitchen. 13,914 triangles: simplify. There is a small maker's label by the knobs that must be painted out.",
+      "previews": [
+        "assets/gallery/candidates/ph-electric-stove/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-electric-stove/preview/close.webp",
+        "assets/gallery/candidates/ph-electric-stove/preview/front.webp",
+        "assets/gallery/candidates/ph-electric-stove/preview/side.webp",
+        "assets/gallery/candidates/ph-electric-stove/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-electric-stove/ph-electric-stove.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-small-wooden-table-01",
+      "name": "Small Wooden Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/small_wooden_table_01",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3410,
+        "vertices": 2249,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "small_wooden_table_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 4590
+          },
+          {
+            "name": "small_wooden_table_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55542
+          },
+          {
+            "name": "small_wooden_table_01_metal-small_wooden_table_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56388
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.916, 0.533, 0.44],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 414763
+      },
+      "intendedUse": "For Lane 26's homes. Desk or console table for studies and hallways",
+      "replaces": null,
+      "qualityNotes": "Simple pale timber table with a slatted lower shelf. Quiet, modern enough, 3,410 triangles.",
+      "previews": [
+        "assets/gallery/candidates/ph-small-wooden-table-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-small-wooden-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-small-wooden-table-01/preview/front.webp",
+        "assets/gallery/candidates/ph-small-wooden-table-01/preview/side.webp",
+        "assets/gallery/candidates/ph-small-wooden-table-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-vintage-wooden-drawer-01",
+      "name": "Vintage Wooden Drawer 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 5184,
+        "vertices": 4893,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "vintage_wooden_drawer_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70286
+          },
+          {
+            "name": "vintage_wooden_drawer_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 93378
+          },
+          {
+            "name": "vintage_wooden_drawer_01_metal-vintage_wooden_drawer_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85168
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.715, 1.091, 1.007],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2087259
+      },
+      "intendedUse": "For Lane 26's homes. Chest of drawers",
+      "replaces": null,
+      "qualityNotes": "Oak chest with six brass-handled drawers, one ajar. Well made, but an old workshop piece; passable in a farmhouse. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/close.webp",
+        "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/front.webp",
+        "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/side.webp",
+        "assets/gallery/candidates/ph-vintage-wooden-drawer-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-vintage-wooden-drawer-01/ph-vintage-wooden-drawer-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gothicbed-01",
+      "name": "Gothic Bed 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Beds",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/GothicBed_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 18745,
+        "vertices": 17068,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "GothicBed_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 100698
+          },
+          {
+            "name": "GothicBed_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48598
+          },
+          {
+            "name": "GothicBed_01_metallic-GothicBed_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85032
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.494, 1.534, 2.04],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1155213
+      },
+      "intendedUse": "For Lane 26's homes. Bed with a headboard (period)",
+      "replaces": null,
+      "qualityNotes": "Carved Gothic four-poster with white bedding. The only detailed bed on Poly Haven, 18,745 triangles, and wholly wrong for a modern home. A themed hotel room at most. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-gothicbed-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gothicbed-01/preview/close.webp",
+        "assets/gallery/candidates/ph-gothicbed-01/preview/front.webp",
+        "assets/gallery/candidates/ph-gothicbed-01/preview/side.webp",
+        "assets/gallery/candidates/ph-gothicbed-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-gothicbed-01/ph-gothicbed-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-vintage-day-bed",
+      "name": "Vintage Day Bed",
+      "category": "Furniture and household objects",
+      "subcategory": "Beds",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/vintage_day_bed",
+        "creator": "Aron Łyczek",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2715,
+        "vertices": 2000,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "vintage_day_bed_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 175454
+          },
+          {
+            "name": "vintage_day_bed_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 155990
+          },
+          {
+            "name": "vintage_day_bed_metal-vintage_day_bed_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 102790
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.973, 1.127, 0.855],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2425779
+      },
+      "intendedUse": "For Lane 26's homes. Day bed",
+      "replaces": null,
+      "qualityNotes": "Shabby painted day bed with a floral buttoned back. Dated and worn. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-vintage-day-bed/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-vintage-day-bed/preview/close.webp",
+        "assets/gallery/candidates/ph-vintage-day-bed/preview/front.webp",
+        "assets/gallery/candidates/ph-vintage-day-bed/preview/side.webp",
+        "assets/gallery/candidates/ph-vintage-day-bed/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-vintage-day-bed/ph-vintage-day-bed.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-classicnightstand-01",
+      "name": "Classic Nightstand 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ClassicNightstand_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2002,
+        "vertices": 1771,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "ClassicNightstand_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 68886
+          },
+          {
+            "name": "ClassicNightstand_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 38446
+          },
+          {
+            "name": "ClassicNightstand_01_metallic-ClassicNightstand_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32160
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.568, 0.7, 0.424],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 444940
+      },
+      "intendedUse": "For Lane 26's homes. Bedside table (period)",
+      "replaces": null,
+      "qualityNotes": "Dark carved nightstand on cabriole legs. Antique. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-classicnightstand-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-classicnightstand-01/preview/close.webp",
+        "assets/gallery/candidates/ph-classicnightstand-01/preview/front.webp",
+        "assets/gallery/candidates/ph-classicnightstand-01/preview/side.webp",
+        "assets/gallery/candidates/ph-classicnightstand-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-classicnightstand-01/ph-classicnightstand-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-painted-wooden-nightstand",
+      "name": "Painted Wooden Nightstand",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_nightstand",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 470,
+        "vertices": 503,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_nightstand_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 101380
+          },
+          {
+            "name": "painted_wooden_nightstand_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 63866
+          },
+          {
+            "name": "painted_wooden_nightstand_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 100464
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.505, 0.616, 0.509],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2151507
+      },
+      "intendedUse": "For Lane 26's homes. Bedside table (rustic)",
+      "replaces": null,
+      "qualityNotes": "Distressed blue farmhouse nightstand, only 470 triangles. Rustic; usable in a farmhouse or holiday cottage, not the modern tiers. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/close.webp",
+        "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-nightstand/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-nightstand/ph-painted-wooden-nightstand.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-side-table-tall-01",
+      "name": "Side Table Tall 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/side_table_tall_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6408,
+        "vertices": 4534,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "side_table_tall_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 23824
+          },
+          {
+            "name": "side_table_tall_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 34100
+          },
+          {
+            "name": "side_table_tall_01_metal-side_table_tall_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 59596
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.384, 0.761, 0.384],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1554645
+      },
+      "intendedUse": "For Lane 26's homes. Plant stand",
+      "replaces": null,
+      "qualityNotes": "Tall round mahogany stand with a drawer. Traditional. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-side-table-tall-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-side-table-tall-01/preview/close.webp",
+        "assets/gallery/candidates/ph-side-table-tall-01/preview/front.webp",
+        "assets/gallery/candidates/ph-side-table-tall-01/preview/side.webp",
+        "assets/gallery/candidates/ph-side-table-tall-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-side-table-tall-01/ph-side-table-tall-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-painted-wooden-cabinet-02",
+      "name": "Painted Wooden Cabinet 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Wardrobes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 966,
+        "vertices": 1048,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_cabinet_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 36806
+          },
+          {
+            "name": "painted_wooden_cabinet_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 62012
+          },
+          {
+            "name": "painted_wooden_cabinet_02_metal-painted_wooden_cabinet_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 41616
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.997, 2.569, 0.722],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1596230
+      },
+      "intendedUse": "For Lane 26's homes. Tall cupboard (rustic)",
+      "replaces": null,
+      "qualityNotes": "Distressed blue dresser with open shelves, 966 triangles. Farmhouse only. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/close.webp",
+        "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-cabinet-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-cabinet-02/ph-painted-wooden-cabinet-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gothiccabinet-01",
+      "name": "Gothic Cabinet 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Wardrobes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/GothicCabinet_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 12170,
+        "vertices": 12922,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "GothicCabinet_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 76748
+          },
+          {
+            "name": "GothicCabinet_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55598
+          },
+          {
+            "name": "GothicCabinet_01_metallic-GothicCabinet_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99808
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.719, 2.361, 1.117],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1015446
+      },
+      "intendedUse": "For Lane 26's homes. Wardrobe (period)",
+      "replaces": null,
+      "qualityNotes": "Carved Gothic cupboard. Antique. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-gothiccabinet-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gothiccabinet-01/preview/close.webp",
+        "assets/gallery/candidates/ph-gothiccabinet-01/preview/front.webp",
+        "assets/gallery/candidates/ph-gothiccabinet-01/preview/side.webp",
+        "assets/gallery/candidates/ph-gothiccabinet-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-gothiccabinet-01/ph-gothiccabinet-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-dining-table",
+      "name": "Dining Table",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/dining_table",
+        "creator": "Aron Łyczek",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 1048,
+        "vertices": 772,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "dining_table_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104422
+          },
+          {
+            "name": "dining_table_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 166070
+          },
+          {
+            "name": "dining_table_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87444
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.256, 0.877, 1.39],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2283933
+      },
+      "intendedUse": "For Lane 26's homes. Dining table with a cloth",
+      "replaces": null,
+      "qualityNotes": "Timber table under a checked cloth, 1,048 triangles. Homely country kitchen; the cloth is nicely draped. Farmhouse only. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-dining-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-dining-table/preview/close.webp",
+        "assets/gallery/candidates/ph-dining-table/preview/front.webp",
+        "assets/gallery/candidates/ph-dining-table/preview/side.webp",
+        "assets/gallery/candidates/ph-dining-table/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-dining-table/ph-dining-table.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-painted-wooden-table",
+      "name": "Painted Wooden Table",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_table",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 600,
+        "vertices": 686,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_table_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 51496
+          },
+          {
+            "name": "painted_wooden_table_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 30828
+          },
+          {
+            "name": "painted_wooden_table_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 52478
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.406, 0.959, 1.137],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1779493
+      },
+      "intendedUse": "For Lane 26's homes. Dining table (rustic)",
+      "replaces": null,
+      "qualityNotes": "Blue painted trestle table, 600 triangles. Farmhouse only. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-table/preview/close.webp",
+        "assets/gallery/candidates/ph-painted-wooden-table/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-table/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-table/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-table/ph-painted-wooden-table.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-coffeetable-01",
+      "name": "Coffee Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/CoffeeTable_01",
+        "creator": "Fernando Quinn",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10404,
+        "vertices": 6927,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "CoffeeTable_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92510
+          },
+          {
+            "name": "CoffeeTable_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 107002
+          },
+          {
+            "name": "CoffeeTable_01_metallic-CoffeeTable_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 88542
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.54, 0.523, 0.973],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 957812
+      },
+      "intendedUse": "For Lane 26's homes. Coffee table (period)",
+      "replaces": null,
+      "qualityNotes": "Black carved coffee table on ball-and-claw feet. Antique. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-coffeetable-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-coffeetable-01/preview/close.webp",
+        "assets/gallery/candidates/ph-coffeetable-01/preview/front.webp",
+        "assets/gallery/candidates/ph-coffeetable-01/preview/side.webp",
+        "assets/gallery/candidates/ph-coffeetable-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-coffeetable-01/ph-coffeetable-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-woodentable-01",
+      "name": "Wooden Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/WoodenTable_01",
+        "creator": "Ethan Place",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 952,
+        "vertices": 1136,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "WoodenTable_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 57824
+          },
+          {
+            "name": "WoodenTable_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 72004
+          },
+          {
+            "name": "WoodenTable_01_metallic-WoodenTable_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 89006
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.8, 0.549, 0.657],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 554348
+      },
+      "intendedUse": "For Lane 26's homes. Bench or low table",
+      "replaces": null,
+      "qualityNotes": "Long rough-sawn bench table, 952 triangles. Rustic. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-woodentable-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-woodentable-01/preview/close.webp",
+        "assets/gallery/candidates/ph-woodentable-01/preview/front.webp",
+        "assets/gallery/candidates/ph-woodentable-01/preview/side.webp",
+        "assets/gallery/candidates/ph-woodentable-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-woodentable-01/ph-woodentable-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-greenchair-01",
+      "name": "Green Chair 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/GreenChair_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4213,
+        "vertices": 2934,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "GreenChair_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 125844
+          },
+          {
+            "name": "GreenChair_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53744
+          },
+          {
+            "name": "GreenChair_01_metallic-GreenChair_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 64750
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.673, 1.059, 0.664],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 608044
+      },
+      "intendedUse": "For Lane 26's homes. Armchair (period)",
+      "replaces": null,
+      "qualityNotes": "Louis-style carved armchair in faded green. Antique. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-greenchair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-greenchair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-greenchair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-greenchair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-greenchair-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-greenchair-01/ph-greenchair-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gallinera-chair",
+      "name": "Gallinera Chair",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/gallinera_chair",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11560,
+        "vertices": 8888,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "gallinera_chair_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 103786
+          },
+          {
+            "name": "gallinera_chair_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 52266
+          },
+          {
+            "name": "gallinera_chair_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 82904
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.581, 1.034, 0.604],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2358750
+      },
+      "intendedUse": "For Lane 26's homes. Balcony chair (period)",
+      "replaces": null,
+      "qualityNotes": "Dark carved box-seat armchair. Heavy colonial piece, not a balcony chair. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-gallinera-chair/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gallinera-chair/preview/close.webp",
+        "assets/gallery/candidates/ph-gallinera-chair/preview/front.webp",
+        "assets/gallery/candidates/ph-gallinera-chair/preview/side.webp",
+        "assets/gallery/candidates/ph-gallinera-chair/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-gallinera-chair/ph-gallinera-chair.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-gallinera-table",
+      "name": "Gallinera Table",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/gallinera_table",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 5528,
+        "vertices": 4920,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "gallinera_table_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 64756
+          },
+          {
+            "name": "gallinera_table_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44798
+          },
+          {
+            "name": "gallinera_table_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 64716
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.83, 0.488, 0.518],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1838718
+      },
+      "intendedUse": "For Lane 26's homes. Low chest table",
+      "replaces": null,
+      "qualityNotes": "Dark carved chest table. Matches the chair above; same verdict. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-gallinera-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-gallinera-table/preview/close.webp",
+        "assets/gallery/candidates/ph-gallinera-table/preview/front.webp",
+        "assets/gallery/candidates/ph-gallinera-table/preview/side.webp",
+        "assets/gallery/candidates/ph-gallinera-table/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-gallinera-table/ph-gallinera-table.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-painted-wooden-chair-01",
+      "name": "Painted Wooden Chair 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/painted_wooden_chair_01",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 724,
+        "vertices": 1024,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "painted_wooden_chair_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46048
+          },
+          {
+            "name": "painted_wooden_chair_01_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85226
+          },
+          {
+            "name": "painted_wooden_chair_01_metal-painted_wooden_chair_01_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56678
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.432, 0.956, 0.54],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 492550
+      },
+      "intendedUse": "For Lane 26's homes. Dining chair (simple)",
+      "replaces": null,
+      "qualityNotes": "White painted kitchen chair, 724 triangles. Plain and clean; the least dated dining chair on Poly Haven, but ordinary. Worth a second look if nothing better arrives. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-painted-wooden-chair-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-painted-wooden-chair-01/ph-painted-wooden-chair-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-television-01",
+      "name": "Television 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Electronics",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/Television_01",
+        "creator": "Gabriel Radić",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 1918,
+        "vertices": 1976,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "Television_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 64022
+          },
+          {
+            "name": "Television_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 37252
+          },
+          {
+            "name": "Television_01_metallic-Television_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92748
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.6, 0.457, 0.471],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 531294
+      },
+      "intendedUse": "For Lane 26's homes. Television (old set for a joke prop)",
+      "replaces": null,
+      "qualityNotes": "1970s wood-cased CRT television. A fun retro prop, but it shows a maker's name on the front that must be removed, and it is not the wall TV the homes need. No free flat-screen television was found. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-television-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-television-01/preview/close.webp",
+        "assets/gallery/candidates/ph-television-01/preview/front.webp",
+        "assets/gallery/candidates/ph-television-01/preview/side.webp",
+        "assets/gallery/candidates/ph-television-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-television-01/ph-television-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-classicconsole-01",
+      "name": "Classic Console 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ClassicConsole_01",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 7566,
+        "vertices": 5506,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "ClassicConsole_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 118928
+          },
+          {
+            "name": "ClassicConsole_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70412
+          },
+          {
+            "name": "ClassicConsole_01_metallic-ClassicConsole_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 72692
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.543, 0.949, 0.589],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 740693
+      },
+      "intendedUse": "For Lane 26's homes. Console table (period)",
+      "replaces": null,
+      "qualityNotes": "Black baroque carved console. Antique. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-classicconsole-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-classicconsole-01/preview/close.webp",
+        "assets/gallery/candidates/ph-classicconsole-01/preview/front.webp",
+        "assets/gallery/candidates/ph-classicconsole-01/preview/side.webp",
+        "assets/gallery/candidates/ph-classicconsole-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-classicconsole-01/ph-classicconsole-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wooden-bookshelf-worn",
+      "name": "Wooden Bookshelf Worn",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_bookshelf_worn",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10106,
+        "vertices": 6479,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_bookshelf_worn_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 238446
+          },
+          {
+            "name": "wooden_bookshelf_worn_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 188608
+          },
+          {
+            "name": "wooden_bookshelf_worn_metal-wooden_bookshelf_worn_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92118
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.374, 2.063, 0.581],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2777194
+      },
+      "intendedUse": "For Lane 26's homes. Bookcase",
+      "replaces": null,
+      "qualityNotes": "Whitewashed worn bookcase, empty. Shabby. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-bookshelf-worn/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-wooden-bookshelf-worn/ph-wooden-bookshelf-worn.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    }
+  ]
+}

@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.565, 1.112, 0.442],
   "min": [-0.776, -0.003, -0.254],
-  "max": [0.789, 1.109, 0.188]
+  "max": [0.789, 1.109, 0.188],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+    "https://api.polyhaven.com/files/concrete_road_barrier_02"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts concrete_road_barrier_02 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/concrete_road_barrier_02.gltf ph-concrete-road-barrier-02",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

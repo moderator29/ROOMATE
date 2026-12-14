@@ -1,0 +1,17 @@
+{
+  "bytes": 18156,
+  "triangles": 234,
+  "vertices": 702,
+  "meshes": 1,
+  "nodes": 2,
+  "materials": ["TrashCan Mat"],
+  "textures": [],
+  "textureBytes": 0,
+  "sizeMetres": [47.17, 70, 57.37],
+  "min": [-23.585, 0, -28.685],
+  "max": [23.585, 70, 28.685],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

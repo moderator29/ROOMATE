@@ -1,0 +1,19 @@
+{
+  "id": "cc0tree-tree-rounded",
+  "file": "assets/gallery/candidates/cc0tree-tree-rounded/cc0tree-tree-rounded.glb",
+  "bytes": 20872,
+  "triangles": 272,
+  "vertices": 816,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [],
+  "animations": [],
+  "skins": 0,
+  "size": [302.456, 450, 302.456],
+  "min": [-151.228, 0, -151.228],
+  "max": [151.228, 450, 151.228],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/SkywolfGameStudios/CC0Tree/f7a14607c1580d256ec50da3b33a7a3a09fdcbc1/Assets/SM_Tree_Rounded.fbx"
+  ],
+  "rebuild": "pnpm tsx tools/assets/fbx-to-glb.ts <downloaded.fbx> <scratch>/out.glb && pnpm tsx tools/assets/pack-candidate.ts <scratch>/out.glb cc0tree-tree-rounded"
+}

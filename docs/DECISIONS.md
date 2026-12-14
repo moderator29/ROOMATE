@@ -2144,6 +2144,24 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: ffmpeg in the intake tool, howler in the client. No new dependency.
   - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
 
+## 14 December 2026, late night: Lane 16, the sound engine (item 2)
+
+- **D-S6. The engine plays through Web Audio directly, on Howler's own context.**
+  - What: beds, emitters, music and the scattered life are AudioBufferSource voices on a bus graph the engine builds on `Howler.ctx`; Howler keeps the one-shots with no place (footsteps under the raccoon, an object's voice) and the unlock. Howler's auto-suspend is turned off, because it only counts Howler's own sounds and would put the city to sleep after 30 s without a footstep.
+  - Why: a voice cap, a loop that resumes in phase, a panner per emitter and ramps instead of timers all need the nodes; Howler hides them. No new dependency.
+- **D-S7. The world bus keeps the saved key `sfx`.**
+  - What: SOUND.md §4 renames the effects channel to `world`; the saved setting and the profile field keep their old names (`sfx`, `soundVolume`), and only the engine calls the bus `world`.
+  - Why: a saved slider carries over with no migration, and Lane 5's Settings screen keeps working untouched.
+- **D-S8. Ambience and voices are cut by the sound switch, each with its own slider.**
+  - What: two new profile settings, `ambienceVolume` (0.8) and `voiceVolume` (1). The Den's sound switch cuts effects, ambience and voices; the music switch cuts music only.
+  - Why: the city's air is sound, not music. Before this, turning the tune off also silenced the city.
+- **D-S9. The life next door is heard only through a portal opened wide.**
+  - What: an interior plays its district's beds through the walls, but the district's scattered life (a car, a coin, a stall call) only plays when that zone is heard at half level or more, which means standing in an open doorway or on the balcony.
+  - Why: a coin landing through a wall reads as a sound the player made, and the HUD test that no control makes a money sound must stay true indoors.
+- **D-S10. The voice tier comes from the screen and the pointer until Lane 2 publishes device tiers.**
+  - What: a coarse pointer on a short screen is a phone (20 voices), a coarse pointer or a short screen is a tablet (28), anything else desktop (40).
+  - Why: `perf/AdaptiveQuality.tsx` steps the pixel ratio but names no device tier.
+
 ## 14 December 2026, late night: Lane 13, nightlife
 
 - **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and

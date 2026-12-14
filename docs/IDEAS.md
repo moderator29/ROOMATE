@@ -1207,3 +1207,24 @@ wording below.
 3. **Roommate voice barks on story lines.** Each raccoon gets three or four short non-word vocal sounds (a grunt, a sigh, a laugh) played under their dialogue lines, so scenes have voices without recorded speech. Medium: CC0 sourcing plus a small mapping.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
+
+### 14 December — Lane 16, the sound engine
+
+- **A sound debug layer in the debug overlay.** Draw each emitter as a dot in
+  the world (green voiced, grey virtual), the portals as boxes and the zone
+  name in the corner, from `window.__roomateSound`. Small; makes every lane's
+  emitter placement checkable on a screenshot instead of by ear.
+- **Hear the next room before you enter it.** Sub-zones per room in the Mend
+  and the terminal (reception and ward, landside and airside) with their own
+  portal at each doorway, so a ward's hush opens as you step through. Small
+  on the engine side, data from Lane 1.
+- **Footsteps on the engine.** Move `Footsteps` from Howler to `playAt` at the
+  raccoon's feet, so other players' steps are placed in the room and count
+  against the voice cap. Small; one less decoded copy of each step.
+- **A crossing that carries sound through it.** On a door crossing, keep the
+  room you are leaving audible through the closing door for its hold time
+  (a closed-door portal that shuts as the wipe ends). Small; the beds are
+  already in phase across zones.
+- **A hidden-tab end-to-end test.** Hide the tab with the Page Visibility
+  emulation, check the probe's `contextState` is `suspended`, show it, check
+  `running`. Small; acceptance line 9.

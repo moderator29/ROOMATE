@@ -55,7 +55,6 @@ function eventOf(seriesId: string, day: number): NightEvent {
 
 const HEADLINER_DAY = dayOn(5, 8);
 const DEEP_NIGHT_DAY = dayOn(4, 8);
-const NEW_NOISE_DAY = dayOn(2, 8);
 
 const rich = (): Wallet => openWallet('ada', coins(500));
 const guest = (extra: Partial<NightGuest> = {}): NightGuest => ({

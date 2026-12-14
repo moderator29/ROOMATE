@@ -1,0 +1,113 @@
+/**
+ * Solenne Ledger: the executive car (Lane 19).
+ *
+ * Shorter and lower than the Nocturne, with a fast windscreen, a roof that
+ * runs into a long sloping rear screen and a short tail: a four-door coupe
+ * for someone who drives themselves to the meeting. Black window trim, a
+ * tighter blade of light. 4.96 m long, 1.89 m wide, 1.43 m high.
+ */
+
+import type { VehicleDesign } from './types.js';
+
+export const SOLENNE_LEDGER: VehicleDesign = {
+  id: 'solenne-ledger',
+  maker: 'solenne',
+  name: 'Ledger',
+  category: 'executive',
+  blurb: 'Balances the books at ninety. Quietly.',
+  driverSide: 'left',
+  dims: {
+    lengthM: 4.96,
+    widthM: 1.89,
+    heightM: 1.43,
+    frontAxleZ: 1.6,
+    wheelbaseM: 2.96,
+    trackM: 1.62,
+    wheelRadiusM: 0.355,
+    rimRadiusM: 0.25,
+    tyreWidthM: 0.245,
+    archGapM: 0.03,
+  },
+  body: {
+    shoulder: [
+      [2.48, 0.55],
+      [2.465, 0.63],
+      [2.43, 0.7],
+      [2.36, 0.75],
+      [2.2, 0.79],
+      [1.9, 0.825],
+      [1.5, 0.86],
+      [0.98, 0.895],
+      [0, 0.93],
+      [-1, 0.955],
+      [-1.92, 0.975],
+      [-2.25, 0.985],
+      [-2.38, 0.975],
+      [-2.44, 0.94],
+      [-2.47, 0.88],
+      [-2.48, 0.8],
+    ],
+    floor: [
+      [2.48, 0.4],
+      [2.465, 0.3],
+      [2.43, 0.24],
+      [2.34, 0.2],
+      [2.2, 0.175],
+      [0, 0.19],
+      [-2.1, 0.22],
+      [-2.38, 0.27],
+      [-2.46, 0.32],
+      [-2.48, 0.4],
+    ],
+    plan: [
+      [2.48, 0.6],
+      [2.46, 0.72],
+      [2.42, 0.8],
+      [2.34, 0.86],
+      [2.18, 0.905],
+      [1.9, 0.93],
+      [1.5, 0.942],
+      [0, 0.945],
+      [-1.3, 0.945],
+      [-2.1, 0.925],
+      [-2.3, 0.895],
+      [-2.4, 0.85],
+      [-2.45, 0.79],
+      [-2.48, 0.68],
+    ],
+    lowerSquareness: 6.5,
+    upperSquareness: 3,
+    waist: 0.52,
+    tuck: 0.09,
+    crownM: 0.035,
+    archLip: 'none',
+  },
+  cabin: {
+    cowlZ: 0.98,
+    screenTopZ: 0.04,
+    roofRearZ: -0.7,
+    tailZ: -1.92,
+    roofY: 1.43,
+    roofDropM: 0.04,
+    roofHalfWidthM: 0.6,
+    sillInsetM: 0.07,
+    pillars: [{ z: -0.25, widthM: 0.08 }],
+    rearQuarter: 'glass',
+    floorY: 0.3,
+    windowTrim: 'black',
+  },
+  lamps: {
+    head: { x: 0.83, y: 0.7, widthM: 0.36, heightM: 0.075 },
+    tail: { x: 0.88, y: 0.85, widthM: 0.5, heightM: 0.07 },
+    tailBar: true,
+    grille: { halfWidthM: 0.36, bottomY: 0.4, topY: 0.62 },
+    intake: { halfWidthM: 0.64, bottomY: 0.2, topY: 0.3 },
+    plateFrontY: 0.36,
+    plateRearY: 0.6,
+  },
+  seats: [
+    { z: -0.02, kind: 'pair' },
+    { z: -0.92, kind: 'pair' },
+  ],
+  doors: { seams: [1.18, -0.25, -0.95], opening: 'swing' },
+};

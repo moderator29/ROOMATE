@@ -1,0 +1,118 @@
+/**
+ * Solenne Nocturne: the luxury saloon (Lane 19).
+ *
+ * A long bonnet, a formal three-box glasshouse with a closed rear pillar,
+ * a short, high boot and big wheels pushed to the corners. The feeling is
+ * a quiet arrival at night: a thin blade of light at each corner, a wide
+ * low lattice grille, chrome round the windows. Measured as a full-size
+ * saloon: 5.18 m long, 1.92 m wide, 1.49 m high, a 3.10 m wheelbase.
+ */
+
+import type { VehicleDesign } from './types.js';
+
+export const SOLENNE_NOCTURNE: VehicleDesign = {
+  id: 'solenne-nocturne',
+  maker: 'solenne',
+  name: 'Nocturne',
+  category: 'luxury-saloon',
+  blurb: 'The back seat is the best seat. The driver disagrees.',
+  driverSide: 'left',
+  dims: {
+    lengthM: 5.18,
+    widthM: 1.92,
+    heightM: 1.49,
+    frontAxleZ: 1.61,
+    wheelbaseM: 3.1,
+    trackM: 1.635,
+    wheelRadiusM: 0.365,
+    rimRadiusM: 0.258,
+    tyreWidthM: 0.255,
+    archGapM: 0.035,
+  },
+  body: {
+    shoulder: [
+      [2.59, 0.58],
+      [2.575, 0.66],
+      [2.54, 0.73],
+      [2.47, 0.785],
+      [2.3, 0.83],
+      [2.0, 0.86],
+      [1.6, 0.9],
+      [0.92, 0.945],
+      [0, 0.965],
+      [-1, 0.985],
+      [-1.72, 0.998],
+      [-2.2, 1.002],
+      [-2.42, 0.995],
+      [-2.52, 0.96],
+      [-2.57, 0.9],
+      [-2.59, 0.82],
+    ],
+    floor: [
+      [2.59, 0.42],
+      [2.575, 0.33],
+      [2.54, 0.27],
+      [2.45, 0.23],
+      [2.3, 0.205],
+      [1, 0.205],
+      [-1, 0.205],
+      [-2.2, 0.24],
+      [-2.45, 0.29],
+      [-2.55, 0.34],
+      [-2.59, 0.42],
+    ],
+    plan: [
+      [2.59, 0.62],
+      [2.57, 0.74],
+      [2.53, 0.82],
+      [2.45, 0.88],
+      [2.3, 0.925],
+      [2.0, 0.95],
+      [1.6, 0.958],
+      [0, 0.96],
+      [-1.5, 0.96],
+      [-2.2, 0.94],
+      [-2.4, 0.905],
+      [-2.5, 0.86],
+      [-2.56, 0.79],
+      [-2.59, 0.68],
+    ],
+    lowerSquareness: 7,
+    upperSquareness: 3.2,
+    waist: 0.55,
+    tuck: 0.08,
+    crownM: 0.03,
+    archLip: 'none',
+  },
+  cabin: {
+    cowlZ: 0.92,
+    screenTopZ: 0.06,
+    roofRearZ: -0.95,
+    tailZ: -1.72,
+    roofY: 1.49,
+    roofDropM: 0.025,
+    roofHalfWidthM: 0.64,
+    sillInsetM: 0.06,
+    pillars: [
+      { z: -0.2, widthM: 0.1 },
+      { z: -1.08, widthM: 0.05 },
+    ],
+    rearQuarter: 'paint',
+    floorY: 0.32,
+    windowTrim: 'chrome',
+  },
+  lamps: {
+    head: { x: 0.86, y: 0.73, widthM: 0.4, heightM: 0.1 },
+    tail: { x: 0.9, y: 0.88, widthM: 0.48, heightM: 0.1 },
+    tailBar: true,
+    grille: { halfWidthM: 0.34, bottomY: 0.44, topY: 0.68 },
+    intake: { halfWidthM: 0.62, bottomY: 0.23, topY: 0.31 },
+    plateFrontY: 0.38,
+    plateRearY: 0.64,
+  },
+  seats: [
+    { z: -0.05, kind: 'pair' },
+    { z: -0.98, kind: 'pair' },
+  ],
+  doors: { seams: [1.16, -0.22, -1.05], opening: 'swing' },
+};

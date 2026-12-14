@@ -159,7 +159,6 @@ export function WelcomeScreen(): React.JSX.Element | null {
             {t('welcome.account.later')}
           </Button>
         ) : null}
-
       </div>
     </div>
   );

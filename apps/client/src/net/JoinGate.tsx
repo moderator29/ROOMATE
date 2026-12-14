@@ -75,9 +75,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
           <Wordmark width={160} compact idle={false} />
         </span>
         <p className={styles.line}>
-          {initialCode === null
-            ? t('join.line.new')
-            : t('join.line.code', { code: initialCode })}
+          {initialCode === null ? t('join.line.new') : t('join.line.code', { code: initialCode })}
         </p>
 
         <Field

@@ -48,12 +48,7 @@
   left: 0;
   width: 36%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--c-identity-gold) 50%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 50%, transparent);
   animation: run var(--dur-shimmer) var(--ease-io) infinite;
 }
 

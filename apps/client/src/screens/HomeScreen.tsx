@@ -1,6 +1,15 @@
 import { ChevronRight, Play, Settings, Shirt, Trophy } from 'lucide-react';
 import { t } from '@roomate/content';
-import { HotKey, NightCity, RaccoonMark, Screen, TabBar, TopBar, Wordmark, vars } from '../ui/index.ts';
+import {
+  HotKey,
+  NightCity,
+  RaccoonMark,
+  Screen,
+  TabBar,
+  TopBar,
+  Wordmark,
+  vars,
+} from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { levelBar } from '@roomate/sim';
 import { useProfile } from '../state/profile.ts';

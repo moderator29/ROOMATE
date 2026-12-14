@@ -55,7 +55,6 @@ function eventOf(seriesId: string, day: number): NightEvent {
 
 const HEADLINER_DAY = dayOn(5, 8);
 const DEEP_NIGHT_DAY = dayOn(4, 8);
-const NEW_NOISE_DAY = dayOn(2, 8);
 
 const rich = (): Wallet => openWallet('ada', coins(500));
 const guest = (extra: Partial<NightGuest> = {}): NightGuest => ({
@@ -264,18 +263,45 @@ describe('buyTicket', () => {
     expect(result).toMatchObject({ ok: false, code: 'sold-out', reason: NIGHT_LINES.soldOut });
   });
 
-  it('a headline night sells out to the city by the doors', () => {
-    expect(ticketsLeft(event, at(HEADLINER_DAY, 23), 0)).toBe(0);
-    const plain = eventOf('new-noise', NEW_NOISE_DAY);
-    expect(ticketsLeft(plain, at(NEW_NOISE_DAY, 19), 0)).toBeGreaterThan(0);
+  it('never sells the players\u2019 reserve to the city, so a night sells out only to players', () => {
+    for (const minute of [0, 12 * 60, 22 * 60, 22 * 60 + 59]) {
+      const left = ticketsLeft(event, at(HEADLINER_DAY, Math.floor(minute / 60), minute % 60), 0);
+      expect(left).toBeGreaterThanOrEqual(Math.floor(380 * NIGHT_TICKETS.playerReserve));
+    }
+    const reserve = ticketsLeft(event, at(HEADLINER_DAY, 22, 59), 0);
+    expect(ticketsLeft(event, at(HEADLINER_DAY, 22, 59), reserve)).toBe(0);
   });
 
-  it('sells a headline night out only in the last three sim hours', () => {
-    const doors = event.starts;
-    const fourBefore = at(HEADLINER_DAY, Math.floor((doors - 240) / 60), (doors - 240) % 60);
-    const twoBefore = at(HEADLINER_DAY, Math.floor((doors - 120) / 60), (doors - 120) % 60);
-    expect(ticketsLeft(event, fourBefore, 0)).toBeGreaterThan(0);
-    expect(ticketsLeft(event, twoBefore, 0)).toBe(0);
+  it('lets a player on move-in day buy every ticketed night, at any hour before its doors', () => {
+    for (const night of programmeFor(1, SEED)) {
+      if (night.entry.kind !== 'ticket') continue;
+      for (let minute = 0; minute < night.starts; minute += 30) {
+        const sale = buyTicket({
+          wallet: rich(),
+          tickets: [],
+          event: night,
+          clock: { day: 1, minuteOfDay: minute },
+          requestId: `r${String(minute)}`,
+          soldToPlayers: 0,
+        });
+        expect(sale.ok, `${night.id} at ${String(minute)}`).toBe(true);
+      }
+    }
+    /* And every ticketed night in the first week, an hour before its doors. */
+    for (let day = 1; day <= 7; day += 1) {
+      for (const night of programmeFor(day, SEED)) {
+        if (night.entry.kind !== 'ticket') continue;
+        const sale = buyTicket({
+          wallet: rich(),
+          tickets: [],
+          event: night,
+          clock: { day, minuteOfDay: night.starts - 60 },
+          requestId: 'r',
+          soldToPlayers: 0,
+        });
+        expect(sale.ok, night.id).toBe(true);
+      }
+    }
   });
 
   it('sells faster nearer the night', () => {

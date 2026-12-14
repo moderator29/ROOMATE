@@ -56,6 +56,14 @@ import {
   coinReceivedSchema,
   coinResultSchema,
   ticketBoughtSchema,
+  venueEnteredSchema,
+  venueRefusedSchema,
+  drinkServedSchema,
+  drinkRefusedSchema,
+  type VenueEnteredMessage,
+  type VenueRefusedMessage,
+  type DrinkServedMessage,
+  type DrinkRefusedMessage,
   ticketRefusedSchema,
   type TicketBoughtMessage,
   type TicketRefusedMessage,
@@ -153,6 +161,11 @@ export interface ConnectionHandlers {
   readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
   /** The box office would not sell it, with the line to show (Lane 13). */
   readonly onTicketRefused?: (refused: TicketRefusedMessage) => void;
+  /** The door's answer, and the bar's (Lane 13). */
+  readonly onVenueEntered?: (entered: VenueEnteredMessage) => void;
+  readonly onVenueRefused?: (refused: VenueRefusedMessage) => void;
+  readonly onDrinkServed?: (served: DrinkServedMessage) => void;
+  readonly onDrinkRefused?: (refused: DrinkRefusedMessage) => void;
 }
 
 interface JoinFields {
@@ -641,6 +654,22 @@ export class HouseConnection {
       const parsed = ticketRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onTicketRefused?.(parsed.data);
     });
+    room.onMessage(SERVER_MESSAGE.venueEntered, (payload: unknown) => {
+      const parsed = venueEnteredSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onVenueEntered?.(parsed.data);
+    });
+    room.onMessage(SERVER_MESSAGE.venueRefused, (payload: unknown) => {
+      const parsed = venueRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onVenueRefused?.(parsed.data);
+    });
+    room.onMessage(SERVER_MESSAGE.drinkServed, (payload: unknown) => {
+      const parsed = drinkServedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDrinkServed?.(parsed.data);
+    });
+    room.onMessage(SERVER_MESSAGE.drinkRefused, (payload: unknown) => {
+      const parsed = drinkRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onDrinkRefused?.(parsed.data);
+    });
     room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
       const parsed = coinResultSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
@@ -754,6 +783,16 @@ export class HouseConnection {
   /** Ask the box office for a ticket: a night's id and this press's id, never a price. */
   sendBuyTicket(eventId: string, requestId: string): void {
     this.#room?.send(CLIENT_MESSAGE.buyTicket, { eventId, requestId });
+  }
+
+  /** At a venue's door: which venue, this press, and what is worn (for the dress rule only). */
+  sendEnterVenue(venueId: string, requestId: string, wearing: readonly string[]): void {
+    this.#room?.send(CLIENT_MESSAGE.enterVenue, { venueId, requestId, wearing: [...wearing] });
+  }
+
+  /** At the bar: which line, never its price. */
+  sendOrderDrink(venueId: string, lineId: string, requestId: string): void {
+    this.#room?.send(CLIENT_MESSAGE.orderDrink, { venueId, lineId, requestId });
   }
 
   sendInteract(objectId: string, verb: InteractVerb): void {

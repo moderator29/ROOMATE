@@ -548,8 +548,13 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 4. [x] The bar menu through the wallet — **Tested** (Lane 13): inside, the venue's menu
        orders with `orderAtBar` on the purse; "Neon cooler in hand. 262 left." or the bar's
        refusal. Online door and bar intents on the server are next (item 4b).
-       4b. [ ] `enterVenue` and `orderDrink` intents (zod) and server handlers, so the door and the
-       bar defer to the room online as the box office does — **Not started** (Lane 13).
+       4b. [x] `enterVenue` and `orderDrink` intents (zod) and server handlers — **Tested**
+       (Lane 13): `packages/shared/src/protocol.ts`, `apps/server/src/rooms/nightOut.ts`
+       (`atTheDoor`, `atTheBar`), wired in `HouseRoom` (flats only, answers kept per request id);
+       the client defers to the room online and runs the sim alone (`nightOutStore.ts`); a dish's
+       restores applied with `applyNeedDeltas` once served. Tests: `apps/server/src/rooms/nightOut.test.ts`
+       (pure and a real flat), `packages/shared/src/ticket.test.ts`,
+       `apps/client/src/world/nightlife/tickets/nightOut.test.ts`.
        4c. [x] Review notes (main coordinator): the gable screen hangs on a lit steel frame with
        brackets; The Deep End's doorway shows a lit room with figures; prices keep no
        currency sign. Trees and palms stay as slots for Lane 28's `plantSlot` (Cloud C):

@@ -2727,6 +2727,19 @@ nothing reaches the game before the real approval.
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
+## 14 December 2026, late night: the first night out is always buyable (Lane 13)
+
+- **The city never buys the players' share: `NIGHT_TICKETS.playerReserve` (6% of every
+  allocation).**
+  - What: `ticketsSoldToCity` caps the city's share at `1 - playerReserve`, so a night sells
+    out only when players have bought the reserve. Supersedes the "last three sim hours"
+    entry above for headline nights.
+  - Why: the phone's Tonight card answered "Sold out" on day 1. Cause: the headline boost
+    let the city's curve reach the whole allocation in a headline night's last three sim
+    hours, and day 1's ticketed night (Big Room, 20:00) is a headline night, so a player
+    opening the phone after 17:00 on move-in day found it gone. Held by
+    `night.test.ts` ("lets a player on move-in day buy every ticketed night, at any hour
+    before its doors").
 - **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
 
 ## 2026-12-14 (night): "Play upright" and the coin label on short screens

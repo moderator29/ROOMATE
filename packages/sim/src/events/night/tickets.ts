@@ -64,7 +64,8 @@ function refuse(code: TicketRefusalCode, shortMinor = 0): TicketRefusal {
 /**
  * Tickets the city has bought before the player gets to them, at this
  * minute: a share of the allocation that climbs from the early share a
- * week out to the late share at the doors, faster on a headline night.
+ * week out to the late share at the doors, faster on a headline night, and
+ * never into the players' reserve.
  */
 export function ticketsSoldToCity(event: NightEvent, clock: SimClock): number {
   if (event.entry.kind !== 'ticket') return 0;
@@ -73,7 +74,10 @@ export function ticketsSoldToCity(event: NightEvent, clock: SimClock): number {
   const left = Math.min(1, Math.max(0, minutesLeft / saleMinutes));
   const base =
     NIGHT_TICKETS.lateShare + (NIGHT_TICKETS.earlyShare - NIGHT_TICKETS.lateShare) * left;
-  const share = Math.min(1, base * (event.headline ? NIGHT_TICKETS.headlineBoost : 1));
+  const share = Math.min(
+    1 - NIGHT_TICKETS.playerReserve,
+    base * (event.headline ? NIGHT_TICKETS.headlineBoost : 1),
+  );
   return Math.floor(event.entry.allocation * share);
 }
 

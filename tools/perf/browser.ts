@@ -81,7 +81,9 @@ export async function serve(mode: 'dev' | 'preview', port: number): Promise<Serv
    * build. So a busy port is an error, not a server.
    */
   if (await answers(`http://localhost:${port}/`)) {
-    throw new Error(`Port ${port} is already serving something. Stop it, or pass --port or --base-url.`);
+    throw new Error(
+      `Port ${port} is already serving something. Stop it, or pass --port or --base-url.`,
+    );
   }
   const args =
     mode === 'dev'

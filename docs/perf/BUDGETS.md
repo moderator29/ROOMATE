@@ -22,22 +22,22 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-14T18:10:32.711Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-14T22:27:24.427Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 3.2 MB as served, against 8.0 MB (3.3 MB uncompressed).
+**PASS**: 3.3 MB as served, against 8.0 MB (3.5 MB uncompressed).
 
-Script for the first screen: 778 KB as served, against 450 KB (over).
+Script for the first screen: 944 KB as served, against 450 KB (over).
 
 | Step | What happens | Files | As served | Uncompressed |
 | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | 25 | 1.6 MB | 1.7 MB |
+| Title | A new player opens the game: the title screen. | 26 | 1.8 MB | 2.0 MB |
 | Character studio | They go on to make their raccoon. | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B and the game draws. | 7 | 1.3 MB | 1.3 MB |
+| The flat | Made, they arrive in Flat 3B and the game draws. | 6 | 1.3 MB | 1.3 MB |
 
 | Kind | As served |
 | --- | ---: |
 | model | 1.8 MB |
-| script | 0.8 MB |
+| script | 0.9 MB |
 | image | 0.4 MB |
 | font | 0.2 MB |
 | style | 0.0 MB |
@@ -51,45 +51,45 @@ The twelve largest files:
 | `/assets/raccoon/freeloader.glb` | 604 KB |
 | `/assets/raccoon/boss.glb` | 590 KB |
 | `/assets/raccoon/billpayer.glb` | 582 KB |
-| `/assets/FlatGame-C1yar9ny.js` | 214 KB |
-| `/assets/three-CwKrV1Nv.js` | 168 KB |
-| `/assets/WornItems-Wg0FT3es.js` | 126 KB |
-| `/assets/HouseScene-DRp53l1Y.js` | 120 KB |
+| `/assets/FlatGame-DqdIGPIl.js` | 247 KB |
+| `/assets/WornItems-ipZCubxC.js` | 209 KB |
+| `/assets/three-BjMzyvtD.js` | 196 KB |
+| `/assets/HouseScene-Dxjlt1v5.js` | 123 KB |
+| `/assets/main-MLay1GSs.js` | 75 KB |
 | `/assets/portraits/boss-body.png` | 69 KB |
-| `/assets/main-BuABaDF6.js` | 68 KB |
 | `/assets/react-b9vXRZYF.js` | 58 KB |
 | `/fonts/nunito-400-latin.woff2` | 39 KB |
 | `/fonts/nunito-700-latin.woff2` | 39 KB |
 
 ## Scenes
 
-Measured 2026-12-14T20:35:28.851Z, viewport 844x390 at 1x, Vite dev server, Chromium with SwiftShader (software GL, no GPU). Each scene is checked against its kind's budget for its tier in `packages/content/src/perf/budgets.ts`.
+Measured 2026-12-14T22:40:54.473Z, viewport 844x390 at 1x, Vite dev server, Chromium with SwiftShader (software GL, no GPU). Each scene is checked against its kind's budget for its tier in `packages/content/src/perf/budgets.ts`.
 
 | Scene | Tier | Verdict | Draw calls | Triangles | Texture MB | Geometry MB | Heap MB | Main thread ms (mean / p95) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Flat 3B, the opening (`flat`) | mid | pass | 42 / 120 | 146,660 / 220,000 | 53.5 / 110 | 6.4 / 48 | 188.6 / 300 | 40.7 / 66.3 (high) |
-| Market Row by the corner shop, 11:00 (`street-day`) | mid | **FAIL** | 68 / 150 | **OVER** 346,262 / 300,000 | 22.0 / 150 | 5.2 / 64 | 144.2 / 300 | 190.3 / 298.9 (high) |
-| Market Row by the corner shop, 22:00 (`street-night`) | mid | pass | 69 / 150 | 282,023 / 300,000 | 22.7 / 150 | 5.1 / 64 | 134.4 / 300 | 46.3 / 75.2 (high) |
-| Market Row from the market hall, 11:00 (`market-hall`) | mid | **FAIL** | 67 / 150 | **OVER** 383,729 / 300,000 | 27.1 / 150 | 3.2 / 64 | 143.6 / 300 | 150.8 / 227.0 (high) |
-| Fairlight Square, 13:00 (`square`) | mid | pass | 43 / 150 | 183,483 / 300,000 | 17.1 / 150 | 3.9 / 64 | 124.6 / 300 | 56.6 / 85.7 (high) |
-| The Mend from the street, 13:00 (`mend-front`) | mid | pass | 48 / 150 | 203,969 / 300,000 | 18.5 / 150 | 4.2 / 64 | 129.3 / 300 | 102.9 / 136.3 (high) |
-| The Mend, front desk (`mend-desk`) | mid | **FAIL** | 34 / 120 | **OVER** 303,141 / 220,000 | 103.8 / 110 | 7.3 / 48 | 195.6 / 300 | 10.7 / 21.2 |
-| The Mend, the ward (`mend-ward`) | mid | **FAIL** | 39 / 120 | **OVER** 275,790 / 220,000 | 76.9 / 110 | 6.8 / 48 | 182.7 / 300 | 11.3 / 20.8 |
-| The Long Night, inside (`long-night`) | mid | pass | 15 / 120 | 83,160 / 220,000 | 42.3 / 110 | 4.5 / 48 | 136.9 / 300 | 5.1 / 8.5 |
-| The grocer, at the counter (`grocer`) | mid | pass | 15 / 120 | 64,892 / 220,000 | 42.3 / 110 | 3.2 / 48 | 138.1 / 300 | 5.2 / 10.1 |
+| Flat 3B, the opening (`flat`) | mid | pass | 46 / 120 | 132,525 / 220,000 | 56.3 / 110 | 6.2 / 48 | 183.5 / 300 | 27.1 / 49.7 (high) |
+| Market Row by the corner shop, 11:00 (`street-day`) | mid | **FAIL** | 63 / 150 | **OVER** 336,028 / 300,000 | 29.2 / 150 | 12.8 / 64 | 173.6 / 300 | 20.8 / 73.3 (high) |
+| Market Row by the corner shop, 22:00 (`street-night`) | mid | pass | 66 / 150 | 293,223 / 300,000 | 26.1 / 150 | 12.2 / 64 | 158.8 / 300 | 8.7 / 22.8 |
+| Market Row from the market hall, 11:00 (`market-hall`) | mid | **FAIL** | 76 / 150 | **OVER** 404,542 / 300,000 | 29.6 / 150 | 10.4 / 64 | 174.6 / 300 | 15.9 / 27.0 (high) |
+| Fairlight Square, 13:00 (`square`) | mid | pass | 45 / 150 | 225,633 / 300,000 | 23.3 / 150 | 11.5 / 64 | 149.3 / 300 | 8.3 / 17.4 |
+| The Mend from the street, 13:00 (`mend-front`) | mid | pass | 45 / 150 | 243,804 / 300,000 | 23.5 / 150 | 11.6 / 64 | 161.0 / 300 | 12.8 / 43.3 (high) |
+| The Mend, front desk (`mend-desk`) | mid | **FAIL** | 39 / 120 | **OVER** 306,329 / 220,000 | 105.2 / 110 | 7.8 / 48 | 212.7 / 300 | 10.9 / 24.3 |
+| The Mend, the ward (`mend-ward`) | mid | **FAIL** | 49 / 120 | **OVER** 271,481 / 220,000 | 78.3 / 110 | 7.3 / 48 | 170.1 / 300 | 10.7 / 20.9 |
+| The Long Night, inside (`long-night`) | mid | pass | 15 / 120 | 83,160 / 220,000 | 42.3 / 110 | 4.5 / 48 | 123.9 / 300 | 6.5 / 10.1 |
+| The grocer, at the counter (`grocer`) | mid | pass | 15 / 120 | 64,892 / 220,000 | 42.3 / 110 | 3.2 / 48 | 141.0 / 300 | 5.2 / 9.7 |
 
 ### What each scene holds
 
 | Scene | Passes | Meshes | Instanced (copies) | Skinned | Materials | Programs | Textures (GPU) | Shadow maps | Lights (casting) | Framebuffer |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `flat` | 1 | 37 | 0 (0) | 3 | 35 | 14 | 4 (10) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
-| `street-day` | 1 | 124 | 107 (10,965) | 10 | 27 | 18 | 12 (42) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
-| `street-night` | 1 | 135 | 123 (12,477) | 5 | 24 | 20 | 9 (22) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
-| `market-hall` | 1 | 117 | 104 (10,402) | 11 | 23 | 15 | 13 (36) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
-| `square` | 1 | 112 | 104 (10,040) | 1 | 18 | 16 | 5 (10) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
-| `mend-front` | 1 | 117 | 107 (10,422) | 3 | 20 | 15 | 6 (14) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
-| `mend-desk` | 1 | 22 | 0 (0) | 14 | 20 | 10 | 13 (26) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
-| `mend-ward` | 1 | 22 | 0 (0) | 14 | 20 | 10 | 14 (43) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
+| `flat` | 1 | 41 | 0 (0) | 3 | 39 | 17 | 6 (12) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
+| `street-day` | 1 | 114 | 94 (7,350) | 7 | 37 | 24 | 31 (57) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
+| `street-night` | 1 | 126 | 110 (8,859) | 3 | 35 | 26 | 27 (41) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
+| `market-hall` | 1 | 110 | 91 (6,776) | 11 | 36 | 23 | 33 (72) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
+| `square` | 1 | 105 | 91 (6,422) | 1 | 31 | 22 | 25 (35) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
+| `mend-front` | 1 | 109 | 94 (6,807) | 2 | 32 | 20 | 26 (45) | 0.0 MB | 3 (0) | 10.5 MB at 1x |
+| `mend-desk` | 1 | 32 | 0 (0) | 14 | 29 | 15 | 14 (29) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
+| `mend-ward` | 1 | 32 | 0 (0) | 14 | 29 | 17 | 15 (44) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
 | `long-night` | 1 | 11 | 0 (0) | 1 | 9 | 11 | 2 (6) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
 | `grocer` | 1 | 11 | 0 (0) | 1 | 10 | 12 | 2 (6) | 33.6 MB | 3 (1) | 10.5 MB at 1x |
 
@@ -97,29 +97,31 @@ Measured 2026-12-14T20:35:28.851Z, viewport 844x390 at 1x, Vite dev server, Chro
 
 The heaviest meshes in each scene, copies included, counted from the scene graph (before frustum culling, without shadow passes). An unnamed mesh shows its type and its material or nearest named parent: give a mesh a `name` to make it findable here.
 
-- `flat`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 20,242; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,256; geometry_0 10,463; geometry_0 10,321; geometry_0 10,285; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,908; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 460; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 300. Characters (skinned): 31,069 in 3 meshes.
-- `street-day`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 13,376 (304 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 13,156 (299 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 12,408 (282 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,660 (265 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,780 (245 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,692 (243 copies); geometry_0 10,508. Characters (skinned): 71,010 in 10 meshes.
-- `street-night`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 13,376 (304 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 13,156 (299 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 12,408 (282 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,660 (265 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,780 (245 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,692 (243 copies); geometry_0 10,566. Characters (skinned): 52,143 in 5 meshes.
-- `market-hall`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 35,200 (32 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 15,356 (349 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 13,376 (304 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 12,408 (282 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,396 (259 copies); Mesh (BoxGeometry, MeshLambertMaterial #ffffff) 10,836 (903 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,604 (241 copies). Characters (skinned): 109,579 in 11 meshes.
-- `square`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 45,600 (380 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,836 (269 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,660 (265 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,440 (220 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,264 (256 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,780 (245 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,692 (243 copies); Mesh (BufferGeometry, MeshLambertMaterial #aaa69d) 10,560 (220 copies). Characters (skinned): 10,463 in 1 meshes.
-- `mend-front`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,200 (460 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,836 (269 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,792 (268 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,572 (263 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,264 (256 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,472 (238 copies); geometry_0 10,463; geometry_0 10,444. Characters (skinned): 31,351 in 3 meshes.
-- `mend-desk`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,490; geometry_0 10,566; geometry_0 10,513; geometry_0 10,513; geometry_0 10,513; geometry_0 10,498; geometry_0 10,473; geometry_0 10,463. Characters (skinned): 145,324 in 14 meshes.
-- `mend-ward`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,490; geometry_0 10,513; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,452; geometry_0 10,331; geometry_0 10,321; geometry_0 10,312; geometry_0 10,108. Characters (skinned): 106,004 in 14 meshes.
-- `long-night`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,208; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,452; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 1,600; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 816; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 756; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 72; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28.
-- `grocer`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,540; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,200; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 968; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 456; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 80; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28.
+- `flat`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,482; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,256; geometry_0 10,463; geometry_0 10,321; geometry_0 10,285; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,680; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 412; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 224. Characters (skinned): 31,069 in 3 meshes.
+- `street-day`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 23,072; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 14,012; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 11,536; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,000 (10 copies); geometry_0 10,498; geometry_0 10,497; geometry_0 10,463. Characters (skinned): 61,708 in 7 meshes.
+- `street-night`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 23,072; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 14,012; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 11,536; geometry_0 10,498; geometry_0 10,463; geometry_0 10,108; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,856 (224 copies). Characters (skinned): 31,069 in 3 meshes.
+- `market-hall`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,680 (464 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 33,000 (30 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 23,072; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 14,012; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 12,012 (273 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 11,536; Mesh (BoxGeometry, MeshLambertMaterial #ffffff) 10,836 (903 copies); geometry_0 10,508. Characters (skinned): 86,774 in 11 meshes.
+- `square`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 45,600 (380 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 23,072; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 14,012; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 11,536; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 11,440 (220 copies); Mesh (BufferGeometry, MeshLambertMaterial #aaa69d) 10,560 (220 copies); geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,832. Characters (skinned): 10,463 in 1 meshes.
+- `mend-front`: Mesh (LatheGeometry, MeshLambertMaterial #2a2724) 55,200 (460 copies); Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 23,072; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 14,012; Mesh (BufferGeometry, MeshStandardMaterial #ffffff) 11,536; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,832; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,568 (184 copies); Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 9,440. Characters (skinned): 15,311 in 2 meshes.
+- `mend-desk`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,654; geometry_0 10,566; geometry_0 10,513; geometry_0 10,513; geometry_0 10,513; geometry_0 10,498; geometry_0 10,473; geometry_0 10,463. Characters (skinned): 145,324 in 14 meshes.
+- `mend-ward`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,654; geometry_0 10,513; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,452; geometry_0 10,331; geometry_0 10,321; geometry_0 10,312; geometry_0 10,108. Characters (skinned): 106,004 in 14 meshes.
+- `long-night`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 18,208; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,452; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 1,600; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 816; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 756; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 72; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28. Characters (skinned): 10,463 in 1 meshes.
+- `grocer`: Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,540; geometry_0 10,463; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 10,200; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 968; Mesh (BufferGeometry, MeshLambertMaterial #ffffff) 456; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 80; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28; Mesh (BufferGeometry, MeshBasicMaterial #ffffff) 28. Characters (skinned): 10,463 in 1 meshes.
 
 ### Where the texture memory is
 
 The largest textures in each scene (estimate, mip chain included), then the shadow maps.
 
-- `flat`: Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB. Shadow maps 33.6 MB.
+- `flat`: Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 33.6 MB.
 - `street-day`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 0.0 MB.
-- `street-night`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 0.0 MB.
+- `street-night`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; compressed 1024x1024 KTX2 0.7 MB. Shadow maps 0.0 MB.
 - `market-hall`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 0.0 MB.
-- `square`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 0.0 MB.
-- `mend-front`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; image 512x512 1.4 MB. Shadow maps 0.0 MB.
+- `square`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; compressed 1024x1024 KTX2 0.7 MB; compressed 1024x1024 KTX2 0.7 MB; compressed 1024x1024 KTX2 0.7 MB. Shadow maps 0.0 MB.
+- `mend-front`: image 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB; image 512x512 1.4 MB; image 512x512 1.4 MB; compressed 1024x1024 KTX2 0.7 MB; compressed 1024x1024 KTX2 0.7 MB; compressed 1024x1024 KTX2 0.7 MB. Shadow maps 0.0 MB.
 - `mend-desk`: Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB. Shadow maps 33.6 MB.
 - `mend-ward`: Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB. Shadow maps 33.6 MB.
+- `long-night`: Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB. Shadow maps 33.6 MB.
+- `grocer`: Material_0_baseColor 1024x1024 5.6 MB; PMREM 256x256 3.1 MB. Shadow maps 33.6 MB.
 
 ## The budgets
 

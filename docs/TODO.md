@@ -476,8 +476,6 @@ Every item ends in something a player or a lane uses, not only a backend.
       triangles) and loaded by three with compressed textures:
       `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
 
-
-
       `docs/screens/perf/intake-ktx2-lods-844x390.jpg`.
 
 - [ ] **Needs improvement** — the intake's levels each carry their own animation clips;

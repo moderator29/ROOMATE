@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Info, Music, Speaker, Volume2 } from 'lucide-react';
+import { Info, Music, Speaker, Volume2 } from '../ui/icons/index.ts';
 import {
   Button,
   Modal,

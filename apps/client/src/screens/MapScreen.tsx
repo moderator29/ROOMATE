@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, House, MapPin } from 'lucide-react';
+import { ArrowUp, House, MapPin } from '../ui/icons/index.ts';
 import {
   CHARACTERS,
   HOME_UNIT,

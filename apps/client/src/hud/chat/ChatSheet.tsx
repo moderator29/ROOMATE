@@ -8,7 +8,7 @@
  * options are open.
  */
 
-import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { MessageCircle, ShieldCheck } from '../../ui/icons/index.ts';
 import { tc } from '@roomate/content';
 import { SegmentedControl, Sheet } from '../../ui/index.ts';
 import { ChatSafety } from './ChatSafety.tsx';

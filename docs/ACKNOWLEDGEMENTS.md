@@ -459,3 +459,14 @@ the villa, estate, pavilion, resort and duplex-street references.
   `ref-curved-villas-street-dusk.jpg` and `ref-villa-pergola-terrace-pool.jpg`.
 - **First task.** The design and the library with a street tree, a hedge, a palm and a
   pine in the running game. Done in this hand-back.
+
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, every section from the high-gen reorganisation on, Cloud C, the vehicle programme, the residential showcase, Cloud D and its rulings), the 14 December sections of `docs/DECISIONS.md`, and `2026-12-14-architecture-interiors-galleries.md` line by line; studied the benchmark interface frames in `docs/refs/benchmark/2026-12-14/`.
+
+- **Ownership.** The ROOMATE identity system: the icon family (`ui/icons/`), the control family (`ui/family.module.css`, and the shared `Button`, `IconButton`, `Chip`), the identity and motion tokens (`styles/identity.css`, `ui/motion.ts`), the flow transitions (`app/Router`, `app/GameReveal`, `app/FlowMark`, `app/SceneLoading`), the night interface tokens, the streak display spec, the story skip control; later the vehicle showroom and premium purchase card with Lane 5.
+- **Deliverables.** `docs/design/IDENTITY.md`; the family built and adopted by every shared control and every icon in the client; flow transitions that ease (first page to game, game to phone, game to any screen and back); guards and an end-to-end test.
+- **Dependencies.** Lane 5 (design system v2, every screen's layout and restyle); Lane 4 (phone, streaks); Lane 8 (story card, sheet, stage); Lane 2 (night scene light); Lane 30 (vehicle models and `VEHICLE-CONTRACT.md`); Lane 12 (wallet purchase flow).
+- **Testing duty.** `tools/guards/identity.test.ts` and `tests/e2e/identity-flow.spec.ts` green at every playing size; typecheck, lint, format and tests through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Every family change shot at 844x390, 780x360, 1180x820 and 1440x900 into `docs/screens/lane25/`, beside the benchmark interface frames, and looked at.
+- **First task.** IDENTITY.md, the icon and control families adopted across the client, and the first two flows easing in the running game. Done in this hand-back.

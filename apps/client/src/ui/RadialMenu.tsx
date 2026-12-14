@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { Sparkles, X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { tap } from './haptics.ts';
 import { vars } from './style.ts';

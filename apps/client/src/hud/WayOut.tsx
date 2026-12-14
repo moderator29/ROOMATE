@@ -32,7 +32,7 @@ import {
   Signpost,
   Store,
   Trees,
-} from 'lucide-react';
+} from '../ui/icons/index.ts';
 import {
   BLOCK_COPY,
   formatCoins,

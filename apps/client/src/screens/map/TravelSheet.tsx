@@ -8,7 +8,7 @@
  * while this is open, and the sheet says so.
  */
 
-import { Footprints, CarTaxiFront, Bus, TramFront, Car } from 'lucide-react';
+import { Footprints, CarTaxiFront, Bus, TramFront, Car } from '../../ui/icons/index.ts';
 import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { Button, Sheet, cx } from '../../ui/index.ts';
 import type { TravelChoice } from '../../map/travelWorld.ts';

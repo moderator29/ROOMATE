@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, Store } from 'lucide-react';
+import { BadgeCheck, Store } from '../ui/icons/index.ts';
 import {
   SLOT_EMPTY,
   SLOT_LABEL,

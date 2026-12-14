@@ -40,7 +40,7 @@ import {
   TrafficCone,
   Umbrella,
   Wrench,
-} from 'lucide-react';
+} from '../../ui/icons/index.ts';
 import {
   catalogueItem,
   getShopItem,

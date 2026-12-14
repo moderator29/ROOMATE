@@ -53,6 +53,48 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
 - [ ] **Needs improvement** — the airport terminal content (`content/flight/terminal.ts`) names
       planters with no planting behind them. Owner: Lane 1 calls `plantSlot('planter')`.
 
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Owner: Lane 25. Spec: `docs/design/IDENTITY.md`. Folders: `ui/icons/`, `ui/family.module.css`,
+`ui/motion.ts`, `ui/useInterfaceHour.ts`, `styles/identity.css`, `app/GameReveal`, `app/FlowMark`,
+`app/SceneLoading`, the crossing in `app/Router`.
+
+- [x] `docs/design/IDENTITY.md`: principles, icon family, control family, motion language, flows,
+      night, streak display, story skip, guards — **Implemented** (Lane 25).
+- [x] Icon family: every icon in the client through `ui/icons/` (snap to the size scale, one optical
+      stroke, `data-icon="family"`); 120 files moved off `lucide-react`; `ChipIcon` on the same stroke —
+      **Tested** (Lane 25): `tools/guards/identity.test.ts` "one icon family"; e2e "every icon on the
+      game screen belongs to the family".
+- [x] Control family `ui/family.module.css` (primary gold, secondary, ghost, danger, calm, icon key,
+      chip, skip; all states; 44 px touch); `Button`, `IconButton`, `Chip` compose it, APIs unchanged —
+      **Tested** (Lane 25): guard "one control family, every state drawn"; shots `docs/screens/lane25/`.
+- [x] Motion tokens and `motionMs`; the phone and the page crossing on them — **Tested** (Lane 25):
+      e2e `identity-flow.spec.ts` "game to phone eases in and out on the motion tokens".
+- [x] Flow: first page to game (flow veil, then the game-reveal veil lifting off the world) —
+      **Tested** (Lane 25): e2e "first page to game hands over under the veil", four sizes.
+- [x] Flow: game to any screen and back (phone app to shop, map, work) under the veil, never a cut —
+      **Implemented** (Lane 25), seen in `docs/screens/lane25/` flow frames.
+- [x] Story skip as a family member, composed by both story skips — **Tested** (Lane 25): guard
+      "story mode is skippable with the family skip".
+- [x] Night interface tokens via `html[data-hour]` from the HUDs — **Implemented** (Lane 25); night
+      shots wait on a night scene to shoot against (Lane 2).
+- [ ] Flows: map place panel, shop purchase card, story stage through the veil with letterbox — **Not started**.
+- [ ] Streak display built to IDENTITY.md §7 with Lane 4 — **Not started**.
+- [ ] Vehicle showroom (360°, orbit, zoom, views, interior, paint, compare, specs, price class) and the
+      premium purchase card, models from Lane 30 — **Not started** (after items 1–3).
+- [ ] **Needs improvement (Lane 5 restyles, Lane 25 supplies):** 102 hand-styled `<button>` elements
+      still draw the old purple-and-gold look. Biggest: `screens/den/DenRows.tsx` (4), `hud/ActionPanel.tsx`
+      (4), `auth/AccountCard.tsx` (4), `world/venue/CounterPanel.tsx`, `world/transit/DrivePrompt.tsx`,
+      `story/missions/StoryStage.tsx` options, `hud/phone/Phone.tsx` (tiles, back, close), `hud/WayOut.tsx`,
+      `hud/ActionPrompt.tsx` (3 each), the title's settings and leaderboard links, and the HUD keys. Recipe:
+      `composes: control | iconKey | chip from '…/ui/family.module.css'` in the screen's own sheet; then lower
+      the ratchet in `tools/guards/identity.test.ts`.
+- [ ] **Needs improvement (Lane 5):** shared parts still on the old key look: `OptionTile`, `ChoiceButton`,
+      `SegmentedControl`, `MenuRow`, `TabBar`, `Toggle`, `CoinChip`, `HotKey`, `ActionTag`; gold-tinted icons
+      set by screen stylesheets (title links, phone tiles) should take the control's text colour.
+
+---
+
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 
 Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from './icons/index.ts';
 import { NEEDS, SHELL_COPY } from '@roomate/content';
 import { cx } from './cx.ts';
 import { vars } from './style.ts';

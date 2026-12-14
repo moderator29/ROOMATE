@@ -12,7 +12,7 @@
  * offered and what it costs all come back from `packages/sim/src/life`.
  */
 
-import { Clock, HandHeart, House, TriangleAlert, Users } from 'lucide-react';
+import { Clock, HandHeart, House, TriangleAlert, Users } from '../../ui/icons/index.ts';
 import {
   formatNumber,
   tl,

@@ -15,11 +15,13 @@
   inset: 0;
   z-index: 40;
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
+/* Motion from IDENTITY.md §4, flow "game to phone": the world dims as the
+   device slides in from its edge; leaving is shorter and accelerates away. */
 .scrimOut {
-  animation: fade var(--dur-fast) var(--ease) reverse forwards;
+  animation: fade var(--motion-exit) var(--ease-exit) reverse forwards;
 }
 
 .phone {
@@ -37,7 +39,7 @@
   background: var(--c-night);
   box-shadow: var(--shadow-lift);
   outline: none;
-  animation: phoneIn var(--dur-base) var(--ease-back);
+  animation: phoneIn var(--motion-enter) var(--ease-enter);
 }
 
 /* Left-handed: the stick is on the right, so the phone comes in on the left. */
@@ -47,7 +49,7 @@
 }
 
 .leaving {
-  animation: phoneOut var(--dur-fast) var(--ease) forwards;
+  animation: phoneOut var(--motion-exit) var(--ease-exit) forwards;
 }
 
 /* --- the device's own status row ---------------------------------------- */
@@ -379,7 +381,7 @@
 
 @keyframes phoneIn {
   from {
-    transform: translateX(12%) scale(0.97);
+    transform: translateX(18%) scale(0.98);
     opacity: 0;
   }
 

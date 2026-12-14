@@ -25,7 +25,7 @@
  * here and one rung deep, so neither can happen again.
  */
 
-import { Footprints, Hand, X } from 'lucide-react';
+import { Footprints, Hand, X } from '../ui/icons/index.ts';
 import { tap } from '../ui/index.ts';
 import { useIsShort } from '../ui/useMediaQuery.ts';
 import { cx } from '../ui/cx.ts';

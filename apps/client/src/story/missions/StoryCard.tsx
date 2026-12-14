@@ -16,7 +16,7 @@
  * finished it is gone — never a "coming soon".
  */
 
-import { BookOpen, Moon, Play } from 'lucide-react';
+import { BookOpen, Moon, Play } from '../../ui/icons/index.ts';
 import { CHAPTERS, clockLabel, getCharacter, storyLine } from '@roomate/content';
 import {
   currentObjective,

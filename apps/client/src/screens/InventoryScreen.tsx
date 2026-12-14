@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Backpack, BadgeCheck, Coins, Home, Package, Shirt, Utensils } from 'lucide-react';
+import { Backpack, BadgeCheck, Coins, Home, Package, Shirt, Utensils } from '../ui/icons/index.ts';
 import {
   buyable,
   formatCoinsFull,

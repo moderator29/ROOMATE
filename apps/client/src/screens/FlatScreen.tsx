@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { House, Pause } from 'lucide-react';
+import { House, Pause } from '../ui/icons/index.ts';
 import { t, tp, type CharacterId } from '@roomate/content';
 import { FlatGame } from '../game/FlatGame.tsx';
 import { Button, Modal, tap } from '../ui/index.ts';

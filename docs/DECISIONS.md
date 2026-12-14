@@ -2722,3 +2722,8 @@ nothing reaches the game before the real approval.
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
 - **L17-6. One system for where people stand: `posts.ts`.** Lane 3's squash (c5135414) added `stationCap.ts` for the same jam, with its own measurement on Market Row at 13:00 (ten within three metres of the coffee stall, sixteen in one 8 m square, 85 of 283 with four others within three metres). Crowds are Lane 17's, so the two are folded into one: posts keep their cap per kind, frontage line and kerb lines, and take `stationCap`'s reach limit (`CROWD.posts.reachMetres`, 16 m). `stationCap.ts` and `CROWD.stationCap` are removed; Lane 3 does not extend it (main coordinator, 14 December).
+
+## 2026-12-14 (night): "Play upright" and the coin label on short screens
+
+- **"Play upright" lasts one session.** It is a way out for someone who can't turn the phone right now, not a setting to keep. The next visit asks to be turned again.
+- **On screens 360 px tall or less, the coin chip shows the crown coin mark without the word "Yours".** "Yours" stays in the accessible label. The HUD has to stay under 10% of the screen at 780x360, and the word cost the margin.

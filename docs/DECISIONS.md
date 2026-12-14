@@ -2173,3 +2173,25 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Rail headways are 15 to 30 sim minutes.**
   - What: Lane 14's proposal is approved.
   - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.
+
+## 14 December 2026, late night: the box office's calendar (Lane 13)
+
+- **The flat's room keeps its own sim calendar for ticket sales.**
+  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
+    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
+    A night is judged past, on sale or sold out on that clock. The programme's seed is the
+    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
+  - Why: the sim clock is still the client's, and a clock the client reports could be
+    wound back to buy a sold-out night. The server has to own the calendar it sells on.
+    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
+    place to change.
+
+## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
+
+- **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
+  - What: buses every 15 to 30 sim minutes, the Copper Line, the Moss Line and the Glide every 20, the River Ferry every 30; the Saltmere Express every 120 and the Saltmere Ferry three times a day.
+  - Why: a timetable a player can read and actually catch; few vehicles to simulate and draw (seventeen in service across the whole network at the busiest minute, measured); and still frequent at game speed, because a sim minute is 1.5 real seconds, so a 20-minute headway is a train every 30 real seconds.
+- **14 Dec · The platform show is tuned per mode so it fits inside the headway.**
+  - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
+  - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
+- **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.

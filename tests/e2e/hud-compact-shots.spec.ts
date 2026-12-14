@@ -47,28 +47,31 @@ test('the flat HUD at this size', async ({ page }) => {
    */
   const list = page.getByTestId('pair-chips').locator('ul');
   if (await list.isVisible()) {
-    const box = await page.evaluate((themes) => {
-      const root = document.documentElement;
-      const live = document.querySelector('[data-testid="pair-chips"] ul');
-      if (!(live instanceof HTMLElement)) return null;
-      root.style.setProperty('--theme-blend', '0ms');
-      const strip = document.createElement('div');
-      strip.style.cssText =
-        'position:fixed;left:12px;top:12px;display:flex;gap:12px;z-index:99;pointer-events:none';
-      for (const theme of themes) {
-        root.dataset.theme = theme;
-        const accent = getComputedStyle(root).getPropertyValue('--theme-accent');
-        const copy = live.cloneNode(true);
-        if (!(copy instanceof HTMLElement)) continue;
-        copy.style.setProperty('--theme-accent', accent);
-        copy.style.width = `${String(live.offsetWidth)}px`;
-        strip.append(copy);
-      }
-      root.dataset.theme = 'home';
-      document.body.append(strip);
-      const r = strip.getBoundingClientRect();
-      return { x: r.x, y: r.y, width: r.width, height: r.height };
-    }, ['hospital', 'market', 'airport']);
+    const box = await page.evaluate(
+      (themes) => {
+        const root = document.documentElement;
+        const live = document.querySelector('[data-testid="pair-chips"] ul');
+        if (!(live instanceof HTMLElement)) return null;
+        root.style.setProperty('--theme-blend', '0ms');
+        const strip = document.createElement('div');
+        strip.style.cssText =
+          'position:fixed;left:12px;top:12px;display:flex;gap:12px;z-index:99;pointer-events:none';
+        for (const theme of themes) {
+          root.dataset.theme = theme;
+          const accent = getComputedStyle(root).getPropertyValue('--theme-accent');
+          const copy = live.cloneNode(true);
+          if (!(copy instanceof HTMLElement)) continue;
+          copy.style.setProperty('--theme-accent', accent);
+          copy.style.width = `${String(live.offsetWidth)}px`;
+          strip.append(copy);
+        }
+        root.dataset.theme = 'home';
+        document.body.append(strip);
+        const r = strip.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      },
+      ['hospital', 'market', 'airport'],
+    );
     if (box) {
       await page.screenshot({
         path: `docs/screens/hud/${TAG}-choices-three-themes-${size}.png`,

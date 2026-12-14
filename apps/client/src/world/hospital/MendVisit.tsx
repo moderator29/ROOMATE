@@ -23,6 +23,7 @@ import {
   MEND_STAFF,
   THE_MEND,
   formatCoinsFull,
+  t,
 } from '@roomate/content';
 import {
   hudMeters,
@@ -247,13 +248,19 @@ function StayChip({
   const left = stayMinutesLeft(stay, now);
   const progress = stayProgress(stay, now);
   const kicker = stage === 'paid' ? '' : MEND_COPY.kicker[stage];
+  /*
+   * The time rides with the kicker and the sentence may take two lines, so
+   * neither is ever cut mid-word on a 390 pixel screen (Lane 9's review).
+   */
+  const time =
+    stage === 'waiting' ? `About ${left} min` : stage === 'treating' ? `${left} min left` : null;
   const line =
     stage === 'waiting'
-      ? `${MEND_COPY.waiting} About ${left} min.`
+      ? MEND_COPY.waiting
       : stage === 'called'
         ? MEND_COPY.called
         : stage === 'treating'
-          ? `${MEND_COPY.treating} ${left} min left.`
+          ? MEND_COPY.treating
           : MEND_COPY.done;
   return (
     <div className={styles.chip} data-testid="mend-stay" data-stage={stage} role="status">
@@ -261,7 +268,10 @@ function StayChip({
         <HeartPulse size={16} strokeWidth={2.6} />
       </span>
       <span className={styles.chipText}>
-        <span className={styles.kicker}>{kicker}</span>
+        <span className={styles.kicker}>
+          {kicker}
+          {time === null ? null : <span className={styles.time}>{time}</span>}
+        </span>
         <span className={styles.chipLine}>{line}</span>
       </span>
     </div>
@@ -308,7 +318,7 @@ function DeskBody({
             {said ?? greeting}
           </p>
         </div>
-        <CoinChip amountMinor={coinsMinor} testId="mend-purse" />
+        <CoinChip amountMinor={coinsMinor} label={t('money.purse.yours')} testId="mend-purse" />
       </div>
 
       <p className={styles.health} data-testid="mend-health">
@@ -417,6 +427,10 @@ function Bill({
           <span data-testid="mend-bill-total">{formatCoinsFull(stayBillTotal(stay.bill))}</span>
         </li>
       </ul>
+      {/* Whose money, before the player confirms (Lane 9's R-19). */}
+      <p className={styles.payer} data-testid="mend-bill-payer">
+        {t('money.paidFrom.yours')}
+      </p>
     </div>
   );
 }

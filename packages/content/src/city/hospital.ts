@@ -632,7 +632,7 @@ export const MEND_COPY = {
     bed: 'Bed, drip and a wash',
     medicine: 'From the pharmacy',
     collapse: 'Carried in to the Mend',
-    paid: 'Paid from your purse',
+    paid: 'Paid from your coins',
     covered: 'Covered by the flat',
     free: 'Nothing to pay. The bench was free.',
     woke: 'You went down. You came round in a bed here.',

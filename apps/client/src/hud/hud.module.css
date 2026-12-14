@@ -332,6 +332,29 @@
   white-space: nowrap;
 }
 
+/*
+ * Whose balance this is: the house jar, not the player's own coins (Lane
+ * 9's R-19). Said in words where there is room; on a phone held sideways
+ * the words stay for a screen reader and the coin mark carries it.
+ */
+.purseName {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--hud-quiet);
+}
+
+@media (max-height: 560px) {
+  .purseName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .clockPill {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
@@ -1116,7 +1139,7 @@
 
 .coinUp {
   transform: scale(1.1);
-  border-color: var(--c-gold);
+  border-color: var(--c-earned);
   box-shadow: var(--shadow-card), var(--shadow-glow);
 }
 
@@ -1140,7 +1163,7 @@
   font-size: var(--t-small);
   font-weight: 800;
   line-height: 1.2;
-  color: var(--c-gold);
+  color: var(--c-earned);
   pointer-events: none;
   animation: floatUp var(--dur-slower) var(--ease-out) forwards;
 }

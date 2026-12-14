@@ -70,7 +70,8 @@ export function CoinPill(): React.JSX.Element {
         them. `role="img"` gives it one, and the name is built from the same
         `shown` the eye reads, so the two can never disagree mid count-up.
       */}
-      <span role="img" aria-label={t('hud.coins.balance', { coins: formatCoins(shown) })}>
+      <span className={styles.purseName}>{t('money.purse.house')}</span>
+      <span role="img" aria-label={t('money.purse.house.balance', { coins: formatCoins(shown) })}>
         {formatCoins(shown)}
       </span>
       {direction === null ? null : (

@@ -192,18 +192,37 @@
 }
 
 .kicker {
+  display: flex;
+  gap: var(--s-2);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
-  color: var(--c-gold);
+  color: var(--theme-accent);
 }
 
+.time {
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Two lines at most, broken between words, never cut inside one. */
 .chipLine {
+  display: -webkit-box;
   overflow: hidden;
   font-family: var(--font-text);
   font-size: var(--t-small);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.payer {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
 }
 
 @keyframes chipIn {

@@ -118,6 +118,23 @@
   --c-purpose-area: #1d1f23;
 
   /*
+   * District accents (docs/design/DISTRICT-KITS.md, Lane 9's proposals).
+   * Used only for a district's map labels and boundaries, its place
+   * headers and its category chips; never a surface. Each was lifted where
+   * it had to be so a label clears 4.5:1 on night lift (4.56 to 5.94), and
+   * Hillcrest's stone gold was greyed to a stone so it never reads as the
+   * earned gold.
+   */
+  --c-district-market-row: #cc714c;
+  --c-district-lampside: #d95da2;
+  --c-district-the-green: #569751;
+  --c-district-larkhill: #7fa38a;
+  --c-district-old-lanes: #c37365;
+  --c-district-hillcrest: #ab9d82;
+  --c-district-tower-quay: #638eaf;
+  --c-district-saltmere: #329791;
+
+  /*
    * What the places stand on. A plan drawn as boxes on nothing reads as a
    * diagram; the same boxes on water read as a map, which is what
    * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.

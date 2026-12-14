@@ -4,9 +4,10 @@
  * Two pieces, in two corners, because a reading and a control are two
  * different things and one row of both ran into the middle of the screen:
  *
- * - **the chip**, on the left under the HUD's column — who else is here, or
- *   "Playing offline" with a retry, or, in the flat with nobody invited,
- *   "Play together";
+ * - **the chip**, at the end of the HUD's top line — who else is here, or
+ *   a small offline key that retries (Lane 9's R-19 review: the words took
+ *   a whole row on a 390 pixel screen), or, in the flat with nobody
+ *   invited, "Play together";
  * - **the keys**, in the top-right corner under the hour — chat and the
  *   live microphone once there is a room, **invite** in the flat, which
  *   copies the link to it, and **Send Coin** while another raccoon is
@@ -179,6 +180,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
         className={cx(styles.chip, styles.chipButton, styles.offline)}
         onClick={requestRetry}
         aria-label={mp('net.offline.retry')}
+        title={mp('net.offline.retry')}
         data-testid="net-offline"
       >
         <WifiOff size={18} aria-hidden />
@@ -216,10 +218,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
     <>
       {connected ? <Live selfAt={selfAt} /> : null}
       {/* Who else is here: a reading, in the left column's slot. */}
-      <div
-        className={cx(styles.bar, inFlat ? styles.barLine : styles.barHigh)}
-        data-testid="play-net"
-      >
+      <div className={cx(styles.bar, styles.barLine)} data-testid="play-net">
         {chip}
       </div>
       {/*

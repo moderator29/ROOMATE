@@ -16,6 +16,15 @@
 .coin {
   display: block;
   flex: none;
+  color: var(--c-earned);
+}
+
+.label {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  white-space: nowrap;
 }
 
 .amount {

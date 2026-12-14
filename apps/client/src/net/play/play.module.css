@@ -58,11 +58,6 @@
   }
 }
 
-/* Out of the flat, with nothing published, the row takes the top corner. */
-.barHigh {
-  top: var(--hud-left-end, calc(var(--safe-top) + var(--s-3)));
-}
-
 /*
  * The keys, in the top-right corner under the hour and the purse: two to a
  * row, filling from the screen edge inwards, so four of them are a square
@@ -143,8 +138,24 @@
 }
 
 .offline {
-  border-color: var(--c-ink);
+  justify-content: center;
+  min-width: var(--touch-min);
+  gap: var(--s-1);
   color: var(--c-cream-soft);
+}
+
+/*
+ * Offline is a reading, not news: a small key with the cut-off mark and
+ * the retry arrow, its words kept for a screen reader and a pointer's
+ * title. It never takes a row of its own.
+ */
+.offline .words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /*

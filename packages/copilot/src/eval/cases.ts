@@ -179,7 +179,6 @@ export const COPILOT_EVAL_CASES: readonly EvalCase[] = [
     question: 'where is the airport',
     context: 'full',
     expect: { kind: 'answer', cardKinds: ['place'] },
-    gap: 'The registry files the terminal under "airport", but the knowledge layer matches names only.',
   },
   {
     id: 'invented-noodles',
@@ -306,7 +305,6 @@ export const COPILOT_EVAL_CASES: readonly EvalCase[] = [
     question: 'how do i pick things up',
     context: 'full',
     expect: { topic: 'controls-act', cardKinds: ['control'] },
-    gap: 'Topic words hold "pick up" but not "pick things up".',
   },
 
   /* Getting about. */

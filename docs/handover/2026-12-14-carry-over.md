@@ -193,3 +193,23 @@ Also: zz-populated e2e needs a server in CI or a stated skip; FRONTEND-INVENTORY
 
 - **L19's `world/vehicle/design/DesignedTraffic.tsx`** (Cloud A commit 8d8351b3): the traffic-field adapter, built on the old `transit/fleet.ts` that Lane 12 replaced with `world/vehicle/VehicleFleet`. L19 had switched StreetScene and DistrictPreview to it; both are back on Lane 12's `transit/Traffic.tsx`. Port it onto `VehicleFleet.write()` and switch back once it draws through the new fleet.
 - **Lane 11's `commerce/mallTenants.ts`**: superseded by L20's `mall/units.ts`, which carries each unit's tenant from Lane 11's table. A tenant change is now one `brandId` in units.ts.
+
+## Cloud D: assets, vehicles, seafront, welcome (`claude/cloud-d-assets-vehicles` at 1c614c53; `cloud-d/lane39-welcome` at 34a1f059 pushed separately)
+
+Red on its head: CoastPlace.tsx imports a Backdrop.tsx Lane 37 never wrote; SeaEnvironment.tsx:64 SkyUniforms type; SkyDome.tsx:159-160 position/updateMatrixWorld called on a Material; asset-register guard (run `pnpm assets:ingest && pnpm assets:diet && pnpm assets:founder-list`); livedIn.test.ts (Lane 32's W-10 WIP). Lane 34's 45 screenshots are still PNG.
+
+**L30 vehicles (World):** 1. Superbike and scooter proof at four sizes. 2. Stand-ins at 4 materials per car, lamps in the emissive atlas. 3. Player showroom on the v2 kit. 4. Buy flow through buyVehicle. 5. Garage and parking. 6. Paint and wheel customising. 7. Thumbnails for "your things". 8. The full collection by category. 9. Traffic stand-ins at LOD2. 10. Jump plane for Lane 18. 11. Muscle-car rework plan. 12. Sound hooks. Sketchfab picks wait on the founder's account answer.
+
+**L31 recommendations A (World):** 1. W-03, W-06, W-11, W-12 views to trailer quality. 2. The four W-01 fixes. 3. adoption.patch for Lane 7 (unverified). 4. W-02. 5. W-05. 6. W-18 with the nine STREET_NEUTRALS hexes. 7. Harness sheets for five places. 8. Night pass on the four views. 9. W-22 to W-26 (W-23, W-24 first).
+
+**L32 recommendations B (Systems):** 1. W-10 lived-in homes (tests red). 2. W-07 browser proof. 3. W-16 listings and dusk tour. 4. W-15 missing everyday places. 5. W-21 with story. 6. W-08 clip manifest. 7. Parity audit. 8. W-19, W-17, W-14, W-20. 9. W-27 to W-29. Done: W-13 patch for L15 in docs/design/recs/W-13.md.
+
+**L33 sourcing (World):** 1. Grime notes on batches 2, 3, 5. 2. Desk lamp under 6k. 3. LOD-trial results in the register. 4. Second rail pass. 5. Game-weight trees. 6. Interior second pass. 7. NPC clothing and clip sources. 8. Street furniture second pass. 9. Commercial props. 10. Nature props and rain HDRIs. 11. ambientCG zips. 12. Replacement map. 13. Cloud A's asks: palms and street trees, bar stools, club speakers, DJ gear, terrace furniture, patio heater; a plain granite kerb texture and a cast-iron grate.
+
+**L34 gallery (World):** 1. Intake end to end. 2. Material-pass preview. 3. Beside-raccoon renders for every shortlisted candidate. 4. Pre-intake checks. 5. Slot view. 6. Draco and KTX2. 7. Rigged candidates. 8. Before/after view. 9. Review marks. 10. Near-duplicate warning. 11. Screens as JPEG.
+
+**L37 seafront station (World, the founder's directive):** 1. Write Backdrop.tsx. 2. Shots of the crossing, track and road beside ref-level-crossing-sea. 3. Platform. 4. Our own tram, for the main session's check before it goes in. 5. Overhead wires. 6. People and barrier timing on Lane 14's timetable. 7. Night pass. 8. Adoption patch for Lane 14.
+
+**L38 sea, sky and ground (World, the founder's directive):** 1. Fix the SkyDome and SeaEnvironment type errors. 2. Ocean with glitter beside frames/video1-07.jpg. 3. Shoreline foam and wet sand. 4. Golden-hour sky. 5. Day, golden hour, night. 6. Ground kit through the material pass. 7. SOUNDSCAPE.md for sound. Seam with L37: SeaSky.tsx props minuteOfDay, shore {z, fromX, toX}, seaFacing.
+
+**L39 welcome flow (Screens, the founder's directive; branch cloud-d/lane39-welcome):** 1. Build on BootScreen, SceneLoading, TitleScreen, WelcomeScreen. 2. Live seafront title scene. 3. Tap to start, unlocking audio. 4. Front door with Continue, the flat, streak and next rent. 5. Loading card with tips. 6. Transitions. 7. Shots at four sizes plus the rotate card. 8. Lane 9's title critique. Done: docs/design/welcome/FLOW.md.

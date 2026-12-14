@@ -27,14 +27,15 @@
       "cameraDistance": 7,
       "errors": [
         "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
         "Failed to load resource: net::ERR_CONNECTION_REFUSED"
       ]
     },
     {
       "at": "the-mend-ward",
       "place": "mainland/riverside/market-row/block-i/the-mend",
-      "drawCalls": 36,
-      "triangles": 333034,
+      "drawCalls": 15,
+      "triangles": 43754,
       "x": 11.4,
       "z": 6.4,
       "cameraYaw": 45,

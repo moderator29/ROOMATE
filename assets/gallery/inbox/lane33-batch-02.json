@@ -1,0 +1,2973 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-modern-arm-chair-01",
+      "name": "Modern Arm Chair 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_arm_chair_01",
+        "creator": "Vibrant Nordic",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8916,
+        "vertices": 5851,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modern_arm_chair_01_legs_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 67058
+          },
+          {
+            "name": "modern_arm_chair_01_legs_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 61192
+          },
+          {
+            "name": "modern_arm_chair_01_legs_metal-modern_arm_chair_01_legs_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 63650
+          },
+          {
+            "name": "modern_arm_chair_01_pillow_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 30562
+          },
+          {
+            "name": "modern_arm_chair_01_pillow_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 10862
+          },
+          {
+            "name": "modern_arm_chair_01_pillow_metal-modern_arm_chair_01_pillow_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 21896
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.82, 1.023, 0.987],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2698032
+      },
+      "intendedUse": "Armchair for living rooms in mid and upper home tiers; hotel and office lobbies",
+      "replaces": "Primitive armchairs in the living and lounge prop kinds",
+      "qualityNotes": "Oak frame with black leather cushions, mid-century modern. Crisp joinery, visible dowels, believable leather creases in the close crop. 8,916 triangles. The best single furniture piece found; it sets the level the rest must meet.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-arm-chair-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modern-arm-chair-01/ph-modern-arm-chair-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-mid-century-lounge-chair",
+      "name": "Mid Century Lounge Chair",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/mid_century_lounge_chair",
+        "creator": "Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6148,
+        "vertices": 4203,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "mid_century_lounge_chair_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81200
+          },
+          {
+            "name": "mid_century_lounge_chair_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 82588
+          },
+          {
+            "name": "mid_century_lounge_chair_metal-mid_century_lounge_chair_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 79310
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.009, 1.169, 1.19],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2087019
+      },
+      "intendedUse": "Statement lounge chair for the penthouse, luxury duplex and hotel lounge",
+      "replaces": null,
+      "qualityNotes": "Moulded plywood shell, tan leather, star swivel base. A real hero prop with a strong silhouette. 6,148 triangles. Leather is worn; fine for a lived-in luxury home.",
+      "previews": [
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/close.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/front.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/side.webp",
+        "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-modern-coffee-table-01",
+      "name": "Modern Coffee Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_coffee_table_01",
+        "creator": "Amin",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4504,
+        "vertices": 3995,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modern_coffee_table_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19876
+          },
+          {
+            "name": "modern_coffee_table_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 47072
+          },
+          {
+            "name": "modern_coffee_table_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 62294
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.6, 0.39, 1.202],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1331297
+      },
+      "intendedUse": "Coffee table for modern living rooms",
+      "replaces": "The box coffee table in Flat 3B",
+      "qualityNotes": "Concrete top with pale timber inlays on an open timber frame. Distinctive, modern, 4,504 triangles. Pairs with ph-modern-arm-chair-01.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-coffee-table-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-coffee-table-round-01",
+      "name": "Coffee Table Round 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/coffee_table_round_01",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4044,
+        "vertices": 3339,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "coffee_table_round_01_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 13370
+          },
+          {
+            "name": "coffee_table_round_01_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 38968
+          },
+          {
+            "name": "coffee_table_round_01_metal.png-coffee_table_round_01_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104628
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.301, 0.491, 1.301],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1563153
+      },
+      "intendedUse": "Round coffee table for compact and luxury living rooms",
+      "replaces": null,
+      "qualityNotes": "White marble-look top on crossed black steel straps. Elegant and light, 4,044 triangles. A second table so that two homes do not share one.",
+      "previews": [
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/close.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/front.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/side.webp",
+        "assets/gallery/candidates/ph-coffee-table-round-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-coffee-table-round-01/ph-coffee-table-round-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-modern-wooden-cabinet",
+      "name": "Modern Wooden Cabinet",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+        "creator": "Patrik Pangerl",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 24976,
+        "vertices": 31535,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modern_wooden_cabinet_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 28660
+          },
+          {
+            "name": "modern_wooden_cabinet_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92562
+          },
+          {
+            "name": "modern_wooden_cabinet_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55902
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.44, 0.68, 0.52],
+        "rigged": false,
+        "animated": true,
+        "animations": [
+          "modern_wooden_cabinet_body",
+          "modern_wooden_cabinet_path_l",
+          "modern_wooden_cabinet_path_r"
+        ],
+        "downloadBytes": 2855522
+      },
+      "intendedUse": "TV unit and sideboard",
+      "replaces": "The wood TV unit in Flat 3B",
+      "qualityNotes": "Long walnut sideboard with slatted sliding doors on thin steel legs. Looks expensive. 24,976 triangles, most of it in the slats: bake the slats to a normal map at intake.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-modern-ceiling-lamp-01",
+      "name": "Modern Ceiling Lamp 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Lighting",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 5602,
+        "vertices": 3538,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "modern_ceiling_lamp_01_gl_normal",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39036
+          },
+          {
+            "name": "modern_ceiling_lamp_01_basecolor",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 30308
+          },
+          {
+            "name": "modern_ceiling_lamp_01_metallic-modern_ceiling_lamp_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46276
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.432, 0.952, 0.432],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 436065
+      },
+      "intendedUse": "Feature pendant over dining tables and kitchen islands (the \"feature pendant\" quality gap 5 asks for)",
+      "replaces": null,
+      "qualityNotes": "Opal glass globe under a brushed steel cap on a thin cord. Simple, modern, 5,602 triangles. Give the globe an emissive material.",
+      "previews": [
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/close.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/front.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/side.webp",
+        "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-desk-lamp-arm-01",
+      "name": "Desk Lamp Arm 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Lighting",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/desk_lamp_arm_01",
+        "creator": "Yann Kervran, Kuutti Siitonen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 24102,
+        "vertices": 18506,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "desk_lamp_arm_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 111090
+          },
+          {
+            "name": "desk_lamp_arm_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 121620
+          },
+          {
+            "name": "desk_lamp_arm_01_metal-desk_lamp_arm_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 110234
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.202, 0.893, 0.614],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2875984
+      },
+      "intendedUse": "Desk lamp for home offices and study bedrooms",
+      "replaces": null,
+      "qualityNotes": "Orange articulated architect lamp. Characterful, reads clearly at small size, the orange suits the game palette. 25,710 triangles is far too many for a desk prop: needs simplifying to about 3,000.",
+      "previews": [
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/close.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/front.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/side.webp",
+        "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-ceiling-fan",
+      "name": "Ceiling Fan",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ceiling_fan",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 16356,
+        "vertices": 11153,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "ceiling_fan_emissive",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 4860
+          },
+          {
+            "name": "ceiling_fan_spec",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 3824
+          },
+          {
+            "name": "ceiling_fan_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 44484
+          },
+          {
+            "name": "ceiling_fan_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 33858
+          },
+          {
+            "name": "ceiling_fan_metal-ceiling_fan_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 68862
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.463, 0.516, 1.463],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1872498
+      },
+      "intendedUse": "Ceiling fan for bedrooms, cafes and verandas; the blades can spin",
+      "replaces": null,
+      "qualityNotes": "Black four-blade modern fan with a detailed motor housing. 16,356 triangles: simplify the housing. Blades are separate enough to animate.",
+      "previews": [
+        "assets/gallery/candidates/ph-ceiling-fan/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/close.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/front.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/side.webp",
+        "assets/gallery/candidates/ph-ceiling-fan/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-steel-frame-shelves-01",
+      "name": "Steel Frame Shelves 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/steel_frame_shelves_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4348,
+        "vertices": 3632,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "steel_frame_shelves_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 10100
+          },
+          {
+            "name": "steel_frame_shelves_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 57204
+          },
+          {
+            "name": "steel_frame_shelves_01_metal-steel_frame_shelves_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 76832
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [10.974, 21.405, 5.021],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1597356
+      },
+      "intendedUse": "Open shelving for living rooms, home offices, shops and stock rooms",
+      "replaces": "Box shelves in the rooms prop kind",
+      "qualityNotes": "Black steel frame with five pale timber shelves. The standard modern shelf; set dressing goes on it. 4,348 triangles.",
+      "previews": [
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/close.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/front.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/side.webp",
+        "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-side-table-01",
+      "name": "Side Table 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/side_table_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2756,
+        "vertices": 3164,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "side_table_01_gl_normal",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 27704
+          },
+          {
+            "name": "side_table_01_BaseColor.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 89618
+          },
+          {
+            "name": "side_table_01_metallic-side_table_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 41390
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.55, 0.551, 0.45],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 505268
+      },
+      "intendedUse": "Bedside and sofa-side table",
+      "replaces": null,
+      "qualityNotes": "Plain pale timber side table with two lower shelves. Honest and simple, 2,756 triangles. Not a hero, but clean.",
+      "previews": [
+        "assets/gallery/candidates/ph-side-table-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/close.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/front.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/side.webp",
+        "assets/gallery/candidates/ph-side-table-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-side-table-01/ph-side-table-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-potted-plant-04",
+      "name": "Potted Plant 04",
+      "category": "Furniture and household objects",
+      "subcategory": "Plants",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/potted_plant_04",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8929,
+        "vertices": 5882,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "potted_plant_04_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 175640
+          },
+          {
+            "name": "potted_plant_04_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 97622
+          },
+          {
+            "name": "potted_plant_04_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56632
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.168, 0.267, 0.185],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2122625
+      },
+      "intendedUse": "Small succulent for shelves, desks and window sills",
+      "replaces": "Primitive potted plants in Flat 3B",
+      "qualityNotes": "Haworthia in a white ceramic pot with gravel. Excellent at any distance and only 6,097 triangles.",
+      "previews": [
+        "assets/gallery/candidates/ph-potted-plant-04/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/front.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/side.webp",
+        "assets/gallery/candidates/ph-potted-plant-04/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-potted-plant-02",
+      "name": "Potted Plant 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Plants",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/potted_plant_02",
+        "creator": "Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 69806,
+        "vertices": 44794,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "potted_plant_02_pot_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 50344
+          },
+          {
+            "name": "potted_plant_02_pot_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70548
+          },
+          {
+            "name": "potted_plant_02_pot_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55442
+          },
+          {
+            "name": "potted_plant_02_leaves_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 60162
+          },
+          {
+            "name": "potted_plant_02_leaves_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86204
+          },
+          {
+            "name": "potted_plant_02_leaves_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46932
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.701, 0.841, 0.657],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2634698
+      },
+      "intendedUse": "Floor plant for living rooms and lobbies",
+      "replaces": "Primitive potted plants in Flat 3B",
+      "qualityNotes": "Arrowhead vine in a terracotta bowl, leaves as real geometry. Lovely, but 69,806 triangles: must be cut to about 8,000 with leaf cards before any use.",
+      "previews": [
+        "assets/gallery/candidates/ph-potted-plant-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/close.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/front.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/side.webp",
+        "assets/gallery/candidates/ph-potted-plant-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-potted-plant-02/ph-potted-plant-02.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-ottoman-01",
+      "name": "Ottoman 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/Ottoman_01",
+        "creator": "Caspian Fortune",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4240,
+        "vertices": 2805,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "Ottoman_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 156100
+          },
+          {
+            "name": "Ottoman_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56216
+          },
+          {
+            "name": "Ottoman_01_metallic-Ottoman_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 65798
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.885, 0.624, 0.621],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 652112
+      },
+      "intendedUse": "Footstool for a traditional lounge",
+      "replaces": null,
+      "qualityNotes": "Dark brown leather ottoman, well made, 4,240 triangles. Heavy traditional look; does not sit with the modern pieces. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-ottoman-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ottoman-01/preview/close.webp",
+        "assets/gallery/candidates/ph-ottoman-01/preview/front.webp",
+        "assets/gallery/candidates/ph-ottoman-01/preview/side.webp",
+        "assets/gallery/candidates/ph-ottoman-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-ottoman-01/ph-ottoman-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-sofa-02",
+      "name": "Sofa 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/sofa_02",
+        "creator": "Kirill Sannikov",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2728,
+        "vertices": 1828,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "sofa_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 68584
+          },
+          {
+            "name": "sofa_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 27842
+          },
+          {
+            "name": "sofa_02_metallic-sofa_02_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48240
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [1.807, 0.709, 0.818],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 427171
+      },
+      "intendedUse": "Period sofa for an antique shop or a themed bar",
+      "replaces": "The red box sofa in Flat 3B (apps/client/src/scene/props/kinds/living.ts)",
+      "qualityNotes": "Black buttoned chesterfield-style settee on red cabriole legs. Good model, wrong century for the homes. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-sofa-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/close.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/front.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/side.webp",
+        "assets/gallery/candidates/ph-sofa-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-sofa-02/ph-sofa-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-sofa-03",
+      "name": "Sofa 03",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/sofa_03",
+        "creator": "Fran Calvente",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8004,
+        "vertices": 5655,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "sofa_03_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53414
+          },
+          {
+            "name": "sofa_03_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 84954
+          },
+          {
+            "name": "sofa_03_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90172
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.731, 1.118, 0.925],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 668033
+      },
+      "intendedUse": "Period sofa for a traditional mansion",
+      "replaces": "The red box sofa in Flat 3B (apps/client/src/scene/props/kinds/living.ts)",
+      "qualityNotes": "Carved leather and brocade three-seater with scatter cushions. Ornate and dated; the opposite of the modern living rooms in the references. Poly Haven has no modern sofa at all: the sofa has to come from elsewhere (see the needs-account list) or be modelled. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-sofa-03/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-sofa-03/preview/close.webp",
+        "assets/gallery/candidates/ph-sofa-03/preview/front.webp",
+        "assets/gallery/candidates/ph-sofa-03/preview/side.webp",
+        "assets/gallery/candidates/ph-sofa-03/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-sofa-03/ph-sofa-03.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-dining-chair-02",
+      "name": "Dining Chair 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/dining_chair_02",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 22013,
+        "vertices": 12891,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "dining_chair_02_nor_gl.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 52568
+          },
+          {
+            "name": "dining_chair_02_diff.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32168
+          },
+          {
+            "name": "dining_chair_02_metal-dining_chair_02_rough.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 65640
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.434, 0.973, 0.576],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 921075
+      },
+      "intendedUse": "Dining chair for a traditional restaurant",
+      "replaces": null,
+      "qualityNotes": "High-back buttoned brown leather dining chair. 22,013 triangles for one chair, and a heavy steakhouse look. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-dining-chair-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-dining-chair-02/preview/close.webp",
+        "assets/gallery/candidates/ph-dining-chair-02/preview/front.webp",
+        "assets/gallery/candidates/ph-dining-chair-02/preview/side.webp",
+        "assets/gallery/candidates/ph-dining-chair-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-dining-chair-02/ph-dining-chair-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-bar-chair-round-01",
+      "name": "Bar Chair Round 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/bar_chair_round_01",
+        "creator": "Dairon Sanchez",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 14373,
+        "vertices": 29091,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "bar_chair_round_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48680
+          },
+          {
+            "name": "bar_chair_round_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86166
+          },
+          {
+            "name": "bar_chair_round_01_metal-bar_chair_round_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 118788
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.483, 0.751, 0.486],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2812333
+      },
+      "intendedUse": "Bar stool for a rustic pub",
+      "replaces": null,
+      "qualityNotes": "Dark turned-wood bar stool with a low back rail. Rustic; 14,373 triangles. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-bar-chair-round-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-bar-chair-round-01/preview/close.webp",
+        "assets/gallery/candidates/ph-bar-chair-round-01/preview/front.webp",
+        "assets/gallery/candidates/ph-bar-chair-round-01/preview/side.webp",
+        "assets/gallery/candidates/ph-bar-chair-round-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-bar-chair-round-01/ph-bar-chair-round-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-round-wooden-table-02",
+      "name": "Round Wooden Table 02",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/round_wooden_table_02",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4254,
+        "vertices": 3434,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "round_wooden_table_02_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71914
+          },
+          {
+            "name": "round_wooden_table_02_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 39488
+          },
+          {
+            "name": "round_wooden_table_02_metal-round_wooden_table_02_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 82334
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.796, 0.746, 0.796],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1921292
+      },
+      "intendedUse": "Side table for a traditional lounge",
+      "replaces": null,
+      "qualityNotes": "Dark hexagonal-cabinet side table on thin metal legs; dated. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-round-wooden-table-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-02/preview/close.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-02/preview/front.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-02/preview/side.webp",
+        "assets/gallery/candidates/ph-round-wooden-table-02/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-02/ph-round-wooden-table-02.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-metal-office-desk",
+      "name": "Metal Office Desk",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/metal_office_desk",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 6898,
+        "vertices": 6070,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "metal_office_desk_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 17364
+          },
+          {
+            "name": "metal_office_desk_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 37590
+          },
+          {
+            "name": "metal_office_desk_metal-metal_office_desk_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 78176
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2, 0.788, 0.947],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1606530
+      },
+      "intendedUse": "Back-office desk in the clinic, depot or police desk",
+      "replaces": null,
+      "qualityNotes": "Mid-century grey steel tanker desk. Believable for a back office, but drab. Not shortlisted for homes.",
+      "previews": [
+        "assets/gallery/candidates/ph-metal-office-desk/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-metal-office-desk/preview/close.webp",
+        "assets/gallery/candidates/ph-metal-office-desk/preview/front.webp",
+        "assets/gallery/candidates/ph-metal-office-desk/preview/side.webp",
+        "assets/gallery/candidates/ph-metal-office-desk/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-metal-office-desk/ph-metal-office-desk.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-hanging-picture-frame-01",
+      "name": "Hanging Picture Frame 01",
+      "category": "Furniture and household objects",
+      "subcategory": "Wall art",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/hanging_picture_frame_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2586,
+        "vertices": 2217,
+        "materials": 3,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "hanging_picture_frame_01_artwork_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 1964
+          },
+          {
+            "name": "hanging_picture_frame_01_diff-hanging_picture_frame_01_opacity",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 26650
+          },
+          {
+            "name": "hanging_picture_frame_01_metallic-hanging_picture_frame_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 25912
+          },
+          {
+            "name": "hanging_picture_frame_01_artwork_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 12460
+          },
+          {
+            "name": "hanging_picture_frame_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 12466
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.594, 0.841, 0.016],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 397466
+      },
+      "intendedUse": "Wall frame",
+      "replaces": null,
+      "qualityNotes": "A plain black frame with an empty black panel; nothing in it. A box does the same job. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/close.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/front.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/side.webp",
+        "assets/gallery/candidates/ph-hanging-picture-frame-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-hanging-picture-frame-01/ph-hanging-picture-frame-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-wall-clock",
+      "name": "Wall Clock",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wall_clock",
+        "creator": "PierreB3D",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3658,
+        "vertices": 3452,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "wall_clock_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 19762
+          },
+          {
+            "name": "wall_clock_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 34774
+          },
+          {
+            "name": "wall_clock_metal-wall_clock_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 46430
+          },
+          {
+            "name": "wall_clock_glass_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 31000
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.32, 0.32, 0.047],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1564880
+      },
+      "intendedUse": "Wall clock for kitchens and offices",
+      "replaces": null,
+      "qualityNotes": "Clean steel-rim wall clock, 3,658 triangles; it shows a small maker's mark on the dial, which would have to be painted out. Not shortlisted until then.",
+      "previews": [
+        "assets/gallery/candidates/ph-wall-clock/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wall-clock/preview/close.webp",
+        "assets/gallery/candidates/ph-wall-clock/preview/front.webp",
+        "assets/gallery/candidates/ph-wall-clock/preview/side.webp",
+        "assets/gallery/candidates/ph-wall-clock/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-wall-clock/ph-wall-clock.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-ceramic-vase-03",
+      "name": "Ceramic Vase 03",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/ceramic_vase_03",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 11136,
+        "vertices": 7263,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "ceramic_vase_03_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 101628
+          },
+          {
+            "name": "ceramic_vase_03_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 54222
+          },
+          {
+            "name": "ceramic_vase_03_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 81226
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.112, 0.414, 0.112],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 765159
+      },
+      "intendedUse": "Floor vase",
+      "replaces": null,
+      "qualityNotes": "Tall white square-section vase; plain to the point of being a box. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-ceramic-vase-03/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-03/preview/close.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-03/preview/front.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-03/preview/side.webp",
+        "assets/gallery/candidates/ph-ceramic-vase-03/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-ceramic-vase-03/ph-ceramic-vase-03.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-planter-pot-clay",
+      "name": "Planter Pot Clay",
+      "category": "Furniture and household objects",
+      "subcategory": "Plants",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/planter_pot_clay",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 3080,
+        "vertices": 1863,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "planter_pot_clay_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 48488
+          },
+          {
+            "name": "planter_pot_clay_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70462
+          },
+          {
+            "name": "planter_pot_clay_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 55712
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.266, 0.222, 0.263],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1797158
+      },
+      "intendedUse": "Empty terracotta pot for gardens and balconies",
+      "replaces": null,
+      "qualityNotes": "Weathered terracotta pot, convincing, 3,080 triangles; empty, and rather stained. Fine as garden clutter. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-planter-pot-clay/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-planter-pot-clay/preview/close.webp",
+        "assets/gallery/candidates/ph-planter-pot-clay/preview/front.webp",
+        "assets/gallery/candidates/ph-planter-pot-clay/preview/side.webp",
+        "assets/gallery/candidates/ph-planter-pot-clay/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-planter-pot-clay/ph-planter-pot-clay.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "kk-furn-couch-pillows",
+      "name": "Couch with pillows",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/couch_pillows.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 808,
+        "vertices": 712,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [3, 1.224, 1.6],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 35584
+      },
+      "intendedUse": "Stylised sofa",
+      "replaces": null,
+      "qualityNotes": "808 triangles. Rounded yellow two-seater with blue cushions. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-couch-pillows/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-couch-pillows/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-couch-pillows/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-couch-pillows/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-couch-pillows/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-couch-pillows/kk-furn-couch-pillows.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-armchair-pillows",
+      "name": "Armchair with pillow",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/armchair_pillows.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 614,
+        "vertices": 523,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1.8, 1.224, 1.6],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 28380
+      },
+      "intendedUse": "Stylised armchair",
+      "replaces": null,
+      "qualityNotes": "614 triangles. Matches the couch. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-armchair-pillows/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-armchair-pillows/kk-furn-armchair-pillows.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-bed-double-a",
+      "name": "Double bed A",
+      "category": "Furniture and household objects",
+      "subcategory": "Beds",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/bed_double_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 540,
+        "vertices": 669,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [3.1, 1, 3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 32580
+      },
+      "intendedUse": "Stylised double bed",
+      "replaces": null,
+      "qualityNotes": "540 triangles. Timber headboard, blue duvet, two pillows. The only free beds found that are not antique. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-bed-double-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-bed-double-a/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-bed-double-a/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-bed-double-a/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-bed-double-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-bed-double-a/kk-furn-bed-double-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-bed-single-a",
+      "name": "Single bed A",
+      "category": "Furniture and household objects",
+      "subcategory": "Beds",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/bed_single_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 474,
+        "vertices": 600,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1.6, 1, 3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 29980
+      },
+      "intendedUse": "Stylised single bed",
+      "replaces": null,
+      "qualityNotes": "474 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-bed-single-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-bed-single-a/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-bed-single-a/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-bed-single-a/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-bed-single-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-bed-single-a/kk-furn-bed-single-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-cabinet-medium-decorated",
+      "name": "Medium cabinet, decorated",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/cabinet_medium_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1018,
+        "vertices": 1341,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.042, 1.827, 1.002],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 56988
+      },
+      "intendedUse": "Stylised chest of drawers with clutter",
+      "replaces": null,
+      "qualityNotes": "1,018 triangles. Comes dressed with a frame, a box and a cactus, which is the set dressing gap 5 asks for. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/kk-furn-cabinet-medium-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-shelf-b-large-decorated",
+      "name": "Wall shelf, decorated",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/shelf_B_large_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 482,
+        "vertices": 715,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 0.818, 0.5],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 33756
+      },
+      "intendedUse": "Stylised wall shelf with books",
+      "replaces": null,
+      "qualityNotes": "482 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-shelf-b-large-decorated/kk-furn-shelf-b-large-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-table-medium-long",
+      "name": "Long table",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/table_medium_long.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 168,
+        "vertices": 260,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [3, 1, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 17232
+      },
+      "intendedUse": "Stylised dining table",
+      "replaces": null,
+      "qualityNotes": "168 triangles. Barely more than the box it would replace.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-table-medium-long/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-table-medium-long/kk-furn-table-medium-long.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-table-low",
+      "name": "Low table",
+      "category": "Furniture and household objects",
+      "subcategory": "Tables",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/table_low.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 276,
+        "vertices": 336,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.4, 0.5, 1.5],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 20324
+      },
+      "intendedUse": "Stylised coffee table",
+      "replaces": null,
+      "qualityNotes": "276 triangles. Barely more than a box.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-table-low/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-table-low/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-table-low/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-table-low/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-table-low/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-table-low/kk-furn-table-low.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-chair-a-wood",
+      "name": "Wooden chair A",
+      "category": "Furniture and household objects",
+      "subcategory": "Chairs",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/chair_A_wood.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 308,
+        "vertices": 458,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.75, 1.258, 0.845],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 24460
+      },
+      "intendedUse": "Stylised dining chair",
+      "replaces": null,
+      "qualityNotes": "308 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-chair-a-wood/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-chair-a-wood/kk-furn-chair-a-wood.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-lamp-standing",
+      "name": "Standing lamp",
+      "category": "Furniture and household objects",
+      "subcategory": "Lighting",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/lamp_standing.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 320,
+        "vertices": 304,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1, 2.52, 1],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 19604
+      },
+      "intendedUse": "Stylised floor lamp",
+      "replaces": null,
+      "qualityNotes": "320 triangles. Very close to the lamp already in Flat 3B.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-lamp-standing/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-lamp-standing/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-lamp-standing/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-lamp-standing/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-lamp-standing/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-lamp-standing/kk-furn-lamp-standing.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-lamp-table",
+      "name": "Table lamp",
+      "category": "Furniture and household objects",
+      "subcategory": "Lighting",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/lamp_table.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 392,
+        "vertices": 327,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1, 1.022, 1],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 20772
+      },
+      "intendedUse": "Stylised table lamp",
+      "replaces": null,
+      "qualityNotes": "392 triangles.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-lamp-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-lamp-table/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-lamp-table/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-lamp-table/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-lamp-table/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-lamp-table/kk-furn-lamp-table.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-rug-rectangle-a",
+      "name": "Rectangular rug A",
+      "category": "Furniture and household objects",
+      "subcategory": "Rugs",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/rug_rectangle_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 44,
+        "vertices": 48,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [3, 0.1, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9696
+      },
+      "intendedUse": "Stylised rug",
+      "replaces": null,
+      "qualityNotes": "44 triangles. A flat yellow slab; no pattern.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-rug-rectangle-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-rug-rectangle-a/kk-furn-rug-rectangle-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-pictureframe-large-a",
+      "name": "Large picture frame A",
+      "category": "Furniture and household objects",
+      "subcategory": "Wall art",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/pictureframe_large_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 60,
+        "vertices": 88,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1.01, 1.2, 0.2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 11160
+      },
+      "intendedUse": "Stylised frame",
+      "replaces": null,
+      "qualityNotes": "60 triangles. Empty white frame.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-pictureframe-large-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-pictureframe-large-a/kk-furn-pictureframe-large-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-furn-cactus-medium-a",
+      "name": "Cactus, medium A",
+      "category": "Furniture and household objects",
+      "subcategory": "Plants",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/addons/kaykit_furniture_bits/Assets/gltf/cactus_medium_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 448,
+        "vertices": 464,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "furniturebits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 6496
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.88, 0.827, 0.837],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 25532
+      },
+      "intendedUse": "Stylised potted cactus",
+      "replaces": null,
+      "qualityNotes": "448 triangles. Cute; would sit well on a shelf even in a more detailed room.",
+      "previews": [
+        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/close.webp",
+        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/front.webp",
+        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/side.webp",
+        "assets/gallery/candidates/kk-furn-cactus-medium-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-furn-cactus-medium-a/kk-furn-cactus-medium-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-fridge-a-decorated",
+      "name": "Fridge A",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/fridge_A_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 2398,
+        "vertices": 2304,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2.5, 2.24],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 99136
+      },
+      "intendedUse": "Stylised retro fridge",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "2,398 triangles. Mint retro fridge, the most characterful piece in the pack. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-fridge-a-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-fridge-a-decorated/kk-rest-fridge-a-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-oven",
+      "name": "Oven",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/oven.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 542,
+        "vertices": 979,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2.02, 2.348],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 44848
+      },
+      "intendedUse": "Stylised oven",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "542 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-oven/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-oven/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-oven/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-oven/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-oven/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-oven/kk-rest-oven.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-stove-multi-decorated",
+      "name": "Four-ring stove with pans",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/stove_multi_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 2270,
+        "vertices": 2799,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.2, 1.716, 2.288],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 112748
+      },
+      "intendedUse": "Stylised stove with cooking in progress",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "2,270 triangles. Pans with food on lit rings: useful for the cooking interaction. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-stove-multi-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-stove-multi-decorated/kk-rest-stove-multi-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-kitchencounter-sink-backsplash",
+      "name": "Kitchen counter with sink",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/kitchencounter_sink_backsplash.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 686,
+        "vertices": 806,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 1.802, 2.042],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 39436
+      },
+      "intendedUse": "Stylised sink unit",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "686 triangles. Modular with the other counters. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-kitchencounter-sink-backsplash/kk-rest-kitchencounter-sink-backsplash.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-kitchencounter-straight-a-decorated",
+      "name": "Kitchen counter with dish rack",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/kitchencounter_straight_A_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1456,
+        "vertices": 1710,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.006, 2.095, 2.263],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 73012
+      },
+      "intendedUse": "Stylised counter unit",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "1,456 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-kitchencounter-straight-a-decorated/kk-rest-kitchencounter-straight-a-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-extractorhood",
+      "name": "Extractor hood",
+      "category": "Furniture and household objects",
+      "subcategory": "Appliances",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/extractorhood.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 204,
+        "vertices": 334,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2, 1.609],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 21408
+      },
+      "intendedUse": "Stylised extractor hood",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "204 triangles.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-extractorhood/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-extractorhood/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-extractorhood/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-extractorhood/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-extractorhood/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-extractorhood/kk-rest-extractorhood.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-kitchencabinet",
+      "name": "Wall cabinet",
+      "category": "Furniture and household objects",
+      "subcategory": "Cabinets",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/kitchencabinet.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 156,
+        "vertices": 202,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2, 1.042],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 16892
+      },
+      "intendedUse": "Stylised wall cabinet",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "156 triangles. A white box with two knobs.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-kitchencabinet/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-kitchencabinet/kk-rest-kitchencabinet.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-dishrack-plates",
+      "name": "Dish rack with plates",
+      "category": "Furniture and household objects",
+      "subcategory": "Decorations",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/dishrack_plates.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 880,
+        "vertices": 1020,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [1.2, 1.095, 1.2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 47496
+      },
+      "intendedUse": "Kitchen clutter",
+      "replaces": "Kitchen primitives in apps/client/src/scene/props/kinds/kitchen.ts",
+      "qualityNotes": "880 triangles.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-dishrack-plates/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-dishrack-plates/kk-rest-dishrack-plates.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    }
+  ]
+}

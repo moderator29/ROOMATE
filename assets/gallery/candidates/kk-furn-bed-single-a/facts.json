@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-bed-single-a",
+  "file": "assets/gallery/candidates/kk-furn-bed-single-a/kk-furn-bed-single-a.glb",
+  "bytes": 29980,
+  "triangles": 474,
+  "vertices": 600,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.6, 1, 3],
+  "min": [-0.8, 0, -1.5],
+  "max": [0.8, 1, 1.5]
+}

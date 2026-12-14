@@ -67,6 +67,10 @@ export interface Ticket {
   readonly paidMinor: number;
   /** Through the pass gates and airside. */
   readonly cleared: boolean;
+  /** A hold bag handed over at the desk and tagged onto the belt. */
+  readonly bagDropped: boolean;
+  /** Through the gate and on the aircraft. */
+  readonly boarded: boolean;
 }
 
 /** What the desk quotes for a walk-up ticket: every line, and the total. */
@@ -156,6 +160,8 @@ export function buyAtDesk(input: {
       lines: quote.lines,
       paidMinor: quote.totalMinor,
       cleared: false,
+      bagDropped: false,
+      boarded: false,
     },
   };
 }
@@ -172,4 +178,55 @@ export function passSecurity(
   if (ticket === null) return { ok: false, reason: 'no-ticket' };
   if (now >= ticket.departsAt) return { ok: false, reason: 'departed' };
   return { ok: true, ticket: { ...ticket, cleared: true } };
+}
+
+export type BagRefusal = 'no-ticket' | 'no-hold-bag' | 'already-dropped' | 'closed';
+
+/** Hand the hold bag over at the desk: only a ticket with one, while check-in is open. */
+export function dropBag(
+  ticket: Ticket | null,
+  now: number,
+):
+  | { readonly ok: true; readonly ticket: Ticket }
+  | { readonly ok: false; readonly reason: BagRefusal } {
+  if (ticket === null) return { ok: false, reason: 'no-ticket' };
+  if (!ticket.holdBag) return { ok: false, reason: 'no-hold-bag' };
+  if (ticket.bagDropped) return { ok: false, reason: 'already-dropped' };
+  if (ticket.departsAt - now <= FLIGHTS.checkInClosesSimMinutes)
+    return { ok: false, reason: 'closed' };
+  return { ok: true, ticket: { ...ticket, bagDropped: true } };
+}
+
+/** When the gate calls this ticket's group: group 1 at boarding, then one every few minutes. */
+export function groupCalledAt(ticket: Pick<Ticket, 'boardsAt' | 'group'>): number {
+  return ticket.boardsAt + (ticket.group - 1) * FLIGHTS.groupCallSimMinutes;
+}
+
+export type BoardRefusal =
+  | 'no-ticket'
+  | 'not-cleared'
+  | 'bag-not-dropped'
+  | 'not-called'
+  | 'gate-closed'
+  | 'already-boarded';
+
+/**
+ * Through the gate: cleared security, the bag (if any) on the belt, the
+ * group called, and the gate not yet closed. A missed gate is never a lost
+ * fare without a way on: the desk sells the next flight.
+ */
+export function boardFlight(
+  ticket: Ticket | null,
+  now: number,
+):
+  | { readonly ok: true; readonly ticket: Ticket }
+  | { readonly ok: false; readonly reason: BoardRefusal } {
+  if (ticket === null) return { ok: false, reason: 'no-ticket' };
+  if (ticket.boarded) return { ok: false, reason: 'already-boarded' };
+  if (!ticket.cleared) return { ok: false, reason: 'not-cleared' };
+  if (ticket.holdBag && !ticket.bagDropped) return { ok: false, reason: 'bag-not-dropped' };
+  if (ticket.departsAt - now <= FLIGHTS.gateClosesSimMinutes)
+    return { ok: false, reason: 'gate-closed' };
+  if (now < groupCalledAt(ticket)) return { ok: false, reason: 'not-called' };
+  return { ok: true, ticket: { ...ticket, boarded: true } };
 }

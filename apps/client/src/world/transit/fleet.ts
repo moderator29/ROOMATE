@@ -52,6 +52,11 @@ export interface DrawnVehicle {
   readonly spin?: number;
   /** How far the front wheels are turned, in radians. Left is negative. */
   readonly steer?: number;
+  /**
+   * What the engine is doing, for the sound engine's `TrafficEar`: which
+   * vehicle (stable id), how fast, and the throttle when it is known.
+   */
+  readonly sound?: { readonly id: number; readonly speedMps: number; readonly throttle?: number };
 }
 
 /** The eight parts a vehicle is drawn from, each one an instanced mesh. */
@@ -803,7 +808,7 @@ export function writeFleet(
      * Sunk into the body rather than balanced on it. The hull's roof falls
      * away towards the tail, so a cabin seated on the hull's *centre* top
      * has daylight under its back edge — which is what the founder saw in
-     * `docs/screens/vehicles/hatchback-side.png`.
+     * `docs/screens/vehicles/hatchback-side.jpg`.
      */
     const cabinY =
       hullY + kind.height / 2 + kind.cabinHeight / 2 - kind.height * VEHICLE_SHAPE.cabinSink;

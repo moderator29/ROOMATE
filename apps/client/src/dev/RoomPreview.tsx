@@ -1,8 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { characterIdSchema } from '@roomate/shared';
 import {
+  ANIM_HINTS,
+  CAMERA,
+  FLAT_3B,
   BUILD_RANGE,
+  CHARACTER_SIZE,
   DEFAULT_BUILD,
   DEFAULT_CHARACTER_ID,
   MESS_STATES,
@@ -14,7 +18,8 @@ import {
   type MessId,
 } from '@roomate/content';
 import { HouseScene } from '../scene/HouseScene.tsx';
-import { CharacterRig, useStaticMotion } from '../scene/CharacterRig.tsx';
+import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
+import { restFrameFor } from '@roomate/sim';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
 
 export interface RoomPreviewProps {
@@ -33,7 +38,7 @@ function Standing({
   readonly z: number;
   readonly build?: CharacterBuild;
 }): React.JSX.Element {
-  const motion = useStaticMotion(x, z, 160);
+  const motion = useStaticMotion(x, z, 340);
   const picked = characterIdSchema.safeParse(characterId);
   return (
     <CharacterRig
@@ -41,6 +46,38 @@ function Standing({
       motion={motion}
       build={build}
     />
+  );
+}
+
+/**
+ * Dev only: `ghost` stands one raccoon on the camera's line to the player,
+ * where the near fade has to make him a clean see-through ghost, and one
+ * just beside that line, who must stay solid. For proving the fade at every
+ * size without walking a crowd into place.
+ */
+function Ghosts({
+  characterId,
+  at,
+}: {
+  readonly characterId: string;
+  readonly at: readonly [number, number, number];
+}): React.JSX.Element {
+  const yaw = (CAMERA.yaw * Math.PI) / 180;
+  const toCamera = { x: Math.sin(yaw), z: Math.cos(yaw) };
+  const side = { x: toCamera.z, z: -toCamera.x };
+  return (
+    <>
+      <Standing
+        characterId={characterId}
+        x={at[0] + toCamera.x * 2.6}
+        z={at[2] + toCamera.z * 2.6}
+      />
+      <Standing
+        characterId={characterId}
+        x={at[0] + toCamera.x * 2.2 + side.x * 1.6}
+        z={at[2] + toCamera.z * 2.2 + side.z * 1.6}
+      />
+    </>
   );
 }
 
@@ -54,6 +91,7 @@ const LINE_UP: readonly {
   readonly z: number;
   readonly build: CharacterBuild;
 }[] = [
+  { x: 6.7, z: 0.9, build: { height: CHARACTER_SIZE.young.height, girth: 0.94, young: true } },
   { x: 4.1, z: 3.5, build: { height: BUILD_RANGE.height.min, girth: 0.95 } },
   { x: 4.75, z: 2.85, build: DEFAULT_BUILD },
   { x: 5.4, z: 2.2, build: { height: BUILD_RANGE.height.max, girth: 1.02 } },
@@ -98,6 +136,48 @@ function messFrom(query: URLSearchParams): readonly InteriorObjectDef[] {
   return messObjects({ cleanliness, faults });
 }
 
+/**
+ * Dev only: `rest=bed-a&anim=lie` stands the raccoon where a player would
+ * stop for that object and settles him onto it, as the game would; `rise`
+ * gets him up again after that many seconds, and a filming script can
+ * cue both through `window.__roomateRest` ('wait', 'down', 'up'). For filming a whole get-in
+ * and get-out without walking across the flat first. With `place=` it finds
+ * the object in that interior (a ward bed at the Mend), and `settled` puts
+ * him on it from the first frame, the way a placed patient is born.
+ */
+function RestDriver({
+  query,
+  motion,
+}: {
+  readonly query: URLSearchParams;
+  readonly motion: MotionRef;
+}): null {
+  const objects = INTERIORS[query.get('place') ?? '']?.objects ?? FLAT_3B.objects;
+  const object = objects.find((one) => one.id === query.get('rest'));
+  const anim = ANIM_HINTS.find((one) => one === query.get('anim')) ?? 'lie';
+  const rise = Number(query.get('rise') ?? 'NaN');
+  const placed = useRef(false);
+  const since = useRef(query.has('settled') ? 1 : 0);
+  useFrame((_, delta) => {
+    if (object === undefined) return;
+    const stand = object.interactAt;
+    if (!placed.current && stand !== undefined) {
+      placed.current = true;
+      motion.current.x = stand.x;
+      motion.current.z = stand.z;
+      motion.current.facing = (stand.facing * Math.PI) / 180;
+    }
+    since.current += delta;
+    /* A filming script holds him on his feet, then lets him lie and rise. */
+    const cue = (globalThis as Record<string, unknown>)['__roomateRest'];
+    const up = cue === 'up' || (Number.isFinite(rise) && since.current > rise);
+    if (cue === 'wait') since.current = 0;
+    motion.current.action = up ? null : anim;
+    motion.current.rest = up || since.current < 1 ? null : (restFrameFor(object, anim, 0) ?? null);
+  });
+  return null;
+}
+
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
 export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const picked = characterIdSchema.safeParse(query.get('character'));
@@ -106,11 +186,26 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const motion = useStaticMotion(5.2, 2.6, 160);
   motion.current.speed =
     gait === 'run' ? MOVEMENT.runSpeed : gait === 'walk' ? MOVEMENT.walkSpeed : 0;
+  const hint = ANIM_HINTS.find((one) => one === query.get('action'));
+  motion.current.action = hint ?? null;
   const mess = useMemo(() => messFrom(query), [query]);
+  /* So `?debug=1` reads the body back: the lie-down spec measures it. */
+  const body = useRef({ x: 0, y: 0, z: 0 }).current;
   /* `?room&place=<place id>` shows any interior the world has, not only the flat. */
   const interior = INTERIORS[query.get('place') ?? ''];
+  const resting = (interior?.objects ?? FLAT_3B.objects).find(
+    (one) => one.id === query.get('rest'),
+  );
   const aim: readonly [number, number, number] =
-    interior === undefined ? [5.2, 0, 2.6] : [interior.width / 2, 0, interior.depth / 2];
+    resting !== undefined
+      ? [resting.x, 0, resting.z]
+      : interior === undefined
+        ? [5.2, 0, 2.6]
+        : [interior.width / 2, 0, interior.depth / 2];
+  if (query.has('ghost')) {
+    motion.current.x = aim[0];
+    motion.current.z = aim[2];
+  }
 
   return (
     <div style={{ height: '100%' }} data-testid="house-scene">
@@ -121,6 +216,8 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
         {...(interior === undefined ? {} : { interior })}
       >
         <CostMeter />
+        <RestDriver query={query} motion={motion} />
+        {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}
         {query.has('builds') ? (
           LINE_UP.map((entry) => (
             <Standing
@@ -132,7 +229,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
             />
           ))
         ) : (
-          <CharacterRig characterId={characterId} motion={motion} />
+          <CharacterRig characterId={characterId} motion={motion} body={body} player />
         )}
       </HouseScene>
     </div>

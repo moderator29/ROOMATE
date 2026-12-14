@@ -31,7 +31,7 @@ describe('activities as data', () => {
     const refs = ACTIVITY_VENUES.map((v) => v.placeRef);
     expect(new Set(refs).size).toBe(refs.length);
     for (const venue of ACTIVITY_VENUES) {
-      expect(venue.placeRef).toMatch(/^[a-z][a-z/-]+$/);
+      expect(venue.placeRef).toMatch(/^[a-z][a-z0-9/-]+$/);
       const anchors = venueAnchors(venue.id);
       expect(anchors.length, venue.id).toBeGreaterThan(0);
       expect(new Set(anchors).size).toBe(anchors.length);
@@ -56,6 +56,23 @@ describe('activities as data', () => {
         expect(beat.minutes * secondsPerMinute, `${activity.id}/${beat.id}`).toBeGreaterThanOrEqual(
           overhead * 2,
         );
+      }
+    }
+  });
+
+  it('reaches every tower venue by the lift, at a real floor', () => {
+    const lifted = ACTIVITY_VENUES.filter((v) => v.access.kind === 'lift');
+    expect(lifted.map((v) => v.id)).toEqual(expect.arrayContaining(['sky-club', 'quay-roofs']));
+    for (const venue of lifted) {
+      if (venue.access.kind !== 'lift') continue;
+      expect(venue.access.floor, venue.id).toBeGreaterThan(0);
+      expect(venue.access.stopLabel.length).toBeGreaterThan(0);
+      /* The lift is the arrival, never a paid beat. */
+      for (const a of ACTIVITIES.filter((x) => x.venue === venue.id)) {
+        expect(
+          a.beats.some((b) => b.anchor.includes('lift')),
+          a.id,
+        ).toBe(false);
       }
     }
   });

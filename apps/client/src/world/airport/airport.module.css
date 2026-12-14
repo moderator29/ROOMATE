@@ -1,0 +1,89 @@
+/*
+ * The check-in desk and the boarding-pass chip, on a phone first.
+ *
+ * The desk lives inside `Sheet`, so it only lays out its own rows. The chip
+ * sits along the top in the middle, because a held pass is status: the
+ * middle of the screen stays the game. Every colour, size and gap is a
+ * token; nothing depends on hover.
+ */
+
+.desk {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.keeper {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name,
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.said,
+.line {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.flights {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  max-height: 52vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.card {
+  composes: card from '../../ui/surface.module.css';
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.chip {
+  composes: float from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  gap: 2px;
+  max-width: min(320px, 46vw);
+  padding: var(--s-2) var(--s-3);
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  pointer-events: none;
+}
+
+.chipHead {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.chipLine {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  opacity: 0.84;
+}

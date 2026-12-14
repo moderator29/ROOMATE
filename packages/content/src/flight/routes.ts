@@ -140,6 +140,8 @@ export const ROUTES: readonly RouteDef[] = [
 
 /** Every rule a flight keeps, in one place (AIRPORT.md §11). */
 export const FLIGHTS = {
+  /** The world's flight seed: every client reads the same delays and gates from it. */
+  scheduleSeed: 0x666c79,
   /** Booking on the day costs this, in basis points of the base. */
   demandSameDayBp: 13_000,
   /** Booking the day before. */
@@ -151,6 +153,8 @@ export const FLIGHTS = {
   /** Boarding starts this long before departure. */
   boardingOpensSimMinutes: 35,
   gateClosesSimMinutes: 10,
+  /** Groups are called this many sim minutes apart, group 1 first. */
+  groupCallSimMinutes: 5,
   holdBagMaxKg: 23,
   holdBagMinor: coins(30),
   holdBagHopscotchMinor: coins(45),

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, PALETTE, PROPS, FLOOR, WALL_TRIM, type ObjectDef } from '@roomate/content';
+import {
+  FLAT_3B,
+  KIT_COLOURS,
+  PALETTE,
+  PROPS,
+  FLOOR,
+  WALL_TRIM,
+  type ObjectDef,
+} from '@roomate/content';
 import { BUILDERS } from './registry.ts';
 import { CANVAS_COUNT, canvasIndexFor } from './kinds/walls.ts';
 
@@ -64,6 +72,8 @@ describe('prop builders', () => {
     const allowed = new Set<string>([
       ...Object.values(PALETTE),
       ...Object.values(PROPS),
+      // The interior kit's own fittings: `interior/kit.ts`.
+      ...Object.values(KIT_COLOURS),
       FLOOR.boardJoint,
       FLOOR.tileJoint,
       FLOOR.slabSide,
@@ -80,7 +90,10 @@ describe('prop builders', () => {
   it('keeps every part inside a sane box around its own object', () => {
     // A prop that reaches far outside its footprint is a prop the collision
     // grid lies about, so the two are kept honest here.
-    const reach = (o: ObjectDef): number => Math.max(o.width, o.depth, o.height) + 1.2;
+    // A light hung high throws its pool on the floor under it, so it may
+    // reach down as far as it hangs.
+    const reach = (o: ObjectDef): number =>
+      Math.max(o.width, o.depth, o.height) + 1.2 + (o.elevation ?? 0);
     for (const object of FLAT_3B.objects) {
       for (const part of BUILDERS[object.kind](object)) {
         const limit = reach(object);

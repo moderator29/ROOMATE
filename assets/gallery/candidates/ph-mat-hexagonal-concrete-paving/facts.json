@@ -1,0 +1,12 @@
+{
+  "id": "ph-mat-hexagonal-concrete-paving",
+  "file": "assets/gallery/candidates/ph-mat-hexagonal-concrete-paving/ph-mat-hexagonal-concrete-paving.glb",
+  "bytes": 636740,
+  "kind": "material",
+  "source": "hexagonal_concrete_paving",
+  "creator": "Stephan Seeliger",
+  "tileMetres": 1.6000003814697266,
+  "previewTriangles": 4098,
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k"
+}

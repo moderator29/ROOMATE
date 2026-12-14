@@ -127,3 +127,72 @@ describe('a curved residential street', () => {
     }
   });
 });
+
+describe('drains, kerbside paint and the box', () => {
+  const layout = layoutRoads(crossroads);
+
+  it('sets gullies in the gutter along every street, never on a crossing', () => {
+    const gullies = layout.fixtures.filter((f) => f.kind === 'gully');
+    expect(gullies.length).toBeGreaterThan(20);
+    for (const seg of layout.segments) {
+      for (const c of seg.crossings) {
+        for (const g of gullies) {
+          const near = seg.centre.some((p, k) => {
+            const s = seg.s[k] ?? 0;
+            return s > c.from && s < c.to && distance(p, g) < seg.halfWidth + 0.5;
+          });
+          expect(near).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('puts a manhole in every junction and down the lanes', () => {
+    expect(layout.fixtures.filter((f) => f.kind === 'manhole').length).toBeGreaterThan(8);
+  });
+
+  it('hatches the box junction in yellow, inside the junction', () => {
+    const yellow = layout.paint.filter((p) => p.colour === 'yellow');
+    expect(yellow.length).toBeGreaterThan(20);
+    const junction = layout.junctions.find((j) => j.id === 'jn-centre');
+    if (!junction) throw new Error('no junction');
+    const reach = Math.max(...junction.outline.map((p) => distance(p, junction.centre)));
+    const hatch = yellow.flatMap((p) => p.tris).filter((p) => distance(p, junction.centre) < reach);
+    expect(hatch.length).toBeGreaterThan(40);
+  });
+});
+
+describe('an estate road', () => {
+  const layout = layoutRoads(harnessScene('estate').network);
+
+  it('drops the kerb at every driveway, to a lip, with no tactile paving', () => {
+    const def = harnessScene('estate').network.segments[0];
+    for (const d of def?.driveways ?? []) {
+      const run = layout.kerbs.find((k) => k.id.endsWith(`-${d.side}`));
+      if (!run) throw new Error('no kerb');
+      expect(kerbHeightAt(run, d.along)).toBeCloseTo(KERB.drivewayHeight);
+      expect(run.drops.find((x) => x.from < d.along && x.to > d.along)?.kind).toBe('driveway');
+    }
+  });
+
+  it('ends in a turning head whose kerbs meet the street without a gap', () => {
+    const head = layout.kerbs.filter((k) => k.id.startsWith('es-head-head'));
+    expect(head).toHaveLength(3);
+    const edges = layout.kerbs.filter((k) => k.id.endsWith('-left') || k.id.endsWith('-right'));
+    const ends = edges.flatMap((k) => [k.points[0], k.points[k.points.length - 1]]);
+    for (const run of head.filter((k) => k.id.includes('-in-'))) {
+      const tips = [run.points[0], run.points[run.points.length - 1]];
+      const gap = Math.min(
+        ...tips.flatMap((t) => ends.map((e) => (t && e ? distance(t, e) : Infinity))),
+      );
+      expect(gap).toBeLessThan(0.05);
+    }
+  });
+
+  it('puts a barrier across the road and keeps a slot for the guardhouse', () => {
+    expect(layout.gates).toHaveLength(1);
+    const gate = layout.gates[0];
+    expect(gate?.armLength).toBeGreaterThan(4);
+    expect(gate?.house.width).toBeGreaterThan(2);
+  });
+});

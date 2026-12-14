@@ -38,19 +38,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.325,
-    0.1,
-    0.319
+  "size": [0.325, 0.1, 0.319],
+  "min": [-0.163, 0, -0.137],
+  "max": [0.163, 0.1, 0.182],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gaming_console/gaming_console_1k.gltf",
+    "https://api.polyhaven.com/files/gaming_console"
   ],
-  "min": [
-    -0.163,
-    0,
-    -0.137
-  ],
-  "max": [
-    0.163,
-    0.1,
-    0.182
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts gaming_console <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/gaming_console.gltf ph-gaming-console",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

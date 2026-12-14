@@ -88,11 +88,11 @@ async function main(): Promise<void> {
     });
     await page.goto(`${ORIGIN}/`);
     await page.waitForFunction('window.ready === true');
-    const encoded = (await page.evaluate(
+    const encoded = await page.evaluate<string>(
       `window.convert('/source/${encodeURIComponent(basename(source))}')`,
-    )) as string;
+    );
     writeFileSync(target, Buffer.from(encoded, 'base64'));
-    const dropped = (await page.evaluate('window.dropped')) as string[];
+    const dropped = await page.evaluate<string[]>('window.dropped');
     console.log(
       `${basename(source)} -> ${target}${dropped.length > 0 ? ` (textures not found and dropped: ${dropped.join(', ')})` : ''}`,
     );

@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.141, 1.881, 0.488],
   "min": [-0.571, 0, -0.248],
-  "max": [0.571, 1.881, 0.24]
+  "max": [0.571, 1.881, 0.24],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drawer_cabinet/drawer_cabinet_1k.gltf",
+    "https://api.polyhaven.com/files/drawer_cabinet"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts drawer_cabinet <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/drawer_cabinet.gltf ph-drawer-cabinet",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

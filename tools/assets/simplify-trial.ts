@@ -4,6 +4,11 @@
  * this only answers the question before anybody approves a heavy model.
  *
  *   pnpm tsx tools/assets/simplify-trial.ts <asset-id> <target-triangles> [...more targets]
+ *   pnpm tsx tools/assets/simplify-trial.ts <asset-id> --per-mesh <label> <mesh-name>=<triangles>...
+ *
+ * The first form cuts the whole file evenly. The second gives each mesh its
+ * own budget, which is what a plant needs: the leaf cards keep their share
+ * and the soil and the pot, where the weight usually hides, give theirs up.
  *
  * Reads  assets/gallery/candidates/<id>/<id>.glb
  * Writes assets/gallery/candidates/<id>/lod-trial/<id>-<target>.glb
@@ -15,7 +20,7 @@ import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO, type Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, simplify, weld } from '@gltf-transform/functions';
+import { dedup, prune, simplify, simplifyPrimitive, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 
 function countTriangles(doc: Document): number {
@@ -44,6 +49,47 @@ async function main(): Promise<void> {
   const folder = join('assets', 'gallery', 'candidates', id);
   const outDir = join(folder, 'lod-trial');
   mkdirSync(outDir, { recursive: true });
+
+  if (targets[0] === '--per-mesh') {
+    const [, label, ...pairs] = targets;
+    const budgets = new Map(
+      pairs.map((pair) => {
+        const [name, triangles] = pair.split('=');
+        return [name ?? '', Number(triangles)] as const;
+      }),
+    );
+    const doc = await io.read(join(folder, `${id}.glb`));
+    const before = countTriangles(doc);
+    await doc.transform(weld());
+    for (const mesh of doc.getRoot().listMeshes()) {
+      const budget = budgets.get(mesh.getName());
+      if (budget === undefined)
+        throw new Error(`${id}: no budget given for mesh "${mesh.getName()}"`);
+      for (const prim of mesh.listPrimitives()) {
+        const count = Math.floor((prim.getIndices()?.getCount() ?? 0) / 3);
+        if (count > budget) {
+          simplifyPrimitive(prim, {
+            simplifier: MeshoptSimplifier,
+            ratio: budget / count,
+            error: 0.08,
+          });
+        }
+      }
+    }
+    await doc.transform(dedup(), prune());
+    const file = join(outDir, `${id}-${label ?? 'budget'}.glb`);
+    writeFileSync(file, await io.writeBinary(doc));
+    for (const mesh of doc.getRoot().listMeshes()) {
+      const count = mesh
+        .listPrimitives()
+        .reduce((sum, prim) => sum + Math.floor((prim.getIndices()?.getCount() ?? 0) / 3), 0);
+      console.log(`  ${mesh.getName()}: ${count}`);
+    }
+    console.log(
+      `${id}: ${before} -> ${countTriangles(doc)} triangles, ${(statSync(file).size / 1_048_576).toFixed(2)} MB`,
+    );
+    return;
+  }
 
   for (const target of targets.map(Number)) {
     const doc = await io.read(join(folder, `${id}.glb`));

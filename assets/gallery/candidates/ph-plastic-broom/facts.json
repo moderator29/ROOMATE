@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.416,
-    1.198,
-    0.567
+  "size": [0.416, 1.198, 0.567],
+  "min": [-0.208, 0, -0.528],
+  "max": [0.208, 1.197, 0.039],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_broom/plastic_broom_1k.gltf",
+    "https://api.polyhaven.com/files/plastic_broom"
   ],
-  "min": [
-    -0.208,
-    0,
-    -0.528
-  ],
-  "max": [
-    0.208,
-    1.197,
-    0.039
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts plastic_broom <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/plastic_broom.gltf ph-plastic-broom",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

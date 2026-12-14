@@ -1,0 +1,39 @@
+{
+  "bytes": 530328,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Grate001"],
+  "textures": [
+    {
+      "name": "acg-grate001_orm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 59776
+    },
+    {
+      "name": "acg-grate001_colour",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 122616
+    },
+    {
+      "name": "acg-grate001_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 252418
+    }
+  ],
+  "textureBytes": 434810,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

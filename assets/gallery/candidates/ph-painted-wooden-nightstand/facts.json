@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.505, 0.616, 0.509],
   "min": [-0.253, 0, -0.249],
-  "max": [0.251, 0.616, 0.259]
+  "max": [0.251, 0.616, 0.259],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_nightstand/painted_wooden_nightstand_1k.gltf",
+    "https://api.polyhaven.com/files/painted_wooden_nightstand"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts painted_wooden_nightstand <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/painted_wooden_nightstand.gltf ph-painted-wooden-nightstand",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

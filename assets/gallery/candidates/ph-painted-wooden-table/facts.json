@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [2.406, 0.959, 1.137],
   "min": [-1.203, 0, -0.571],
-  "max": [1.202, 0.958, 0.566]
+  "max": [1.202, 0.958, 0.566],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_table/painted_wooden_table_1k.gltf",
+    "https://api.polyhaven.com/files/painted_wooden_table"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts painted_wooden_table <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/painted_wooden_table.gltf ph-painted-wooden-table",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

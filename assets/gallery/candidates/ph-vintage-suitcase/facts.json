@@ -52,19 +52,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    1.608,
-    0.568,
-    0.239
+  "size": [1.608, 0.568, 0.239],
+  "min": [-0.803, 0, -0.129],
+  "max": [0.805, 0.568, 0.11],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_suitcase/vintage_suitcase_1k.gltf",
+    "https://api.polyhaven.com/files/vintage_suitcase"
   ],
-  "min": [
-    -0.803,
-    0,
-    -0.129
-  ],
-  "max": [
-    0.805,
-    0.568,
-    0.11
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts vintage_suitcase <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/vintage_suitcase.gltf ph-vintage-suitcase",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

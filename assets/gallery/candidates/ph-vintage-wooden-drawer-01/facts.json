@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.715, 1.091, 1.007],
   "min": [-0.858, -0.001, -0.44],
-  "max": [0.858, 1.09, 0.567]
+  "max": [0.858, 1.09, 0.567],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_1k.gltf",
+    "https://api.polyhaven.com/files/vintage_wooden_drawer_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts vintage_wooden_drawer_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/vintage_wooden_drawer_01.gltf ph-vintage-wooden-drawer-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

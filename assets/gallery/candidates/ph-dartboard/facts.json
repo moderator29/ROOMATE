@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.451,
-    0.451,
-    0.04
+  "size": [0.451, 0.451, 0.04],
+  "min": [-0.225, -0.225, 0],
+  "max": [0.225, 0.225, 0.04],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dartboard/dartboard_1k.gltf",
+    "https://api.polyhaven.com/files/dartboard"
   ],
-  "min": [
-    -0.225,
-    -0.225,
-    0
-  ],
-  "max": [
-    0.225,
-    0.225,
-    0.04
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts dartboard <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/dartboard.gltf ph-dartboard",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -7,10 +7,9 @@
   "previewTriangles": 4098,
   "source": "marble_01",
   "creator": "Rob Tuytel",
-  "maps": [
-    "base colour",
-    "normal (OpenGL)",
-    "AO + roughness + metal"
-  ],
-  "resolution": "1k"
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/marble_01"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts marble_01 ph-mat-marble-01",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
 }

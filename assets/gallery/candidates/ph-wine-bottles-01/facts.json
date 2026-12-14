@@ -94,19 +94,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.676,
-    0.331,
-    0.081
+  "size": [0.676, 0.331, 0.081],
+  "min": [-0.036, 0, -0.04],
+  "max": [0.64, 0.331, 0.04],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wine_bottles_01/wine_bottles_01_1k.gltf",
+    "https://api.polyhaven.com/files/wine_bottles_01"
   ],
-  "min": [
-    -0.036,
-    0,
-    -0.04
-  ],
-  "max": [
-    0.64,
-    0.331,
-    0.04
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wine_bottles_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wine_bottles_01.gltf ph-wine-bottles-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

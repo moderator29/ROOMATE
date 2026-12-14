@@ -54,5 +54,11 @@
   "skins": 0,
   "size": [0.587, 1.35, 0.634],
   "min": [-0.338, -0.014, -0.364],
-  "max": [0.249, 1.336, 0.27]
+  "max": [0.249, 1.336, 0.27],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_01/potted_plant_01_1k.gltf",
+    "https://api.polyhaven.com/files/potted_plant_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts potted_plant_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/potted_plant_01.gltf ph-potted-plant-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

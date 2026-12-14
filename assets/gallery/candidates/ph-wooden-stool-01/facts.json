@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.425,
-    0.437,
-    0.442
+  "size": [0.425, 0.437, 0.442],
+  "min": [-0.213, 0, -0.221],
+  "max": [0.213, 0.437, 0.221],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_stool_01/wooden_stool_01_1k.gltf",
+    "https://api.polyhaven.com/files/wooden_stool_01"
   ],
-  "min": [
-    -0.213,
-    0,
-    -0.221
-  ],
-  "max": [
-    0.213,
-    0.437,
-    0.221
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wooden_stool_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wooden_stool_01.gltf ph-wooden-stool-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

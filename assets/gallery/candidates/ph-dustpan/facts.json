@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.332,
-    0.1,
-    0.368
+  "size": [0.332, 0.1, 0.368],
+  "min": [-0.166, -0.001, -0.192],
+  "max": [0.166, 0.1, 0.176],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dustpan/dustpan_1k.gltf",
+    "https://api.polyhaven.com/files/dustpan"
   ],
-  "min": [
-    -0.166,
-    -0.001,
-    -0.192
-  ],
-  "max": [
-    0.166,
-    0.1,
-    0.176
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts dustpan <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/dustpan.gltf ph-dustpan",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

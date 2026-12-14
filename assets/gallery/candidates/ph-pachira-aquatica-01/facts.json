@@ -54,5 +54,11 @@
   "skins": 0,
   "size": [6.869, 1.904, 0.997],
   "min": [-2.309, -0.018, -0.591],
-  "max": [4.56, 1.886, 0.406]
+  "max": [4.56, 1.886, 0.406],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pachira_aquatica_01/pachira_aquatica_01_1k.gltf",
+    "https://api.polyhaven.com/files/pachira_aquatica_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts pachira_aquatica_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/pachira_aquatica_01.gltf ph-pachira-aquatica-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

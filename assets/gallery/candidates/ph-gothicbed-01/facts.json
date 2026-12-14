@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.494, 1.534, 2.04],
   "min": [-0.711, 0, -1.053],
-  "max": [0.782, 1.534, 0.987]
+  "max": [0.782, 1.534, 0.987],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GothicBed_01/GothicBed_01_1k.gltf",
+    "https://api.polyhaven.com/files/GothicBed_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts GothicBed_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/GothicBed_01.gltf ph-gothicbed-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

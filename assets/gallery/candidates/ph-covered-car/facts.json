@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.789, 1.411, 4.38],
   "min": [-0.847, 0, -2.166],
-  "max": [0.942, 1.411, 2.214]
+  "max": [0.942, 1.411, 2.214],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+    "https://api.polyhaven.com/files/covered_car"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts covered_car <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/covered_car.gltf ph-covered-car",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

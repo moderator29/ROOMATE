@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.131,
-    0.073,
-    0.125
+  "size": [0.131, 0.073, 0.125],
+  "min": [-0.065, 0, -0.062],
+  "max": [0.066, 0.073, 0.063],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bowl_02/wooden_bowl_02_1k.gltf",
+    "https://api.polyhaven.com/files/wooden_bowl_02"
   ],
-  "min": [
-    -0.065,
-    0,
-    -0.062
-  ],
-  "max": [
-    0.066,
-    0.073,
-    0.063
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wooden_bowl_02 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wooden_bowl_02.gltf ph-wooden-bowl-02",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

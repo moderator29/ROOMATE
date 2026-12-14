@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.374, 2.063, 0.581],
   "min": [-0.687, 0, -0.291],
-  "max": [0.687, 2.063, 0.291]
+  "max": [0.687, 2.063, 0.291],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_1k.gltf",
+    "https://api.polyhaven.com/files/wooden_bookshelf_worn"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts wooden_bookshelf_worn <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/wooden_bookshelf_worn.gltf ph-wooden-bookshelf-worn",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

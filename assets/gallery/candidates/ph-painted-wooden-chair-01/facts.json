@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.432, 0.956, 0.54],
   "min": [-0.217, -0.001, -0.301],
-  "max": [0.214, 0.956, 0.239]
+  "max": [0.214, 0.956, 0.239],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_chair_01/painted_wooden_chair_01_1k.gltf",
+    "https://api.polyhaven.com/files/painted_wooden_chair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts painted_wooden_chair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/painted_wooden_chair_01.gltf ph-painted-wooden-chair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

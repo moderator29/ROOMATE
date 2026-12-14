@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.54, 0.523, 0.973],
   "min": [-0.77, 0.002, -0.486],
-  "max": [0.77, 0.525, 0.486]
+  "max": [0.77, 0.525, 0.486],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CoffeeTable_01/CoffeeTable_01_1k.gltf",
+    "https://api.polyhaven.com/files/CoffeeTable_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts CoffeeTable_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/CoffeeTable_01.gltf ph-coffeetable-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

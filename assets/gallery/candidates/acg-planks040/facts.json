@@ -15,5 +15,7 @@
     "NormalGL",
     "Roughness"
   ],
-  "resolution": "1k"
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Planks040_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Planks040 acg-planks040 1.2 <scratch>"
 }

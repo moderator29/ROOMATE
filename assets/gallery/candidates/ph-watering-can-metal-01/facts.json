@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.191,
-    0.197,
-    0.452
+  "size": [0.191, 0.197, 0.452],
+  "min": [-0.095, -0.001, -0.175],
+  "max": [0.096, 0.196, 0.278],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/watering_can_metal_01/watering_can_metal_01_1k.gltf",
+    "https://api.polyhaven.com/files/watering_can_metal_01"
   ],
-  "min": [
-    -0.095,
-    -0.001,
-    -0.175
-  ],
-  "max": [
-    0.096,
-    0.196,
-    0.278
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts watering_can_metal_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/watering_can_metal_01.gltf ph-watering-can-metal-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

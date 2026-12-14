@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.568, 0.7, 0.424],
   "min": [-0.284, 0, -0.212],
-  "max": [0.284, 0.7, 0.212]
+  "max": [0.284, 0.7, 0.212],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ClassicNightstand_01/ClassicNightstand_01_1k.gltf",
+    "https://api.polyhaven.com/files/ClassicNightstand_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts ClassicNightstand_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/ClassicNightstand_01.gltf ph-classicnightstand-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

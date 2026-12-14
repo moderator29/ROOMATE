@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.263,
-    0.178,
-    0.18
+  "size": [0.263, 0.178, 0.18],
+  "min": [-0.131, 0, -0.09],
+  "max": [0.131, 0.178, 0.09],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pot_enamel_01/pot_enamel_01_1k.gltf",
+    "https://api.polyhaven.com/files/pot_enamel_01"
   ],
-  "min": [
-    -0.131,
-    0,
-    -0.09
-  ],
-  "max": [
-    0.131,
-    0.178,
-    0.09
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts pot_enamel_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/pot_enamel_01.gltf ph-pot-enamel-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [0.419, 0.369, 0.806],
   "min": [-0.209, -0.061, -0.395],
-  "max": [0.209, 0.308, 0.411]
+  "max": [0.209, 0.308, 0.411],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_hatchback.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_city_builder_bits/Assets/gltf/car_hatchback.gltf kk-city-car-hatchback",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.708,
-    0.995,
-    0.833
+  "size": [0.708, 0.995, 0.833],
+  "min": [-0.354, 0.102, -0.354],
+  "max": [0.354, 1.097, 0.479],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Rockingchair_01/Rockingchair_01_1k.gltf",
+    "https://api.polyhaven.com/files/Rockingchair_01"
   ],
-  "min": [
-    -0.354,
-    0.102,
-    -0.354
-  ],
-  "max": [
-    0.354,
-    1.097,
-    0.479
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts Rockingchair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/Rockingchair_01.gltf ph-rockingchair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

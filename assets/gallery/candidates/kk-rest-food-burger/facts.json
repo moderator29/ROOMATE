@@ -19,5 +19,11 @@
   "skins": 0,
   "size": [0.95, 0.857, 0.95],
   "min": [-0.475, 0, -0.475],
-  "max": [0.475, 0.857, 0.475]
+  "max": [0.475, 0.857, 0.475],
+  "sourceDownloads": [
+    "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/153c8a7535b48237854cb54ff6890679f8c574d1/addons/kaykit_restaurant_bits/Assets/gltf/food_burger.gltf",
+    "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0"
+  ],
+  "rebuild": "git clone https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/addons/kaykit_restaurant_bits/Assets/gltf/food_burger.gltf kk-rest-food-burger",
+  "note": "The .gltf needs the .bin and the atlas PNG beside it; clone the repository at this commit."
 }

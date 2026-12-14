@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.178,
-    0.527,
-    0.051
+  "size": [0.178, 0.527, 0.051],
+  "min": [-0.089, 0, -0.022],
+  "max": [0.089, 0.527, 0.029],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Ukulele_01/Ukulele_01_1k.gltf",
+    "https://api.polyhaven.com/files/Ukulele_01"
   ],
-  "min": [
-    -0.089,
-    0,
-    -0.022
-  ],
-  "max": [
-    0.089,
-    0.527,
-    0.029
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts Ukulele_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/Ukulele_01.gltf ph-ukulele-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -45,19 +45,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.551,
-    0.237,
-    0.163
+  "size": [0.551, 0.237, 0.163],
+  "min": [-0.019, 0, -0.062],
+  "max": [0.532, 0.237, 0.101],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+    "https://api.polyhaven.com/files/book_encyclopedia_set_01"
   ],
-  "min": [
-    -0.019,
-    0,
-    -0.062
-  ],
-  "max": [
-    0.532,
-    0.237,
-    0.101
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts book_encyclopedia_set_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/book_encyclopedia_set_01.gltf ph-book-encyclopedia-set-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

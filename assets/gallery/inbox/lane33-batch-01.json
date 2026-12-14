@@ -720,7 +720,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 176192
+        "downloadBytes": 176216
       },
       "intendedUse": "Lobby and penthouse floors, bathroom walls",
       "replaces": "Flat-colour floors in Flat 3B and the interior kit (quality gap 5)",
@@ -822,8 +822,15 @@
       },
       "intendedUse": "Curtain-wall cladding for tower stand-ins and the skyline band, with lit windows at night",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Glass tower facade behind pale vertical fins, and it ships an emission map, so windows light at night with no extra geometry. The single biggest cheap win for the skyline and the night look. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-facade021a/preview/source-render.webp"],
+      "qualityNotes": "Glass tower facade behind pale vertical fins, and it ships an emission map, so windows light at night with no extra geometry. The single biggest cheap win for the skyline and the night look. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-facade021a/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-facade021a/preview/close.webp",
+        "assets/gallery/candidates/acg-facade021a/preview/front.webp",
+        "assets/gallery/candidates/acg-facade021a/preview/side.webp",
+        "assets/gallery/candidates/acg-facade021a/preview/top.webp",
+        "assets/gallery/candidates/acg-facade021a/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -865,8 +872,15 @@
       },
       "intendedUse": "Alternative dark asphalt for new roads and night streets",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Dark, smooth, slightly mottled asphalt: the surface that takes a wet sheen and reflected signs best. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-road012a/preview/source-render.webp"],
+      "qualityNotes": "Dark, smooth, slightly mottled asphalt: the surface that takes a wet sheen and reflected signs best. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-road012a/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-road012a/preview/close.webp",
+        "assets/gallery/candidates/acg-road012a/preview/front.webp",
+        "assets/gallery/candidates/acg-road012a/preview/side.webp",
+        "assets/gallery/candidates/acg-road012a/preview/top.webp",
+        "assets/gallery/candidates/acg-road012a/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -908,8 +922,15 @@
       },
       "intendedUse": "Scanned asphalt for hero road sections close to the camera",
       "replaces": "Flat single-colour road in apps/client/src/world/StreetScene.tsx and DistrictView.tsx (quality gap 1)",
-      "qualityNotes": "Photogrammetry asphalt with real aggregate depth; more convincing close up than the procedural ones. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-asphalt033/preview/source-render.webp"],
+      "qualityNotes": "Photogrammetry asphalt with real aggregate depth; more convincing close up than the procedural ones. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-asphalt033/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-asphalt033/preview/close.webp",
+        "assets/gallery/candidates/acg-asphalt033/preview/front.webp",
+        "assets/gallery/candidates/acg-asphalt033/preview/side.webp",
+        "assets/gallery/candidates/acg-asphalt033/preview/top.webp",
+        "assets/gallery/candidates/acg-asphalt033/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -951,8 +972,15 @@
       },
       "intendedUse": "Garden paths and old-town corners",
       "replaces": "Flat single-colour pavement in the street and district views (quality gap 1)",
-      "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-pavingstones138/preview/source-render.webp"],
+      "qualityNotes": "Rough setts with thick moss between them; charming but rustic, not the clean modern street. Not shortlisted. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-pavingstones138/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-pavingstones138/preview/close.webp",
+        "assets/gallery/candidates/acg-pavingstones138/preview/front.webp",
+        "assets/gallery/candidates/acg-pavingstones138/preview/side.webp",
+        "assets/gallery/candidates/acg-pavingstones138/preview/top.webp",
+        "assets/gallery/candidates/acg-pavingstones138/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "discovered",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -994,8 +1022,15 @@
       },
       "intendedUse": "Horizontal timber cladding and screens on villas and the estate clubhouse",
       "replaces": "Flat-colour walls of the block buildings, packages/content/src/building/block.ts (quality gaps 1 and 2)",
-      "qualityNotes": "Pale weathered horizontal boards with visible fixings; pairs with the cream render and dark base of the ruled family. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-planks040/preview/source-render.webp"],
+      "qualityNotes": "Pale weathered horizontal boards with visible fixings; pairs with the cream render and dark base of the ruled family. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-planks040/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-planks040/preview/close.webp",
+        "assets/gallery/candidates/acg-planks040/preview/front.webp",
+        "assets/gallery/candidates/acg-planks040/preview/side.webp",
+        "assets/gallery/candidates/acg-planks040/preview/top.webp",
+        "assets/gallery/candidates/acg-planks040/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."
@@ -1037,8 +1072,15 @@
       },
       "intendedUse": "Lawns in gardens, parks and verges",
       "replaces": null,
-      "qualityNotes": "Dense, even, healthy green lawn; tiles cleanly. The lawn to use. Files not downloaded yet (zip only); the preview is ambientCG's own CC0 render.",
-      "previews": ["assets/gallery/candidates/acg-grass004/preview/source-render.webp"],
+      "qualityNotes": "Dense, even, healthy green lawn; tiles cleanly. The lawn to use. Packed as a review ball from the 1K zip: the first previews are our renders, the last is ambientCG's own CC0 render. The packed file is not committed: rebuild it from facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-grass004/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-grass004/preview/close.webp",
+        "assets/gallery/candidates/acg-grass004/preview/front.webp",
+        "assets/gallery/candidates/acg-grass004/preview/side.webp",
+        "assets/gallery/candidates/acg-grass004/preview/top.webp",
+        "assets/gallery/candidates/acg-grass004/preview/source-render.webp"
+      ],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Facts from the ambientCG API record for this asset; licence read on docs.ambientcg.com/license."

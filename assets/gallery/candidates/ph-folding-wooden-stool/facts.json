@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.528,
-    0.442,
-    0.547
+  "size": [0.528, 0.442, 0.547],
+  "min": [-0.263, 0, -0.272],
+  "max": [0.265, 0.442, 0.275],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/folding_wooden_stool/folding_wooden_stool_1k.gltf",
+    "https://api.polyhaven.com/files/folding_wooden_stool"
   ],
-  "min": [
-    -0.263,
-    0,
-    -0.272
-  ],
-  "max": [
-    0.265,
-    0.442,
-    0.275
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts folding_wooden_stool <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/folding_wooden_stool.gltf ph-folding-wooden-stool",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

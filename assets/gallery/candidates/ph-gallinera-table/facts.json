@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.83, 0.488, 0.518],
   "min": [-0.415, 0, -0.259],
-  "max": [0.415, 0.488, 0.259]
+  "max": [0.415, 0.488, 0.259],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_table/gallinera_table_1k.gltf",
+    "https://api.polyhaven.com/files/gallinera_table"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts gallinera_table <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/gallinera_table.gltf ph-gallinera-table",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

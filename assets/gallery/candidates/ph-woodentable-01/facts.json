@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.8, 0.549, 0.657],
   "min": [-0.9, 0, -0.329],
-  "max": [0.9, 0.549, 0.329]
+  "max": [0.9, 0.549, 0.329],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/WoodenTable_01/WoodenTable_01_1k.gltf",
+    "https://api.polyhaven.com/files/WoodenTable_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts WoodenTable_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/WoodenTable_01.gltf ph-woodentable-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

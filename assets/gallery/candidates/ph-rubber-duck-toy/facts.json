@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.214,
-    0.286,
-    0.3
+  "size": [0.214, 0.286, 0.3],
+  "min": [-0.107, 0, -0.146],
+  "max": [0.107, 0.285, 0.154],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rubber_duck_toy/rubber_duck_toy_1k.gltf",
+    "https://api.polyhaven.com/files/rubber_duck_toy"
   ],
-  "min": [
-    -0.107,
-    0,
-    -0.146
-  ],
-  "max": [
-    0.107,
-    0.285,
-    0.154
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts rubber_duck_toy <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/rubber_duck_toy.gltf ph-rubber-duck-toy",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.448,
-    0.458,
-    0.473
+  "size": [0.448, 0.458, 0.473],
+  "min": [-0.224, 0, -0.235],
+  "max": [0.224, 0.458, 0.238],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_02/metal_stool_02_1k.gltf",
+    "https://api.polyhaven.com/files/metal_stool_02"
   ],
-  "min": [
-    -0.224,
-    0,
-    -0.235
-  ],
-  "max": [
-    0.224,
-    0.458,
-    0.238
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts metal_stool_02 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/metal_stool_02.gltf ph-metal-stool-02",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

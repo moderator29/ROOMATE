@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.098,
-    0.085,
-    0.096
+  "size": [0.098, 0.085, 0.096],
+  "min": [-0.048, 0, -0.046],
+  "max": [0.049, 0.085, 0.05],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf",
+    "https://api.polyhaven.com/files/food_apple_01"
   ],
-  "min": [
-    -0.048,
-    0,
-    -0.046
-  ],
-  "max": [
-    0.049,
-    0.085,
-    0.05
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts food_apple_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/food_apple_01.gltf ph-food-apple-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

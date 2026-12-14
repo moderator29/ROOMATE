@@ -6,13 +6,8 @@
   "tileMetres": 3,
   "previewTriangles": 4098,
   "source": "Road012A",
-  "maps": [
-    "AmbientOcclusion",
-    "Color",
-    "Displacement",
-    "NormalDX",
-    "NormalGL",
-    "Roughness"
-  ],
-  "resolution": "1k"
+  "maps": ["AmbientOcclusion", "Color", "Displacement", "NormalDX", "NormalGL", "Roughness"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Road012A_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Road012A acg-road012a 3 <scratch>"
 }

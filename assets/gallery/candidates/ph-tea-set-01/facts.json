@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.918,
-    0.165,
-    0.484
+  "size": [0.918, 0.165, 0.484],
+  "min": [-0.441, -0.001, -0.284],
+  "max": [0.478, 0.164, 0.2],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tea_set_01/tea_set_01_1k.gltf",
+    "https://api.polyhaven.com/files/tea_set_01"
   ],
-  "min": [
-    -0.441,
-    -0.001,
-    -0.284
-  ],
-  "max": [
-    0.478,
-    0.164,
-    0.2
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts tea_set_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/tea_set_01.gltf ph-tea-set-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

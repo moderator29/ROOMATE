@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.503, 0.859, 0.648],
   "min": [-0.251, 0, -0.3],
-  "max": [0.251, 0.859, 0.348]
+  "max": [0.251, 0.859, 0.348],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/electric_stove/electric_stove_1k.gltf",
+    "https://api.polyhaven.com/files/electric_stove"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts electric_stove <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/electric_stove.gltf ph-electric-stove",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -96,5 +96,11 @@
   "skins": 0,
   "size": [51.53, 17, 6.665],
   "min": [-24.53, -2, -6.24],
-  "max": [27, 15, 0.425]
+  "max": [27, 15, 0.425],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+    "https://api.polyhaven.com/files/modular_urban_apartments_facade"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts modular_urban_apartments_facade <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/modular_urban_apartments_facade.gltf ph-modular-urban-apartments-facade",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

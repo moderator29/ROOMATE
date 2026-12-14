@@ -31,19 +31,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    0.652,
-    0.543,
-    0.486
+  "size": [0.652, 0.543, 0.486],
+  "min": [-0.326, -0.001, -0.242],
+  "max": [0.326, 0.542, 0.244],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/classic_laptop/classic_laptop_1k.gltf",
+    "https://api.polyhaven.com/files/classic_laptop"
   ],
-  "min": [
-    -0.326,
-    -0.001,
-    -0.242
-  ],
-  "max": [
-    0.326,
-    0.542,
-    0.244
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts classic_laptop <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/classic_laptop.gltf ph-classic-laptop",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

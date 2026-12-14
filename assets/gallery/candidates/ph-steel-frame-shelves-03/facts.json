@@ -52,19 +52,13 @@
   ],
   "animations": [],
   "skins": 0,
-  "size": [
-    2.351,
-    2.312,
-    0.721
+  "size": [2.351, 2.312, 0.721],
+  "min": [-1.044, 0, -0.358],
+  "max": [1.307, 2.312, 0.363],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/steel_frame_shelves_03/steel_frame_shelves_03_1k.gltf",
+    "https://api.polyhaven.com/files/steel_frame_shelves_03"
   ],
-  "min": [
-    -1.044,
-    0,
-    -0.358
-  ],
-  "max": [
-    1.307,
-    2.312,
-    0.363
-  ]
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts steel_frame_shelves_03 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/steel_frame_shelves_03.gltf ph-steel-frame-shelves-03",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

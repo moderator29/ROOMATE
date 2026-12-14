@@ -6,13 +6,8 @@
   "tileMetres": 1.4,
   "previewTriangles": 4098,
   "source": "Grass004",
-  "maps": [
-    "AmbientOcclusion",
-    "Color",
-    "Displacement",
-    "NormalDX",
-    "NormalGL",
-    "Roughness"
-  ],
-  "resolution": "1k"
+  "maps": ["AmbientOcclusion", "Color", "Displacement", "NormalDX", "NormalGL", "Roughness"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://ambientcg.com/get?file=Grass004_1K-JPG.zip"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-ambientcg-material.ts Grass004 acg-grass004 1.4 <scratch>"
 }

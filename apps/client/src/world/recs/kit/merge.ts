@@ -125,7 +125,7 @@ function addUnit(
   part: Part,
   unit: BufferGeometry,
   tile: number,
-  mode: 'smooth' | 'lumpy' | 'card',
+  mode: 'smooth' | 'lumpy',
 ): void {
   const lumpy = mode === 'lumpy';
   const source = unit.index === null ? unit : unit.toNonIndexed();
@@ -145,18 +145,25 @@ function addUnit(
       y *= bump;
       z *= bump;
     }
-    const nx = normals.getX(i);
-    const ny = normals.getY(i);
-    const nz = normals.getZ(i);
+    /* A leaf mass is shaded round, from its centre: facets would read as a low-poly ball. */
+    const length = Math.hypot(x, y, z) || 1;
+    const nx = lumpy ? x / length : normals.getX(i);
+    const ny = lumpy ? y / length : normals.getY(i);
+    const nz = lumpy ? z / length : normals.getZ(i);
     point.set(nx, ny, nz).transformDirection(normalMatrix);
     const tx = point.x;
     const ty = point.y;
     const tz = point.z;
     point.set(x, y, z).applyMatrix4(matrix);
-    /* A light card keeps the cap's own round UVs: its texture is the falloff. */
-    if (mode === 'card') pushVertex(bucket, tx, ty, tz, uvs.getX(i), uvs.getY(i));
-    else
-      pushVertex(bucket, tx, ty, tz, (uvs.getX(i) * around) / tile, (uvs.getY(i) * part.h) / tile);
+    pushVertex(bucket, tx, ty, tz, (uvs.getX(i) * around) / tile, (uvs.getY(i) * part.h) / tile);
+  }
+}
+
+/** A light card is one flat quad facing up: its texture is the round falloff. */
+function addCard(bucket: Bucket): void {
+  for (const [a, b] of CORNERS) {
+    point.set(a * 0.5, 0, -b * 0.5).applyMatrix4(matrix);
+    pushVertex(bucket, 0, 1, 0, (a + 1) / 2, (b + 1) / 2);
   }
 }
 
@@ -181,9 +188,8 @@ export function mergeParts(parts: readonly Part[]): MergedBatch[] {
     normalMatrix.makeRotationFromQuaternion(quaternion);
     colour.set(part.tint ?? def.colour);
     if (part.shape === 'box') addBox(bucket, part, def.tile);
-    else if (part.shape === 'drum') {
-      addUnit(bucket, part, unitDrum, def.tile, def.kind === 'card' ? 'card' : 'smooth');
-    } else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
+    else if (def.kind === 'card') addCard(bucket);
+    else if (part.shape === 'drum') addUnit(bucket, part, unitDrum, def.tile, 'smooth'); else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
     else addUnit(bucket, part, unitMass, def.tile, 'lumpy');
   }
 

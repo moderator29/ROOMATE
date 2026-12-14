@@ -75,13 +75,18 @@ function skyTexture(sky: DuskSky): CanvasTexture {
   canvas.height = 256;
   const context = canvas.getContext('2d');
   if (context !== null) {
-    /* Top of the dome to the bottom: zenith, a long fall to the horizon band, then the haze below it. */
+    /*
+     * Top of the dome to the bottom. The horizon is half way down; the glow
+     * is a narrow band on it, and the sky is its own colour by fifteen
+     * degrees up, which is all a street-level camera ever sees of it.
+     */
     const gradient = context.createLinearGradient(0, 0, 0, 256);
     gradient.addColorStop(0, `#${sky.zenith.getHexString()}`);
-    gradient.addColorStop(0.3, `#${sky.zenith.clone().lerp(sky.horizon, 0.3).getHexString()}`);
-    gradient.addColorStop(0.47, `#${sky.horizon.getHexString()}`);
-    gradient.addColorStop(0.53, `#${sky.horizon.clone().lerp(sky.zenith, 0.35).getHexString()}`);
-    gradient.addColorStop(1, `#${sky.horizon.clone().lerp(sky.zenith, 0.5).getHexString()}`);
+    gradient.addColorStop(0.36, `#${sky.zenith.clone().lerp(sky.horizon, 0.12).getHexString()}`);
+    gradient.addColorStop(0.44, `#${sky.zenith.clone().lerp(sky.horizon, 0.45).getHexString()}`);
+    gradient.addColorStop(0.495, `#${sky.horizon.getHexString()}`);
+    gradient.addColorStop(0.52, `#${sky.horizon.clone().lerp(sky.zenith, 0.5).getHexString()}`);
+    gradient.addColorStop(1, `#${sky.horizon.clone().lerp(sky.zenith, 0.6).getHexString()}`);
     context.fillStyle = gradient;
     context.fillRect(0, 0, 4, 256);
   }
@@ -93,7 +98,7 @@ function skyTexture(sky: DuskSky): CanvasTexture {
 export function DuskLight({ hours, bare = false }: DuskLightProps): React.JSX.Element {
   const sky = useMemo(() => duskSky(hours), [hours]);
   const texture = useMemo(() => skyTexture(sky), [sky]);
-  const haze = useMemo(() => sky.horizon.clone().lerp(sky.zenith, 0.4), [sky]);
+  const haze = useMemo(() => sky.horizon.clone().lerp(sky.zenith, 0.55), [sky]);
 
   return (
     <group>

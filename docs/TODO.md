@@ -6424,13 +6424,23 @@ through `apps/client/src/audio/bus.ts`.
 - [x] **Settings volume preview** — **Implemented**: silent while dragging,
       one knock on release (`Slider.onRelease`); the Test sound button removed.
       Coordinator ruling in `docs/DECISIONS.md`; guarded in `rules.test.ts`.
-- [ ] **Shoe and slipper footsteps from the worn feet** — In progress: the
-      table is keyed by Lane 6's five kinds (`StepFootwear`, same literals as
-      its `Footwear`) and `Footsteps` takes `feet`. Passing `feetOf(...)` in
-      waits for `packages/sim/src/interact/feet.ts` to reach Cloud C.
-- [ ] **Brand category beds sourced** (food, coffee, supermarket, pharmacy) — Not started.
-- [ ] **Vehicle engine sets** (car, motorbike, bus: idle, pull-away, pass-by) — Not started.
-- [ ] **Story cue per district** (D-S2) — Not started.
+      Queue, in the coordinator's order (deep queue rule, `docs/LANES.md`):
+
+1. [x] Night bed for every district — Tested (above).
+2. [x] Crowd walla by density — Tested (above).
+3. [ ] **Brand-category beds sourced** (food first: fried chicken, burgers,
+       pizza; coffee; supermarket; pharmacy), into `BRAND_CATEGORY_BED` — Next.
+4. [ ] **Shoe footsteps from the feet model** — In progress: the table is
+       keyed by Lane 6's five kinds (`StepFootwear`) and `Footsteps` takes
+       `feet`; passing `feetOf(...)` waits for
+       `packages/sim/src/interact/feet.ts` to reach Cloud C.
+5. [ ] **Vehicle engine sets** (car, motorbike, bus: idle, pull-away,
+       pass-by), catalogued for Lane 12 and Lane 30 — Not started.
+6. [ ] **Story cue per district** (D-S2, `STORY-SOUND.md`) — Not started.
+7. [ ] **Every catalogue sound placed**: no "Planned" row left — Not started.
+8. [ ] **Intake with Lane 16** (Opus and loudness per class) and first-pack
+       sizing with Lane 23 — Not started.
+
 - [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
       loops are in the pack).
 - [ ] **Fan and AC switch sounds** need a device state (Lane 7) — Blocked.

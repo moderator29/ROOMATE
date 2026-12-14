@@ -60,6 +60,8 @@ export interface MapMarkersProps {
   readonly selectedId: string | null;
   readonly player: CityPoint;
   readonly onPick: (id: string) => void;
+  /** A grouped mark was tapped: zoom in about this screen point. */
+  readonly onGather: (at: CityPoint) => void;
 }
 
 function MapMarkersInner({
@@ -69,6 +71,7 @@ function MapMarkersInner({
   selectedId,
   player,
   onPick,
+  onGather,
 }: MapMarkersProps): React.JSX.Element {
   const visible = REGISTRY.records
     .filter((record) => shownAt(record, level) || record.id === selectedId)
@@ -86,30 +89,51 @@ function MapMarkersInner({
         RANK[a.record.prominence] - RANK[b.record.prominence],
     );
 
-  const taken: Box[] = [];
-  const marks: { record: DestinationRecord; at: CityPoint; showLabel: boolean }[] = [];
+  // Two passes. Discs first, in prominence order: a disc that would sit on
+  // one already placed joins it as a count and shows itself at a closer
+  // zoom, so pins never pile up. Then labels, in the same order, each only
+  // where it covers no disc and no label already placed.
+  const marks: { record: DestinationRecord; at: CityPoint; showLabel: boolean; more: number }[] =
+    [];
   for (const { record, at } of visible) {
-    const disc: Box = { x0: at.x - 15, x1: at.x + 15, z0: at.z - 15, z1: at.z + 15 };
     const chosen = record.id === selectedId;
-    // A mark that would sit on one already placed waits for a closer zoom.
-    if (!chosen && taken.some((box) => overlaps(box, disc))) continue;
+    const host = chosen
+      ? undefined
+      : marks.find(
+          (mark) =>
+            mark.record.kind !== 'district' &&
+            record.kind !== 'district' &&
+            Math.hypot(mark.at.x - at.x, mark.at.z - at.z) < 30,
+        );
+    if (host !== undefined) {
+      host.more += 1;
+      continue;
+    }
+    marks.push({ record, at, showLabel: false, more: 0 });
+  }
+  const taken: Box[] = marks
+    .filter((mark) => mark.record.kind !== 'district')
+    .map(({ at }) => ({ x0: at.x - 15, x1: at.x + 15, z0: at.z - 15, z1: at.z + 15 }));
+  for (const mark of marks) {
+    if (mark.record.kind === 'district') {
+      mark.showLabel = true;
+      continue;
+    }
     const label: Box = {
-      x0: at.x + 16,
-      x1: at.x + 16 + labelWidth(record.name),
-      z0: at.z - 10,
-      z1: at.z + 10,
+      x0: mark.at.x + 16,
+      x1: mark.at.x + 16 + labelWidth(mark.record.name),
+      z0: mark.at.z - 10,
+      z1: mark.at.z + 10,
     };
-    const showLabel = chosen || !taken.some((box) => overlaps(box, label));
-    taken.push(disc);
-    if (showLabel) taken.push(label);
-    marks.push({ record, at, showLabel });
+    mark.showLabel = mark.record.id === selectedId || !taken.some((box) => overlaps(box, label));
+    if (mark.showLabel) taken.push(label);
   }
 
   const you = toScreen(camera, viewport, player);
 
   return (
     <div className={styles.markers}>
-      {marks.map(({ record, at, showLabel }) => {
+      {marks.map(({ record, at, showLabel, more }) => {
         const area = record.kind === 'district';
         // A district drawn smaller than its own name carries the name above it.
         const depth = REGISTRY.places.get(record.place)?.size.depth ?? 0;
@@ -131,14 +155,18 @@ function MapMarkersInner({
               '--accent': accentOf(record.filter),
             })}
             onClick={() => {
-              onPick(record.id);
+              if (more > 0) onGather(at);
+              else onPick(record.id);
             }}
-            aria-label={record.name}
+            aria-label={
+              more > 0 ? t('nav.group', { name: record.name, count: String(more) }) : record.name
+            }
             data-testid={`mark-${record.id}`}
           >
             {area ? null : (
               <span className={styles.markerDisc} aria-hidden="true">
                 <MarkGlyph mark={record.mark} />
+                {more > 0 ? <span className={styles.markerMore}>+{more}</span> : null}
               </span>
             )}
             {showLabel || area ? (

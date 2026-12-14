@@ -1102,3 +1102,23 @@
   align-items: flex-end;
   transform: translate(calc(var(--mx) - 80px), calc(var(--mz) - 46px));
 }
+
+/* A mark carrying others that sit on the same spot, until a closer zoom. */
+.markerDisc {
+  position: relative;
+}
+
+.markerMore {
+  position: absolute;
+  right: -10px;
+  top: -8px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--m-text);
+  color: var(--m-primary-ink);
+  font-size: var(--m-text-s);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}

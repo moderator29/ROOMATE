@@ -376,6 +376,9 @@ export function CityMap(): React.JSX.Element {
         selectedId={selectedId}
         player={player}
         onPick={pick}
+        onGather={(at) => {
+          flyTo(zoomAbout(camera, viewport, 2.4, at));
+        }}
       />
 
       <aside

@@ -871,6 +871,7 @@ export const SHELL_COPY = {
   'nav.zoom.in': 'Zoom in',
   'nav.zoom.out': 'Zoom out',
   'nav.locate': 'Show where you are',
+  'nav.group': '{name} and {count} more here. Tap to look closer.',
   'map.none.here': 'Nothing of that kind here. Try another filter.',
 
   /*

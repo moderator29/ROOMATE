@@ -61,6 +61,10 @@ function watchConsole(page: Page): string[] {
   return errors;
 }
 
+/** A photograph for review: JPEG at quality 80, replacing the last one. */
+const shoot = (page: Page, name: string): Promise<Buffer> =>
+  page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 80 });
+
 /** Let a camera flight or a sheet's slide finish before a photograph. */
 const settle = (page: Page): Promise<void> => page.waitForTimeout(600);
 
@@ -82,7 +86,7 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(page.getByTestId('map-list')).toBeVisible();
   await expect(page.getByTestId('map-player')).toBeAttached();
   await settle(page);
-  await page.screenshot({ path: `${OUT}/district-nearby-${size}.png` });
+  await shoot(page, `district-nearby-${size}`);
 
   /* Nearby first: the list is in walking order from where the player stands. */
   const rows = page.getByTestId('map-list').locator('[data-testid^="row-"]');
@@ -93,20 +97,20 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(map).toHaveAttribute('data-level', 'city');
   await expect(page.getByTestId(`mark-${LAMPSIDE}`)).toContainText('Not open yet');
   await settle(page);
-  await page.screenshot({ path: `${OUT}/city-${size}.png` });
+  await shoot(page, `city-${size}`);
 
   /* The street: every shop on it, stops included. */
   await page.getByTestId('map-level-local').click();
   await expect(map).toHaveAttribute('data-level', 'local');
   await settle(page);
-  await page.screenshot({ path: `${OUT}/street-${size}.png` });
+  await shoot(page, `street-${size}`);
 
   /* A filter keeps only what it names. */
   await page.getByTestId('map-filter-food').click();
   await expect(page.getByTestId(`row-${MARKET_HALL}`)).toBeVisible();
   await expect(page.getByTestId(`row-${GROCER}`)).toBeVisible();
   await expect(page.getByTestId(`row-${SHOWROOM}`)).toHaveCount(0);
-  await page.screenshot({ path: `${OUT}/filter-food-${size}.png` });
+  await shoot(page, `filter-food-${size}`);
   await page.getByTestId('map-filter-food').click();
 
   /* Search reads real records: a sofa is at the homeware showroom. */
@@ -114,7 +118,7 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(
     page.getByTestId('map-list').locator('[data-testid^="row-"]').first(),
   ).toHaveAttribute('data-testid', `row-${SHOWROOM}`);
-  await page.screenshot({ path: `${OUT}/search-${size}.png` });
+  await shoot(page, `search-${size}`);
   await page.getByTestId('map-search').fill('zebra piano');
   await expect(page.getByTestId('map-empty')).toBeVisible();
   await page.getByTestId('map-search').fill('');
@@ -130,7 +134,7 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(page.getByTestId('panel-go')).toBeEnabled();
   await expect(map).toHaveAttribute('data-level', 'destination');
   await settle(page);
-  await page.screenshot({ path: `${OUT}/place-panel-${size}.png` });
+  await shoot(page, `place-panel-${size}`);
 
   /* Saved, and found again under Saved. */
   await page.getByTestId('panel-save').click();
@@ -173,7 +177,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(page.getByTestId('travel-cab')).toBeVisible();
   await expect(go).toContainText('Nothing is charged until you set off.');
   await settle(page);
-  await page.screenshot({ path: `${OUT}/go-confirm-${size}.png` });
+  await shoot(page, `go-confirm-${size}`);
   expect(await purseOf(page)).toBe(54_000);
 
   await page.getByTestId('travel-cab').click();
@@ -182,7 +186,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   const card = page.getByTestId('journey-card');
   await expect(card).toBeVisible();
   await expect(card).toContainText('Market hall');
-  await page.screenshot({ path: `${OUT}/go-travelling-${size}.png` });
+  await shoot(page, `go-travelling-${size}`);
 
   const arrival = page.getByTestId('arrival-card');
   await expect(arrival).toBeVisible({ timeout: 20_000 });
@@ -191,7 +195,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   expect(clock).toContain('14:');
   expect(clock).not.toContain('14:00');
   await settle(page);
-  await page.screenshot({ path: `${OUT}/go-arrived-${size}.png` });
+  await shoot(page, `go-arrived-${size}`);
 
   /* The fare left the purse and the first-visit reward came in: both real. */
   const paid = page.getByTestId('arrival-discovery');

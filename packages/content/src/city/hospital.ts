@@ -44,8 +44,14 @@
 import { coins } from '../money.js';
 import { PALETTE, PROPS } from '../palette.js';
 import type { NeedKey } from '../needs.js';
-import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
+import type {
+  InteriorDef,
+  InteriorObjectDef,
+  WallDef,
+  WallFinish,
+} from '../apartment/types.js';
 import type { KeeperLook } from './keepers.js';
+import type { CharacterId } from '../characters.js';
 import { LIFE } from '../life/tuning.js';
 
 /* ------------------------------------------------------------------ colour */
@@ -70,6 +76,14 @@ export const MEND_COLOURS = {
   mint: '#d7e8df',
   /** The mark: a coral heart, never a cross. */
   heart: '#e0533f',
+  /**
+   * The clinical walls: a wipe-clean pale sage below a bumper rail, a
+   * cleaner white above, and a teal wayfinding stripe at eye height. Not the
+   * flat's green panelling: a ward is a different room.
+   */
+  wallLower: '#dfe9e4',
+  wallUpper: '#f2f4ef',
+  wallTrim: '#c8d3cd',
   /** Facade and roof, both already on the Row's own lists. */
   facade: '#cfd6cc',
   roof: '#4e6470',
@@ -192,16 +206,23 @@ export interface MedicineDef {
  * 1,200 Coins a week, a worked day is worth about 264 and the weekly surplus
  * after rent about 645.
  *
- * - **Seen now is 140**: about half a day's work, for a bed in a quarter of
- *   an hour. **Waiting your turn is free** and costs one to two and a half
- *   sim hours on a plastic bench instead — time or coins, the player picks.
- * - **A treatment is an hour** in a bed and puts back about two fifths of a
- *   Health bar: a run-down raccoon walks out fine, a fine one is sent home.
+ * - **Seen now is 140 at the desk**: about half a day's work, and a bed in a
+ *   few minutes. **Waiting your turn has no desk fee** and costs a long sit
+ *   on a plastic bench instead — time or coins, the player picks.
+ * - **Both pay for what the doctor hands over.** A treatment ends with one
+ *   thing off the pharmacy shelf, chosen for whatever is lowest, at the
+ *   shelf's own price. It is on the bill from the moment the desk quotes it,
+ *   so the bill paid on the way out is the bill read on the way in. On the
+ *   free list a purse that cannot cover it gets no prescription rather than
+ *   a refusal: the bench is never refused for money.
+ * - **The clock is the game's**, a sim minute every real second and a half
+ *   (`CLOCK.secondsPerSimHour`). A visit is therefore minutes, not hours: the
+ *   quick way is about ten real seconds on the bench and the free way about
+ *   a minute, and a treatment is a little over twenty seconds in the bed.
+ *   Faster than life, as the founder asked, and still a visit.
  * - **Collapsing bills 560**, which is `LIFE.price.carried` — the same
  *   figure as being carried into the Mend during an illness, because it is
- *   the same thing happening. A bill bigger than the purse is split the way
- *   the illness bill is: the flat finds the rest and it is shown, never
- *   forgiven quietly.
+ *   the same thing happening.
  */
 export const MEND = {
   tiers: [
@@ -210,28 +231,45 @@ export const MEND = {
       label: 'Seen now',
       line: 'Pay at the desk and a bed is yours shortly.',
       priceMinor: coins(140),
-      waitMinutes: { min: 10, max: 20 },
+      waitMinutes: { min: 5, max: 8 },
     },
     {
       id: 'wait-your-turn',
       label: 'Wait your turn',
-      line: 'Free. Take a seat. Bring a book. Bring two.',
+      line: 'No desk fee. Take a seat. Bring a book.',
       priceMinor: 0,
-      waitMinutes: { min: 60, max: 150 },
+      waitMinutes: { min: 24, max: 40 },
     },
   ] as const satisfies readonly CareTierDef[],
 
   treatment: {
-    /** Sim minutes in a bed once you are seen. */
-    minutes: 60,
-    /** What a bed, a drip and a wash put back, per sim hour of treatment. */
-    gainPerHour: { energy: 36, hygiene: 30, sanity: 8 } as Partial<Record<NeedKey, number>>,
+    /** Sim minutes in a bed once you lie down. */
+    minutes: 15,
+    /** What a bed, a drip and a wash put back over the whole treatment. */
+    gain: { energy: 36, hygiene: 30, sanity: 8 } as Partial<Record<NeedKey, number>>,
     /**
      * At or above this Health the desk sends you home: nothing to treat.
      * Health is the HUD's own meter, the average of energy and hygiene.
      */
     wellAbove: 80,
+    /**
+     * Sim minutes a called patient has to get to the bed before the nurse
+     * gives it to the next name. Long enough to walk the ward twice.
+     */
+    holdBedMinutes: 30,
   },
+
+  /**
+   * What the doctor hands over at the end, by whichever need is lowest.
+   * Every id is on the pharmacy shelf, so the bill line is the shelf price.
+   */
+  prescription: {
+    energy: 'sleep-drops',
+    hygiene: 'medicated-wash',
+    sanity: 'calming-tea',
+    hunger: 'vitamin-tin',
+    social: 'calming-tea',
+  } as Readonly<Record<NeedKey, string>>,
 
   collapse: {
     /** At or below this Health a raccoon goes down, wherever they are. */
@@ -413,6 +451,137 @@ export function mendStaffAt(objectId: string): MendStaffDef | undefined {
   return Object.values(MEND_STAFF).find((staff) => staff.objectId === objectId);
 }
 
+/* ------------------------------------------------------------------ people */
+
+/** One stop on somebody's rounds: where they stand, which way, for how long. */
+export interface RoundStop {
+  readonly x: number;
+  readonly z: number;
+  /** Degrees, 0 is +Z, the way they face while stopped. */
+  readonly facing: number;
+  /** Real seconds stood here. Nought is a corner they walk round. */
+  readonly pause: number;
+  /** Whether they are doing something with their paws while stopped. */
+  readonly busy: boolean;
+}
+
+/** Somebody who walks the ward, on a loop. */
+export interface RoundsDef {
+  readonly id: string;
+  readonly name: string;
+  readonly role: string;
+  /** The cast model that plays them. */
+  readonly model: CharacterId;
+  /** Drawn at this build instead of the model's own, so two of one model never read as one. */
+  readonly build?: { readonly height: number; readonly girth: number };
+  /** Metres a second while walking: an unhurried ward pace. */
+  readonly pace: number;
+  /** In order, and back to the first. Every leg is a straight line clear of furniture. */
+  readonly stops: readonly RoundStop[];
+}
+
+/** Somebody waiting or being treated: on a seat or in a bed, and staying there. */
+export interface PatientDef {
+  readonly id: string;
+  readonly model: CharacterId;
+  /** The object they are on, and which of its rest anchors. */
+  readonly objectId: string;
+  readonly seat: number;
+}
+
+/**
+ * The doctor and the ward nurse, on their rounds.
+ *
+ * Every leg was walked out on the plan: the aisle between the bed feet and
+ * the exam screen is clear, the trolley and the bin stand off it, and the
+ * one corner that would have clipped the exam bed has a stop of its own. The
+ * doctor is the cast's bill-payer in his white shirt and lanyard, which is
+ * how a consultant dresses on a ward; the ward nurse is the roster nurse,
+ * a size down from Wren at the desk so the two never read as one raccoon.
+ */
+export const MEND_ROUNDS = {
+  doctor: {
+    id: 'lark',
+    name: 'Dr Lark',
+    role: 'Doctor on the ward',
+    model: 'billpayer',
+    pace: 0.95,
+    stops: [
+      { x: 12.4, z: 9.55, facing: 134, pause: 7, busy: true },
+      { x: 11.4, z: 7.4, facing: 180, pause: 0, busy: false },
+      { x: 11.4, z: 5.9, facing: 180, pause: 0, busy: false },
+      { x: 12.7, z: 3.3, facing: 180, pause: 5, busy: true },
+      { x: 14.9, z: 3.3, facing: 180, pause: 5, busy: true },
+      { x: 11.4, z: 5.9, facing: 0, pause: 0, busy: false },
+      { x: 11.4, z: 7.4, facing: 0, pause: 0, busy: false },
+    ],
+  },
+  nurse: {
+    id: 'pip',
+    name: 'Pip',
+    role: 'Ward nurse',
+    model: 'nurse',
+    build: { height: 0.93, girth: 0.95 },
+    pace: 1.1,
+    stops: [
+      { x: 14.0, z: 3.4, facing: 180, pause: 4, busy: true },
+      { x: 14.72, z: 5.6, facing: 90, pause: 3, busy: true },
+      { x: 14.72, z: 9.25, facing: 225, pause: 5, busy: true },
+      { x: 11.6, z: 9.9, facing: 270, pause: 0, busy: false },
+      { x: 11.2, z: 5.9, facing: 180, pause: 0, busy: false },
+      { x: 10.4, z: 5.45, facing: 180, pause: 4, busy: true },
+    ],
+  },
+  /*
+   * Reception's own nurse, on the floor rather than behind the desk: the
+   * head of the queue, round past the side bench, behind the back row, a
+   * word with whoever is in the wheelchair, and back. A size up from Wren
+   * and Pip, so the three nurses are three raccoons.
+   */
+  lobby: {
+    id: 'sol',
+    name: 'Sol',
+    role: 'Nurse on reception',
+    model: 'nurse',
+    build: { height: 1.06, girth: 1.06 },
+    pace: 1.0,
+    stops: [
+      { x: 6.75, z: 2.9, facing: 250, pause: 5, busy: true },
+      { x: 7.0, z: 4.9, facing: 0, pause: 0, busy: false },
+      { x: 7.05, z: 7.85, facing: 0, pause: 0, busy: false },
+      { x: 5.6, z: 8.1, facing: 180, pause: 4, busy: true },
+      { x: 3.2, z: 7.9, facing: 270, pause: 0, busy: false },
+      { x: 2.55, z: 5.45, facing: 226, pause: 6, busy: true },
+      { x: 2.85, z: 2.85, facing: 90, pause: 0, busy: false },
+    ],
+  },
+} as const satisfies Readonly<Record<string, RoundsDef>>;
+
+/**
+ * Where the doctor goes when the player is the one in bed one: the foot of
+ * it on the open side, looking at the pillow. Straight across the aisle from
+ * any stop on the rounds above.
+ */
+export const MEND_ATTEND = { x: 11.15, z: 2.95, facing: 207 } as const;
+
+/**
+ * Who is in the Mend when the player walks in: five on the benches, one in
+ * the wheelchair, two in the far beds, one on the exam bed. Bed one is
+ * always free, because it is the player's, and the benches keep seats free
+ * so a player has somewhere to wait.
+ */
+export const MEND_PATIENTS: readonly PatientDef[] = [
+  { id: 'patient-bench-front', model: 'student', objectId: 'mend-bench-front', seat: 3 },
+  { id: 'patient-bench-back', model: 'musician', objectId: 'mend-bench-back', seat: 0 },
+  { id: 'patient-bench-side', model: 'caretaker', objectId: 'mend-bench-side', seat: 1 },
+  { id: 'patient-bed-2', model: 'banker', objectId: 'mend-bed-2', seat: 0 },
+  { id: 'patient-bed-3', model: 'cook', objectId: 'mend-bed-3', seat: 0 },
+  { id: 'patient-exam', model: 'meterreader', objectId: 'mend-exam-bed', seat: 0 },
+  { id: 'patient-bench-front-2', model: 'shopkeeper', objectId: 'mend-bench-front', seat: 0 },
+  { id: 'patient-bench-back-2', model: 'rider', objectId: 'mend-bench-back', seat: 2 },
+  { id: 'patient-wheelchair', model: 'landlord', objectId: 'mend-wheelchair', seat: 0 },
+];
+
 /* -------------------------------------------------------------------- copy */
 
 /**
@@ -430,9 +599,26 @@ export const MEND_COPY = {
   pharmacyPrompt: 'Pharmacy counter',
   health: 'Health',
   waiting: 'On the list. Your name gets called soon.',
+  called: 'Bed one is yours. Through to the ward.',
   treating: 'In a bed, wired up, getting better.',
-  done: 'All done. You may go home now.',
+  done: 'All done. Settle up at the desk.',
+  paidUp: 'Paid in full. You may go home now.',
   leaveWarn: 'Leave now and you lose your place.',
+  leftList: 'You walked out. Your place went to somebody else.',
+  lostBed: 'You took too long. Back on the list.',
+  billFirst: 'Settle the bill at the desk before you go.',
+  quote: 'What you will pay on the way out',
+  join: 'Join the list',
+  lieDown: 'Lie down',
+  sitDown: 'Sit down',
+  standUp: 'Stand up',
+  payBill: 'Pay the bill',
+  kicker: {
+    waiting: 'Waiting',
+    called: 'Called',
+    treating: 'Being seen',
+    discharged: 'Discharged',
+  },
   refusal: {
     'unknown-tier': 'That is not a way to be seen here.',
     'already-in': 'You are already on the list. Sit down.',
@@ -441,16 +627,21 @@ export const MEND_COPY = {
     'unknown-medicine': 'Never heard of it. Try the shelf.',
     'taken-today': 'You had one today. Come back tomorrow.',
     shut: 'Pharmacy is shut. The desk is open all night.',
+    'not-called': 'Not your turn yet. Sit tight.',
+    'nothing-owed': 'You owe nothing. Lovely.',
   },
   bill: {
     title: 'The bill',
     treatment: 'Treatment at the Mend',
+    deskFee: 'Seen now, at the desk',
+    bed: 'Bed, drip and a wash',
     medicine: 'From the pharmacy',
     collapse: 'Carried in to the Mend',
     paid: 'Paid from your purse',
     covered: 'Covered by the flat',
     free: 'Nothing to pay. The bench was free.',
     woke: 'You went down. You came round in a bed here.',
+    total: 'Total',
   },
 } as const;
 
@@ -461,6 +652,21 @@ export type MendRefusalId = keyof typeof MEND_COPY.refusal;
  * the key it should answer to, and the place it plays in.
  */
 export const MEND_AMBIENCE = { key: 'mend-ward', place: 'the-mend' } as const;
+
+/**
+ * The Mend's sound, in real seconds. The monitor bips at a resting heart's
+ * pace; the chime calls a number about twice a minute, the first one soon
+ * after a player walks in so they hear what it is for; somebody talks or a
+ * trolley goes by every little while.
+ */
+export const MEND_SOUND = {
+  beepEvery: 1.6,
+  /** How much of the monitor is still heard from the front door. */
+  beepFloor: 0.15,
+  chimeFirst: 6,
+  chimeEvery: [24, 40] as const,
+  murmurEvery: [9, 18] as const,
+} as const;
 
 /* ---------------------------------------------------------------- interior */
 
@@ -534,6 +740,46 @@ interface Piece {
   readonly elevation?: number;
   readonly solid?: boolean;
   readonly interactAt?: InteriorObjectDef['interactAt'];
+  readonly restAt?: InteriorObjectDef['restAt'];
+}
+
+/** Seat height of a waiting bench: the moulded seat's top, as the builder draws it. */
+const BENCH_SEAT_Y = 0.48;
+/** The top of a ward mattress. */
+const MATTRESS_Y = 0.56;
+
+/**
+ * One sitting anchor per moulded seat of a bench, in the order the builder
+ * draws them, turned with the bench. The builder spaces seats evenly along
+ * its width at one per 0.62 m, which is the rule repeated here so a seat
+ * and the place a raccoon sits on it are the same place.
+ */
+function benchSeats(
+  x: number,
+  z: number,
+  width: number,
+  rotation: number,
+): NonNullable<InteriorObjectDef['restAt']> {
+  const seats = Math.max(1, Math.round(width / 0.62));
+  const pitch = width / seats;
+  const angle = (rotation * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return Array.from({ length: seats }, (_, i) => {
+    const local = -width / 2 + pitch * (i + 0.5);
+    return {
+      x: Math.round((x + local * cos) * 1000) / 1000,
+      z: Math.round((z - local * sin) * 1000) / 1000,
+      surfaceY: BENCH_SEAT_Y,
+      facing: rotation,
+      pose: 'sit' as const,
+    };
+  });
+}
+
+/** Lying in a ward bed: head on the pillow at the wall, feet towards the aisle. */
+function bedRest(x: number, z: number, depth: number): NonNullable<InteriorObjectDef['restAt']> {
+  return [{ x, z: z - depth / 2 + 0.3, surfaceY: MATTRESS_Y, facing: 0, pose: 'lie' }];
 }
 
 /** The desk's object id, which the reach test and the portal tests look for. */
@@ -659,6 +905,8 @@ const PIECES: readonly Piece[] = [
     height: 0.84,
     rotation: 180,
     solid: true,
+
+    restAt: benchSeats(4.9, 5.3, 2.7, 180),
   },
   {
     id: 'mend-bench-back',
@@ -671,6 +919,8 @@ const PIECES: readonly Piece[] = [
     height: 0.84,
     rotation: 180,
     solid: true,
+
+    restAt: benchSeats(4.9, 7.0, 2.7, 180),
   },
   {
     id: 'mend-bench-side',
@@ -683,6 +933,8 @@ const PIECES: readonly Piece[] = [
     height: 0.84,
     rotation: 270,
     solid: true,
+
+    restAt: benchSeats(8.1, 6.2, 1.8, 270),
   },
   {
     id: 'mend-table',
@@ -717,6 +969,9 @@ const PIECES: readonly Piece[] = [
     height: 0.92,
     rotation: 150,
     solid: true,
+
+    // In the sling, feet on the rests, facing the way the chair does.
+    restAt: [{ x: 1.53, z: 4.45, surfaceY: 0.48, facing: 150, pose: 'sit' }],
   },
   {
     id: 'mend-cooler',
@@ -860,6 +1115,10 @@ const PIECES: readonly Piece[] = [
     depth: 2.1,
     height: 0.62,
     solid: true,
+
+    // The foot of the bed, on the aisle side, looking at the pillow.
+    interactAt: { x: 10.5, z: 3.1, facing: 180 },
+    restAt: bedRest(10.5, 1.45, 2.1),
   },
   {
     id: 'mend-bed-2',
@@ -871,6 +1130,8 @@ const PIECES: readonly Piece[] = [
     depth: 2.1,
     height: 0.62,
     solid: true,
+
+    restAt: bedRest(12.7, 1.45, 2.1),
   },
   {
     id: 'mend-bed-3',
@@ -882,6 +1143,8 @@ const PIECES: readonly Piece[] = [
     depth: 2.1,
     height: 0.62,
     solid: true,
+
+    restAt: bedRest(14.9, 1.45, 2.1),
   },
   {
     id: 'mend-curtain-1',
@@ -981,6 +1244,9 @@ const PIECES: readonly Piece[] = [
     depth: 0.8,
     height: 0.72,
     solid: true,
+
+    // Sat on the edge, legs over the side, facing the doctor's stool.
+    restAt: [{ x: 13.0, z: 8.55, surfaceY: 0.72, facing: 0, pose: 'sit' }],
   },
   {
     id: 'mend-exam-stool',
@@ -1092,6 +1358,234 @@ const PIECES: readonly Piece[] = [
     depth: 0.7,
     height: 1.2,
   },
+  // --- The small things a ward is never without ---
+  {
+    id: 'mend-sharps-wall',
+    kind: 'sharps-bin',
+    room: 'mend-ward',
+    x: 9.16,
+    z: 4.6,
+    width: 0.26,
+    depth: 0.16,
+    height: 0.3,
+    rotation: 90,
+    elevation: 0.95,
+  },
+  {
+    id: 'mend-sharps-trolley',
+    kind: 'sharps-bin',
+    room: 'mend-ward',
+    x: 10.05,
+    z: 4.72,
+    width: 0.18,
+    depth: 0.14,
+    height: 0.22,
+    elevation: 0.92,
+  },
+  {
+    id: 'mend-gloves-wall',
+    kind: 'glove-box',
+    room: 'mend-ward',
+    x: 9.14,
+    z: 3.9,
+    width: 0.26,
+    depth: 0.12,
+    height: 0.14,
+    rotation: 90,
+    elevation: 1.25,
+  },
+  {
+    id: 'mend-gloves-cabinet',
+    kind: 'glove-box',
+    room: 'mend-ward',
+    x: 13.45,
+    z: 0.45,
+    width: 0.24,
+    depth: 0.12,
+    height: 0.12,
+    elevation: 0.62,
+  },
+  {
+    id: 'mend-gloves-desk',
+    kind: 'glove-box',
+    room: 'mend-front',
+    x: 3.1,
+    z: 1.75,
+    width: 0.24,
+    depth: 0.12,
+    height: 0.12,
+    elevation: 1.05,
+  },
+  ...[10.5, 12.7, 14.9].map((x, i) => ({
+    id: `mend-clipboard-${i + 1}`,
+    kind: 'clipboard' as const,
+    room: 'mend-ward' as const,
+    x,
+    z: 2.52,
+    width: 0.24,
+    depth: 0.03,
+    height: 0.32,
+    elevation: 0.5,
+  })),
+  {
+    id: 'mend-clipboard-trolley',
+    kind: 'clipboard',
+    room: 'mend-ward',
+    x: 10.7,
+    z: 4.7,
+    width: 0.22,
+    depth: 0.03,
+    height: 0.3,
+    rotation: 180,
+    elevation: 0.92,
+  },
+  {
+    id: 'mend-poster-wash',
+    kind: 'health-poster',
+    room: 'mend-front',
+    x: 2.95,
+    z: 0.12,
+    width: 0.62,
+    depth: 0.03,
+    height: 0.84,
+    elevation: 1.15,
+  },
+  {
+    id: 'mend-poster-rest',
+    kind: 'health-poster',
+    room: 'mend-front',
+    x: 0.12,
+    z: 3.0,
+    width: 0.62,
+    depth: 0.03,
+    height: 0.84,
+    rotation: 90,
+    elevation: 1.15,
+  },
+  {
+    id: 'mend-poster-ward',
+    kind: 'health-poster',
+    room: 'mend-ward',
+    x: 9.9,
+    z: 0.12,
+    width: 0.5,
+    depth: 0.03,
+    height: 0.7,
+    elevation: 1.3,
+  },
+  {
+    id: 'mend-vending',
+    kind: 'vending-machine',
+    room: 'mend-front',
+    x: 8.45,
+    z: 9.6,
+    width: 0.9,
+    depth: 0.8,
+    height: 1.8,
+    rotation: 270,
+    solid: true,
+  },
+  {
+    id: 'mend-sanitiser-ward',
+    kind: 'sanitiser',
+    room: 'mend-ward',
+    x: 9.4,
+    z: 0.14,
+    width: 0.22,
+    depth: 0.14,
+    height: 0.36,
+    elevation: 1.05,
+  },
+  {
+    id: 'mend-gel-door',
+    kind: 'gel-stand',
+    room: 'mend-front',
+    x: 3.4,
+    z: 11.2,
+    width: 0.3,
+    depth: 0.3,
+    height: 1.1,
+  },
+  {
+    id: 'mend-clock-ward',
+    kind: 'clock',
+    room: 'mend-ward',
+    x: 15.1,
+    z: 0.12,
+    width: 0.36,
+    depth: 0.05,
+    height: 0.36,
+    elevation: 1.95,
+  },
+  // --- Order in the waiting room: a ticket, a lane, a board, the way to go ---
+  {
+    id: 'mend-ticket-machine',
+    kind: 'ticket-machine',
+    room: 'mend-front',
+    x: 6.2,
+    z: 4.45,
+    width: 0.46,
+    depth: 0.4,
+    height: 1.25,
+    solid: true,
+  },
+  ...[3.55, 5.25].map((x, i) => ({
+    id: `mend-queue-lane-${i + 1}`,
+    kind: 'queue-belt' as const,
+    room: 'mend-front' as const,
+    x,
+    z: 3.85,
+    width: 1.2,
+    depth: 0.1,
+    height: 0.86,
+    rotation: 90,
+  })),
+  {
+    id: 'mend-queue-board',
+    kind: 'queue-display',
+    room: 'mend-front',
+    x: 5.65,
+    z: 0.12,
+    width: 0.72,
+    depth: 0.06,
+    height: 0.34,
+    elevation: 1.62,
+  },
+  {
+    /* At the gap in the half-wall, pointing through it to the beds. */
+    id: 'mend-sign-ward',
+    kind: 'wayfinding-sign',
+    room: 'mend-front',
+    x: 8.55,
+    z: 7.75,
+    width: 0.62,
+    depth: 0.08,
+    height: 1.75,
+  },
+  {
+    /* In front of the pharmacy, pointing west at the counter. */
+    id: 'mend-sign-pharmacy',
+    kind: 'wayfinding-sign',
+    room: 'mend-front',
+    x: 3.05,
+    z: 9.6,
+    width: 0.62,
+    depth: 0.08,
+    height: 1.75,
+    rotation: 180,
+  },
+  {
+    /* By the door, for somebody leaving the ward: the way out is south. */
+    id: 'mend-sign-exit',
+    kind: 'wayfinding-sign',
+    room: 'mend-ward',
+    x: 10.2,
+    z: 10.9,
+    width: 0.62,
+    depth: 0.08,
+    height: 1.75,
+    rotation: 180,
+  },
 ];
 
 /**
@@ -1127,14 +1621,31 @@ const OBJECTS: readonly InteriorObjectDef[] = [
     ...(piece.elevation === undefined ? {} : { elevation: piece.elevation }),
     solid: piece.solid ?? false,
     ...(piece.interactAt === undefined ? {} : { interactAt: piece.interactAt }),
+    ...(piece.restAt === undefined ? {} : { restAt: piece.restAt }),
   })),
   DOOR,
 ];
+
+/**
+ * The Mend's walls: wipe-clean sheet to a bumper rail at trolley height, a
+ * plain painted wall above, and the scrubs-teal stripe a patient follows to
+ * the ward. No panel grooves: nothing a hospital wall has to be scrubbed out of.
+ */
+export const MEND_WALL_FINISH = {
+  lower: MEND_COLOURS.wallLower,
+  upper: MEND_COLOURS.wallUpper,
+  trim: MEND_COLOURS.wallTrim,
+  dado: 1.0,
+  grooves: false,
+  bumper: { at: 0.86, colour: MEND_COLOURS.scrubsDeep },
+  stripe: { at: 1.42, height: 0.07, colour: MEND_COLOURS.scrubs },
+} as const satisfies WallFinish;
 
 /** The Mend, assembled. Data, like every other interior in the game. */
 export const THE_MEND: InteriorDef = {
   id: 'the-mend',
   name: 'The Mend',
+  finish: MEND_WALL_FINISH,
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

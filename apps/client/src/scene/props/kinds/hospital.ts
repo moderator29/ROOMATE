@@ -637,3 +637,238 @@ export function staff(o: InteriorObjectDef): Part[] {
   }
   return parts;
 }
+
+/**
+ * A sharps bin: a gold tub with a coral lid and the slot in it. Real ones
+ * carry a hazard symbol; this carries none, on the sheet review's note.
+ */
+export function sharpsBin(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const lid = h * 0.22;
+  return [
+    round(PROPS.gold, [0, (h - lid) / 2, 0], [w, h - lid, d]),
+    round(C.heart, [0, h - lid / 2, 0], [w * 1.04, lid, d * 1.04]),
+    box(PROPS.charcoal, [0, h + 0.002, d * 0.08], [w * 0.5, 0.01, d * 0.22]),
+  ];
+}
+
+/** A box of gloves, a pale blue cuff of one poking out of the slot on top. */
+export function gloveBox(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  return [
+    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
+    box(C.scrubs, [0, h / 2, d / 2 + 0.003], [w * 0.86, h * 0.34, 0.006]),
+    ball(PROPS.linenBlue, [0, h + 0.012, 0], Math.min(w, d) * 0.32, { scale: [1.6, 0.7, 1] }),
+  ];
+}
+
+/** A clipboard hung on the bed's foot panel: board, paper, steel clip. */
+export function clipboard(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  return [
+    box(PROPS.woodPale, [0, h / 2, 0], [w, h, d]),
+    box(PROPS.paper, [0, h * 0.46, d / 2 + 0.003], [w * 0.84, h * 0.78, 0.004]),
+    box(PROPS.steel, [0, h * 0.92, d / 2 + 0.01], [w * 0.4, h * 0.08, 0.02]),
+    // Three ruled lines of somebody's handwriting, no words.
+    ...[0.62, 0.5, 0.38].map((y) =>
+      box(PROPS.linenDeep, [0, h * y, d / 2 + 0.007], [w * 0.6, 0.008, 0.002]),
+    ),
+  ];
+}
+
+/**
+ * A health poster with a picture and no words and no logo: a paw under two
+ * drops for the wash poster, a bed under a moon for the rest poster, and the
+ * Mend's own heart over a glass of water in the ward. Which picture is read
+ * off the object's id, so the data stays one kind.
+ */
+export function healthPoster(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const face = 0.02;
+  const parts: Part[] = [
+    box(PROPS.applianceWhite, [0, h / 2, 0], [w, h, 0.02]),
+    box(C.mint, [0, h * 0.56, face], [w * 0.84, h * 0.66, 0.004]),
+    box(C.scrubs, [0, h * 0.14, face], [w * 0.84, h * 0.12, 0.004]),
+  ];
+  const cx = 0;
+  const cy = h * 0.56;
+  const z = face + 0.012;
+  if (o.id.endsWith('rest')) {
+    parts.push(
+      box(PROPS.linenBlue, [cx, cy - h * 0.14, z], [w * 0.56, h * 0.08, 0.01]),
+      box(PROPS.linen, [cx - w * 0.2, cy - h * 0.07, z], [w * 0.14, h * 0.07, 0.012]),
+      ball(PROPS.gold, [cx + w * 0.16, cy + h * 0.14, z], w * 0.1, { scale: [1, 1, 0.2] }),
+    );
+  } else if (o.id.endsWith('ward')) {
+    parts.push(
+      ...heart([cx, cy + h * 0.1, z], w * 0.36, 0.01),
+      box(PROPS.water, [cx, cy - h * 0.15, z], [w * 0.16, h * 0.16, 0.012]),
+    );
+  } else {
+    parts.push(
+      ball(PROPS.rail, [cx, cy - h * 0.1, z], w * 0.14, { scale: [1, 0.9, 0.2] }),
+      ...[-1, -0.35, 0.35, 1].map((k) =>
+        ball(PROPS.rail, [cx + k * w * 0.13, cy + h * 0.02 - Math.abs(k) * h * 0.02, z], w * 0.05, {
+          scale: [1, 1, 0.2],
+        }),
+      ),
+      ...[-1, 1].map((k) =>
+        ball(PROPS.water, [cx + k * w * 0.16, cy + h * 0.17, z], w * 0.06, {
+          scale: [0.8, 1.2, 0.2],
+        }),
+      ),
+    );
+  }
+  return parts;
+}
+
+/** Hand gel on a stand by the door: a weighted foot, a pole, a bottle and a drip tray. */
+export function gelStand(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  return [
+    cylinder(PROPS.steel, [0, 0.015, 0], [w * 0.5, w * 0.5, 0.03]),
+    pole([0, 0.03, 0], h - 0.25, 0.022),
+    round(PROPS.applianceWhite, [0, h - 0.12, 0], [w * 0.62, 0.24, w * 0.5]),
+    ball(PROPS.water, [0, h - 0.1, w * 0.25 + 0.004], w * 0.08, { scale: [1, 1.3, 0.4] }),
+    box(PROPS.applianceShade, [0, h - 0.3, w * 0.12], [w * 0.4, 0.02, w * 0.3]),
+  ];
+}
+
+/**
+ * The ticket machine at the head of the queue: a cream kiosk on a steel
+ * foot, a lit screen tilted up at a raccoon's eye, one big gold button and
+ * the slot the paper number comes out of. The heart on top, no words.
+ */
+export function ticketMachine(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const head = h * 0.42;
+  return [
+    box(PROPS.steel, [0, 0.02, 0], [w * 0.9, 0.04, d * 0.9]),
+    round(PROPS.applianceWhite, [0, (h - head) / 2, -d * 0.1], [w * 0.62, h - head, d * 0.5]),
+    round(PROPS.applianceWhite, [0, h - head / 2, 0], [w, head, d * 0.8]),
+    box(C.scrubs, [0, h - head - 0.02, d * 0.3], [w * 1.01, 0.05, d * 0.22]),
+    box(PROPS.charcoal, [0, h - head * 0.42, d * 0.41], [w * 0.78, head * 0.5, 0.02], {
+      turn: [-0.25, 0, 0],
+    }),
+    box(C.mint, [0, h - head * 0.42, d * 0.425], [w * 0.68, head * 0.4, 0.01], {
+      turn: [-0.25, 0, 0],
+      surface: 'glow',
+    }),
+    cylinder(PROPS.gold, [w * 0.22, h - head * 0.86, d * 0.4], [0.035, 0.035, 0.03], {
+      turn: [Math.PI / 2, 0, 0],
+    }),
+    box(PROPS.charcoal, [-w * 0.15, h - head * 0.86, d * 0.405], [w * 0.3, 0.018, 0.01]),
+    box(PROPS.paper, [-w * 0.15, h - head * 0.86 - 0.025, d * 0.42], [w * 0.16, 0.05, 0.004]),
+    ...mark([0, h + 0.13, 0], 0.22),
+  ];
+}
+
+/**
+ * A queue lane: two weighted posts and the teal belt between them, at a
+ * raccoon's waist. Length on X.
+ */
+export function queueBelt(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const parts: Part[] = [];
+  for (const x of [-w / 2, w / 2]) {
+    parts.push(
+      cylinder(PROPS.charcoal, [x, 0.015, 0], [0.13, 0.13, 0.03]),
+      pole([x, 0.03, 0], h - 0.03, 0.022),
+      cylinder(PROPS.steel, [x, h, 0], [0.034, 0.034, 0.05]),
+    );
+  }
+  parts.push(box(C.scrubsDeep, [0, h - 0.04, 0], [w - 0.06, 0.05, 0.012]));
+  return parts;
+}
+
+/**
+ * The "now serving" board over the desk: a dark screen with three gold
+ * number blocks, the middle one lit, and the heart beside them. A shape of a
+ * number and never a word, so it reads the same in every language.
+ */
+export function queueDisplay(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const face = 0.03;
+  const parts: Part[] = [
+    round(PROPS.charcoal, [0, h / 2, 0], [w, h, 0.06]),
+    box(PROPS.screen, [0, h / 2, face + 0.002], [w * 0.92, h * 0.82, 0.004]),
+  ];
+  [-0.2, 0, 0.2].forEach((k, i) => {
+    parts.push(
+      box(i === 1 ? PROPS.gold : PROPS.applianceShade, [w * k + w * 0.1, h / 2, face + 0.008], [
+        w * 0.14,
+        h * 0.5,
+        0.006,
+      ], i === 1 ? { surface: 'glow' } : {}),
+    );
+  });
+  parts.push(...heart([-w * 0.32, h / 2, face + 0.01], h * 0.5, 0.008));
+  return parts;
+}
+
+/**
+ * A wayfinding post: a weighted foot, a pole, and a plaque at eye height
+ * with a picture and an arrow on both faces. The picture is read off the
+ * id: a bed for the ward, a capsule for the pharmacy, an open door for the
+ * way out. Pictures only, so every visitor reads it. The arrow points along
+ * the plaque's local +X; turn the object to aim it.
+ */
+export function wayfindingSign(o: InteriorObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const plaque = w * 0.55;
+  const y = h - plaque / 2;
+  const parts: Part[] = [
+    cylinder(PROPS.charcoal, [0, 0.02, 0], [0.18, 0.18, 0.04]),
+    pole([0, 0.04, 0], h - plaque - 0.04, 0.025),
+    round(C.scrubs, [0, y, 0], [w, plaque, 0.05]),
+  ];
+  for (const side of [1, -1]) {
+    /* Both faces carry the same picture at the same place in the world, so
+       the arrow points the same way whichever side it is read from. */
+    const z = side * 0.03;
+    const iconX = -w * 0.22;
+    const arrowX = w * 0.24;
+    const id = o.id;
+    if (id.endsWith('ward')) {
+      parts.push(
+        box(PROPS.applianceWhite, [iconX, y - plaque * 0.12, z], [w * 0.3, plaque * 0.12, 0.01]),
+        box(PROPS.applianceWhite, [iconX - w * 0.13, y - plaque * 0.02, z], [
+          w * 0.06,
+          plaque * 0.3,
+          0.01,
+        ]),
+        ball(PROPS.applianceWhite, [iconX - w * 0.07, y + plaque * 0.02, z], plaque * 0.07, {
+          scale: [1, 1, 0.2],
+        }),
+      );
+    } else if (id.endsWith('pharmacy')) {
+      parts.push(
+        cylinder(PROPS.applianceWhite, [iconX, y, z], [plaque * 0.1, plaque * 0.1, w * 0.26], {
+          turn: [0, 0, Math.PI / 2 + 0.6],
+        }),
+        ball(PROPS.applianceWhite, [iconX + w * 0.105, y + plaque * 0.155, z], plaque * 0.1),
+        ball(C.heart, [iconX - w * 0.105, y - plaque * 0.155, z], plaque * 0.1),
+      );
+    } else {
+      parts.push(
+        box(PROPS.applianceWhite, [iconX, y, z], [w * 0.2, plaque * 0.62, 0.01]),
+        box(C.scrubsDeep, [iconX + w * 0.02, y, z + 0.004 * side], [
+          w * 0.12,
+          plaque * 0.5,
+          0.01,
+        ]),
+      );
+    }
+    // The arrow: a shaft and two short strokes for the head.
+    parts.push(
+      box(PROPS.gold, [arrowX, y, z], [w * 0.22, plaque * 0.08, 0.012]),
+      box(PROPS.gold, [arrowX + w * 0.07, y + plaque * 0.07, z], [w * 0.11, plaque * 0.08, 0.012], {
+        turn: [0, 0, -Math.PI / 4],
+      }),
+      box(PROPS.gold, [arrowX + w * 0.07, y - plaque * 0.07, z], [w * 0.11, plaque * 0.08, 0.012], {
+        turn: [0, 0, Math.PI / 4],
+      }),
+    );
+  }
+  return parts;
+}

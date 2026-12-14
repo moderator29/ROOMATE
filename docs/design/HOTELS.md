@@ -79,7 +79,7 @@ pool, gym or restaurant, and leaves with an itemised bill.
 **Premium suites** (The Lantern 18 to 20): the **Corner Suite** (living room,
 bedroom, walk-in wardrobe, bath with a city view) and the **Sky Suite** (two
 floors, a private terrace with a plunge pool, a dining table for eight, a
-piano, a butler, **Wren**). They are not a room with dearer wallpaper: they
+piano, a butler, **Garnet**). They are not a room with dearer wallpaper: they
 have more rooms, more devices and a person.
 
 **Scale.** A hotel is built at the world's scale (raccoon 1.1 m times 0.88)
@@ -266,7 +266,7 @@ Number 14 gets the same car once it exists, replacing its curtain move.
 | Gym guest                            | Gym                      | Runs on a treadmill forever                                                                       |
 | Guests                               | Everywhere               | Arrive with cases, read in the lobby, swim, eat breakfast, wait for lifts, walk to rooms in robes |
 | Marge (The Kip)                      | All of it                | One raccoon doing four jobs, humour                                                               |
-| Wren (Sky Suite butler)              | The suite                | Brings things, holds doors, has opinions                                                          |
+| Garnet (Sky Suite butler)            | The suite                | Brings things, holds doors, has opinions                                                          |
 
 Guest numbers by hour: check-ins peak at 15:00, checkouts at 10:00,
 breakfast crowd at 08:00, pool at 14:00, bar at 21:00. Crowd caps per spot.
@@ -300,7 +300,7 @@ Twelve words or fewer. New occasions: `hotel`, `room-service`, `lift`.
 | hotel        | anyone     | The minibar water costs more than the room. Almost.  |
 | hotel        | Freeloader | Are the little shampoos free? Taking them anyway.    |
 | hotel        | Boss       | Suite. Obviously. Does it come with another suite?   |
-| hotel        | Wren       | Your terrace, your pool, your view. My patience.     |
+| hotel        | Garnet     | Your terrace, your pool, your view. My patience.     |
 | room-service | waiter     | Room service. Where would you like the regret?       |
 | room-service | anyone     | Ordered toast. It came with a lid. Fancy toast.      |
 | lift         | anyone     | Pressed the button nine times. It came at its speed. |

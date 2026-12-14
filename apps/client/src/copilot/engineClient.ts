@@ -1,15 +1,14 @@
 /**
- * How Nosy's sheet asks a question: the one seam between the interface and
- * the server engine (`packages/copilot`, `POST /api/copilot`).
+ * Lane 24b's server engine, as a transport for the sheet's one seam
+ * (`api.ts`). Installed only while "Smarter answers" is on.
  *
- * - "Smarter answers" off: the knowledge layer answers on the device and no
- *   question leaves it (`docs/design/COPILOT.md` §8).
- * - On: the question, the context the switches allow and the last few turns
- *   go to the route. Its stream is read as it comes (`onEvent`: asking,
- *   looking, each checked line), and its one answer is checked again here
- *   against content before anything is drawn.
- * - Any failure (offline, slow, refused, an answer naming something content
- *   does not know) and the local knowledge answer is shown instead.
+ * It posts the question, the context the switches allow, the last few
+ * exchanges and this device's anonymous id to `POST /api/copilot`, reads the
+ * route's event stream, and turns it into the seam's parts: `working` for
+ * each status, `line` for each checked line, then exactly one `answer` or
+ * `failed`. The route's answer is checked against content again here
+ * (`answerFromWire`) before anything is drawn; anything it cannot place, and
+ * any failure at all, becomes the knowledge layer's local answer.
  *
  * This file holds no key and imports no model SDK; a guard test fails the
  * build if any client file does (`tools/guards/copilot-secrets.test.ts`).
@@ -19,9 +18,9 @@ import {
   COPILOT_ACTIONS,
   COPILOT_CONTROLS,
   COPILOT_ENGINE_TUNING,
-  COPILOT_ENGINE_VOICE,
   COPILOT_TOPICS,
   COPILOT_TUNING,
+  brandById,
   type CopilotActionId,
   type CopilotControlId,
   type CopilotTopicId,
@@ -31,7 +30,6 @@ import {
   copilotRefusalSchema,
   type CopilotAnswerWire,
   type CopilotEvent,
-  type CopilotFallbackReason,
 } from '@roomate/shared';
 import {
   answerQuestion,
@@ -40,50 +38,27 @@ import {
   type CitationSource,
   type CopilotAnswer,
   type CopilotCard,
-  type CopilotContext,
   type CopilotProposal,
   type PlaceSource,
 } from '@roomate/sim';
+import {
+  localAnswer,
+  type NosyAsk,
+  type NosyFailure,
+  type NosyPart,
+  type NosyTransport,
+} from './api.ts';
 
 export const COPILOT_ENDPOINT = '/api/copilot';
 
-export interface NosyHistoryTurn {
-  readonly from: 'player' | 'nosy';
-  readonly text: string;
-}
-
-/** What the sheet hears while it waits. Lines arrive already checked by the server. */
-export type NosyProgress =
-  | { readonly type: 'asking' }
-  | { readonly type: 'looking' }
-  | { readonly type: 'line'; readonly text: string };
-
-export interface AskNosy {
-  readonly question: string;
-  readonly context: CopilotContext;
-  readonly history: readonly NosyHistoryTurn[];
-  /** The "Smarter answers" switch. */
-  readonly smarter: boolean;
-  readonly playerId: string;
-  readonly signal?: AbortSignal;
-  readonly onProgress?: (progress: NosyProgress) => void;
-}
-
-export interface NosyReply {
-  readonly answer: CopilotAnswer;
-  readonly source: 'model' | 'knowledge';
-  /** A line from content to show above the answer (rate limited, slow), when one applies. */
-  readonly notice?: string;
-  readonly fallback?: CopilotFallbackReason;
-}
-
-export interface NosyApiDeps {
+export interface EngineDeps {
   readonly fetch: typeof fetch;
+  /** Lane 15's registry, the same records the map draws and Nosy cites. */
   readonly places: PlaceSource;
   readonly endpoint: string;
 }
 
-const defaultDeps = (): NosyApiDeps => ({
+const defaultDeps = (): EngineDeps => ({
   fetch: (input, init) => globalThis.fetch(input, init),
   places: registryPlaceSource,
   endpoint: COPILOT_ENDPOINT,
@@ -93,6 +68,7 @@ const defaultDeps = (): NosyApiDeps => ({
 
 const CITATION_SOURCES: readonly CitationSource[] = [
   'place',
+  'brand',
   'shift',
   'odd-job',
   'control',
@@ -118,6 +94,7 @@ export function answerFromWire(wire: CopilotAnswerWire, places: PlaceSource): Co
   for (const c of wire.citations) {
     if (!isSource(c.source)) return null;
     if (c.source === 'place' && places.byId(c.id) === undefined) return null;
+    if (c.source === 'brand' && brandById(c.id) === undefined) return null;
     citations.push({ source: c.source, id: c.id });
   }
   const cards: CopilotCard[] = [];
@@ -209,90 +186,80 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
   }
 }
 
-/* ------------------------------------------------------------- asking */
+/* ------------------------------------------------------- the transport */
 
-function local(
-  ask: AskNosy,
-  places: PlaceSource,
-  fallback: CopilotFallbackReason,
-  notice?: string,
-): NosyReply {
-  return {
-    answer: answerQuestion(ask.question, ask.context, places),
-    source: 'knowledge',
-    fallback,
-    ...(notice === undefined ? {} : { notice }),
-  };
+function failed(ask: NosyAsk, reason: NosyFailure): NosyPart {
+  return { kind: 'failed', reason, answer: localAnswer(ask) };
 }
 
-/** Asks Nosy one question. Never throws: the worst case is the local answer. */
-export async function askNosy(ask: AskNosy, deps: NosyApiDeps = defaultDeps()): Promise<NosyReply> {
-  if (!ask.smarter) return local(ask, deps.places, 'not-asked');
+/** What the route is sent: the question and only what the switches allowed. */
+function bodyFor(ask: NosyAsk): string {
+  return JSON.stringify({
+    question: ask.question.slice(0, COPILOT_TUNING.maxQuestionChars),
+    context: ask.context,
+    history: ask.history.slice(-2 * COPILOT_TUNING.modelHistoryTurns).map((turn) => ({
+      from: turn.from,
+      text: turn.text.slice(0, COPILOT_ENGINE_TUNING.maxHistoryTurnChars),
+    })),
+    playerId: ask.playerId,
+    smarter: true,
+  });
+}
 
-  const timeout = new AbortController();
-  /* The server gives up at its own timeout; a little more here covers the trip. */
-  const timer = setTimeout(
-    () => timeout.abort(),
-    (COPILOT_ENGINE_TUNING.timeoutSeconds + 2) * 1000,
-  );
-  const onAbort = (): void => timeout.abort();
-  ask.signal?.addEventListener('abort', onAbort);
-  try {
-    const response = await deps.fetch(deps.endpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        question: ask.question.slice(0, COPILOT_TUNING.maxQuestionChars),
-        context: ask.context,
-        history: ask.history.slice(-COPILOT_TUNING.modelHistoryTurns).map((turn) => ({
-          from: turn.from,
-          text: turn.text.slice(0, COPILOT_ENGINE_TUNING.maxHistoryTurnChars),
-        })),
-        playerId: ask.playerId,
-        smarter: true,
-      }),
-      signal: timeout.signal,
-    });
+/** The server engine as a transport. Never throws: the worst case is the local answer. */
+export function engineTransport(deps: EngineDeps = defaultDeps()): NosyTransport {
+  return async function* engine(ask, signal) {
+    yield { kind: 'working', phase: 'asking' };
+    let response: Response;
+    try {
+      response = await deps.fetch(deps.endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: bodyFor(ask),
+        signal,
+      });
+    } catch {
+      yield failed(ask, signal.aborted ? 'timeout' : 'offline');
+      return;
+    }
     if (!response.ok || response.body === null) {
       let body: unknown = null;
       try {
         body = await response.json();
       } catch {
-        /* Not JSON: an outage page or a proxy. Treated as a provider error. */
+        /* Not JSON: an outage page or a proxy. */
       }
       const refusal = copilotRefusalSchema.safeParse(body);
       const limited = refusal.success && refusal.data.error === 'rate-limited';
-      return local(
-        ask,
-        deps.places,
-        limited ? 'rate-limited' : 'provider-error',
-        limited ? COPILOT_ENGINE_VOICE.rateLimited : undefined,
-      );
+      yield failed(ask, limited ? 'rate-limited' : 'unavailable');
+      return;
     }
-    for await (const event of readEvents(response.body)) {
-      if (event.type === 'status') ask.onProgress?.({ type: event.phase });
-      else if (event.type === 'line') ask.onProgress?.({ type: 'line', text: event.text });
-      else {
-        const answer = answerFromWire(event.answer, deps.places);
-        if (answer === null) return local(ask, deps.places, 'rejected');
-        return {
-          answer,
-          source: event.source,
-          ...(event.fallback === undefined ? {} : { fallback: event.fallback }),
-          ...(event.notice === undefined ? {} : { notice: event.notice }),
-        };
+    try {
+      for await (const event of readEvents(response.body)) {
+        if (event.type === 'status') {
+          yield { kind: 'working', phase: event.phase };
+        } else if (event.type === 'line') {
+          yield { kind: 'line', text: event.text };
+        } else {
+          const answer = answerFromWire(event.answer, deps.places);
+          if (answer === null) {
+            yield failed(ask, 'rejected');
+          } else {
+            yield {
+              kind: 'answer',
+              answer,
+              ...(event.notice === undefined ? {} : { notice: event.notice }),
+            };
+          }
+          return;
+        }
       }
+    } catch {
+      yield failed(ask, signal.aborted ? 'timeout' : 'unavailable');
+      return;
     }
-    return local(ask, deps.places, 'provider-error');
-  } catch {
-    const slow = timeout.signal.aborted && ask.signal?.aborted !== true;
-    return slow
-      ? local(ask, deps.places, 'timeout', COPILOT_ENGINE_VOICE.slow)
-      : local(ask, deps.places, 'provider-error');
-  } finally {
-    clearTimeout(timer);
-    ask.signal?.removeEventListener('abort', onAbort);
-  }
+    yield failed(ask, 'unavailable');
+  };
 }
 
 /* ---------------------------------------------------------- the device id */

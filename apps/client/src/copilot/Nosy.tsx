@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Ear, SendHorizontal, SlidersHorizontal, Square, X } from 'lucide-react';
-import { COPILOT_NAME, COPILOT_SUGGESTIONS, COPILOT_TUNING, COPILOT_UI } from '@roomate/content';
+import {
+  COPILOT_ENGINE_TUNING,
+  COPILOT_ENGINE_VOICE,
+  COPILOT_NAME,
+  COPILOT_SUGGESTIONS,
+  COPILOT_TUNING,
+  COPILOT_UI,
+} from '@roomate/content';
 import {
   hintNow,
   pressingSuggestions,
@@ -14,13 +21,21 @@ import {
 import { useGameStore } from '../game/store.ts';
 import { useTravel } from '../map/travelStore.ts';
 import { useDriving } from '../state/driving.ts';
+import { useHudHidden } from '../hud/hudHidden.ts';
 import { useRouter } from '../state/router.ts';
 import { cx } from '../ui/cx.ts';
 import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
 import { useDismissable } from '../ui/useDismissable.ts';
-import { askNosy, type NosyFailure, type NosyHistoryTurn } from './api.ts';
+import {
+  askNosy,
+  localTransport,
+  setNosyTransport,
+  type NosyFailure,
+  type NosyHistoryTurn,
+} from './api.ts';
+import { engineTransport, nosyPlayerId } from './engineClient.ts';
 import { nosyContextNow } from './contextNow.ts';
 import { dispatchProposal, type NosyEffects } from './dispatch.ts';
 import { ActionRow, NosyCard } from './NosyCards.tsx';
@@ -118,7 +133,17 @@ export function Nosy(): React.JSX.Element | null {
     };
   }, [toggle]);
 
+  /* "Smarter answers" decides the transport: off, nothing leaves the device. */
+  const smarter = useNosySettings((s) => s.smarter);
+  useEffect(() => {
+    setNosyTransport(smarter ? engineTransport() : localTransport);
+    return () => {
+      setNosyTransport(localTransport);
+    };
+  }, [smarter]);
+
   useQuietHint(hintsOn && !open && !away);
+  useHudStepsBack(open);
 
   useEffect(() => {
     if (away && useNosy.getState().open) setOpen(false, keepHistory);
@@ -159,35 +184,52 @@ export function Nosy(): React.JSX.Element | null {
   );
 }
 
+/**
+ * While the sheet is open the HUD steps back, the way the hide key puts it
+ * away, so no control is ever half under the sheet (the action rail sat
+ * half under it on a phone). The key's own state is restored on close.
+ * `data-nosy` on the document lets other surfaces step aside too.
+ */
+function useHudStepsBack(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    const before = useHudHidden.getState().hidden;
+    useHudHidden.setState({ hidden: true });
+    const root = document.documentElement;
+    root.dataset['nosy'] = 'open';
+    return () => {
+      delete root.dataset['nosy'];
+      if (!before) useHudHidden.getState().show();
+    };
+  }, [open]);
+}
+
 /** The question in flight, so a new one or Stop can cancel it. */
 let inFlight: { readonly controller: AbortController; stopped: boolean } | null = null;
 
-/** What the sheet says above an answer the engine could not finish. */
+/** The conversation so far, as text, for the engine (it keeps the last few). */
+function historyOf(turns: readonly NosyTurn[]): readonly NosyHistoryTurn[] {
+  return turns.map((turn) =>
+    turn.from === 'player'
+      ? { from: 'player', text: turn.text }
+      : { from: 'nosy', text: turn.answer.lines.join(' ') },
+  );
+}
+
+/** The line above an answer the engine could not finish, or null for silence. */
 function noteFor(reason: NosyFailure, stopped: boolean): string | null {
   if (stopped) return null;
-  if (reason === 'timeout') return COPILOT_UI.shortVersion;
-  if (reason === 'rate-limited') return COPILOT_UI.tooMany;
-  /* No key, no network: the local answer is the answer, said plainly. */
+  if (reason === 'timeout') return COPILOT_ENGINE_VOICE.slow;
+  if (reason === 'rate-limited') return COPILOT_ENGINE_VOICE.rateLimited;
+  /* No key, offline, or an answer that did not check out: the local answer, said plainly. */
   return null;
 }
 
-/** The last few exchanges, as text, for an engine that wants them. */
-function historyOf(turns: readonly NosyTurn[]): readonly NosyHistoryTurn[] {
-  const out: NosyHistoryTurn[] = [];
-  for (let i = 0; i + 1 < turns.length; i += 1) {
-    const asked = turns[i];
-    const said = turns[i + 1];
-    if (asked?.from === 'player' && said?.from === 'nosy') {
-      out.push({ question: asked.text, said: said.prose ?? said.answer.lines.join(' ') });
-    }
-  }
-  return out.slice(-COPILOT_TUNING.modelHistoryTurns);
-}
-
 /**
- * Asks through the one seam (`api.ts`) and records the turn. The knowledge
- * layer answers at once on this device; an engine, when one is plugged in,
- * streams prose first and its grounded answer last.
+ * Asks through the one seam (`api.ts`) and records the turn. With "Smarter
+ * answers" off the knowledge layer answers on this device; on, the engine
+ * streams its steps and checked lines, then its answer. Every stream ends
+ * with an answer, the local one whenever anything went wrong.
  */
 async function ask(question: string): Promise<void> {
   const text = question.trim().slice(0, COPILOT_TUNING.maxQuestionChars);
@@ -195,26 +237,36 @@ async function ask(question: string): Promise<void> {
   inFlight?.controller.abort();
   const mine = { controller: new AbortController(), stopped: false };
   inFlight = mine;
-  const timer = window.setTimeout(() => {
-    mine.controller.abort();
-  }, COPILOT_TUNING.modelTimeoutSeconds * 1000);
+  /* The engine gives up at its own timeout; a little more here covers the trip. */
+  const timer = window.setTimeout(
+    () => {
+      mine.controller.abort();
+    },
+    (COPILOT_ENGINE_TUNING.timeoutSeconds + 2) * 1000,
+  );
   const store = useNosy.getState();
-  store.setPending({ question: text, prose: '' });
-  let prose = '';
+  store.setPending({ question: text, phase: 'asking', lines: [] });
   try {
     const parts = askNosy(
-      { question: text, context: nosyContextNow(), history: historyOf(store.turns) },
+      {
+        question: text,
+        context: nosyContextNow(),
+        history: historyOf(store.turns),
+        playerId: nosyPlayerId(),
+      },
       mine.controller.signal,
     );
     for await (const part of parts) {
       if (inFlight !== mine) return;
-      if (part.kind === 'text') {
-        prose += part.delta;
-        useNosy.getState().setPending({ question: text, prose });
+      const pending = useNosy.getState().pending;
+      if (part.kind === 'working' && pending !== null) {
+        useNosy.getState().setPending({ ...pending, phase: part.phase });
+      } else if (part.kind === 'line' && pending !== null) {
+        useNosy.getState().setPending({ ...pending, lines: [...pending.lines, part.text] });
       } else if (part.kind === 'answer') {
-        useNosy.getState().add(text, part.answer, prose === '' ? null : prose);
+        useNosy.getState().add(text, part.answer, mine.stopped ? null : (part.notice ?? null));
       } else if (part.kind === 'failed') {
-        useNosy.getState().add(text, part.answer, null, noteFor(part.reason, mine.stopped));
+        useNosy.getState().add(text, part.answer, noteFor(part.reason, mine.stopped));
       }
     }
   } finally {
@@ -289,6 +341,14 @@ function NosySheet({
   const where = useNosySettings((s) => s.where);
   const [draft, setDraft] = useState('');
   const log = useRef<HTMLDivElement | null>(null);
+  const chipRow = useRef<HTMLDivElement | null>(null);
+  const [chipsMore, setChipsMore] = useState(false);
+  /* The row fades at its right edge while there are more chips to scroll to. */
+  const measureChips = useCallback((): void => {
+    const row = chipRow.current;
+    if (row === null) return;
+    setChipsMore(row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+  }, []);
 
   /* Chips and the place line are read when the sheet opens or a turn lands. */
   const { chips, placeLabel } = useMemo((): {
@@ -302,10 +362,30 @@ function NosySheet({
       placeLabel: whereLabel(context.placeId),
     };
   }, [open, turns.length, where]);
+  useEffect(() => {
+    const row = chipRow.current;
+    if (row === null) return;
+    const watch = new ResizeObserver(measureChips);
+    watch.observe(row);
+    return () => {
+      watch.disconnect();
+    };
+  }, [measureChips, mounted, view, chips]);
 
   useEffect(() => {
     const box = log.current;
-    if (box !== null) box.scrollTop = box.scrollHeight;
+    if (box === null) return;
+    /*
+     * The newest thing is read from its top: an answer longer than the
+     * sheet starts at its first line, not at its last card. A confirm card
+     * or a question still in flight sits at the bottom, so those go there.
+     */
+    const newest = box.querySelector<HTMLElement>('[data-testid="nosy-answer"]:last-of-type');
+    const atEnd = confirming !== null || pending !== null || newest === null;
+    box.scrollTo({
+      top: atEnd ? box.scrollHeight : Math.max(0, newest.offsetTop - 8),
+      behavior: 'smooth',
+    });
   }, [turns.length, confirming, pending]);
 
   if (!mounted) return null;
@@ -394,7 +474,12 @@ function NosySheet({
         </div>
       ) : (
         <>
-          <div className={styles.chips} data-testid="nosy-chips">
+          <div
+            className={cx(styles.chips, chipsMore && styles.chipsMore)}
+            ref={chipRow}
+            onScroll={measureChips}
+            data-testid="nosy-chips"
+          >
             {chips.map((chip) => (
               <button
                 key={chip.id}
@@ -427,15 +512,11 @@ function NosySheet({
                   data-kind={turn.answer.kind}
                 >
                   {turn.note === null ? null : <p className={styles.note}>{turn.note}</p>}
-                  {turn.prose === null ? (
-                    turn.answer.lines.map((line, index) => (
-                      <p key={index} className={styles.line}>
-                        {line}
-                      </p>
-                    ))
-                  ) : (
-                    <p className={styles.line}>{turn.prose}</p>
-                  )}
+                  {turn.answer.lines.map((line, index) => (
+                    <p key={index} className={styles.line}>
+                      {line}
+                    </p>
+                  ))}
                   {turn.answer.cards.map((card, index) => (
                     <NosyCard
                       key={index}
@@ -455,17 +536,23 @@ function NosySheet({
                   {pending.question}
                 </p>
                 <div className={styles.answer} data-testid="nosy-pending">
-                  {pending.prose === '' ? (
+                  {pending.lines.length === 0 ? (
                     <p className={styles.working} role="status">
                       <span className={styles.strokes} aria-hidden="true">
                         <span />
                         <span />
                         <span />
                       </span>
-                      <span className={styles.workingText}>{COPILOT_UI.thinking}</span>
+                      <span className={styles.workingText}>
+                        {pending.phase === 'looking' ? COPILOT_UI.looking : COPILOT_UI.thinking}
+                      </span>
                     </p>
                   ) : (
-                    <p className={styles.line}>{pending.prose}</p>
+                    pending.lines.map((line, index) => (
+                      <p key={index} className={styles.line}>
+                        {line}
+                      </p>
+                    ))
                   )}
                 </div>
               </>

@@ -8,7 +8,13 @@
  * registry of its own.
  */
 
-import { SEED_PLACES, purposeOfPlace, type PlacePurposeId } from '@roomate/content';
+import {
+  SEED_PLACES,
+  VENUES,
+  brandForVenue,
+  purposeOfPlace,
+  type PlacePurposeId,
+} from '@roomate/content';
 import { buildRegistry, defaultRegistryInput, type Registry } from '../navigation/registry.js';
 
 export type PlaceOpenness = 'open' | 'closed' | 'listed';
@@ -23,6 +29,27 @@ export interface CopilotPlace {
   readonly purpose: PlacePurposeId;
   /** The id of the place this one sits in, when it has one. */
   readonly parentId?: string;
+  /** Opening hours in minutes of the day, from the venue; absent: never shuts. */
+  readonly hours?: { readonly opens: number; readonly closes: number };
+  /** The brand trading here, from the brand bible, when one does. */
+  readonly brandId?: string;
+  /**
+   * Other words a player uses for it ("airport" for Riverside International),
+   * from the registry's own keywords. Matched only when a question asks for
+   * one place by a name that is not a name.
+   */
+  readonly keywords?: readonly string[];
+}
+
+/** The venue's hours and its brand, for a place. */
+function tradeAt(placeId: string): Pick<CopilotPlace, 'hours' | 'brandId'> {
+  const venue = VENUES.find((v) => v.place === placeId);
+  if (venue === undefined) return {};
+  const brand = brandForVenue(venue.id);
+  return {
+    hours: { opens: venue.hours.opens, closes: venue.hours.closes },
+    ...(brand === undefined ? {} : { brandId: brand.id }),
+  };
 }
 
 export interface PlaceSource {
@@ -81,6 +108,8 @@ export function placeSourceFromRegistry(registry: Registry): PlaceSource {
           purpose:
             record.purpose === 'transport' ? purposeOfPlace({ id: record.place }) : record.purpose,
           ...(parentId === undefined ? {} : { parentId }),
+          ...tradeAt(record.place),
+          ...(record.keywords.length === 0 ? {} : { keywords: record.keywords }),
         };
       }),
   );
@@ -106,6 +135,7 @@ export const seedPlaceSource: PlaceSource = placeSourceOf(
       status: place.status,
       purpose: purposeOfPlace({ id: place.id, venueKind: place.venue?.kind }),
       ...(parentId === undefined ? {} : { parentId }),
+      ...tradeAt(place.id),
     };
   }),
 );

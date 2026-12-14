@@ -20,15 +20,16 @@ export const COPILOT_UI = {
   send: 'Ask',
   you: 'You',
   thinking: 'Asking around…',
+  looking: 'Looking it up…',
   stop: 'Stop',
-  shortVersion: 'Here is the short version.',
-  tooMany: 'That is a lot of questions. Give me a minute.',
 
   /* Cards. */
   touch: 'Touch',
   keys: 'Keys',
   youAreHere: 'You are here',
   notOpenYet: 'Not open yet',
+  openTill: (time: string): string => `Open till ${time}`,
+  opensAt: (time: string): string => `Opens ${time}`,
   pays: (coins: string): string => `${coins} Coins`,
   hours: (opens: string, closes: string): string => `${opens} to ${closes}`,
   anyTime: 'Any time',
@@ -52,6 +53,9 @@ export const COPILOT_UI = {
   /* Privacy. */
   privacyTitle: 'What Nosy can see',
   privacyLine: 'Nosy answers on this device. Nothing you ask leaves it.',
+  privacyLineSmarter: 'Your question, and only what you allow here, goes to our server.',
+  smarter: 'Smarter answers',
+  smarterLine: 'Nosy words its answers better. Your question leaves this device.',
   hints: 'Hints',
   hintsLine: 'A quiet tip beside the key, now and then.',
   shareWhere: 'Where I am',

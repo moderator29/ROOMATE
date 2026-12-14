@@ -39,6 +39,9 @@ export * from './types.js';
 export * from './lift.js';
 export * from './neighbours.js';
 export * from './block.js';
+export * from './kit.js';
+export * from './vertical.js';
+export * from './designs/index.js';
 export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 
 /** The interior standing at a place, if the place has one built. */

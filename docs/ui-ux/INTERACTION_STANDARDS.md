@@ -38,7 +38,7 @@ wherever the thumb lands inside it, so the player never has to look down.
 The radial wheel is anchored above the right thumb, not at the centre of the
 screen, per VISION section 7.
 
-**Current failure.** In `docs/screens/hud/phone.png` and `phone-small.png`
+**Current failure.** In `docs/screens/hud/phone.jpg` and `phone-small.png`
 the Current Quest card overlaps the gold radial centre button, and at 360px
 it also overlaps a speech panel that is clipped off the left edge. Both
 corner boxes are clear, so the joystick and action button are safe, but the

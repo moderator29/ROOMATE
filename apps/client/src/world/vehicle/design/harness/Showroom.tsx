@@ -48,6 +48,7 @@ import {
 import { buildVehicle, type BuiltVehicle } from '../build.ts';
 import { setVehicleLamps } from '../lights.ts';
 import { IdentitySheet } from './IdentitySheet.tsx';
+import { TrafficStreet } from './TrafficStreet.tsx';
 import type { Detail } from '../materials.ts';
 import { asphalt, facade } from './backdrop.ts';
 import { type Angle, type Lamps, type Light, readQuery, type ShowroomQuery } from './query.ts';
@@ -234,6 +235,17 @@ function CameraRig({
       from = new Vector3(width * 0.55 + 3, 2.2, 7.5);
       to = new Vector3(0, 0.6, 0);
       fov = 38;
+    } else if (query.view === 'street') {
+      // Low behind the traffic, as the rainy-downtown reference; `kerb` walks the parked row.
+      if (query.angle === 'side') {
+        from = new Vector3(3.4, 1.5, -1);
+        to = new Vector3(5.7, 0.8, 30);
+        fov = 30;
+      } else {
+        from = new Vector3(0.4, 1.5, -6);
+        to = new Vector3(0, 1.1, 40);
+        fov = 48;
+      }
     } else if (query.view === 'identity') {
       from = new Vector3(0, 1.9, 12.5);
       to = new Vector3(0, 1.75, 0);
@@ -281,7 +293,7 @@ function Bloom({ on }: { on: boolean }): null {
   return null;
 }
 
-function Stage({ light }: { light: Light }): ReactElement {
+function Stage({ light, road }: { light: Light; road: boolean }): ReactElement {
   const { scene } = useThree();
   const sky = SKY[light];
   useLayoutEffect(() => {
@@ -423,7 +435,8 @@ function Stage({ light }: { light: Light }): ReactElement {
           </>
         )}
       </Environment>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      {/* Under Lane 21's road the showroom floor drops out of the way. */}
+      <mesh rotation-x={-Math.PI / 2} position-y={road ? -0.05 : 0} receiveShadow>
         <planeGeometry args={[160, 160]} />
         {light === 'day' ? (
           <meshStandardMaterial map={ground} color="#8d9094" roughness={0.92} />
@@ -445,8 +458,8 @@ function Stage({ light }: { light: Light }): ReactElement {
           />
         )}
       </mesh>
-      <LaneMarks />
-      <Kerbs />
+      {!road && <LaneMarks />}
+      {!road && <Kerbs />}
       {[-1, 1].map((side) =>
         [-3, -2, -1, 0, 1, 2, 3].map((i) => {
           const h = 22 + ((i * 7 + side * 5 + 40) % 5) * 9;
@@ -685,6 +698,16 @@ export function Showroom(): ReactElement {
         />,
       );
     });
+  } else if (query.view === 'street') {
+    const state = lampState(query.lamps, query.light);
+    cars.push(
+      <TrafficStreet
+        key="street"
+        lamps={{ lights: state.lights, brake: state.brake }}
+        night={query.light !== 'day'}
+        wet={query.light === 'wet'}
+      />,
+    );
   } else if (query.view === 'identity') {
     cars.push(<IdentitySheet key="identity" lamps={lampState(query.lamps, query.light)} />);
   } else if (query.view === 'lods') {
@@ -722,7 +745,7 @@ export function Showroom(): ReactElement {
         gl={{ antialias: true, preserveDrawingBuffer: true }}
         camera={{ fov: 34, position: [4, 1.2, 4.4] }}
       >
-        <Stage light={query.light} />
+        <Stage light={query.light} road={query.view === 'street'} />
         {cars}
         <CameraRig query={query} design={design} />
         <Bloom on={query.light !== 'day'} />
@@ -756,10 +779,18 @@ export function Showroom(): ReactElement {
         }}
       >
         <div style={{ fontWeight: 700 }}>
-          {query.view === 'identity' ? 'Every maker, one kit' : `${makerName} ${design.name}`}
+          {query.view === 'identity'
+            ? 'Every maker, one kit'
+            : query.view === 'street'
+              ? 'Traffic, middle and far distance'
+              : `${makerName} ${design.name}`}
         </div>
         <div style={{ opacity: 0.75 }}>
-          {query.view === 'identity' ? 'Fronts above, rears below.' : design.blurb}
+          {query.view === 'identity'
+            ? 'Fronts above, rears below.'
+            : query.view === 'street'
+              ? 'A test street: parked rows in bays, one lane each way.'
+              : design.blurb}
         </div>
         {stats !== null && (
           <div style={{ opacity: 0.6, fontSize: '14px' }}>

@@ -3,7 +3,7 @@
  * the game build (`vite.config.ts` lists only the game's pages).
  *
  * Query parameters:
- * - `view`: `junction` (default), `crossing`, `residential`;
+ * - `view`: `junction` (default), `crossing`, `residential`, `estate`;
  * - `hour`: 0 to 24, the sun and the lamps follow it;
  * - `wet=1`: a soaked street, as after heavy rain;
  * - `cam=top`: an overhead look at the layout instead of the street camera.
@@ -25,6 +25,7 @@ import {
 } from 'three';
 import { STREETLIGHT } from '@roomate/content';
 import { createGradientEnvironment } from '../../../scene/lighting/gradientEnvironment.ts';
+import { GateBarriers, RoadFixtures } from '../RoadFixtures.tsx';
 import { RoadKit, useRoadLayout, useRoadLights } from '../RoadKit.tsx';
 import { roadTextureBytes } from '../roadMaterials.ts';
 import { Streetlights, roadLightsOf } from '../Streetlights.tsx';
@@ -55,7 +56,7 @@ function readParams(): Params {
   const view = q.get('view');
   const hour = Number(q.get('hour') ?? '13');
   return {
-    view: view === 'crossing' || view === 'residential' ? view : 'junction',
+    view: view === 'crossing' || view === 'residential' || view === 'estate' ? view : 'junction',
     hour: Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 13,
     wet: q.get('wet') === '1',
     top: q.get('cam') === 'top',
@@ -228,12 +229,13 @@ function Scene({ params }: { readonly params: Params }): React.JSX.Element {
       <Lighting hour={params.hour} wet={params.wet} focus={scene.camera.look} />
       <RoadKit layout={layout} wetness={params.wet ? 1 : 0} />
       <Streetlights spots={spots} on={sky.night} />
+      <RoadFixtures fixtures={layout.fixtures} />
+      <GateBarriers gates={layout.gates} />
       <HarnessContext
         layout={layout}
         massing={scene.massing}
         lawns={scene.lawns}
-        night={sky.night}
-        residential={params.view === 'residential'}
+        residential={params.view === 'residential' || params.view === 'estate'}
       />
       <Stats />
     </>

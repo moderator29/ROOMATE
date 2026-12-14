@@ -33,20 +33,20 @@ test('the way in, at this size', async ({ page }, info) => {
   await expect(page.getByTestId('profile-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('account-panel')).toBeVisible();
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `docs/screens/account/den-guest-${size}.png` });
+  await page.screenshot({ path: `docs/screens/account/den-guest-${size}.jpg` });
 
   await page.getByTestId('account-open').click();
   await expect(page.getByTestId('account-card')).toBeVisible();
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `docs/screens/account/signin-${size}.png` });
+  await page.screenshot({ path: `docs/screens/account/signin-${size}.jpg` });
 
   await page.getByTestId('account-switch').click();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `docs/screens/account/signup-${size}.png` });
+  await page.screenshot({ path: `docs/screens/account/signup-${size}.jpg` });
 
   await page.getByTestId('account-forgot').click();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `docs/screens/account/forgot-${size}.png` });
+  await page.screenshot({ path: `docs/screens/account/forgot-${size}.jpg` });
 
   info.annotations.push({ type: 'frame', description: size });
 });

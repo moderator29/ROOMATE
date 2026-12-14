@@ -94,6 +94,7 @@ const SLOTS = new Set<string>([
   'screen',
   'badgeLit',
   'badgeInlay',
+  'sign',
 ]);
 
 const isSlot = (name: string): name is Slot => SLOTS.has(name);

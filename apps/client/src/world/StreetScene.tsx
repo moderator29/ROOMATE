@@ -403,7 +403,7 @@ export function StreetScene({
         {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of
-        `docs/screens/lane2/street-390x844.png`. One disc under the feet,
+        `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
         <GroundShadow atRef={viewer} />

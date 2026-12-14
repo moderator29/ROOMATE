@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Info, Music, Speaker, Volume2 } from '../ui/icons/index.ts';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
+import { Camera, Gamepad2, Hand, Info, MessageCircle, MonitorSmartphone, Music, Speaker, SunMedium, Trees, Volume2 } from '../ui/icons/index.ts';
 import {
   Button,
   Modal,
   Panel,
-  Screen,
   SegmentedControl,
   Toggle,
   Slider,
@@ -24,7 +24,6 @@ import {
 } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
-import { SubHeader } from './SubHeader.tsx';
 import styles from './SettingsScreen.module.css';
 
 const QUALITY_LABEL: Record<GraphicsQuality, string> = {
@@ -64,6 +63,45 @@ const CAMERA_HINT: Record<CameraViewId, string> = {
   closeIn: t('settings.camera.closeIn.hint'),
 };
 
+type SectionId = 'screen' | 'camera' | 'sound' | 'display' | 'feel' | 'controls' | 'about';
+
+interface Section {
+  readonly id: SectionId;
+  readonly label: string;
+  readonly icon: React.JSX.Element;
+}
+
+/** The seven categories, in the order a player reaches for them. */
+const SECTIONS: readonly Section[] = [
+  {
+    id: 'screen',
+    label: t('settings.screen.heading'),
+    icon: <MonitorSmartphone size={18} aria-hidden="true" />,
+  },
+  {
+    id: 'camera',
+    label: t('settings.camera.heading'),
+    icon: <Camera size={18} aria-hidden="true" />,
+  },
+  {
+    id: 'sound',
+    label: t('settings.sound.heading'),
+    icon: <Volume2 size={18} aria-hidden="true" />,
+  },
+  {
+    id: 'display',
+    label: t('settings.display.heading'),
+    icon: <SunMedium size={18} aria-hidden="true" />,
+  },
+  { id: 'feel', label: t('settings.feel.heading'), icon: <Hand size={18} aria-hidden="true" /> },
+  {
+    id: 'controls',
+    label: t('settings.coach.heading'),
+    icon: <Gamepad2 size={18} aria-hidden="true" />,
+  },
+  { id: 'about', label: t('settings.about.heading'), icon: <Info size={18} aria-hidden="true" /> },
+];
+
 /**
  * Every setting the game has, in five groups, written to localStorage the
  * moment it changes and acted on at once: the volumes drive the sound bus,
@@ -81,295 +119,364 @@ export function SettingsScreen(): React.JSX.Element {
   const pushToast = useToasts((s) => s.push);
   const [confirming, setConfirming] = useState(false);
   const [about, setAbout] = useState(false);
+  const [section, setSection] = useState<SectionId>('screen');
   const vibration = hapticsSupported();
 
   /**
-   * A slider is only believable if you can hear what it did — but a control
-   * makes no sound (the founder, 9 December). So nothing plays while the
-   * thumb moves; when it is let go, one world sample (a knock at the door)
-   * plays at the level it settled on. Never the coin: a money sound means
-   * money moved. Coordinator ruling, 14 December (`docs/DECISIONS.md`).
+   * A slider is only believable if you can hear what it did.
+   *
+   * A game sound rather than an interface one: since 9 December the
+   * interface makes no sound of its own, so the preview borrows the coin —
+   * short, friendly, and on the effects channel the slider is setting.
    */
   const preview = (): void => {
     void unlockAudio().then(() => {
-      playSound('knock');
+      playSound('coin');
     });
   };
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('settings.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="settings-screen"
-      header={
-        <SubHeader
-          title={t('settings.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
-      <div className={styles.columns}>
+      <div className={styles.layout}>
         {/*
-         * How you hold it, and what the camera does. Both change the live
-         * game the moment they are picked: the orientation choice decides
-         * whether a phone held upright is asked to turn, and the camera
-         * view is read every frame by the rig.
+         * The categories down the left edge, the chosen one's controls on
+         * the right: the way a console game's options screen reads, and the
+         * only way seven groups fit 390 pixels of height without a scroll
+         * through all of them.
          */}
-        <Panel title={t('settings.screen.heading')}>
-          <div className={styles.group}>
-            <span className={styles.label}>{t('settings.orientation.label')}</span>
-            <div className={styles.segments}>
-              <SegmentedControl
-                label={t('settings.orientation.label')}
-                options={ORIENTATIONS.map((how) => ({ id: how, label: ORIENTATION_LABEL[how] }))}
-                value={settings.orientation}
-                onChange={(how) => {
-                  setSetting('orientation', how);
-                }}
-                block
-                testId="orientation-control"
-              />
-            </div>
-            <p className={styles.note}>{t('settings.orientation.note')}</p>
-          </div>
-        </Panel>
-
-        <Panel title={t('settings.camera.heading')}>
-          <div className={styles.group}>
-            <span className={styles.label}>{t('settings.camera.label')}</span>
-            <div className={styles.segments}>
-              <SegmentedControl
-                label={t('settings.camera.label')}
-                options={CAMERA_VIEW_ORDER.map((view) => ({
-                  id: view,
-                  label: CAMERA_LABEL[view],
-                }))}
-                value={settings.cameraView}
-                onChange={(view) => {
-                  setSetting('cameraView', view);
-                }}
-                block
-                testId="camera-view-control"
-              />
-            </div>
-            {/* What the chosen view does, in one line that changes with it. */}
-            <p className={styles.note} data-testid="camera-view-hint">
-              {CAMERA_HINT[settings.cameraView]}
-            </p>
-            <p className={styles.note}>{t('settings.camera.note')}</p>
-          </div>
-        </Panel>
-      </div>
-
-      <div className={styles.columns}>
-        <Panel title={t('settings.sound.heading')}>
-          <div className={styles.group}>
-            <Slider
-              label={t('settings.audio.master')}
-              icon={<Speaker size={18} strokeWidth={2.4} />}
-              value={settings.masterVolume}
-              disabled={settings.muted}
-              onChange={(value) => {
-                setSetting('masterVolume', value);
-              }}
-              onRelease={preview}
-              testId="master-volume"
-            />
-            <Slider
-              label={t('settings.sound.effects')}
-              icon={<Volume2 size={18} strokeWidth={2.4} />}
-              value={settings.soundVolume}
-              disabled={settings.muted}
-              onChange={(value) => {
-                setSetting('soundVolume', value);
-              }}
-              onRelease={preview}
-              testId="sound-volume"
-            />
-            <Slider
-              label={t('settings.sound.music')}
-              icon={<Music size={18} strokeWidth={2.4} />}
-              value={settings.musicVolume}
-              disabled={settings.muted}
-              onChange={(value) => {
-                setSetting('musicVolume', value);
-              }}
-              testId="music-volume"
-            />
-            <div className={styles.divider} />
-            <Toggle
-              label={t('settings.sound.mute')}
-              hint={t('settings.sound.mute.hint')}
-              checked={settings.muted}
-              onChange={(value) => {
-                setSetting('muted', value);
-              }}
-              testId="mute-toggle"
-            />
-            <p className={styles.note}>{t('settings.audio.note')}</p>
-          </div>
-        </Panel>
-
-        <Panel title={t('settings.display.heading')}>
-          <div className={styles.group}>
-            <span className={styles.label}>{t('settings.quality.label')}</span>
-            <div className={styles.segments}>
-              <SegmentedControl
-                label={t('settings.quality.label')}
-                options={GRAPHICS_QUALITIES.map((quality) => ({
-                  id: quality,
-                  label: QUALITY_LABEL[quality],
-                }))}
-                value={settings.quality}
-                onChange={(quality) => {
-                  setSetting('quality', quality);
-                }}
-                block
-                testId="quality-control"
-              />
-            </div>
-            <p className={styles.note}>{t('settings.picture.note')}</p>
-            <div className={styles.divider} />
-            <span className={styles.label}>{t('settings.text.heading')}</span>
-            <div className={styles.segments}>
-              <SegmentedControl
-                label={t('settings.text.heading')}
-                options={TEXT_SIZES.map((size) => ({ id: size, label: TEXT_LABEL[size] }))}
-                value={settings.textSize}
-                onChange={(size) => {
-                  setSetting('textSize', size);
-                }}
-                block
-                testId="text-size-control"
-              />
-            </div>
-            <p className={styles.note}>{t('settings.text.note')}</p>
-            <div className={styles.divider} />
-            <Toggle
-              label={t('settings.contrast.label')}
-              hint={t('settings.contrast.hint')}
-              checked={settings.highContrast}
-              onChange={(value) => {
-                setSetting('highContrast', value);
-              }}
-              testId="contrast-toggle"
-            />
-            <Toggle
-              label={t('settings.motion.label')}
-              hint={t('settings.motion.hint')}
-              checked={settings.reducedMotion}
-              onChange={(value) => {
-                setSetting('reducedMotion', value);
-              }}
-              testId="reduced-motion-toggle"
-            />
-          </div>
-        </Panel>
-      </div>
-
-      <div className={styles.columns}>
-        <Panel title={t('settings.feel.heading')}>
-          <div className={styles.group}>
-            <span className={styles.label}>{t('settings.stick.heading')}</span>
-            <div className={styles.segments}>
-              <SegmentedControl
-                label={t('settings.stick.heading')}
-                options={[
-                  { id: 'left', label: t('settings.stick.left') },
-                  { id: 'right', label: t('settings.stick.right') },
-                ]}
-                value={settings.stickSide}
-                onChange={(stickSide) => {
-                  setSetting('stickSide', stickSide);
-                }}
-                block
-                testId="stick-side-control"
-              />
-            </div>
-            <p className={styles.note}>{t('settings.stick.note')}</p>
-            <div className={styles.divider} />
-            <Toggle
-              label={t('settings.haptics.label')}
-              hint={vibration ? t('settings.haptics.hint') : t('settings.haptics.unsupported')}
-              checked={settings.haptics && vibration}
-              disabled={!vibration}
-              onChange={(value) => {
-                setSetting('haptics', value);
-                if (value) feedback('confirm');
-              }}
-              testId="haptics-toggle"
-            />
-          </div>
-        </Panel>
-
-        <Panel title={t('settings.coach.heading')}>
-          <p className={styles.note}>{t('settings.coach.note')}</p>
-          <div className={styles.danger}>
-            <Button
-              variant="secondary"
+        <nav className={styles.nav} aria-label={t('settings.title')}>
+          {SECTIONS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={styles.tab}
+              aria-current={section === item.id ? 'page' : undefined}
               onClick={() => {
-                setCoached(false);
-                pushToast(t('settings.coach.toast'));
+                setSection(item.id);
               }}
-              testId="replay-tips-button"
+              data-testid={`settings-tab-${item.id}`}
             >
-              {t('settings.coach.action')}
-            </Button>
-          </div>
-        </Panel>
-
-        <Panel title={t('settings.tour.heading')}>
-          <p className={styles.note}>{t('settings.tour.note')}</p>
-          <div className={styles.danger}>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                resetWelcome();
-                pushToast(t('welcome.replay.toast'));
-              }}
-              testId="replay-tour-button"
-            >
-              {t('welcome.replay')}
-            </Button>
-          </div>
-        </Panel>
+              {item.icon}
+              <span className={styles.tabLabel}>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className={styles.pane}>
+          {section === 'screen' ? (
+            <div className={styles.section} key="screen">
+              <Panel title={t('settings.screen.heading')}>
+                <div className={styles.group}>
+                  <span className={styles.label}>{t('settings.orientation.label')}</span>
+                  <div className={styles.segments}>
+                    <SegmentedControl
+                      label={t('settings.orientation.label')}
+                      options={ORIENTATIONS.map((how) => ({
+                        id: how,
+                        label: ORIENTATION_LABEL[how],
+                      }))}
+                      value={settings.orientation}
+                      onChange={(how) => {
+                        setSetting('orientation', how);
+                      }}
+                      block
+                      testId="orientation-control"
+                    />
+                  </div>
+                  <p className={styles.note}>{t('settings.orientation.note')}</p>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'camera' ? (
+            <div className={styles.section} key="camera">
+              <Panel title={t('settings.camera.heading')}>
+                <div className={styles.group}>
+                  <span className={styles.label}>{t('settings.camera.label')}</span>
+                  <div className={styles.segments}>
+                    <SegmentedControl
+                      label={t('settings.camera.label')}
+                      options={CAMERA_VIEW_ORDER.map((view) => ({
+                        id: view,
+                        label: CAMERA_LABEL[view],
+                      }))}
+                      value={settings.cameraView}
+                      onChange={(view) => {
+                        setSetting('cameraView', view);
+                      }}
+                      block
+                      testId="camera-view-control"
+                    />
+                  </div>
+                  {/* What the chosen view does, in one line that changes with it. */}
+                  <p className={styles.note} data-testid="camera-view-hint">
+                    {CAMERA_HINT[settings.cameraView]}
+                  </p>
+                  <p className={styles.note}>{t('settings.camera.note')}</p>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'sound' ? (
+            <div className={styles.section} key="sound">
+              <Panel title={t('settings.sound.heading')}>
+                <div className={styles.group}>
+                  <Slider
+                    label={t('settings.audio.master')}
+                    icon={<Speaker size={18} strokeWidth={2.4} />}
+                    value={settings.masterVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('masterVolume', value);
+                      preview();
+                    }}
+                    testId="master-volume"
+                  />
+                  <Slider
+                    label={t('settings.sound.effects')}
+                    icon={<Volume2 size={18} strokeWidth={2.4} />}
+                    value={settings.soundVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('soundVolume', value);
+                      preview();
+                    }}
+                    testId="sound-volume"
+                  />
+                  <Slider
+                    label={t('settings.sound.music')}
+                    icon={<Music size={18} strokeWidth={2.4} />}
+                    value={settings.musicVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('musicVolume', value);
+                    }}
+                    testId="music-volume"
+                  />
+                  <Slider
+                    label={t('settings.sound.ambience')}
+                    icon={<Trees size={18} aria-hidden="true" />}
+                    value={settings.ambienceVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('ambienceVolume', value);
+                    }}
+                    testId="ambience-volume"
+                  />
+                  <Slider
+                    label={t('settings.sound.voice')}
+                    icon={<MessageCircle size={18} aria-hidden="true" />}
+                    value={settings.voiceVolume}
+                    disabled={settings.muted}
+                    onChange={(value) => {
+                      setSetting('voiceVolume', value);
+                    }}
+                    testId="voice-volume"
+                  />
+                  <div className={styles.divider} />
+                  <Toggle
+                    label={t('settings.sound.mute')}
+                    hint={t('settings.sound.mute.hint')}
+                    checked={settings.muted}
+                    onChange={(value) => {
+                      setSetting('muted', value);
+                    }}
+                    testId="mute-toggle"
+                  />
+                  <div className={styles.row}>
+                    <Button
+                      variant="secondary"
+                      size="s"
+                      feedback="none"
+                      disabled={settings.muted}
+                      onClick={preview}
+                      testId="sound-preview"
+                    >
+                      {t('settings.audio.preview')}
+                    </Button>
+                  </div>
+                  <p className={styles.note}>{t('settings.audio.note')}</p>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'display' ? (
+            <div className={styles.section} key="display">
+              <Panel title={t('settings.display.heading')}>
+                <div className={styles.group}>
+                  <span className={styles.label}>{t('settings.quality.label')}</span>
+                  <div className={styles.segments}>
+                    <SegmentedControl
+                      label={t('settings.quality.label')}
+                      options={GRAPHICS_QUALITIES.map((quality) => ({
+                        id: quality,
+                        label: QUALITY_LABEL[quality],
+                      }))}
+                      value={settings.quality}
+                      onChange={(quality) => {
+                        setSetting('quality', quality);
+                      }}
+                      block
+                      testId="quality-control"
+                    />
+                  </div>
+                  <p className={styles.note}>{t('settings.picture.note')}</p>
+                  <div className={styles.divider} />
+                  <span className={styles.label}>{t('settings.text.heading')}</span>
+                  <div className={styles.segments}>
+                    <SegmentedControl
+                      label={t('settings.text.heading')}
+                      options={TEXT_SIZES.map((size) => ({ id: size, label: TEXT_LABEL[size] }))}
+                      value={settings.textSize}
+                      onChange={(size) => {
+                        setSetting('textSize', size);
+                      }}
+                      block
+                      testId="text-size-control"
+                    />
+                  </div>
+                  <p className={styles.note}>{t('settings.text.note')}</p>
+                  <div className={styles.divider} />
+                  <Toggle
+                    label={t('settings.contrast.label')}
+                    hint={t('settings.contrast.hint')}
+                    checked={settings.highContrast}
+                    onChange={(value) => {
+                      setSetting('highContrast', value);
+                    }}
+                    testId="contrast-toggle"
+                  />
+                  <Toggle
+                    label={t('settings.motion.label')}
+                    hint={t('settings.motion.hint')}
+                    checked={settings.reducedMotion}
+                    onChange={(value) => {
+                      setSetting('reducedMotion', value);
+                    }}
+                    testId="reduced-motion-toggle"
+                  />
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'feel' ? (
+            <div className={styles.section} key="feel">
+              <Panel title={t('settings.feel.heading')}>
+                <div className={styles.group}>
+                  <span className={styles.label}>{t('settings.stick.heading')}</span>
+                  <div className={styles.segments}>
+                    <SegmentedControl
+                      label={t('settings.stick.heading')}
+                      options={[
+                        { id: 'left', label: t('settings.stick.left') },
+                        { id: 'right', label: t('settings.stick.right') },
+                      ]}
+                      value={settings.stickSide}
+                      onChange={(stickSide) => {
+                        setSetting('stickSide', stickSide);
+                      }}
+                      block
+                      testId="stick-side-control"
+                    />
+                  </div>
+                  <p className={styles.note}>{t('settings.stick.note')}</p>
+                  <div className={styles.divider} />
+                  <Toggle
+                    label={t('settings.haptics.label')}
+                    hint={
+                      vibration ? t('settings.haptics.hint') : t('settings.haptics.unsupported')
+                    }
+                    checked={settings.haptics && vibration}
+                    disabled={!vibration}
+                    onChange={(value) => {
+                      setSetting('haptics', value);
+                      if (value) feedback('confirm');
+                    }}
+                    testId="haptics-toggle"
+                  />
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'controls' ? (
+            <div className={styles.section} key="controls">
+              <Panel title={t('settings.coach.heading')}>
+                <p className={styles.note}>{t('settings.coach.note')}</p>
+                <div className={styles.danger}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setCoached(false);
+                      pushToast(t('settings.coach.toast'));
+                    }}
+                    testId="replay-tips-button"
+                  >
+                    {t('settings.coach.action')}
+                  </Button>
+                </div>
+              </Panel>
+              <Panel title={t('settings.tour.heading')}>
+                <p className={styles.note}>{t('settings.tour.note')}</p>
+                <div className={styles.danger}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      resetWelcome();
+                      pushToast(t('welcome.replay.toast'));
+                    }}
+                    testId="replay-tour-button"
+                  >
+                    {t('welcome.replay')}
+                  </Button>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+          {section === 'about' ? (
+            <div className={styles.section} key="about">
+              <Panel title={t('settings.about.heading')}>
+                <div className={styles.about}>
+                  <div className={styles.aboutText}>
+                    <span className={styles.label}>{t('settings.about.row.title')}</span>
+                    <span className={styles.note}>{t('settings.about.row.subtitle')}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    icon={<Info size={16} strokeWidth={2.6} />}
+                    onClick={() => {
+                      setAbout(true);
+                    }}
+                    testId="about-button"
+                  >
+                    {t('action.open')}
+                  </Button>
+                </div>
+              </Panel>
+              <Panel title={t('settings.reset.heading')}>
+                <p className={styles.note}>{t('settings.reset.note')}</p>
+                <div className={styles.danger}>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      setConfirming(true);
+                    }}
+                    testId="reset-button"
+                  >
+                    {t('settings.reset.action')}
+                  </Button>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+        </div>
       </div>
-
-      <Panel title={t('settings.about.heading')}>
-        <div className={styles.about}>
-          <div className={styles.aboutText}>
-            <span className={styles.label}>{t('settings.about.row.title')}</span>
-            <span className={styles.note}>{t('settings.about.row.subtitle')}</span>
-          </div>
-          <Button
-            variant="secondary"
-            size="s"
-            icon={<Info size={16} strokeWidth={2.6} />}
-            onClick={() => {
-              setAbout(true);
-            }}
-            testId="about-button"
-          >
-            {t('action.open')}
-          </Button>
-        </div>
-      </Panel>
-
-      <Panel title={t('settings.reset.heading')}>
-        <p className={styles.note}>{t('settings.reset.note')}</p>
-        <div className={styles.danger}>
-          <Button
-            variant="danger"
-            onClick={() => {
-              setConfirming(true);
-            }}
-            testId="reset-button"
-          >
-            {t('settings.reset.action')}
-          </Button>
-        </div>
-      </Panel>
 
       <Modal
         open={about}
@@ -441,6 +548,6 @@ export function SettingsScreen(): React.JSX.Element {
       >
         {t('settings.reset.confirm.body')}
       </Modal>
-    </Screen>
+    </ScreenSheet>
   );
 }

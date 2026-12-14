@@ -8,16 +8,16 @@ A modern city that looks like a high-end third-person city game, with our own ra
 
 ## What we match
 
-Study these before every scene. Each hand-back names the reference its screenshot sits beside.
+Study these before every scene. Board crops live in `docs/refs/benchmark/2026-12-14-high-gen/`, the others in `docs/refs/benchmark/2026-12-14-quality-bar/`. Districts and their kits: `docs/design/DISTRICT-KITS.md`. Lane 9's study per category: `docs/research/`. Each hand-back names the reference its screenshot sits beside.
 
-| Category (image 3, `ref-six-category-board.jpg`)                | Our references                                                             | Where it applies                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
-| City scale: broad, open, inhabited                              | `benchmark/2026-12-14-quality-bar/ref-skyline-boulevard.jpg`, video frames | Skyline from every street, the map, the opening   |
-| Street-level realism: detail, pedestrians, crossings, wet light | `ref-downtown-crossing.jpg`, video frames                                  | Every road and crossing                           |
-| Commercial district and public space                            | `ref-plaza-car.jpg`, `ref-plaza-signage.jpg`, `ref-plaza-bollards.jpg`     | Tower Quay, the plaza complex, the mall           |
-| Everyday neighbourhood streets                                  | `ref-residential-street.jpg`                                               | Mixed streets with homes and corner shops         |
-| Nightlife and restaurants                                       | `ref-night-corner-cafe.jpg`                                                | Restaurant rows, clubs, night lighting            |
-| Residential architecture                                        | **`benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`**           | **Every home. This is the ROOMATE architecture.** |
+| Category (image 3, `ref-six-category-board.jpg`)                | Our references                                                                                                    | Where it applies                                  |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| City scale: broad, open, inhabited                              | `high-gen/ref-board-city-scale.jpg`, `benchmark/2026-12-14-quality-bar/ref-skyline-boulevard.jpg`, video frames   | Skyline from every street, the map, the opening   |
+| Street-level realism: detail, pedestrians, crossings, wet light | `high-gen/ref-board-street-level.jpg`, `ref-downtown-crossing.jpg`, video frames                                  | Every road and crossing                           |
+| Commercial district and public space                            | `high-gen/ref-board-commercial-plaza.jpg`, `ref-plaza-car.jpg`, `ref-plaza-signage.jpg`, `ref-plaza-bollards.jpg` | Tower Quay, the plaza complex, the mall           |
+| Everyday neighbourhood streets                                  | `high-gen/ref-neighbourhood-evening.jpg` (warm evening, parked cars, hedges, mixed shops)                         | Mixed streets with homes and corner shops         |
+| Nightlife and restaurants                                       | `high-gen/ref-board-nightlife.jpg`, `ref-night-corner-cafe.jpg`                                                   | Restaurant rows, clubs, night lighting            |
+| Residential architecture                                        | **`benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`**                                                  | **Every home. This is the ROOMATE architecture.** |
 
 Our own and unchanged: the approved raccoons and their T-poses, barefoot by default, the humour, the game rules. **Never** another game's assets, names, logos or layouts. **Never** a real brand.
 

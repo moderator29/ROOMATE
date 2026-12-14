@@ -13,12 +13,7 @@ import { coins } from '../money.js';
 
 /** The six tiers the founder's brief names, cheapest first. */
 export type HomeTierId =
-  | 'studio'
-  | 'shared-flat'
-  | 'family-house'
-  | 'duplex'
-  | 'luxury-villa'
-  | 'penthouse';
+  'studio' | 'shared-flat' | 'family-house' | 'duplex' | 'luxury-villa' | 'penthouse';
 
 /** The ruled home classes (`HOMES.md` §4) a tier is made of. */
 export type HomeClassId =
@@ -127,7 +122,8 @@ export function homeTier(id: HomeTierId): HomeTier {
 }
 
 /** The five showcase settings of `docs/LANES.md`, "The residential showcase, first". */
-export type ShowcaseId = 'bungalow' | 'duplex-estate' | 'luxury-compound' | 'high-rise' | 'penthouse';
+export type ShowcaseId =
+  'bungalow' | 'duplex-estate' | 'luxury-compound' | 'high-rise' | 'penthouse';
 
 export interface ShowcaseHome {
   readonly id: ShowcaseId;

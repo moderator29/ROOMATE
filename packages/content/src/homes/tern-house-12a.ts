@@ -71,7 +71,14 @@ export const TERN_HOUSE_12A: InteriorDef = {
 
   rooms: [
     { id: 'balcony', name: 'Balcony', x: [0, 1.6], z: [0, 4], floor: 'tile', warmth: 'cool' },
-    { id: 'shower', name: 'Shower room', x: [0, 1.6], z: [4, DEPTH], floor: 'tile', warmth: 'cool' },
+    {
+      id: 'shower',
+      name: 'Shower room',
+      x: [0, 1.6],
+      z: [4, DEPTH],
+      floor: 'tile',
+      warmth: 'cool',
+    },
     { id: 'kitchen', name: 'Kitchen', x: [1.6, 5], z: [0, 2.4], floor: 'board' },
     { id: 'living', name: 'Living', x: [1.6, 5], z: [2.4, DEPTH], floor: 'board' },
     { id: 'sleep', name: 'Sleeping nook', x: [5, WIDTH], z: [0, 3.2], floor: 'board' },

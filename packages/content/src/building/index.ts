@@ -53,13 +53,10 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
-<<<<<<< HEAD
-  /* The showcase homes, Lane 26: `homes/places.ts`. */
-  ...HOME_INTERIORS,
-=======
   /* Riverside International, reached by cab. */
   [AIRPORT]: RIVERSIDE_INTL,
->>>>>>> 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_INTERIORS,
 };
 
 /**

@@ -49,7 +49,9 @@ describe('the price ladder', () => {
       expect(tier.priceMinor === null || Number.isInteger(tier.priceMinor)).toBe(true);
       expect(tier.areaM2[0]).toBeLessThanOrEqual(tier.areaM2[1]);
     }
-    const prices = HOME_TIERS.flatMap((tier) => (tier.priceMinor === null ? [] : [tier.priceMinor]));
+    const prices = HOME_TIERS.flatMap((tier) =>
+      tier.priceMinor === null ? [] : [tier.priceMinor],
+    );
     expect([...prices].sort((a, b) => a - b)).toEqual(prices);
   });
 

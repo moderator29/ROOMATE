@@ -13,6 +13,7 @@
 import type { InteriorDef } from '../apartment/types.js';
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
+import type { DestinationEntry } from '../destinations.js';
 import { TERN_12A_DOOR, TERN_HOUSE_12A } from './tern-house-12a.js';
 
 /** Facing north, in the radians the simulation uses: 0 is +Z. */
@@ -116,3 +117,28 @@ export const HOME_PORTALS: readonly PortalDef[] = [
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north' },
 };
+
+/**
+ * The map's registry rows (`destinations.ts`, Lane 15). Activities name only
+ * what works today: walking the home and the balcony. Sleeping and cooking
+ * join when a home's furniture is usable outside Flat 3B.
+ */
+export const HOME_DESTINATIONS: readonly DestinationEntry[] = [
+  {
+    place: TOWER_QUAY,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'towers', 'river', 'apartments'],
+  },
+  {
+    place: TERN_12A,
+    purpose: 'home',
+    prominence: 'local',
+    hours: 'always',
+    activities: ['Look round', 'Balcony over the river'],
+    keywords: ['home', 'studio', 'apartment', 'tower', 'balcony'],
+  },
+];

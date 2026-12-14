@@ -8,19 +8,19 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ## Lane 26 — Homes by price tier (Cloud C, owner: Lane 26; 14 December 2026, late night)
 
-| Item | Status | Evidence |
-| --- | --- | --- |
-| `docs/design/HOMES.md` Part A: the six tiers (rooms, size, furniture, materials, lighting, view, price) and the five-home showcase, ruled Part B kept | Implemented | `docs/design/HOMES.md` §A1–A5 |
-| `HOME_TIERS` and `SHOWCASE` in content, money in minor units | Tested | `packages/content/src/homes/tiers.ts`, `homes.test.ts` |
-| Showcase 1 of 5: high-rise apartment, Studio 12A, Tern House (Tower Quay) | Tested | `homes/tern-house-12a.ts`; `docs/screens/lane26/tern-house-12a-*` (12 shots, day, wide, night) beside `ref-interior-studio-balcony.jpg` |
-| Studio 12A reachable in the game from the Go sheet, entered at its door | Tested | `apps/client/src/world/home/goToHome.test.ts` |
-| Colliders, every room reachable, no void at four sizes | Tested | `packages/sim/src/world/homes.test.ts`, `tests/e2e/lane26-homes.spec.ts` |
-| Studio 12A in its own materials (pale oak, cream boucle, linen) | Blocked on Lane 7 | Data ready in `homes/styles.ts`; the kit paints every interior in Flat 3B's palette |
-| Sit, sleep, cook in Studio 12A | Blocked on Lane 3 / Lane 32 (W-07) | Rest anchors and standing spots are in the data; `localGame.ts` reads `FLAT_3B` only |
-| Tern House shell, lift lobby, facade | Blocked on Lane 10 | Stand-in: the kit surround at storey 12; the door says the lobby is not built |
-| Showcase 2: Tower Nine penthouse | Not started | Next |
-| Showcase 3–5: Larkhill bungalow, Larkhill duplex, The Crest | Not started | Queued |
-| Old look in my area: every home interior uses the kit's toy palette (red sofa, blue duvet, brown wood); sage curtains on every window | Needs improvement | Owner Lane 7 (kit), Lane 26 (styles) |
+| Item                                                                                                                                                  | Status                             | Evidence                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/design/HOMES.md` Part A: the six tiers (rooms, size, furniture, materials, lighting, view, price) and the five-home showcase, ruled Part B kept | Implemented                        | `docs/design/HOMES.md` §A1–A5                                                                                                           |
+| `HOME_TIERS` and `SHOWCASE` in content, money in minor units                                                                                          | Tested                             | `packages/content/src/homes/tiers.ts`, `homes.test.ts`                                                                                  |
+| Showcase 1 of 5: high-rise apartment, Studio 12A, Tern House (Tower Quay)                                                                             | Tested                             | `homes/tern-house-12a.ts`; `docs/screens/lane26/tern-house-12a-*` (12 shots, day, wide, night) beside `ref-interior-studio-balcony.jpg` |
+| Studio 12A reachable in the game from the Go sheet, entered at its door                                                                               | Tested                             | `apps/client/src/world/home/goToHome.test.ts`                                                                                           |
+| Colliders, every room reachable, no void at four sizes                                                                                                | Tested                             | `packages/sim/src/world/homes.test.ts`, `tests/e2e/lane26-homes.spec.ts`                                                                |
+| Studio 12A in its own materials (pale oak, cream boucle, linen)                                                                                       | Blocked on Lane 7                  | Data ready in `homes/styles.ts`; the kit paints every interior in Flat 3B's palette                                                     |
+| Sit, sleep, cook in Studio 12A                                                                                                                        | Blocked on Lane 3 / Lane 32 (W-07) | Rest anchors and standing spots are in the data; `localGame.ts` reads `FLAT_3B` only                                                    |
+| Tern House shell, lift lobby, facade                                                                                                                  | Blocked on Lane 10                 | Stand-in: the kit surround at storey 12; the door says the lobby is not built                                                           |
+| Showcase 2: Tower Nine penthouse                                                                                                                      | Not started                        | Next                                                                                                                                    |
+| Showcase 3–5: Larkhill bungalow, Larkhill duplex, The Crest                                                                                           | Not started                        | Queued                                                                                                                                  |
+| Old look in my area: every home interior uses the kit's toy palette (red sofa, blue duvet, brown wood); sage curtains on every window                 | Needs improvement                  | Owner Lane 7 (kit), Lane 26 (styles)                                                                                                    |
 
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 

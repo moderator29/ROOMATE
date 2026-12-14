@@ -47,14 +47,14 @@ units through `coins()`. A tier is made of the ruled classes of §4, so the
 two tables describe the same homes. Flat 3B's 1,200 a week is the shared
 flat, so the economy that runs today sits in the middle of the ladder.
 
-| Tier         | Classes (§4)                             | Size      | Bedrooms | Tenure | Weekly                   | To buy  |
-| ------------ | ---------------------------------------- | --------- | -------- | ------ | ------------------------ | ------- |
-| Studio       | `room`, `studio`, `flat-1`               | 18–42 m²  | 0–1      | Rent   | 600                      | —       |
-| Shared flat  | `flat-2`, `shared-house`                 | 60–110 m² | 2–4      | Rent   | 1,200                    | —       |
-| Family house | `starter`, `family`, `older`, `bungalow` | 90–160 m² | 2–4      | Rent   | 1,400                    | 180,000 |
-| Duplex       | `duplex`                                 | 150–210 m²| 3        | Own    | 750 upkeep               | 320,000 |
-| Luxury villa | `duplex-pool`, `gated`                   | 280–420 m²| 4–5      | Own    | 1,100 upkeep             | 750,000 |
-| Penthouse    | `penthouse`                              | 220–300 m²| 3        | Rent   | 3,000                    | —       |
+| Tier         | Classes (§4)                             | Size       | Bedrooms | Tenure | Weekly       | To buy  |
+| ------------ | ---------------------------------------- | ---------- | -------- | ------ | ------------ | ------- |
+| Studio       | `room`, `studio`, `flat-1`               | 18–42 m²   | 0–1      | Rent   | 600          | —       |
+| Shared flat  | `flat-2`, `shared-house`                 | 60–110 m²  | 2–4      | Rent   | 1,200        | —       |
+| Family house | `starter`, `family`, `older`, `bungalow` | 90–160 m²  | 2–4      | Rent   | 1,400        | 180,000 |
+| Duplex       | `duplex`                                 | 150–210 m² | 3        | Own    | 750 upkeep   | 320,000 |
+| Luxury villa | `duplex-pool`, `gated`                   | 280–420 m² | 4–5      | Own    | 1,100 upkeep | 750,000 |
+| Penthouse    | `penthouse`                              | 220–300 m² | 3        | Rent   | 3,000        | —       |
 
 ## A2. Each tier: rooms, furniture, materials, lighting, view
 
@@ -62,64 +62,64 @@ Every tier differs in plan, materials, light and what a raccoon does there,
 so no two read as one house restyled.
 
 **Studio.** One main room with a sleeping nook, a kitchen run, a shower
-room, and a balcony on the tower ones. *Furniture:* a deep two-seat sofa, a
+room, and a balcony on the tower ones. _Furniture:_ a deep two-seat sofa, a
 low table with a laptop, a book and a mug, a standing TV on a low unit, a
 double bed with one bedside lamp, a narrow wardrobe, a kitchen run (fridge,
 sink, two rings, kettle, fruit bowl, herbs), a table for two, a console with
 a key bowl, a coat stand, slippers, a shoe basket, a balcony chair and table.
-*Materials:* pale oak boards, warm white plaster, linen, stone pots, oak
-joinery. *Lighting:* daylight through one full-height glazed wall by day;
-three warm lamp pools at night (sofa, bed, kitchen). *View:* the city from
-the twelfth floor over the parapet. *Doing:* coffee on the balcony, the sofa,
+_Materials:_ pale oak boards, warm white plaster, linen, stone pots, oak
+joinery. _Lighting:_ daylight through one full-height glazed wall by day;
+three warm lamp pools at night (sofa, bed, kitchen). _View:_ the city from
+the twelfth floor over the parapet. _Doing:_ coffee on the balcony, the sofa,
 cooking for one, sleeping.
 
 **Shared flat.** A hall, a shared living room and kitchen, two to four
-bedrooms off a corridor, one or two bathrooms, a laundry corner. *Furniture:*
+bedrooms off a corridor, one or two bathrooms, a laundry corner. _Furniture:_
 a big sofa and a mismatched armchair, a long table with odd chairs, a rota
 on the fridge, five mugs on the drainer, a bed, desk and wardrobe per
-bedroom. *Materials:* worn boards, painted walls, tile in the wet rooms.
-*Lighting:* ceiling pendants, a desk lamp per room, fairy lights in one.
-*View:* the street and the block opposite. *Doing:* queueing for the
+bedroom. _Materials:_ worn boards, painted walls, tile in the wet rooms.
+_Lighting:_ ceiling pendants, a desk lamp per room, fairy lights in one.
+_View:_ the street and the block opposite. _Doing:_ queueing for the
 bathroom, arguing over the washing up, the sofa together.
 
 **Family house.** Hall, living, kitchen-diner, three bedrooms (one with
-bunk beds), two bathrooms, a utility room, a garden. *Furniture:* a corner
+bunk beds), two bathrooms, a utility room, a garden. _Furniture:_ a corner
 sofa, a big dining table for six, children's drawings on the fridge, a toy
-basket, a standing TV, a washing line outside. *Materials:* oak floors,
-cream walls, painted joinery, patterned rugs. *Lighting:* a pendant over the
-table, lamps in the living room, a porch light. *View:* the garden through
-a wide window, the street at the front. *Doing:* dinner round one table,
+basket, a standing TV, a washing line outside. _Materials:_ oak floors,
+cream walls, painted joinery, patterned rugs. _Lighting:_ a pendant over the
+table, lamps in the living room, a porch light. _View:_ the garden through
+a wide window, the street at the front. _Doing:_ dinner round one table,
 the garden, homework.
 
 **Duplex.** Two floors joined by a stair: open living, kitchen with an
-island, a study, three bedrooms, a balcony and a garage. *Furniture:* an
+island, a study, three bedrooms, a balcony and a garage. _Furniture:_ an
 L-sofa, an island with three stools, a wall TV over a floating unit, a desk
-with two screens in the study, a bike on the wall. *Materials:* light timber
+with two screens in the study, a bike on the wall. _Materials:_ light timber
 cladding and charcoal brick outside (the ROOMATE architecture), oak and
-black metal inside, glass balustrade on the stair. *Lighting:* recessed
-downlights, an island pendant run, LED under the wall units. *View:* the
-estate's green from the upstairs balcony. *Doing:* working from home, the
+black metal inside, glass balustrade on the stair. _Lighting:_ recessed
+downlights, an island pendant run, LED under the wall units. _View:_ the
+estate's green from the upstairs balcony. _Doing:_ working from home, the
 island breakfast, the garage.
 
 **Luxury villa.** Double-height living, a kitchen with a pantry, four or five
 bedroom suites with dressing rooms, a study, a gym corner, a garage for two,
-a pool terrace with loungers, a pergola, an outdoor shower. *Furniture:* a
+a pool terrace with loungers, a pergola, an outdoor shower. _Furniture:_ a
 long low sofa facing the pool, a dining table for ten, a bar cart, a
-chandelier, freestanding bath, loungers and a parasol. *Materials:* stone
+chandelier, freestanding bath, loungers and a parasol. _Materials:_ stone
 floor, travertine, walnut, brass, timber louvres, glass from floor to
-ceiling. *Lighting:* evening glow from inside (`ref-modern-villa-evening`),
-pool lights, path lights, uplit trees. *View:* the pool and the hill.
-*Doing:* swimming, the terrace at dusk, hosting.
+ceiling. _Lighting:_ evening glow from inside (`ref-modern-villa-evening`),
+pool lights, path lights, uplit trees. _View:_ the pool and the hill.
+_Doing:_ swimming, the terrace at dusk, hosting.
 
 **Penthouse.** One floor at the top of Tower Nine, a lift that opens into the
 hall, a double-height living room under a gallery, a kitchen with a stone
 island, three suites, a study, and a terrace with a plunge pool
-(`ref-penthouse-cutaway-pool`, `ref-tower-lobby-rooftop-pool`). *Furniture:*
+(`ref-penthouse-cutaway-pool`, `ref-tower-lobby-rooftop-pool`). _Furniture:_
 a modular sofa, an open stair of floating oak treads, a dining table for
-eight, a wine wall, a bed on a plinth, loungers by the pool. *Materials:*
+eight, a wine wall, a bed on a plinth, loungers by the pool. _Materials:_
 pale stone, white plaster, fluted oak, bronze screens, glass rails.
-*Lighting:* daylight from two sides; at night, cove light, the pool's own
-glow, the skyline. *View:* the whole city. *Doing:* the pool, the gallery,
+_Lighting:_ daylight from two sides; at night, cove light, the pool's own
+glow, the skyline. _View:_ the whole city. _Doing:_ the pool, the gallery,
 watching the skyline.
 
 ## A3. The residential showcase (built first)
@@ -130,13 +130,13 @@ built yet, the interior stands in the kit's surround (a building of the
 right height on a real street), and that stand-in is listed in each
 hand-back.
 
-| Showcase                       | District   | Tier         | Home                       | Interior          | State                         |
-| ------------------------------ | ---------- | ------------ | -------------------------- | ----------------- | ----------------------------- |
-| High-rise apartment development| Tower Quay | Studio       | Studio 12A, Tern House     | `tern-house-12a`  | **Built, playable**           |
-| Luxury penthouse               | Tower Quay | Penthouse    | Tower Nine penthouse       | —                 | Next                          |
-| Modern bungalow neighbourhood  | Larkhill   | Family house | Glasshouse (bungalow B)    | —                 | Queued                        |
-| Family duplex estate           | Larkhill   | Duplex       | A Larkhill duplex          | —                 | Queued                        |
-| Premium luxury compound        | Hillcrest  | Luxury villa | The Crest                  | —                 | Queued                        |
+| Showcase                        | District   | Tier         | Home                    | Interior         | State               |
+| ------------------------------- | ---------- | ------------ | ----------------------- | ---------------- | ------------------- |
+| High-rise apartment development | Tower Quay | Studio       | Studio 12A, Tern House  | `tern-house-12a` | **Built, playable** |
+| Luxury penthouse                | Tower Quay | Penthouse    | Tower Nine penthouse    | —                | Next                |
+| Modern bungalow neighbourhood   | Larkhill   | Family house | Glasshouse (bungalow B) | —                | Queued              |
+| Family duplex estate            | Larkhill   | Duplex       | A Larkhill duplex       | —                | Queued              |
+| Premium luxury compound         | Hillcrest  | Luxury villa | The Crest               | —                | Queued              |
 
 ## A4. Studio 12A, Tern House: what is built
 

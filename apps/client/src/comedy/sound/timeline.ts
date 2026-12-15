@@ -207,6 +207,7 @@ export function directedSound(scene: DirectedScene, floor: SceneFloor): SoundMom
   for (const prop of scene.props) {
     if (prop.takenAt !== undefined) out.push(...hits(PROP_CUES.sliceTaken, prop.takenAt));
   }
+  out.push(...hits(scene.cues, 0));
   return finish(out, (who) => who);
 }
 

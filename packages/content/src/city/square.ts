@@ -188,3 +188,13 @@ export const SQUARE_GROUND = {
     { x: 8, z: 0, width: 24, depth: 3.4 },
   ],
 } as const;
+
+/** The setts laid into the square's paving: edging, cross bands and the apron's rings. */
+export const SQUARE_PAVING = {
+  /** The edging band's width either side of a path, metres. */
+  edge: 0.36,
+  /** A cross band every so many metres along a path. */
+  every: 3.2,
+  /** Rings of setts round the apron, as shares of its radius. */
+  rings: [1, 0.78],
+} as const;

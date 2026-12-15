@@ -26,6 +26,11 @@ import type { EmoteMark } from '@roomate/shared';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { ReactionMark, SpeechBubble } from '../../ui/index.ts';
 import { poseAt, stingsBetween, type Blocking, type StagePose } from './blocking.ts';
+import {
+  reportCharacters,
+  useCharacterSource,
+  type CharacterSpot,
+} from '../../world/presence/characterSpots.ts';
 
 /** How far over the feet a bubble floats, metres. */
 const BUBBLE_Y = 2.2;
@@ -55,6 +60,22 @@ export interface StagedCastProps {
    * film's camera). Unset, the cast keeps its own and loops.
    */
   readonly time?: () => number;
+  /**
+   * Told about each actor once the beats have posed them, to add what no
+   * beat says (a film's lift onto a seat, a clip, getting into a car): the
+   * motion the rig reads, the body group and the group inside it the rig
+   * hangs from.
+   */
+  readonly onActor?: (actor: StagedActor) => void;
+}
+
+/** One actor as `onActor` is handed it, after the beats have posed it. */
+export interface StagedActor {
+  readonly character: string;
+  readonly t: number;
+  readonly motion: Motion;
+  readonly body: Group;
+  readonly rig: Group;
 }
 
 interface Shown {
@@ -84,6 +105,7 @@ export function StagedCast({
   onPose,
   onSting,
   time,
+  onActor,
 }: StagedCastProps): React.JSX.Element {
   const clock = useRef(0);
   const last = useRef<StagePose>(poseAt(blocking, 0));
@@ -100,6 +122,9 @@ export function StagedCast({
     [blocking],
   );
   const [shown, setShown] = useState<readonly Shown[]>([]);
+  /* The actors on stage, so a vehicle stops short of a scene as of anyone. */
+  const presence = useCharacterSource('staged');
+  const onStage = useRef<CharacterSpot[]>([]);
 
   useFrame((_, delta) => {
     const span = blocking.endMs + restMs;
@@ -114,6 +139,8 @@ export function StagedCast({
     }
     const pose = poseAt(blocking, t);
     last.current = pose;
+    onStage.current = pose.actors.filter((actor) => actor.onStage);
+    reportCharacters(presence, onStage.current);
     for (const actor of pose.actors) {
       const motion = motions.get(actor.id)?.current;
       const group = groups.current.get(actor.id);
@@ -133,6 +160,7 @@ export function StagedCast({
       )
         ? 1
         : 0;
+      onActor?.({ character: actor.character, t, motion, body: group, rig: tip });
     }
     onPose?.(pose, t);
     const next: Shown[] = [

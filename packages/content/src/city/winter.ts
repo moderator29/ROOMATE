@@ -39,8 +39,10 @@ export const WINTER = {
   /** Below this height (metres) the ground is the street's, and gets slush instead. */
   groundBelowM: 0.04,
 
-  /** The road: grey-white slush in patches, wet between them. */
-  slush: 0.55,
+  /** The road: grey-white slush down the crowns and lane edges, wet in the tracks. */
+  slush: 0.6,
+  /** Markings keep this share of the road's slush, so the paint reads crisp. */
+  paintSlush: 0.35,
   slushColour: '#b9bec4',
   /** The wet the street takes in winter (`STREET_WET`), 0 to 1. */
   wet: 0.85,
@@ -69,6 +71,35 @@ export const WINTER = {
    * cold grade has nothing bright blue to fight. Three keys by the hour;
    * at dusk a low warm glow sits on one side, where the sun went down.
    */
+  /**
+   * Breath in the cold (Lane F, CH-25): every raccoon near the lens breathes
+   * out a small cloud now and then. Seconds between breaths (each raccoon
+   * keeps its own beat), how long a cloud lives, how far it drifts forward
+   * and up, metres, how big it grows, and how many can hang at once.
+   */
+  breath: {
+    everyS: 3.2,
+    lifeS: 1.5,
+    driftM: 0.32,
+    riseM: 0.18,
+    startM: 0.05,
+    endM: 0.34,
+    opacity: 0.28,
+    /** The mouth's height on an adult raccoon (1.31 m tall, the head is half of it), and its reach ahead of the face. */
+    mouthM: 0.86,
+    aheadM: 0.16,
+    /** Only raccoons this near the lens breathe where it shows. */
+    nearM: 22,
+    pool: 160,
+  },
+
+  /**
+   * Cold idles (Lane F, CH-26): a raccoon stood still in the snow this long,
+   * seconds, starts to shiver and rub its paws, for `shiverS` in every
+   * `everyS`.
+   */
+  coldIdle: { afterS: 3.5, everyS: 7, shiverS: 2.4 },
+
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
     dusk: { zenith: '#16223f', mid: '#3a4b78', glow: '#c39a93' },

@@ -102,14 +102,23 @@ export function TrafficHarness(): React.JSX.Element {
    * so this is a plain marker at a raccoon's size, and the traffic treats it
    * exactly as it treats a player: a circle it will not drive into.
    */
-  const blocker = query('walker') === '1';
-  const blockerAt = useMemo(
-    () => ({
-      x: street.x - street.dirX * 18 - street.dirZ * 1.8,
-      z: street.z - street.dirZ * 18 + street.dirX * 1.8,
-    }),
-    [street],
-  );
+  const walker = query('walker');
+  const blocker = walker === '1' || walker === 'path';
+  /*
+   * `walker=1` stands her in view, in the lane that carries traffic towards
+   * the camera (the other one, on this stretch, is the district's way out
+   * and stays empty). `walker=path` stands her dead in the lane of the
+   * first van coming, fifteen metres up from it, for the check that it
+   * stops short: on a software renderer the one in view takes minutes.
+   */
+  const blockerAt = useMemo(() => {
+    const back = walker === 'path' ? 52 : 18;
+    const side = walker === 'path' ? 2.6 : 1.8;
+    return {
+      x: street.x - street.dirX * back + street.dirZ * side,
+      z: street.z - street.dirZ * back - street.dirX * side,
+    };
+  }, [street, walker]);
   const walkersRef = useRef<readonly { readonly x: number; readonly z: number }[]>(
     blocker ? [blockerAt] : [],
   );
@@ -180,6 +189,17 @@ export function TrafficHarness(): React.JSX.Element {
               <dt>Waiting</dt>
               <dd data-testid="harness-waiting">{sample?.waiting ?? 0}</dd>
             </div>
+            {blocker ? (
+              <div>
+                <dt>Closest to the raccoon</dt>
+                {/* Centimetres, never below zero: a 0 here is a vehicle in her. */}
+                <dd data-testid="harness-clearest">
+                  {sample === null || !Number.isFinite(sample.clearestM)
+                    ? '-'
+                    : `${String(Math.max(0, Math.round(sample.clearestM * 100)))} cm`}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>Metres covered</dt>
               <dd data-testid="harness-moved">{sample?.movedM ?? 0}</dd>

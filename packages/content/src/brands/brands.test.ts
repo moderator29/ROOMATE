@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buyable } from '../buyables.js';
 import { CATALOGUE, catalogueItem } from '../catalogue/index.js';
 import { KEEPERS } from '../city/keepers.js';
-import { FORKYARD_PLACE, KEYTURN_PLACE, SEED_PLACES } from '../city/places.js';
+import { DEEP_END_PLACE, FORKYARD_PLACE, KEYTURN_PLACE, SEED_PLACES } from '../city/places.js';
 import { venueById, VENUES } from '../city/venues.js';
 import { NIGHT_VENUES } from '../nightlife/index.js';
 import { SHOP_ITEMS } from '../shop.js';
@@ -156,7 +156,7 @@ describe('the brand bible', () => {
   });
 
   it('names nothing a player already knows as something else', () => {
-    const OWN_PREMISES = new Set([FORKYARD_PLACE, KEYTURN_PLACE]);
+    const OWN_PREMISES = new Set([FORKYARD_PLACE, KEYTURN_PLACE, DEEP_END_PLACE]);
     const taken = new Set(
       [
         ...ESTABLISHED,

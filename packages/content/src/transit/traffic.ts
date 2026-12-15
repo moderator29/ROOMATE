@@ -53,17 +53,29 @@ export const TRAFFIC = {
   brakeMps2: 5.5,
   /** Crawling rather than stopped, so a queue does not look like a car park. */
   creepMps: 0.6,
-  /**
-   * A raccoon in the road, as a circle the traffic will not enter.
-   *
-   * Generous: a near miss at this scale reads as being run over, and nothing
-   * in ROOMATE runs anybody over.
-   */
-  walkerRadiusM: 1.9,
-  /** How far ahead a vehicle looks for a raccoon. Further than for a car. */
-  walkerLookAheadM: 13,
   /** A vehicle stopped for a walker waits at least this long before moving. */
   walkerHoldSeconds: 0.8,
+  /**
+   * The forward corridor every vehicle keeps clear of characters
+   * (`packages/sim/src/transit/yield.ts`, DECISIONS 92611891): its own
+   * width plus `marginM` a side, from the nose out to `minAheadM` plus
+   * `aheadSeconds` of its speed. A character inside it, as a circle of
+   * `characterRadiusM`, stops the vehicle short; one stood there past
+   * `hornAfterSeconds` gets the horn, once, and the driver's gesture.
+   */
+  yieldCorridor: {
+    marginM: 0.6,
+    characterRadiusM: 0.4,
+    minAheadM: 5,
+    aheadSeconds: 1.8,
+    hornAfterSeconds: 1.5,
+    /** Metres past the stop gap a character may stand and still get the horn. */
+    hornWithinM: 1.5,
+    /** The gesture: seconds of headlamp flashing with the horn, flashes a second, and how bright. */
+    flashSeconds: 1.2,
+    flashRate: 5,
+    flashLevel: 1.6,
+  },
   /**
    * Each street is a ring: a vehicle leaving one end comes back on at the
    * other, which is how a fleet this size reads as a city rather than as a

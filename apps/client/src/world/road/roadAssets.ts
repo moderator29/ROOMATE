@@ -20,7 +20,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
 import { ROAD_ASSETS } from '@roomate/content';
 import { setRoadMaterialSet } from './roadMaterials.ts';
 
@@ -39,9 +39,7 @@ function prepared(texture: Texture, colour: boolean, metres: number): Texture {
 /** Start streaming the real road textures, once per page. */
 export function streamRoadAssets(renderer: WebGLRenderer): Promise<void> {
   if (started) return started;
-  const loader = new KTX2Loader()
-    .setTranscoderPath(ROAD_ASSETS.transcoderPath)
-    .detectSupport(renderer);
+  const loader = ktx2LoaderFor(renderer);
   const load = (file: string): Promise<Texture> => loader.loadAsync(`${ROAD_ASSETS.path}${file}`);
   started = (async () => {
     for (const [id, set] of Object.entries(ROAD_ASSETS.sets) as [

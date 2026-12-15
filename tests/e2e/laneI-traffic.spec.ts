@@ -108,17 +108,46 @@ test('the traffic actually moves, and costs few draw calls', async ({ page }) =>
 });
 
 test('a vehicle stops for a raccoon standing in the road', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors: string[] = [];
   watch(page, errors);
 
   await page.goto('/transit.html?hours=8&walker=1');
   await settle(page);
   await expect
-    .poll(async () => readNumber(page, 'harness-waiting'), { timeout: 45_000 })
+    .poll(async () => readNumber(page, 'harness-waiting'), { timeout: 150_000 })
     .toBeGreaterThan(0);
   await page.screenshot({
     path: `${OUT}/traffic-stopped-${String(page.viewportSize()?.width)}.png`,
   });
+  expect(errors).toEqual([]);
+});
+
+test('a van stops short of a raccoon in its path and never overlaps her', async ({ page }) => {
+  /* The founder's bug (DECISIONS 92611891): a van drove through a raccoon.
+     The read-out is the closest any vehicle's body has come to her since
+     the street opened, so one frame of overlap anywhere in the wait fails. */
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  watch(page, errors);
+
+  await page.goto('/transit.html?hours=8&walker=path');
+  await settle(page);
+  /* Something has actually come up to her: a body within six metres. The
+     first vehicle reaches her two seconds of street time in, honks at
+     about seven, and a software renderer runs the street slower than the
+     clock. */
+  await expect
+    .poll(
+      async () => {
+        const text = await page.getByTestId('harness-clearest').innerText();
+        return text.includes('cm') ? Number(text.replace(/[^0-9]/g, '')) : Number.POSITIVE_INFINITY;
+      },
+      { timeout: 120_000 },
+    )
+    .toBeLessThan(600);
+  await page.waitForTimeout(15_000);
+  /* Her radius is 40 cm; a body nearer than 30 cm to her middle is touching. */
+  expect(await readNumber(page, 'harness-clearest')).toBeGreaterThan(30);
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-plant-bedroom",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc",
+    "author": "Massimiliano Castiglione",
+    "title": "Snake plant in a white pot",
+    "credit": "\"Sansevieria Snake Plant\" (https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc) by Massimiliano Castiglione (https://sketchfab.com/Maxider), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 5948,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1162,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 67052,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 24820,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 10832,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.lod2.glb"
+    }
+  ],
+  "totalBytes": 102704,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

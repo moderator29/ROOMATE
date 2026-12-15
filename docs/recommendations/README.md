@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2078 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 511 later. Done 103, in progress 50, assigned 154, open 1765, parked 6.
+**2078 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 511 later. Done 103, in progress 50, assigned 158, open 1761, parked 6.
 
 ## How to read an item
 
@@ -106,7 +106,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 3    | 1           | 0        | 10   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 2        | 19   | 0      |
-| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 4        | 17   | 0      |
+| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 0    | 0           | 1        | 26   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |

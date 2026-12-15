@@ -28,6 +28,9 @@ export const EXPRESSIONS = [
   'smug',
   /* Eyes shut, jaw slack: for a raccoon asleep in bed or on the sofa. */
   'asleep',
+  /* For the line-up and the punchlines: one eye shut, and a look sideways at somebody. */
+  'wink',
+  'side-eye',
 ] as const;
 
 export type Expression = (typeof EXPRESSIONS)[number];
@@ -224,6 +227,28 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     mouthOpen: 0.22,
     mouthWidth: 0.6,
   },
+  wink: {
+    lid: 1,
+    lidTilt: 0.05,
+    squint: 0.45,
+    browRaise: 0.25,
+    browTilt: -0.25,
+    mouthCurve: 0.85,
+    mouthWidth: 1.1,
+    mouthSkew: 0.9,
+    teeth: 0.35,
+  },
+  'side-eye': {
+    lid: 0.55,
+    lidTilt: 0.3,
+    squint: 0.2,
+    pupil: 0.9,
+    browRaise: -0.15,
+    browTilt: -0.45,
+    mouthCurve: -0.2,
+    mouthWidth: 0.92,
+    mouthSkew: -0.55,
+  },
   smug: {
     lid: 0.6,
     lidTilt: 0.15,
@@ -283,12 +308,44 @@ export const FACE_FEEL = {
   },
   /** One lid lower than the other, as a fraction of the lid: a mirrored face reads as a mask. */
   asymmetry: {
+    /* The second eye shut all the way: a wink. */
+    wink: 1,
+    'side-eye': 0.15,
     smug: 0.3,
     frustrated: 0.18,
     angry: 0.1,
     guilty: 0.12,
     hungry: 0.08,
   } as Readonly<Partial<Record<Expression, number>>>,
+  /**
+   * The reaction burst on a punchline (`Motion.burst`): whatever the face
+   * was saying, the eyes go wide, the brows shoot up and the jaw drops, then
+   * it all settles back over `settleSeconds`. Laid over the expression, so a
+   * guilty face bursts guilty and an angry one bursts angry.
+   */
+  burst: {
+    dials: { lid: 1.35, pupil: 0.66, browRaise: 1, mouthOpen: 0.85, mouthWidth: 0.82 } as Readonly<
+      Partial<FaceDials>
+    >,
+    peakSeconds: 0.07,
+    holdSeconds: 0.22,
+    settleSeconds: 0.75,
+  },
+  /**
+   * Eye darts: small, instant jumps of the eyes round where they look, the
+   * flick of a mind working. Every `minGap` to `maxGap` seconds, `reach` of
+   * the iris travel, landing in `seconds`.
+   */
+  dart: { minGapSeconds: 0.45, maxGapSeconds: 1.6, reach: 0.16, seconds: 0.025 },
+  /** Where the eyes sit in a side-eye when nobody is given to look at: well over to one side. */
+  sideEyeGaze: 0.85,
+  /**
+   * The mouth flapping to a voice (`Motion.talk`, 0 to 1 of loudness):
+   * the jaw opens up to `open` on top of the expression's own, and the
+   * mouth rounds by `round` at the loudest. Rises in `attackSeconds`, falls
+   * in `releaseSeconds`, so syllables read as separate shapes.
+   */
+  lip: { open: 0.7, round: 0.18, attackSeconds: 0.03, releaseSeconds: 0.07 },
   /** A change of thought blinks, unless the face stares (surprise). Seconds since the last blink to allow it. */
   blinkOnChangeAfterSeconds: 0.5,
   /** Below this distance in metres from the camera a face is drawn at all. */

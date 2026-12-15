@@ -100,6 +100,25 @@ function smooth(from: number, to: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/**
+ * Where the brows go: x, y, length, thickness. Behind glasses they are
+ * lifted clear of the frame and spread to the lens, or they are painted on
+ * the frame and vanish.
+ */
+function browFor(rig: FaceRig): Vector4 {
+  const { eye, lens, brow } = rig;
+  const thickness = eye.ry * FACE_DRAW.browThickness;
+  if (lens === null) {
+    return new Vector4(brow.x, brow.y, eye.rx * FACE_DRAW.browLength, thickness);
+  }
+  return new Vector4(
+    lens.x,
+    Math.max(brow.y, lens.y + lens.ry + FACE_DRAW.browAboveFrame),
+    Math.max(eye.rx * FACE_DRAW.browLength, lens.rx * FACE_DRAW.browLensSpan),
+    thickness,
+  );
+}
+
 function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots } {
   const { eye, lens, brow, nose, mouth } = rig;
   const slots: FaceSlots = {
@@ -115,15 +134,15 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceLens: {
       value: lens === null ? new Vector4() : new Vector4(lens.x, lens.y, lens.rx, lens.ry),
     },
-    roomateFaceBrow: {
+    roomateFaceBrow: { value: browFor(rig) },
+    roomateFaceMouth: {
       value: new Vector4(
-        brow.x,
-        brow.y,
-        eye.rx * FACE_DRAW.browLength,
-        eye.ry * FACE_DRAW.browThickness,
+        mouth.y,
+        mouth.halfWidth * (eye.style === 'open' ? 1 : FACE_DRAW.mouthWidenBehindGlasses),
+        nose.y,
+        nose.ry,
       ),
     },
-    roomateFaceMouth: { value: new Vector4(mouth.y, mouth.halfWidth, nose.y, nose.ry) },
     roomateFaceStyle: { value: slots.style },
     roomateFaceIris: { value: new Color(eye.iris) },
     roomateFaceLid: { value: new Color(eye.lid) },

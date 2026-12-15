@@ -228,8 +228,22 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
 /** Drawing sizes shared by every face, in the same bind units. */
 export const FACE_DRAW = {
   /** Brow stroke length and thickness against the eye's width. */
-  browLength: 2.3,
-  browThickness: 1.0,
+  browLength: 2.4,
+  browThickness: 1.3,
+  /**
+   * Behind glasses the brows sit this far above the top of the lens, in the
+   * face's own units, so they show on fur instead of on the frame; and they
+   * span this share of the lens.
+   */
+  browAboveFrame: 0.04,
+  browLensSpan: 1.05,
+  /** Brows drawn in this when the fur under them is too close to their own colour. */
+  browLight: 0xe9dfd0,
+  browDark: 0x1a1412,
+  /** How much lighter than the mask a closing lid is drawn, so the lid reads on a dark mask. */
+  lidLift: 0.16,
+  /** Behind glasses the mouth carries the face: this much wider. */
+  mouthWidenBehindGlasses: 1.18,
   /** How far a full raise lifts the brows, and a full tilt turns them, in eye heights. */
   browLift: 1.35,
   browTilt: 1.15,
@@ -237,8 +251,8 @@ export const FACE_DRAW = {
   lidTilt: 0.85,
   squintLift: 1.6,
   /** Mouth line thickness and the depth of a full smile, in mouth half-widths. Pushed for a phone held sideways. */
-  mouthLine: 0.16,
-  mouthBend: 0.55,
+  mouthLine: 0.2,
+  mouthBend: 0.66,
   /** A wide-open jaw against the half-width. */
   mouthDrop: 1.35,
   /** How much of the eye a dark lens lets through, 0 to 1. */

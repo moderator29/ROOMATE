@@ -110,7 +110,14 @@ const {
   browTilt,
   lidTilt,
   squintLift,
+  browLight,
+  browDark,
+  lidLift,
 } = FACE_DRAW;
+
+/** A colour as a GLSL vec3. */
+const rgb = (hex: number): string =>
+  `vec3(${n(((hex >> 16) & 255) / 255)}, ${n(((hex >> 8) & 255) / 255)}, ${n((hex & 255) / 255)})`;
 
 export const FACE_FRAGMENT_BODY = /* glsl */ `
 vec3 roomateGlint = vec3(0.0);
@@ -199,7 +206,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     vec2 q = vec2(p.x - side * roomateFaceEye.x, p.y - roomateFaceEye.y);
     float tinted = roomateFaceStyle.x;
     // Cover the painted eye: the mask fur, or the lens.
-    vec3 under = tinted > 0.5 ? roomateFaceLensColour : roomateFaceLid;
+    vec3 under = tinted > 0.5 ? roomateFaceLensColour : roomateFaceLid + vec3(${n(lidLift)});
     float cover = roomateCover(roomateEllipse(q, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
     col = mix(col, under, cover * mask);
     float wide = max(lid, 1.0);
@@ -247,7 +254,18 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float w = roomateFaceBrow.w * (1.0 - 0.4 * (tb + 1.0) * 0.5) * (0.6 + 0.4 * sqrt(max(1.0 - tb * tb, 0.0)));
     float d = max(abs(p.y - yc) - w * 0.5, abs(xb) - L * 0.5) + fur * 0.005;
     float brow = roomateCover(d, px, 0.0012);
-    vec3 bc = roomateFaceBrowColour * (0.85 + 0.3 * roomateNoise(p * 220.0));
+    // Drawn to stand out from the fur under them: on a dark mask the brow
+    // goes light, and a dark brow on pale fur keeps its own colour.
+    const vec3 lum = vec3(0.299, 0.587, 0.114);
+    float under = dot(col, lum);
+    float own = dot(roomateFaceBrowColour, lum);
+    vec3 far = under > 0.45 ? ${rgb(browDark)} : ${rgb(browLight)};
+    vec3 bc = mix(far, roomateFaceBrowColour, smoothstep(0.22, 0.4, abs(own - under)));
+    bc *= 0.88 + 0.24 * roomateNoise(p * 220.0);
+    // A soft edge in the other tone, so the stroke reads at any size.
+    float edge = roomateCover(d - w * 0.28, px, 0.0012) * (1.0 - brow);
+    vec3 edgeCol = mix(col, under > 0.45 ? ${rgb(browLight)} : ${rgb(browDark)}, 0.35);
+    col = mix(col, edgeCol, edge * mask);
     col = mix(col, bc, brow * mask);
   }
 

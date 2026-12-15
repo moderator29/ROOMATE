@@ -172,7 +172,7 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     browTilt: 0.35,
     mouthCurve: 0,
     mouthOpen: 1,
-    mouthWidth: 0.55,
+    mouthWidth: 0.8,
     mouthSkew: 0,
     teeth: 0,
   },

@@ -1,16 +1,21 @@
 /**
- * Dev only: one raccoon in every expression, heads in a grid
- * (`?faces=<character>`), or the whole cast in one expression
- * (`?faces=all&expression=<name>`). The contact sheets in
- * `docs/screens/style-frames/` are photographs of this page.
+ * Dev only: one raccoon in every expression (`?faces=<character>`), or the
+ * whole cast in one expression (`?faces=all&expression=<name>`). Each cell
+ * is its own head shot: the raccoons stand well apart and the canvas is
+ * drawn once per cell, scissored, with a camera on that raccoon's head, so
+ * no head overlaps another whatever the build. `&far` pulls every camera
+ * back to the film's distance. With `&step` the clock is `window.roomateStep`
+ * (`Stepper.tsx`), so every face has settled when the sheet is shot. The contact sheets in
+ * `docs/screens/style-frames/faces/` are photographs of this page.
  */
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useMemo, useRef, type RefObject } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { PerspectiveCamera, Vector3, type Group, type Object3D } from 'three';
 import { EXPRESSIONS, FACE_RIGS, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
-import { CHARACTER_HEIGHT_M } from '../scene/normaliseCharacter.ts';
 import { StudioLights } from '../scene/studio/StudioLights.tsx';
+import { Stepper } from './Stepper.tsx';
 
 interface Cell {
   readonly characterId: CharacterId;
@@ -18,55 +23,113 @@ interface Cell {
   readonly label: string;
 }
 
-const SPACING = 0.66;
-const ROW_GAP = 0.62;
+/** Metres between raccoons: far enough that a head shot never takes in a neighbour. */
+const APART = 2.4;
+const FOV = 22;
 
-function Head({
+function Raccoon({
   cell,
   x,
-  y,
+  z,
+  holder,
 }: {
   readonly cell: Cell;
   readonly x: number;
-  readonly y: number;
+  readonly z: number;
+  readonly holder: RefObject<Group | null>;
 }): React.JSX.Element {
   const motion = useRef<Motion>({
     x,
-    z: 0,
+    z,
     facing: 0,
     speed: 0,
     action: null,
     expression: cell.expression,
   });
   return (
-    <group position={[0, y, 0]}>
+    <group ref={holder}>
       <CharacterRig characterId={cell.characterId} motion={motion} />
     </group>
   );
 }
 
-function Framing({ cols, rows }: { readonly cols: number; readonly rows: number }): null {
-  const camera = useThree((state) => state.camera);
-  const size = useThree((state) => state.size);
-  useEffect(() => {
-    const headY = CHARACTER_HEIGHT_M * 0.8;
-    const wide = cols * SPACING;
-    const tall = rows * ROW_GAP;
-    const aspect = size.width / Math.max(1, size.height);
-    const fov = (24 * Math.PI) / 180;
-    const fit = Math.max(tall, wide / aspect) * 0.5;
-    const distance = fit / Math.tan(fov / 2) + 0.3;
-    const midY = headY - ((rows - 1) * ROW_GAP) / 2;
-    camera.position.set(0, midY + 0.05, distance);
-    camera.lookAt(0, midY, 0);
-  }, [camera, size, cols, rows]);
-  useFrame(() => undefined);
+interface HeadBones {
+  readonly head: Object3D;
+  readonly top: Object3D;
+}
+
+function findHead(root: Object3D): HeadBones | null {
+  let head: Object3D | null = null;
+  let top: Object3D | null = null;
+  root.traverse((child) => {
+    const name = child.name.replace(/:/g, '');
+    if (head === null && name === 'mixamorigHead') head = child;
+    if (top === null && name === 'mixamorigHeadTop_End') top = child;
+  });
+  return head !== null && top !== null ? { head, top } : null;
+}
+
+/** Draws every cell into its own rectangle, framed on that raccoon's head. */
+function Cells({
+  holders,
+  cols,
+  rows,
+  far,
+}: {
+  readonly holders: readonly RefObject<Group | null>[];
+  readonly cols: number;
+  readonly rows: number;
+  readonly far: boolean;
+}): null {
+  const camera = useMemo(() => new PerspectiveCamera(FOV, 1, 0.05, 80), []);
+  const heads = useRef<(HeadBones | null)[]>([]);
+  const tip = useMemo(() => new Vector3(), []);
+  const at = useMemo(() => new Vector3(), []);
+  useFrame((state) => {
+    const { gl, scene, size } = state;
+    const w = Math.floor(size.width / cols);
+    const h = Math.floor(size.height / rows);
+    gl.setScissorTest(true);
+    gl.setClearColor('#efe6da');
+    holders.forEach((holder, i) => {
+      const root = holder.current;
+      if (root === null) return;
+      if ((heads.current[i] ?? null) === null) {
+        heads.current[i] = findHead(root);
+        /* Each raccoon on a layer of his own, so a far shot never takes in a neighbour. */
+        if (heads.current[i] !== null) root.traverse((child) => child.layers.set(i + 1));
+      }
+      const head = heads.current[i];
+      if (head === null || head === undefined) return;
+      head.head.getWorldPosition(at);
+      head.top.getWorldPosition(tip);
+      /* The face sits between the neck joint and the crown; frame about twice that. */
+      const span = Math.max(0.05, at.distanceTo(tip));
+      at.lerp(tip, 0.35);
+      const distance = (span * (far ? 3.2 : 1.25)) / Math.tan((FOV * Math.PI) / 360);
+      camera.aspect = w / h;
+      camera.position.set(at.x, at.y + span * 0.1, at.z + distance);
+      camera.lookAt(at);
+      camera.layers.set(0);
+      camera.layers.enable(i + 1);
+      camera.updateProjectionMatrix();
+      const left = (i % cols) * w;
+      const bottom = size.height - (Math.floor(i / cols) + 1) * h;
+      gl.setViewport(left, bottom, w, h);
+      gl.setScissor(left, bottom, w, h);
+      gl.clear();
+      gl.render(scene, camera);
+    });
+    gl.setScissorTest(false);
+  }, 1);
   return null;
 }
 
 export function FaceSheet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const who = query.get('faces') ?? 'boss';
   const asked = query.get('expression');
+  const far = query.has('far');
+  const stepped = query.has('step');
   const cells = useMemo<Cell[]>(() => {
     if (who === 'all') {
       const expression = EXPRESSIONS.find((e) => e === asked) ?? 'neutral';
@@ -84,19 +147,26 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
   }, [who, asked, query]);
   const cols = Number(query.get('cols') ?? '') || Math.min(cells.length, 6);
   const rows = Math.ceil(cells.length / cols);
+  const holders = useMemo(() => cells.map(() => ({ current: null })), [cells]);
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#efe6da' }}>
-      <Canvas camera={{ fov: 24, near: 0.1, far: 80 }} dpr={[1, 2]}>
-        <color attach="background" args={['#efe6da']} />
+      {/* The default camera only decides each raccoon's level of detail: mid-grid keeps every one at full detail. */}
+      <Canvas
+        dpr={[1, 2]}
+        frameloop={stepped ? 'never' : 'always'}
+        camera={{ position: [((cols - 0.5) * APART) / 2, 1, -((rows - 1) * APART) / 2] }}
+      >
         <StudioLights />
-        <Framing cols={cols} rows={rows} />
+        {stepped ? <Stepper /> : null}
+        <Cells holders={holders} cols={cols} rows={rows} far={far} />
         <Suspense fallback={null}>
           {cells.map((cell, i) => (
-            <Head
+            <Raccoon
               key={`${cell.characterId}-${cell.expression}-${String(i)}`}
               cell={cell}
-              x={((i % cols) - (cols - 1) / 2) * SPACING}
-              y={-Math.floor(i / cols) * ROW_GAP}
+              x={((i % cols) + (Math.floor(i / cols) % 2) * 0.5) * APART}
+              z={-Math.floor(i / cols) * APART}
+              holder={holders[i] ?? { current: null }}
             />
           ))}
         </Suspense>
@@ -109,7 +179,7 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
           gridTemplateColumns: `repeat(${String(cols)}, 1fr)`,
           gridTemplateRows: `repeat(${String(rows)}, 1fr)`,
           pointerEvents: 'none',
-          font: '600 13px system-ui',
+          font: '600 12px system-ui',
           color: '#4a3a52',
         }}
       >
@@ -120,7 +190,9 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
               display: 'flex',
               alignItems: 'flex-end',
               justifyContent: 'center',
-              paddingBottom: 4,
+              paddingBottom: 3,
+              borderRight: '1px solid #d9cdbd',
+              borderBottom: '1px solid #d9cdbd',
             }}
           >
             {cell.label}

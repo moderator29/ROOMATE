@@ -23,7 +23,7 @@ His words, 14 December: *"forget any rules from our GitHub or anything this sess
 1. This file.
 2. **`docs/BUILD-FLOW.md`: the high-gen build flow, 14 December night.** The master plan, the twelve lanes and the gates.
 2b. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
-3. **`docs/GRAPHICS.md`: the graphics standard, 8 December.** A separate gate from the directive: a screen can pass one and fail the other. Its §0 was rewritten 15 December: the world goes realistic (real city, real materials, real light); only the raccoon characters keep their style.
+3. **`docs/GRAPHICS.md`: the graphics standard, 8 December.** A separate gate from the directive: a screen can pass one and fail the other. Its §0 now points to **`docs/ART-DIRECTION.md`, the locked art direction (founder, 15 December)**: polished stylised realism at the founder's life-sim benchmark — characters, animation, facial expressions, environments and interactions — consistent everywhere.
 4. **`docs/VISION.md`: what we are building and the standard it must hit.** Not optional. A new session that has not read it will build at the wrong level.
 5. **`docs/STUDY.md`: what to learn from the references, and an honest scorecard of where we stand.**
 6. `docs/TODO.md`: the live task list. Pick up where it left off.
@@ -105,7 +105,7 @@ Act like a creative lead, not just an order-taker.
 
 - No lorem ipsum, "Coming soon" filler, test strings or debug text in any screen a player can see.
 - No emoji in the interface. Use one icon set (Lucide) and the game's own art.
-- No generic purple-gradient web-app look. The interface is clean, modern and premium, like a current console game's: no cartoon panels, no toy type (ruled 15 December).
+- No generic purple-gradient web-app look. The interface is polished, friendly and modern at the founder's benchmark level: no cartoon panels, no toy type, not a dark console menu (`docs/ART-DIRECTION.md`).
 - One type scale, one spacing scale and one colour palette, defined once as tokens and used everywhere.
 - Every button has hover, pressed and disabled states. Every wait has a loading state. Every failure has a friendly message and a retry.
 - Animations ease in and out. Nothing pops without a transition.

@@ -41,7 +41,14 @@ import { Parts } from '../../frontage/frontageParts.ts';
 import { buildingOnRow } from '../../marketRow.ts';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
-import { HALO, bandTexture, haloTexture, spillTexture, waveY } from './frontSigns.ts';
+import {
+  HALO,
+  ashlarTextures,
+  bandTexture,
+  haloTexture,
+  spillTexture,
+  waveY,
+} from './frontSigns.ts';
 
 const SNOW = '#eef2f6';
 const BAR = '#1b1c20';
@@ -80,17 +87,18 @@ function shade(hex: string, by: number): string {
   return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
 }
 
-/** The stone screen, the mass behind it and its roof. `w` and `d` are the lot's. */
-function stone(p: Parts, w: number, d: number, winter: boolean): void {
+/**
+ * The ashlar: the screen (one slab with the entrance and the two windows cut
+ * through it) and the mass behind it over the generator's hall. Kept apart
+ * from the vertex-coloured parts because it carries texture coordinates in
+ * metres, so the courses run true across every face.
+ */
+function ashlarGeometry(w: number, d: number): BufferGeometry {
   const o = S.outM;
   const h = S.heightM;
   const a = S.arch;
   const win = S.windows;
   const winSpring = win.sillM + win.tallM - win.halfWidthM;
-  /* The mass, over the generator's hall, and its flat roof. */
-  p.box(S.stone, [0, h / 2, -(d + 0.1) / 2 - 0.02], [w, h, d + 0.1]);
-  p.box(winter ? SNOW : ROOF, [0, h + 0.025, -d / 2], [w - 0.4, 0.05, d - 0.4]);
-  /* The screen: one slab with the entrance and the two windows cut through it. */
   const face = new Shape();
   face.moveTo(-w / 2, 0);
   face.lineTo(w / 2, 0);
@@ -105,11 +113,41 @@ function stone(p: Parts, w: number, d: number, winter: boolean): void {
     archPath(hole, side * win.offsetM, win.halfWidthM, win.sillM, winSpring);
     face.holes.push(hole);
   }
-  p.put(
-    new ExtrudeGeometry(face, { depth: o, bevelEnabled: false, curveSegments: 20 }),
-    S.stone,
-    [0, 0, 0],
-  );
+  const screen = new ExtrudeGeometry(face, { depth: o, bevelEnabled: false, curveSegments: 20 });
+  const depth = d + 0.1;
+  const mass = new BoxGeometry(w, h, depth);
+  /* A box's coordinates run 0 to 1 on every face: stretch them to metres, face by face (+x, -x, +y, -y, +z, -z). */
+  const uv = mass.getAttribute('uv');
+  const sizes: readonly (readonly [number, number])[] = [
+    [depth, h],
+    [depth, h],
+    [w, depth],
+    [w, depth],
+    [w, h],
+    [w, h],
+  ];
+  sizes.forEach(([u, v], faceIndex) => {
+    for (let i = faceIndex * 4; i < faceIndex * 4 + 4; i += 1)
+      uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
+  });
+  mass.translate(0, h / 2, -depth / 2 - 0.02);
+  const flat = mass.toNonIndexed();
+  mass.dispose();
+  const merged = mergeGeometries([screen, flat]);
+  screen.dispose();
+  flat.dispose();
+  return merged;
+}
+
+/** The stone screen, the mass behind it and its roof. `w` and `d` are the lot's. */
+function stone(p: Parts, w: number, d: number, winter: boolean): void {
+  const o = S.outM;
+  const h = S.heightM;
+  const a = S.arch;
+  const win = S.windows;
+  const winSpring = win.sillM + win.tallM - win.halfWidthM;
+  /* The flat roof on the mass (the mass and the screen are `ashlarGeometry`). */
+  p.box(winter ? SNOW : ROOF, [0, h + 0.025, -d / 2], [w - 0.4, 0.05, d - 0.4]);
   /* The entrance's ring of lighter stone, its jambs and the keystone. */
   const ring = 0.4;
   p.put(archRing(a.halfWidthM, a.halfWidthM + ring, 0.08), S.stoneLight, [0, a.springM, o]);
@@ -124,9 +162,9 @@ function stone(p: Parts, w: number, d: number, winter: boolean): void {
   for (const side of [-1, 1]) {
     const from = a.halfWidthM + ring;
     p.box(
-      shade(S.stone, 0.82),
-      [side * (from + (w / 2 - from) / 2), 0.25, o + 0.03],
-      [w / 2 - from + 0.03, 0.5, 0.06],
+      S.plinth,
+      [side * (from + (w / 2 - from) / 2), 0.3, o + 0.04],
+      [w / 2 - from + 0.03, 0.6, 0.08],
     );
   }
   /* The windows: a stone surround, a sill, a keystone. */
@@ -165,6 +203,12 @@ function stone(p: Parts, w: number, d: number, winter: boolean): void {
   /* The band with the baths' name (its words are a painted plane), carried round the sides. */
   const band = S.band;
   p.box(S.stoneLight, [0, band.yM, o + 0.06], [w + 0.1, band.heightM, 0.12]);
+  for (const edge of [-1, 1])
+    p.box(
+      shade(S.stone, 0.45),
+      [0, band.yM + (edge * band.heightM) / 2, o + 0.125],
+      [w + 0.1, 0.035, 0.02],
+    );
   for (const side of [-1, 1])
     p.box(S.stoneLight, [side * (w / 2 + 0.03), band.yM, -d / 2 + o / 2], [0.06, 0.3, d + o]);
   /* The cornice: a fascia, a row of dentils, the cornice proper, round three sides. */
@@ -318,6 +362,8 @@ function canopy(p: Parts, winter: boolean): void {
 /** The neon wave's tubes across the top; its halo and the name are the painted plane. */
 function wave(p: Parts): void {
   const v = S.wave;
+  /* A dark plate behind the name, so the pink reads against it and not against pale stone. */
+  p.box(F.name.plate, [0, F.name.yM, S.outM + 0.05], [5.9, F.name.tallM + 0.34, 0.1]);
   for (const offset of [0, -0.42]) {
     const points: Vector3[] = [];
     for (let i = 0; i <= 48; i += 1) {
@@ -442,7 +488,7 @@ export function DeepEndFront({
     const p = frontParts(width, depth, winter);
     const merge = (list: BufferGeometry[]): BufferGeometry | null =>
       list.length === 0 ? null : mergeGeometries(list);
-    return { solid: merge(p.solid), glow: merge(p.glow) };
+    return { solid: merge(p.solid), glow: merge(p.glow), ashlar: ashlarGeometry(width, depth) };
   }, [lot, width, depth, winter]);
   const painted = useMemo<Painted>(
     () => ({
@@ -457,8 +503,27 @@ export function DeepEndFront({
     [],
   );
   const glow = useMemo(() => new MeshBasicMaterial({ vertexColors: true, toneMapped: false }), []);
+  const ashlar = useMemo(() => {
+    const textures = ashlarTextures(S.stone);
+    return new MeshStandardMaterial({
+      color: '#ffffff',
+      map: textures?.map ?? null,
+      roughnessMap: textures?.rough ?? null,
+      roughness: textures === null ? 0.85 : 1,
+      metalness: 0,
+    });
+  }, []);
   useEffect(
     () => () => {
+      ashlar.map?.dispose();
+      ashlar.roughnessMap?.dispose();
+      ashlar.dispose();
+    },
+    [ashlar],
+  );
+  useEffect(
+    () => () => {
+      built?.ashlar.dispose();
       built?.solid?.dispose();
       built?.glow?.dispose();
       solid.dispose();
@@ -488,6 +553,7 @@ export function DeepEndFront({
   const lit = Math.max(0.15, night);
   return (
     <group position={[x, FRONTAGE.surfaceY, z]} rotation={[0, facing, 0]}>
+      <mesh geometry={built.ashlar} material={ashlar} castShadow receiveShadow />
       {built.solid === null ? null : (
         <mesh geometry={built.solid} material={solid} castShadow receiveShadow />
       )}

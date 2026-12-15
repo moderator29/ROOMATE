@@ -184,8 +184,11 @@ export const DEEP_END_FRONT = {
   facade: {
     heightM: 9.6,
     outM: 0.32,
-    stone: '#c9b896',
-    stoneLight: '#e2d6bc',
+    /** Warm limestone, laid in ashlar courses; the trim a shade paler, the plinth darker. */
+    stone: '#c8ad84',
+    stoneLight: '#dccaa6',
+    plinth: '#8e7a5c',
+    ashlar: { courseM: 0.45, blockM: 0.9 },
     tile: '#4fa9b8',
     tileWhite: '#e9ece8',
     /** Smoked glass, the club's light faint behind it. */
@@ -195,21 +198,22 @@ export const DEEP_END_FRONT = {
     arch: { halfWidthM: 1.5, springM: 3.0 },
     steps: { count: 3, riseM: 0.12, treadM: 0.36 },
     windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
-    band: { yM: 6.0, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
-    wave: { yM: 7.9, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },
+    band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
+    wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },
   },
   /** The pool the neon throws on the wet pavement in front, metres. */
   spill: { widthM: 12, depthM: 7 },
   /** Two real lights, so the stone and the queue catch the club: warm under the canopy, cyan off the wave. */
   lights: {
-    warm: { colour: '#ffb066', intensity: 26, distanceM: 9, yM: 4.4, outM: 1.6 },
-    wash: { colour: '#41e0e8', intensity: 70, distanceM: 14, yM: 6.4, outM: 3.2 },
+    warm: { colour: '#ffb066', intensity: 30, distanceM: 9, yM: 4.4, outM: 1.6 },
+    wash: { colour: '#41e0e8', intensity: 32, distanceM: 10, yM: 8.2, outM: 2.4 },
   },
   canopy: {
-    widthM: 4.6,
-    depthM: 2.2,
+    /** As wide as the arch, and no deeper than it must be, so the cut band above still reads from the pavement. */
+    widthM: 3.9,
+    depthM: 1.6,
     heightM: 5.15,
-    bulbs: 14,
+    bulbs: 12,
     colour: '#141a24',
     /** The underside, lit warm. */
     under: '#b06a34',
@@ -219,7 +223,7 @@ export const DEEP_END_FRONT = {
   neon: '#41e0e8',
   neonWarm: '#ff5aa8',
   /** The name under the wave, in pink tube. */
-  name: { words: 'THE DEEP END', yM: 7.0, tallM: 0.5 },
+  name: { words: 'THE DEEP END', yM: 7.0, tallM: 0.56, plate: '#11151d' },
   rope: {
     posts: 6,
     pitchM: 0.9,

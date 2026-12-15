@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-towel-rail-heated",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-towel-rail-heated/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Heated towel rail with towels",
+    "credit": null
+  },
+  "sourceTriangles": 1324,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1324,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 112992,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 790,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 108984,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 196,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 26368,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.lod2.glb"
+    }
+  ],
+  "totalBytes": 248344,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

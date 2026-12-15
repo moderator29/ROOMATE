@@ -2,6 +2,9 @@
  * Glasswharf's shop units, with their tenants, and the contract Lane 11
  * fits a brand into (`docs/design/MALL.md` §9).
  *
+ * Four units hold the mall's own specialists (`tenants.ts`): a toy shop, a
+ * phone shop, a jeweller and a sports shop; one stays shuttered.
+ *
  * Tenants follow Lane 11's unit table (`docs/design/PLAZA-COMPLEX.md` §2)
  * level for level: Aisle Nine, Fullbar, Laceway and Copperhold on the
  * ground floor; Mirror Test, Velvet Hour, Well Kept and Short Back on Level
@@ -19,6 +22,7 @@ import { MALL_FOOTPRINT, SHOPFRONT_Z, mallLevelY } from './layout.js';
 import { MALL_STOREY } from './tuning.js';
 import type { MallLevelId, MallSide, PlanRect, ShopUnitSlot } from './types.js';
 import type { BrandCategory } from '../brands/types.js';
+import type { MallFitId } from './tenants.js';
 
 /** The shop front's own numbers, the same on every unit. Metres above the unit's floor. */
 export const MALL_FRONT = {
@@ -40,10 +44,11 @@ type Row = readonly (readonly [
   x1: number,
   category: BrandCategory,
   brandId: string | null,
+  fit?: MallFitId,
 ])[];
 
 function row(level: MallLevelId, side: MallSide, entries: Row): ShopUnitSlot[] {
-  return entries.map(([x0, x1, category, brandId], index) => ({
+  return entries.map(([x0, x1, category, brandId, fit], index) => ({
     id: `${level}-${side === 'south' ? 's' : 'n'}${index + 1}`,
     level,
     side,
@@ -51,6 +56,7 @@ function row(level: MallLevelId, side: MallSide, entries: Row): ShopUnitSlot[] {
     x1,
     category,
     brandId,
+    ...(fit === undefined ? {} : { fit }),
   }));
 }
 
@@ -59,7 +65,7 @@ export const MALL_UNITS: readonly ShopUnitSlot[] = [
   ...row('g', 'south', [
     [-30, -22.5, 'bank', 'copperhold'],
     [-22.5, -15, 'coffee', 'slow-pour'],
-    [-15, -7.5, 'bookshop', 'dog-ear-books'],
+    [-15, -7.5, 'bookshop', 'dog-ear-books', 'books'],
     [7.5, 15, 'florist', 'late-bloom'],
     [15, 30, 'sportswear', 'laceway'],
   ]),
@@ -68,21 +74,21 @@ export const MALL_UNITS: readonly ShopUnitSlot[] = [
     [-7.5, 0, 'convenience', 'still-open'],
     [0, 7.5, 'shoes', 'toe-room'],
     [7.5, 15, 'bakery', 'proof-hour'],
-    [15, 22.5, 'fashion', null],
-    [22.5, 30, 'fashion', 'off-the-rail'],
+    [15, 22.5, 'kiosk', 'tumble-box', 'toys'],
+    [22.5, 30, 'fashion', 'off-the-rail', 'fashion'],
   ]),
   /* Level 1. */
   ...row('l1', 'south', [
-    [-30, -15, 'fashion', 'mirror-test'],
+    [-30, -15, 'fashion', 'mirror-test', 'fashion'],
     [-15, -7.5, 'barber', 'short-back'],
-    [-7.5, 0, 'pharmacy', 'well-kept'],
+    [-7.5, 0, 'pharmacy', 'well-kept', 'pharmacy'],
     [0, 7.5, 'beauty', 'velvet-hour'],
-    [7.5, 15, 'beauty', null],
+    [7.5, 15, 'fashion', 'glint-case', 'jewellery'],
     [15, 30, 'gym', 'sweat-equity'],
   ]),
   ...row('l1', 'north', [
     [-22.5, -15, 'coffee', 'grindshift'],
-    [-15, -7.5, 'shoes', null],
+    [-15, -7.5, 'electronics', 'callbox', 'phones'],
     [-7.5, 0, 'kiosk', 'pocket-stop'],
     [0, 15, 'arcade', 'tilt-hall'],
     [15, 22.5, 'burgers', 'hotplate'],
@@ -103,7 +109,7 @@ export const MALL_UNITS: readonly ShopUnitSlot[] = [
     [-7.5, 0, 'food-court', 'pulp-mill'],
     [0, 7.5, 'food-court', 'drip-theory'],
     [7.5, 15, 'food-court', 'grindshift'],
-    [15, 30, 'home-furniture', null],
+    [15, 30, 'sportswear', 'full-stretch', 'sports'],
   ]),
   /* The anchors, at the east end of the ground floor and Level 1. */
   {
@@ -114,6 +120,7 @@ export const MALL_UNITS: readonly ShopUnitSlot[] = [
     x1: 40,
     category: 'supermarket',
     brandId: 'aisle-nine',
+    fit: 'supermarket',
   },
   {
     id: 'l1-anchor',

@@ -27,6 +27,32 @@
   --id-shadow-press: 0 2px 6px -3px rgb(0 0 0 / 55%);
   --id-focus: 0 0 0 2px var(--c-night-deep), 0 0 0 4px var(--c-cream);
 
+  /* ---------- Interface v2 (VISUAL-REBOOT.md §2.6, 15 December) ---------- */
+  /* Thin, translucent and minimal: a near-black ink with a purple tint under
+     a strong blur, so the world shows through and the panel supports it;
+     a crisp system face for reading, the brand face for titles only; gold
+     only for the one important action or as a thin accent line. Screens
+     move onto these one at a time, with before and after shots. */
+  --v2-ink-base: #0e0b16;
+  --v2-on-gold: #1a1208;
+  --v2-ink: color-mix(in srgb, #0e0b16 70%, transparent);
+  --v2-letterbox: #07060b;
+  --v2-ink-strong: color-mix(in srgb, #0e0b16 84%, transparent);
+  --v2-ink-row: color-mix(in srgb, #f6efe2 6%, transparent);
+  --v2-ink-row-hover: color-mix(in srgb, #f6efe2 11%, transparent);
+  --v2-blur: blur(22px) saturate(1.35);
+  --v2-line: color-mix(in srgb, var(--c-cream) 12%, transparent);
+  --v2-line-strong: color-mix(in srgb, var(--c-cream) 24%, transparent);
+  --v2-text: var(--c-cream);
+  --v2-text-soft: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  --v2-accent: var(--c-gold);
+  --v2-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --v2-weight-body: 500;
+  --v2-weight-strong: 600;
+  --v2-radius: 14px;
+  --v2-radius-row: 10px;
+  --v2-shadow: 0 10px 30px -12px rgb(0 0 0 / 55%);
+
   /* ---------- Control family (IDENTITY.md §3) ---------- */
   /* Faces are v2's --key (40, 36 on a short screen) and --chip (28); the
      thumb always gets --touch-min through v2's reach. */

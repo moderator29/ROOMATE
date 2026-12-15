@@ -55,7 +55,11 @@ export type MallMaterialKey =
   | 'concrete'
   | 'deck'
   | 'paint'
-  | 'paintYellow';
+  | 'paintYellow'
+  | 'travertine'
+  | 'marble'
+  | 'marbleDark'
+  | 'slatWall';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -88,7 +92,7 @@ export function mallMaterials(): MallMaterials {
     floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
     inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
     unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
-    plaster: standard({ color: new Color('#f2efe9'), roughness: 0.85 }),
+    plaster: standard({ color: new Color('#e4d9c7'), roughness: 0.85 }),
     stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),
     darkMetal: standard({ color: new Color('#2a2c30'), roughness: 0.38, metalness: 0.6 }),
     steel: standard({ map: brushed, color: new Color('#eef0f2'), roughness: 0.3, metalness: 0.75 }),
@@ -137,6 +141,11 @@ export function mallMaterials(): MallMaterials {
     paintYellow: standard({ color: new Color('#e2b43c'), roughness: 0.55 }),
     tile: standard({ color: new Color('#e9e4da'), roughness: 0.25 }),
     brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
+    /* Stone and timber that take the baked PBR sets on entry (`MallSurfaces.tsx`, `MALL_PBR`). */
+    travertine: standard({ map: limestone, color: new Color('#d9c8ad'), roughness: 0.4 }),
+    marble: standard({ color: new Color('#ece6dc'), roughness: 0.18 }),
+    marbleDark: standard({ color: new Color('#2b2826'), roughness: 0.2 }),
+    slatWall: standard({ map: timber, color: new Color('#b88a5c'), roughness: 0.6 }),
   };
   const step = standard({ map: tread, roughness: 0.4, metalness: 0.7, vertexColors: true });
   const handrailUp = standard({ map: rubberUp, roughness: 0.45 });

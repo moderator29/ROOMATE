@@ -16,7 +16,8 @@ import {
   MALL_LIFTS,
   MALL_NAME,
   MALL_UNITS,
-  brandById,
+  mallFloorUnder,
+  mallTenantById,
 } from '@roomate/content';
 import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
@@ -24,6 +25,7 @@ import type { Sensed } from '../EntranceDoors.tsx';
 import { LiftDesk } from '../Lifts.tsx';
 import { Mall } from '../Mall.tsx';
 import { MallLight } from '../MallLight.tsx';
+import { MallLook } from '../MallLook.tsx';
 import { MallOutside } from '../MallOutside.tsx';
 import { ShopSheet } from '../ShopSheet.tsx';
 import { mallTextureBytes } from '../mallBudget.ts';
@@ -40,10 +42,20 @@ function numberParam(name: string, fallback: number): number {
   return query(name) !== null && Number.isFinite(value) ? value : fallback;
 }
 
-/** Feeds the camera's position to the doors, as the player stand-in. */
-function CameraSensor({ into }: { readonly into: React.RefObject<Sensed[]> }): null {
+/** Feeds the camera's position to the doors and the crowd, as the player stand-in. */
+function CameraSensor({
+  into,
+  viewer,
+}: {
+  readonly into: React.RefObject<Sensed[]>;
+  readonly viewer: React.RefObject<{ x: number; z: number; floorY: number }>;
+}): null {
   useFrame(({ camera }) => {
     into.current[0] = { x: camera.position.x, z: camera.position.z };
+    viewer.current.x = camera.position.x;
+    viewer.current.z = camera.position.z;
+    /* The floor the camera's eye stands over: the highest level at or below it. */
+    viewer.current.floorY = mallFloorUnder(camera.position.y);
   });
   return null;
 }
@@ -63,6 +75,11 @@ export function MallHarness(): React.JSX.Element {
     return startAt + (now - clockStart.current);
   }, [startAt]);
   const sensed = useRef<Sensed[]>([]);
+  const viewer = useRef({
+    x: framing.position[0],
+    z: framing.position[2],
+    floorY: mallFloorUnder(framing.position[1]),
+  });
   const readSensed = useCallback((): readonly Sensed[] => sensed.current, []);
   const [cost, setCost] = useState<RenderCost | null>(null);
   const [floors, setFloors] = useState<string>('');
@@ -84,6 +101,7 @@ export function MallHarness(): React.JSX.Element {
     [desk],
   );
   const target = useMemo(() => new Vector3(...framing.target), [framing]);
+  const focus = useRef<readonly [number, number, number]>(framing.target);
   const southLift = MALL_LIFTS[0];
 
   const night = hour < 7 || hour >= 19;
@@ -97,7 +115,7 @@ export function MallHarness(): React.JSX.Element {
     const unit = MALL_UNITS.find((entry) => entry.id === unitId);
     return unit?.brandId === undefined || unit.brandId === null
       ? null
-      : (brandById(unit.brandId) ?? null);
+      : (mallTenantById(unit.brandId) ?? null);
   }, [unitId]);
 
   return (
@@ -109,6 +127,7 @@ export function MallHarness(): React.JSX.Element {
         camera={{ fov: framing.fov, near: 0.1, far: 600, position: [...framing.position] }}
       >
         <MallLight hour={hour} />
+        <MallLook hour={hour} focusRef={focus} />
         <Mall
           desk={desk}
           seconds={seconds}
@@ -117,9 +136,10 @@ export function MallHarness(): React.JSX.Element {
           night={night}
           hour={hour}
           onEnterUnit={setUnitId}
+          viewerRef={viewer}
         />
         <MallOutside hour={hour} />
-        <CameraSensor into={sensed} />
+        <CameraSensor into={sensed} viewer={viewer} />
         <OrbitControls target={target} enableDamping={false} />
         <Measure onSample={onSample} />
       </Canvas>

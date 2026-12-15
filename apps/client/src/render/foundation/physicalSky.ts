@@ -100,6 +100,8 @@ function expose(effect: AerialPerspectiveEffect, scale: number): void {
 export interface PhysicalSky {
   /** In the order they go into the stack, before bloom and tone mapping. */
   readonly effects: readonly (AerialPerspectiveEffect | CloudsEffect)[];
+  /** Settles once the lookup tables are built; never, on a device that cannot build them. */
+  readonly ready: Promise<void>;
   /** Points the sky's sun along a world direction toward it. */
   aim(toSun: Vec3): void;
   /** Sets how much of the sky the clouds cover; nothing without clouds. */
@@ -163,13 +165,16 @@ export function makePhysicalSky(
 
   /* The tables are built a step at a time in idle moments between frames
      (the library brings its own timer where there is no idle callback). */
-  generator.update(atmosphere).catch(() => {
-    /* A device that cannot build the tables keeps a black sky; the HDRI
-       backdrop is the fallback a scene picks with `parts.backdrop`. */
-  });
+  /* A device that cannot build the tables never reports ready, so a scene
+     keeps its own backdrop rather than a black sky. */
+  const ready = generator.update(atmosphere).then(
+    () => undefined,
+    () => new Promise<void>(() => undefined),
+  );
 
   return {
     effects: clouds === null ? [air] : [clouds, air],
+    ready,
     aim(toSun) {
       sunInEcef(toSun, frame, sun);
       air.sunDirection.copy(sun);

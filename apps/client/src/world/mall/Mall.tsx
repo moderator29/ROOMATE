@@ -1,6 +1,6 @@
 /**
  * Quay Galleria, whole: the shell, the planting, the moving escalators and
- * lifts, the automatic doors and the floor's reflection probe. This is what
+ * lifts, the automatic doors, the people and the floor's reflection probe. This is what
  * the game mounts inside Lane 11's plaza complex; the light belongs to the
  * scene that holds it (`MallLight.tsx` in the harness).
  */
@@ -11,7 +11,12 @@ import { Escalators } from './Escalators.tsx';
 import { FloorProbe } from './FloorProbe.tsx';
 import { type LiftDesk, Lifts } from './Lifts.tsx';
 import { MallShell } from './MallShell.tsx';
+import { MallDressing } from './MallDressing.tsx';
+import { AdScreens } from './AdScreens.tsx';
+import { FoodHall } from './FoodHall.tsx';
+import { MallSurfaces } from './MallSurfaces.tsx';
 import { ParkedCars } from './ParkedCars.tsx';
+import { MallPeople } from './people/MallPeople.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
 
 interface MallProps {
@@ -29,6 +34,10 @@ interface MallProps {
   readonly hour: number;
   /** Pressing a shop's doorway. */
   readonly onEnterUnit?: (unitId: string) => void;
+  /** Where the eye is, for which of the people are drawn in full. */
+  readonly viewerRef: {
+    readonly current: { readonly x: number; readonly z: number; readonly floorY?: number };
+  };
 }
 
 /** The atrium's sound zone, while the mall is the place the ear is in. */
@@ -42,16 +51,22 @@ export function Mall({
   night,
   hour,
   onEnterUnit,
+  viewerRef,
 }: MallProps): React.JSX.Element {
   useSoundZone(ZONE);
   return (
     <group>
       <MallShell hour={hour} />
+      <MallDressing />
+      <MallSurfaces />
+      <AdScreens />
+      <FoodHall />
       <ParkedCars />
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />
       <Lifts desk={desk} ambient={ambient} seconds={seconds} />
       <EntranceDoors sensed={sensed} />
+      <MallPeople hour={hour} seconds={seconds} viewerRef={viewerRef} />
       <FloorProbe />
     </group>
   );

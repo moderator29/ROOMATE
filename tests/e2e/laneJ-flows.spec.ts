@@ -14,6 +14,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const OUT = 'docs/screens/flows';
 
@@ -58,7 +59,7 @@ test.describe('the journeys', () => {
     await expect(page.getByTestId('boot-screen')).toBeVisible();
     await page.screenshot({ path: `${OUT}/journey-1-boot-${size}.png` });
 
-    await expect(page.getByTestId('play-button')).toBeVisible({ timeout: 30_000 });
+    await throughTheDoor(page);
     /*
      * Let the entrance finish. The title fades its wordmark, tagline and
      * buttons up over about a second, and the button becomes visible at the
@@ -71,6 +72,7 @@ test.describe('the journeys', () => {
 
     // Play goes straight into the flat: the tour no longer stands in the
     // doorway. See state/welcome.ts.
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect(page).toHaveURL(/#play$/);
     await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 60_000 });

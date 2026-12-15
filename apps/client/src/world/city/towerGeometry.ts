@@ -357,8 +357,10 @@ export interface TowerGeometries {
   readonly facades: ReadonlyMap<TowerFacade, BufferGeometry>;
   readonly metal: BufferGeometry;
   readonly glow: BufferGeometry;
-  /** Planted roofs, and the stone that stands proud of the facades. */
+  /** Planted roofs. */
   readonly matte: BufferGeometry;
+  /** The stone that stands proud of the facades: piers and ledges. */
+  readonly stone: BufferGeometry;
 }
 
 /** Crown lights: warm white, the city's gold, and a cool cyan, by tower. */
@@ -369,6 +371,7 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
   const metal = empty();
   const glow = empty();
   const matte = empty();
+  const stone = empty();
   const tint = new Color();
   const shade = new Color();
   const stoneTint = new Color();
@@ -387,7 +390,7 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
       sides(arrays, box, tileW, tileH, box.shift / def.bays, box.shift / def.storeys, tint);
       if (box.facade === 'diagrid') diagrid(metal, box, shade.set(def.frame));
       relief(
-        matte,
+        stone,
         metal,
         box,
         stoneTint.set(def.wall).multiply(tint).multiplyScalar(1.04),
@@ -414,5 +417,11 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
   }
   const built = new Map<TowerFacade, BufferGeometry>();
   for (const [facade, arrays] of facades) built.set(facade, finish(arrays));
-  return { facades: built, metal: finish(metal), glow: finish(glow), matte: finish(matte) };
+  return {
+    facades: built,
+    metal: finish(metal),
+    glow: finish(glow),
+    matte: finish(matte),
+    stone: finish(stone),
+  };
 }

@@ -119,24 +119,43 @@ function tiersOf(
   cut: number,
 ): TowerTier[] {
   /* `cut` is a share of each stage's narrow side, so the chamfer steps in with the setbacks. */
-  const box = (w: number, d: number, base: number, top: number): TowerTier => ({
-    minX: centre.x - w / 2,
-    maxX: centre.x + w / 2,
-    minZ: centre.z - d / 2,
-    maxZ: centre.z + d / 2,
+  const box = (w: number, d: number, base: number, top: number, ox = 0, oz = 0): TowerTier => ({
+    minX: centre.x + ox - w / 2,
+    maxX: centre.x + ox + w / 2,
+    minZ: centre.z + oz - d / 2,
+    maxZ: centre.z + oz + d / 2,
     base,
     top,
     chamfer: Math.min(w, d) * cut,
   });
   const shape = dice.next();
-  if (shape < 0.3 || height < storey * 14) return [box(width, depth, 0, height)];
-  if (shape < 0.7) {
+  if (shape < 0.26 || height < storey * 14) return [box(width, depth, 0, height)];
+  if (shape < 0.6) {
     const step = onStorey(height * dice.between(0.62, 0.82), storey);
     const inset = dice.between(0.14, 0.24);
+    /* The upper shaft slides toward one corner, so the setback is a different
+       ledge on every face and the silhouette is not a stacked pair of boxes. */
+    const ox = dice.between(-0.8, 0.8) * inset * width;
+    const oz = dice.between(-0.8, 0.8) * inset * depth;
     return [
       box(width, depth, 0, step),
-      box(width * (1 - inset * 2), depth * (1 - inset * 2), step, height),
+      box(width * (1 - inset * 2), depth * (1 - inset * 2), step, height, ox, oz),
     ];
+  }
+  if (shape < 0.76) {
+    /* Tapered: a podium, then a shaft that narrows a little at every few floors. */
+    const podium = onStorey(height * dice.between(0.1, 0.16), storey);
+    const steps = 4;
+    const narrow = dice.between(0.05, 0.08);
+    const tiers = [box(width, depth, 0, podium)];
+    for (let i = 0; i < steps; i += 1) {
+      const from = i === 0 ? podium : onStorey(podium + ((height - podium) * i) / steps, storey);
+      const to =
+        i === steps - 1 ? height : onStorey(podium + ((height - podium) * (i + 1)) / steps, storey);
+      const k = 1 - narrow * (i + 1);
+      if (to > from) tiers.push(box(width * k, depth * k, from, to));
+    }
+    return tiers;
   }
   const first = onStorey(height * dice.between(0.12, 0.2), storey);
   const second = onStorey(height * dice.between(0.72, 0.86), storey);

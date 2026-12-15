@@ -88,8 +88,12 @@ function fragment(octaves: number): string {
 
     // Night: stars above the haze, and the moon.
     if (uNight > 0.01) {
-      vec2 cell = floor(vec2(atan(dir.z, dir.x), asin(clamp(dir.y, -1.0, 1.0))) * ${f(SEA_SKY_DOME.starDensity / 6.2832)});
-      float star = step(1.0 - ${f(SEA_SKY_DOME.starShare)}, roomateHash2(cell));
+      vec2 grid = vec2(atan(dir.z, dir.x), asin(clamp(dir.y, -1.0, 1.0))) * ${f(SEA_SKY_DOME.starDensity / 6.2832)};
+      vec2 cell = floor(grid);
+      /* A point of light at a jittered spot in its cell, not the whole cell lit. */
+      vec2 spot = vec2(roomateHash2(cell + 7.0), roomateHash2(cell + 11.0)) * 0.6 + 0.2;
+      float point = 1.0 - smoothstep(0.03, 0.09, length(fract(grid) - spot));
+      float star = step(1.0 - ${f(SEA_SKY_DOME.starShare)}, roomateHash2(cell)) * point;
       float twinkle = 0.6 + 0.4 * sin(uTime * 2.0 + roomateHash2(cell + 3.0) * 40.0);
       colour += vec3(0.9, 0.93, 1.0) * star * twinkle * uNight * smoothstep(0.05, 0.3, h) * 0.9;
       float moon = smoothstep(uMoonDisc * 0.9993, uMoonDisc, dot(dir, uMoonDir));

@@ -1,8 +1,8 @@
 /**
  * The ground of the seafront: the coast road between the seawall and the
  * line, the beach road climbing over the crossing to meet it, kerbs, worn
- * paint, the promenade on the seawall with its railing and lamps, the guard
- * fence along the track, and the traffic signal at the junction beyond.
+ * paint, the promenade on the seawall with its railing and lamps, and the
+ * traffic signal at the junction beyond.
  */
 
 import { useMemo, useRef } from 'react';
@@ -55,13 +55,14 @@ function Ramp({
 
 interface Marks {
   readonly white: Piece[];
+  readonly yellow: Piece[];
   readonly kerbs: Piece[];
   readonly posts: Piece[];
   readonly lampHeads: Piece[];
 }
 
 function marks(): Marks {
-  const out: Marks = { white: [], kerbs: [], posts: [], lampHeads: [] };
+  const out: Marks = { white: [], yellow: [], kerbs: [], posts: [], lampHeads: [] };
   const from = L.trackFrom;
   const to = L.trackTo;
   const y = 0.004;
@@ -78,9 +79,8 @@ function marks(): Marks {
       at: [(a + b) / 2, y, L.coastRoad.landKerbZ - 0.45],
       size: [b - a, 0.01, 0.15],
     });
-    for (let x = a; x + 3 < b; x += 7.5) {
-      out.white.push({ at: [x + 1.5, y, CENTRE_Z], size: [3, 0.01, 0.13] });
-    }
+    out.yellow.push({ at: [(a + b) / 2, y, CENTRE_Z - 0.09], size: [b - a, 0.01, 0.12] });
+    out.yellow.push({ at: [(a + b) / 2, y, CENTRE_Z + 0.09], size: [b - a, 0.01, 0.12] });
   }
   out.white.push({
     at: [(ROAD_W + ROAD_E) / 2, y, L.coastRoad.seaKerbZ + 0.45],
@@ -124,7 +124,7 @@ function marks(): Marks {
   return out;
 }
 
-/** The railing along the seawall edge and the steel fence between the road and the line. */
+/** The railing along the seawall edge. The line's own timber fence is `TownStreet.tsx`'s. */
 function fences(): { rails: Segment[]; posts: Piece[] } {
   const rails: Segment[] = [];
   const posts: Piece[] = [];
@@ -138,18 +138,6 @@ function fences(): { rails: Segment[]; posts: Piece[] } {
   }
   for (let x = L.trackFrom; x <= L.trackTo; x += 2.4) {
     posts.push({ at: [x, 0.15 + 0.53, edge], size: [0.06, 1.06, 0.06] });
-  }
-  const fenceZ = -3.5;
-  for (const [a, b] of [
-    [L.trackFrom, ROAD_W - 1.5],
-    [ROAD_E + 1.5, L.trackTo],
-  ] as const) {
-    for (const h of [0.45, 0.95]) {
-      rails.push({ from: [a, 0.05 + h, fenceZ], to: [b, 0.05 + h, fenceZ], thickness: 0.045 });
-    }
-    for (let x = a; x <= b; x += 2) {
-      posts.push({ at: [x, 0.05 + 0.5, fenceZ], size: [0.06, 1.0, 0.06] });
-    }
   }
   return { rails, posts };
 }
@@ -274,6 +262,7 @@ export function Roads({
         material={m.kerb}
       />
       <Many pieces={paint.white} material={m.paintWhite} castShadow={false} />
+      <Many pieces={paint.yellow} material={m.paintYellow} castShadow={false} />
       <Many pieces={paint.kerbs} material={m.kerb} />
       <Many pieces={paint.posts} material={m.galvanised} />
       <Many pieces={paint.lampHeads} material={m.streetLamp} castShadow={false} />

@@ -84,15 +84,17 @@ export function flightsFrom(airport: AirportId, day: number, seed: number): Flig
   /*
    * Gates in turn, through the day: a gate is not handed out again until the
    * flight before it at that gate has gone, so no two departures share a gate
-   * at the same time.
+   * at the same time. Of the free gates, the one free longest is used, so
+   * every gate has its aircraft through the day rather than one doing all
+   * the work while the other's window stays empty.
    */
   const freeAt = new Map<string, number>();
   return out.map((departure) => {
     const opens = departure.departsAt - FLIGHTS.boardingOpensSimMinutes;
-    const gate =
-      gates.find((g) => (freeAt.get(g) ?? -Infinity) <= opens) ??
-      gates[out.indexOf(departure) % gates.length] ??
-      '1';
+    const free = gates
+      .filter((g) => (freeAt.get(g) ?? -Infinity) <= opens)
+      .sort((a, b) => (freeAt.get(a) ?? -Infinity) - (freeAt.get(b) ?? -Infinity));
+    const gate = free[0] ?? gates[out.indexOf(departure) % gates.length] ?? '1';
     freeAt.set(gate, departure.departsAt);
     return { ...departure, gate };
   });

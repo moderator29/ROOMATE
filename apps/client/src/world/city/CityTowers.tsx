@@ -24,6 +24,7 @@ import {
   SRGBColorSpace,
   Vector2,
   type ColorSpace,
+  type Texture,
 } from 'three';
 import {
   DOWNTOWN_TOWERS,
@@ -31,6 +32,7 @@ import {
   TOWER_FACADES,
   CITY_SKY,
   TOWER_NIGHT,
+  PBR_SETS,
   type TowerFacade,
 } from '@roomate/content';
 import type { TowerBox } from '@roomate/world';
@@ -38,6 +40,8 @@ import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
 import { skyFor, useSkyTexture } from './skyTexture.ts';
 import { useCityReflection } from './cityReflection.ts';
+import { worldTiled } from './worldTiled.ts';
+import { useAnisotropy, usePbrSet } from '../../render/foundation/hooks.ts';
 
 /*
  * Aerial perspective, shared by every tower material: one set of uniforms,
@@ -157,6 +161,51 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
       ),
     [],
   );
+  /*
+   * The proud stone wears baked Travertine009 (CC0) once it has arrived,
+   * tiled in metres; the wall colour rides on it, so towers of one family
+   * still differ by tint.
+   */
+  const stone = useMemo(
+    () =>
+      withHaze(
+        new MeshStandardMaterial({
+          color: new Color('#ffffff'),
+          roughness: 1,
+          vertexColors: true,
+        }),
+      ),
+    [],
+  );
+  const travertine = usePbrSet('travertine');
+  const anisotropy = useAnisotropy();
+  useEffect(() => {
+    if (travertine === null) return undefined;
+    const tiled = (from: Texture): Texture => {
+      const copy = from.clone();
+      copy.wrapS = RepeatWrapping;
+      copy.wrapT = RepeatWrapping;
+      copy.anisotropy = anisotropy;
+      copy.needsUpdate = true;
+      return copy;
+    };
+    const color = tiled(travertine.color);
+    const normal = tiled(travertine.normal);
+    const orm = tiled(travertine.orm);
+    stone.map = color;
+    stone.normalMap = normal;
+    stone.roughnessMap = orm;
+    stone.aoMap = orm;
+    /* The photographed stone is pale; this brings its average back to the wall colour. */
+    stone.color.setScalar(CITY_SKY.stoneLift);
+    worldTiled(stone, PBR_SETS.travertine.tileMetres);
+    stone.needsUpdate = true;
+    return () => {
+      color.dispose();
+      normal.dispose();
+      orm.dispose();
+    };
+  }, [stone, travertine, anisotropy]);
   const lit = Math.min(1, Math.max(0, night));
   for (const facade of geometries.facades.keys()) {
     const shop = TOWER_FACADES[facade].interior;
@@ -191,6 +240,7 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
     }
   }
   matte.envMapIntensity = CITY_SKY.stoneFill;
+  stone.envMapIntensity = CITY_SKY.stoneFill;
   HAZE.uHaze.value.set(CITY_SKY.haze.colour[name]).multiplyScalar(dim);
   HAZE.uHazeAmount.value = CITY_SKY.haze.amount[name];
 
@@ -200,6 +250,7 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
       geometries.metal.dispose();
       geometries.glow.dispose();
       geometries.matte.dispose();
+      geometries.stone.dispose();
     },
     [geometries],
   );
@@ -225,6 +276,12 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
       <mesh
         geometry={geometries.matte}
         material={matte}
+        castShadow={shadows}
+        receiveShadow={shadows}
+      />
+      <mesh
+        geometry={geometries.stone}
+        material={stone}
         castShadow={shadows}
         receiveShadow={shadows}
       />

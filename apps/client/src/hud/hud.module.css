@@ -773,6 +773,15 @@
   z-index: 4;
 }
 
+/*
+ * While a bit's five-way choice is open on the right edge, the lines move
+ * into the room left of it, so the line being answered stays readable.
+ */
+:global(:root[data-comedy-sheet]) .selfBubbles {
+  left: calc((100% - var(--comedy-sheet, 0px)) / 2);
+  width: min(300px, calc(100% - var(--comedy-sheet, 0px) - 2 * var(--s-3)));
+}
+
 .bubbleSlot {
   animation: pop var(--dur-base) var(--ease);
 }
@@ -1780,4 +1789,24 @@
   place-items: center;
   width: var(--key);
   height: var(--key);
+}
+
+/*
+ * While a bit has the room (the catch cam, the choice), the hide key steps
+ * back with the rest of the HUD but stays where it was, faint and still
+ * live: the way back is exactly where the way out was.
+ */
+:global(:root[data-comedy-staged]) [data-testid='hud-hide'] {
+  opacity: 0.35;
+  transition: opacity var(--motion-enter) var(--ease-out);
+}
+
+:global(:root[data-comedy-staged]) [data-testid='hud-hide']:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :global(:root[data-comedy-staged]) [data-testid='hud-hide']:hover {
+    opacity: 1;
+  }
 }

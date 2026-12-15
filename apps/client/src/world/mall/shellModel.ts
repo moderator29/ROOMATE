@@ -11,6 +11,9 @@
  */
 
 import {
+  MALL_BENCHES,
+  MALL_COLUMN_XS,
+  MALL_BENCH_SEAT_Y,
   ENTRANCE_HALL,
   MALL_FOOTPRINT,
   MALL_LIFTS,
@@ -261,9 +264,9 @@ function roofAndSkylight(b: Builder): void {
 
 /** Round stone columns on the gallery line, through every floor to the roof. */
 function columns(b: Builder): void {
-  for (let x = -22.5; x <= 22.5; x += 7.5) {
+  for (const x of MALL_COLUMN_XS) {
     for (const z of [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1]) {
-      b.cylinder('stone', x, 0, z, 0.36, MALL_ROOF_Y - SLAB, 24);
+      b.cylinder('travertine', x, 0, z, 0.36, MALL_ROOF_Y - SLAB, 24);
       for (const level of PUBLIC_LEVELS) {
         b.cylinder('darkMetal', x, mallLevelY(level), z, 0.38, 0.1, 24);
       }
@@ -553,12 +556,12 @@ function pendants(b: Builder): void {
 
 /** Benches on the atrium floor either side of the spine. */
 function seating(b: Builder): void {
-  for (const x of [-15, 6, 20]) {
-    for (const z of [-4.2, 4.2]) {
-      b.span('timber', x - 1.2, 0.42, z - 0.3, x + 1.2, 0.48, z + 0.3);
-      for (const dx of [-1, 1])
-        b.span('darkMetal', x + dx - 0.05, 0, z - 0.25, x + dx + 0.05, 0.42, z + 0.25);
-    }
+  const seat = MALL_BENCH_SEAT_Y;
+  for (const { x, z, length } of MALL_BENCHES) {
+    const half = length / 2;
+    b.span('timber', x - half, seat - 0.06, z - 0.3, x + half, seat, z + 0.3);
+    for (const dx of [-1, 1])
+      b.span('darkMetal', x + dx - 0.05, 0, z - 0.25, x + dx + 0.05, seat - 0.06, z + 0.25);
   }
 }
 

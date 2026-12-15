@@ -208,13 +208,18 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
   downtown: {
     skies: {
       day: 'wide-street',
-      golden: 'sky-on-fire',
+      /* CITY, 15 December: at golden hour downtown's shade is lit by a blue
+         sky, so the warmth comes from the sun alone (ref 12: warm sun on
+         cool shade). The burning sky stays the backdrop (`CitySky`). */
+      golden: 'wide-street',
       dusk: 'rooftop-night',
       night: 'rooftop-night',
     },
     environmentScale: 1.1,
-    fogScale: 1,
-    lean: { temperature: -0.08, saturation: 0.02, contrast: 0.03 },
+    /* CITY, 15 December: the far towers keep their edges and golden hour
+       stays warm sun on cool shade, not a brown wash (coordinator's note). */
+    fogScale: 0.6,
+    lean: { temperature: -0.16, saturation: 0.02, contrast: 0.05 },
   },
   /* Leafy modern homes: green, soft and a little warm. */
   residential: {
@@ -259,7 +264,8 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
       dusk: 'rooftop-night',
       night: 'rooftop-night',
     },
-    environmentScale: 1.4,
+    /* The skylight's courtyard sky is dim against a mall's lit stone: lifted, measured by eye at 844x390 (MALL, 15 December). */
+    environmentScale: 2.4,
     fogScale: 0.3,
     lean: { temperature: 0.02, saturation: 0.02, contrast: 0.02 },
   },

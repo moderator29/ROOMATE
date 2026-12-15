@@ -21,6 +21,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 /** A player who has been here before, so the flat opens straight away. */
 const PROFILE = JSON.stringify({
@@ -101,6 +102,7 @@ test.describe('the sound is really on', () => {
     expect(before.unlocked).toBe(false);
     expect(before.played).toBe(0);
 
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
 
     // After it: a running context, a master gain node, and a graph being
@@ -117,6 +119,7 @@ test.describe('the sound is really on', () => {
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
     await page.waitForFunction('window.__roomateAudio !== undefined', null, { timeout: 20_000 });
@@ -141,6 +144,7 @@ test.describe('the sound is really on', () => {
     await page.waitForFunction('window.__roomateAudio !== undefined', null, { timeout: 20_000 });
 
     // The tap that starts the game is the tap that starts the audio.
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
 
@@ -169,6 +173,7 @@ test.describe('the sound is really on', () => {
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
     await page.waitForFunction('window.__roomateAudio !== undefined', null, { timeout: 20_000 });
@@ -192,6 +197,7 @@ test.describe('the sound is really on', () => {
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
     await page.waitForFunction('window.__roomateAudio !== undefined', null, { timeout: 20_000 });

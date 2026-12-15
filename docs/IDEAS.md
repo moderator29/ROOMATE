@@ -833,6 +833,24 @@ wording below.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
 
+### 15 December — MALL, the mall full of life (not ranked yet)
+
+1. **Shop with the crowd.** A shopper the player bumps into turns, says a short line
+   and steps round; a cashier looks up when the player reaches the till. Small; the
+   marks and the near tier of the crowd are already there.
+2. **The ad screens play the player's story.** One cell in the screens' strip shows a
+   live line from the sim ("Flat 3B paid rent on time"), so the mall reacts to the flat.
+   Small; a canvas cell redrawn when the event lands.
+3. **Real retail fixtures.** Shortlist CC0 gondolas, wall bays and counters (Poly Haven,
+   Kenney retail sets with their licence pages checked) to replace the last code-built
+   shelving inside the shops. Medium, through the gallery register.
+4. **Rush hours you can feel.** Lunch and after-work peaks already swell the crowd; add a
+   queue spill outside the busiest food counters and a guard who closes a shutter at
+   closing time. Small.
+5. **Mall sound zones.** The walla is one bed today; a soft food-court clatter, a cafe
+   grinder and the supermarket's checkout beeps as positional sources near their units.
+   Small; quiet by default, never on the controls.
+
 ---
 
 ## Archive (superseded 14 December)
@@ -2577,6 +2595,13 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 6. Lived-in interior kits driven by the sim's real state. Medium.
 7. A road and traffic kit with engineered junctions. Medium.
 
+## 15 December 2026: from the districts (DISTRICTS agent)
+
+1. **A ride the tram moment.** The raccoon boards at the halt and the chase camera rides along the coast to the next district: travel as a scene, not a loading screen. Medium.
+2. **District arrival cards.** A two-second drone fly-in with the district's invented name in the game's type, on first visit only. Small.
+3. **Shared hedgerow and field kit.** The coast's fields and hedgerows could fill the edges of every district map so no edge ever shows void. Small.
+4. **Golden-hour photo spots.** Each district marks one spot and one hour when it looks its best, and the phone camera app hints at it. Small.
+5. **Timetable sound.** The crossing bell, tram brakes and the door chime, keyed to the sim's tram times, so you hear the tram before you see it. Small.
 ## CITY (Agent 4), 15 December 2026
 
 - **Per-tower reflection probes for the hero towers.** One extra cube bake from the hero's own position, so its glass mirrors the street it stands on rather than the district's middle. Small.
@@ -2584,3 +2609,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 - **A "hero vantage" camera list per district** used by the proof pack, the drone fly-in and photo mode alike: one place where the best frames live. Small.
 - **Lit-window animation at dusk:** rooms switch on floor by floor over half an hour of sim time instead of all at once. Small.
 - **Skyline LOD:** ring towers past 300 m drawn as impostor cards baked from the real geometry, freeing budget for density nearer the street. Medium.
+
+### From AIRPORT (15 December 2026)
+
+1. **Watch the plane you just boarded take off.** After boarding, a short drone shot follows your aircraft from push-back to take-off, on the real airfield clock. Small.
+2. **A window seat.** The gate seats by the glass get a "watch the planes" sit that slowly drifts the camera toward the apron. Small.
+3. **Arrivals meet-and-greet.** Roommates waiting at the arrivals hall when a friend's flight shows "Landed", with the board as the cue. Medium.
+4. **Lost bag comedy.** Your bag fails to come out on the belt the board names, and you have to go to the desk. Medium.
+5. **A night airfield.** Apron floodlights, runway edge lights, beacon on the tower and aircraft strobes, all on the same clock. Small to medium.

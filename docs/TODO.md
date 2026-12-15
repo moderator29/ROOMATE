@@ -21,6 +21,80 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 - [ ] Life clips for the other thirteen raccoons: 338 credits, a budget call.
 - [ ] **Street capsule bug (urgent, open).** On Market Row the player stays the brown `CapsuleRig` fallback in `CharacterRig`'s own Suspense; boss.glb is fetched (200) and nothing errors. Reproduced 15 December at 844x390 after 60 s (`/?at=corner-shop&debug=1&hour=11#play`). Root not yet found. Suspects, in order: something inside `GlbRig` suspends again on every render only on the street (a loader called with a fresh args array, or a texture/env hook); a cache clash between drei's default `useGLTF(url)` in `GlbRig` and the KTX2/meshopt loaders the crowd and `useAssetGLTF` use. Next: put a mount probe in `GlbRig`, bisect its hooks, add an e2e check that the player model mounts on the street, then check the mall, airport and homes harness.
 
+## MALL queue (15 December 2026): the mall full of life
+
+Founder: "Shopping mall with Moderna's looks inside staffs inside people around inside too
+complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Branch `mall`.
+
+- [x] (a) Study the references, write MALL-LEVEL.md.
+- [x] (b) People: about 380 a day at peak: shoppers on gallery loops, escalator riders,
+      bench sitters, talkers, browsers, queuers, shopping bags; staff from the rota
+      (guards, cleaners with carts, the info desk) and from every fit (assistants,
+      cashiers, cooks). The shared crowd renderer, raccoons at the 0.82 ruling.
+- [x] (c) Shops fitted one by one: the supermarket (checkouts, gondolas, trolleys), the
+      food court (counters with cooks, 24 tables), toys, phones, jewellery, books,
+      pharmacy, sports, fashion with fitting rooms; staff and tills in every other fit.
+- [x] (d) Kiosks on the concourse (coffee, sweets, phone cases) with sellers and queues;
+      digital ad screens over the void cycling the tenants' own ads; the atrium walla
+      follows the head count (`CrowdEar`).
+- [x] HIGH-GEN, first pass: the food court's and cafes' tables and chairs, ferns, gallery
+      plants, menu boards, wet-floor signs and showroom sofas, armchairs, coffee tables
+      and lamps are approved gallery models (instanced); the public floor is poured
+      terrazzo (ambientCG Terrazzo013, KTX2) and the walls take the CC0 plaster set,
+      both streamed only on entry.
+- [x] (e) Night version: the skylight darkens and the light lines carry the space; most
+      tenants shutter at their own hours; the mall's own night lean on the shared grade
+      (`content/mall/look.ts`, warmer and a touch darker from 18:00 to 20:00) and warm
+      pools under the food hall's pendants.
+- [x] Render foundation in the mall (15 December, second pass): `MallLook` puts the mall
+      on Systems' `RenderFoundation` (interior HDRI, haze, the graded LUT) and the
+      `PostStack` (N8AO on high); contact shades under every gallery model (tables, chairs,
+      planters, sofas); travertine columns and info desk, marble counter tops and kiosk
+      tops from the baked ref-16 PBR sets.
+- [x] Food hall back wall: dark-marble plinth and band, slatted oak either side of the tray
+      return, six lit menu boxes, a food counter under each (travertine front, brand band,
+      marble top, lit display behind glass), pendant clusters of three over every other
+      table with cords and brass roses, warm pools on floor and tables.
+- [~] Retail fixtures: no CC0 library has gondolas, wall bays, checkouts or jewellery
+  cases at the mall's realism, so eight were made with Meshy (120 credits) and sit in
+  the gallery as `discovered`, awaiting the coordinator's ruling. Once approved: swap
+  them into `fitKit.ts` fits in place of the code-built shelving (VISUAL-REBOOT check 7).
+- [ ] VISUAL-REBOOT §3 on every mall shot: eye-level views are in; the shop interiors'
+      code-built shelving still fails check 7 until the fixtures above are approved.
+- [ ] Next: warm downlight pools in the atrium at night; staff behind the food counters
+      (needs the hall's east wall moved back for a kitchen strip).
+
+---
+
+## AIRPORT — Riverside International alive (agent 8, 15 December 2026; branch `airport`)
+
+Plan and references: `docs/design/AIRPORT-LEVEL.md`.
+
+- [x] Aircraft on the sim clock:
+  - four airframes, three LODs, our own liveries;
+  - gates, piers and remote stands;
+  - taxi, take-off and landing on a lit runway;
+  - cargo and maintenance stands.
+- [x] Jet bridges that drive to the door.
+- [x] Live split-flap departures and arrivals boards, gate screens, and the player's flight in gold.
+- [x] Turnaround crews:
+  - belt loaders, tug trains, fuel, catering on scissor lifts;
+  - stairs, pushback and follow-me.
+- [x] Apron paint, stand numbers, lead-ins, stop bars and lights.
+- [x] Landside:
+  - curved-roof wings, kerb canopy, road with drop-off and traffic;
+  - monorail and station, car parks, rail link and train;
+  - tower and palms.
+- [x] Hall ceiling with lines of light. The shell reflects the sky.
+- [ ] Polished stone floor in the hall (with Lane 7's floors).
+- [ ] Travelators; lifts and escalators from `building/vertical.ts`.
+- [ ] More queue belts at check-in and security; trays at the scanner.
+- [ ] Charging points at gate seats; lounge.
+- [ ] Ground crew walking with the vehicles, and wands in their hands.
+- [ ] Blast fences at the runway ends.
+- [ ] Rounder car and van bodies (Lane 19's vehicle collection, when it lands).
+- [ ] Night: apron floodlights and lit windows on the piers.
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**
@@ -74,6 +148,11 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [x] Sky panoramas cleaned below a sky line (no photographed street through the gaps); towers mirror the sky; aerial haze to the sky colour.
 - [x] Shop interiors in one-point perspective: lit back wall, counter, stocked side walls, pendant lamps, raccoon shoppers.
 - [x] **Tower rebuild, step 1** (15 Dec, founder: "that stupid skyscraper"): curtain-wall skins (mullions, spandrels, tilted panels), stone-and-glass with real piers and floor ledges, bronze fins, chamfered plans, a diagrid hero tower, spire, lantern and art-deco crowns with lit tops, lit lobbies, podium and street-wall roof gardens, the city baked into a reflection cube, baked occlusion. Street wall moved to the same skins.
+- [x] Render foundation on the street: physical sky and far ground, panorama kept until the sky is built and as the reflection backdrop; haze and downtown grade pulled back (15 Dec).
+- [x] Long tower shadows at golden hour: painted shadow sheet past the shadow map's reach (`city/TowerShadows.tsx`).
+- [x] PavingStones150 on the Row's pavements; Travertine009 on the towers' proud stone.
+- [x] City shots: warm cache plus a longer wait, so the raccoon is the real model.
+- [ ] Shoot and check (not yet seen): the downtown golden sky light on `wide-street`, the offset and tapered massing, and the `hero-east` vantage.
 - [ ] **Tower rebuild, step 2:** PBR stone and glass detail textures (ambientCG) on the facades; varied tower massing (twisted/tapered, L-plans); Meshy hero crown + diagrid (<=150 credits, logged first); hide any ring tower still reading as a slab; a vantage on the hero tower.
 - [ ] Night set at the new vantages; wet road; neon wash.
 - [ ] Times Square level (refs 01-05, 11, 12): signage stacks and screens up tower bases, skyways and a monorail, paved plazas with bollards, planters and palms, the glass-tower plaza with crowd and bus, stone office street with traffic, park boulevard with footbridge.
@@ -82,6 +161,39 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [ ] Car bonnet streaks: headlamp lens faces on the sloped nose (all-corners rule tried, not enough; next: keep lenses off faces tilted up past the nose line).
 - [ ] Better cars: real CC0 models or Meshy, within budget.
 - [ ] Every street surface PBR (VISUAL-REBOOT 2.3), on Systems' texture foundation when it lands.
+
+## HOMES — the homes from outside (Agent 6, 15 December 2026; branch `homes`)
+
+Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md`, `docs/design/VISUAL-REBOOT.md`.
+
+- [x] (a) Two lines per reference, before shots, ranked options, the plan.
+- [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
+- [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
+- [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
+- [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
+- [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
+- [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.
+- [~] (e) The apartment-block street at dusk (19.6) and night (21.5): first shots taken. Still to fix: the night sky reads magenta, and the lamp pools are faint.
+- [ ] Adopt the lane into the game (Fern Close, Larkhill) once the chase camera lands.
+- [ ] Then: the villa street at dusk (11), the tropical estate (04), the longhouse villa (09), the clubhouse (05, 14), the gated compound from above (08).
+- [ ] Report to World: The Overnight floor 9 has no stair portal. Report to MALL: control-tower has 2 levels and no stair.
+
+## DISTRICTS — unique districts at the founder's level (Agent 7, 15 December 2026; branch `districts`)
+
+Plan and refs: `docs/design/DISTRICTS-LEVEL.md`. Shots: `docs/screens/districts/<district>/`.
+
+- [x] Districts harness, lazy modules, street / game (chase) / above shots
+- [x] Nine CC0 PBR surface sets baked and box-projected (no flat colour)
+- [x] DistrictSea, Landforms, DistrictLight (hard sun, shadows that follow the view)
+- [x] Coastal tram town "Gull Point" (refs 02, 16): line, fence, poles and wires, halt, crossing, blocks with balconies, planting, fields, sea and islands, trams with riders
+- [ ] Coast: cars on the road (Lane 19 vehicles), a hazard texture on the pole sleeves, night pass
+- [x] Station quarter "Kestrel Rise" (ref 13), first pass: viaduct platform, canopy, edge screens, trains, quarter below
+- [x] Lakeside resort "Stillwater Lodge" (ref 06), first pass: lake, conifer ridges, deck, pool, loungers, lodge with terrace
+- [x] Podium park "Terrace Gardens" (ref 03), first pass: podium pool, stair of seats, paths, fire pits, towers
+- [x] Dusk corner street "Palm Corner" (times-square 07), first pass: hedge median, tiled stucco blocks, palms, parked cars, lamp pools
+- [ ] Second pass on all four: tree crowns on Landforms (stacked cones, clumped broadleaf), a curtain-wall material with reflections, real hedge texture, traffic, night passes
+- [ ] Shortlist a roof-tile, gravel/ballast and rock set via the gallery for approval
+- [ ] Wire districts into the city map once CITY's district atlas lands
 
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
@@ -94,13 +206,13 @@ Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-pro
 - [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
 - [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
 - [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
-- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [x] **Screens: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet (`apps/client/src/comedy/`, `feed.ts` + `stage.ts`). World still plays the bodies from the same list.
 - [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).
-- [ ] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips.
-- [ ] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card.
+- [x] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips, in interface v2. Shots `docs/screens/comedy/`.
+- [~] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card. Built and wired; still to prove with shots and tests: a recorded clip, the episode title on the recap, the profile nicknames, the Flat Chat post, `feed.ts` and `withBits` unit tests.
 - [ ] **Wave 2:** the dog bits, the street and shops, winter. **Wave 3:** social, work, nightlife, sport, the Mend, travel. **Wave 4:** the rest, and player-made bits.
 
 ---

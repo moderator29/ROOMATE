@@ -11,6 +11,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const PROFILE = {
   name: 'Scrapper',
@@ -74,6 +75,7 @@ test('a barefoot raccoon pads across the flat, and the new files are served', as
   `);
   await page.goto('/?debug=1#title');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 60_000 });
+  await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 90_000 });
   await expect.poll(async () => (await probe(page)).unlocked, { timeout: 20_000 }).toBe(true);

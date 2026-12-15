@@ -8,6 +8,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const ROUTES = [
   'title',
@@ -47,6 +48,7 @@ test('a brand new player walks the whole flow', async ({ page }) => {
    * account prompt and no creator. The raccoon on the title screen is the
    * one the player is, under its own name, until they say otherwise.
    */
+  await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });

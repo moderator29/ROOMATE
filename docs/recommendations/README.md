@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2195 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1611 film, 584 later. Done 140, in progress 69, assigned 153, open 1827, parked 6.
+**2203 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1615 film, 588 later. Done 140, in progress 69, assigned 153, open 1835, parked 6.
 
 ## How to read an item
 
@@ -103,7 +103,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 42    | 19   | 23    | 2    | 4           | 0        | 36   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 87    | 60   | 27    | 2    | 1           | 5        | 78   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 55    | 16   | 39    | 2    | 2           | 0        | 51   | 0      |
-| [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
+| [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 0    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 24    | 9    | 15    | 3    | 1           | 0        | 20   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 2        | 31   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
@@ -183,3 +183,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 69, 16 December:** performance per scene, after the prop kit: 10 items in [systems.md](systems.md), top three with file and line.
 - **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 16 items and advance 8.
 - **Wave 70, 16 December:** the landlord, second pass: 10 items in [landlord.md](landlord.md), top three with file and line.
+- **Wave 71, 16 December:** the pets, second pass: 8 items in [pets.md](pets.md), top three with file and line.

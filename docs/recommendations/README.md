@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2088 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 521 later. Done 107, in progress 53, assigned 158, open 1764, parked 6.
+**2094 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1571 film, 523 later. Done 107, in progress 53, assigned 158, open 1770, parked 6.
 
 ## How to read an item
 
@@ -100,7 +100,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 202   | 163  | 39    | 0    | 0           | 9        | 192  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 2    | 4           | 0        | 20   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 32    | 14   | 18    | 2    | 4           | 0        | 26   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 31    | 11   | 20    | 0    | 0           | 0        | 31   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
@@ -172,3 +172,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 58, 16 December:** the first ten minutes after the Boss Lady joined: 12 items in [ui-flows.md](ui-flows.md).
   Wave 59 (16 December): Clip it second pass, 10 items in social.md; SOC-006, 008 and 013 done (dd1fef89), SOC-012 in progress.
   Wave 60 (16 December): the Mend as played, 10 items in districts.md; still-based items flagged for a re-shoot.
+  Wave 61 (16 December): safety between real players, 6 items in multiplayer.md.

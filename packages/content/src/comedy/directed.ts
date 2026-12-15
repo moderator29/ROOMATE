@@ -17,6 +17,7 @@ import type { Expression } from '../face/expressions.js';
 import type { AnimHint, GestureKind } from '../interactions.js';
 import type { SpeechTone } from '../speech.js';
 import type { CueHit } from './soundCues.js';
+import type { CatClip } from '../pet/look.js';
 
 /** A point on the floor plan, in metres: x, then z. */
 export type PlanPoint = readonly [number, number];
@@ -129,4 +130,15 @@ export interface DirectedScene {
   readonly camera: readonly ShotKey[];
   /** Sounds at moments of their own, beyond what the blocking makes (an alarm, a till). */
   readonly cues?: readonly CueHit[];
+  /** Tuesday, if she is in the scene: still, in one place, turning to watch one of the cast. */
+  readonly witness?: SceneWitness;
+}
+
+/** The cat on her perch for a whole scene, her eyes on one raccoon. */
+export interface SceneWitness {
+  /** Where she sits: x, the height of the surface under her, z. */
+  readonly at: readonly [number, number, number];
+  readonly clip: CatClip;
+  /** Whom she stares at, wherever his blocking takes him. */
+  readonly watches: CharacterId;
 }

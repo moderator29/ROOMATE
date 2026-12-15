@@ -25,6 +25,7 @@ const ROOM_TONE: Partial<Record<RoomId, ToneId>> = {
   laundry: 'toneKitchen',
   bathroom: 'toneBathroom',
   balcony: 'toneBalcony',
+  terrace: 'toneBalcony',
 };
 
 /**

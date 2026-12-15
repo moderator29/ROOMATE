@@ -181,4 +181,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 67, 16 December:** accessibility in play: 11 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 68, 16 December:** the multiplayer flat as played: 10 items in [multiplayer.md](multiplayer.md), top three with file and line.
 - **Wave 69, 16 December:** performance per scene, after the prop kit: 10 items in [systems.md](systems.md), top three with file and line.
-- **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 15 items and advance 9.
+- **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 16 items and advance 8.

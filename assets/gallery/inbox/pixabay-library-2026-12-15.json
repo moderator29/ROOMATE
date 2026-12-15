@@ -1,0 +1,1338 @@
+{
+  "lane": "pixabay-library",
+  "assets": [
+    {
+      "id": "pxb-wood-floor-oak",
+      "name": "Warm oak plank floor (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/wood-background-wooden-brown-911073/",
+        "creator": "ClassicallyPrinted",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/wood-floor-oak.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 183028
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Flat 3B living-room and bedroom floor",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness (gloss on the boards, matte in the gaps).",
+      "previews": ["assets/gallery/candidates/pxb-wood-floor-oak/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-wood-planks-warm",
+      "name": "Warm pine planks (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Bedrooms",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/wooden-floor-backdrop-background-1853417/",
+        "creator": "Pexels",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/wood-planks-warm.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 204028
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Feature wall, shelves, kitchen table top",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness.",
+      "previews": ["assets/gallery/candidates/pxb-wood-planks-warm/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-rug-rag-woven",
+      "name": "Woven rag rug (Pixabay)",
+      "category": "Furniture and household objects",
+      "subcategory": "Rugs",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/rug-model-texture-handcrafted-3127149/",
+        "creator": "_Alicja_",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/rug-rag-woven.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 292662
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Hallway runner and kitchen mat",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal from luminance; tone down saturation if it fights the palette.",
+      "previews": ["assets/gallery/candidates/pxb-rug-rag-woven/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-rug-shag-cream",
+      "name": "Cream shag rug (Pixabay)",
+      "category": "Furniture and household objects",
+      "subcategory": "Rugs",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/carpet-fiber-texture-textile-1008425/",
+        "creator": "Yousz",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/rug-shag-cream.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 185092
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Living-room rug under the sofa",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness (fully rough).",
+      "previews": ["assets/gallery/candidates/pxb-rug-shag-cream/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-fabric-linen",
+      "name": "Natural linen (Pixabay)",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/textile-jute-brown-fabric-texture-2918844/",
+        "creator": "virin000",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/fabric-linen.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 447536
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Sofa, cushions, curtains, lampshades",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal (fine weave), tint per object.",
+      "previews": ["assets/gallery/candidates/pxb-fabric-linen/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-fabric-knit-grey",
+      "name": "Grey chunky knit (Pixabay)",
+      "category": "Furniture and household objects",
+      "subcategory": "Beds",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/fabric-knitting-clothes-textile-6788983/",
+        "creator": "Engin_Akyurt",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/fabric-knit-grey.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 330564
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Throw blanket on the sofa and bed",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal.",
+      "previews": ["assets/gallery/candidates/pxb-fabric-knit-grey/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-plaster-white",
+      "name": "White hand-trowelled plaster (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/texture-rough-plaster-plaster-wall-1504364/",
+        "creator": "PIRO4D",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/plaster-white.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 289590
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Flat 3B walls (tint warm per room)",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness; this is the base wall.",
+      "previews": ["assets/gallery/candidates/pxb-plaster-white/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-plaster-warm-sand",
+      "name": "Warm sand plaster (Pixabay)",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/plaster-facade-structural-plaster-3309029/",
+        "creator": "anaterate",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/plaster-warm-sand.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 463480
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Stairwell walls; building facade render",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal.",
+      "previews": ["assets/gallery/candidates/pxb-plaster-warm-sand/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-tile-white-wall",
+      "name": "White wall tiles (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Kitchens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/sand-lime-brick-wall-background-3533697/",
+        "creator": "anncapictures",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/tile-white-wall.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56718
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Kitchen splashback and bathroom walls",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness (glossy tile, matte grout); faint seam to clean.",
+      "previews": ["assets/gallery/candidates/pxb-tile-white-wall/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-marble-white",
+      "name": "White marble (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Kitchens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/marble-white-pattern-surface-2371776/",
+        "creator": "North_Studio",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/marble-white.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15036
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Kitchen counter, bathroom vanity",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: roughness (low); veins are soft enough to scale up.",
+      "previews": ["assets/gallery/candidates/pxb-marble-white/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-brick-red",
+      "name": "Red brick (seamless) (Pixabay)",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/wall-bricks-brick-wall-red-bricks-21534/",
+        "creator": "PublicDomainPictures",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/brick-red.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 319488
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street facades; exposed brick feature wall in Flat 3B",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + AO from the mortar lines.",
+      "previews": ["assets/gallery/candidates/pxb-brick-red/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-asphalt-dry",
+      "name": "Dark asphalt (Pixabay)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/pavement-road-ground-asphalt-2313860/",
+        "creator": "ackgfx",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/asphalt-dry.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 240072
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street surface; wet version by lowering roughness and adding puddle mask",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness + puddle mask (the wet asphalt pick was rejected).",
+      "previews": ["assets/gallery/candidates/pxb-asphalt-dry/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-snow-ground",
+      "name": "Fresh snow (Pixabay)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/fresh-snow-first-snow-snow-flakes-8306815/",
+        "creator": "jhenning",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/snow-ground.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85408
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Snow on pavements, roofs, parked-car tops, window ledges",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness; slight sparkle in the shader.",
+      "previews": ["assets/gallery/candidates/pxb-snow-ground/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-snow-cobbles",
+      "name": "Snow in cobble joints (Pixabay)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Pavements",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/background-block-brick-cement-3231846/",
+        "creator": "SeagullNady",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/snow-cobbles.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 293488
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Snowy side-street paving and courtyard",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal + roughness; minor ghosting near the edges.",
+      "previews": ["assets/gallery/candidates/pxb-snow-cobbles/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-glass-pebbled",
+      "name": "Pebbled frosted glass (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Bathrooms",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/glass-texture-glass-texture-window-1155232/",
+        "creator": "Lovelylillife",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1024 px tileable WebP, warm colour balance, lighting flattened",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/textures/glass-pebbled.webp",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 226234
+          }
+        ],
+        "scale": "not measured: set per surface when wired in",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Bathroom window and the front-door glass panel",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/textures/ (not in the game, not in the first-load bundle). Derive next: normal map only (use as a refraction normal, colour discarded).",
+      "previews": ["assets/gallery/candidates/pxb-glass-pebbled/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-night-city-warm-bokeh",
+      "name": "Night city, warm bokeh (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Window views",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/night-view-in-the-evening-night-589829/",
+        "creator": "LIFE_DRIVER",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1280 px WebP window backdrop",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/backdrops/night-city-warm-bokeh.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 851,
+            "bytes": 39044
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Flat 3B window at 3am (warm variant)",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/backdrops/ (not in the game, not in the first-load bundle). Derive next: none; place on a far plane behind the window glass.",
+      "previews": ["assets/gallery/candidates/pxb-night-city-warm-bokeh/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-night-city-blue-bokeh",
+      "name": "Night city, blue and amber bokeh (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Window views",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/light-spot-night-view-the-scenery-1531921/",
+        "creator": "candoyi",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1280 px WebP window backdrop",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/backdrops/night-city-blue-bokeh.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 853,
+            "bytes": 38034
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Flat 3B window at blue dusk",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/backdrops/ (not in the game, not in the first-load bundle). Derive next: none.",
+      "previews": ["assets/gallery/candidates/pxb-night-city-blue-bokeh/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-day-city-soft",
+      "name": "Day city, soft and hazy (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Window views",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/blurred-buildings-city-sunrise-5741613/",
+        "creator": "OWNFILTERS",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1280 px WebP window backdrop",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/backdrops/day-city-soft.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 853,
+            "bytes": 10798
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Flat 3B window by day",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/backdrops/ (not in the game, not in the first-load bundle). Derive next: none; already out of focus.",
+      "previews": ["assets/gallery/candidates/pxb-day-city-soft/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-snowy-street-night",
+      "name": "Snowy street at night, defocused (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Window views",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/road-snow-covered-street-lights-5974889/",
+        "creator": "wal_172619",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "1280 px WebP window backdrop",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/backdrops/snowy-street-night.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 854,
+            "bytes": 19930
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street-side window and the city pitch intro plate",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/backdrops/ (not in the game, not in the first-load bundle). Derive next: none; blurred on purpose (parked cars unreadable).",
+      "previews": ["assets/gallery/candidates/pxb-snowy-street-night/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-snow-bokeh",
+      "name": "Falling snow bokeh (navy) (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Overlays",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/night-snow-bokeh-snowflakes-933211/",
+        "creator": "tookapic",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "WebP overlay plate",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/overlays/snow-bokeh.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 853,
+            "bytes": 97448
+          },
+          {
+            "name": "assets/library/pixabay/overlays/snow-bokeh-screen.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 853,
+            "bytes": 56756
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Soft snow layer outside the window",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/overlays/ (not in the game, not in the first-load bundle). Derive next: none. Also kept: snow-bokeh-screen.webp (falling snow bokeh (black, for screen blend)).",
+      "previews": ["assets/gallery/candidates/pxb-snow-bokeh/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-warm-bokeh",
+      "name": "Warm bokeh with rain drops (Pixabay)",
+      "category": "Nature and destinations",
+      "subcategory": "Overlays",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/background-bokeh-rain-light-blur-3127102/",
+        "creator": "Gam-Ol",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "WebP overlay plate",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/overlays/warm-bokeh.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 720,
+            "bytes": 66184
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Cosy depth layer for menus and the 3am mood",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/overlays/ (not in the game, not in the first-load bundle). Derive next: none.",
+      "previews": ["assets/gallery/candidates/pxb-warm-bokeh/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-frost-window",
+      "name": "Frost on a window pane (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Overlays",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/photos/window-pattern-winter-frost-6874834/",
+        "creator": "sergei_spas",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "WebP overlay plate",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/overlays/frost-window.webp",
+            "mimeType": "image/webp",
+            "width": 1280,
+            "height": 853,
+            "bytes": 446040
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Frost in the corners of the night window (mask with a vignette)",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/overlays/ (not in the game, not in the first-load bundle). Derive next: alpha mask from luminance.",
+      "previews": ["assets/gallery/candidates/pxb-frost-window/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-snowy-park-lamps",
+      "name": "Video: snowy park under lamps (10 s loop) (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Screens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/videos/id-102364/",
+        "creator": "Joe_hackney",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["mp4"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "H.264 MP4, 960x540, 25 fps, no audio",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/videos/snowy-park-lamps.mp4",
+            "mimeType": "video/mp4",
+            "width": 960,
+            "height": 540,
+            "bytes": 669916
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": true,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "TV or laptop screen in the night scene",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/videos/ (not in the game, not in the first-load bundle). Derive next: none.",
+      "previews": ["assets/gallery/candidates/pxb-snowy-park-lamps/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-fireplace-logs",
+      "name": "Video: log fire (10 s loop) (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Screens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/videos/id-15287/",
+        "creator": "sacharine",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["mp4"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "H.264 MP4, 960x540, 25 fps, no audio",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/videos/fireplace-logs.mp4",
+            "mimeType": "video/mp4",
+            "width": 960,
+            "height": 540,
+            "bytes": 1197916
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": true,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "TV \"fireplace channel\" gag; emissive light source",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/videos/ (not in the game, not in the first-load bundle). Derive next: none.",
+      "previews": ["assets/gallery/candidates/pxb-fireplace-logs/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-wok-cooking",
+      "name": "Video: wok stir-fry (10 s) (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Screens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/videos/id-1498/",
+        "creator": "XiaosKitchen",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["mp4"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "H.264 MP4, 960x540, 25 fps, no audio",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/videos/wok-cooking.mp4",
+            "mimeType": "video/mp4",
+            "width": 960,
+            "height": 540,
+            "bytes": 1660494
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": true,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Cooking show on the kitchen TV or laptop",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/videos/ (not in the game, not in the first-load bundle). Derive next: none; the loop point is a crossfade, best played as a cut.",
+      "previews": ["assets/gallery/candidates/pxb-wok-cooking/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    },
+    {
+      "id": "pxb-abstract-gold",
+      "name": "Video: abstract gold flow (8 s loop) (Pixabay)",
+      "category": "Interiors",
+      "subcategory": "Screens",
+      "source": {
+        "site": "Pixabay",
+        "url": "https://pixabay.com/videos/id-8792/",
+        "creator": "ArtSqb",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Pixabay Content License",
+        "url": "https://pixabay.com/service/license-summary/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["mp4"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "H.264 MP4, 960x540, 25 fps, no audio",
+        "textureFiles": [
+          {
+            "name": "assets/library/pixabay/videos/abstract-gold.mp4",
+            "mimeType": "video/mp4",
+            "width": 960,
+            "height": 540,
+            "bytes": 352644
+          }
+        ],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": true,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Screensaver on the laptop; idle TV",
+      "replaces": null,
+      "qualityNotes": "Hand-checked for brands, logos, landmarks, readable signs and people. Staged in assets/library/pixabay/videos/ (not in the game, not in the first-load bundle). Derive next: none.",
+      "previews": ["assets/gallery/candidates/pxb-abstract-gold/preview/thumb.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the Pixabay API for the two pitch videos (Flat 3B day and 3am; snowy street at blue dusk). Pixabay Content License read on the source page."
+    }
+  ]
+}

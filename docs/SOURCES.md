@@ -77,7 +77,8 @@ Keep textures small (512 or 1024 px) and convert to KTX2.
 | Sonniss GDC game audio bundles | Royalty-free, check the bundle licence |
 | OpenGameArt (opengameart.org) | Per file: CC0 or CC-BY only |
 | Mixkit (mixkit.co) | Mixkit free licence: commercial use allowed |
-| Pixabay sounds and music (pixabay.com) | Pixabay content licence: free commercial use |
+| Pixabay sounds and music (pixabay.com) | Pixabay content licence: free commercial use. Website only: the API has no audio endpoint, so download by hand, never scrape |
+| Pixabay images and videos (API) | Pixabay content licence. `pnpm pixabay` (key in `PIXABAY_API_KEY`); see `docs/research/2026-12-15-pixabay-library.md` |
 
 Needed first: footsteps on wood and tile, fridge door and hum, light switch, door, knock, crunch, chitter-style raccoon voices, one daytime loop, one night tiptoe loop.
 

@@ -85,11 +85,24 @@ function shelvableOf(lines: readonly { itemId: string; id: number; count: number
 
 export function ContainerContents({
   objects,
+  chillerStock,
 }: {
   /** The interior's own objects, so this draws nothing in a room with none. */
   readonly objects: readonly InteriorObjectDef[];
+  /**
+   * What is in the fridge, by catalogue id, in place of the player's own
+   * larder: a staged scene stocks its fridge for the story it tells.
+   */
+  readonly chillerStock?: readonly string[];
 }): React.JSX.Element {
-  const chiller = useCupboard('chiller');
+  const larder = useCupboard('chiller');
+  const chiller = useMemo(
+    () =>
+      chillerStock === undefined
+        ? larder.map((entry) => entry.line)
+        : chillerStock.map((itemId, index) => ({ itemId, id: -1 - index, count: 1 })),
+    [chillerStock, larder],
+  );
   const stored = useThings((s) => s.items);
 
   const wardrobe = useMemo(
@@ -116,9 +129,7 @@ export function ContainerContents({
           key={container.objectId}
           container={container}
           object={object}
-          lines={shelvableOf(
-            container.stock === 'chiller' ? chiller.map((entry) => entry.line) : wardrobe,
-          )}
+          lines={shelvableOf(container.stock === 'chiller' ? chiller : wardrobe)}
         />
       ))}
     </group>

@@ -146,6 +146,8 @@ export interface Motion {
    * carrying). A model without the clip ignores it. Null for none.
    */
   clip?: CharacterClip | null;
+  /** Played in place of `clip` when the model has no such clip. Null for none. */
+  clipFallback?: CharacterClip | null;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -477,7 +479,13 @@ function GlbRig({
     /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
     const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
     const asked = motion.current.clip ?? null;
-    const clip = asked !== null && actions[asked] ? asked : null;
+    const standIn = motion.current.clipFallback ?? null;
+    const clip =
+      asked !== null && actions[asked]
+        ? asked
+        : standIn !== null && actions[standIn]
+          ? standIn
+          : null;
     const want: Pose | CharacterClip =
       clip !== null && (gait === 'idle' || MOVING_CLIPS.includes(clip))
         ? clip

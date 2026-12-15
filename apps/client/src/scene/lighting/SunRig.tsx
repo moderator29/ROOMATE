@@ -86,6 +86,12 @@ export interface SunRigProps {
   readonly haze?: { readonly near: number; readonly far: number } | undefined;
   /** Dev only: no sky, and a magenta clear colour, so void can be counted. */
   readonly voidProbe?: boolean;
+  /**
+   * How much of the sky fill and of the sun to keep, for a scene that lights
+   * itself with real lamps (`HomeLightLook`). Both default to all of it.
+   */
+  readonly fillScale?: number;
+  readonly sunScale?: number;
 }
 
 /** What nothing-drawn looks like under `voidProbe`: a colour no scene uses. */
@@ -98,6 +104,8 @@ export function SunRig({
   indoors = false,
   haze,
   voidProbe = false,
+  fillScale = 1,
+  sunScale = 1,
 }: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
   const fill = useRef<HemisphereLight>(null);
@@ -141,10 +149,12 @@ export function SunRig({
   // directly and just enough that a still frame never looks frozen.
   useFrame(({ clock }) => {
     const breath = Math.sin((clock.elapsedTime / IDLE.breathSeconds) * Math.PI * 2);
-    const swell = sky.hemisphere * (1 + breath * IDLE.breathDepth);
+    const swell = sky.hemisphere * fillScale * (1 + breath * IDLE.breathDepth);
     if (fill.current) fill.current.intensity = swell;
     if (bounce.current) bounce.current.intensity = swell * BOUNCE.ofFill;
-    if (sun.current) sun.current.intensity = sky.sunIntensity * (1 - breath * IDLE.breathDepth);
+    if (sun.current) {
+      sun.current.intensity = sky.sunIntensity * sunScale * (1 - breath * IDLE.breathDepth);
+    }
   });
 
   return (
@@ -156,15 +166,19 @@ export function SunRig({
         <fog attach="fog" args={[sky.backdrop.getHex(), haze.near, haze.far]} />
       )}
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
-      <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere]} />
+      <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere * fillScale]} />
       {/* The green walls lighting each other, and everything between them. */}
-      <ambientLight ref={bounce} color={BOUNCE.colour} intensity={sky.hemisphere * BOUNCE.ofFill} />
+      <ambientLight
+        ref={bounce}
+        color={BOUNCE.colour}
+        intensity={sky.hemisphere * fillScale * BOUNCE.ofFill}
+      />
       <directionalLight
         ref={sun}
         position={[sky.sunPosition[0], sky.sunPosition[1], sky.sunPosition[2]]}
         color={sky.sun}
-        intensity={sky.sunIntensity}
-        castShadow
+        intensity={sky.sunIntensity * sunScale}
+        castShadow={sunScale > 0}
         shadow-mapSize={[SHADOW.mapSize, SHADOW.mapSize]}
         shadow-camera-left={-reach}
         shadow-camera-right={reach}

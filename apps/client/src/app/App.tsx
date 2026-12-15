@@ -73,7 +73,7 @@ export function App(): React.JSX.Element {
     );
   }
 
-  if (isDev && query.get('frame') === 'flat') {
+  if (isDev && (query.get('frame') === 'apartment' || query.get('frame') === 'flat')) {
     return (
       <Suspense fallback={<SceneLoading />}>
         <StyleFrame />

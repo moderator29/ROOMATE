@@ -1,0 +1,18 @@
+/*
+ * A bubble over a raccoon hangs by its tail: the anchor point is the
+ * bubble's bottom centre, so the tail lands on his ears.
+ */
+.anchor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, 0);
+  white-space: normal;
+  width: max-content;
+  max-width: 240px;
+}
+
+.card {
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}

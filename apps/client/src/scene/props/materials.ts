@@ -59,8 +59,28 @@ const pools: { readonly material: MeshBasicMaterial; readonly base: number }[] =
  */
 export function setPoolStrength(sunIntensity: number): void {
   const day = Math.min(1, Math.max(0, sunIntensity / LIGHT_POOL.fullDaySun));
-  const strength = LIGHT_POOL.byNight + (LIGHT_POOL.byDay - LIGHT_POOL.byNight) * day;
-  for (const pool of pools) pool.material.opacity = Math.min(1, pool.base * strength);
+  poolStrength = LIGHT_POOL.byNight + (LIGHT_POOL.byDay - LIGHT_POOL.byNight) * day;
+  applyPools();
+}
+
+let poolStrength = 1;
+let poolsPainted = true;
+
+/**
+ * Whether the painted pools show at all. A scene lit by real lamps (the
+ * home camera's style frames) turns them off: a real light already throws
+ * its own pool, and a painted one on top is a pale disc on the floor.
+ */
+export function setPoolsPainted(painted: boolean): void {
+  poolsPainted = painted;
+  applyPools();
+}
+
+function applyPools(): void {
+  for (const pool of pools) {
+    pool.material.visible = poolsPainted;
+    pool.material.opacity = Math.min(1, pool.base * poolStrength);
+  }
 }
 
 const SWAY = `
@@ -321,7 +341,10 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
       depthWrite: false,
       toneMapped: false,
     });
-    if (surface === 'pool') pools.push({ material: flat, base: opacity });
+    if (surface === 'pool') {
+      pools.push({ material: flat, base: opacity });
+      flat.visible = poolsPainted;
+    }
     material = flat;
   } else {
     material = light(UNPAINTED, surface === 'leaf', true);
@@ -350,7 +373,10 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
       depthWrite: false,
       toneMapped: false,
     });
-    if (surface === 'pool') pools.push({ material: flat, base: opacity });
+    if (surface === 'pool') {
+      pools.push({ material: flat, base: opacity });
+      flat.visible = poolsPainted;
+    }
     material = flat;
   } else {
     material = light(colour, surface === 'leaf');

@@ -9527,3 +9527,16 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [x] Dev fix: React's double effect no longer skips the title's reveal (`startFrontDoor`).
 - [ ] The week report card and the day recap stay unsigned on purpose (Lights Out follows them the same night); revisit if the founder wants the week to sign off too.
 - [ ] A real recorded clip shot of the frame's sign-off on a GPU device (the software renderer cannot record in reasonable time).
+- [x] Phone restyled in the light, polished device finish (UI-081): paper screen, graphite rim, tinted app tiles, smooth motion; device colours as tokens. Stills `docs/screens/phone/`.
+- [x] Silent-controls guard moved to `tools/guards/silentControls.test.ts` and widened to `ui/`, `hud/`, ChoiceSheet, story and the wardrobe; exact counts for each real game event. Two control sounds removed (mission start, outfit rail).
+- [x] Wardrobe: light finish (`ScreenSheet finish="light"`), a chosen chip now reads as chosen, preview 320 px (220 short), outfits kept barefoot. Stills `docs/screens/wardrobe-light/`.
+- [x] ModelBoundary on every per-model Suspense in the game scenes, late models fade in over 250 ms, e2e `model-boundary.spec.ts` (UI-144 to UI-146). Stills `docs/screens/model-boundary/`.
+- [ ] UI-144 also names `Frontage.tsx` and `FlatGame.tsx`: neither has a per-model Suspense on this branch; wrap them on main if they gained one.
+- [x] Landscape HUD (wave 53): two-line Say hello without "The", three-key top edge on phones (hide and Nosy in the pause sheet), coin without "Yours", greyed pair chips left out, light tour cards, "Learn to move" at the stick, no Clip chip where recording is unsupported, `cornerFade`, `hud-landscape.spec.ts`. Stills `docs/screens/hud-landscape/`.
+- [ ] HUD: a nameplate fading after two seconds (UI-186) and a speech-bubble-vs-face check; the stamp can land on a speech bubble at the top middle.
+- [ ] Street: a shop label ("...e Late Shelf") sits half off the bottom-left edge over the stick; it is a world label, not the HUD.
+- [x] Title (wave 52): first-run motto beat with the raccoon gag, gold Start, wrapped glance lines, wires off the wordmark, cast 1.25 and spread. The twist joins the calm lines.
+- [ ] Title backdrop: the flat towers and the flat pink sun belong to Lane A's look (shared city and sky), passed on.
+- [x] Clips: MP4 (H.264) first, 1.5 s motto end card, stamp on chaos beats in the clip only, no-network test.
+- [ ] Clips: see the end card and the stamp in a real recording on a GPU device.
+- [ ] Queue items 4 and 5 from the coordinator ("dark sheets", "copy and settings fixes") came without their findings; waiting for the wave numbers.

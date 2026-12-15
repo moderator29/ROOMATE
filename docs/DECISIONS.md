@@ -3681,3 +3681,13 @@ The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot
   - **The stamp is rare:** the first comedy sting of a visit, then at most one in four minutes, three a visit. Silent; the sting that set it off is the scene's sound.
   - **Signed off once a night, not twice:** Lights Out carries the sign-off, the day recap and the week card before it do not. The shared clip carries it in its frame.
   - **Loading keeps the founder's own brand lines** (10 December) as the first seven calm lines; the boot card's old joke lines gave way to them, because loading is the calm half.
+
+- 2026-12-15 — **Lane H, the night's decisions (motto branch).**
+  - **Kept outfits start barefoot.** Keeping an outfit leaves the feet out, and slippers worn on the day never change which outfit reads as on. Why: barefoot is the default and no outfit puts footwear on by itself (10 December); shoes are the day's choice, not the look.
+  - **A caught model failure is not an uncaught error.** React Three Fiber reports every error a boundary catches through `reportError`, which the browser shows as "Uncaught". `ModelBoundary` marks what it caught and stops only that report. Why: the room already did without the chair; the console must not cry wolf.
+  - **Late models fade on cloned materials, not shared ones.** Materials are shared between copies of a model, so the 250 ms fade works on clones and restores the originals after. Room-sized boundaries (the flat, the jump scene) do not fade: fading every material at once costs more than the pop it hides.
+  - **On a phone held sideways the top edge is three things:** clock and coins, the phone, pause. Hide-HUD and Ask Nosy live in the pause sheet. Why: wave 53 counted nine controls at 844 wide.
+  - **The coin chip shows the coin and the figure, no "Yours".** This replaces the 14 December ruling that the bar says "yours" at every size. Why: wave 53, "Yours 320" read as a riddle; the screen reader still hears "Your coins".
+  - **Greyed pair chips are left out on short screens.** This replaces "dimmed, never removed" there. Why: four rows beside the scene; only what can be done.
+  - **The title's overhead wires are gone.** Why: they crossed the wordmark at every size and no camera move cleared all four; masts and arms still read as a tram line.
+  - **Clips record MP4 (H.264) first and end on a 1.5 s motto card.** Why: MP4 plays in every chat app a clip gets sent to; the card is the sign-off.

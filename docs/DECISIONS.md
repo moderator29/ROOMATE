@@ -3296,3 +3296,23 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
 - **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
 - **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+
+## 2026-12-15: The visual-reboot libraries, checked against three 0.187 (Systems)
+
+Each library is pinned exactly in `apps/client/package.json` and was checked in `/render.html` on three 0.187 before it went in.
+
+- **@takram/three-atmosphere 0.19.1 (MIT): added.** It gives a physical sky and aerial perspective by hour, and its peer range is three >= 0.170.
+  - Used through its plain classes (`AerialPerspectiveEffect`, `PrecomputedTexturesGenerator`) as one effect at the head of `PostStack` (`usePhysicalSky`).
+  - The game's own sun drives it, from the game clock. The world sits at a neutral mid latitude, with no place named.
+  - The scattering tables are built on the GPU in idle moments, so nothing is downloaded. The library's prebuilt tables would be about 4 MB.
+  - Mid and high tiers only. The low tier keeps the HDRI backdrop.
+- **@takram/three-geospatial 0.9.1 (MIT): added.** It is the atmosphere's own dependency, and we import its globe frame (`Ellipsoid`, `Geodetic`) directly, so it is pinned as a direct dependency.
+- **@takram/three-clouds 0.7.6 (MIT): added, desktop and tablet only.** It is the high tier and never a phone (`onPhone()`).
+  - Its textures are the library's procedural ones, and its jitter noise is made in code. It never fetches the library's default textures from GitHub, and it never uses the STBN file, whose licence we have not cleared.
+- **three-custom-shader-material 6.4.0 (MIT): added.** It patches a standard material in place, so PBR maps and `wearPbr` still apply.
+  - Its first use is wet ground (`wetSurface.ts`): darker, glossier, with world-space puddles that reflect the PMREM sky.
+  - The indoor camera's wall fade does not use it. That fade chains onto the `onBeforeCompile` patch the cutaway already puts on wall materials, so the two patches never fight over the same hook.
+- **realism-effects 1.1.2: rejected.** It imports `WebGLMultipleRenderTargets`, which three removed in r172, so it does not load on 0.187. It has had no release since May 2023.
+  - SSR on wet roads, floors and glass is replaced by the wet-surface material reflecting the PMREM HDRI. That is the cubemap path the visual reboot already gave phones, and now every device uses it.
+  - A planar reflector (drei `MeshReflectorMaterial`, already a dependency) remains an option for one hero floor on desktop, if a scene asks for it.
+- **@react-three/postprocessing: not added.** It is an optional peer of the takram packages, and we use their plain classes.

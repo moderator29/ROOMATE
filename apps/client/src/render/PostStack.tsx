@@ -14,6 +14,10 @@
  * `foundation/hooks.ts` `useGradeLut`), the grade is that table, applied
  * after tone mapping in place of the fixed contrast and saturation. The
  * table is updated in place as the hour moves; the stack is not rebuilt.
+ *
+ * With `sky` (the foundation's physical sky, `foundation/hooks.ts`
+ * `usePhysicalSky`), those effects run first, on the scene's own light,
+ * before bloom and tone mapping.
  */
 
 import { useEffect, useMemo } from 'react';
@@ -22,6 +26,7 @@ import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } fro
 import {
   BloomEffect,
   BrightnessContrastEffect,
+  type Effect,
   EffectComposer,
   EffectPass,
   HueSaturationEffect,
@@ -41,9 +46,11 @@ interface PostStackProps {
   readonly settings: TierSettings;
   /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
   readonly lut?: Texture;
+  /** The physical sky's effects, run before everything else; kept by the caller. */
+  readonly sky?: readonly Effect[] | undefined;
 }
 
-export function PostStack({ settings, lut }: PostStackProps): null {
+export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -64,6 +71,7 @@ export function PostStack({ settings, lut }: PostStackProps): null {
       made.addPass(ao);
     }
     const effects = [
+      ...(sky ?? []),
       ...(settings.bloom
         ? [
             new BloomEffect({
@@ -89,7 +97,7 @@ export function PostStack({ settings, lut }: PostStackProps): null {
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, settings, lut]);
+  }, [gl, scene, camera, settings, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */

@@ -5,19 +5,23 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useThree } from '@react-three/fiber';
-import { LookupTexture } from 'postprocessing';
+import { LookupTexture, type Effect } from 'postprocessing';
 import { UnsignedByteType } from 'three';
 import {
   GRADE_LUT_SIZE,
+  PHYSICAL_SKY,
   TEXTURE_LADDER,
   type Grade,
   type LookDistrict,
   type PbrSetId,
+  type SkyBand,
 } from '@roomate/content';
-import { useGraphicsTier } from '../graphicsTier.ts';
+import { onPhone, useGraphicsTier } from '../graphicsTier.ts';
+import { skyAt } from '../../scene/lighting/timeOfDay.ts';
 import { bakeGradeLut } from './gradeLut.ts';
 import { lookAt, type Look } from './look.ts';
 import { loadPbrSet, type PbrMaps } from './pbr.ts';
+import { makePhysicalSky, type PhysicalSky } from './physicalSky.ts';
 
 /** How finely the hour is followed: every five minutes is smooth and rebakes rarely. */
 const HOUR_STEP = 1 / 12;
@@ -75,4 +79,41 @@ export function useAnisotropy(): number {
   const { tier } = useGraphicsTier();
   const cap = tier === 'high' ? 8 : tier === 'mid' ? 4 : 2;
   return Math.min(cap, gl.capabilities.getMaxAnisotropy());
+}
+
+/**
+ * The physical sky's effects for `PostStack`'s `sky`, aimed at the game's
+ * sun for this hour. Built once per renderer and camera; the hour only
+ * re-aims it. Clouds come only on the high tier and never on a phone.
+ * Nothing when `enabled` is false, so a scene keeps its HDRI backdrop.
+ */
+export function usePhysicalSky(
+  hour: number,
+  band: SkyBand,
+  enabled: boolean,
+): readonly Effect[] | undefined {
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const { tier } = useGraphicsTier();
+  const clouds = tier === 'high' && !onPhone();
+  /* Made in an effect, not a memo: the effect's cleanup is what frees it,
+     and a memo's value would outlive a cleanup that strict mode runs. */
+  const [sky, setSky] = useState<PhysicalSky | null>(null);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const made = makePhysicalSky(gl, camera, { clouds });
+    setSky(made);
+    return () => {
+      setSky(null);
+      made.dispose();
+    };
+  }, [gl, camera, clouds, enabled]);
+  const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
+  useEffect(() => {
+    if (sky === null) return;
+    const toSun = skyAt(step, [0, 0]).sunPosition;
+    sky.aim([toSun[0], toSun[1], toSun[2]]);
+    sky.cover(PHYSICAL_SKY.cloudCoverage[band]);
+  }, [sky, step, band]);
+  return sky === null ? undefined : sky.effects;
 }

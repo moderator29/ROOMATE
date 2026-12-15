@@ -18,6 +18,9 @@
     "@roomate/sim": "workspace:*",
     "@roomate/world": "workspace:*",
     "@supabase/supabase-js": "2.120.0",
+    "@takram/three-atmosphere": "0.19.1",
+    "@takram/three-clouds": "0.7.6",
+    "@takram/three-geospatial": "0.9.1",
     "howler": "2.2.4",
     "lucide-react": "1.88.0",
     "n8ao": "2.1.1",
@@ -25,6 +28,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0",
+    "three-custom-shader-material": "6.4.0",
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },

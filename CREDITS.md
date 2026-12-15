@@ -96,6 +96,12 @@ and re-oriented, parts joined per material, a far level of detail added,
 textures re-encoded. All are fictional designs with no real make. Shipped as
 `apps/client/public/assets/library/vehicles/street-cars.glb`.
 
+The film's hero car, `apps/client/public/assets/library/vehicles/hero-car.glb`,
+is "Ace '11 - Low Poly model" by **DanielZhabotinsky** (CC BY 4.0, link
+below), refined by `tools/world/refine-hero-car.ts`: plates and badges
+removed, the doors and boot cut free along their shut lines so they open,
+and rescaled.
+
 - "Kiri '10 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6
 - "Ace '11 - Low Poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd
 - "Compact '07 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686

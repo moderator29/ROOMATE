@@ -2962,6 +2962,23 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 
 ### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
 
+**Lane D, 15 Dec (vehicles and aircraft for the three films).**
+
+- [x] Hero car: clean door cuts, painted rear jamb, trims kept inside, deeper door cards with armrest and speaker, dash and front-face lenses, studio seats four (d3c22859, 72e6feec, be7c0566, bb0f29cc)
+- [x] hero-car.glb logged in ASSETS.csv, CREDITS.md and the gallery register (ace11, CC BY 4.0)
+- [x] Carriage interior kit, then the redo: cove with ad cards and route strips, diffusers, moquette, speckled vinyl with baked shade, gaskets, pole caps, door rubbers (5f544aff, bb0f29cc)
+- [x] The render counter counts the whole frame (`preview/Measure.tsx`)
+- [x] Kerb zones: no car on a stop or crossing, the delivery van in the loading bay; Late Corner and Block Gate on the south kerb (e30de1fa, d3df815a)
+- [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
+- [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
+- [ ] Rail interior view under 300k triangles (high tier) and 150k (low); now 723k and 201 calls
+- [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
+- [ ] Lane-ring ends 150 m past the district edge, beyond `VEHICLE_LOOK.farM`, with the honest test
+- [ ] Taxi rear-quarter shards (jamb pipe, C-pillar trim); frontFace reshoot
+- [ ] Driver silhouettes seen on screen in the traffic harness
+- [ ] AP-15 jet bridge interior at stand 2, then the airfield, ground staff and aerial rigs
+- [ ] Moss Line boarding at 19:12 for film 2: confirm against `tailwayDeparturesAt`
+
 **Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
 
 - [x] Forward corridor for every vehicle, traffic and driven, stopping distance by speed (`yield.ts`)

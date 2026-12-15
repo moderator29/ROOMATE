@@ -3220,6 +3220,7 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - **The station quarter reuses the network's own trains** (`rail/Train.tsx`, Moss Line timetable). Systems still owns the rules; this is only how the platform looks.
 - **Parked cars come from Lane 19's builder** (`districts/KerbCars.tsx`), with a fixed pick of designs and paints.
 - **`sea/SkyDome.tsx` (Lane 38's file): stars are now points.** Each star had lit its whole cell, which drew squares in the dusk sky. Each one is now a small soft point at a jittered spot. This is a shared file, so it is flagged.
+
 ## 2026-12-15: The shared render foundation (Systems)
 
 - **Where it lives.** One client module, `apps/client/src/render/foundation/`, with its tuning in `packages/content/src/render/look.ts`. Every scene uses it (`docs/design/RENDER-FOUNDATION.md`). Each district and hour gets one look, so a street, a lobby and a room at the same hour agree about the light.

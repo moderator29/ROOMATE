@@ -30,6 +30,8 @@ import {
   Brush,
   CircleHelp,
   Compass,
+  Ear,
+  EyeOff,
   Gamepad2,
   Heart,
   House,
@@ -42,6 +44,8 @@ import { t, tp } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
+import { useHudHidden } from '../../hud/hudHidden.ts';
+import { useNosy } from '../../copilot/nosyStore.ts';
 import { Pockets } from '../parts/Pockets.tsx';
 import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
 import { WayMap } from './WayMap.tsx';
@@ -189,6 +193,35 @@ export function PauseSheet({
             testId="pause-settings"
           >
             {tp('pause.settings')}
+          </Button>
+          {/*
+            On a phone held sideways the top edge keeps three things: the
+            hour and the purse, the phone, and this menu (wave 53). The hide
+            key and Nosy's ear live here instead, one tap behind pause.
+          */}
+          <Button
+            variant="secondary"
+            block
+            icon={<EyeOff size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              if (!useHudHidden.getState().hidden) useHudHidden.getState().toggle();
+            }}
+            testId="pause-hide"
+          >
+            {tp('pause.hide')}
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            icon={<Ear size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              useNosy.getState().setOpen(true, true);
+            }}
+            testId="pause-nosy"
+          >
+            {tp('pause.nosy')}
           </Button>
           <Button
             variant="secondary"

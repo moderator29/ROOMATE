@@ -335,32 +335,10 @@
 }
 
 /*
- * Whose balance this is: the player's own (Lane 9's R-19, and the ruling
- * that the top bar shows "yours" at every size, phones included).
+ * The coin and the figure, nothing else (wave 53, UI-183): "Yours 320" read
+ * as a riddle. Whose it is lives in the figure's label ("Your coins: 250
+ * coins") for a screen reader, and the Jar's total lives in the phone.
  */
-.purseName {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--hud-quiet);
-}
-
-/*
- * 360 px tall or less: the crown coin says whose it is, and the word
- * stays in the figure's label ("Your coins: 250 coins") for a screen reader.
- * The HUD's 10% ruling needs the room (DECISIONS, 14 December, coin label
- * on short screens).
- */
-@media (max-height: 360px) {
-  .purseName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 
 /* The one coin: the crown coin in the gold disc. */
 .coinMark {
@@ -915,7 +893,15 @@
  * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
 @media (max-height: 560px) {
-  .settingsButton {
+  /* Two classes: the key family's own display landed later and won, so the
+     gear stayed on a phone held sideways. */
+  .iconButton.settingsButton {
+    display: none;
+  }
+
+  /* The hide key waits in the pause sheet on a phone held sideways (wave
+     53); once the buttons are away it comes back, faint, as the way back. */
+  [data-testid='hud-hide'][aria-pressed='false'] {
     display: none;
   }
 
@@ -926,20 +912,18 @@
     display: none;
   }
 
-  /* One key tall and no wider than a long name needs: the rest is ellipsis. */
+  /* One key tall and as wide as its verb: never an ellipsis (wave 53). */
   .actionButton {
     min-height: var(--bar-key);
   }
 
   .actions > button {
-    max-width: 150px;
+    max-width: 200px;
   }
 
   .actionButton > span {
     min-width: 0;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 

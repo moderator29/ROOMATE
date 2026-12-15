@@ -76,6 +76,20 @@ export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | nu
   return off < NEAR_FADE.occludeRadius ? NEAR_FADE.occludedOpacity : 1;
 }
 
+/**
+ * How solid a body should be for the thumbs: faded when it is near the
+ * camera and drawn in a bottom corner of the screen, where the stick and
+ * the action keys are. `ndc` is its chest on screen, -1 to 1 with y up.
+ */
+export function cornerFade(
+  ndc: { readonly x: number; readonly y: number },
+  distanceM: number,
+): number {
+  if (distanceM > NEAR_FADE.cornerNearM) return 1;
+  const inCorner = Math.abs(ndc.x) > NEAR_FADE.cornerX && ndc.y < NEAR_FADE.cornerY;
+  return inCorner ? NEAR_FADE.cornerOpacity : 1;
+}
+
 /** Puts an opacity on a body's materials, blending only while it is see-through. */
 export function applyFade(materials: readonly MeshStandardMaterial[], opacity: number): void {
   const blended = opacity < 0.995;

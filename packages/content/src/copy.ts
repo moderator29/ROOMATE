@@ -457,7 +457,6 @@ export const SHELL_COPY = {
   'comedy.clip.close': 'Close the clip',
   'comedy.clip.failed': 'That clip did not record. Try again?',
   'comedy.clip.retry': 'Try again',
-  'comedy.clip.unsupported': 'This browser cannot record clips.',
   'comedy.clip.title': 'Your clip',
   'comedy.frame.tag': 'Life in the Trenches',
   'comedy.you': 'You',
@@ -899,7 +898,6 @@ export const SHELL_COPY = {
    * shared jar is named on the rent card (`pause.rent.jar`).
    */
   'money.purse.yours': 'Your coins',
-  'money.purse.yours.label': 'Yours',
   'money.purse.yours.balance': 'Your coins: {coins} coins',
   'money.paidFrom.yours': 'Paid from your coins',
   /** The odds under an event choice, and the name of a timed action's ring. */

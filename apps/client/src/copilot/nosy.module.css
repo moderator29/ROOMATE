@@ -803,3 +803,14 @@
     transform: translateY(0);
   }
 }
+
+/*
+ * A phone held sideways keeps three things on its top edge: the hour and
+ * purse, the phone, and pause, whose sheet carries "Ask Nosy" (wave 53).
+ * The keyboard's slash key still opens Nosy here.
+ */
+@media (max-height: 560px) {
+  .key {
+    display: none;
+  }
+}

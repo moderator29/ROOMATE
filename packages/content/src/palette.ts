@@ -1257,6 +1257,16 @@ export const NEAR_FADE = {
   besidePlayerM: 0.7,
   /** How long the fade takes to follow, in milliseconds. */
   easeMs: 180,
+  /**
+   * The thumbs' corners (wave 53, UI-187). A roommate close to the camera
+   * in the bottom-left or bottom-right of the frame stood behind the stick
+   * or the action keys. Nearer than `cornerNearM` and past these screen
+   * marks (normalised, -1 to 1, y up), a body fades to `cornerOpacity`.
+   */
+  cornerNearM: 4,
+  cornerX: 0.5,
+  cornerY: -0.3,
+  cornerOpacity: 0.3,
 } as const;
 
 /**

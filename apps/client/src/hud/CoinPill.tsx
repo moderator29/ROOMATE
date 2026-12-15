@@ -1,5 +1,5 @@
 /**
- * The money chip, top right: the player's own purse, "Yours".
+ * The money chip, top right: the player's own purse, the coin and the figure.
  *
  * It shows what the player can spend, the same figure the Jar calls theirs
  * and the desks charge (DECISIONS, 14 December late night: which purse the
@@ -76,9 +76,6 @@ export function CoinPill(): React.JSX.Element {
         them. `role="img"` gives it one, and the name is built from the same
         `shown` the eye reads, so the two can never disagree mid count-up.
       */}
-      <span className={styles.purseName} aria-hidden="true">
-        {t('money.purse.yours.label')}
-      </span>
       <span role="img" aria-label={t('money.purse.yours.balance', { coins: formatCoins(shown) })}>
         {formatCoins(shown)}
       </span>

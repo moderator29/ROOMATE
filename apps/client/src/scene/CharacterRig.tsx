@@ -64,7 +64,7 @@ import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
+import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
@@ -86,6 +86,7 @@ import { fitRestFrame, lieStage } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const onScreen = new Vector3();
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -352,7 +353,15 @@ function GlbRig({
      * a body lying across the bed the camera is watching is the subject.
      */
     const inBed = (lie?.current.tip ?? 0) > 0.01;
-    const wantedSolid = player || inBed ? 1 : occlusionFade(camera.position, nearPoint, focus);
+    /* And nobody near the lens stands behind a thumb (`cornerFade`). */
+    onScreen.copy(nearPoint).project(camera);
+    const wantedSolid =
+      player || inBed
+        ? 1
+        : Math.min(
+            occlusionFade(camera.position, nearPoint, focus),
+            cornerFade(onScreen, fromCamera),
+          );
     solid.current += (wantedSolid - solid.current) * ease;
     applyFade(fading.current, solid.current);
     group.visible = solid.current > 0.02;

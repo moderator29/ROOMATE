@@ -123,15 +123,15 @@ export function ClipIt(): React.JSX.Element | null {
     );
   }
 
-  if (!offer) return null;
-  const supported = canRecordClips();
+  /* Where this browser cannot record, there is no chip at all: a key that
+     can only ever be grey is a promise the game cannot keep. */
+  if (!offer || !canRecordClips()) return null;
   return (
     <div className={styles.clipChip}>
       <button
         type="button"
         className={styles.clipKey}
-        aria-label={supported ? t('comedy.clip.label') : t('comedy.clip.unsupported')}
-        disabled={!supported}
+        aria-label={t('comedy.clip.label')}
         onClick={() => {
           void makeClip();
         }}

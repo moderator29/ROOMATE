@@ -1,5 +1,12 @@
 # Network access
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 **Use Full network access.** Set the Claude Code environment to Full. Free asset sites often send downloads through other hosts (Google Drive, itch.io storage, CDNs), so a fixed list will miss some. Full access covers every site below and any download link they redirect to.
 
 If you must use a custom allowlist, add every domain in this file. When a download fails with a network error, add the host named in the error.

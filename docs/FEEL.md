@@ -1,5 +1,12 @@
 # FEEL: the flow of a life, step by step
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 The founder played the build on 2026-12-07 and said the game does not feel
 real. He is right. This file is what he said, turned into rules you can
 build against. It outranks your lane's own plan. Where it disagrees with

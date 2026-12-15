@@ -1,5 +1,12 @@
 # SUGGESTIONS: everything I would do to ROOMATE, and in what order
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 Written 2026-12-07 by the suggestions lane. No production code was touched to
 write it. It is a direction document, not a task list somebody has agreed to:
 `docs/QUEUE.md` and `docs/TODO.md` stay the record of what is owed.

@@ -1,3 +1,53 @@
+# THE WIDE SWEEP — from 15 December 2026, 10:40 (read this first)
+
+The founder ruled that every area and every screen goes realistic, modern,
+clean and next-gen. Only the raccoons keep their style. The standard is
+`docs/REAL-CITY.md`.
+
+Constraints:
+
+- **Exactly three agents.**
+- **Story mode is frozen** until this sweep is approved.
+- Every Sketchfab asset is refined before use: cleaned, optimised,
+  re-materialled to our PBR set and checked by eye.
+
+## Agent A: WORLD (`real-world`)
+
+1. [ ] The proof avenue with a Times Square corner: real glass skyscrapers,
+       LED screens, wet street, crowds and traffic. Shots go to the founder.
+2. [ ] Realistic vehicles everywhere: cars, buses, taxis, vans. No rubbish
+       cars.
+3. [ ] The park's checkerboard blocks become real towers; the tower
+       boulevard.
+4. [ ] Homes: the modern house lane, the villa row with pools, lived-in
+       detail.
+5. [ ] Station, lake, coast and corner.
+6. [ ] The mall, then the airport (including the collision and night board
+       bugs).
+
+## Agent B: LOOK AND LIBRARY (`real-look`)
+
+1. [ ] The Sketchfab pipeline: `tools/sketchfab/` with a licence gate,
+       optimising and logging, and `docs/LIBRARY.md`.
+2. [ ] Stock the library: towers, buildings, houses, street furniture,
+       trees, vehicles, apartment furniture, mall and airport fittings.
+3. [ ] The realistic render pipeline: - a neutral filmic grade; - glass and wet reflections; - lit rooms behind windows; - AO and contact shadows; - LED material.
+4. [ ] Fix the player capsule bug on the street.
+5. [ ] Interiors: Flat 3B to the apartment reference, with a real window
+       view; then the landlord office and every other interior.
+
+## Agent C: INTERFACE (`real-interface`)
+
+1. [ ] The front door, welcome and choose-character flow, rebuilt from 0/10: - modern and clean; - a cinematic 3D backdrop of the real city; - interesting animations (staggered reveals, smooth transitions,
+       character turntable, parallax, light sweeps).
+2. [ ] New tokens and components: buttons, icons, panels, containers,
+       toggles, toasts, modals.
+3. [ ] The HUD, the phone, menus, the map, booking and shop, settings,
+       loading and error states, and the rotate card.
+4. [ ] A sweep of every remaining screen; nothing cartoon left.
+
+---
+
 # TODO
 
 Live task list. Claude Code keeps this current: plan first, tick as it goes, add new items the moment they are found.

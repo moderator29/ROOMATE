@@ -1,5 +1,12 @@
 # Visual target
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 What the Stage 0 demo must look like. Taken from the founder's references:
 the apartment from `docs/refs/03` to `06` with `04` as the main target, and the
 interface from the concept boards `01` and `02`.

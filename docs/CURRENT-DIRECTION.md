@@ -1,5 +1,12 @@
 # What we are building to, right now
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 **Last set by the founder: 14 December 2026, night.** The master plan is `docs/BUILD-FLOW.md`; the architecture reference is `docs/refs/benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`; the starting board is `ref-six-category-board.jpg` in the same folder. The life-sim look is retired everywhere, Flat 3B's interior included.
 
 (Previously set: 10 December 2026.)

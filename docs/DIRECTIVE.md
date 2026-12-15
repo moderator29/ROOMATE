@@ -1,5 +1,12 @@
 # THE DIRECTIVE: 2026-12-08
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 > This document outranks every other plan in the repository. `CLAUDE.md`
 > still wins on rules; this wins on **level**. If a piece of work satisfies
 > `CLAUDE.md` and does not reach the level set out here, it is not done.

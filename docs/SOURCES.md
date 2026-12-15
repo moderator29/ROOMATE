@@ -1,5 +1,12 @@
 # Sources
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 The full list of domains, and why each one is needed, is in `docs/NETWORK.md`.
 
 Where to get documentation, code, assets and sounds for ROOMATE. Check the licence on the page every time, and log every download in `ASSETS.csv`.

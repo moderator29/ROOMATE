@@ -1,5 +1,12 @@
 # Visual references
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 > **Superseded, 10 December 2026.** The founder ruled the numbered boards in
 > this folder — `01` to `07`, the concept boards and the green apartment
 > references — out of date: *"this one is the old dated stuffs."* They stay

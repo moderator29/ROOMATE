@@ -1,5 +1,12 @@
 # The quality bar (14 December 2026, founder's order)
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 His words: "this is the fucking level the founder want and force every agent building to move at this level of fronted quality for the entire game and flow … but still keeping our identity". The verbatim message is in `docs/refs/chat-prompts/2026-12-14-quality-bar.md`. The reference frames are in `docs/refs/benchmark/2026-12-14-quality-bar/`. Every lane reads this file before its next job and checks every screenshot against those frames, not against our old screens.
 
 ## What the reference does that we do not

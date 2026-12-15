@@ -1,5 +1,12 @@
 # ROOMATE at level ten
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 **Read this before you touch anything.** `CLAUDE.md` says how we work.
 `docs/STUDY.md` says what to learn from the references. This file says
 **what we are actually building**, and the standard it has to hit.

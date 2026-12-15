@@ -1,5 +1,12 @@
 # ROOMATE — the master backlog
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 **9 December 2026.** One deduplicated list of everything still open, split by
 who picks it up. It replaces the three-line stub this file used to hold. It
 does not replace `docs/TODO.md` (the live log) or `docs/QUEUE.md` (the

@@ -1,5 +1,12 @@
 # ROOMATE: Life in the Trenches — master game design
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 The single document that holds the whole game in one picture. Written
 2026-12-05 by Agent A11 for EBEN STUDIO, synthesising the founder's three
 briefs, the batch 1-10 blueprint, the global expansion and the production plan.

@@ -1,5 +1,12 @@
 # The high-gen build flow (14 December 2026, night)
 
+> **Superseded in part, 15 December 2026 (the founder's chat).** Every
+> instruction in this file that asks for a cartoon, chunky, toy, low-poly,
+> flat-colour or box-shaped look, or for a cartoon interface, is void. The
+> world and the interface are realistic, modern and clean; only the raccoon
+> characters keep their style. Low-poly kits may be used only far off in haze,
+> never close to the camera. The standard is `docs/REAL-CITY.md`.
+
 **Every agent reads this file first, then `docs/LANES.md` for its own lane.** Where this file and any older plan disagree, this file wins. The founder's words are in `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`; read them in full, line by line.
 
 ## The goal in one line

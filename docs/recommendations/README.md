@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1633 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1278 film, 355 later. Done 51, in progress 8, assigned 134, open 1433, parked 7.
+**1647 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1287 film, 360 later. Done 51, in progress 8, assigned 135, open 1446, parked 7.
 
 ## How to read an item
 
@@ -80,7 +80,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 2    | 1           | 70       | 165  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 67    | 64   | 3     | 0    | 0           | 0        | 65   | 2      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 81    | 73   | 8     | 0    | 0           | 1        | 78   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 18       | 47   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 111   | 96   | 15    | 1    | 1           | 22       | 86   | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
@@ -141,3 +141,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 30, 15 December:** the flat's tiers for richer homes: 15 items in [home-tiers.md](home-tiers.md) (new file).
 - **Wave 31, 15 December:** neighbours and the building's other flats: 12 items in [building.md](building.md).
 - **Wave 32, 15 December:** chores and the rota in depth: 12 items in [flat-actions.md](flat-actions.md).
+- **Wave 33, 15 December:** food and cooking: 14 items in [flat-actions.md](flat-actions.md).

@@ -286,6 +286,26 @@
   --c-accent-nightlife: #d13c8f;
 
   /*
+   * The phone in the hand (recommendations UI-081, 15 December): the game's
+   * light, polished finish rather than a dark console panel. A warm paper
+   * screen in a slim graphite body, ink type, and the accents taken a step
+   * deeper so they still read on a light screen.
+   */
+  --c-device-body: #23211e;
+  --c-device-screen: #f7f4ee;
+  --c-device-raised: #ffffff;
+  --c-device-sunken: #ece7dd;
+  --c-device-hover: #efe9de;
+  --c-device-line: #e0d9cc;
+  --c-device-line-strong: #c9c0b0;
+  --c-device-ink: #1c1a17;
+  --c-device-muted: #6a655c;
+  --c-device-warn: #b55400;
+  --c-device-earned: #8a5d0e;
+  --c-device-alert: #c2402c;
+  --c-device-nightlife: #a8286f;
+
+  /*
    * Names the scene, viewer and joystick already use. Kept as aliases so the
    * new palette reaches them without editing files other agents own.
    */

@@ -41,7 +41,7 @@ import {
 } from '../../ui/icons/index.ts';
 import { formatCoins, t, tt } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
-import { feedback, tap } from '../../ui/index.ts';
+import { feedback, tap, vars } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
@@ -71,81 +71,95 @@ interface AppDef {
   readonly id: string;
   readonly label: string;
   readonly icon: React.JSX.Element;
+  /** The app's own colour, a token: its icon tile is tinted in it. */
+  readonly tint: string;
   /** Where it goes: a screen of the phone's own, or a route of the game's. */
   readonly target: { readonly app: PhoneApp } | { readonly route: Route };
 }
 
-const ICON = { size: 18, strokeWidth: 2 } as const;
+const ICON = { size: 20, strokeWidth: 2 } as const;
 
 const APPS: readonly AppDef[] = [
   {
     id: 'messages',
+    tint: 'var(--c-jade)',
     label: t('phone.app.messages'),
     icon: <MessageSquare {...ICON} aria-hidden />,
     target: { app: 'messages' },
   },
   {
     id: 'friends',
+    tint: 'var(--c-violet)',
     label: t('phone.app.friends'),
     icon: <Users {...ICON} aria-hidden />,
     target: { route: 'friends' },
   },
   {
     id: 'wallet',
+    tint: 'var(--c-earned)',
     label: t('phone.app.wallet'),
     icon: <Coins {...ICON} aria-hidden />,
     target: { app: 'wallet' },
   },
   {
     id: 'work',
+    tint: 'var(--c-warn)',
     label: t('phone.app.work'),
     icon: <Hammer {...ICON} aria-hidden />,
     target: { route: 'work' },
   },
   {
     id: 'shop',
+    tint: 'var(--c-coral)',
     label: t('phone.app.shop'),
     icon: <Store {...ICON} aria-hidden />,
     target: { route: 'shop' },
   },
   {
     id: 'yard',
+    tint: 'var(--m-accent-transport)',
     label: tt('yard.title'),
     icon: <Car {...ICON} aria-hidden />,
     target: { route: 'forecourt' },
   },
   {
     id: 'map',
+    tint: 'var(--m-accent-recreation)',
     label: t('phone.app.map'),
     icon: <MapIcon {...ICON} aria-hidden />,
     target: { route: 'map' },
   },
   {
     id: 'bag',
+    tint: 'var(--c-accent)',
     label: t('phone.app.bag'),
     icon: <Backpack {...ICON} aria-hidden />,
     target: { route: 'inventory' },
   },
   {
     id: 'ranks',
+    tint: 'var(--c-earned)',
     label: t('tab.leaderboard'),
     icon: <Trophy {...ICON} aria-hidden />,
     target: { route: 'leaderboard' },
   },
   {
     id: 'events',
+    tint: 'var(--c-accent-nightlife)',
     label: t('phone.app.events'),
     icon: <CalendarDays {...ICON} aria-hidden />,
     target: { route: 'events' },
   },
   {
     id: 'nosy',
+    tint: 'var(--c-violet-deep)',
     label: t('phone.app.nosy'),
     icon: <Ear {...ICON} aria-hidden />,
     target: { app: 'nosy' },
   },
   {
     id: 'notices',
+    tint: 'var(--m-accent-health)',
     label: t('phone.app.notices'),
     icon: <Bell {...ICON} aria-hidden />,
     target: { app: 'notices' },
@@ -347,6 +361,7 @@ export function Phone(): React.JSX.Element | null {
                     key={item.id}
                     type="button"
                     className={styles.tile}
+                    style={vars({ '--tint': item.tint })}
                     data-testid={`phone-app-${item.id}`}
                     onClick={() => {
                       if ('route' in item.target) {

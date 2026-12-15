@@ -30,6 +30,7 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
       { id: 'boss', name: 'The Boss', doing: 'Working' },
       { id: 'billpayer', name: 'The Bill-Payer', doing: 'Tidying' },
       { id: 'freeloader', name: 'The Freeloader', doing: 'Asleep' },
+      { id: 'bosslady', name: 'The Boss Lady', doing: 'Labelling' },
     ],
     ledger: [],
     ...overrides,
@@ -37,10 +38,10 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
 }
 
 describe('the household', () => {
-  it('holds the three roommates and leaves the player out of it', () => {
+  it('holds the four roommates and leaves the player out of it', () => {
     const folk = household([], NO_STATS, 'boss');
-    expect(folk.map((f) => f.id)).toEqual(['billpayer', 'freeloader']);
-    expect(household([], NO_STATS, 'landlord')).toHaveLength(3);
+    expect(folk.map((f) => f.id)).toEqual(['billpayer', 'freeloader', 'bosslady']);
+    expect(household([], NO_STATS, 'landlord')).toHaveLength(4);
   });
 
   it('starts everybody civil with nothing played', () => {

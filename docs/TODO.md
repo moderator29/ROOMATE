@@ -1,52 +1,50 @@
-# THE GATE: one complete apartment scene (from 15 December 2026, 12:30)
+# THE PITCH: two videos (from 15 December 2026, about 12:50)
 
-The founder's plan, in `docs/founder/FOUNDER-DIRECTION.md`:
+The founder will pitch with two videos:
 
-- One complete Flat 3B scene at the agreed quality.
-- **Three raccoons interacting** in a comedy beat from
-  `docs/founder/COMEDY-LIBRARY.md`.
-- A video of it goes to him.
-- Nothing expands into other environments until he approves.
+1. **The apartment:** Flat 3B at 3am, three raccoons, a comedy chain from
+   `docs/founder/COMEDY-LIBRARY.md`.
+2. **The city:** compact, built from the areas we already have, upgraded to
+   `docs/ART-DIRECTION.md`. Snow, rich detail and natural light, with
+   raccoons living in it and a street comedy beat.
 
-The look is `docs/ART-DIRECTION.md`. There are three agents; story mode, the
-city, the mall, the airport and the districts are frozen until the gate.
+Delete no area. Upgrade what exists. Characters, faces and humour come
+first. After the videos, a brief round-up.
 
-## Lane B: LOOK, the apartment (`real-look`)
+## Lane A: THE CITY (`real-world`)
 
-1. [ ] Flat 3B as a fully dressed, attractive, detailed apartment: - rich textures and objects; - natural light, real shadows, warm atmosphere; - a window view.
-2. [ ] The life-sim cutaway camera: three-quarter view, walls cut down,
-       orbit and zoom.
-3. [ ] Flat 3B night lighting, for the 3am beats.
-4. [ ] The capsule late-load fix (player GLB loads ahead of the crowd).
-5. [ ] The video: frame 1, flat.
+1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.
+       Make the cars green and do their paperwork.
+2. [ ] Upgrade the existing compact city to the locked look. Delete
+       nothing: - the downtown avenue and its corner; - the leafy home lane; - the street outside the Flat 3B building.
+3. [ ] Snow: falling snow, snow on roofs, kerbs and cars, slush on the road,
+       breath and cold light. Natural light, shadows and atmosphere; the
+       day-to-dusk look.
+4. [ ] Life: - raccoon crowds that interact (chatting, waving, sitting, walking
+       together); - traffic with the real cars; - a street comedy beat: #60 the slippery pavement, or #24 the broken
+       slipper.
+5. [ ] The video: city, 45–60 s.
+
+## Lane B: THE APARTMENT AND ITS SCENE (`real-look`)
+
+1. [ ] Flat 3B: rich, lived-in detail, natural day light, a 3am night
+       look, a snowy window view, and the cutaway camera.
+2. [ ] Merge in Lane A's comedy runtime (`git merge real-world`) and own it
+       from here.
+3. [ ] Direct the gate scene: three raccoons, #1 the kitchen thief, #4
+       sauce on the face, #3 the last slice; personality reactions and
+       dialogue bubbles.
+4. [ ] The capsule late-load fix.
+5. [ ] The video: apartment, 45–60 s.
 
 ## Lane C: CHARACTERS (`characters`)
 
-1. [ ] A facial expression system on every raccoon: - happy, angry, embarrassed, hungry, frustrated, surprised, sleepy,
-       sad; - blinking.
-2. [ ] New clips: sleep, argue, react set, talk, sneak, slip and fall,
-       hug, high-five, hand-over.
-3. [ ] Pair and group interactions: facing, spacing, matched clips and
-       expressions.
-4. [ ] Character finish: distinctive, beautifully modelled and shaded;
-       the approved T-poses kept.
-5. [ ] The showcase video.
-
-## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
-
-1. [ ] Make the WIP cars green and do their paperwork. The street frame is
-       dropped (no city yet).
-2. [ ] A comedy beat runtime: - staged beats with blocking, look-at, timing, dialogue bubbles and
-       sound cues; - personality-driven reactions; - player choices with outcomes.
-       Rules go in `packages/sim`, data in `packages/content`.
-3. [ ] Author the gate scene in Flat 3B with three raccoons. It chains
-       library beats: #1 the midnight kitchen thief (3am), #3 the last slice
-       of pizza and #4 sauce on the face, with each personality reacting
-       its own way (section 3 of the library).
-4. [ ] Record the gate video: - 45–60 s, cutaway camera; - uses Lane B's flat and Lane C's faces and clips as they land.
-       The coordinator integrates the three branches for the final cut.
-
----
+1. [ ] Faces: happy, angry, embarrassed, hungry, frustrated, surprised,
+       sleepy, sad; blinking.
+2. [ ] Clips: - sleep, argue, talk, sneak, slip and fall; - the guilty hide, the fake phone call, the caught freeze, the
+       facepalm; - hug, high-five, hand-over, shiver; - the react set.
+3. [ ] Pair interactions and character finish.
+4. [ ] Publish the API early; both videos use it.
 
 <details><summary>Paused state, 12:10 (history)</summary>
 

@@ -147,7 +147,7 @@ export interface TowerFacadeDef {
   readonly balcony: boolean;
   /** A vertical fin at each bay edge: the dark-glass family. */
   readonly fin: boolean;
-  /** Share of rooms lit after dark. */
+  /** Share of rooms lit after dark: about half, the early evening the films are set in (15 December). */
   readonly lit: number;
   /** A shop's interior seen through the glass, lit day and night: the podium family. */
   readonly interior: boolean;
@@ -185,7 +185,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.3,
+    lit: 0.46,
     interior: false,
     skin: 'curtain',
     spandrel: 0.9,
@@ -209,7 +209,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.35,
     balcony: false,
     fin: false,
-    lit: 0.34,
+    lit: 0.5,
     interior: false,
     skin: 'punched',
     spandrel: 0,
@@ -233,7 +233,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.4,
     balcony: true,
     fin: false,
-    lit: 0.38,
+    lit: 0.52,
     interior: false,
     skin: 'punched',
     spandrel: 0,
@@ -258,7 +258,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: true,
-    lit: 0.26,
+    lit: 0.44,
     interior: false,
     skin: 'curtain',
     spandrel: 1.1,
@@ -283,7 +283,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.34,
+    lit: 0.5,
     interior: false,
     skin: 'curtain',
     spandrel: 1.2,
@@ -308,7 +308,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.22,
+    lit: 0.4,
     interior: false,
     skin: 'curtain',
     spandrel: 0.35,

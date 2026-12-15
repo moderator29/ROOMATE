@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, type InteriorObjectDef, type WallDef } from '@roomate/content';
-import { doorways, easeSwing, sideOf } from './autoDoors.ts';
+import {
+  FLAT_3B,
+  GLASSHOUSE,
+  TERN_HOUSE_12A,
+  TERN_LANDING_12,
+  type InteriorObjectDef,
+  type WallDef,
+} from '@roomate/content';
+import { doorways, easeSwing, inwardSide, scriptedDoorsBy, sideOf } from './autoDoors.ts';
 
 const wall = (openings: WallDef['openings'], kind: WallDef['kind'] = 'partition'): WallDef => ({
   id: 'w',
@@ -63,5 +70,56 @@ describe('the swing', () => {
     expect(easeSwing(1)).toBe(1);
     expect(easeSwing(0.1)).toBeLessThan(0.1);
     expect(easeSwing(2)).toBe(1);
+  });
+});
+
+describe('a door object opens into the room', () => {
+  const door = (interior: { readonly objects: readonly InteriorObjectDef[] }, id: string) => {
+    const found = interior.objects.find((o) => o.id === id);
+    if (found === undefined) throw new Error(`no ${id}`);
+    return found;
+  };
+
+  /** Where the free edge of the leaf ends up, fully open, in world x and z. */
+  const freeEdge = (o: InteriorObjectDef): readonly [number, number] => {
+    const swing = (Math.PI / 2.2) * inwardSide(o);
+    // The leaf runs +z from a hinge at -depth/2, in the door's own frame.
+    const lx = Math.sin(swing) * o.depth;
+    const lz = -o.depth / 2 + Math.cos(swing) * o.depth;
+    const turn = (o.rotation * Math.PI) / 180;
+    return [
+      o.x + lx * Math.cos(turn) + lz * Math.sin(turn),
+      o.z - lx * Math.sin(turn) + lz * Math.cos(turn),
+    ];
+  };
+
+  it.each([
+    ['Flat 3B', FLAT_3B, 'door-front'],
+    ['the glasshouse', GLASSHOUSE, 'door-front'],
+    ['12A', TERN_HOUSE_12A, 'door-front'],
+    ['the landing', TERN_LANDING_12, 'door-12a'],
+  ] as const)('%s: the leaf ends on the side somebody opens it from', (_, interior, id) => {
+    const o = door(interior, id);
+    const at = o.interactAt;
+    if (at === undefined) throw new Error('no interactAt');
+    const [ex, ez] = freeEdge(o);
+    const turn = (o.rotation * Math.PI) / 180;
+    const across = (x: number, z: number) =>
+      (x - o.x) * Math.cos(turn) - (z - o.z) * Math.sin(turn);
+    expect(Math.sign(across(ex, ez))).toBe(Math.sign(across(at.x, at.z)));
+  });
+
+  it("swings Flat 3B's front door into the hall, east of the wall", () => {
+    expect(freeEdge(door(FLAT_3B, 'door-front'))[0]).toBeGreaterThan(0.5);
+  });
+
+  it('names the door objects a doorway must stand aside for', () => {
+    const [near] = doorways([wall([{ at: 1, width: 0.9 }])], []);
+    if (near === undefined) throw new Error('no doorway');
+    const objects = [
+      { ...door(FLAT_3B, 'door-front'), id: 'close-by', x: 1.5, z: 2.4 },
+      { ...door(FLAT_3B, 'door-front'), id: 'far-off', x: 5, z: 2 },
+    ];
+    expect(scriptedDoorsBy(near, objects)).toEqual(['close-by']);
   });
 });

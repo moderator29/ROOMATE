@@ -618,7 +618,7 @@ export function FlatGame({
                 <Roommates />
                 <DeviceAnimator objects={interior.objects} motion={motion} />
                 <TagProjector />
-                <PropAnimator />
+                <PropAnimator objects={interior.objects} />
                 <FocusRing />
                 <StandSpot />
                 {/*

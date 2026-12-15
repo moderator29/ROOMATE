@@ -10,6 +10,9 @@
  * Who counts: the player (`focusRef`) and every roommate the household AI
  * moves (`agents`). The leaf never blocks the sim: the doorway stays open in
  * the obstacle grid, so a door is feel, never a gate.
+ *
+ * It stands aside for `PropAnimator`: while a scripted door object near a
+ * doorway is open (`doorSwing.ts`), that doorway's leaf shuts and stays shut.
  */
 
 import { useMemo, useRef } from 'react';
@@ -17,9 +20,10 @@ import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { AUTO_DOOR, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
+import { doorOpen } from '../game/doorSwing.ts';
 import { useGameStore } from '../game/store.ts';
 import { perfStats } from '../perf/stats.ts';
-import { doorways, easeSwing, sideOf, type Doorway } from './autoDoors.ts';
+import { doorways, easeSwing, scriptedDoorsBy, sideOf, type Doorway } from './autoDoors.ts';
 
 const DEG = Math.PI / 180;
 
@@ -46,6 +50,10 @@ export function AutoDoors({
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
   const list = useMemo(() => doorways(walls, objects), [walls, objects]);
+  const scripted = useMemo(
+    () => new Map(list.map((door) => [door.id, scriptedDoorsBy(door, objects)])),
+    [list, objects],
+  );
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
 
@@ -68,6 +76,11 @@ export function AutoDoors({
       }
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
+      const held = (scripted.get(door.id) ?? []).some((id) => doorOpen(id) > 0);
+      if (held) {
+        swing.hold = 0;
+        nearest = null;
+      }
       if (nearest !== null) {
         if (wasShut) swing.side = sideOf(door, nearest[0], nearest[1]);
         swing.hold = AUTO_DOOR.holdSeconds;

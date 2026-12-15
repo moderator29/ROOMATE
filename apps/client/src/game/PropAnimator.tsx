@@ -21,19 +21,29 @@
  * keeps no React state: a door opening must not re-render the HUD.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { Group, Object3D } from 'three';
-import { CONTAINER_TIMING, OPENING_VERBS, containerFor } from '@roomate/content';
+import {
+  CONTAINER_TIMING,
+  OPENING_VERBS,
+  containerFor,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { playSound, type SoundId } from '../audio/index.ts';
 import { useGameStore } from './store.ts';
 import { forgetDoors, setDoorOpen } from './doorSwing.ts';
+import { inwardSide } from '../scene/autoDoors.ts';
 
 /** The child group a prop hinges on, as the prop registry names it. */
 const DOOR_NODE = 'door';
 
-/** How far a door with no container entry swings, in radians. */
-const PLAIN_ANGLE = -Math.PI / 2.2;
+/**
+ * How far a door with no container entry swings, in radians. Which way is
+ * `inwardSide`: into the room it is opened from, the way the self-opening
+ * doors go (the founder's ruling, 15 December).
+ */
+const PLAIN_SWING = Math.PI / 2.2;
 
 /**
  * Verbs that mean a door is standing open while they run.
@@ -60,8 +70,17 @@ interface Swing {
   linger: number;
 }
 
-export function PropAnimator(): null {
+interface PropAnimatorProps {
+  /** The interior's objects, for which way each door object swings. */
+  readonly objects: readonly InteriorObjectDef[];
+}
+
+export function PropAnimator({ objects }: PropAnimatorProps): null {
   const scene = useThree((state) => state.scene);
+  const sides = useMemo(
+    () => new Map(objects.filter((o) => o.kind === 'door').map((o) => [o.id, inwardSide(o)])),
+    [objects],
+  );
   const swings = useRef(new Map<string, Swing>());
 
   // A fridge left open in one session must not come back open in the next.
@@ -100,7 +119,9 @@ export function PropAnimator(): null {
 
       setDoorOpen(objectId, swing.open);
       const container = containerFor(objectId);
-      const angle = container ? (container.swingDegrees * Math.PI) / 180 : PLAIN_ANGLE;
+      const angle = container
+        ? (container.swingDegrees * Math.PI) / 180
+        : PLAIN_SWING * (sides.get(objectId) ?? -1);
       const door = doorOf(scene, objectId);
       if (door) door.rotation.y = swing.open * angle;
 

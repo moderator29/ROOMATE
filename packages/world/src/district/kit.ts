@@ -634,7 +634,8 @@ export function buildingParts(
     out.push(...windowsOf(building, glass, nightGlow));
   }
 
-  if (building.awning !== null) {
+  /* Not the club: its front is the old baths' stone screen and canopy (`DEEP_END_FRONT`). */
+  if (building.awning !== null && building.id !== DEEP_END_LOT) {
     out.push(
       place(
         'awning',

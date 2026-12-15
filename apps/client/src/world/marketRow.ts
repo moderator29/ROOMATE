@@ -45,7 +45,7 @@ const GENERATED = generateDistrict(MARKET_ROW);
  * within `CLUB_KERB` metres of the club's entrance.
  */
 const CLUB_LOT = GENERATED.buildings.find((building) => building.id === DEEP_END_LOT) ?? null;
-const CLUB_KERB = { along: 8, across: 7 } as const;
+const CLUB_KERB = { along: 12, across: 7 } as const;
 const atClubKerb = (x: number, z: number): boolean =>
   CLUB_LOT !== null &&
   Math.abs(x - CLUB_LOT.entrance.x) < CLUB_KERB.along &&

@@ -8,7 +8,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three';
-import { COAST_LAYOUT } from '@roomate/content';
+import { COAST_BEACH, COAST_LAYOUT } from '@roomate/content';
 import type { CrossingState } from '@roomate/sim';
 import { Many, type Piece } from '../rail/parts.tsx';
 import { Segments, Tiled, tiledBoxGeometry, type Segment } from './coastParts.tsx';
@@ -124,20 +124,31 @@ function marks(): Marks {
   return out;
 }
 
-/** The railing along the seawall edge. The line's own timber fence is `TownStreet.tsx`'s. */
+/**
+ * The railing along the seawall edge, open where the steps go down to the
+ * beach (`beach/BeachSteps.tsx`). The line's own timber fence is `TownStreet.tsx`'s.
+ */
 function fences(): { rails: Segment[]; posts: Piece[] } {
   const rails: Segment[] = [];
   const posts: Piece[] = [];
   const edge = L.seawall.edgeZ + 0.25;
-  for (const h of [0.55, 1.05]) {
-    rails.push({
-      from: [L.trackFrom, 0.15 + h, edge],
-      to: [L.trackTo, 0.15 + h, edge],
-      thickness: 0.05,
-    });
+  const gap = COAST_BEACH.walkwayWidth / 2 + 0.5;
+  const cuts = [...COAST_BEACH.stepsX].sort((a, b) => a - b);
+  const spans: [number, number][] = [];
+  let from: number = L.trackFrom;
+  for (const x of cuts) {
+    spans.push([from, x - gap]);
+    from = x + gap;
   }
-  for (let x = L.trackFrom; x <= L.trackTo; x += 2.4) {
-    posts.push({ at: [x, 0.15 + 0.53, edge], size: [0.06, 1.06, 0.06] });
+  spans.push([from, L.trackTo]);
+  for (const [a, b] of spans) {
+    for (const h of [0.55, 1.05]) {
+      rails.push({ from: [a, 0.15 + h, edge], to: [b, 0.15 + h, edge], thickness: 0.05 });
+    }
+    posts.push({ at: [b, 0.15 + 0.53, edge], size: [0.06, 1.06, 0.06] });
+    for (let x = a; x < b; x += 2.4) {
+      posts.push({ at: [x, 0.15 + 0.53, edge], size: [0.06, 1.06, 0.06] });
+    }
   }
   return { rails, posts };
 }

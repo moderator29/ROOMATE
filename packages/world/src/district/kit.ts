@@ -530,6 +530,34 @@ export function buildingParts(
         `${building.id}:front`,
       ),
     );
+    /*
+     * Mullions and a transom over the lit glass, in the building's trim:
+     * a shop window is panes in a frame, not one flat lit panel (15
+     * December, the coordinator's read of the peach slab on the Row).
+     */
+    const frameOut = building.depth / 2 + GLOW_PROUD + GLOW_THICKNESS + 0.03;
+    const frameY = building.floorHeight * 0.52;
+    const panes = Math.max(2, Math.round(frontWidth / 1.6));
+    for (let i = 0; i <= panes; i += 1) {
+      out.push(
+        place(
+          'door',
+          building,
+          { u: -frontWidth / 2 + (i * frontWidth) / panes, y: frameY, v: frameOut },
+          { sx: 0.09, sy: frontHeight, sz: 0.06 },
+          building.trim,
+        ),
+      );
+    }
+    out.push(
+      place(
+        'door',
+        building,
+        { u: 0, y: frameY + frontHeight * 0.22, v: frameOut },
+        { sx: frontWidth, sy: 0.08, sz: 0.06 },
+        building.trim,
+      ),
+    );
   }
 
   out.push(

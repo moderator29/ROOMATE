@@ -3719,3 +3719,4 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **The power bill is charged.** `devices.ts` already computes it. It becomes a weekly bill transaction shown on the phone, so money goes out for a real reason.
 - **The flat sleeps four.** When a player joins, an AI roommate makes way, chosen by the seeded RNG, so the Boss Lady is never always the one left out.
 - **Late Corner and Block Gate stops move to the south kerb.** The player's cars keep their spots outside Number 14.
+- **Spelling: ROOMATE is the name; roommates are people.** "ROOMATE" (one M) is the game's name only: the logo, the title and the share card. Every ordinary use in the interface is "roommate" or "roommates", for example "Meet the Roommates" and "Model roommate".

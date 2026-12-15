@@ -1,0 +1,9 @@
+{
+  "id": "acg-planks037a",
+  "kind": "material",
+  "source": "Planks037A",
+  "maps": ["color", "displacement", "normal", "roughness", "ambient-occlusion", "metalness"],
+  "tileMetres": null,
+  "sourceDownloads": ["https://ambientcg.com/get?file=Planks037A_1K-JPG.zip"],
+  "bake": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/render/bake-pbr.ts <scratch> <set-id>, once approved and added to PBR_SETS"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "acg-fabric085",
+  "kind": "material",
+  "source": "Fabric085",
+  "maps": ["color", "displacement", "normal", "roughness", "ambient-occlusion"],
+  "tileMetres": 0.3,
+  "sourceDownloads": ["https://ambientcg.com/get?file=Fabric085_1K-JPG.zip"],
+  "bake": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/render/bake-pbr.ts <scratch> <set-id>, once approved and added to PBR_SETS"
+}

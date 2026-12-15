@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-utensil-crock",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-utensil-crock/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Utensil crock: spoons, a whisk, a spatula, a ladle",
+    "credit": null
+  },
+  "sourceTriangles": 2272,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1154,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 120296,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 478,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 41420,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 112,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 16388,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.lod2.glb"
+    }
+  ],
+  "totalBytes": 178104,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

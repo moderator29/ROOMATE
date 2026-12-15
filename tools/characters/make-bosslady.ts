@@ -4,13 +4,16 @@
  * DECISIONS (15 December 2026): until the founder approves a sheet for
  * Meshy, she is our raccoon body plus the wardrobe. The body is the
  * Student's (cardigan, round glasses, a neat build); this re-dyes its baked
- * colour map and nothing else, so the mesh, the skin, the clips and the
- * triangle count are the approved file's own:
+ * colour map and swaps the trainers for bare paws; the rest of the mesh,
+ * the skin and the clips are the approved file's own:
  *
  * - the green cardigan becomes plum, her colour;
  * - the khaki trousers become charcoal;
- * - the trainers are painted out as bare paws (barefoot by default);
- * - the grey fur warms to taupe, so she is never read as the Student.
+ * - the trainers are cut away and the Boss's own bare paws put in their
+ *   place, on the same joints (`bossladyFeet.ts`; barefoot by default);
+ * - the grey fur warms to taupe, so she is never read as the Student;
+ * - the pale back of the head is painted in the front fur's colour, with
+ *   the eye mask fading round the sides (`bossladyHead.ts`).
  *
  * The female read, the glasses chain, the whistle and the clipboard come
  * from the wardrobe and the face rig, not from this file.
@@ -21,10 +24,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { NodeIO, type Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dequantize, prune, quantize } from '@gltf-transform/functions';
+import { paintHeadBack } from './bossladyHead.ts';
+import { bossFeet, fitFeet, paintRamp, removeShoes, type Ramp } from './bossladyFeet.ts';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
 const FROM = 'apps/client/public/assets/raccoon/student.glb';
+/** The barefoot paws come from the Boss: the same 28-joint rig, fur toes and dark pads. */
+const FEET_FROM = 'apps/client/public/assets/raccoon/boss.glb';
 const TO = 'apps/client/public/assets/raccoon/bosslady.glb';
 
 /** Plum cardigan, charcoal trousers, paw brown, taupe fur: linear multipliers on luminance. */
@@ -84,8 +92,11 @@ function dilate(mask: Uint8Array, width: number, height: number, reach: number):
 
 /** Feet: every triangle lower than this share of the body's height off the floor is shoe. */
 const SHOE_SHARE = 0.085;
-/** Bare-paw colour, a little lighter than the hands so the toes read. */
-const PAW = [0.22, 0.19, 0.18] as const;
+/**
+ * Bare paws in her own fur colour. The trainer's stitching and laces are
+ * kept, darkened, as the lines between the toes.
+ */
+const PAW = [0.6, 0.53, 0.47] as const;
 
 /**
  * Marks the texels the shoes are painted on, by rasterising every
@@ -150,7 +161,10 @@ function fillTriangle(
   }
 }
 
-async function redye(image: Uint8Array, doc: Document): Promise<Uint8Array> {
+async function redye(
+  image: Uint8Array,
+  doc: Document,
+): Promise<{ readonly image: Uint8Array; readonly ramp: Ramp }> {
   const { data, info } = await sharp(image)
     .removeAlpha()
     .raw()
@@ -176,7 +190,7 @@ async function redye(image: Uint8Array, doc: Document): Promise<Uint8Array> {
         (0.3 * (data[i * 3] ?? 0) + 0.59 * (data[i * 3 + 1] ?? 0) + 0.11 * (data[i * 3 + 2] ?? 0)) /
         255;
       for (let k = 0; k < 3; k += 1) {
-        out[i * 3 + k] = Math.round(Math.min(1, (PAW[k] ?? 0) * (0.85 + 0.3 * lum)) * 255);
+        out[i * 3 + k] = Math.round(Math.min(1, (PAW[k] ?? 0) * (0.35 + 0.75 * lum * lum)) * 255);
       }
       continue;
     }
@@ -203,11 +217,25 @@ async function redye(image: Uint8Array, doc: Document): Promise<Uint8Array> {
       out[i * 3 + k] = Math.round(Math.min(1, Math.max(0, scale * (dye[k] ?? 1))) * 255);
     }
   }
-  return new Uint8Array(
-    await sharp(out, { raw: { width, height, channels: 3 } })
-      .webp({ quality: 88 })
-      .toBuffer(),
-  );
+  paintHeadBack(doc, out, width, height);
+  const ramp = paintRamp(out, width, height, feet);
+  const webp = await sharp(out, { raw: { width, height, channels: 3 } })
+    .webp({ quality: 88 })
+    .toBuffer();
+  return { image: new Uint8Array(webp), ramp };
+}
+
+/** How high the Boss's paws are cut: a little above the trainers, so the ankle tucks into the trouser cuff. */
+const PAW_SHARE = 0.085;
+
+async function rawRgb(doc: Document): Promise<{ rgb: Uint8Array; width: number; height: number }> {
+  const image = doc.getRoot().listTextures()[0]?.getImage();
+  if (image === null || image === undefined) throw new Error('the Boss has no colour map');
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { rgb: new Uint8Array(data), width: info.width, height: info.height };
 }
 
 async function main(): Promise<void> {
@@ -217,14 +245,23 @@ async function main(): Promise<void> {
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
   const doc = await io.readBinary(readFileSync(FROM));
-  const textures = doc.getRoot().listTextures();
-  for (const texture of textures) {
-    const image = texture.getImage();
-    if (image === null) continue;
-    texture.setImage(await redye(image, doc)).setMimeType('image/webp');
-  }
+  const boss = await io.readBinary(readFileSync(FEET_FROM));
+  await doc.transform(dequantize());
+  await boss.transform(dequantize());
+  const texture = doc.getRoot().listTextures()[0];
+  const image = texture?.getImage();
+  if (texture === undefined || image === null || image === undefined)
+    throw new Error('no colour map');
+  const dyed = await redye(image, doc);
+  texture.setImage(dyed.image).setMimeType('image/webp');
+  const shoes = removeShoes(doc, SHOE_SHARE);
+  const { rgb, width, height } = await rawRgb(boss);
+  const paws = fitFeet(doc, boss, bossFeet(boss, PAW_SHARE, rgb, width, height), dyed.ramp);
+  await doc.transform(prune(), quantize());
   writeFileSync(TO, await io.writeBinary(doc));
-  console.log(`wrote ${TO} (${String(textures.length)} texture re-dyed)`);
+  console.log(
+    `wrote ${TO}: re-dyed, ${String(shoes)} trainer triangles out, ${String(paws)} paw triangles in`,
+  );
 }
 
 void main();

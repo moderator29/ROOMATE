@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-lounge-chair-velvet",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d",
+    "author": "Sempay_3D",
+    "title": "Lounge chair, sage velvet, slim oak-tone legs",
+    "credit": "\"Minimalist Upholstered Chair\" (https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d) by Sempay_3D (https://sketchfab.com/sempay_3D), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 13412,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4958,
+        "materials": 2,
+        "meshes": 3,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 117296,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1968,
+        "materials": 2,
+        "meshes": 3,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 78696,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 476,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 15632,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.lod2.glb"
+    }
+  ],
+  "totalBytes": 211624,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

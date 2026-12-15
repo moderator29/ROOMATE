@@ -4,7 +4,7 @@
  * radiator, an arc lamp, rugs). Hard, manufactured objects only.
  */
 
-import { bottle, bowl } from './forms.ts';
+import { bottle } from './forms.ts';
 import { mug } from './flat-kitchen.ts';
 import { filleted, lathe, place, puck, slab, sweep, type Part, type Vec3 } from '../mesh.ts';
 import { recipe, REG } from './recipe.ts';
@@ -155,90 +155,6 @@ const mugs = l(
     ),
     place(slab([0.016, 0.022, 0.001], 0.0005, 'p:paper', 1), [0.172, 0.058, 0.03]),
   ],
-);
-
-const coasters = l(
-  'kit/living/coaster-stack',
-  'A stack of cork coasters',
-  'prop-small',
-  'surface',
-  'On the coffee table, unused',
-  () =>
-    [0, 1, 2, 3, 4, 5].map((i) =>
-      place(puck(0.05, 0.005, 0.0015, 'p:sand', 16), [
-        Math.sin(i * 2.1) * 0.003,
-        i * 0.0052,
-        Math.cos(i * 1.3) * 0.003,
-      ]),
-    ),
-);
-
-const openBook = l(
-  'kit/living/open-book',
-  'Paperback, open and face down',
-  'prop-small',
-  'surface',
-  'On the side table or the sofa arm',
-  () => {
-    const half = (side: number): Part[] => [
-      place(
-        slab([0.1, 0.012, 0.18], 0.002, 'p:paper', 1),
-        [side * 0.05, 0.006, 0],
-        [0, 0, side * -12],
-      ),
-      place(
-        slab([0.104, 0.002, 0.184], 0.001, side < 0 ? 'p:terracotta' : 'p:terracotta', 1),
-        [side * 0.052, 0.014, 0],
-        [0, 0, side * -12],
-      ),
-    ];
-    return [
-      ...half(-1),
-      ...half(1),
-      sweep(
-        [
-          [0, 0.015, -0.092],
-          [0, 0.015, 0.092],
-        ],
-        0.006,
-        'p:terracotta',
-        10,
-      ),
-    ];
-  },
-);
-
-const snackBowl = l(
-  'kit/living/snack-bowl',
-  'Bowl of crisps, half eaten',
-  'prop-small',
-  'surface',
-  'On the coffee table; the crumbs are a decal',
-  () => {
-    const crisps: Part[] = [];
-    for (let i = 0; i < 14; i += 1) {
-      const a = i * 2.4;
-      const r = 0.02 + (i % 4) * 0.018;
-      crisps.push(
-        place(
-          lathe(
-            [
-              [0, 0.004],
-              [0.012, 0.002],
-              [0.02, -0.002],
-              [0.022, 0],
-            ],
-            8,
-            'p:lemon',
-          ),
-          [Math.cos(a) * r, 0.03 + (i % 3) * 0.006, Math.sin(a) * r],
-          [20 + i * 17, i * 40, 10 + i * 11],
-          [1, 0.6, 0.8],
-        ),
-      );
-    }
-    return [bowl(0.09, 0.06, 0.004, 'p:sage'), ...crisps];
-  },
 );
 
 const candle = l(
@@ -814,39 +730,6 @@ function rug(
   );
 }
 
-const blind = l(
-  'kit/living/roller-blind-linen',
-  'Roller blind, linen, half down',
-  'prop',
-  'wall',
-  'In a window recess: a sheer linen blind, half drawn',
-  () => [
-    place(slab([1.2, 0.07, 0.07], 0.02, 'p:warm-white', 2), [0, 1.2, 0]),
-    place(slab([1.16, 0.6, 0.004], 0.001, 's:linen:cream', 1), [0, 1.2 - 0.3 - 0.03, 0.02]),
-    place(
-      sweep(
-        [
-          [-0.58, 0.57, 0.02],
-          [0.58, 0.57, 0.02],
-        ],
-        0.008,
-        'p:warm-white',
-        10,
-      ),
-      [0, 0, 0],
-    ),
-    sweep(
-      [
-        [0.56, 1.17, 0.04],
-        [0.56, 0.75, 0.045],
-      ],
-      0.0015,
-      'p:warm-white',
-      4,
-    ),
-  ],
-);
-
 const desktopBooks = l(
   'kit/bedroom/book-stack-bed',
   'A stack of books with a bookmark',
@@ -887,9 +770,6 @@ export const FLAT_LIVING_SMALL: readonly KitRecipe[] = [
   remotes,
   consoleSet,
   mugs,
-  coasters,
-  openBook,
-  snackBowl,
   candle,
   diffuser,
   speaker,
@@ -910,6 +790,5 @@ export const FLAT_LIVING_SMALL: readonly KitRecipe[] = [
     'p:cream',
   ),
   rug('kit/bedroom/rug-bedside', 'Small bedside rug, sage', [1.2, 0.7], 's:knit:sage', 'p:cream'),
-  blind,
   desktopBooks,
 ];

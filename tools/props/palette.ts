@@ -85,7 +85,7 @@ export const SWATCHES = {
   screen: { colour: '#0d1013', roughness: 0.08, metal: 0 },
   'screen-on': { colour: '#1a2633', roughness: 0.1, metal: 0, glow: '#4a6c8c' },
   'status-green': { colour: '#7fd18b', roughness: 0.4, metal: 0, glow: '#5fd977' },
-  mirror: { colour: '#e6eaec', roughness: 0.03, metal: 1 },
+  mirror: { colour: '#eef1f2', roughness: 0.09, metal: 1 },
   water: { colour: '#7fa6b8', roughness: 0.05, metal: 0 },
   gold: { colour: '#d4ac52', roughness: 0.28, metal: 1 },
 } as const satisfies Record<string, Swatch>;

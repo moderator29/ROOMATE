@@ -13,6 +13,7 @@
 import {
   AI,
   ECONOMY,
+  FLATMATES,
   GOAL_IDS,
   GOAL_NEED,
   GOAL_VERBS,
@@ -102,6 +103,9 @@ function distance(agent: Agent, object: InteriorObjectDef): number {
   return Math.hypot(agent.mover.x - spot.x, agent.mover.z - spot.z);
 }
 
+/** Beds a roommate calls their own: anyone else sleeps elsewhere if they can. */
+const PRIVATE_BEDS = new Set(FLATMATES.map((mate) => mate.bedObjectId));
+
 /**
  * The nearest free object that serves this goal, with the verb to use on it.
  * Undefined means the goal is not feasible right now, which scores zero.
@@ -147,6 +151,9 @@ export function targetFor(
 
       let cost = distance(agent, object);
       if (goal === 'sleep' && object.id === bedObjectId) cost -= 12;
+      else if (goal === 'sleep' && object.kind === 'bed' && PRIVATE_BEDS.has(object.id)) {
+        cost += AI.othersBedMetres;
+      }
       // Whatever they have just finished is the least interesting thing in
       // the flat: it stops a raccoon sitting on one chair all evening.
       if (object.id === agent.lastObjectId) cost += 8;

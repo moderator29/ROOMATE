@@ -16,7 +16,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Document, getBounds, type Node, type Texture } from '@gltf-transform/core';
-import { dedup, mergeDocuments, prune, textureCompress } from '@gltf-transform/functions';
+import {
+  clearNodeParent,
+  clearNodeTransform,
+  dedup,
+  mergeDocuments,
+  prune,
+  textureCompress,
+} from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { gltfIO } from '../assets/glb-facts.ts';
 import { CANDIDATES_DIR, repoFile, today } from '../assets/register-file.ts';
@@ -260,6 +267,39 @@ function keepPart(doc: Document, part: string): void {
   }
 }
 
+/**
+ * Shortens the bottom `fraction` of a model (its legs) to `scale` of their
+ * height and lowers everything above to meet them. Node transforms are baked
+ * into the meshes first, so the cut is in the model's own upright space.
+ */
+function shortenLegs(doc: Document, fraction: number, scale: number): void {
+  const scene = doc.getRoot().listScenes()[0];
+  if (scene === undefined) return;
+  for (const node of doc.getRoot().listNodes()) {
+    if (node.getMesh() === null) continue;
+    clearNodeParent(node);
+    clearNodeTransform(node);
+  }
+  const { min, max } = getBounds(scene);
+  const floor = min[1] ?? 0;
+  const cut = (max[1] - floor) * fraction;
+  const done = new Set<unknown>();
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const position = primitive.getAttribute('POSITION');
+      if (position === null || done.has(position)) continue;
+      done.add(position);
+      const point: [number, number, number] = [0, 0, 0];
+      for (let i = 0; i < position.getCount(); i += 1) {
+        position.getElement(i, point);
+        const y = point[1] - floor;
+        point[1] = floor + (y < cut ? y * scale : y - cut * (1 - scale));
+        position.setElement(i, point);
+      }
+    }
+  }
+}
+
 /** Wraps a document's content so it stands on its floor centre, scaled and turned and set at `at`. */
 function settle(
   doc: Document,
@@ -302,6 +342,7 @@ export async function prepareSourced(prop: KitSourced): Promise<string> {
     if (piece.from === 'polyhaven' && piece.part !== undefined) keepPart(doc, piece.part);
     for (const animation of doc.getRoot().listAnimations()) animation.dispose();
     if (piece.tint) await applyTint(doc, piece.tint);
+    if (piece.legs) shortenLegs(doc, piece.legs.fraction, piece.legs.scale);
     settle(doc, piece, `piece-${String(i)}`);
     mergeDocuments(target, doc);
     sources.push(source);

@@ -1,10 +1,10 @@
 {
-  "bytes": 643908,
-  "triangles": 408,
-  "vertices": 318,
+  "bytes": 737124,
+  "triangles": 4240,
+  "vertices": 2484,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette", "linen-cream", "knit-sage", "terry-clay"],
+  "materials": ["kit-palette", "linen-cream", "knit-sage", "terry-clay", "knit-charcoal"],
   "textures": [
     {
       "name": "kit-palette-orm",
@@ -61,9 +61,9 @@
     }
   ],
   "textureBytes": 625928,
-  "sizeMetres": [1.016, 0.959, 0.614],
-  "min": [-0.508, 0, -0.307],
-  "max": [0.508, 0.959, 0.307],
+  "sizeMetres": [1.016, 0.96, 0.616],
+  "min": [-0.508, 0, -0.308],
+  "max": [0.508, 0.96, 0.308],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

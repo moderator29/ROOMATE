@@ -29,7 +29,7 @@ import {
 import { stepMovement, type MoverState } from '../core/movement.js';
 import { clearingStep } from '../world/collision.js';
 import { comfortAt, comfortDrain } from '../world/comfort.js';
-import { pickWeighted, type RngState } from '../core/rng.js';
+import { createRng, nextInt, pickWeighted, type RngState } from '../core/rng.js';
 import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
 import { createNeeds, applyNeedDeltas, stepNeeds } from '../needs/needs.js';
@@ -117,6 +117,35 @@ function effectsFor(def: InteractionDef, agentId: string, objectId: string): Int
 }
 
 /**
+ * Who the flat's AI roommates are, once a player has moved in.
+ *
+ * The flat sleeps `sleeps`. A player who is one of the roommates takes that
+ * roommate's place. A player from outside takes a bed too, so when the flat
+ * is full one AI roommate makes way (DECISIONS, 15 December: four roommates,
+ * the flat sleeps four). Which one is drawn from the house seed, so every
+ * machine agrees, and over many flats each of them is the one away in turn,
+ * never always the same raccoon.
+ */
+export function flatCast(
+  sleeps: number,
+  seed: number,
+  playerId?: CharacterId,
+): readonly RoommateDef[] {
+  const cast = ROOMMATES.filter((def) => def.id !== playerId);
+  const beds = playerId === undefined ? sleeps : sleeps - 1;
+  const over = cast.length - Math.max(0, beds);
+  if (over <= 0) return cast;
+  const away = new Set<number>();
+  let rng = createRng(seed);
+  while (away.size < over) {
+    const draw = nextInt(rng, cast.length);
+    rng = draw.state;
+    away.add(draw.value);
+  }
+  return cast.filter((_, index) => !away.has(index));
+}
+
+/**
  * The flat's residents, stood on its own spawn points.
  *
  * Not beside their beds: a bedroom whose doorway the furniture has narrowed
@@ -133,9 +162,9 @@ export function createAgents(
   apartment: AiWorld['apartment'],
   rng: RngState,
   playerId?: CharacterId,
+  cast: readonly RoommateDef[] = ROOMMATES.filter((def) => def.id !== playerId),
 ): AgentsState {
   const points = apartment.spawnPoints;
-  const cast = ROOMMATES.filter((def) => def.id !== playerId);
   const agents = cast.map((def, index): Agent => {
     const spot = points[(index + 1) % Math.max(1, points.length)] ?? { x: 1, z: 1 };
     return {

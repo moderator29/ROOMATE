@@ -11,6 +11,39 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
+
+Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.
+
+- [ ] **Lane B:** family-house tier carries a sale price while rented (`homes/tiers.ts`); null it and test that only owned tiers have a price.
+- [ ] **Lane B:** cook at the hob, not on a menu sheet; "Cold plate" shows a flame icon; the 3am fridge reads the real larder, not a fixed list of 27; larder lines need owners for `labelled-food`.
+- [ ] **Lane B:** the power bill from `sim/homes/devices.ts` is computed but never charged. Charge it weekly as a real bill transaction, shown on the phone.
+- [ ] **Lane B / A:** add the Musician's flat to `building/neighbours.ts`, with practice hours. Stage the Night Nurse at her door with the `nurse` model.
+- [ ] **Lane C:** a make-up interaction in `ai/memory.ts` that clears a grudge and adds a fond moment. Grudges stay between characters only.
+- [ ] **Lane C:** the speech bubble clamps inside the safe area (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`).
+- [ ] **Lane C:** fitted garments (the jumper renders as a cylinder); the "Flat cap" shows nothing; at-work cast barefoot, with glasses only where there's a reason.
+- [ ] **Lane D:** move Late Corner and Block Gate stops to the south kerb (ruling 15 December).
+- [ ] **Lane H:** dark sheets restyled in the light finish (phone, job board, shop, wardrobe). Open shifts first on the job board. `silentControls` widened. Clips record MP4 first, with a motto end card.
+- [ ] **Lane A:** gym is 254,658 triangles against a 220k budget; the debug stats box shows on the shipped still; members stand on the floor while `activity/stations.ts` choreography goes unused.
+- [ ] **Lane A:** Terrace Gardens: towers render a blue-white checker (a missing texture), hedges are hard pixelated cubes, the seat stair is packed like a stadium, the ground is blotchy.
+- [ ] **Lane C:** the dignity rule: no camera shot on the toilet or in the shower, with a test. Library #43 (the toilet roll) needs an item and a bit.
+- [ ] **Lane C:** the Boss Lady shares `bed-b` with the Bill-Payer; give her her own bed, and test that no two roommates share one.
+- [ ] **Lane H (top):** a per-model ErrorBoundary around each of the 26 null-fallback Suspense in 3D scenes. One failed GLB must not take down the canvas. Add an e2e that blocks one asset. Then a 250 ms fade-in.
+- [ ] **Server:** purchases carry an idempotency key, so a retried purchase after a timeout can't charge twice.
+- [ ] **Lane E:** the lake still: the camera is under a parasol, and the deck planks smear (anisotropy).
+- [ ] **Lane H:** copy fixes:
+  - "Roomates" becomes "Roommates" (`hud.roommates.title`, "Model roomate");
+  - `shop.empty.line` still says "arrive with Season 1";
+  - a test that fails any line over twelve words (16 lines break the rule);
+  - settings: one name for Picture, Display and View; the mute switch shows its state; Reset is press-and-hold; re-shoot the settings still (the "Test sound" button is gone).
+- [ ] **Lane H (clips, wave 59):**
+  - clips are silent: mix the game audio into the recorder stream;
+  - other real players' names are burned into the shared file: show "Roommate" unless they opt in;
+  - the greyed Clip chip hides its reason on touch;
+  - the clip should end on "Never smooth.", not the tag line.
+- [ ] **Lane A:** the Deep End bar needs a drip tray, and the coat check needs numbered tickets.
+- [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.
@@ -73,6 +106,23 @@ first. After the videos, a brief round-up.
 8. [ ] Character finish: distinctive, beautifully modelled and shaded;
        the approved T-poses kept.
 9. [ ] The showcase video.
+
+### Lane C queue (15 December 2026, branch `acting`), in order
+
+- [x] Boss Lady blockers: Boss barefoot paws on her rig (`tools/characters/bossladyFeet.ts`), back of head matched to the front (`bossladyHead.ts`), bun readable from behind, ribbed knit hem tucked under the cardigan, whistle hung low.
+- [x] Four roommates and a flat that sleeps four: one AI roommate makes way for an outside player, chosen by the house seed (`flatCast`), with a test that each is sent away over many joins.
+- [x] Her own bed id `bed-c`, with a test that no two roommates share a bed. Roommates avoid each other's beds (`AI.othersBedMetres`).
+- [ ] **Lane B:** build the fourth room in the bigger Flat 3B plan with a bed `bed-c` and a spawn point. Until then she sleeps on the sofa.
+- [ ] Shaded faces (high priority, founder): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
+- [ ] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio.
+- [ ] SH-01..15 showcase voices (`tools/voiceover/showcase.ts`).
+- [ ] CH-23 key and rim light (WIP commit), stills, including backlit.
+- [ ] CH-02 fur shingle (the Boss as the test case), CH-01 tail and ear springs.
+- [ ] Speech bubbles: clamp the whole box inside the safe area on both sides (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`), with a test for an anchor 20 px from each edge.
+- [ ] Wave 25: the wool jumper as a skinned garment on the 28-joint rig; a test that every slot listed as worn has a mesh ("Flat cap" shows nothing); one cap, one pair of glasses and one backpack proved on all nine rigs before anything new.
+- [ ] Movement feel (wave 51, after the faces): MOVEMENT.walkSpeed 1.8 and the walk clip scaled by speed over authored speed now; author a walk at about 2 m/s; a blend table by from and to clip; a lean before the first step, a settle on stopping, a pivot clip for turns over 120 degrees; pick-up, put-down, door push and carry walk clips; check sit and lie have get-down and get-up phases.
+- [ ] Townsfolk (wave 55, after movement): no named roommate model in the crowd (`content/city/crowd.ts`), with a test; four more silhouettes (older raccoon with a cane, parent with child, office worker, worker in overalls); held props by role and weather (bag, coffee, phone, umbrella); winter outfits for the film 2 snow city.
+- [ ] Showcase clips, personality layers, the 3am thief reactions.
 
 ## SOUND — the films and the game heard (Lane C, 15 December 2026; branch `sound`)
 

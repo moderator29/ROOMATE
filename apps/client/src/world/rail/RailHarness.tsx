@@ -15,6 +15,7 @@ import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
 import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_CENTRAL } from '@roomate/content';
 import { clockAt } from '@roomate/sim';
+import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
@@ -225,6 +226,8 @@ export function RailHarness(): React.JSX.Element {
           interior={view === 'interior'}
         />
         <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
+        {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
+        <FilmSlot stage="station" />
         <Measure onSample={setCost} />
       </Canvas>
       {showPanel && (

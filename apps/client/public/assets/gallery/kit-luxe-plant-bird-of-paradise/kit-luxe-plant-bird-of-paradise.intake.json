@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-plant-bird-of-paradise",
+  "kind": "tree",
+  "source": "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/63355803f8ec4f4e84ebae2fb7d7265a",
+    "author": "ouadierifi",
+    "title": "Bird of paradise in a ceramic pot",
+    "credit": "\"bird of paradise plant ( Potted Indoor Plant )\" (https://sketchfab.com/3d-models/63355803f8ec4f4e84ebae2fb7d7265a) by ouadierifi (https://sketchfab.com/ouadierifi), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 18432,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 7762,
+        "materials": 5,
+        "meshes": 11,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 8000,
+        "textureSize": 1024
+      },
+      "bytes": 218624,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 2480,
+        "materials": 5,
+        "meshes": 11,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2500,
+        "textureSize": 512
+      },
+      "bytes": 168864,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 586,
+        "materials": 4,
+        "meshes": 4,
+        "textures": 4,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 600,
+        "textureSize": 256
+      },
+      "bytes": 47292,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.lod2.glb"
+    }
+  ],
+  "totalBytes": 434780,
+  "downloadBudget": 900000,
+  "pass": true,
+  "date": "2026-12-15"
+}

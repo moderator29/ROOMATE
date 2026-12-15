@@ -11,11 +11,13 @@ describe('the prop kit', () => {
     }
   });
 
-  it('measures every prop in real metres: nothing tiny, nothing taller than a room', () => {
+  it('measures every prop in real metres: nothing tiny, nothing indoors taller than a room', () => {
     for (const entry of PROP_KIT) {
+      // Street furniture (a square's clock, a lamp) may stand taller than a flat's ceiling.
+      const largest = entry.group === 'street' ? 6 : 3;
       for (const side of entry.footprint) {
         expect(side, entry.id).toBeGreaterThan(0.005);
-        expect(side, entry.id).toBeLessThan(3);
+        expect(side, entry.id).toBeLessThan(largest);
       }
     }
   });

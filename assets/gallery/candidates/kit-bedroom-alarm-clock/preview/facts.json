@@ -1,14 +1,11 @@
 {
-  "bytes": 159776,
-  "triangles": 1344,
-  "vertices": 1056,
+  "bytes": 97584,
+  "triangles": 2752,
+  "vertices": 2426,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["oak", "kit-palette"],
+  "materials": ["kit-palette"],
   "textures": [
-    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
-    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
-    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
     {
       "name": "kit-palette-orm",
       "mimeType": "image/png",
@@ -31,10 +28,10 @@
       "bytes": 240
     }
   ],
-  "textureBytes": 115020,
-  "sizeMetres": [0.15, 0.08, 0.072],
-  "min": [-0.075, 0, -0.036],
-  "max": [0.075, 0.08, 0.036],
+  "textureBytes": 1748,
+  "sizeMetres": [0.14, 0.059, 0.042],
+  "min": [-0.07, 0, -0.021],
+  "max": [0.07, 0.059, 0.021],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

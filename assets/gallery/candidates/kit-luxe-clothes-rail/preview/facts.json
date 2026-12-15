@@ -1,0 +1,47 @@
+{
+  "bytes": 349784,
+  "triangles": 7176,
+  "vertices": 4270,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "linen-ink-blue", "linen-cream"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    { "name": "linen-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 98968 },
+    {
+      "name": "linen-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17496
+    },
+    {
+      "name": "linen-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48504
+    }
+  ],
+  "textureBytes": 166476,
+  "sizeMetres": [1.224, 1.692, 0.5],
+  "min": [-0.612, 0, -0.25],
+  "max": [0.612, 1.692, 0.25],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

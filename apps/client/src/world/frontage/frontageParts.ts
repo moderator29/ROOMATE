@@ -30,8 +30,8 @@ const STEEL = '#8c9298';
 
 type Vec3 = readonly [number, number, number];
 
-/** One piece's parts, in its own frame: x along the front, z out to the road, y up. */
-class Parts {
+/** One piece's parts, in its own frame: x along the front, z out to the road, y up. Shared with the Deep End's front. */
+export class Parts {
   readonly solid: BufferGeometry[] = [];
   readonly glow: BufferGeometry[] = [];
 

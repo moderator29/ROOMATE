@@ -37,6 +37,7 @@
       import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
       import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
       import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
       const BACKDROP = 0xdcdad6;
       const FOV = 28;
@@ -69,6 +70,14 @@
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environmentIntensity = 1;
+      /* `?hdri=<file>` lights the booth with one of the game's skies instead, so mirrors and chrome have a world to reflect. */
+      const hdri = new URLSearchParams(location.search).get('hdri');
+      if (hdri !== null) {
+        const sky = await new HDRLoader().loadAsync(`/hdri/${encodeURIComponent(hdri)}`);
+        sky.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = pmrem.fromEquirectangular(sky).texture;
+        sky.dispose();
+      }
       scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55));
       const key = new THREE.DirectionalLight(0xfff4e6, 2.4);
       key.castShadow = true;

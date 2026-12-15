@@ -1,11 +1,26 @@
 {
-  "bytes": 32216,
-  "triangles": 1020,
-  "vertices": 708,
+  "bytes": 86444,
+  "triangles": 2664,
+  "vertices": 1801,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette"],
+  "materials": ["brushed-brushed-steel", "kit-palette"],
   "textures": [
+    { "name": "brushed-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 4202 },
+    {
+      "name": "brushed-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 1728
+    },
+    {
+      "name": "brushed-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2160
+    },
     {
       "name": "kit-palette-orm",
       "mimeType": "image/png",
@@ -28,10 +43,10 @@
       "bytes": 240
     }
   ],
-  "textureBytes": 1748,
-  "sizeMetres": [0.12, 0.22, 0.036],
-  "min": [-0.06, 0, -0.018],
-  "max": [0.06, 0.22, 0.018],
+  "textureBytes": 9838,
+  "sizeMetres": [0.1, 0.24, 0.012],
+  "min": [-0.05, 0, -0.006],
+  "max": [0.05, 0.24, 0.006],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

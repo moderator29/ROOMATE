@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-executive-desk",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-executive-desk/kit-luxe-executive-desk.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-executive-desk/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Executive desk, leather top",
+    "credit": null
+  },
+  "sourceTriangles": 4932,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4932,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 175248,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 157336,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 37636,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.lod2.glb"
+    }
+  ],
+  "totalBytes": 370220,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

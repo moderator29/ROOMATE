@@ -1,0 +1,21 @@
+{
+  "bytes": 660548,
+  "triangles": 5625,
+  "vertices": 3758,
+  "meshes": 1,
+  "nodes": 9,
+  "materials": ["Armchair_01"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 51238 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 274930 },
+    { "name": "-neutral", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 83642 }
+  ],
+  "textureBytes": 409810,
+  "sizeMetres": [0.654, 0.82, 0.59],
+  "min": [-0.327, 0, -0.295],
+  "max": [0.327, 0.82, 0.295],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

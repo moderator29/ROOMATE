@@ -12,7 +12,13 @@
  * Still pure data: no three.js in this file.
  */
 
-import { BUILD_SCALE, MARKET_STALL, STREET_LAMP, STREET_PLANTER } from '@roomate/content';
+import {
+  BUILD_SCALE,
+  DEEP_END_LOT,
+  MARKET_STALL,
+  STREET_LAMP,
+  STREET_PLANTER,
+} from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -198,6 +204,8 @@ function windowSurround(
   ];
 }
 /** How far a lit pane stands proud of the glass it covers, in metres. */
+/** The Deep End's smoked shop glass. */
+const CLUB_GLASS = '#07090d';
 const GLOW_PROUD = 0.09;
 const GLOW_THICKNESS = 0.06;
 
@@ -510,24 +518,55 @@ export function buildingParts(
         building,
         { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 },
         { sx: frontWidth, sy: frontHeight, sz: GLASS_THICKNESS },
-        glass,
+        /* The club's glass is smoked dark, so its neon and bulbs carry the front. */
+        building.id === DEEP_END_LOT ? CLUB_GLASS : glass,
       ),
     );
     /*
      * A shop with the lights on. This is the single thing that makes a dark
      * street read as a place people are in rather than a street at 4 a.m.:
      * reference 06's whole lower half is light spilling out of frontages.
+     * Not the club: its glass stays dark behind the neon (`DEEP_END_FRONT`).
      */
-    out.push(
-      lit(
-        place(
-          'glow',
-          building,
-          { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
-          { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
-          glowOf(nightGlow, `${building.id}:front`),
+    if (building.id !== DEEP_END_LOT)
+      out.push(
+        lit(
+          place(
+            'glow',
+            building,
+            { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
+            { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
+            glowOf(nightGlow, `${building.id}:front`),
+          ),
+          `${building.id}:front`,
         ),
-        `${building.id}:front`,
+      );
+    /*
+     * Mullions and a transom over the lit glass, in the building's trim:
+     * a shop window is panes in a frame, not one flat lit panel (15
+     * December, the coordinator's read of the peach slab on the Row).
+     */
+    const frameOut = building.depth / 2 + GLOW_PROUD + GLOW_THICKNESS + 0.03;
+    const frameY = building.floorHeight * 0.52;
+    const panes = Math.max(2, Math.round(frontWidth / 1.6));
+    for (let i = 0; i <= panes; i += 1) {
+      out.push(
+        place(
+          'door',
+          building,
+          { u: -frontWidth / 2 + (i * frontWidth) / panes, y: frameY, v: frameOut },
+          { sx: 0.09, sy: frontHeight, sz: 0.06 },
+          building.trim,
+        ),
+      );
+    }
+    out.push(
+      place(
+        'door',
+        building,
+        { u: 0, y: frameY + frontHeight * 0.22, v: frameOut },
+        { sx: frontWidth, sy: 0.08, sz: 0.06 },
+        building.trim,
       ),
     );
   }

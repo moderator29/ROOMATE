@@ -8,6 +8,7 @@
  */
 
 import { coins } from './money.js';
+import { FLAT_3B } from './apartment/flat-3b.js';
 
 export type QuestConditionKind =
   'balance-at-least' | 'cleanliness-at-least' | 'chores-done' | 'days-fed' | 'roommates-met';
@@ -105,17 +106,17 @@ export const QUESTS: readonly QuestDef[] = [
   },
   {
     id: MEET_QUEST_ID,
-    title: 'Meet the Roomates',
-    condition: 'Say hello to both.',
+    title: 'Meet the Roommates',
+    condition: 'Say hello to all.',
     done: 'You know everyone here now. For better or worse.',
     kind: 'roommates-met',
     /*
-     * Two, not three. The player takes one of the flat's slots, so two
-     * roommates are drawn in the room with him, and a target of three left
-     * the quest at two thirds for a player who had met everybody there was
-     * to meet.
+     * Everyone the flat draws beside the player: it sleeps four and the
+     * player takes a bed, so three. In play the live cast count replaces
+     * this (`questTarget` in the sim), so a flat that runs fewer or more
+     * roommates never leaves one unmet or asks for one who is not there.
      */
-    target: 2,
+    target: FLAT_3B.sleeps - 1,
     dueDay: 2,
     reward: coins(80),
     order: 5,

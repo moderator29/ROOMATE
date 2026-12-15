@@ -87,7 +87,7 @@ test('saying hello moves the opening quest', async ({ page }, testInfo) => {
   await page.waitForSelector('canvas', { timeout: 120_000 });
 
   const card = page.getByTestId('quest-card');
-  await expect(card).toContainText('Meet the Roomates');
+  await expect(card).toContainText('Meet the Roommates');
   // Nothing done yet shows no figure at all, which is the state we move off.
   await expect(card).not.toContainText('%');
 

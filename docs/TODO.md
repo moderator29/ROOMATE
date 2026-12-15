@@ -29,7 +29,11 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 ### Waiting on the coordinator or the founder (do these first tomorrow)
 
 - [ ] **Rule on the 8 Meshy mall fixtures** (`discovered` in the register, contact sheet `docs/screens/mall/fixture-candidates-meshy.jpg`). Mall's read: good = clothing rail, produce stand, stocked wall bay, jewellery case; caveats = gondola (one-sided), chiller (glass-door, not open), marble counter (top recess); weak = checkout counter. Intake must scale to real size and cut textures to 1K WebP.
-- [ ] **Smoke-test the new front door (title screen) in a browser** before anything else from Screens builds on it. It replaced `TitleScreen` and `FlatPulse` and has never been seen running; seven e2e specs were edited for it and none were run.
+- [x] **Smoke-tested the new front door** (coordinator, 05:30 UTC, Chromium 844x390, fresh `vite --bypass-lock`): it loads and runs with **zero page or console errors**; the live seafront, the tram crossing, the cast and the city across the bay all draw. Shot: `docs/screens/welcome-v2/smoke/front-door-844x390.png`. Seven edited e2e specs are still unrun.
+- [ ] Front door fixes found in the smoke test (Screens, first thing):
+  - [ ] The key action "Start your life" is cream; WELCOME-V2 rules it gold (the one gold action). Make it gold with `--v2-on-gold` text.
+  - [ ] Both glance cards truncate their line ("Keys on the mat. Nob…", "Your first night starts …"): wrap to two lines or shorten the copy; never an ellipsis in a hero card.
+  - [ ] The city across the bay reads as flat grey blocks: use City's tower skins or a far-city impostor.
 - [ ] **Budget call:** life clips for the other 13 raccoons (338 credits) need the next +500. Decide before Systems starts.
 - [ ] Send the founder Flat 3B beside ref 16 (`docs/screens/flat-3b/ref16-low-living-beside-ref-phone.jpg`) once the light pass below is done. It is closer but not there.
 

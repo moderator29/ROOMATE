@@ -115,6 +115,8 @@ interface CameraRigProps {
   readonly zoom?: CameraZoom;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
+  /** A held pitch in degrees, for a still view: the lower interior camera while Systems' rig lands. */
+  readonly pitch?: number;
   /**
    * True inside a place with walls on it.
    *
@@ -151,6 +153,7 @@ export function CameraRig({
   distance,
   zoom = 'close',
   plan = false,
+  pitch: heldPitch,
   indoors = false,
   blockers,
   rooms,
@@ -268,7 +271,7 @@ export function CameraRig({
       const ease = 1 - Math.exp((-delta * 1000) / CAMERA.zoomEaseMs);
       easedDistance.current += (wanted - easedDistance.current) * ease;
       framed = easedDistance.current;
-      pitch = plan ? 89 : pitchForAspect(aspect);
+      pitch = plan ? 89 : (heldPitch ?? pitchForAspect(aspect));
     } else {
       // Where the climb has to stop so the raccoon is never lost. Worked out
       // before the gesture is read, so a pinch already past it is brought

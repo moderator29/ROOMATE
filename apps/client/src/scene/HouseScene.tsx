@@ -28,6 +28,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
+import { InteriorRender } from './InteriorRender.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { isInterior } from './cameraLadder.ts';
@@ -216,6 +217,7 @@ export function HouseScene({
         distance={range}
         zoom={activeZoom}
         plan={plan}
+        {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
         indoors
         rooms={interior.rooms}
       />
@@ -227,6 +229,9 @@ export function HouseScene({
         damage, so the cutaway eases shut on the way up.
       */}
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
+      <Suspense fallback={null}>
+        <InteriorRender hour={hour} focus={aim} />
+      </Suspense>
       <Suspense fallback={null}>
         <Surround interior={interior} />
         <Apartment

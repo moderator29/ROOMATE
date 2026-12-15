@@ -4,3 +4,4 @@
 
 export * from './expressions.js';
 export * from './rigs.js';
+export * from './state.js';

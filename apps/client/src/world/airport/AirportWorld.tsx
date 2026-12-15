@@ -15,6 +15,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Fog, PerspectiveCamera } from 'three';
 import { SkyLight } from '../../render/SkyLight.tsx';
 import { AirportAircraft } from './aircraft/AirportAircraft.tsx';
+import { GroundVehicles } from './apron/GroundVehicles.tsx';
 import { JetBridges } from './apron/JetBridges.tsx';
 import { Piers } from './buildings/Piers.tsx';
 import { disposeStructureMaterials } from './buildings/structureMaterials.ts';
@@ -88,6 +89,7 @@ export function AirportWorld({ minute, night }: AirportWorldProps): React.JSX.El
       <AirportAircraft />
       <Piers />
       <JetBridges />
+      <GroundVehicles />
     </group>
   );
 }

@@ -29,6 +29,10 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   terminal: { position: [-60, 70, 150], target: [20, 4, 10] },
   /* Eye level on the apron beside gate 2's aircraft. */
   apron: { position: [66, 2.2, -14], target: [30, 4, -6], fov: 50 },
+  /* Eye level on the service side of gate 2's aircraft. */
+  service: { position: [16, 2.2, -42], target: [34, 2.6, -12], fov: 55 },
+  /* A low drone over the east pier's turnarounds. */
+  drone: { position: [40, 38, -95], target: [150, 0, -10], fov: 50 },
   /* Standing at gate 2's window, looking out. */
   window: { position: [40, 1.6, 19], target: [33, 3.5, 0], fov: 55 },
   /* Over the shoulder in the departures hall. */

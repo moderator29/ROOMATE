@@ -20,8 +20,6 @@ const sets = new Map<SurfaceId, SurfaceSet>();
 
 /** Where the baked maps are served from. */
 export const SURFACE_BASE = '/assets/textures/surfaces';
-/** The basis transcoder three's KTX2 loader needs. */
-export const BASIS_BASE = '/assets/basis/';
 
 /** Ready the three maps of a set for tiling, and keep it. */
 export function keepSurface(id: SurfaceId, set: SurfaceSet): void {

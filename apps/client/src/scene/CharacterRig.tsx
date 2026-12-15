@@ -3,9 +3,9 @@
  *
  * `GlbRig` loads one of the three generated models, seats it through
  * `normaliseCharacter` (the files do not honour the contract on their own)
- * and blends idle, walk and run from the raccoon's own speed. `CapsuleRig`
- * stands in while a model loads or if one is missing, so a player is never
- * invisible and the scene never blocks on art.
+ * and blends idle, walk and run from the raccoon's own speed. While a model
+ * loads only his soft shadow is on the floor (`ArrivingShadow`), and a
+ * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,12 +34,12 @@ import {
   clipChain,
   MOVEMENT,
   NEAR_FADE,
-  PALETTE,
   REST,
   LOOK_SCALE,
   STAGE_FACING,
   clampBuild,
   getCharacter,
+  STAND_IN_MODEL,
   type CharacterBuild,
   type CharacterId,
 } from '@roomate/content';
@@ -67,6 +67,7 @@ import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
@@ -106,24 +107,6 @@ interface LieDrawing {
 import type { Motion, MotionRef } from './motion.ts';
 
 export type { Motion, MotionRef };
-
-function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
-  const character = getCharacter(characterId);
-  const colour = character?.furColour ?? PALETTE.woodWarm;
-  const body = CHARACTER_HEIGHT_M * 0.62;
-  return (
-    <group>
-      <mesh position={[0, body / 2 + 0.18, 0]} castShadow>
-        <capsuleGeometry args={[0.24, body * 0.5, 4, 10]} />
-        <meshLambertMaterial color={colour} />
-      </mesh>
-      <mesh position={[0, CHARACTER_HEIGHT_M * 0.84, 0]} castShadow>
-        <sphereGeometry args={[0.26, 12, 10]} />
-        <meshLambertMaterial color={colour} />
-      </mesh>
-    </group>
-  );
-}
 
 function GlbRig({
   url,
@@ -737,7 +720,7 @@ export function CharacterRig({
   /** The anchor being settled onto, or the one being left. */
   const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
-  const model = character?.model ?? null;
+  const model = character?.model ?? STAND_IN_MODEL;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
   /** The duvet's drape over him, read off his lying body, and how long he has been read. */
   const drape = useRef<DrapeGrid | null>(null);
@@ -949,21 +932,17 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <Suspense fallback={<CapsuleRig characterId={characterId} />}>
-          {model ? (
-            <GlbRig
-              url={model}
-              motion={motion}
-              characterId={characterId}
-              measured={body !== undefined}
-              young={(build ?? character?.build)?.young === true}
-              lie={lie}
-              player={player}
-              sitHip={sitHip}
-            />
-          ) : (
-            <CapsuleRig characterId={characterId} />
-          )}
+        <Suspense fallback={<ArrivingShadow />}>
+          <GlbRig
+            url={model}
+            motion={motion}
+            characterId={characterId}
+            measured={body !== undefined}
+            young={(build ?? character?.build)?.young === true}
+            lie={lie}
+            player={player}
+            sitHip={sitHip}
+          />
         </Suspense>
         {/*
           Inside the build wrapper, beside the model rather than parented to

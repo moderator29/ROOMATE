@@ -22,7 +22,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
 import { ROAD_ASSETS } from '@roomate/content';
 import { roll } from '@roomate/world';
 
@@ -186,9 +186,7 @@ export function laneMaterials(length: number, seed: string): LaneMaterials {
 /** Stream the real maps onto the lane's materials, once per page. */
 export function streamLaneMaps(renderer: WebGLRenderer, materials: LaneMaterials): Promise<void> {
   if (streaming !== null) return streaming;
-  const ktx = new KTX2Loader()
-    .setTranscoderPath(ROAD_ASSETS.transcoderPath)
-    .detectSupport(renderer);
+  const ktx = ktx2LoaderFor(renderer);
   const ktxLoad = (file: string): Promise<Texture> => ktx.loadAsync(`${ROAD_ASSETS.path}${file}`);
   const webp = new TextureLoader();
   const dress = async (

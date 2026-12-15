@@ -89,9 +89,12 @@ export interface CharacterDef {
   readonly name: string;
   /** One short line for the picker card. Twelve words or fewer. */
   readonly tagline: string;
-  /** Path under apps/client/public, or null while the model is not yet made. */
+  /**
+   * Path under apps/client/public, or null while the model is not yet made.
+   * A raccoon with no model of their own is drawn on `STAND_IN_MODEL`.
+   */
   readonly model: string | null;
-  /** Fallback body tint for CapsuleRig, sampled from the approved image. */
+  /** The body's tint, sampled from the approved image, for cards and markers. */
   readonly furColour: string;
   /** Accent used on the picker card, sampled from the character's outfit. */
   readonly accentColour: string;
@@ -117,6 +120,20 @@ export interface CharacterDef {
    */
   readonly ownFootwear: Footwear;
 }
+
+/**
+ * The body a raccoon with no model of their own wears until one is made.
+ * Never a capsule: a stand-in on screen is still one of our raccoons
+ * (FL-01, 15 December).
+ */
+export const STAND_IN_MODEL = '/assets/raccoon/billpayer.glb';
+
+/** The soft shadow on the floor while a raccoon's model loads (`ArrivingShadow`). */
+export const CHARACTER_ARRIVING = {
+  /** Metres: about the width of a standing raccoon's feet and tail. */
+  radius: 0.42,
+  opacity: 0.3,
+} as const;
 
 export const CHARACTERS: readonly CharacterDef[] = [
   {

@@ -112,7 +112,6 @@ export const ROAD_LIGHTS = {
  */
 export const ROAD_ASSETS = {
   path: '/assets/road/',
-  transcoderPath: '/assets/basis/',
   sets: {
     asphalt: {
       color: 'asphalt_color.ktx2',

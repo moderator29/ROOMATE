@@ -82,7 +82,14 @@ export const DEEP_END_HALL = {
       { at: [6, 5.8, 0], colour: '#a04ad8', intensity: 10, reach: 12 },
     ],
     /** Moving heads: beams that sweep the floor, by the music's clock. */
-    beams: { count: 6, lengthM: 9, radiusM: 0.7, sweepHz: 0.11, strength: 0.32, colours: ['#00e5ff', '#ff2e93', '#ffffff'] },
+    beams: {
+      count: 6,
+      lengthM: 9,
+      radiusM: 0.7,
+      sweepHz: 0.11,
+      strength: 0.32,
+      colours: ['#00e5ff', '#ff2e93', '#ffffff'],
+    },
     mirrorBall: { at: [2, 5.6, 0], radius: 0.38, turnHz: 0.08 },
   },
 } as const;

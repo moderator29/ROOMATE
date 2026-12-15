@@ -46,7 +46,8 @@ export const AIRPORT_FILM_ANCHORS = {
       { x: 8.4, z: 27.8, facingDeg: 190 },
       { x: 7.0, z: 28.4, facingDeg: 180 },
     ],
-    against: 'The departures board on the west wall (x 0.2, z 24), the information desk (9.6, 27.6), the doors (7, 33.9).',
+    against:
+      'The departures board on the west wall (x 0.2, z 24), the information desk (9.6, 27.6), the doors (7, 33.9).',
   },
   /** Desk two's scale, on the passenger's side: the overweight bag. */
   checkin: {
@@ -63,7 +64,8 @@ export const AIRPORT_FILM_ANCHORS = {
       { x: 8.6, z: 19.0, facingDeg: 230 },
       { x: 8.4, z: 19.9, facingDeg: 210 },
     ],
-    against: 'The scale top at (7.04, 0.34, 17.45), its readout at y 0.52 facing the hall; the agent behind desk two.',
+    against:
+      'The scale top at (7.04, 0.34, 17.45), its readout at y 0.52 facing the hall; the agent behind desk two.',
   },
   /** The walk-through arch: its passage runs along +X, the X-ray and its trays beside it. */
   security: {
@@ -80,7 +82,8 @@ export const AIRPORT_FILM_ANCHORS = {
       { x: 21.6, z: 21.2, facingDeg: 250 },
       { x: 17.0, z: 20.7, facingDeg: 90 },
     ],
-    against: 'The arch head at (19.8, 2.15, 20.3), the X-ray tunnel (21.7, 18.0), the tray table (20.2, 18.0), three officers.',
+    against:
+      'The arch head at (19.8, 2.15, 20.3), the X-ray tunnel (21.7, 18.0), the tray table (20.2, 18.0), three officers.',
   },
   /** Gate row three, six metres of seats facing the glass, gate two's desk beyond. */
   gate: {
@@ -97,7 +100,8 @@ export const AIRPORT_FILM_ANCHORS = {
       { x: 39.6, z: 17.2, facingDeg: 250 },
       { x: 33.8, z: 16.9, facingDeg: 60 },
     ],
-    against: 'Seat tops at y 0.46 along x 34 to 40, z 18.4; the gate desk (41.6, 16.4) and its totem (39.9, 16.3).',
+    against:
+      'Seat tops at y 0.46 along x 34 to 40, z 18.4; the gate desk (41.6, 16.4) and its totem (39.9, 16.3).',
   },
   /** Boarding: past gate two's desk towards the bridge door at the glass. */
   boarding: {

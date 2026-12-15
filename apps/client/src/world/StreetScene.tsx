@@ -21,6 +21,9 @@
 import { Winter } from './winter/Winter.tsx';
 import { winterAsked } from './winter/season.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
+import { Breath } from './winter/Breath.tsx';
+import { ColdIdle } from './winter/ColdIdle.tsx';
+import type { StagePose } from '../comedy/gate/blocking.ts';
 import { FILM_CLOCK, FilmCamera, filmAsked } from './winter/FilmCamera.tsx';
 import { FilmSlot } from '../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../film/asked.ts';
@@ -241,6 +244,8 @@ export function StreetScene({
   const filming = useMemo(() => filmAsked(), []);
   /* Pitch film 2's street shots: its own cast, no player and no street story of the day. */
   const filmShot = useMemo(() => pitch2ShotAsked(), []);
+  /* The street story's cast where the beats have them, for their breath in the cold. */
+  const staged = useRef<StagePose['actors']>([]);
   useEffect(() => {
     perfStats.tier = tier;
     return () => {
@@ -453,6 +458,28 @@ export function StreetScene({
         {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
+            onPose={(pose) => {
+              staged.current = pose.actors.filter((a) => a.onStage);
+            }}
+          />
+        ) : null}
+        {winter && filmShot === null && !filming ? <ColdIdle motionRef={motionRef} /> : null}
+        {winter ? (
+          <Breath
+            heads={() => [
+              ...(filming || filmShot !== null
+                ? []
+                : [
+                    {
+                      id: 'player',
+                      x: motionRef.current.x,
+                      z: motionRef.current.z,
+                      facing: motionRef.current.facing,
+                    },
+                  ]),
+              ...staged.current.map((a) => ({ id: a.id, x: a.x, z: a.z, facing: a.facing })),
+            ]}
+            viewerRef={viewer}
           />
         ) : null}
         <CityTowers
@@ -512,6 +539,7 @@ export function StreetScene({
           weather={weather.id}
           onSky={setSky}
           {...(winter ? { keepOut: STREET_SCENE.stage } : {})}
+          breathe={winter}
         />
         {/*
         The street draws without a shadow map, so without this the raccoon

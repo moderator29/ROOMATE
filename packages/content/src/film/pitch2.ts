@@ -195,13 +195,38 @@ const STREET_DUSK: Pitch2Shot = {
       colour: '#8c3b32',
       heldBy: 'gymbro',
     },
-    { kind: 'bag', fromS: 0, toS: 12, x: -21.0, y: 0, z: PAVE_Z + 0.75, yaw: 0.3, colour: '#2f4a5c' },
-    { kind: 'bag', fromS: 0, toS: 12, x: -20.1, y: 0, z: PAVE_Z + 0.8, yaw: -0.2, colour: '#b99460' },
-    { kind: 'bag', fromS: 0, toS: 12, x: -15.0, y: 0, z: PAVE_Z + 0.55, yaw: 0.1, colour: '#3e5e4a' },
+    {
+      kind: 'bag',
+      fromS: 0,
+      toS: 12,
+      x: -21.0,
+      y: 0,
+      z: PAVE_Z + 0.75,
+      yaw: 0.3,
+      colour: '#2f4a5c',
+    },
+    {
+      kind: 'bag',
+      fromS: 0,
+      toS: 12,
+      x: -20.1,
+      y: 0,
+      z: PAVE_Z + 0.8,
+      yaw: -0.2,
+      colour: '#b99460',
+    },
+    {
+      kind: 'bag',
+      fromS: 0,
+      toS: 12,
+      x: -15.0,
+      y: 0,
+      z: PAVE_Z + 0.55,
+      yaw: 0.1,
+      colour: '#3e5e4a',
+    },
   ],
 };
-
-
 
 /* --------------------------------------------------------- the night out */
 

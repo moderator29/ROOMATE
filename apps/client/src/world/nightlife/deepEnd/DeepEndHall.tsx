@@ -18,8 +18,8 @@ import {
   ConeGeometry,
   DoubleSide,
   IcosahedronGeometry,
-  InstancedMesh,
-  Material,
+  type InstancedMesh,
+  type Material,
   MeshBasicMaterial,
   ShaderMaterial,
   MeshStandardMaterial,
@@ -286,7 +286,7 @@ function MirrorBall(): React.JSX.Element {
     () =>
       Array.from({ length: count }, (_, i) => ({
         a: (i / count) * Math.PI * 2 * 7.3,
-        y: 0.6 + ((i * 37) % 23) / 23 * 4.2,
+        y: 0.6 + (((i * 37) % 23) / 23) * 4.2,
       })),
     [],
   );
@@ -301,7 +301,10 @@ function MirrorBall(): React.JSX.Element {
       /* Each speck runs along the long walls, where its ray lands. */
       const onNorth = Math.sin(a) < 0;
       const z = onNorth ? -H.halfWidth + 0.03 : H.halfWidth - 0.03;
-      const x = Math.max(-H.halfLength + 0.2, Math.min(H.halfLength - 0.2, m.at[0] + Math.cos(a) * 9));
+      const x = Math.max(
+        -H.halfLength + 0.2,
+        Math.min(H.halfLength - 0.2, m.at[0] + Math.cos(a) * 9),
+      );
       o.position.set(x, d.y, z);
       o.rotation.set(0, 0, 0);
       o.updateMatrix();
@@ -318,7 +321,11 @@ function MirrorBall(): React.JSX.Element {
         <cylinderGeometry args={[0.01, 0.01, 2.4, 4]} />
         <meshStandardMaterial color={C.rail} />
       </mesh>
-      <instancedMesh ref={specks} args={[kit.geometry, kit.material, count]} frustumCulled={false} />
+      <instancedMesh
+        ref={specks}
+        args={[kit.geometry, kit.material, count]}
+        frustumCulled={false}
+      />
     </group>
   );
 }
@@ -329,7 +336,10 @@ function Person({ person }: { readonly person: ClubPerson }): React.JSX.Element 
     [person.clip],
   );
   return (
-    <group position={[person.x, person.y, person.z]} rotation={[0, (person.facingDeg * Math.PI) / 180, 0]}>
+    <group
+      position={[person.x, person.y, person.z]}
+      rotation={[0, (person.facingDeg * Math.PI) / 180, 0]}
+    >
       <CharacterRig characterId={person.model} motion={motion} />
     </group>
   );

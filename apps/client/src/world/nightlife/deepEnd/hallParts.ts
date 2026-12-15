@@ -66,7 +66,8 @@ function deckAndPool(s: Structure<HallSlot>): void {
   }
   /* The pool's own lamps, round, along both long walls just under the edge. */
   for (let x = P.x0 + 1.2; x < P.x1 - 0.5; x += 2.2) {
-    for (const z of [P.z0 + 0.005, P.z1 - 0.005]) s.cylinder('lane', [x, -0.5, z], 0.11, 0.11, 0.02, 14);
+    for (const z of [P.z0 + 0.005, P.z1 - 0.005])
+      s.cylinder('lane', [x, -0.5, z], 0.11, 0.11, 0.02, 14);
   }
   /* Wide steps down into the shallow end: each a rise lower and a tread further in. */
   const rise = d / H.steps.count;
@@ -82,7 +83,8 @@ function deckAndPool(s: Structure<HallSlot>): void {
       s.box('rail', [P.x1 - 0.35, 0.9, z + dz], [0.5, 0.05, 0.05]);
       s.cylinder('rail', [P.x1 - 0.58, -0.05, z + dz], 0.025, 0.025, 0.95, 10);
     }
-    for (let k = 1; k <= 3; k += 1) s.box('rail', [P.x1 - 0.14, -d + k * 0.3, z], [0.08, 0.03, 0.44]);
+    for (let k = 1; k <= 3; k += 1)
+      s.box('rail', [P.x1 - 0.14, -d + k * 0.3, z], [0.08, 0.03, 0.44]);
   }
 }
 
@@ -104,14 +106,23 @@ function walls(s: Structure<HallSlot>): void {
     const z = sign * (door.width / 2 + side / 2);
     s.box('wallTile', [-L - t / 2, dado / 2, z], [t, dado, side]);
   }
-  s.box('wallTile', [-L - t / 2, (doorH + dado) / 2, 0], [t, Math.max(0.01, dado - doorH), door.width]);
+  s.box(
+    'wallTile',
+    [-L - t / 2, (doorH + dado) / 2, 0],
+    [t, Math.max(0.01, dado - doorH), door.width],
+  );
   s.box('plaster', [-L - t / 2, doorH + (hgt - doorH) / 2, 0], [t, hgt - doorH, W * 2]);
   for (const sign of [-1, 1]) {
-    s.box('plaster', [-L - t / 2, dado + (doorH - dado) / 2, sign * (door.width / 2 + side / 2)], [t, doorH - dado, side]);
+    s.box(
+      'plaster',
+      [-L - t / 2, dado + (doorH - dado) / 2, sign * (door.width / 2 + side / 2)],
+      [t, doorH - dado, side],
+    );
   }
   /* The door's frame, lit in the venue's cyan. */
   s.box('stripe', [-L + 0.02, doorH + 0.05, 0], [0.04, 0.08, door.width + 0.2]);
-  for (const sign of [-1, 1]) s.box('stripe', [-L + 0.02, doorH / 2, sign * (door.width / 2 + 0.06)], [0.04, doorH, 0.08]);
+  for (const sign of [-1, 1])
+    s.box('stripe', [-L + 0.02, doorH / 2, sign * (door.width / 2 + 0.06)], [0.04, doorH, 0.08]);
   s.box('wallTile', [L + t / 2, dado / 2, 0], [t, dado, W * 2]);
   s.box('plaster', [L + t / 2, dado + (hgt - dado) / 2, 0], [t, hgt - dado, W * 2]);
   /* Pilasters along the long walls, and the vault's ribs over them. */
@@ -132,8 +143,16 @@ function walls(s: Structure<HallSlot>): void {
       const w = H.windows;
       s.box('window', [x, w.sillY + w.height / 2, z], [w.width, w.height, 0.04]);
       s.cylinder('window', [x, w.sillY + w.height - 0.02, z], w.width / 2, w.width / 2, 0.04, 20);
-      s.box('rail', [x, w.sillY + w.height / 2, z + (z < 0 ? 0.04 : -0.04)], [0.05, w.height, 0.03]);
-      s.box('rail', [x, w.sillY + w.height * 0.5, z + (z < 0 ? 0.04 : -0.04)], [w.width, 0.05, 0.03]);
+      s.box(
+        'rail',
+        [x, w.sillY + w.height / 2, z + (z < 0 ? 0.04 : -0.04)],
+        [0.05, w.height, 0.03],
+      );
+      s.box(
+        'rail',
+        [x, w.sillY + w.height * 0.5, z + (z < 0 ? 0.04 : -0.04)],
+        [w.width, 0.05, 0.03],
+      );
       s.box('coping', [x, w.sillY - 0.05, z + (z < 0 ? 0.1 : -0.1)], [w.width + 0.2, 0.1, 0.22]);
     }
   }
@@ -144,7 +163,11 @@ function walls(s: Structure<HallSlot>): void {
     const y0 = (k / courses) * H.vaultRise;
     const span = 2 * W * Math.sqrt(Math.max(0, 1 - (y0 + H.vaultRise / courses / 2) / H.vaultRise));
     for (const x of [-L - t / 2, L + t / 2]) {
-      s.box('plaster', [x, hgt + y0 + H.vaultRise / courses / 2, 0], [t, H.vaultRise / courses + 0.01, span]);
+      s.box(
+        'plaster',
+        [x, hgt + y0 + H.vaultRise / courses / 2, 0],
+        [t, H.vaultRise / courses + 0.01, span],
+      );
     }
   }
 }
@@ -159,11 +182,16 @@ function tower(s: Structure<HallSlot>): void {
   s.box('coping', [tw.x, y + 0.01, 0], [tw.platformW - 0.1, 0.02, tw.platformD - 0.1]);
   for (const z of [-tw.platformD / 2, tw.platformD / 2]) {
     s.box('rail', [tw.x, y + 1.0, z], [tw.platformW, 0.05, 0.05]);
-    for (let k = 0; k <= 4; k += 1) s.cylinder('rail', [x0 + (k * tw.platformW) / 4, y, z], 0.025, 0.025, 1.0, 8);
+    for (let k = 0; k <= 4; k += 1)
+      s.cylinder('rail', [x0 + (k * tw.platformW) / 4, y, z], 0.025, 0.025, 1.0, 8);
   }
   /* Steps up the back, against the east wall. */
   for (let i = 0; i < 9; i += 1) {
-    s.box('concrete', [tw.x + tw.platformW / 2 + 0.3, (y * (i + 1)) / 10, -tw.platformD / 2 - 0.5 + 0], [0.6, 0.08, 0.9]);
+    s.box(
+      'concrete',
+      [tw.x + tw.platformW / 2 + 0.3, (y * (i + 1)) / 10, -tw.platformD / 2 - 0.5 + 0],
+      [0.6, 0.08, 0.9],
+    );
   }
   /* The springboard, out over the deep end. */
   s.box('coping', [x0 - tw.boardM / 2, y + 0.1, 0], [tw.boardM, 0.06, 0.55]);
@@ -235,7 +263,11 @@ function mark(s: Structure<HallSlot>): void {
   const step = 0.36;
   for (let i = 0; i < 3; i += 1) {
     s.box('stripe', [x - 0.6 + i * step + step / 2, y - i * step * 0.6, z], [step, 0.05, 0.04]);
-    s.box('stripe', [x - 0.6 + (i + 1) * step, y - i * step * 0.6 - step * 0.3, z], [0.05, step * 0.6, 0.04]);
+    s.box(
+      'stripe',
+      [x - 0.6 + (i + 1) * step, y - i * step * 0.6 - step * 0.3, z],
+      [0.05, step * 0.6, 0.04],
+    );
   }
   s.box('accent', [x, y - 1.35, z], [1.4, 0.06, 0.04]);
   s.box('accent', [x, y - 1.5, z], [1.4, 0.04, 0.04]);

@@ -23,7 +23,13 @@ const HELD = { aheadM: 0.42, caseY: 0.08, snackY: 0.78, snackAheadM: 0.3 } as co
 const SHELL = { roughness: 0.42, metalness: 0.05 } as const;
 const RUBBER = '#26282b';
 
-function Case({ colour, open }: { readonly colour: string; readonly open: boolean }): React.JSX.Element {
+function Case({
+  colour,
+  open,
+}: {
+  readonly colour: string;
+  readonly open: boolean;
+}): React.JSX.Element {
   const [w, h, d] = LUGGAGE_SIZE.check;
   const wide = w * 1.25;
   if (!open) {
@@ -78,7 +84,12 @@ function Dumbbell(): React.JSX.Element {
         <meshStandardMaterial color="#b9bec4" metalness={0.8} roughness={0.3} />
       </mesh>
       {[-1, 1].map((side) => (
-        <mesh key={side} rotation={[0, 0, Math.PI / 2]} position={[side * 0.13, 0.06, 0]} castShadow>
+        <mesh
+          key={side}
+          rotation={[0, 0, Math.PI / 2]}
+          position={[side * 0.13, 0.06, 0]}
+          castShadow
+        >
           <cylinderGeometry args={[0.06, 0.06, 0.07, 16]} />
           <meshStandardMaterial color="#2a2c30" metalness={0.4} roughness={0.45} />
         </mesh>
@@ -107,7 +118,13 @@ function Bag({ colour }: { readonly colour: string }): React.JSX.Element {
   );
 }
 
-function Glow({ colour, size }: { readonly colour: string; readonly size: number }): React.JSX.Element {
+function Glow({
+  colour,
+  size,
+}: {
+  readonly colour: string;
+  readonly size: number;
+}): React.JSX.Element {
   return (
     <mesh>
       <sphereGeometry args={[size, 16, 10]} />

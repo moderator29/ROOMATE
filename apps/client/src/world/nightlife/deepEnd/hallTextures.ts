@@ -24,7 +24,11 @@ function shade(hex: string, k: number): string {
   return `rgb(${String(r)},${String(g)},${String(b)})`;
 }
 
-function paint(key: string, size: number, draw: (g: CanvasRenderingContext2D) => void): Texture | null {
+function paint(
+  key: string,
+  size: number,
+  draw: (g: CanvasRenderingContext2D) => void,
+): Texture | null {
   const held = made.get(key);
   if (held !== undefined) return held;
   if (typeof document === 'undefined') return null;
@@ -44,7 +48,12 @@ function paint(key: string, size: number, draw: (g: CanvasRenderingContext2D) =>
 }
 
 /** Square glazed tiles, `per` to the metre, each a touch lighter or darker than the next. */
-export function glazedTile(key: string, colour: string, grout: string, per: number): Texture | null {
+export function glazedTile(
+  key: string,
+  colour: string,
+  grout: string,
+  per: number,
+): Texture | null {
   const size = 512;
   return paint(key, size, (g) => {
     g.fillStyle = grout;

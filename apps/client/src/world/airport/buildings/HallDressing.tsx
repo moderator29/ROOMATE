@@ -14,8 +14,8 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
-  InstancedMesh,
-  Matrix4,
+  type InstancedMesh,
+  type Matrix4,
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
@@ -73,7 +73,11 @@ function luggageParts(): { bodies: Placed[]; handles: Placed[]; wheels: Placed[]
       /* The telescopic handle, half out, and the four spinner wheels. */
       for (const side of [-1, 1]) {
         handles.push({
-          matrix: partMatrix(bag, [side * w * 0.22, lift + h + 0.12, -d * 0.3], [0.025, 0.24, 0.025]),
+          matrix: partMatrix(
+            bag,
+            [side * w * 0.22, lift + h + 0.12, -d * 0.3],
+            [0.025, 0.24, 0.025],
+          ),
           colour: HANDLE,
         });
       }
@@ -84,20 +88,31 @@ function luggageParts(): { bodies: Placed[]; handles: Placed[]; wheels: Placed[]
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           wheels.push({
-            matrix: partMatrix(bag, [sx * (w / 2 - 0.05), 0.025, sz * (d / 2 - 0.04)], [0.05, 0.03, 0.05], Math.PI / 2),
+            matrix: partMatrix(
+              bag,
+              [sx * (w / 2 - 0.05), 0.025, sz * (d / 2 - 0.04)],
+              [0.05, 0.03, 0.05],
+              Math.PI / 2,
+            ),
             colour: HANDLE,
           });
         }
       }
     } else if (bag.kind === 'duffel') {
-      handles.push({ matrix: partMatrix(bag, [0, h + 0.03, 0], [w * 0.4, 0.04, 0.05]), colour: HANDLE });
+      handles.push({
+        matrix: partMatrix(bag, [0, h + 0.03, 0], [w * 0.4, 0.04, 0.05]),
+        colour: HANDLE,
+      });
     } else {
       /* A backpack's front pocket and its top loop. */
       handles.push({
         matrix: partMatrix(bag, [0, h * 0.32, d / 2 + 0.04], [w * 0.7, h * 0.4, 0.08]),
         colour: bag.colour,
       });
-      handles.push({ matrix: partMatrix(bag, [0, h + 0.02, -0.02], [0.08, 0.04, 0.03]), colour: HANDLE });
+      handles.push({
+        matrix: partMatrix(bag, [0, h + 0.02, -0.02], [0.08, 0.04, 0.03]),
+        colour: HANDLE,
+      });
     }
   }
   return { bodies, handles, wheels };
@@ -233,9 +248,24 @@ export function HallDressing(): React.JSX.Element {
   );
   return (
     <group name="airport-hall-dressing">
-      <Instanced parts={parts.bodies} geometry={kit.body} material={kit.shell} name="airport-luggage" />
-      <Instanced parts={parts.handles} geometry={kit.part} material={kit.rubber} name="airport-luggage-handles" />
-      <Instanced parts={parts.wheels} geometry={kit.wheel} material={kit.rubber} name="airport-luggage-wheels" />
+      <Instanced
+        parts={parts.bodies}
+        geometry={kit.body}
+        material={kit.shell}
+        name="airport-luggage"
+      />
+      <Instanced
+        parts={parts.handles}
+        geometry={kit.part}
+        material={kit.rubber}
+        name="airport-luggage-handles"
+      />
+      <Instanced
+        parts={parts.wheels}
+        geometry={kit.wheel}
+        material={kit.rubber}
+        name="airport-luggage-wheels"
+      />
       <FloorGlow />
     </group>
   );

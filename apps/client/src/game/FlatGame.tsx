@@ -613,19 +613,19 @@ export function FlatGame({
             {...(commerceLight === undefined ? {} : { hours: commerceLight })}
           >
             {filmShot === null ? (
-            <LocalPlayer
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              obstacles={walkable}
-              input={driver}
-              onMove={onMove}
-              action={playerAction}
-              rest={playerRest}
-              gesture={playerGesture}
-              worn={outfit}
-              carrying={carrying}
-            />
+              <LocalPlayer
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                obstacles={walkable}
+                input={driver}
+                onMove={onMove}
+                action={playerAction}
+                rest={playerRest}
+                gesture={playerGesture}
+                worn={outfit}
+                carrying={carrying}
+              />
             ) : null}
             {inFlat ? (
               <>

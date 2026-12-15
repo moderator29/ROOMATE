@@ -23,7 +23,6 @@ import { StructureMeshes } from './StructureMeshes.tsx';
 /** The polished floor: the plan's hall plus the kit's strip east of it. */
 const FLOOR = { x0: 0, x1: 50, z0: 14, z1: 34, y: 0.003 } as const;
 
-
 function PolishedFloor(): React.JSX.Element {
   const maps = usePbrSet('terrazzo-white');
   const anisotropy = useAnisotropy();

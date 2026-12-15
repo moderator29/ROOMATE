@@ -26,11 +26,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-09T22:10:43.648Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277e6-fb15-722d-8d2a-08b674d28105",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:12:36.526Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277e7-3d59-7450-9fca-48e172cf9eb5",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:12:53.080Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/boss.glb",
       "triangles": 10463,
-      "fileSizeBytes": 589428
+      "fileSizeBytes": 774456
     },
     "billpayer": {
       "stages": {
@@ -63,11 +75,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-06T11:17:36.342Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277ea-4cd4-73f9-b084-c73716d72d24",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:16:14.433Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277ea-90fb-70ce-8f04-38e3dbd52bcd",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:16:31.302Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/billpayer.glb",
       "triangles": 10321,
-      "fileSizeBytes": 582016
+      "fileSizeBytes": 807692
     },
     "freeloader": {
       "stages": {
@@ -100,11 +124,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-06T11:20:37.956Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277ec-94c8-7059-9078-a3b29a49d017",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:18:43.573Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277ec-d778-7579-8a3f-c9ed53b334f9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:19:00.201Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/freeloader.glb",
       "triangles": 10285,
-      "fileSizeBytes": 603848
+      "fileSizeBytes": 829468
     },
     "rider": {
       "stages": {
@@ -415,11 +451,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-09T21:29:08.278Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277f1-5632-742f-be73-8077d94a9140",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:23:55.207Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277f1-97f4-77b4-b1b8-cdbadc359edc",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:24:11.645Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/cryptodegen.glb",
       "triangles": 10354,
-      "fileSizeBytes": 558816
+      "fileSizeBytes": 786788
     },
     "gymbro": {
       "stages": {
@@ -446,11 +494,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-09T21:34:05.960Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277f6-1af5-725d-be45-758ddc3589ce",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:29:07.854Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277f6-48ce-72d1-bf82-79b4487ad5b1",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:29:19.085Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/gymbro.glb",
       "triangles": 10438,
-      "fileSizeBytes": 620464
+      "fileSizeBytes": 847320
     },
     "influencer": {
       "stages": {
@@ -508,11 +568,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-09T21:42:28.854Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277ef-1443-705c-88a1-036b1bfe585e",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:21:27.269Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277ef-5671-76ec-9dc8-f20b071eb107",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:21:43.795Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/landlord.glb",
       "triangles": 10473,
-      "fileSizeBytes": 575304
+      "fileSizeBytes": 804600
     },
     "musician": {
       "stages": {
@@ -570,11 +642,23 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-09T21:52:02.428Z",
           "creditsSpent": 30
+        },
+        "rigLife": {
+          "taskId": "01a277f3-bfc9-75f2-a139-d05a25c5a738",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:26:33.274Z",
+          "creditsSpent": 5
+        },
+        "animationLife": {
+          "taskId": "01a277f4-01bf-75f8-8a8d-f0169224025a",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:26:49.793Z",
+          "creditsSpent": 21
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/nightowl.glb",
       "triangles": 10415,
-      "fileSizeBytes": 546048
+      "fileSizeBytes": 773152
     },
     "student": {
       "stages": {
@@ -1922,6 +2006,111 @@
       "credits": 15,
       "committedAt": "2026-12-15T02:18:00.785Z",
       "taskId": "01a2777e-1326-7163-98d0-3fcfe48145f6"
+    },
+    {
+      "characterId": "boss",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:09:23.873Z",
+      "orphaned": true
+    },
+    {
+      "characterId": "boss",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:12:35.857Z",
+      "taskId": "01a277e6-fb15-722d-8d2a-08b674d28105"
+    },
+    {
+      "characterId": "boss",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:12:52.907Z",
+      "taskId": "01a277e7-3d59-7450-9fca-48e172cf9eb5"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:16:13.414Z",
+      "taskId": "01a277ea-4cd4-73f9-b084-c73716d72d24"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:16:30.914Z",
+      "taskId": "01a277ea-90fb-70ce-8f04-38e3dbd52bcd"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:18:42.874Z",
+      "taskId": "01a277ec-94c8-7059-9078-a3b29a49d017"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:19:00.045Z",
+      "taskId": "01a277ec-d778-7579-8a3f-c9ed53b334f9"
+    },
+    {
+      "characterId": "landlord",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:21:26.607Z",
+      "taskId": "01a277ef-1443-705c-88a1-036b1bfe585e"
+    },
+    {
+      "characterId": "landlord",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:21:43.614Z",
+      "taskId": "01a277ef-5671-76ec-9dc8-f20b071eb107"
+    },
+    {
+      "characterId": "cryptodegen",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:23:54.559Z",
+      "taskId": "01a277f1-5632-742f-be73-8077d94a9140"
+    },
+    {
+      "characterId": "cryptodegen",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:24:11.461Z",
+      "taskId": "01a277f1-97f4-77b4-b1b8-cdbadc359edc"
+    },
+    {
+      "characterId": "nightowl",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:26:32.653Z",
+      "taskId": "01a277f3-bfc9-75f2-a139-d05a25c5a738"
+    },
+    {
+      "characterId": "nightowl",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:26:49.617Z",
+      "taskId": "01a277f4-01bf-75f8-8a8d-f0169224025a"
+    },
+    {
+      "characterId": "gymbro",
+      "stage": "rigLife",
+      "credits": 5,
+      "committedAt": "2026-12-15T04:29:05.863Z",
+      "taskId": "01a277f6-1af5-725d-be45-758ddc3589ce"
+    },
+    {
+      "characterId": "gymbro",
+      "stage": "animationLife",
+      "credits": 21,
+      "committedAt": "2026-12-15T04:29:18.877Z",
+      "taskId": "01a277f6-48ce-72d1-bf82-79b4487ad5b1"
     }
   ]
 }

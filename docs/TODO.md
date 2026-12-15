@@ -6,6 +6,21 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Systems queue (15 December 2026): render foundation, camera, landlord, Meshy
+
+- [x] Render foundation: physical sky (takram), clouds on the high tier, wet ground, FarGround, the four pinned libraries (c0743d01).
+- [x] One camera rig: low three-quarter indoor camera with a near-wall fade and orbit drag (7d5ba4c0). Indoor shots wait on World's Apartment change.
+- [x] Front door opens one way, walking up or by the verb (1321ae0b).
+- [x] Ten ref-16 PBR sets baked at 1k and 2k (6a18ea62).
+- [x] Post stack 4x MSAA on mid and high, so alpha to coverage feathers leaf edges instead of speckling (296eea77).
+- [x] The Landlord: Keyhole Lettings (Tower Quay, by Go) and Number 9, Fern Close; `sim/landlord/whereabouts.ts`; rent round moved to Thursday; his model lent to nobody; drawn at his spots; his state sent to the client.
+- [ ] Keyhole Lettings and Number 9 dressing to the ref-16 kit: **World** (the coordinator's ruling; the room fails the visual bar as built).
+- [ ] Keyhole Lettings as a Market Row shopfront: needs about 210 bytes of the Row's 4 KB street data, CITY's call.
+- [x] Meshy life clips (look around, phone, dance, wave, carry, push, jump) on boss, billpayer, freeloader, landlord, cryptodegen, nightowl, gymbro (`pnpm meshy:life`; 182 credits plus 5 lost to an expired task; ledger 1852).
+- [ ] Bind the life clips in the game: phone, greetings, the dance floor, carrying, the trolley; a model without them must not break.
+- [ ] Life clips for the other thirteen raccoons: 338 credits, a budget call.
+- [ ] **Street capsule bug (urgent, open).** On Market Row the player stays the brown `CapsuleRig` fallback in `CharacterRig`'s own Suspense; boss.glb is fetched (200) and nothing errors. Reproduced 15 December at 844x390 after 60 s (`/?at=corner-shop&debug=1&hour=11#play`). Root not yet found. Suspects, in order: something inside `GlbRig` suspends again on every render only on the street (a loader called with a fresh args array, or a texture/env hook); a cache clash between drei's default `useGLTF(url)` in `GlbRig` and the KTX2/meshopt loaders the crowd and `useAssetGLTF` use. Next: put a mount probe in `GlbRig`, bisect its hooks, add an e2e check that the player model mounts on the street, then check the mall, airport and homes harness.
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**

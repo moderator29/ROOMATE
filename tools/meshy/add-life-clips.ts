@@ -5,10 +5,12 @@
  *   pnpm meshy:life                 # every raccoon in LIFE_CAST still without them
  *   pnpm meshy:life boss            # just one
  *   pnpm meshy:life --dry-run       # print the plan and the cost, spend nothing
+ *   pnpm meshy:life --bind-pose     # write what would be sent to tools/meshy/downloads, spend nothing
  *
- * The rigs the cast was animated on have expired (Meshy keeps one for three
- * days), so each raccoon is rigged again from its own mesh task, the same
- * mesh and the same settings, which gives the same skeleton. The new clips
+ * The rigs and meshes the cast was made from have expired at Meshy, so each
+ * raccoon is rigged again from its own shipped model: the skin taken off,
+ * the mesh left in its bind pose (the approved T-pose), sent as a data URI
+ * with the settings it was first rigged with, which gives the same skeleton. The new clips
  * are animated on that rig and copied onto the shipped GLB joint by joint;
  * the mesh, the texture and the ten clips it had are kept as they are. The
  * approved T-poses are never touched.
@@ -19,9 +21,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, type mat4 } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { meshopt, resample } from '@gltf-transform/functions';
+import { meshopt, prune, resample } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { MeshyClient, type AnimationOutput } from './meshy-client.ts';
 import { RunStore, type Stage } from './run-store.ts';
@@ -31,7 +33,7 @@ import { CREDITS_PER_ACTION, CREDIT_BUDGET, LIFE_ACTIONS, LIFE_CAST, lifeCost } 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 /** The rig the cast was made on (`make-characters.ts`). */
-const RIG = { animation_type: 'biped', skeleton_template: 'mixamo', height_meters: 1.1 } as const;
+const RIG = { animation_type: 'biped', skeleton_template: 'mixamo', height_meters: 1.6 } as const;
 const RIG_COST = 5;
 
 function log(id: string, message: string): void {
@@ -80,16 +82,74 @@ async function stage(
   return taskId;
 }
 
+function io(): NodeIO {
+  return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    'meshopt.decoder': MeshoptDecoder,
+    'meshopt.encoder': MeshoptEncoder,
+  });
+}
+
+const IDENTITY: readonly number[] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+/** a x b, both column-major 4 x 4, as glTF stores them. */
+function times(a: readonly number[], b: readonly number[]): mat4 {
+  const out = new Array<number>(16).fill(0);
+  for (let col = 0; col < 4; col += 1) {
+    for (let row = 0; row < 4; row += 1) {
+      for (let k = 0; k < 4; k += 1) {
+        out[col * 4 + row] =
+          (out[col * 4 + row] ?? 0) + (a[k * 4 + row] ?? 0) * (b[col * 4 + k] ?? 0);
+      }
+    }
+  }
+  return out as unknown as mat4;
+}
+
+/** The shipped model with its skeleton and clips taken off, in its bind pose, as a data URI. */
+async function bindPoseUri(path: string): Promise<string> {
+  const doc = await io().readBinary(readFileSync(path));
+  const root = doc.getRoot();
+  const scene = root.getDefaultScene() ?? root.listScenes()[0];
+  if (!scene) throw new Error(`${path} has no scene`);
+  for (const animation of root.listAnimations()) animation.dispose();
+  const meshes = root.listNodes().filter((node) => node.getMesh() !== null);
+  for (const node of meshes) {
+    /*
+     * At the bind pose a skinned vertex lands at joint-world x inverse-bind x
+     * vertex, the same for every joint. The optimiser's quantisation lives in
+     * the inverse binds, so that product is what places the mesh unskinned.
+     */
+    const skin = node.getSkin();
+    const joint = skin?.listJoints()[0];
+    const inverse = skin?.getInverseBindMatrices()?.getElement(0, []);
+    const place =
+      joint && inverse ? times(joint.getWorldMatrix(), inverse) : times(IDENTITY, IDENTITY);
+    node.setSkin(null).setMatrix(place);
+    for (const prim of node.getMesh()?.listPrimitives() ?? []) {
+      prim.setAttribute('JOINTS_0', null).setAttribute('WEIGHTS_0', null);
+    }
+  }
+  for (const child of scene.listChildren()) scene.removeChild(child);
+  for (const node of meshes) scene.addChild(node);
+  for (const skin of root.listSkins()) skin.dispose();
+  for (const node of root.listNodes()) if (!meshes.includes(node)) node.dispose();
+  await doc.transform(prune());
+  for (const ext of root.listExtensionsUsed()) {
+    if (ext.extensionName === 'EXT_meshopt_compression') ext.dispose();
+  }
+  const bytes = await new NodeIO().registerExtensions(ALL_EXTENSIONS).writeBinary(doc);
+  return `data:model/gltf-binary;base64,${Buffer.from(bytes).toString('base64')}`;
+}
+
 async function addLife(client: MeshyClient, store: RunStore, id: string): Promise<void> {
-  const mesh = store.succeededTaskId(id, 'mesh');
-  if (!mesh) throw new Error(`${id} has no finished mesh task in runs.json`);
+  const out = resolve(REPO, `apps/client/public/assets/raccoon/${id}.glb`);
   const rig = await stage(
     client,
     store,
     id,
     'rigLife',
     '/rigging',
-    { input_task_id: mesh, ...RIG },
+    { model_url: await bindPoseUri(out), ...RIG },
     RIG_COST,
   );
   const animTask = await stage(
@@ -107,19 +167,12 @@ async function addLife(client: MeshyClient, store: RunStore, id: string): Promis
   const raw = resolve(REPO, `tools/meshy/downloads/${id}-life-raw.glb`);
   if (!existsSync(raw)) await download(url, raw);
 
-  await MeshoptDecoder.ready;
-  await MeshoptEncoder.ready;
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
-    'meshopt.decoder': MeshoptDecoder,
-    'meshopt.encoder': MeshoptEncoder,
-  });
-  const out = resolve(REPO, `apps/client/public/assets/raccoon/${id}.glb`);
-  const base = await io.readBinary(readFileSync(out));
-  const extra = await io.readBinary(readFileSync(raw));
+  const base = await io().readBinary(readFileSync(out));
+  const extra = await io().readBinary(readFileSync(raw));
   const names = Object.fromEntries(LIFE_ACTIONS.map((a) => [a.key, a.clip]));
   const copied = copyClips(base, extra, names, true);
   await base.transform(resample(), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
-  const bytes = await io.writeBinary(base);
+  const bytes = await io().writeBinary(base);
   writeFileSync(out, bytes);
   store.recordOutput(
     id,
@@ -131,6 +184,8 @@ async function addLife(client: MeshyClient, store: RunStore, id: string): Promis
 }
 
 async function main(): Promise<void> {
+  await MeshoptDecoder.ready;
+  await MeshoptEncoder.ready;
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const wanted = args.filter((a) => !a.startsWith('--'));
@@ -163,6 +218,16 @@ async function main(): Promise<void> {
   if (spent + toSpend > CREDIT_BUDGET || toSpend > balance) {
     console.error('STOP: over the budget or the balance.');
     process.exit(2);
+  }
+  if (args.includes('--bind-pose')) {
+    for (const id of ids) {
+      const uri = await bindPoseUri(resolve(REPO, `apps/client/public/assets/raccoon/${id}.glb`));
+      const file = resolve(REPO, `tools/meshy/downloads/${id}-bind-pose.glb`);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64'));
+      log(id, `bind pose written, ${(readFileSync(file).byteLength / 1_048_576).toFixed(2)} MB`);
+    }
+    return;
   }
   if (dryRun) {
     console.log('--dry-run: nothing was created.');

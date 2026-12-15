@@ -6,6 +6,7 @@
  *   pnpm props sheet <group> [<family>...]                  docs/screens/prop-kit/<group>[-<families>].jpg
  *   pnpm props register [--group ...]                       an inbox batch, folded into the register
  *   pnpm props content                                      packages/content/src/props/kit.ts
+ *   pnpm props materials                                    docs/screens/materials/board-{noon,night}.jpg
  *
  * Network steps (Poly Haven, Sketchfab) need NODE_USE_ENV_PROXY=1, which the
  * package script sets. Nothing here writes under apps/client/public: props
@@ -13,6 +14,7 @@
  * coordinator approves them.
  */
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
@@ -134,6 +136,21 @@ async function sheet(group: KitGroup, families: readonly string[]): Promise<void
   console.log(`${SHEETS}/${name}.jpg: ${String(index)} props`);
 }
 
+/** The materials board under the game's noon sky, then at night under a warm lamp. */
+function materialBoards(): void {
+  const lights = [
+    { light: 'noon', hdri: 'wide_street_01_1k.hdr' },
+    { light: 'night', hdri: 'rooftop_night_1k.hdr' },
+  ];
+  for (const { light, hdri } of lights) {
+    const run = spawnSync('pnpm', ['exec', 'tsx', 'tools/props/materials-board.ts', light], {
+      stdio: 'inherit',
+      env: { ...process.env, PREVIEW_HDRI: hdri, PREVIEW_LIGHT: light },
+    });
+    if (run.status !== 0) throw new Error(`the ${light} board failed`);
+  }
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
@@ -147,9 +164,11 @@ async function main(): Promise<void> {
       return registerKit(selection(args));
     case 'content':
       return writeContentIndex();
+    case 'materials':
+      return materialBoards();
     default:
       console.log(
-        'usage: pnpm props build|preview|sheet|register|content (see tools/props/cli.ts)',
+        'usage: pnpm props build|preview|sheet|register|content|materials (see tools/props/cli.ts)',
       );
       process.exitCode = 1;
   }

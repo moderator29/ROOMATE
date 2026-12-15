@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2318 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1708 film, 610 later. Done 147, in progress 73, assigned 281, open 1811, parked 6.
+**2327 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1715 film, 612 later. Done 147, in progress 73, assigned 281, open 1820, parked 6.
 
 ## How to read an item
 
@@ -80,7 +80,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 3    | 17          | 60       | 186  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 102   | 80   | 22    | 1    | 0           | 4        | 95   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 98    | 87   | 11    | 6    | 4           | 20       | 68   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 27       | 106  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
@@ -210,3 +210,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 94, 16 December:** the day recap as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 95, 16 December:** the Ranks screen: 1 item in [ui-flows.md](ui-flows.md); UI-168 marked assigned.
 - **Routing, 16 December:** CLUB-058 to 061, LORD-025 to 028, WX-056 to 058 and UI-234 to 238 marked assigned (TODO, routed 16 December).
+- **Wave 96, 16 December:** cooking and food as played: 9 items in [flat-actions.md](flat-actions.md), top three with file and line.

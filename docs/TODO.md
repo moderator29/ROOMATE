@@ -27,9 +27,9 @@ city, the mall, the airport and the districts are frozen until the gate.
 5. [x] The directed comedy runtime (`comedy/directed/`) and the gate scene
        `KITCHEN_3AM` (#1, #4, #3, with personality reactions and bubbles).
        Lane A's engine-scripted runtime (`comedy/gate/`) merged alongside.
-6. [~] The video: `docs/screens/style-frames/apartment.mp4`, 56 s, plus
-   stills.
-7. [ ] Next: the bin bag at the fridge sits in the blocking; a fridge door
+6. [x] The video: `docs/screens/style-frames/apartment.mp4`, 56 s, plus
+       stills.
+7. [ ] Next: a fridge door
        model with door shelves; SSAO/AO bake for the flat shell; the sauce
        dial is subtle at this camera distance.
 

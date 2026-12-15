@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2068 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1558 film, 510 later. Done 98, in progress 45, assigned 159, open 1760, parked 6.
+**2078 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 511 later. Done 101, in progress 46, assigned 159, open 1766, parked 6.
 
 ## How to read an item
 
@@ -106,7 +106,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 3    | 1           | 0        | 10   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 2        | 19   | 0      |
-| [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 4        | 11   | 0      |
+| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 4        | 17   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 0    | 0           | 1        | 26   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
@@ -170,3 +170,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 56, 15 December:** lighting by time of day: 11 items in [seasons-weather.md](seasons-weather.md).
 - **Wave 57, 15 December:** shared materials (new area): 11 items in [materials.md](materials.md).
 - **Wave 58, 16 December:** the first ten minutes after the Boss Lady joined: 12 items in [ui-flows.md](ui-flows.md).
+  Wave 59 (16 December): Clip it second pass, 10 items in social.md; SOC-006, 008 and 013 done (dd1fef89), SOC-012 in progress.

@@ -81,19 +81,19 @@ export const BEAT_MS = {
 
 /**
  * How each character answers when the engine answers for them: weights per
- * choice. The Freeloader excuses and bolts; the Bill-Payer owns it.
+ * choice. The Freeloader excuses and runs off; the Bill-Payer owns it.
  */
 export const CHOICE_LEANING: Readonly<
   Partial<Record<CharacterId, Readonly<Partial<Record<ChoiceKind, number>>>>>
 > = {
   bosslady: { 'own-it': 1, excuse: 1, blame: 3, amends: 1, confront: 5, snitch: 2, film: 1 },
-  boss: { excuse: 4, blame: 4, bolt: 1, 'own-it': 0.5, confront: 4, 'join-in': 2, snitch: 1 },
+  boss: { excuse: 4, blame: 4, run: 1, 'own-it': 0.5, confront: 4, 'join-in': 2, snitch: 1 },
   billpayer: { 'own-it': 4, amends: 3, excuse: 0.5, 'let-go': 3, confront: 2, snitch: 2 },
-  freeloader: { excuse: 5, bolt: 3, blame: 2, 'own-it': 0.5, 'join-in': 5, 'let-go': 2 },
-  gymbro: { bolt: 3, 'own-it': 2, confront: 3, 'join-in': 2 },
+  freeloader: { excuse: 5, run: 3, blame: 2, 'own-it': 0.5, 'join-in': 5, 'let-go': 2 },
+  gymbro: { run: 3, 'own-it': 2, confront: 3, 'join-in': 2 },
   influencer: { excuse: 3, film: 6, 'join-in': 2 },
   cryptodegen: { excuse: 4, blame: 2, film: 2, 'let-go': 2 },
-  nightowl: { bolt: 2, excuse: 2, 'let-go': 4 },
+  nightowl: { run: 2, excuse: 2, 'let-go': 4 },
 };
 
 /** The weight of an answer nobody leans to: every answer is possible. */

@@ -82,6 +82,8 @@ export function planFrontage(
   layout: DistrictLayout,
   hoops: readonly StreetPiece[],
   keepClear: (x: number, z: number) => boolean = () => false,
+  /** Lots that dress their own front: the club's rope and canopy. */
+  skip: ReadonlySet<string> = new Set(),
 ): FrontagePlan {
   const tables: ModelPlace[] = [];
   const chairs: ModelPlace[] = [];
@@ -92,7 +94,7 @@ export function planFrontage(
   const y = F.surfaceY;
   let shop = 0;
   for (const b of layout.buildings) {
-    if (b.archetype === 'yard') continue;
+    if (b.archetype === 'yard' || skip.has(b.id)) continue;
     const front = frontOfBuilding(b);
     if (!inFrontageAreas(front.x, front.z)) continue;
     /* The door's place along the front, from the entrance the generator gave it. */

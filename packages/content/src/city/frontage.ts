@@ -175,7 +175,7 @@ export const SQUARE_STRINGS = {
  */
 export const DEEP_END_FRONT = {
   canopy: { widthM: 4.2, depthM: 1.6, heightM: 2.6, bulbs: 12, colour: '#141a24' },
-  blade: { heightM: 3.6, widthM: 0.7, tallM: 2.2, out: 0.5 },
+  blade: { heightM: 2.9, widthM: 0.7, tallM: 2.2, out: 0.5 },
   neon: '#41e0e8',
   neonWarm: '#ff5aa8',
   rope: { posts: 6, pitchM: 0.9, heightM: 0.78, outM: 1.3, colour: '#7a1a2a', brass: '#c8a050' },

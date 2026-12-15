@@ -3225,3 +3225,25 @@ The founder's words: "stop all other session … push all works to working branc
   - aircraft at the gate windows;
   - shops and a café airside;
   - the same quality bar as the mall.
+
+## 15 December 2026, 02:25 UTC: the skyscrapers are rebuilt; district atlas; a seventh agent DISTRICTS (main coordinator)
+
+The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-15-city-life-districts.md`) and said the skyscraper looks very bad. He is right: the towers are flat grey slabs with painted windows.
+
+- **Towers, ruled (CITY).**
+  - No flat slab remains anywhere in view.
+  - Glass curtain walls with real mullions and spandrels, reflecting a sky environment map.
+  - Every tower a distinct silhouette: setbacks, chamfers, a diagonal-grid hero tower (ref 08), stone-and-glass towers with crowns (ref 12).
+  - Podium roof gardens and lit lobbies.
+  - Atmospheric depth: far towers fade into the sky, never into grey.
+  - Until a tower meets this, it is hidden, not shown.
+- **"Countries vibes", ruled.** The founder's chat outranks the global-game rule in CLAUDE.md §5 here, so districts may carry the feel of different parts of the world. Still never a real flag, country name, landmark, brand, real script or currency: the vibe comes from architecture, climate, planting, transport and light.
+- **The district atlas.** Each district is unique and complete:
+  1. **Downtown (CITY):** the tower rebuild; a boulevard with a planted median and stone-and-glass towers (12); a rain-and-neon market street with string lights and a lit gate (01); a bright crossing street with dense vertical signage, a yellow box junction, railings, palms and buses (10); a tower amenity deck with an infinity pool and a marble lobby (08).
+  2. **Leafy Modern homes (HOMES):** as ruled at 02:00. Plus a sculpted villa street at dusk (11), a tropical villa estate with courtyard pools (04), a longhouse villa (09), and a community clubhouse with a pool, playground and roundabout (05).
+  3. **Coastal tram town (DISTRICTS):** a seaside road with a tram line, level crossings with signals, poles and wires, low apartment blocks, and a seaside station (02, 16).
+  4. **Station quarter (DISTRICTS):** a raised station platform with a canopy, boards, vending machines and benches (13).
+  5. **Lakeside resort (DISTRICTS):** glass terraces, a pool deck, a lake and pine forest (06).
+  6. **Podium park (DISTRICTS):** a pool deck over amphitheatre steps, winding paths, dense planting and fire pits, ringed by offices (03).
+  7. **Interiors (WORLD):** apartments to refs 07, 14 and 15: warm minimal, oak, concrete, cream textiles, big garden windows, pendant lights.
+- **A seventh agent, DISTRICTS**, builds atlas items 3 to 6. It reuses the existing coast, sea, rail and transit code. Systems' lane14-rail stays the rail rules; the look of the rail belongs to DISTRICTS.

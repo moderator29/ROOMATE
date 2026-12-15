@@ -13,6 +13,7 @@ import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
 import { buildCarPark } from './carParkModel.ts';
 import { buildMallPlanting } from './plantingModel.ts';
 import { buildMallShell } from './shellModel.ts';
+import { buildMallFloor } from './floorModel.ts';
 import { buildShopFronts } from './ShopFronts.tsx';
 
 /** Glass and light lines neither cast shadows nor catch them. */
@@ -37,6 +38,7 @@ export function MallShell({ hour }: MallShellProps): React.JSX.Element {
     const railBuilder = new MallBuilder<HandrailKey>();
     buildMallShell(shellBuilder);
     buildMallPlanting(shellBuilder);
+    buildMallFloor(shellBuilder);
     buildShopFronts(shellBuilder, Math.floor(hour));
     buildCarPark(shellBuilder);
     for (const escalator of MALL_ESCALATORS) buildEscalator(shellBuilder, railBuilder, escalator);

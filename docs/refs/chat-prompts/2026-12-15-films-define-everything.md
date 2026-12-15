@@ -7,3 +7,9 @@
 > They should be real airline furnished clean high quality inside outside other things around the areas you get of the airport filed also zoom out to see it from top part same as the street some areas like for 6-7 seconds zoom in to areas inside malls things people should be there working the airport have people there working all high gen quality looks you get me!!! I want this to stand out and worth it no rush so do the works and get the videos updated you get what I mean I want this to flow and make it flows high gen and clean showcases flows vibes animations 3d motions flows add some creative specks inside the game and in the video the train part please!!! The train too all this resources catching the attentions so need them to be in the new quality new looks them flow for the video!!!
 
 Reading: "real airline" means airline-grade realism and furnishing. The livery stays invented, because the no-brands rule still holds.
+
+## Three films (word for word)
+
+> Bro you know make it 3 videos okay ?  All unique high gen and upgraded flow and views and identity of the game new gen quality looks etc and add more cool areas views characters things make it all high gen!!! Please!!!!!! And think how you do the 3 videos okay ?!
+
+The plan is in docs/pitch/THREE-FILMS.md.

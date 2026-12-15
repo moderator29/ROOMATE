@@ -3566,3 +3566,13 @@ This replaces the earlier "cut what is in the old look" rule for the films. The 
 - **Film 1's opening.** Film 1 opens longer, with a TV-style line-up that introduces the raccoons one by one, like players walking out before a football match.
 - **Expressions and animation.** These get another pass.
 - **The team.** A fourth lane (vehicles and aircraft) joins.
+
+## 15 December 2026: three pitch films, five lanes
+
+The user asked for three films. Plan: `docs/pitch/THREE-FILMS.md`.
+
+- Film 1, "Meet the Roommates" (Lane B): the characters and home life.
+- Film 2, "The City Never Sleeps" (Lane A): the city, the train and the night out.
+- Film 3, "Take Off" (new Lane E): car, airport, airliner and the coast or lake resort.
+
+The car, airport and plane leave film 2 for film 3. Lane A still upgrades the airport hall, and Lane D the vehicles, airliner, airfield and train. Each film runs 2:20 to 3:20, and no gag or area appears in two films.

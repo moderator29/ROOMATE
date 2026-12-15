@@ -3686,3 +3686,16 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Vehicles are solid to walk into** (`withVehicles`): the moving fleet, the kerb and the player's own parked cars report their footprints, and the player's mover steps against those within 3 m. A vehicle the walker is already inside is left out, so nobody is trapped. The crowd keeps its own paths: traffic stops for it, and it is not yet blocked by a stopped car's side (noted in TODO).
 - **Staging:** the street scene's boss and freeloader now start on the far corner's pavement, and the Gym Bro's walk-off stops at the kerb, not in the cross street.
 - **Proof:** unit tests for the corridor, the horn, the van at full speed, the driven car, walking into a van, and the overlap invariant on a busy grid (no moving vehicle ever closes on anyone; fails when the walkers are removed). The traffic harness reads out the closest any body has come to the raccoon, and an e2e asserts it never falls below 30 cm.
+
+- **2026-12-15: The flats get bigger, fuller and lit like a finished home.** The founder sent seven interiors (`docs/refs/benchmark/2026-12-15-flat-interiors/`) and called them "how flats should be". They are another product's work, so we take the level and never the layouts or art. What we take:
+  1. **Scale and flow.** Flat 3B grows to an open-plan living, kitchen and dining space of about 1.5 times today's floor area, plus new areas:
+     - a dressing nook with a drawer island;
+     - a study corner with a library wall;
+     - a roof terrace or wide balcony with a pergola and rattan seating;
+     - a proper entrance hall.
+       The camera and the four playing sizes are re-checked, so a bigger room never means a smaller raccoon on a phone.
+  2. **The lighting language:** dropped ceilings with warm cove light strips, recessed downlights, paired wall sconces, rattan pendant clusters and one statement light per home. That warm, even glow is what makes those rooms read as premium.
+  3. **Materials:** large-format marble or terrazzo tiles in shared areas and oak in the bedrooms, fluted joinery, thin brass trim, and relief art panels in sets.
+  4. **Fullness:** every surface has something on it, and every wall has art, shelving or a light. Flat 3B keeps a lived-in layer on top (mugs, laundry, the Gym Bro's weights), because the comedy needs mess to break the calm.
+  5. **Tiers.** Flat 3B is the shared flat at this finish. Richer homes that players unlock later go further: a chandelier, a piano, a full library. This keeps the rent-survival story honest while every home looks premium.
+     Lane G adds the lighting and luxury pieces to the prop kit, and Lane B rebuilds the flat around them for the showcase.

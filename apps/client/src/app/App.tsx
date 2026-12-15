@@ -137,6 +137,11 @@ export function App(): React.JSX.Element {
     return <DevRecap mode={query.get('recap') ?? undefined} />;
   }
 
+  /* A render that throws, to prove the app-wide net catches it (e2e only). */
+  if (isDev && query.has('crash')) {
+    return <Crash />;
+  }
+
   if (isDev && query.has('error')) {
     const kinds: readonly ErrorKind[] = ['roomNotFound', 'roomFull', 'offline'];
     const asked = query.get('error');
@@ -161,4 +166,9 @@ export function App(): React.JSX.Element {
   }
 
   return <Router />;
+}
+
+/** Throws on render: the dev-only stand-in for a screen that breaks. */
+function Crash(): React.JSX.Element {
+  throw new Error('A screen broke on purpose (?crash).');
 }

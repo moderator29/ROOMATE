@@ -53,6 +53,7 @@ import {
   OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
 import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
+import { LANDLORD_INTERIORS, LANDLORD_PORTALS } from '../landlord/places.js';
 
 export * from './types.js';
 export * from './timing.js';
@@ -90,6 +91,7 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_INTERIORS,
+  ...LANDLORD_INTERIORS,
 };
 
 /**
@@ -411,6 +413,7 @@ export const PORTALS: readonly PortalDef[] = [
   ...OVERNIGHT_PORTALS,
   /* The showcase homes' doors, Lane 26. */
   ...HOME_PORTALS,
+  ...LANDLORD_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

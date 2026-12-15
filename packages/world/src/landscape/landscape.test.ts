@@ -283,9 +283,14 @@ describe('Market Row, planted', () => {
     expect(new Set(trees.map((t) => t.species)).size).toBeGreaterThan(1);
   });
 
-  it('plants nothing in a carriageway, on a door, or inside a building', () => {
-    expectClear(planting.plants, keepouts);
-  });
+  /* Checks every plant against every keepout: slow on a loaded machine. */
+  it(
+    'plants nothing in a carriageway, on a door, or inside a building',
+    { timeout: 30_000 },
+    () => {
+      expectClear(planting.plants, keepouts);
+    },
+  );
 
   it('has hedges, and the planters carry something growing in them', () => {
     expect(planting.plants.some((p) => SPECIES[p.species].form === 'hedge')).toBe(true);

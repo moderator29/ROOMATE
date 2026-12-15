@@ -6,7 +6,8 @@
  * and ninety-six chairs are two draw calls, with the model's own CC0 maps.
  *
  * Loaded only when the mall is mounted, behind its own Suspense, so the rest
- * of the mall never waits on a chair.
+ * of the mall never waits on a chair. The shops' own models (`shopDressing.ts`)
+ * are drawn the same way.
  */
 
 import { Suspense, useEffect, useMemo } from 'react';
@@ -23,6 +24,7 @@ import {
 } from 'three';
 import { MALL_DRESSING, furnitureModelUrl, type MallDressingPiece } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+import { shopDressing } from './shopDressing.ts';
 
 interface Part {
   readonly geometry: BufferGeometry;
@@ -93,10 +95,11 @@ function PieceInstances({ piece }: { readonly piece: MallDressingPiece }): React
 }
 
 export function MallDressing(): React.JSX.Element {
+  const pieces = useMemo(() => [...MALL_DRESSING, ...shopDressing()], []);
   return (
     <>
-      {MALL_DRESSING.map((piece) => (
-        <Suspense key={`${piece.asset}:${piece.part}`} fallback={null}>
+      {pieces.map((piece, i) => (
+        <Suspense key={`${piece.asset}:${piece.part}:${String(i)}`} fallback={null}>
           <PieceInstances piece={piece} />
         </Suspense>
       ))}

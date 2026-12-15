@@ -152,3 +152,17 @@ export const MALL_FLOOR_SURFACE = {
   tileMetres: 2,
   normalScale: 0.35,
 } as const;
+
+/**
+ * The plaster the mall's walls, soffits and shop interiors take once the
+ * mall is entered: the street's own CC0 plaster set (ambientCG Plaster001,
+ * already served for the street), whose grain map is stored mid-grey, so the
+ * material's colour is the tint doubled. The tint is a warm neutral, never
+ * pure white (`docs/design/VISUAL-REBOOT.md` §2.4).
+ */
+export const MALL_WALL_SURFACE = {
+  base: '/assets/textures/surfaces/plaster',
+  tileMetres: 2.5,
+  normalScale: 0.6,
+  tint: '#e4d9c7',
+} as const;

@@ -24,6 +24,7 @@ import {
   type Builder,
   type Fit,
   type FitMark,
+  type PlacedModel,
   type Fitter,
 } from './fitKit.ts';
 import { SPECIAL_FITS } from './shopFitSpecial.ts';
@@ -89,6 +90,16 @@ const cafe: Fit = (f, brand, _seed) => {
   cafeTable(f, -f.w / 4, 2.4);
   cafeTable(f, f.w / 4, 2.4);
   if (f.w > 9) cafeTable(f, 0, 4.4);
+  else if (f.depth - 2.6 > 5.6) for (const s of [-1, 1]) cafeTable(f, (s * f.w) / 4, 4.6);
+  f.model({
+    asset: 'ph-standing-chalkboard-01',
+    part: 'standing_chalkboard_01',
+    level: 1,
+    u: f.w / 2 - 0.9,
+    d: 0.8,
+    du: 1,
+    dd: 0,
+  });
   f.mark({ kind: 'staff', u: -f.w / 4, d: f.depth - 1.9, du: 0, dd: -1 });
 };
 
@@ -190,17 +201,66 @@ const arcade: Fit = (f, brand, seed) => {
   counter(f, f.w / 2 - 1.8, f.depth - 1.4, 2.0, brand);
 };
 
+/** A furniture shop's room sets: a real sofa, armchair, coffee table and a lamp on a side table. */
 const home: Fit = (f, brand, seed) => {
-  for (const [u, d] of [
-    [-f.w / 4, 3.0],
-    [f.w / 4, 5.5],
-  ] as const) {
+  /* One room set every five metres of frontage, staggered in depth: an anchor is a showroom. */
+  const sets = Math.max(2, Math.floor(f.w / 5));
+  const layout: (readonly [number, number])[] = [];
+  for (let i = 0; i < sets; i += 1) {
+    layout.push([
+      -f.w / 2 + (f.w * (i + 0.5)) / sets,
+      i % 2 === 0 ? 3.0 : Math.min(5.5, f.depth - 3),
+    ]);
+  }
+  for (const [u, d] of layout) {
     f.put('goods', u, 0.005, d, 2.8, 0.01, 2.0, f.tone(seed + 4));
-    f.put('goods', u, 0.25, d + 0.5, 2.2, 0.5, 0.9, f.tone(seed));
-    f.put('goods', u, 0.65, d + 0.85, 2.2, 0.5, 0.2, f.tone(seed));
-    f.put('timber', u, 0.4, d - 0.6, 1.0, 0.04, 0.5);
-    f.put('steel', u + 1.4, 0.8, d + 0.6, 0.03, 1.6, 0.03);
-    f.put('goodsGlow', u + 1.4, 1.65, d + 0.6, 0.3, 0.2, 0.3, [1, 0.88, 0.7]);
+    f.model({
+      asset: 'ph-sofa-01',
+      part: 'Sofa_01',
+      level: 1,
+      u,
+      d: d + 0.6,
+      du: 0,
+      dd: -1,
+      scale: 1.2,
+    });
+    f.model({
+      asset: 'ph-modern-coffee-table-01',
+      part: 'modern_coffee_table_01',
+      level: 1,
+      u,
+      d: d - 0.4,
+      du: 1,
+      dd: 0,
+    });
+    f.model({
+      asset: 'ph-modern-arm-chair-01',
+      part: 'modern_arm_chair_01',
+      level: 1,
+      u: u - 1.3,
+      d: d - 0.5,
+      du: 1,
+      dd: 0,
+    });
+    f.model({
+      asset: 'ph-side-table-01',
+      part: 'side_table_01',
+      level: 1,
+      u: u + 1.3,
+      d: d + 0.6,
+      du: 0,
+      dd: -1,
+    });
+    f.model({
+      asset: 'ph-ceramic-vase-01',
+      part: 'ceramic_vase_01',
+      level: 1,
+      u: u + 1.3,
+      d: d + 0.6,
+      y: 0.55,
+      du: 0,
+      dd: -1,
+    });
   }
   shelving(f, 0, f.depth - 0.35, f.w - 1.6, true, 4, seed);
   counter(f, f.w / 2 - 1.5, 1.8, 1.8, brand);
@@ -298,6 +358,13 @@ export function fitOut(b: Builder, contract: UnitContract, brand: Brand, seed: n
 }
 
 /** The spots a let unit's fit leaves for people, unit-local. Nothing is built. */
+/** The gallery models a unit's fit stands, in the world: what `MallDressing.tsx` draws. */
+export function fitModels(contract: UnitContract, brand: Brand, seed: number): PlacedModel[] {
+  const models: PlacedModel[] = [];
+  fitFor(contract, brand)(fitter(null, contract, brand, undefined, models), brand, seed);
+  return models;
+}
+
 export function fitMarks(contract: UnitContract, brand: Brand, seed: number): FitMark[] {
   const marks: FitMark[] = [];
   fitFor(contract, brand)(fitter(null, contract, brand, marks), brand, seed);

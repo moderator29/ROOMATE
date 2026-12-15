@@ -52,6 +52,35 @@ export interface FitMark {
   readonly faceD?: number;
 }
 
+/**
+ * A real model from the approved gallery, unit-local like `put`: it stands at
+ * `(u, d)`, `y` above the floor, with its front (+z in the file) turned the
+ * way `(du, dd)` points. Drawn instanced by `MallDressing.tsx`.
+ */
+export interface FitModel {
+  readonly asset: string;
+  readonly part: string;
+  readonly level: 0 | 1 | 2;
+  readonly u: number;
+  readonly d: number;
+  readonly y?: number;
+  readonly du: number;
+  readonly dd: number;
+  readonly scale?: number;
+}
+
+/** A gallery model placed in the world: what `fitModels` hands the dressing. */
+export interface PlacedModel {
+  readonly asset: string;
+  readonly part: string;
+  readonly level: 0 | 1 | 2;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly scale: number;
+}
+
 /** Unit-local placing: `u` along the front from its middle, `d` inward from the glass, `y` up from the floor. */
 export interface Fitter {
   readonly w: number;
@@ -71,17 +100,21 @@ export interface Fitter {
   tone(index: number): Rgb;
   /** Leave a spot for a person. */
   mark(spot: FitMark): void;
+  /** Stand a real model from the gallery. */
+  model(piece: FitModel): void;
 }
 
 /**
  * A fitter over a unit's contract. Without a builder it lays nothing and
- * only collects the marks: the crowd's way of reading a fit.
+ * only collects the marks and the models: the crowd's and the dressing's way
+ * of reading a fit.
  */
 export function fitter(
   b: Builder | null,
   contract: UnitContract,
   brand?: Brand,
   marks?: FitMark[],
+  models?: PlacedModel[],
 ): Fitter {
   const { front, frontage, depth, floorY } = contract;
   const alongX = front.nz !== 0;
@@ -107,6 +140,21 @@ export function fitter(
     },
     mark(spot) {
       marks?.push(spot);
+    },
+    model(piece) {
+      if (models === undefined) return;
+      const wx = (alongX ? piece.du : 0) - front.nx * piece.dd;
+      const wz = (alongX ? 0 : piece.du) - front.nz * piece.dd;
+      models.push({
+        asset: piece.asset,
+        part: piece.part,
+        level: piece.level,
+        x: front.x + (alongX ? piece.u : 0) - front.nx * piece.d,
+        y: floorY + (piece.y ?? 0),
+        z: front.z + (alongX ? 0 : piece.u) - front.nz * piece.d,
+        facing: Math.atan2(wx, wz),
+        scale: piece.scale ?? 1,
+      });
     },
   };
 }
@@ -224,15 +272,22 @@ export function backBoards(f: Fitter, count: number, brand: Brand, height = 0.75
   }
 }
 
-/** A small round cafe table with two chairs. */
+/** A cafe table with two chairs: the approved gallery set, with a seat mark on each chair. */
 export function cafeTable(f: Fitter, u: number, d: number): void {
   for (const s of [-1, 1]) f.mark({ kind: 'seat', u: u + s * 0.6, d, du: -s, dd: 0, seatY: 0.47 });
-  f.put('stone', u, 0.74, d, 0.7, 0.04, 0.7);
-  f.put('darkMetal', u, 0.37, d, 0.06, 0.74, 0.06);
+  const set = 'ph-outdoor-table-chair-set-01';
+  f.model({ asset: set, part: 'outdoor_table_chair_set_01_table', level: 1, u, d, du: 0, dd: 1 });
   for (const s of [-1, 1]) {
-    f.put('timber', u + s * 0.6, 0.45, d, 0.42, 0.04, 0.42);
-    f.put('timber', u + s * 0.8, 0.75, d, 0.04, 0.6, 0.42);
-    f.put('darkMetal', u + s * 0.6, 0.22, d, 0.04, 0.44, 0.04);
+    /* The chair's front is its -z: turned so that -z looks at the table. */
+    f.model({
+      asset: set,
+      part: 'outdoor_table_chair_set_01_chair_01',
+      level: 1,
+      u: u + s * 0.6,
+      d,
+      du: s,
+      dd: 0,
+    });
   }
 }
 

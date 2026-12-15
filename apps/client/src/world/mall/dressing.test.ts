@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MALL_DRESSING, MALL_FLOOR_SURFACE, furnitureModelUrl } from '@roomate/content';
+import { shopDressing } from './shopDressing.ts';
 
 const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
 const registerPath = fileURLToPath(
@@ -18,7 +19,7 @@ const register = JSON.parse(readFileSync(registerPath, 'utf8')) as {
 };
 
 describe('mall dressing', () => {
-  it.each(MALL_DRESSING.map((piece) => [piece.asset, piece] as const))(
+  it.each([...MALL_DRESSING, ...shopDressing()].map((piece) => [piece.asset, piece] as const))(
     '%s is approved and served',
     (asset, piece) => {
       expect(register.assets.find((entry) => entry.id === asset)?.status).toBe('approved');
@@ -26,6 +27,10 @@ describe('mall dressing', () => {
       expect(piece.places.length).toBeGreaterThan(0);
     },
   );
+
+  it('stands real furniture in the shops', () => {
+    expect(shopDressing().reduce((sum, piece) => sum + piece.places.length, 0)).toBeGreaterThan(10);
+  });
 
   it('serves the terrazzo maps', () => {
     for (const map of ['color', 'normal']) {

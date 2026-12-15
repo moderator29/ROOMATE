@@ -22,6 +22,8 @@ import { Winter } from './winter/Winter.tsx';
 import { winterAsked } from './winter/season.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
 import { FILM_CLOCK, FilmCamera, filmAsked } from './winter/FilmCamera.tsx';
+import { FilmSlot } from '../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../film/asked.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap } from 'three';
@@ -237,6 +239,8 @@ export function StreetScene({
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
   const filming = useMemo(() => filmAsked(), []);
+  /* Pitch film 2's street shots: its own cast, no player and no street story of the day. */
+  const filmShot = useMemo(() => pitch2ShotAsked(), []);
   useEffect(() => {
     perfStats.tier = tier;
     return () => {
@@ -446,7 +450,7 @@ export function StreetScene({
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
         {winter ? <Winter /> : null}
-        {winter ? (
+        {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
           />
@@ -528,7 +532,7 @@ export function StreetScene({
         <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
-        {filming ? null : (
+        {filming || filmShot !== null ? null : (
           <LocalPlayer
             characterId={characterId}
             start={start}
@@ -564,6 +568,7 @@ export function StreetScene({
         <StreetCostProbe />
         <CityPost settings={settings} hour={sky.hour} night={sky.night} winter={winter} />
         {filming ? <FilmCamera /> : null}
+        <FilmSlot stage="street" />
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

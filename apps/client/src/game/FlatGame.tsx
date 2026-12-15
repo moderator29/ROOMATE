@@ -128,6 +128,8 @@ import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { PlayNet } from '../net/play/PlayNet.tsx';
 import { PlayPresence } from '../net/play/PlayPresence.tsx';
+import { FilmSlot } from '../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../film/asked.ts';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
@@ -201,6 +203,8 @@ export function FlatGame({
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
+  /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
+  const filmShot = useMemo(() => pitch2ShotAsked(), []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -608,6 +612,7 @@ export function FlatGame({
             extras={scenery}
             {...(commerceLight === undefined ? {} : { hours: commerceLight })}
           >
+            {filmShot === null ? (
             <LocalPlayer
               characterId={characterId}
               start={start}
@@ -621,6 +626,7 @@ export function FlatGame({
               worn={outfit}
               carrying={carrying}
             />
+            ) : null}
             {inFlat ? (
               <>
                 <Roommates />
@@ -687,6 +693,7 @@ export function FlatGame({
               </>
             )}
             <PlayPresence motion={motion} projector={!inFlat} />
+            <FilmSlot stage="airport" />
           </HouseScene>
         )}
         {inFlat ? (

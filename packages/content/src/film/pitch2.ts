@@ -89,26 +89,6 @@ export interface Pitch2Prop {
   readonly heldBy?: CharacterId;
 }
 
-/** The taxi: the street's best modelled car, with a rear door that opens. */
-export interface Pitch2Taxi {
-  readonly model: string;
-  readonly colour: string;
-  readonly x: number;
-  readonly z: number;
-  /** Heading in radians; the car's nose is its +Z. */
-  readonly yaw: number;
-  /** Stretches the rear door stands open, seconds, and how far it swings, radians. */
-  readonly doorOpen: readonly (readonly [number, number])[];
-  readonly doorSwing: number;
-  /** Moments the car dips on its springs as somebody squeezes in. */
-  readonly dips: readonly number[];
-  /** The tail caught in the door: shown from, to. */
-  readonly tail: readonly [number, number];
-  /** Pulls away at, and how far it has gone by the end of the shot, metres. */
-  readonly pullAtS: number;
-  readonly pullM: number;
-}
-
 /** A thumb on the screen in a gameplay shot: where, and the stick's lean. */
 export interface Pitch2Touch {
   readonly fromS: number;
@@ -131,7 +111,6 @@ export interface Pitch2Shot {
   readonly scene?: Pitch2Scene;
   readonly acting?: readonly Pitch2Acting[];
   readonly props?: readonly Pitch2Prop[];
-  readonly taxi?: Pitch2Taxi;
   /** No passer-by is drawn in here, metres: the stage the shot plays on. */
   readonly keepOut?: {
     readonly minX: number;
@@ -154,8 +133,6 @@ const ROLES: Readonly<Record<BitRole, CharacterId>> = {
   bystander: 'freeloader',
 };
 
-const DEG = Math.PI / 180;
-
 /* ------------------------------------------------------------ the street */
 
 /** The south pavement of the Row outside Number 14 (`STREET_SCENE`), and its kerb. */
@@ -163,6 +140,7 @@ const PAVE_Z = 18.75;
 const DOOR_X = -18.3;
 const DOOR_Z = 16.65;
 const KERB_CAR_Z = 21.5;
+/** Where the car waits at the kerb, until Lane D's hero car is placed here. */
 const TAXI_X = -14.6;
 /** Where the taxi's rear door is, on the pavement side, and where you stand to get in. */
 const DOOR_IN = { x: TAXI_X - 0.25, z: KERB_CAR_Z - 1.25 };
@@ -243,22 +221,6 @@ const TAXI: Pitch2Shot = {
     { t: 15, pos: [-12.8, 1.6, 25.6], look: [-14.6, 1.0, 21.3] },
     { t: 19, pos: [-6.5, 2.6, 26.8], look: [-4, 1.0, 21.5] },
   ],
-  taxi: {
-    model: 'kiri10',
-    colour: '#e2b13a',
-    x: TAXI_X,
-    z: KERB_CAR_Z,
-    yaw: 90 * DEG,
-    doorOpen: [
-      [0.6, 10.9],
-      [12.1, 12.7],
-    ],
-    doorSwing: 1.05,
-    dips: [5.1, 6.3, 7.5, 8.9, 10.5],
-    tail: [11.0, 12.4],
-    pullAtS: 15.6,
-    pullM: 16,
-  },
   scene: {
     fromS: 0.4,
     roles: ROLES,
@@ -316,19 +278,6 @@ const DRIVE: Pitch2Shot = {
     { t: 3.5, pos: [2.5, 1.6, 19.4], look: [6, 1.0, 21.5] },
     { t: 7, pos: [4, 3.4, 19.2], look: [30, 2.0, 21.5] },
   ],
-  taxi: {
-    model: 'kiri10',
-    colour: '#e2b13a',
-    x: -14,
-    z: KERB_CAR_Z + 1.8,
-    yaw: 90 * DEG,
-    doorOpen: [],
-    doorSwing: 0,
-    dips: [],
-    tail: [0, 0],
-    pullAtS: 0,
-    pullM: 44,
-  },
 };
 
 /* ----------------------------------------------------------- the airport */

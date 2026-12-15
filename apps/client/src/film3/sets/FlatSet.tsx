@@ -1,0 +1,209 @@
+/**
+ * 6 to 26 s: packing chaos in Flat 3B's living room (comedy library 109).
+ * The Freeloader brings the toaster, the lid will not shut, the Gym Bro
+ * sits on it, and the Night Owl spots what is inside.
+ *
+ * The flat is the game's own (`HouseScene` in director mode, the morning
+ * light); the suitcase is the film's prop.
+ */
+
+import { useMemo, useRef } from 'react';
+import { DAY_HOME, FLAT_3B } from '@roomate/content';
+import { HouseScene } from '../../scene/HouseScene.tsx';
+import { Actors, act, faceTo, motionAt, sit, stand, walk, type Cast } from '../cast.tsx';
+import { filmSeconds, smooth } from '../clock.ts';
+import { ShotCamera, type Shot } from '../ShotCamera.tsx';
+import { Suitcase } from '../props/Suitcase.tsx';
+
+type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
+
+const CASE = { x: 5.35, z: 2.95 } as const;
+/** The top of the shut lid, where the Gym Bro sits. */
+const LID_TOP = 0.42;
+
+const SHOTS: readonly Shot[] = [
+  {
+    from: 6,
+    to: 11.8,
+    drift: 0.03,
+    keys: [
+      { t: 6, pos: [2.6, 3.6, 7.2], look: [5.6, 0.5, 2.6], fov: 42 },
+      { t: 11.8, pos: [3.4, 2.7, 6.0], look: [5.6, 0.6, 2.7], fov: 40 },
+    ],
+  },
+  {
+    from: 11.8,
+    to: 15.2,
+    drift: 0.02,
+    keys: [
+      { t: 11.8, pos: [7.2, 1.35, 4.9], look: [5.5, 0.55, 2.9], fov: 38 },
+      { t: 15.2, pos: [6.9, 1.2, 4.5], look: [5.45, 0.55, 2.95], fov: 36 },
+    ],
+  },
+  {
+    from: 15.2,
+    to: 19.4,
+    drift: 0.02,
+    keys: [
+      { t: 15.2, pos: [3.7, 1.5, 5.0], look: [5.0, 0.7, 2.9], fov: 40 },
+      { t: 19.4, pos: [4.2, 1.15, 4.5], look: [5.35, 0.65, 2.95], fov: 38 },
+    ],
+  },
+  {
+    from: 19.4,
+    to: 21.8,
+    keys: [
+      { t: 19.4, pos: [5.4, 0.8, 4.35], look: [5.35, 0.78, 2.95], fov: 34 },
+      { t: 21.8, pos: [5.45, 0.78, 4.05], look: [5.35, 0.8, 2.95], fov: 32 },
+    ],
+  },
+  {
+    from: 21.8,
+    to: 26,
+    drift: 0.02,
+    keys: [
+      { t: 21.8, pos: [7.4, 1.3, 4.9], look: [5.8, 0.75, 3.0], fov: 38 },
+      { t: 26, pos: [7.0, 1.2, 4.6], look: [5.7, 0.75, 3.0], fov: 36 },
+    ],
+  },
+];
+
+function newCast(): Cast<Who> {
+  return {
+    freeloader: motionAt(8.6, 2.6, -Math.PI / 2),
+    gymbro: motionAt(3.2, 3.4, Math.PI / 2),
+    billpayer: motionAt(6.35, 1.75, -0.6),
+    nightowl: motionAt(4.0, 5.6, Math.PI),
+    boss: motionAt(2.1, 1.4, Math.PI / 2),
+  };
+}
+
+const WHO: Readonly<Record<Who, Who>> = {
+  freeloader: 'freeloader',
+  gymbro: 'gymbro',
+  billpayer: 'billpayer',
+  nightowl: 'nightowl',
+  boss: 'boss',
+};
+
+export function FlatSet(): React.JSX.Element {
+  const cast = useMemo(newCast, []);
+  const lid = useRef(1);
+  const squash = useRef(0);
+  const toaster = useRef(false);
+  const direct = (): void => {
+    const t = filmSeconds();
+    const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
+
+    /* The Freeloader: in from the kitchen with the toaster, in it goes, he pushes. */
+    if (t < 12.8) {
+      walk(
+        fl,
+        t,
+        6.2,
+        9.0,
+        [
+          [8.6, 2.6],
+          [7.4, 3.3],
+          [6.05, 3.2],
+        ],
+        -Math.PI / 2,
+      );
+      act(fl, t < 9.0 ? null : 'carry', t < 12.2 ? 'smug' : 'happy');
+      if (t >= 12.2) act(fl, 'talk', 'smug');
+    } else if (t < 15.0) {
+      stand(fl, 6.0, 3.2, -Math.PI / 2 - 0.2);
+      act(fl, 'push', 'frustrated');
+    } else if (t < 23.8) {
+      walk(
+        fl,
+        t,
+        15.0,
+        16.0,
+        [
+          [6.0, 3.2],
+          [6.25, 3.75],
+        ],
+        -2.2,
+      );
+      act(fl, t < 21.9 ? 'hands-hips' : 'caught-freeze', t < 21.9 ? 'smug' : 'guilty');
+    } else {
+      stand(fl, 6.25, 3.75, -2.4);
+      act(fl, 'talk', 'smug');
+    }
+    toaster.current = t >= 12.9;
+
+    /* The Bill-Payer, reading the list. */
+    stand(bp, 6.35, 1.75, -0.7);
+    faceTo(bp, CASE.x, CASE.z);
+    if (t < 9.4) act(bp, 'phone', 'neutral');
+    else if (t < 12.0) act(bp, 'talk', 'frustrated');
+    else if (t < 15.0) act(bp, 'eye-roll', 'frustrated');
+    else act(bp, t < 21 ? 'listen' : 'facepalm', 'frustrated');
+
+    /* The Gym Bro: the line, the walk, the sit, the win. */
+    if (t < 16.0) {
+      stand(gb, 3.2, 3.4, Math.PI / 2);
+      act(gb, t >= 15.4 ? 'talk' : 'listen', t >= 15.4 ? 'happy' : 'neutral');
+    } else if (t < 16.9) {
+      walk(gb, t, 16.0, 16.9, [
+        [3.2, 3.4],
+        [4.6, 3.55],
+        [CASE.x, 3.45],
+      ]);
+      act(gb, null, 'happy');
+    } else {
+      const bounce =
+        t < 19.2 ? Math.abs(Math.sin((t - 16.9) * 7.5)) * 0.06 * (1 - smooth(t, 18.6, 19.2)) : 0;
+      sit(gb, CASE.x, LID_TOP + 0.02 + bounce, CASE.z + 0.02, 0);
+      act(gb, null, t < 19.5 ? 'frustrated' : t < 21.8 ? 'happy' : 'smug');
+    }
+    lid.current =
+      t < 13.0
+        ? 1
+        : t < 15.0
+          ? 0.82 + Math.sin(t * 9) * 0.08
+          : t < 16.9
+            ? 0.85
+            : 1 - smooth(t, 16.9, 18.4) * 0.92 - smooth(t, 18.6, 19.2) * 0.08;
+    squash.current = smooth(t, 16.9, 19.0);
+
+    /* The Night Owl comes in from the corridor and squints at the zip. */
+    if (t < 21.6) {
+      walk(no, t, 19.8, 21.6, [
+        [4.0, 5.6],
+        [4.9, 4.6],
+        [6.3, 4.0],
+      ]);
+      act(no, null, 'neutral');
+    } else {
+      stand(no, 6.3, 4.0, -2.6);
+      faceTo(no, CASE.x, CASE.z);
+      act(no, t < 23.7 ? 'double-take' : 'eye-roll', t < 23.7 ? 'surprised' : 'frustrated');
+    }
+
+    /* The Boss by the front door, checking the flight. */
+    stand(boss, 2.1, 1.4, 1.2);
+    act(boss, 'phone', 'happy');
+  };
+
+  return (
+    <HouseScene
+      director
+      hours={7.4}
+      focus={[CASE.x, 0, CASE.z]}
+      interior={FLAT_3B}
+      homeLight={DAY_HOME}
+      outside="winter"
+    >
+      <ShotCamera shots={SHOTS} />
+      <Suitcase
+        position={[CASE.x, 0, CASE.z]}
+        lidRef={lid}
+        squashRef={squash}
+        toasterRef={toaster}
+      />
+      <Actors cast={cast} who={WHO} direct={direct} />
+    </HouseScene>
+  );
+}

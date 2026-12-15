@@ -75,6 +75,7 @@ import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
+import { useAirportRadio } from '../audio/airportRadio.ts';
 import { useVenueSound } from '../audio/useVenueSound.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
@@ -337,6 +338,8 @@ export function FlatGame({
    * the ways out.
    */
   const motion = useRef<Motion>({ ...start, action: null });
+  /* The tower, the pilots and the announcer, while he is in the terminal. */
+  useAirportRadio(inAirport, motion);
   /*
    * The clip the player's own rig holds while a chore runs. Subscribing to
    * the hint alone keeps this to one re-render when an action starts and one

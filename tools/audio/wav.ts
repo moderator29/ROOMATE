@@ -33,11 +33,29 @@ export function writeWav(path: string, rate: number, channels: readonly Float32A
   writeFileSync(path, Buffer.concat([head, data]));
 }
 
-/** A file decoded to mono float samples at `rate`, by ffmpeg. */
-export function readMono(path: string, rate: number, ffmpeg = '/usr/bin/ffmpeg'): Float32Array {
+/** A file decoded to mono float samples at `rate`, by ffmpeg, through `filter` if one is given. */
+export function readMono(
+  path: string,
+  rate: number,
+  ffmpeg = '/usr/bin/ffmpeg',
+  filter?: string,
+): Float32Array {
   const raw = execFileSync(
     ffmpeg,
-    ['-v', 'error', '-i', path, '-ac', '1', '-ar', String(rate), '-f', 'f32le', '-'],
+    [
+      '-v',
+      'error',
+      '-i',
+      path,
+      ...(filter === undefined ? [] : ['-af', filter]),
+      '-ac',
+      '1',
+      '-ar',
+      String(rate),
+      '-f',
+      'f32le',
+      '-',
+    ],
     { maxBuffer: 1 << 30 },
   );
   const out = new Float32Array(raw.length / 4);

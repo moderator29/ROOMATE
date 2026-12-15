@@ -2657,3 +2657,28 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 3. **Footsteps from the real floor.** The flat's footsteps read the floor under each raccoon (rug, tile, wood) from the room plan, not one floor for the scene. Medium.
 4. **A sting family for every comedy beat.** Pratfall, reveal, awkward silence and smug win, each with three takes built in code and tuned by ear with the founder. Small to medium.
 5. **A sound pass on the clip tool.** The comedy clips players share carry the same mixed track the films do: the film tool's mixer run on the replay's timeline. Medium.
+
+## 15 December 2026: recommendations lane (Agent F), the best 20
+
+These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 items, each with its screenshot and how to build it). Each one below either changes scope or is a big system, so it waits for a yes.
+
+1. **CH-01 Tail and ear bones on every raccoon.** Add a scripted tail chain and ear joints, with spring-driven wag, tuck and ears back. The tail and ears are a raccoon's best acting tools, and the rig has neither. Large.
+2. **CH-02 A fur material with normal, roughness, sheen and rim.** Ends the shingled, pine-cone fur in close shots. Medium.
+3. **CH-14 Mouths that move with the voiced lines.** Bake visemes from the ElevenLabs files into a mouth-open uniform. Medium.
+4. **CH-05 Eye contact and listening nods** in every scene. Medium.
+5. **MA-01 Townsfolk at the raccoons' finish and adult scale** (ruled: they stay; Lane C is on it). Large.
+6. **AP-14 An airliner cabin as a place:** rows, bins, blinds, crew trolley, and a window showing the real airfield. Large.
+7. **CA-01 A hero car interior with face cameras** and the tail-in-the-door gag. Large.
+8. **NI-01 The Deep End's interior,** a club in drained Victorian baths. Large.
+9. **CO-01 A comedy trigger table,** so the library's scenarios fire on their own from sim state. Large.
+10. **CO-05 Fridge ownership and a food-theft economy.** Six library gags run on this one mechanic. Medium.
+11. **CO-10 Burnt toast to fire alarm to the whole building out in the snow.** Medium.
+12. **LU-01 Daily schedules for every named raccoon,** by personality. Large.
+13. **LU-06 Staff work loops in every place,** as one content type. Large.
+14. **LU-07 Thirty crowd micro-stories** that play out near the camera. Medium.
+15. **SO-01 Airport radio chatter and ground dispatch,** keyed to the airfield clock (the founder asked for this). Medium.
+16. **UI-08 A social feed app** in the phone for clips, photos and auto-posts. Large.
+17. **UI-12 Photo mode.** Medium.
+18. **CO-18 Clip it:** re-render the last 8 seconds of a comedy beat as a shareable MP4. Medium.
+19. **LU-10 A flat creator and a scene director** for player-made comedy. Large.
+20. **PT-01 A dated contact sheet of every area at four sizes** on every run, so regressions and progress show in one image. Medium.

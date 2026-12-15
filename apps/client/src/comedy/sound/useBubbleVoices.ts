@@ -14,6 +14,7 @@ import { isSelf } from '../names.ts';
 import { speak } from './player.ts';
 import { moodOf, panOf } from './timeline.ts';
 import { hearingAt } from './useSceneSound.ts';
+import { LOCAL_SPEAKER } from '../../scene/acting/castActing.ts';
 
 /** A bubble older than this when first seen is not spoken: it was up before we listened. */
 const FRESH_MS = 800;
@@ -22,6 +23,11 @@ const FRESH_MS = 800;
 export function voiceOf(actorId: string, own: CharacterId): CharacterId {
   if (actorId === '' || actorId === 'local' || isSelf(actorId)) return own;
   return actorId in VOICES ? (actorId as CharacterId) : own;
+}
+
+/** The key a speaker's mouth is found by: the player's own raccoon is always `LOCAL_SPEAKER`. */
+export function speakerKey(actorId: string): string {
+  return actorId === '' || actorId === 'local' || isSelf(actorId) ? LOCAL_SPEAKER : actorId;
 }
 
 export function useBubbleVoices(bubbles: readonly (Bubble & { readonly holdMs?: number })[]): void {
@@ -45,6 +51,7 @@ export function useBubbleVoices(bubbles: readonly (Bubble & { readonly holdMs?: 
         maxSeconds: (bubble.holdMs ?? SPEECH_TIMING.holdSeconds * 1000) / 1000,
         gain: agent === undefined ? 1 : Math.max(0.35, hearingAt(agent.x, agent.z)),
         pan: agent === undefined ? 0 : panOf(who),
+        actorId: speakerKey(bubble.actorId),
       });
     }
     /* Forget the ones that have gone, so the set never grows past what is on screen. */

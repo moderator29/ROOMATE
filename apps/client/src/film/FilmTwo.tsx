@@ -45,7 +45,18 @@ function ShotCamera({ shot }: { readonly shot: Pitch2Shot }): null {
     };
   }, [keys, shot.seconds]);
   const target = useMemo(() => new Vector3(), []);
+  /* `&cam=x,y,z,lx,ly,lz` stands the lens still somewhere else: for scouting a frame. */
+  const scout = useMemo(() => {
+    const raw = query().get('cam')?.split(',').map(Number) ?? [];
+    return raw.length === 6 && raw.every(Number.isFinite) ? raw : null;
+  }, []);
   useFrame(({ camera }) => {
+    if (scout !== null) {
+      const [x = 0, y = 0, z = 0, lx = 0, ly = 0, lz = 0] = scout;
+      camera.position.set(x, y, z);
+      camera.lookAt(lx, ly, lz);
+      return;
+    }
     if (path === null) return;
     const u = splineAt(path.film, SHOT_CLOCK.current / 1000);
     path.lens.getPoint(u, camera.position);

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2010 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1508 film, 502 later. Done 73, in progress 9, assigned 170, open 1750, parked 8.
+**2022 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1518 film, 504 later. Done 73, in progress 9, assigned 170, open 1762, parked 8.
 
 ## How to read an item
 
@@ -93,7 +93,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [station-train.md](station-train.md)     | The station and the train                                | 61    | 52   | 9     | 0    | 0           | 1        | 60   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
-| [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
+| [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 4    | 0           | 0        | 47   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
@@ -164,3 +164,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 51, 15 December:** animation feel and transitions: 12 items in [characters.md](characters.md).
 - **Wave 52, 15 December:** the title screen and the motto beats: 11 items in [motto-flow.md](motto-flow.md).
 - **Wave 53, 15 December:** the landscape HUD at 844x390 and 780x360, edge by edge: 12 items in [ui-flows.md](ui-flows.md).
+- **Wave 54, 15 December:** vehicles and traffic life: 12 items in [car-bike.md](car-bike.md).

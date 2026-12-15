@@ -1,10 +1,16 @@
 /**
  * The carriage kit, drawn on every car of a train (TR-01, TR-02).
  *
- * One instanced mesh per material slot, one instance per car, so a train of
- * any length costs the same handful of draw calls. The hand straps are two
- * meshes of their own, one per rail, swung about the rail by how hard the
- * train is pulling away or braking, with a little sway on top while it runs.
+ * One instanced mesh per material slot and detail band, one instance per
+ * car, so a train of any length costs the same handful of draw calls. The
+ * hand straps are two meshes of their own, one per rail, swung about the
+ * rail by how hard the train is pulling away or braking, with a little sway
+ * on top while it runs.
+ *
+ * Each frame every car is placed in or out of each band by how far it is
+ * from the eye and whether it is in view (`carriageDetail.ts`): a train
+ * across the station shows its bogies and its seats through the glass, not
+ * its door buttons and straps, and a car out of view draws nothing.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
@@ -13,17 +19,22 @@ import {
   BufferAttribute,
   BufferGeometry,
   DoubleSide,
+  Frustum,
   Matrix4,
   MeshStandardMaterial,
   Quaternion,
+  Sphere,
   Vector3,
+  type Group,
   type InstancedMesh,
   type Material,
   type Texture,
 } from 'three';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { CARRIAGE_DETAIL, RIVERSIDE_CENTRAL, type GraphicsTier } from '@roomate/content';
+import { useGraphicsTier } from '../../../render/graphicsTier.ts';
 import {
   AD_CARD,
+  CARRIAGE_BANDS,
   COVE_UP,
   RAIL_Y,
   ROUTE_STRIP,
@@ -32,8 +43,10 @@ import {
   coveMiddle,
   joinedSlot,
   routeStripCentres,
+  type CarriageBand,
   type CarriageSlot,
 } from './carriageKit.ts';
+import { carsInBand } from './carriageDetail.ts';
 import { routeStripTexture } from './routeStrip.ts';
 import {
   AD_COLUMNS,
@@ -54,6 +67,8 @@ const SWING_MAX = 0.32;
 /** The running sway: radians, and how fast. */
 const SWAY = 0.025;
 const SWAY_RATE = 1.7;
+/** A sphere round one car, for the view test: half its length and a little over. */
+const CAR_RADIUS = Math.hypot(T.carLength / 2, T.carHeight / 2) + 0.5;
 
 const SLOTS: readonly CarriageSlot[] = [
   'moquette',
@@ -234,9 +249,25 @@ export interface CarriageKitProps {
   readonly centres: readonly number[];
   /** The train's position along its track this frame, metres, read every frame. */
   readonly travelRef: { readonly current: number };
+  /** The graphics tier to draw at; the device's own when not given. */
+  readonly tier?: GraphicsTier | undefined;
 }
 
-export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): React.JSX.Element {
+interface BandSlot {
+  readonly key: string;
+  readonly band: CarriageBand;
+  readonly geometry: BufferGeometry;
+  readonly material: Material;
+}
+
+export function CarriageKit({
+  lineId,
+  centres,
+  travelRef,
+  tier,
+}: CarriageKitProps): React.JSX.Element {
+  const device = useGraphicsTier().tier;
+  const reach = CARRIAGE_DETAIL[tier ?? device];
   const kit = useMemo(() => {
     const built = buildCarriageKit(AD_COUNT);
     const paint: Painted = {
@@ -245,11 +276,18 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
       floor: floorTexture(),
       ads: adsTexture(),
     };
-    const slots = SLOTS.flatMap((slot) => {
-      const geometry = joinedSlot(built.parts, slot);
-      if (geometry === null) return [];
-      paintUvs(slot, geometry);
-      return [{ slot, geometry, material: slotMaterial(slot, paint) }];
+    const materials = new Map<CarriageSlot, Material>();
+    const slots: BandSlot[] = CARRIAGE_BANDS.flatMap((band) => {
+      const parts = built.bands.get(band);
+      if (parts === undefined) return [];
+      return SLOTS.flatMap((slot) => {
+        const geometry = joinedSlot(parts, slot);
+        if (geometry === null) return [];
+        paintUvs(slot, geometry);
+        const material = materials.get(slot) ?? slotMaterial(slot, paint);
+        materials.set(slot, material);
+        return [{ key: `${band}:${slot}`, band, geometry, material }];
+      });
     });
     /* The straps, split by rail, each moved so its rail is its own origin. */
     const sides = ([-1, 1] as const).map((side) => {
@@ -281,15 +319,13 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
       return { side, geometry: own };
     });
     const strapMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-    return { slots, sides, strapMaterial, straps: built.straps, paint };
+    return { slots, sides, strapMaterial, straps: built.straps, paint, materials };
   }, [lineId]);
 
   useEffect(
     () => () => {
-      for (const { geometry, material } of kit.slots) {
-        geometry.dispose();
-        material.dispose();
-      }
+      for (const { geometry } of kit.slots) geometry.dispose();
+      for (const material of kit.materials.values()) material.dispose();
       for (const { geometry } of kit.sides) geometry.dispose();
       kit.straps.dispose();
       kit.strapMaterial.dispose();
@@ -299,15 +335,13 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
     [kit],
   );
 
+  const root = useRef<Group>(null);
   const meshes = useRef(new Map<string, InstancedMesh>());
   const strapMeshes = useRef<(InstancedMesh | null)[]>([null, null]);
+  /* Which cars each band drew last frame, so matrices are only rewritten when that changes. */
+  const shown = useRef(new Map<CarriageBand, string>());
   useLayoutEffect(() => {
-    const m = new Matrix4();
-    for (const mesh of meshes.current.values()) {
-      centres.forEach((x, i) => mesh.setMatrixAt(i, m.makeTranslation(x, 0, 0)));
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-    }
+    shown.current.clear();
   }, [centres, kit]);
 
   /* Speed and pull from the train's own travel, eased so a frame's jitter is not a lurch. */
@@ -321,10 +355,46 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
       one: new Vector3(1, 1, 1),
       across: new Vector3(0, 0, 1),
       along: new Vector3(1, 0, 0),
+      eye: new Vector3(),
+      frustum: new Frustum(),
+      view: new Matrix4(),
+      sphere: new Sphere(),
     }),
     [],
   );
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
+    const group = root.current;
+    if (group === null) return;
+    /* Where the eye is in the train's frame, and what it can see. */
+    scratch.eye.setFromMatrixPosition(camera.matrixWorld);
+    group.worldToLocal(scratch.eye);
+    scratch.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    scratch.frustum.setFromProjectionMatrix(scratch.view);
+    const inView = centres.map((x) => {
+      scratch.sphere.center.set(x, 0.8, 0).applyMatrix4(group.matrixWorld);
+      scratch.sphere.radius = CAR_RADIUS;
+      return scratch.frustum.intersectsSphere(scratch.sphere);
+    });
+    const bands = carsInBand(centres, scratch.eye, inView, reach);
+
+    for (const band of CARRIAGE_BANDS) {
+      const cars = bands[band];
+      const key = cars.join(',');
+      if (shown.current.get(band) === key) continue;
+      shown.current.set(band, key);
+      for (const { key: slotKey, band: own } of kit.slots) {
+        if (own !== band) continue;
+        const mesh = meshes.current.get(slotKey);
+        if (mesh === undefined) continue;
+        cars.forEach((car, i) => {
+          mesh.setMatrixAt(i, scratch.m.makeTranslation(centres[car] ?? 0, 0, 0));
+        });
+        mesh.count = cars.length;
+        mesh.visible = cars.length > 0;
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+
     const s = motion.current;
     const dt = Math.max(delta, 1e-3);
     const travel = travelRef.current;
@@ -335,13 +405,18 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
     s.pull += (pull - s.pull) * Math.min(1, dt * 3);
     s.clock += dt;
     const moving = Math.min(1, Math.abs(s.speed) / 4);
+    const riders = bands.near;
     kit.sides.forEach(({ side }, k) => {
       const mesh = strapMeshes.current[k];
       if (mesh === null || mesh === undefined) return;
+      mesh.count = riders.length;
+      mesh.visible = riders.length > 0;
+      if (riders.length === 0) return;
       /* A pull along the car swings the straps back about an axis across it. */
       const swing = Math.max(-SWING_MAX, Math.min(SWING_MAX, -s.pull * SWING_PER_MPS2));
-      centres.forEach((x, i) => {
-        const sway = moving * SWAY * Math.sin(s.clock * SWAY_RATE + i * 0.9 + side);
+      riders.forEach((car, i) => {
+        const x = centres[car] ?? 0;
+        const sway = moving * SWAY * Math.sin(s.clock * SWAY_RATE + car * 0.9 + side);
         scratch.q.setFromAxisAngle(scratch.across, swing);
         scratch.q.multiply(scratch.roll.setFromAxisAngle(scratch.along, sway));
         scratch.at.set(x, RAIL_Y, side * RAIL_Z);
@@ -353,17 +428,18 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
   });
 
   return (
-    <group>
-      {kit.slots.map(({ slot, geometry, material }) => (
+    <group ref={root}>
+      {kit.slots.map(({ key, geometry, material }) => (
         <instancedMesh
-          key={slot}
+          key={key}
           ref={(mesh: InstancedMesh | null) => {
-            if (mesh === null) meshes.current.delete(slot);
-            else meshes.current.set(slot, mesh);
+            if (mesh === null) meshes.current.delete(key);
+            else meshes.current.set(key, mesh);
           }}
           args={[geometry, material, centres.length]}
           castShadow={false}
           frustumCulled={false}
+          visible={false}
         />
       ))}
       {kit.sides.map(({ side, geometry }, k) => (
@@ -375,6 +451,7 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
           args={[geometry, kit.strapMaterial, centres.length]}
           castShadow={false}
           frustumCulled={false}
+          visible={false}
         />
       ))}
     </group>

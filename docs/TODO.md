@@ -3021,7 +3021,7 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 - [x] Kerb zones: no car on a stop or crossing, the delivery van in the loading bay; Late Corner and Block Gate on the south kerb (e30de1fa, d3df815a)
 - [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
 - [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
-- [ ] Rail interior view under 300k triangles (high tier) and 150k (low); now 723k and 201 calls
+- [x] Rail interior view under 300k triangles (high tier) and 150k (low): 712k/205 calls before; now high 179k/196, mid 176k/187, low 139k/156. The carriage kit draws per car in four detail bands by distance and view (`carriage/carriageDetail.ts`, `CARRIAGE_DETAIL` by tier); `?tier=` on rail.html. Draw calls barely moved: the next saving there is the station's per-material batches
 - [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
 - [ ] Lane-ring ends 150 m past the district edge, beyond `VEHICLE_LOOK.farM`, with the honest test
 - [ ] Taxi rear-quarter shards (jamb pipe, C-pillar trim); frontFace reshoot

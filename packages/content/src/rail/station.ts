@@ -99,3 +99,19 @@ export const RIVERSIDE_CENTRAL = {
     interiorLight: '#fff2dc',
   },
 } as const;
+
+/**
+ * How near a carriage must be for each band of its kit to be drawn, metres
+ * from the eye to the car's own box (zero for a rider), by graphics tier.
+ * The car's outside (bogies, roof pods, door surrounds) is always drawn;
+ * `coarseM` is the inside seen through the glass from along a platform
+ * (seats, lit ceiling, cards); `fineM` is what only a rider or someone at
+ * the door sees (poles, rails, buttons, straps). Measured on the carriage
+ * view at `/rail.html?view=interior`, 15 December: every car of four trains
+ * drawn whole was 712k triangles.
+ */
+export const CARRIAGE_DETAIL = {
+  low: { fineM: 8, coarseM: 30 },
+  mid: { fineM: 12, coarseM: 45 },
+  high: { fineM: 16, coarseM: 60 },
+} as const satisfies Record<'low' | 'mid' | 'high', { fineM: number; coarseM: number }>;

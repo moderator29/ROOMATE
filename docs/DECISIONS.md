@@ -3141,3 +3141,12 @@ The founder's words: "stop all other session … push all works to working branc
 - **The Boss Lady moves into Flat 3B; the Boss stays.** Two self-appointed heads of one flat is the library's best comedy engine, and "Who appointed you?" lands hardest aimed at him. She is built from our raccoon body with the wardrobe system (glasses on a chain, cardigan, clipboard, whistle) until a sheet he approves goes through Meshy (one model, inside the standing raise, logged first). The approved T-poses are untouched.
 - **The dog belongs to the Freeloader** (the library's "irresponsible owner"). A-069 stands: a real dog on four legs. If no CC0 animated dog can be had without an account, World builds one in code.
 - **Comedy guardrails.** A bit may cause a real economy event, never announce one that did not happen. Crime is always caught and never pays: slapstick, no weapons, no real-world method, police polite. Jokes about the situation, never about what men or women are like. Built to survive translation.
+
+## 15 December 2026: Systems, the comedy engine
+
+- **The Boss Lady sleeps on `bed-b`'s side until World adds her room.** Flat 3B has two bedrooms; her bed is a bias, not a claim. She is in `FLATMATES` (the household's four) but not in `ROOMMATES` (the ones drawn) until she has a model, so no bit stages an actor the client cannot draw. Personality `bossy` ("In charge"). Barefoot by default, glasses on a chain.
+  - Why: the founder's fourth flatmate, without inventing a room or a model ahead of World.
+- **A bit buys only through the real purse.** A ripple names a catalogue id (`fridge-lock` is new in the shop), never a sum; the room runs it through `buyItem` at the catalogue's price, and a receipt chip appears only for a purchase the purse accepted. A roommate has no purse on the server, so a roommate's purchase is not made.
+  - Why: the money guardrail: a joke may cause a real economy event, never announce one that did not happen.
+- **The client answers a bit with a run id and one of ten answers.** The server checks the run is live, the sender is its chooser and the bit offers the answer. A roommate chooser answers in character at once; a player who lets `choiceTimeoutMinutes` pass is answered in character.
+- **The dog is Biscuit, the Freeloader's** (`packages/content/src/pet/dog.ts`), data side only until World builds the body.

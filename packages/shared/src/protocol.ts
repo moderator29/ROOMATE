@@ -893,6 +893,98 @@ export type EmoteIntent = z.infer<typeof emoteIntentSchema>;
 export const pingIntentSchema = z.object({ t: z.number().finite().nonnegative() });
 export type PingIntent = z.infer<typeof pingIntentSchema>;
 
+/**
+ * The comedy engine on the wire (`docs/design/COMEDY-BEATS.md`).
+ *
+ * A player answers a bit with its run id and one of the ten answers, never
+ * a result and never a figure: the server checks the run is live, that this
+ * player is its chooser and that the bit offers the answer, then plays it.
+ */
+export const COMEDY_CHOICES = [
+  'own-it',
+  'excuse',
+  'blame',
+  'bolt',
+  'amends',
+  'confront',
+  'film',
+  'snitch',
+  'join-in',
+  'let-go',
+] as const;
+export const comedyChoiceSchema = z.enum(COMEDY_CHOICES);
+
+export const comedyRunIdSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9-]+$/);
+
+export const comedyChoiceIntentSchema = z.object({
+  runId: comedyRunIdSchema,
+  choice: comedyChoiceSchema,
+});
+export type ComedyChoiceIntent = z.infer<typeof comedyChoiceIntentSchema>;
+
+/** The beat names of the contract. A client skips a beat it does not know yet. */
+export const COMEDY_BEATS = [
+  'move',
+  'enter',
+  'exit',
+  'look',
+  'use',
+  'eat',
+  'freeze',
+  'hide',
+  'gesture',
+  'say',
+  'emote',
+  'face',
+  'slip',
+  'fall',
+  'getUp',
+  'chase',
+  'prop',
+  'catchCam',
+  'sting',
+  'wait',
+  'choice',
+  'chip',
+] as const;
+
+/**
+ * One part of a bit, from the server. The envelope is checked strictly; each
+ * direction is checked for its timing and beat name, and its own fields are
+ * read by the stage that plays it (`COMEDY-BEATS.md` lists them).
+ */
+export const comedyStageSchema = z.object({
+  runId: comedyRunIdSchema,
+  bitId: z.string().min(1).max(48),
+  part: z.enum(['setup', 'outcome', 'callback']),
+  directions: z
+    .array(
+      z
+        .object({
+          atMs: z.number().int().nonnegative(),
+          ms: z.number().int().nonnegative(),
+          beat: z.enum(COMEDY_BEATS),
+        })
+        .loose(),
+    )
+    .max(200),
+  choice: z
+    .object({
+      chooserId: z.string().min(1).max(32),
+      options: z
+        .array(z.object({ kind: comedyChoiceSchema, label: z.string().min(1).max(80) }))
+        .min(1)
+        .max(5),
+      timeoutMinutes: z.number().int().positive(),
+    })
+    .optional(),
+});
+export type ComedyStageMessage = z.infer<typeof comedyStageSchema>;
+
 /** Message names, shared so client and server cannot drift apart. */
 export const CLIENT_MESSAGE = {
   move: 'move',
@@ -925,6 +1017,7 @@ export const CLIENT_MESSAGE = {
   groupAnswer: 'groupAnswer',
   groupSend: 'groupSend',
   groupLeave: 'groupLeave',
+  comedyChoice: 'comedyChoice',
 } as const;
 
 export const SERVER_MESSAGE = {
@@ -983,6 +1076,8 @@ export const SERVER_MESSAGE = {
   groupGone: 'groupGone',
   groupMessage: 'groupMessage',
   groupAck: 'groupAck',
+  /** A part of a comedy bit: its setup and choice, its outcome, or a callback. */
+  comedyStage: 'comedyStage',
 } as const;
 
 export const clientMessageSchemas = {
@@ -1016,6 +1111,7 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.groupAnswer]: groupAnswerIntentSchema,
   [CLIENT_MESSAGE.groupSend]: groupSendIntentSchema,
   [CLIENT_MESSAGE.groupLeave]: groupLeaveIntentSchema,
+  [CLIENT_MESSAGE.comedyChoice]: comedyChoiceIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;

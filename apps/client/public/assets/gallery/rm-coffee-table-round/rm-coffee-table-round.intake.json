@@ -1,0 +1,79 @@
+{
+  "name": "rm-coffee-table-round",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-coffee-table-round/rm-coffee-table-round.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-coffee-table-round",
+    "credit": null
+  },
+  "sourceTriangles": 1138,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1138,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 57552,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-coffee-table-round/rm-coffee-table-round.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1138,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 32132,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-coffee-table-round/rm-coffee-table-round.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 17064,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-coffee-table-round/rm-coffee-table-round.lod2.glb"
+    }
+  ],
+  "totalBytes": 106748,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

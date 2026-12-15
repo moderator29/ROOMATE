@@ -33,6 +33,35 @@ export interface FloorSurfaceDef {
   readonly variation: number;
   /** 0 is a mirror, 1 is chalk. */
   readonly roughness: number;
+  /**
+   * A real CC0 texture set (`INTERIOR_TEXTURES`), drawn in place of the
+   * generated pattern once it has loaded.
+   */
+  readonly pbr?: InteriorTextureId;
+}
+
+/**
+ * The interiors' real surfaces (`tools/textures/bake-interior.ts`, Poly
+ * Haven CC0): a light wide-plank oak and a warm stone underfoot, a plaster
+ * with tooth on the walls and vertical oak slats for the feature wall.
+ * The founder rejected the flat's flat colours on 15 December
+ * (`docs/HIGH-GEN-UPGRADE.md`); these are what ref 16 is made of.
+ */
+export const INTERIOR_TEXTURES = {
+  'oak-floor': { metres: 1.6, grain: false },
+  'stone-floor': { metres: 2.4, grain: false },
+  plaster: { metres: 2.2, grain: true },
+  'oak-slats': { metres: 1.2, grain: false },
+} as const;
+
+export type InteriorTextureId = keyof typeof INTERIOR_TEXTURES;
+
+/** Where an interior texture set's maps are served from. */
+export function interiorTextureUrl(
+  id: InteriorTextureId,
+  map: 'color' | 'normal' | 'rough',
+): string {
+  return `/assets/textures/interior/${id}/${map}.webp`;
 }
 
 export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
@@ -43,6 +72,7 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     module: [0.19, 1.5],
     variation: 0.14,
     roughness: 0.55,
+    pbr: 'oak-floor',
   },
   walnut: {
     base: '#6f4b34',
@@ -59,6 +89,7 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     module: [0.6, 0.6],
     variation: 0.05,
     roughness: 0.32,
+    pbr: 'stone-floor',
   },
   terrazzo: {
     base: '#d9d3c9',
@@ -112,7 +143,8 @@ export const INTERIOR_STYLES: Readonly<Record<InteriorStyleId, InteriorStyle>> =
   'modern-home': {
     id: 'modern-home',
     wall: '#ece6dc',
-    feature: '#3d4043',
+    /* Multiplied into the oak slats: a touch of warmth, not a paint. */
+    feature: '#f4e9da',
     trim: '#34373a',
     frame: '#26282b',
     curtain: '#e4dccd',
@@ -152,6 +184,7 @@ export function styleFinish(style: InteriorStyle, feature = false): WallFinish {
     dado: 0,
     grooves: false,
     plain: true,
+    texture: feature ? 'oak-slats' : 'plaster',
     ...(style.bumper === undefined ? {} : { bumper: style.bumper }),
   };
 }

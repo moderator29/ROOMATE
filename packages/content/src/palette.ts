@@ -57,8 +57,9 @@ export const PROPS = {
   leaf: '#4f9a4a',
   leafDeep: '#3d7a3a',
   /** Rug and soft furnishings. */
-  rug: '#d9c7a3',
-  rugStripe: '#8fb57f',
+  /* Tone on tone, oatmeal wool: no green outline (VISUAL-REBOOT §2.4). */
+  rug: '#d8cfc0',
+  rugStripe: '#c6baa6',
   cushion: '#cf5a44',
   /**
    * The shaded red of a sofa's frame, under and behind the cushions. The one

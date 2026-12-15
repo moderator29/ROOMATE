@@ -34,7 +34,14 @@ import { Scenery } from './props/Prop.tsx';
 import { interiorSwap } from './props/swap.ts';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
-import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
+import {
+  box,
+  decal,
+  placeParts,
+  type Part,
+  type PlacedPart,
+  type Surface,
+} from './props/shapes.tsx';
 import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
 import { useCameraLevel } from './cameraView.ts';
@@ -508,15 +515,22 @@ const PANELLED: WallFinish = {
 /** Every layer that falls inside a run's band, as boxes. */
 function clippedLayers(
   run: WallRun,
-  layers: readonly (readonly [string, number, number, number])[],
+  layers: readonly (readonly [string, number, number, number, (Surface | undefined)?])[],
 ): Part[] {
   const [low, high] = run.band ?? [0, run.height];
   const parts: Part[] = [];
-  for (const [colour, from, to, depth] of layers) {
+  for (const [colour, from, to, depth, surface] of layers) {
     const bottom = Math.max(from, low);
     const top = Math.min(to, high);
     if (top - bottom > 0.005) {
-      parts.push(box(colour, [0, (bottom + top) / 2, 0], [run.length, top - bottom, depth]));
+      parts.push(
+        box(
+          colour,
+          [0, (bottom + top) / 2, 0],
+          [run.length, top - bottom, depth],
+          surface === undefined ? {} : { surface },
+        ),
+      );
     }
   }
   return parts;
@@ -530,8 +544,8 @@ function clippedLayers(
 function plainWall(run: WallRun, finish: WallFinish): Part[] {
   const { thickness: t, height: h } = run;
   const skirting = INTERIOR_KIT.skirting;
-  const layers: (readonly [string, number, number, number])[] = [
-    [finish.lower, 0, h, t],
+  const layers: (readonly [string, number, number, number, (Surface | undefined)?])[] = [
+    [finish.lower, 0, h, t, finish.texture],
     [finish.trim, 0, skirting.height, t + skirting.proud * 2],
   ];
   if (finish.bumper !== undefined && finish.bumper.at < h - 0.1) {

@@ -1,0 +1,79 @@
+{
+  "name": "rm-armchair-boucle",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-armchair-boucle/rm-armchair-boucle.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-armchair-boucle",
+    "credit": null
+  },
+  "sourceTriangles": 3072,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3072,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 70624,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-armchair-boucle/rm-armchair-boucle.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 39132,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-armchair-boucle/rm-armchair-boucle.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 16308,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-armchair-boucle/rm-armchair-boucle.lod2.glb"
+    }
+  ],
+  "totalBytes": 126064,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

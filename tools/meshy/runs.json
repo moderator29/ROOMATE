@@ -916,6 +916,86 @@
           "creditsSpent": 15
         }
       }
+    },
+    "rm-sofa-boucle-cream": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27776-e651-7053-b976-daae9105a328",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:10:16.724Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-armchair-boucle": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27777-f29e-74a3-9dfa-60140c7eb679",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:11:24.309Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-coffee-table-round": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27778-fa00-7361-97a6-a666e00ca1a9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:12:31.277Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-kitchen-unit-dark": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27779-d6f5-7369-823a-6b4af1bcfa31",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:13:27.573Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-pendant-ring": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2777b-2bb1-7486-bae0-1b343a681069",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:14:54.741Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-chair-rattan": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2777c-443e-75eb-a8cf-f054cab02a40",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:16:06.405Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-dining-chair-leather": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2777d-4770-71aa-993c-ebf18764e6c2",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:17:13.801Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-bed-upholstered-grey": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2777e-1326-7163-98d0-3fcfe48145f6",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T02:18:06.499Z",
+          "creditsSpent": 15
+        }
+      }
     }
   },
   "spendLog": [
@@ -1786,6 +1866,62 @@
       "credits": 15,
       "committedAt": "2026-12-15T01:52:50.314Z",
       "taskId": "01a27767-06c0-7549-8d52-ae9bb479e0ee"
+    },
+    {
+      "characterId": "rm-sofa-boucle-cream",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:10:10.384Z",
+      "taskId": "01a27776-e651-7053-b976-daae9105a328"
+    },
+    {
+      "characterId": "rm-armchair-boucle",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:11:19.161Z",
+      "taskId": "01a27777-f29e-74a3-9dfa-60140c7eb679"
+    },
+    {
+      "characterId": "rm-coffee-table-round",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:12:26.665Z",
+      "taskId": "01a27778-fa00-7361-97a6-a666e00ca1a9"
+    },
+    {
+      "characterId": "rm-kitchen-unit-dark",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:13:23.257Z",
+      "taskId": "01a27779-d6f5-7369-823a-6b4af1bcfa31"
+    },
+    {
+      "characterId": "rm-pendant-ring",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:14:50.461Z",
+      "taskId": "01a2777b-2bb1-7486-bae0-1b343a681069"
+    },
+    {
+      "characterId": "rm-chair-rattan",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:16:02.313Z",
+      "taskId": "01a2777c-443e-75eb-a8cf-f054cab02a40"
+    },
+    {
+      "characterId": "rm-dining-chair-leather",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:17:08.669Z",
+      "taskId": "01a2777d-4770-71aa-993c-ebf18764e6c2"
+    },
+    {
+      "characterId": "rm-bed-upholstered-grey",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T02:18:00.785Z",
+      "taskId": "01a2777e-1326-7163-98d0-3fcfe48145f6"
     }
   ]
 }

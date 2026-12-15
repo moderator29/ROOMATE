@@ -3699,3 +3699,9 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   4. **Fullness:** every surface has something on it, and every wall has art, shelving or a light. Flat 3B keeps a lived-in layer on top (mugs, laundry, the Gym Bro's weights), because the comedy needs mess to break the calm.
   5. **Tiers.** Flat 3B is the shared flat at this finish. Richer homes that players unlock later go further: a chandelier, a piano, a full library. This keeps the rent-survival story honest while every home looks premium.
      Lane G adds the lighting and luxury pieces to the prop kit, and Lane B rebuilds the flat around them for the showcase.
+- **2026-12-15: A loading raccoon is a soft shadow, never a capsule; the curtain waits for the cast (FL-01).** The capsule was `CharacterRig`'s Suspense fallback, shown while a raccoon's GLB loaded. In the flat those GLBs queue behind about fifteen prop models and arrive 26 to 43 seconds in. The Boss Lady, with no model at all, would always have been one. Now:
+  - the capsule is gone, and a raccoon still loading is only his contact shadow (`ArrivingShadow`);
+  - a raccoon with no model wears `STAND_IN_MODEL`;
+  - the flat's curtain holds until the player and every roommate are in, for at most 15 seconds;
+  - the four extra KTX2 loaders are folded into the one shared loader.
+    `tools/guards/noCapsule.test.ts` and `tests/e2e/no-capsule.spec.ts` guard it. Why: the capsule was the first raccoon an investor saw on a slow phone.

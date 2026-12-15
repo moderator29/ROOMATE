@@ -8,8 +8,10 @@ import { FILM_1 } from '@roomate/content';
 import { CardReel } from './CardReel.tsx';
 import { FlatReel } from './FlatReel.tsx';
 import { LineupReel } from './LineupReel.tsx';
+import { RoomStill } from './RoomStill.tsx';
 
 export function FilmPage({ reelId }: { readonly reelId: string }): React.JSX.Element {
+  if (reelId === 'room') return <RoomStill />;
   const reel = FILM_1.reels.find((one) => one.id === reelId) ?? FILM_1.reels[0];
   if (reel === undefined) return <></>;
   if ('card' in reel) return <CardReel card={reel.card} seconds={reel.seconds} />;

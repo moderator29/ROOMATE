@@ -81,3 +81,5 @@ export * from './story/finding.js';
 export * from './ai/place/placement.js';
 export * from './recs/index.js';
 export * from './stay/index.js';
+export * from './face/expression.js';
+export * from './social/duet.js';

@@ -9393,3 +9393,18 @@ Waiting on a person (no account needed, but not fetchable from this machine): th
       set as the start of the lakeside destination, with Lanes 18 and 14.
 - [ ] **15. W-20 a Saturday at the mall, the roof's part.** Film night on the
       seat-steps on the sim clock, with Lanes 13 and 18.
+
+## 15 Dec 2026: Lane C, CHARACTERS (branch `characters`)
+
+- [x] Face system on all 19 raccoons, drawn in the fur's own shader; 12 expressions (`asleep` added), blinks, glances, micro motion, takes, uneven lids, blink on a change of thought.
+- [x] Face API: `motion.current.expression`, `motion.current.sauce`; `expressionFromState(needs, mood)` in `packages/sim`.
+- [x] 24 authored clips built on every rig in code (comedy: sneak, slip-fall, hide-behind-back, fake-call, caught-freeze, double-take, eye-roll, shiver; rows, reactions, talk, listen, hug, high-five, hand-over, receive, sleeps). `motion.current.clip`. Grounded so a foot stays planted.
+- [x] Duets: `planDuet`, `duetAt`, `chooseDuet` in `packages/sim/src/social/duet.ts`; `DuetStage` and `useDuet` in the client; the `caught` thief duet.
+- [x] Dev pages `?faces=`, `?clips=&step`, `?showcase&step`; tools `tools/faces/{shoot,steps,capture}.ts`.
+- [x] Research: `docs/research/2026-12-15-character-quality.md`.
+- [x] Showcase video `docs/screens/style-frames/characters.mp4` (30 s, 1280x592, 30 fps H.264, frame-stepped), stills `characters-still-*.png`, face sheets `style-frames/faces/<id>.png` at 844x390.
+- [ ] Face sheet framing: rows overlap on tall builds; one head per cell, cropped.
+- [ ] Per-character face recalibration pass from the contact sheets (mouth and brow placement on the hidden-eye builds).
+- [ ] Hand-over prop: the thing passed between the two paws (`CarriedThing` socket on both).
+- [ ] Body language overlay per expression (shoulders and head carriage) over gait clips.
+- [ ] Materials finish pass (fur sheen and darker-than-reference builds).

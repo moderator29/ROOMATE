@@ -15,6 +15,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   LoopOnce,
+  LoopRepeat,
   MathUtils,
   Mesh,
   Quaternion,
@@ -29,6 +30,7 @@ import {
   BODY_FEEL,
   CUTAWAY,
   DEFAULT_BUILD,
+  FACE_RIGS,
   MOVEMENT,
   NEAR_FADE,
   PALETTE,
@@ -52,15 +54,19 @@ import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
-import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
+import { gaitForSpeed, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
+import type { AnimHint, CharacterClip, Expression, GestureKind, Outfit } from '@roomate/content';
+import { AUTHORED_CLIP_DEFS, CLIP_PACE, clipFace, isAuthoredClip } from '@roomate/content';
+import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
@@ -128,6 +134,21 @@ export interface Motion {
    * lasts.
    */
   gesture?: Gesture | null;
+  /**
+   * What the face says (`EXPRESSIONS` in `packages/content/src/face`). The
+   * rig eases to it and keeps blinking and glancing underneath. Unset or
+   * null is the raccoon's own neutral face, or the face the playing clip
+   * wears (`CLIP_FACES`).
+   */
+  expression?: Expression | null;
+  /**
+   * A performance clip by name (`AUTHORED_CLIPS` or `LIFE_CLIPS`), played
+   * while standing still in place of the idle or the action. Moving always
+   * wins, as it does for `action`. Null for none.
+   */
+  clip?: CharacterClip | null;
+  /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
+  sauce?: number;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -186,8 +207,15 @@ function GlbRig({
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
-  const { actions } = useAnimations(gltf.animations, wrapper);
-  const current = useRef<Pose>('idle');
+  /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
+  const clips = useMemo(
+    () => [...gltf.animations, ...authoredClips(gltf.scene)],
+    [gltf.animations, gltf.scene],
+  );
+  const { actions } = useAnimations(clips, wrapper);
+  const current = useRef<Pose | CharacterClip>('idle');
+  /** Seconds into the authored clip playing, for the face it wears by default. */
+  const clipSeconds = useRef(0);
   const lastFacing = useRef(motion.current.facing);
   /**
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
@@ -208,6 +236,9 @@ function GlbRig({
   /** This raccoon's own materials, and how solid he is drawn, 0 to 1. */
   const fading = useRef<readonly MeshStandardMaterial[]>([]);
   const solid = useRef(1);
+  /** His face's uniforms and what drives them; null for a model with no face rig. */
+  const face = useRef<FaceSlots | null>(null);
+  const faceDriver = useRef<FaceDriver | null>(null);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -293,8 +324,14 @@ function GlbRig({
      */
     const own = ownMaterials(scene);
     fading.current = own;
+    /* His face, in his own material: see `face/faceShader.ts`. */
+    const rig = FACE_RIGS[characterId];
+    face.current = rig === undefined ? null : installFace(scene, rig, characterId);
+    faceDriver.current =
+      rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
     return () => {
       fading.current = [];
+      face.current = null;
       for (const material of own) material.dispose();
     };
   }, [scene, renderer, characterId]);
@@ -389,6 +426,17 @@ function GlbRig({
     }
 
     const speed = motion.current.speed;
+    if (face.current !== null && faceDriver.current !== null) {
+      const playingClip = isAuthoredClip(current.current) ? current.current : null;
+      const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
+      faceDriver.current.update(
+        delta,
+        motion.current.expression ?? clipFace(playingClip, clipSeconds.current),
+        face.current,
+        eyeRoll ? { x: Math.sin(clipSeconds.current * 2.6) * 0.5, y: 1 } : null,
+        motion.current.sauce ?? 0,
+      );
+    }
 
     /*
      * Standing still, the generated idle clip walks the body round until the
@@ -402,7 +450,10 @@ function GlbRig({
     if (seated.current) {
       // The standing stabiliser is authored for the idle pose. An action clip
       // poses the whole body itself, so the stance fades out of its way.
-      const wanted = speed < BODY_FEEL.gaitStart && motion.current.action === null ? 1 : 0;
+      /* An authored clip poses the whole body from bind, so the stance and the stabiliser stand aside. */
+      const authoredNow = isAuthoredClip(current.current);
+      const wanted =
+        speed < BODY_FEEL.gaitStart && motion.current.action === null && !authoredNow ? 1 : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       /*
        * The stabiliser stays on through an action, and only a walk takes it
@@ -420,7 +471,7 @@ function GlbRig({
        * staged by the outer rig on the sit and idle clips, which want it.
        */
       const lying = motion.current.action === 'lie' && (lie?.current.pose ?? null) === null;
-      const spineWanted = speed < BODY_FEEL.gaitStart && !lying ? 1 : 0;
+      const spineWanted = speed < BODY_FEEL.gaitStart && !lying && !authoredNow ? 1 : 0;
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
@@ -446,13 +497,29 @@ function GlbRig({
       if (lean.current) lean.current.position.y = lift;
     }
 
-    const gait = gaitForSpeed(speed, poseGait(current.current));
+    const gait = gaitForSpeed(
+      speed,
+      current.current === 'walk' || current.current === 'run' ? current.current : 'idle',
+    );
     const action = motion.current.action;
     // An action only holds while they are standing on the spot. The moment
     // they move it drops, so no clip plays over a walk.
     /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
     const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
-    const want: Pose = gait === 'idle' && acting !== null ? acting : gait;
+    /*
+     * A named clip (`motion.clip`) wins while he stands still, over an action
+     * too: a sofa sleep is asked for with the sit action and the sleep-sofa
+     * clip. Only a clip authored to move (the sneak) keeps playing on the move.
+     */
+    const asked = motion.current.clip ?? null;
+    const clipDef = asked !== null && isAuthoredClip(asked) ? AUTHORED_CLIP_DEFS[asked] : null;
+    const clipPlays =
+      asked !== null &&
+      (actions[asked] ?? null) !== null &&
+      (gait === 'idle' || clipDef?.moving === true);
+    const want: Pose | CharacterClip =
+      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait;
+    clipSeconds.current += delta;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
@@ -463,29 +530,41 @@ function GlbRig({
          * mattress every 1.7 seconds. Played once and held on the last frame,
          * he lies down and stays down.
          */
-        if (want === 'lie') {
+        const def = isAuthoredClip(want) ? AUTHORED_CLIP_DEFS[want] : null;
+        if (want === 'lie' || def?.loop === false) {
           to.setLoop(LoopOnce, 1);
           to.clampWhenFinished = true;
+        } else if (def !== null) {
+          to.setLoop(LoopRepeat, Infinity);
         }
         to.reset().play();
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
       held.current = 0;
+      clipSeconds.current = 0;
     }
 
     // Match the clip's pace to the real speed so the feet do not skate.
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
     if (playing) {
-      const authored =
-        current.current === 'run'
+      const pacedClip =
+        isAuthoredClip(current.current) && AUTHORED_CLIP_DEFS[current.current].moving === true;
+      const authored = pacedClip
+        ? MOVEMENT.walkSpeed * CLIP_PACE.sneakShareOfWalk
+        : current.current === 'run'
           ? MOVEMENT.runClipSpeed
           : current.current === 'walk'
             ? MOVEMENT.walkClipSpeed
             : 0;
       const [min, max] = MOVEMENT.clipRateRange;
-      playing.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
+      playing.timeScale =
+        authored > 0
+          ? pacedClip && speed < BODY_FEEL.gaitStart
+            ? CLIP_PACE.sneakStandingRate
+            : MathUtils.clamp(speed / authored, min, max)
+          : 1;
 
       /*
        * A pose you hold is not a clip you play. The generated `sit` is the
@@ -496,7 +575,7 @@ function GlbRig({
        * it where the raccoon is sitting up; the mixer is taken off the
        * clock and that span is walked round instead.
        */
-      const hold = holdFor(current.current);
+      const hold = current.current === 'sit' ? holdFor('sit') : undefined;
       if (hold === undefined) {
         held.current = 0;
       } else {
@@ -534,7 +613,7 @@ function GlbRig({
 
     const root = lean.current?.parent ?? null;
     if (sitHip && hipBone && root) {
-      if (current.current === 'sit') {
+      if (current.current === 'sit' || current.current === 'sleep-sofa') {
         /* Off the drawn bones, in the world: scale, build and clip included.
            Eased, because the held span of the clip shifts about a little. */
         root.getWorldPosition(atRoot);

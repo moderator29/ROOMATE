@@ -35,6 +35,21 @@ const WearGrid = lazy(async () => {
   return { default: module.WearGrid };
 });
 
+const FaceSheet = lazy(async () => {
+  const module = await import('../dev/FaceSheet.tsx');
+  return { default: module.FaceSheet };
+});
+
+const ClipSheet = lazy(async () => {
+  const module = await import('../dev/ClipSheet.tsx');
+  return { default: module.ClipSheet };
+});
+
+const Showcase = lazy(async () => {
+  const module = await import('../dev/Showcase.tsx');
+  return { default: module.Showcase };
+});
+
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -56,6 +71,30 @@ export function App(): React.JSX.Element {
           from={query.get('from') ?? 'front'}
           only={query.get('only') ?? ''}
         />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('faces')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <FaceSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('showcase')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <Showcase query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('clips')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <ClipSheet query={query} />
       </Suspense>
     );
   }

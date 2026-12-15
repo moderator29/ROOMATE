@@ -1,0 +1,274 @@
+/**
+ * The face, drawn in the raccoon's own material.
+ *
+ * Eyes, brows, mouth, blush, a bead of sweat and a smear of sauce are signed
+ * distance shapes in the model's bind space, composed into the diffuse colour
+ * before lighting. So a face is lit, shadowed, tone-mapped and faded exactly
+ * as the fur round it is — it is part of the raccoon, never a sticker on
+ * him — and it costs no texture, no extra mesh and no extra draw call.
+ *
+ * Only the full-detail mesh carries the `roomateFace` attribute (`faceMesh.ts`);
+ * a far level does not, reads it as 0, and draws no face, which at that
+ * distance is a few pixels nobody can see.
+ */
+
+import { FACE_DRAW } from '@roomate/content';
+
+/** Uniforms the shader reads. Values are written each frame by `faceDriver.ts`. */
+export const FACE_UNIFORM_NAMES = [
+  'roomateFaceEye',
+  'roomateFaceLens',
+  'roomateFaceBrow',
+  'roomateFaceMouth',
+  'roomateFaceStyle',
+  'roomateFaceIris',
+  'roomateFaceLid',
+  'roomateFaceLensColour',
+  'roomateFaceBrowColour',
+  'roomateFaceMuzzle',
+  'roomateFaceA',
+  'roomateFaceB',
+  'roomateFaceC',
+  'roomateFaceD',
+  'roomateFaceE',
+] as const;
+
+export type FaceUniformName = (typeof FACE_UNIFORM_NAMES)[number];
+
+export const FACE_VERTEX_HEAD = /* glsl */ `
+attribute float roomateFace;
+varying vec3 vRoomateFace;
+varying float vRoomateMask;
+`;
+
+export const FACE_VERTEX_BODY = /* glsl */ `
+vRoomateFace = vec3(position);
+vRoomateMask = roomateFace;
+`;
+
+export const FACE_FRAGMENT_HEAD = /* glsl */ `
+varying vec3 vRoomateFace;
+varying float vRoomateMask;
+uniform vec4 roomateFaceEye;      // x, y, rx, ry
+uniform vec4 roomateFaceLens;     // x, y, rx, ry
+uniform vec4 roomateFaceBrow;     // x, y, length, thickness
+uniform vec4 roomateFaceMouth;    // y, halfWidth, nose y, nose ry
+uniform vec4 roomateFaceStyle;    // eye style (0 open, 1 tinted, 2 hidden), lens show, on, nose rx
+uniform vec3 roomateFaceIris;
+uniform vec3 roomateFaceLid;
+uniform vec3 roomateFaceLensColour;
+uniform vec3 roomateFaceBrowColour;
+uniform vec3 roomateFaceMuzzle;
+uniform vec4 roomateFaceA;        // lid right, lid left, lid tilt, squint
+uniform vec4 roomateFaceB;        // pupil, gaze x, gaze y, brow raise
+uniform vec4 roomateFaceC;        // brow tilt, mouth curve, mouth open, mouth width
+uniform vec4 roomateFaceD;        // mouth skew, wobble, teeth, tongue
+uniform vec4 roomateFaceE;        // blush, sweat, sauce, seconds
+
+float roomateHash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float roomateNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = roomateHash(i);
+  float b = roomateHash(i + vec2(1.0, 0.0));
+  float c = roomateHash(i + vec2(0.0, 1.0));
+  float d = roomateHash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+/* Coverage of a signed distance, antialiased over one pixel plus a little softness. */
+float roomateCover(float d, float px, float soft) {
+  float w = px + soft;
+  return 1.0 - smoothstep(-w, w, d);
+}
+
+float roomateEllipse(vec2 p, vec2 r) {
+  float k = length(p / r);
+  return (k - 1.0) * min(r.x, r.y);
+}
+`;
+
+/**
+ * The body, injected before the normal is worked out: it changes the diffuse
+ * colour, the roughness and the metalness, and leaves a glint for the
+ * emissive pass.
+ */
+const n = (value: number): string => value.toFixed(4);
+const {
+  mouthBend,
+  mouthLine,
+  mouthDrop,
+  eraseWide,
+  eraseTall,
+  browLift,
+  browTilt,
+  lidTilt,
+  squintLift,
+} = FACE_DRAW;
+
+export const FACE_FRAGMENT_BODY = /* glsl */ `
+vec3 roomateGlint = vec3(0.0);
+if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
+  vec2 p = vRoomateFace.xy;
+  float side = p.x >= 0.0 ? 1.0 : -1.0;
+  float ax = abs(p.x);
+  float px = max(fwidth(p.x), fwidth(p.y)) * 0.9;
+  float fur = roomateNoise(p * 160.0) - 0.5;
+  float mask = smoothstep(0.01, 0.35, vRoomateMask);
+  vec3 col = diffuseColor.rgb;
+  float rough = roughnessFactor;
+  float t = roomateFaceE.w;
+
+  // ---- Mouth: the painted one is covered with the muzzle round it first.
+  float hw = roomateFaceMouth.y * roomateFaceC.w;
+  float my = roomateFaceMouth.x;
+  float noseBottom = roomateFaceMouth.z - roomateFaceMouth.w;
+  vec2 eraseR = vec2(roomateFaceMouth.y * ${n(eraseWide)}, roomateFaceMouth.y * ${n(eraseTall)});
+  float erase = roomateCover(roomateEllipse(p - vec2(0.0, my - 0.004), eraseR) + fur * 0.006, px, eraseR.y * 0.3);
+  erase *= 1.0 - smoothstep(noseBottom - 0.012, noseBottom + 0.004, p.y);
+  vec3 muzzle = roomateFaceMuzzle * (0.95 + 0.1 * roomateNoise(p * 90.0));
+  col = mix(col, muzzle, erase);
+
+  float u = p.x / max(hw, 0.0001);
+  float uu = clamp(u, -1.0, 1.0);
+  float bend = roomateFaceC.y * ${n(mouthBend)} * roomateFaceMouth.y;
+  float wobble = roomateFaceD.y * sin(u * 8.5 + t * 7.0) * roomateFaceMouth.y * 0.045;
+  float lineY = my + bend * (uu * uu - 0.4) + roomateFaceD.x * uu * roomateFaceMouth.y * 0.22 + wobble;
+  float open = roomateFaceC.z;
+  float shape = pow(max(1.0 - uu * uu, 0.0), 0.7);
+  float upperY = lineY + open * 0.16 * roomateFaceMouth.y * shape;
+  float lowerY = lineY - open * ${n(mouthDrop)} * roomateFaceMouth.y * shape;
+  float within = abs(u) - 1.0;
+  // Inside of the open mouth.
+  float inside = roomateCover(max(max(p.y - upperY, lowerY - p.y), within * hw), px, 0.0015);
+  inside *= step(0.002, open);
+  vec3 mouthInside = vec3(0.353, 0.094, 0.125);
+  float depth = clamp((upperY - p.y) / max(upperY - lowerY, 0.0001), 0.0, 1.0);
+  vec3 cavity = mix(mouthInside * 1.25, mouthInside * 0.55, depth);
+  // Tongue at the bottom of it.
+  float tongueIn = roomateCover(roomateEllipse(p - vec2(0.0, lowerY + 0.25 * (upperY - lowerY) * 0.3), vec2(hw * 0.6, (upperY - lowerY) * 0.45 + 0.002)), px, 0.002);
+  cavity = mix(cavity, vec3(0.886, 0.44, 0.486) * 0.9, tongueIn * 0.85);
+  // Teeth along the top, or gritted across it.
+  float teethBand = mix(0.3, 1.0, step(open, 0.3)) * (upperY - lowerY);
+  float teeth = roomateFaceD.z * step(upperY - teethBand, p.y);
+  float gap = 1.0 - roomateCover(abs(p.y - (upperY - teethBand * 0.5)) - 0.0012, px, 0.0) * step(open, 0.3);
+  teeth *= gap;
+  cavity = mix(cavity, vec3(0.957, 0.945, 0.918) * (0.9 + 0.1 * depth), clamp(teeth, 0.0, 1.0));
+  col = mix(col, cavity, inside * mask);
+  rough = mix(rough, 0.35, inside);
+  // The line of the lips, heavier in the middle, a tick at a smiling corner.
+  float thick = roomateFaceMouth.y * ${n(mouthLine)} * (0.55 + 0.45 * shape) * (1.0 + 0.3 * step(0.05, open));
+  float lineD = max(abs(p.y - upperY) - thick * 0.5, within * hw);
+  float lowerD = max(abs(p.y - lowerY) - thick * 0.35, within * hw) + (1.0 - step(0.05, open)) * 1.0;
+  vec3 lineCol = mix(vec3(0.17, 0.1, 0.09), roomateFaceMuzzle, 0.18);
+  float lips = max(roomateCover(lineD, px, 0.0008), roomateCover(lowerD, px, 0.0008) * 0.85);
+  float smileCorner = max(roomateFaceC.y - 0.3, 0.0);
+  vec2 corner = vec2(ax - hw * 1.02, p.y - (lineY + bend * 0.6 + 0.012 * smileCorner));
+  float tick = roomateCover(max(abs(corner.x + corner.y * 0.6) - thick * 0.35, abs(corner.y) - 0.012 * smileCorner - 0.001), px, 0.0006) * step(0.01, smileCorner);
+  // The philtrum, from the nose down to the lip.
+  float phil = roomateCover(max(abs(p.x) - thick * 0.32, max(p.y - noseBottom, upperY - p.y)), px, 0.0006);
+  col = mix(col, lineCol, max(max(lips, tick), phil * 0.85) * mask);
+  // Tongue out at one corner: licking the lips.
+  vec2 tc = p - vec2(-hw * 0.55, lowerY - 0.012 * roomateFaceD.w);
+  float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.3, 0.02 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
+  col = mix(col, vec3(0.886, 0.44, 0.486), tongueOut * mask);
+  rough = mix(rough, 0.3, tongueOut);
+  // Sauce: blotches round the mouth, glossy.
+  float sauceN = roomateNoise(p * 55.0 + 3.1) * 0.7 + roomateNoise(p * 140.0) * 0.3;
+  float sauceZone = roomateCover(roomateEllipse(p - vec2(hw * 0.25, my - 0.01), vec2(hw * 1.35, roomateFaceMouth.y * 0.6)), px, 0.01);
+  float sauce = smoothstep(0.55, 0.62, sauceN + 0.25 * sauceZone) * sauceZone * roomateFaceE.z;
+  col = mix(col, vec3(0.66, 0.196, 0.11), sauce * mask);
+  rough = mix(rough, 0.22, sauce);
+
+  // ---- Blush on the cheeks.
+  vec2 cheek = vec2(ax - (roomateFaceMouth.y + 0.055), p.y - (roomateFaceMouth.z - 0.012));
+  float blushA = roomateCover(roomateEllipse(cheek, vec2(0.05, 0.03)), px, 0.03);
+  float hatch = smoothstep(0.55, 0.7, fract((cheek.x * 0.8 + cheek.y) * 90.0)) * step(cheek.y, 0.012) * step(-0.012, cheek.y) * step(abs(cheek.x), 0.03);
+  col = mix(col, col * vec3(1.15, 0.62, 0.66) + vec3(0.08, 0.0, 0.01), clamp(blushA * 0.75 + hatch * 0.35, 0.0, 1.0) * roomateFaceE.x * mask);
+
+  // ---- Eyes.
+  if (roomateFaceStyle.x < 1.5) {
+    float lid = side > 0.0 ? roomateFaceA.x : roomateFaceA.y;
+    vec2 er = roomateFaceEye.zw;
+    vec2 q = vec2(p.x - side * roomateFaceEye.x, p.y - roomateFaceEye.y);
+    float tinted = roomateFaceStyle.x;
+    // Cover the painted eye: the mask fur, or the lens.
+    vec3 under = tinted > 0.5 ? roomateFaceLensColour : roomateFaceLid;
+    float cover = roomateCover(roomateEllipse(q, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
+    col = mix(col, under, cover * mask);
+    float wide = max(lid, 1.0);
+    float ry = er.y * wide;
+    float rx = er.x * (1.0 + (wide - 1.0) * 0.35);
+    float xn = clamp(q.x / rx, -1.0, 1.0);
+    float top = ry * sqrt(max(1.0 - xn * xn, 0.0));
+    float inward = -side * xn;
+    float upper = top - (1.0 - clamp(lid, 0.0, 1.0)) * 2.0 * top - roomateFaceA.z * ry * ${n(lidTilt)} * (inward + 0.3);
+    float lower = -top + roomateFaceA.w * ry * ${n(squintLift)} * (1.0 - 0.45 * xn * xn);
+    float open = max(max(q.y - upper, lower - q.y), roomateEllipse(q, vec2(rx, ry)));
+    float shown = roomateCover(open, px, 0.0006);
+    vec2 g = vec2(roomateFaceB.y * rx * 0.38, roomateFaceB.z * ry * 0.3);
+    float ri = min(rx, ry) * 0.72;
+    vec2 iq = q - g;
+    float iris = roomateCover(length(iq) - ri, px, 0.0006);
+    float pupil = roomateCover(length(iq) - ri * 0.5 * roomateFaceB.x, px, 0.0006);
+    vec3 sclera = vec3(0.96, 0.95, 0.92) * (0.82 + 0.18 * smoothstep(upper, upper - ry * 0.6, q.y));
+    vec3 eye = mix(sclera, roomateFaceIris * (0.75 + 0.5 * smoothstep(ri, 0.0, length(iq + vec2(0.0, ri * 0.3)))), iris);
+    eye = mix(eye, vec3(0.03, 0.025, 0.025), pupil);
+    eye *= 0.72 + 0.28 * smoothstep(upper - ry * 0.05, upper - ry * 0.45, q.y);
+    float glint = roomateCover(length(iq - vec2(-ri * 0.32, ri * 0.38)) - ri * 0.24, px, 0.0004)
+      + 0.6 * roomateCover(length(iq - vec2(ri * 0.3, -ri * 0.3)) - ri * 0.11, px, 0.0004);
+    glint *= shown * iris;
+    float show = mix(1.0, roomateFaceStyle.y, tinted);
+    vec3 drawn = mix(under, eye, show);
+    col = mix(col, drawn, shown * mask);
+    rough = mix(rough, 0.14, shown);
+    roomateGlint += vec3(glint * 0.55 * show * mask);
+    // The lash line along the upper lid, flicked out at the outer corner.
+    float lash = max(abs(q.y - upper) - ry * 0.12, abs(q.x) - rx * 1.04);
+    float wing = max(abs(q.y - (upper * 0.3 + ry * 0.05) + (side * q.x - rx) * 0.35) - ry * 0.07, max(rx * 0.95 - side * q.x, side * q.x - rx * 1.3));
+    float lashA = roomateCover(min(lash, wing), px, 0.0006) * step(-ry * 0.95, q.y + ry);
+    col = mix(col, mix(vec3(0.05, 0.04, 0.04), under, 0.25 * tinted), lashA * mask * mix(1.0, roomateFaceStyle.y + 0.2, tinted));
+  }
+
+  // ---- Brows: soft fur strokes, thick at the inner end.
+  {
+    float L = roomateFaceBrow.z;
+    float xb = ax - roomateFaceBrow.x;
+    float tb = clamp(xb / (L * 0.5), -1.0, 1.0);
+    float yc = roomateFaceBrow.y + roomateFaceB.w * roomateFaceEye.w * ${n(browLift)}
+      - roomateFaceC.x * roomateFaceEye.w * ${n(browTilt)} * tb
+      + roomateFaceEye.w * 0.22 * (1.0 - tb * tb);
+    float w = roomateFaceBrow.w * (1.0 - 0.4 * (tb + 1.0) * 0.5) * (0.6 + 0.4 * sqrt(max(1.0 - tb * tb, 0.0)));
+    float d = max(abs(p.y - yc) - w * 0.5, abs(xb) - L * 0.5) + fur * 0.005;
+    float brow = roomateCover(d, px, 0.0012);
+    vec3 bc = roomateFaceBrowColour * (0.85 + 0.3 * roomateNoise(p * 220.0));
+    col = mix(col, bc, brow * mask);
+  }
+
+  // ---- A bead of sweat at the right temple.
+  {
+    vec2 s = p - vec2(roomateFaceBrow.x + roomateFaceBrow.z * 0.55 + 0.02, roomateFaceBrow.y - 0.015 - 0.01 * fract(t * 0.35));
+    float drop = max(length(s) - 0.016, (s.y - 0.0) * 0.7 + abs(s.x) - 0.006);
+    drop = min(drop, max(length(s) - 0.016, -s.y));
+    float sw = roomateCover(drop, px, 0.0008) * step(0.0, p.x) * roomateFaceE.y;
+    col = mix(col, vec3(0.75, 0.9, 1.0), sw * mask);
+    rough = mix(rough, 0.08, sw);
+    roomateGlint += vec3(sw * mask * roomateCover(length(s - vec2(-0.005, 0.004)) - 0.004, px, 0.0004) * 0.6);
+  }
+
+  float changed = max(erase, step(0.004, distance(col, diffuseColor.rgb)));
+  metalnessFactor *= 1.0 - changed;
+  diffuseColor.rgb = col;
+  roughnessFactor = rough;
+}
+`;
+
+export const FACE_EMISSIVE = /* glsl */ `
+totalEmissiveRadiance += roomateGlint;
+`;

@@ -134,3 +134,7 @@ export * from './sea/seaSky.js';
 export * from './homes/index.js';
 export * from './welcome.js';
 export * from './landlord/index.js';
+export * from './face/index.js';
+export * from './clips/authored.js';
+export * from './social/duets.js';
+export * from './clips/keys.js';

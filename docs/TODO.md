@@ -6,6 +6,22 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## MALL queue (15 December 2026): the mall full of life
+
+Founder: "Shopping mall with Moderna's looks inside staffs inside people around inside too
+complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Branch `mall`.
+
+- [x] (a) Study the references, write MALL-LEVEL.md.
+- [ ] (b) People: shoppers on gallery loops, escalator riders, bench sitters, talkers,
+      browsers, queuers, bags; staff from the rota (security, cleaners with carts, the
+      info desk) and from every fit (assistants, cashiers, cooks). Shots at four sizes.
+- [ ] (c) Shops fitted one by one: supermarket and food court (8 counters, seating sea)
+      first, then toys, phones, jewellery, books, sports, fashion fitting rooms.
+- [ ] (d) Kiosks on the concourse, ad screens with our own art, ambient sound, polish.
+- [ ] (e) Night version.
+
+---
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, Quaternius, ambientCG), each in ASSETS.csv.

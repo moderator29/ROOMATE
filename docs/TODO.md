@@ -9400,7 +9400,8 @@ Waiting on a person (no account needed, but not fetchable from this machine): th
 - [x] Duets: `planDuet`, `duetAt`, `chooseDuet` in `packages/sim/src/social/duet.ts`; `DuetStage` and `useDuet` in the client; the `caught` thief duet.
 - [x] Dev pages `?faces=`, `?clips=&step`, `?showcase&step`; tools `tools/faces/{shoot,steps,capture}.ts`.
 - [x] Research: `docs/research/2026-12-15-character-quality.md`.
-- [ ] Showcase video `docs/screens/style-frames/characters.mp4` and contact sheets (in progress).
+- [x] Showcase video `docs/screens/style-frames/characters.mp4` (30 s, 1280x592, 30 fps H.264, frame-stepped), stills `characters-still-*.png`, face sheets `style-frames/faces/<id>.png` at 844x390.
+- [ ] Face sheet framing: rows overlap on tall builds; one head per cell, cropped.
 - [ ] Per-character face recalibration pass from the contact sheets (mouth and brow placement on the hidden-eye builds).
 - [ ] Hand-over prop: the thing passed between the two paws (`CarriedThing` socket on both).
 - [ ] Body language overlay per expression (shoulders and head carriage) over gait clips.

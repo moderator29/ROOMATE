@@ -41,7 +41,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 
 /** Credit costs from https://docs.meshy.ai/api/pricing, read 5 December 2026. */
-const COST: Record<Exclude<Stage, 'sheet'>, number> = {
+/** The life clips are priced in `add-life-clips.ts`. */
+const COST: Record<Exclude<Stage, 'sheet' | 'rigLife' | 'animationLife'>, number> = {
   mesh: 15, // Image to 3D, Smart Topology + meshy-n1 2K texture
   rigCheck: 1,
   rig: 5,

@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
+import { LIFE_ACTIONS, LIFE_CAST } from './plan.ts';
 import { CHARACTERS } from '../../packages/content/src/characters.ts';
 import {
   CROWD_MODEL_DIR,
@@ -40,7 +41,10 @@ const city = CROWD_MODEL_IDS.filter(
 
 const MODELS = [...cast, ...city];
 
-describe.each(MODELS)('$id honours the model contract', ({ path }) => {
+/** The cast that also carries the day-in-the-flat clips (`add-life-clips.ts`). */
+const LIFE: ReadonlySet<string> = new Set(LIFE_CAST);
+
+describe.each(MODELS)('$id honours the model contract', ({ id, path }) => {
   // Read once per file; every assertion below reads the same report.
   const report = async (): Promise<GlbReport> => inspectGlb(path);
 
@@ -72,7 +76,8 @@ describe.each(MODELS)('$id honours the model contract', ({ path }) => {
 
   it('carries all ten clips every character blends, each with keyframes', async () => {
     const r = await report();
-    expect([...r.clips].sort()).toEqual([...CONTRACT.clips].sort());
+    const life = LIFE.has(id) ? LIFE_ACTIONS.map((action) => action.clip) : [];
+    expect([...r.clips].sort()).toEqual([...CONTRACT.clips, ...life].sort());
     expect(r.emptyClips).toEqual([]);
   });
 

@@ -23,19 +23,19 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 
 ### Money and accounts
 
-- Meshy: **1,815 of 2,100 credits spent** (cap raised from 1,600 to 2,100 today under the founder's standing +500). Today: World 225 (ref-16 furniture, sink, washer), Mall 120 (8 fixtures). 285 left before the next +500 is needed.
+- Meshy: **2,002 of 2,100 credits spent** (cap raised from 1,600 to 2,100 today under the founder's standing +500). Today: World 225 (ref-16 furniture, sink, washer), Mall 120 (8 fixtures), Systems 187 (life clips for seven raccoons, 5 lost to an expired task). **98 left**: the next +500 will be needed early tomorrow; Systems' life clips for the other 13 raccoons alone would cost 338.
 - No account, key or purchase was needed today. The founder's Fab password from an earlier chat is never used.
 
 ### Waiting on the coordinator or the founder (do these first tomorrow)
 
 - [ ] **Rule on the 8 Meshy mall fixtures** (`discovered` in the register, contact sheet `docs/screens/mall/fixture-candidates-meshy.jpg`). Mall's read: good = clothing rail, produce stand, stocked wall bay, jewellery case; caveats = gondola (one-sided), chiller (glass-door, not open), marble counter (top recess); weak = checkout counter. Intake must scale to real size and cut textures to 1K WebP.
 - [ ] **Smoke-test the new front door (title screen) in a browser** before anything else from Screens builds on it. It replaced `TitleScreen` and `FlatPulse` and has never been seen running; seven e2e specs were edited for it and none were run.
-- [ ] **Systems' end-of-day report** had not arrived at close. Check its worktree (`.claude/worktrees/agent-a8c95dade6cb17817`, branch `systems`) for unmerged commits, chiefly the street capsule fix.
+- [ ] **Budget call:** life clips for the other 13 raccoons (338 credits) need the next +500. Decide before Systems starts.
 - [ ] Send the founder Flat 3B beside ref 16 (`docs/screens/flat-3b/ref16-low-living-beside-ref-phone.jpg`) once the light pass below is done. It is closer but not there.
 
 ### Known bugs (open)
 
-- [ ] **Player raccoon is a brown capsule on the street** (StreetScene, Market Row). `boss.glb` loads (200) but GlbRig's `useGLTF` never resolves there; the flat renders it fine. Owner: Systems. Top priority: the founder would see this on every street.
+- [ ] **Player raccoon is a brown capsule on the street** (StreetScene, Market Row). `boss.glb` loads (200) but GlbRig's `useGLTF` never resolves there; the flat renders it fine. Reproduced by Systems at `/?at=corner-shop&debug=1&hour=11#play` (profile boss, 844x390); repro script `sys-street.mjs` was in the scratchpad. Only console warnings: "Multiple active KTX2 loaders" and toNonIndexed. Suspects: a hook inside GlbRig that re-suspends on the street, or a loader-cache clash between GlbRig's plain `useGLTF(url)` and the KTX2/meshopt loaders of the crowd and `useAssetGLTF`. Owner: Systems. Top priority: the founder would see this on every street.
 - [ ] Airport hall fittings (queue belts, travelator, lift) have no collision; the player walks through them. Owner: Airport.
 - [ ] Airport departures board can show 1–2 rows or none late at night (10-hour window). Decide: an "End of today's departures" line or a longer window.
 - [ ] Front door: the household cards may cover the cast's feet on phones; returning to the title replays the opening once per visit.
@@ -49,7 +49,7 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 
 ### Done today, by lane (all merged)
 
-- **Systems:** the render foundation (seven HDRIs, fitted soft sun shadow, height fog, a LUT grade per district and hour, PBR loader, texture ladder); physical sky (`@takram/three-atmosphere`), high-tier clouds, wet surfaces (`three-custom-shader-material`), all pinned and recorded (realism-effects rejected, does not load on three 0.187); the camera rig (street chase camera with spring arm and orbit; low indoor camera with ceiling-capped arm and near-wall fade; map view); the door swing made one function; the ten ref-16 PBR sets baked at 1K and 2K; the landlord's office (Keyhole Lettings) and house (Number 9, Fern Close) with his whereabouts by rent, notice, inspection and complaint; the rent round moved to Thursday (it was wrong); his model guarded so no one else borrows it; the leaf-speck root cause (no MSAA in the post stack) fixed.
+- **Systems:** Meshy life clips (look-around, phone, dance, wave, carry, push, jump) on seven raccoons, approved T-poses and the ten core clips untouched, files now 0.74–0.81 MB (first-load cost not yet measured; the game does not use the clips yet); the render foundation (seven HDRIs, fitted soft sun shadow, height fog, a LUT grade per district and hour, PBR loader, texture ladder); physical sky (`@takram/three-atmosphere`), high-tier clouds, wet surfaces (`three-custom-shader-material`), all pinned and recorded (realism-effects rejected, does not load on three 0.187); the camera rig (street chase camera with spring arm and orbit; low indoor camera with ceiling-capped arm and near-wall fade; map view); the door swing made one function; the ten ref-16 PBR sets baked at 1K and 2K; the landlord's office (Keyhole Lettings) and house (Number 9, Fern Close) with his whereabouts by rent, notice, inspection and complaint; the rent round moved to Thursday (it was wrong); his model guarded so no one else borrows it; the leaf-speck root cause (no MSAA in the post stack) fixed.
 - **World:** the sitting fix (hips on the cushion, thighs and shins posed); cut walls read as walls; Flat 3B rebuilt toward ref 16: Meshy cream boucle sofa and armchair, round black coffee table, dark kitchen units, ring pendant, grey upholstered bed, sink and graphite washer; tone-on-tone rugs; on the low camera with full-height fading walls, ceilings, 14 downlights, the ring pendant glowing, floor-to-ceiling glazing with sheers, LED strips under the wall cupboards, oak-light, oak-warm and travertine floors; toy colours partly removed.
 - **City:** the tower rebuild step 1 (curtain walls, stone-and-glass, bronze fins, chamfered plans, a diagrid hero, seven crowns, lit lobbies, podium gardens); clean sky panoramas; one-point shop interiors; street vantages; the street on the render foundation and physical sky; long tower shadows (one canvas sheet); travertine on piers and ledges; paving on the Row; offset and tapered massing; a hero-east vantage (not yet shot).
 - **Mall:** about 380 people at peak with staff by rota; nine specialist fits, supermarket and food court; kiosks; terrazzo; ad screens; instanced gallery models; storey-aware crowds; the render foundation with N8AO; the food hall's marble, slat and menu-box wall with real counters; 8 Meshy fixtures awaiting ruling.
@@ -69,7 +69,8 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 - [ ] Widen the sun shadow (second wide cascade) so far towers cast real shadows.
 - [ ] Physical sky in HouseScene's PostStack for the airport; confirm it builds on a real GPU.
 - [ ] Ease the low indoor camera arm in small rooms.
-- [ ] Meshy rigging and animation for the raccoons (≤200 credits, logged first).
+- [ ] Use the life clips in the game (phone, wave, dance, carry, push, jump), with a clean fallback for models without them; measure the first-load cost of the larger models.
+- [ ] Pass the Keyhole Lettings lot to CITY: anchor {x:30, z:-11.5}, lot x 23.8 z -11.5, 9.3 x 10.3, place `market-row/block-k/keyhole-lettings`, about 210 bytes of the Row's 4 KB street data.
 
 **World**
 
@@ -123,6 +124,21 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 - [ ] The `:where()` sweep; HUD v2 conversion (speech bubbles included, under 12% of a phone frame); comedy proof shots; the carry-over queue.
 
 ---
+
+## Systems queue (15 December 2026): render foundation, camera, landlord, Meshy
+
+- [x] Render foundation: physical sky (takram), clouds on the high tier, wet ground, FarGround, the four pinned libraries (c0743d01).
+- [x] One camera rig: low three-quarter indoor camera with a near-wall fade and orbit drag (7d5ba4c0). Indoor shots wait on World's Apartment change.
+- [x] Front door opens one way, walking up or by the verb (1321ae0b).
+- [x] Ten ref-16 PBR sets baked at 1k and 2k (6a18ea62).
+- [x] Post stack 4x MSAA on mid and high, so alpha to coverage feathers leaf edges instead of speckling (296eea77).
+- [x] The Landlord: Keyhole Lettings (Tower Quay, by Go) and Number 9, Fern Close; `sim/landlord/whereabouts.ts`; rent round moved to Thursday; his model lent to nobody; drawn at his spots; his state sent to the client.
+- [ ] Keyhole Lettings and Number 9 dressing to the ref-16 kit: **World** (the coordinator's ruling; the room fails the visual bar as built).
+- [ ] Keyhole Lettings as a Market Row shopfront: needs about 210 bytes of the Row's 4 KB street data, CITY's call.
+- [x] Meshy life clips (look around, phone, dance, wave, carry, push, jump) on boss, billpayer, freeloader, landlord, cryptodegen, nightowl, gymbro (`pnpm meshy:life`; 182 credits plus 5 lost to an expired task; ledger 1852).
+- [ ] Bind the life clips in the game: phone, greetings, the dance floor, carrying, the trolley; a model without them must not break.
+- [ ] Life clips for the other thirteen raccoons: 338 credits, a budget call.
+- [ ] **Street capsule bug (urgent, open).** On Market Row the player stays the brown `CapsuleRig` fallback in `CharacterRig`'s own Suspense; boss.glb is fetched (200) and nothing errors. Reproduced 15 December at 844x390 after 60 s (`/?at=corner-shop&debug=1&hour=11#play`). Root not yet found. Suspects, in order: something inside `GlbRig` suspends again on every render only on the street (a loader called with a fresh args array, or a texture/env hook); a cache clash between drei's default `useGLTF(url)` in `GlbRig` and the KTX2/meshopt loaders the crowd and `useAssetGLTF` use. Next: put a mount probe in `GlbRig`, bisect its hooks, add an e2e check that the player model mounts on the street, then check the mall, airport and homes harness.
 
 ## MALL queue (15 December 2026): the mall full of life
 

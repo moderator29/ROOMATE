@@ -77,3 +77,38 @@ export function clipMappingFor(tier: ClipTier): Record<string, string> {
 export function clipCost(tier: ClipTier): number {
   return actionsFor(tier).length * CREDITS_PER_ACTION;
 }
+
+/**
+ * The clips of a day in the flat, on top of the ten (15 December, the
+ * coordinator's list: idle variants, phone, dance, wave, carry, push a
+ * cart, jump). The library has no sweep or mop; `scrub` stands in for
+ * cleaning as it always has.
+ */
+export const LIFE_ACTIONS: readonly Action[] = [
+  { actionId: 336, key: 'Long_Breathe_and_Look_Around', clip: 'look-around' },
+  { actionId: 312, key: 'Phone_Conversation', clip: 'phone' },
+  { actionId: 22, key: 'FunnyDancing_01', clip: 'dance' },
+  { actionId: 290, key: 'Wave_One_Hand', clip: 'wave' },
+  { actionId: 551, key: 'Carry_Heavy_Object_Walk', clip: 'carry' },
+  { actionId: 261, key: 'Push_and_Walk_Forward', clip: 'push' },
+  { actionId: 466, key: 'Regular_Jump', clip: 'jump' },
+];
+
+/**
+ * Who gets them first, inside the 200 credits the coordinator set: the
+ * flat's three, the Landlord, and the three flatmates of sheet 3.
+ */
+export const LIFE_CAST = [
+  'boss',
+  'billpayer',
+  'freeloader',
+  'landlord',
+  'cryptodegen',
+  'nightowl',
+  'gymbro',
+] as const;
+
+/** A fresh rig plus the life clips on it, per raccoon. */
+export function lifeCost(rigCredits: number): number {
+  return rigCredits + LIFE_ACTIONS.length * CREDITS_PER_ACTION;
+}

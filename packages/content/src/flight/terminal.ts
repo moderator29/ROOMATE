@@ -1028,7 +1028,7 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
   { id: 'pax-window', model: 'rider', x: 33.0, z: 15.0, facing: 180, busy: true },
   /* The cafe and the shop. */
   { id: 'barista', model: 'cook', x: 34.4, z: 33.25, facing: 180, busy: true },
-  { id: 'pax-cafe', model: 'landlord', x: 34.4, z: 31.6, facing: 0, busy: false },
+  { id: 'pax-cafe', model: 'banker', x: 34.4, z: 31.6, facing: 0, busy: false },
   { id: 'shop-till', model: 'student', x: 25.2, z: 28.9, facing: 180, busy: true },
   /* The ground crew, through the glass: a marshaller and two loaders. */
   { id: 'marshaller', model: 'rider', x: 42.2, z: 3.6, facing: 270, busy: true },

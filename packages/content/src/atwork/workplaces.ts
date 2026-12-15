@@ -10,6 +10,8 @@
  */
 
 import { LARKHILL, TOWER_QUAY } from '../homes/places.js';
+import { KEYHOLE_PLACE } from '../landlord/places.js';
+import { KEYHOLE_BACK_SPOT, KEYHOLE_DESK_SPOT } from '../landlord/office.js';
 import { VENUES, type VenueDef } from '../city/venues.js';
 import { MARKET_ROW_MARKET } from '../city/market.js';
 import { MEND } from '../city/hospital.js';
@@ -609,20 +611,37 @@ const CAST_WORKPLACES: readonly WorkplaceDef[] = [
     [post('office', 'Booth', 'stand', 'collect', 'a booth by the wash bay with a cash tin')],
     ['a wash bay', 'hoses and buckets', 'a booth with a cash tin'],
   ),
-  planned(
-    'keyhole-lettings',
-    'Keyhole Lettings',
-    'office',
-    `${SEED_DISTRICT}/keyhole-lettings`,
-    { structure: 10, interior: 7 },
-    hours(MON_TO_SAT, 9, 17),
-    [
-      post('desk', 'Front desk', 'sit', 'office-desk', 'a desk facing the window, a client chair'),
-      post('back-office', 'Back office', 'sit', 'break', 'a back room with a key cabinet'),
+  /*
+   * Keyhole Lettings stands on the Row (`landlord/office.ts`). He stands
+   * behind the front desk and takes his lunch at the back-office kettle,
+   * both `staff` spots, so he is never drawn perched on a chair.
+   */
+  {
+    id: 'keyhole-lettings',
+    name: 'Keyhole Lettings',
+    kind: 'office',
+    placeId: KEYHOLE_PLACE,
+    built: true,
+    hours: hours(MON_TO_SAT, 9, 17),
+    posts: [
+      {
+        id: 'desk',
+        label: 'Front desk',
+        posture: 'stand',
+        anchor: { kind: 'staff-spot', objectId: KEYHOLE_DESK_SPOT },
+        duty: 'office-desk',
+      },
+      {
+        id: 'back-office',
+        label: 'Back office',
+        posture: 'stand',
+        anchor: { kind: 'staff-spot', objectId: KEYHOLE_BACK_SPOT },
+        duty: 'break',
+      },
     ],
-    ['listings in the window', 'a key cabinet with hooks', 'a rent ledger', 'a measuring tape'],
-    'back-office',
-  ),
+    props: ['listings on the wall', 'a key cabinet', 'a rent ledger', 'a kettle in the back'],
+    breakPostId: 'back-office',
+  },
   /*
    * A tower that works (the founder's ruling, "every building works"):
    * Ledger House is a 30-storey office tower in Tower Quay. Its lobby has a

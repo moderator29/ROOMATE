@@ -17,6 +17,7 @@
 
 import { MARKET_ROW } from '../city/market-row.js';
 import { HOME_SETTINGS } from '../homes/places.js';
+import { LANDLORD_SETTINGS } from '../landlord/places.js';
 
 export interface InteriorSetting {
   /** 0 is the ground floor. Flat 3B is on the third. */
@@ -64,6 +65,7 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_SETTINGS,
+  ...LANDLORD_SETTINGS,
 };
 
 /** A room nobody has placed yet still stands on a street, never in void. */

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1908 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1416 film, 492 later. Done 73, in progress 9, assigned 166, open 1652, parked 8.
+**2218 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1620 film, 598 later. Done 140, in progress 72, assigned 153, open 1847, parked 6.
 
 ## How to read an item
 
@@ -79,37 +79,38 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 250   | 204  | 46    | 2    | 1           | 71       | 176  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 3    | 17          | 60       | 186  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 20       | 45   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 25       | 106  | 1      |
-| [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 98    | 87   | 11    | 6    | 4           | 20       | 68   | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 5    | 1           | 22       | 106  | 0      |
+| [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
-| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
-| [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
-| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
+| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 127   | 114  | 13    | 19   | 4           | 0        | 104  | 0      |
+| [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
+| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
-| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 97    | 76   | 21    | 0    | 1           | 2        | 94   | 0      |
-| [station-train.md](station-train.md)     | The station and the train                                | 61    | 52   | 9     | 0    | 0           | 1        | 60   | 0      |
+| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 109   | 81   | 28    | 0    | 1           | 2        | 106  | 0      |
+| [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 1        | 66   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
-| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
-| [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
-| [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
+| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 7    | 4           | 0        | 26   | 0      |
+| [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
+| [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
-| [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 178   | 142  | 36    | 0    | 0           | 6        | 171  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 0           | 1        | 27   | 1      |
-| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
-| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
-| [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |
-| [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
-| [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 1        | 19   | 1      |
-| [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 4        | 11   | 0      |
-| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 1        | 14   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 37    | 0    | 37    | 4    | 4           | 0        | 29   | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 213   | 168  | 45    | 0    | 0           | 9        | 203  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
+| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 42    | 19   | 23    | 2    | 4           | 0        | 36   | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 87    | 60   | 27    | 2    | 1           | 5        | 78   | 1      |
+| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 55    | 16   | 39    | 2    | 2           | 0        | 51   | 0      |
+| [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 0    | 5           | 0        | 19   | 0      |
+| [landlord.md](landlord.md)               | The landlord                                             | 24    | 9    | 15    | 3    | 1           | 0        | 20   | 0      |
+| [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 2        | 31   | 0      |
+| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
+| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 31    | 17   | 14    | 0    | 1           | 7        | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
+| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 1    | 5           | 0        | 13   | 0      |
 
 ## Waves after the clean-up
 
@@ -156,3 +157,32 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 43, 15 December:** the settings screen: 12 items in [ui-flows.md](ui-flows.md).
 - **Wave 44, 15 December:** a copy pass on every screen: 11 items in [ui-flows.md](ui-flows.md).
 - **Wave 45, 15 December:** the comedy library mapped to places: 130 items in [comedy-map.md](comedy-map.md) (new file), 21 already built.
+- **Wave 46, 15 December:** Flat 3B, second pass room by room: 16 items in [flat-3b.md](flat-3b.md).
+- **Wave 47, 15 December:** window views per home: 12 items in [home-tiers.md](home-tiers.md).
+- **Wave 48, 15 December:** the city aerial against the founder's blocky still: 13 items in [city-streets.md](city-streets.md).
+- **Wave 49, 15 December:** the three films against THREE-FILMS.md: 13 items in [films.md](films.md).
+- **Wave 50, 15 December:** faces and expressions per roommate: 13 items in [characters.md](characters.md).
+- **Wave 51, 15 December:** animation feel and transitions: 12 items in [characters.md](characters.md).
+- **Wave 52, 15 December:** the title screen and the motto beats: 11 items in [motto-flow.md](motto-flow.md).
+- **Wave 53, 15 December:** the landscape HUD at 844x390 and 780x360, edge by edge: 12 items in [ui-flows.md](ui-flows.md).
+- **Wave 54, 15 December:** vehicles and traffic life: 12 items in [car-bike.md](car-bike.md).
+- **Wave 55, 15 December:** crowd variety and townsfolk finish: 12 items in [city-streets.md](city-streets.md).
+- **Wave 56, 15 December:** lighting by time of day: 11 items in [seasons-weather.md](seasons-weather.md).
+- **Wave 57, 15 December:** shared materials (new area): 11 items in [materials.md](materials.md).
+- **Wave 58, 16 December:** the first ten minutes after the Boss Lady joined: 12 items in [ui-flows.md](ui-flows.md).
+- **Wave 59, 16 December:** Clip it, second pass: 10 items in [social.md](social.md); SOC-006, 008 and 013 done (dd1fef89), SOC-012 in progress.
+- **Wave 60, 16 December:** the Mend as played: 10 items in [districts.md](districts.md); still-based items flagged for a re-shoot.
+- **Wave 61, 16 December:** safety between real players: 6 items in [multiplayer.md](multiplayer.md).
+- **Wave 62, 16 December:** story mode, second pass: 12 items in [story.md](story.md).
+- **Wave 63, 16 December:** weather in play: 12 items in [seasons-weather.md](seasons-weather.md).
+- **Wave 64, 16 December:** the station and the train as played: 12 items in [station-train.md](station-train.md).
+- **Wave 65, 16 December:** the mall as played: 12 items in [mall.md](mall.md).
+- **Wave 66, 16 December:** seasonal festivals, all invented: 12 items in [seasons-weather.md](seasons-weather.md).
+- **Wave 67, 16 December:** accessibility in play: 11 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 68, 16 December:** the multiplayer flat as played: 10 items in [multiplayer.md](multiplayer.md), top three with file and line.
+- **Wave 69, 16 December:** performance per scene, after the prop kit: 10 items in [systems.md](systems.md), top three with file and line.
+- **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 16 items and advance 8.
+- **Wave 70, 16 December:** the landlord, second pass: 10 items in [landlord.md](landlord.md), top three with file and line.
+- **Wave 71, 16 December:** the pets, second pass: 8 items in [pets.md](pets.md), top three with file and line.
+- **Wave 72, 16 December:** shared materials, second pass: 8 items in [materials.md](materials.md), top three with file and line; MAT-004, 005 and 007 in progress.
+- **Wave 73, 16 December:** activities as played: 7 items in [activities.md](activities.md), top three with file and line.

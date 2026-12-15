@@ -1,6 +1,6 @@
 # Activities: the gym, the park and days out
 
-24 items: 15 film, 9 later. Done 0, in progress 1, assigned 7, open 16, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+31 items: 17 film, 14 later. Done 0, in progress 1, assigned 7, open 23, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 39 (15 December): the gym
 
@@ -39,3 +39,17 @@ Route-ready findings first. Terrace Gardens, the podium park (`packages/content/
 | ACTV-022 | Weather changes the park.                     | S    | M      | A    | later | open                            | Rain empties the lawns and fills the pool deck's awnings. Snow brings sledges on the slope and snowmen (the weather wave).                                                                             | new      |
 | ACTV-023 | The pool deck is a place, not a picture.      | S    | M      | A    | later | open                            | The podium pool has loungers and umbrellas. Make it reachable by a stair, with a swim that refills mood and a lifeguard on hours.                                                                      | new      |
 | ACTV-024 | Measure the park on a phone.                  | S    | H      | A    | film  | open                            | Add `park-game` and `park-above` to `tools/perf/scenes.ts`. The planting is dense, so instance the plants and use impostors past 40 m.                                                                 | new      |
+
+## Wave 73 (16 December): activities as played
+
+The three most player-visible items come first, each with file and line. The activity desk is in the game (`apps/client/src/game/FlatGame.tsx:784`) and books seventeen activities (`packages/content/src/activity/activities.ts`), paid through the wallet. Only the parachute jump has a played moment (`JumpExperience`, `ActivityDesk.tsx:346`). The other sixteen run as a clock and end in a toast (`ActivityDesk.tsx:151`). The desk passes `takenSeats: 0` (`ActivityDesk.tsx:320`), so the "full" refusal (`packages/sim/src/activity/session.ts:157`) never fires, just as the storm one does not (wave 63). Then the ideas, for activities as played.
+
+| Id       | Item                               | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                             | Replaces |
+| -------- | ---------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| ACTV-025 | Sixteen activities end in a toast. | M    | H      | B, C | film  | open   | Give each a short played beat at the slot, as the jump has: start with the gym workout and the jog loop, then bowling and the arcade. Until then, at least show the raccoon doing it for a few seconds. Widens ACTV-005. | new      |
+| ACTV-026 | A full session is never full.      | S    | M      | UI   | later | open   | Feed `takenSeats` (ActivityDesk.tsx:320) from the townsfolk booked into the slot and from other players, so `session.ts:157` can refuse with its line and offer the next slot.                                           | new      |
+| ACTV-027 | Come back looking like you went.   | S    | H      | C    | film  | open   | After the toast at ActivityDesk.tsx:151, the raccoon wears the after-state for an hour: damp fur after a swim, a flushed face after the gym, sand on the paws after the beach. It is the proof in every later shot.      | new      |
+| ACTV-028 | Bring a roommate.                  | M    | H      | B    | later | open   | Invite a roommate from the desk; his personality bends the outcome. The Gym Bro spots you and shouts, the Freeloader sleeps through the cinema, the Boss keeps score at bowling.                                         | new      |
+| ACTV-029 | Practice gets a funny title.       | S    | M      | UI   | later | open   | Each activity's practice level shows in the phone with a short title per level: "Bowling: has found the lane." Twelve words or fewer, no numbers needed.                                                                 | new      |
+| ACTV-030 | The picnic has a thief.            | S    | H      | B    | later | open   | With Biscuit along, the picnic has a beat where he takes the best sandwich and runs. Builds on PET-006, once the dog is in the game.                                                                                     | new      |
+| ACTV-031 | A kickabout in the park.           | S    | M      | C    | later | open   | A free, unbooked football with townsfolk on the park lawn, from the library's sports section: the raccoon's big kick misses the ball entirely, every time, once.                                                         | new      |

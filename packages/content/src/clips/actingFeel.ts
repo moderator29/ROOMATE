@@ -43,3 +43,40 @@ export const RIPPLE = {
   /** A bystander nearer than this, metres, turns the whole body; further, only the head. */
   bodyWithinMetres: 6,
 } as const;
+
+/** How a feeling sits in the body, degrees laid over whatever he is doing. */
+export interface MoodPosture {
+  /** Forward bend of the spine (positive) or a lean back (negative). */
+  readonly spine: number;
+  /** The chest: positive caves it in, negative puffs it out. */
+  readonly chest: number;
+  /** Head down (positive) or up. */
+  readonly head: number;
+  /** Head tipped to his right (positive) or left. */
+  readonly tilt: number;
+}
+
+/**
+ * Expression drives posture: a sad raccoon slumps, a smug one puffs his
+ * chest and tips his head, a guilty one shrinks. Eased in over
+ * `POSTURE_SECONDS`, so a change of mood moves the whole body.
+ */
+export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
+  neutral: { spine: 0, chest: 0, head: 0, tilt: 0 },
+  happy: { spine: -2, chest: -4, head: -4, tilt: 3 },
+  angry: { spine: 6, chest: 2, head: 4, tilt: 0 },
+  embarrassed: { spine: 5, chest: 4, head: 9, tilt: -6 },
+  hungry: { spine: 4, chest: 0, head: -2, tilt: 5 },
+  frustrated: { spine: 5, chest: 3, head: 6, tilt: 0 },
+  surprised: { spine: -5, chest: -5, head: -6, tilt: 0 },
+  sleepy: { spine: 8, chest: 5, head: 12, tilt: 7 },
+  sad: { spine: 9, chest: 6, head: 13, tilt: -3 },
+  guilty: { spine: 6, chest: 5, head: 10, tilt: -5 },
+  smug: { spine: -3, chest: -5, head: -5, tilt: 8 },
+  asleep: { spine: 0, chest: 0, head: 0, tilt: 0 },
+  wink: { spine: -2, chest: -3, head: -2, tilt: 9 },
+  'side-eye': { spine: 2, chest: 0, head: 4, tilt: -4 },
+};
+
+/** Seconds for the body to settle into a new feeling. */
+export const POSTURE_SECONDS = 0.45;

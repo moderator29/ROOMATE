@@ -24,12 +24,12 @@ const SEATED: KeyPose = {
   spine: { x: -6 },
   chest: { x: 2 },
   head: { x: 4 },
-  lArm: { dir: [0.22, -0.75, 0.62] },
-  rArm: { dir: [-0.22, -0.75, 0.62] },
-  lFore: { dir: [0.05, -0.2, 0.98] },
-  rFore: { dir: [-0.05, -0.2, 0.98] },
-  lHand: { x: 20 },
-  rHand: { x: 20 },
+  lArm: { dir: [0.2, -0.86, 0.46] },
+  rArm: { dir: [-0.2, -0.86, 0.46] },
+  lFore: { dir: [0.04, -0.55, 0.83] },
+  rFore: { dir: [-0.04, -0.55, 0.83] },
+  lHand: { x: 30 },
+  rHand: { x: 30 },
 };
 
 /** Both paws on the wheel at ten to two. */

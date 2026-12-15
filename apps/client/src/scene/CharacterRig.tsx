@@ -58,7 +58,16 @@ import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesture
 import { gaitForSpeed, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
 import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
-import { AUTHORED_CLIP_DEFS, CLIP_PACE, NOD, clipFace, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CLIP_PACE,
+  EXPRESSION_POSTURE,
+  NOD,
+  POSTURE_SECONDS,
+  clipFace,
+  isAuthoredClip,
+  type MoodPosture,
+} from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
@@ -199,6 +208,13 @@ function GlbRig({
   const faceDriver = useRef<FaceDriver | null>(null);
   /** The nod count last seen and seconds into the nod playing (-1 for none). */
   const nod = useRef<NodState>({ seen: null, since: -1 });
+  /** The posture his feeling puts in his body, eased (`EXPRESSION_POSTURE`). */
+  const posture = useRef<{ spine: number; chest: number; head: number; tilt: number }>({
+    spine: 0,
+    chest: 0,
+    head: 0,
+    tilt: 0,
+  });
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -450,6 +466,11 @@ function GlbRig({
         talking: (motion.current.talk ?? 0) > 0.05 && !authoredNow,
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
+        posture: easePosture(
+          posture.current,
+          faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
+          delta,
+        ),
       });
       seatedBend.current = MathUtils.damp(
         seatedBend.current,
@@ -633,6 +654,22 @@ function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number
   const at = motion.lookAt ?? null;
   if (at === null) return null;
   return lookToward({ x: motion.x, y: LOOK_HEIGHT_M, z: motion.z }, motion.facing, at);
+}
+
+/** Eases the body's posture towards the one his feeling wants, and returns it. */
+function easePosture(
+  now: { spine: number; chest: number; head: number; tilt: number },
+  expression: string,
+  delta: number,
+): MoodPosture {
+  const wanted = EXPRESSION_POSTURE[expression] ?? EXPRESSION_POSTURE['neutral'];
+  if (wanted === undefined) return now;
+  const k = 1 - Math.exp(-delta / (POSTURE_SECONDS / 3));
+  now.spine += (wanted.spine - now.spine) * k;
+  now.chest += (wanted.chest - now.chest) * k;
+  now.head += (wanted.head - now.head) * k;
+  now.tilt += (wanted.tilt - now.tilt) * k;
+  return now;
 }
 
 interface NodState {

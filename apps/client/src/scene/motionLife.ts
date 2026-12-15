@@ -19,7 +19,7 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { LOOK_AT, MOTION_LIFE, SIT_POSE } from '@roomate/content';
+import { LOOK_AT, MOTION_LIFE, SIT_POSE, type MoodPosture } from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -108,6 +108,8 @@ export interface LifeInput {
   readonly lookAt?: { readonly yaw: number; readonly pitch: number } | null;
   /** Extra head drop for a nod, radians, already shaped by the caller. */
   readonly nod?: number;
+  /** How the feeling sits in the body, degrees (`EXPRESSION_POSTURE`), already eased. */
+  readonly posture?: MoodPosture | null;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -261,6 +263,16 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head);
   }
   turnInWorld(rig.head, side, input.nod ?? 0);
+
+  /* The feeling in the body: the spine and chest bend, the head drops or lifts and tips. */
+  const posture = input.posture ?? null;
+  if (posture !== null) {
+    const rad = Math.PI / 180;
+    turnInWorld(rig.spine, side, posture.spine * rad);
+    turnInWorld(rig.chest, side, posture.chest * rad);
+    turnInWorld(rig.head, side, posture.head * rad);
+    turnInWorld(rig.head, forward, posture.tilt * rad);
+  }
 
   /* Somebody talking talks with their hands. */
   if (input.talking === true) {

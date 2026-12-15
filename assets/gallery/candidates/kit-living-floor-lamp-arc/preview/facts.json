@@ -1,0 +1,69 @@
+{
+  "bytes": 82056,
+  "triangles": 1596,
+  "vertices": 1004,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["marble-warm-white", "brushed-gold", "kit-palette"],
+  "textures": [
+    { "name": "marble-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 5712 },
+    {
+      "name": "marble-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17694
+    },
+    {
+      "name": "marble-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2900
+    },
+    { "name": "brushed-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 4202 },
+    {
+      "name": "brushed-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 1728
+    },
+    {
+      "name": "brushed-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2160
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    {
+      "name": "kit-palette-glow",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 240
+    }
+  ],
+  "textureBytes": 36144,
+  "sizeMetres": [1.48, 1.981, 0.41],
+  "min": [-0.74, 0, -0.205],
+  "max": [0.74, 1.981, 0.205],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

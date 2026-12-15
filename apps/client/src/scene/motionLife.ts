@@ -19,7 +19,7 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { LOOK_AT, MOTION_LIFE, SIT_POSE } from '@roomate/content';
+import { IDLE_ARM_RELAX, LOOK_AT, MOTION_LIFE, SIT_POSE, type MoodPosture } from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -108,6 +108,10 @@ export interface LifeInput {
   readonly lookAt?: { readonly yaw: number; readonly pitch: number } | null;
   /** Extra head drop for a nod, radians, already shaped by the caller. */
   readonly nod?: number;
+  /** How the feeling sits in the body, degrees (`EXPRESSION_POSTURE`), already eased. */
+  readonly posture?: MoodPosture | null;
+  /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
+  readonly idle?: number;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -261,6 +265,42 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head);
   }
   turnInWorld(rig.head, side, input.nod ?? 0);
+
+  /* The idle's offered paw let down, so both arms hang when he just stands. */
+  const relax = (input.idle ?? 0) * still * (Math.PI / 180);
+  turnInWorld(rig.fore[0], side, IDLE_ARM_RELAX.leftElbow * relax);
+  turnInWorld(rig.fore[1], side, IDLE_ARM_RELAX.rightElbow * relax);
+
+  /* The feeling in the body: the spine and chest bend, the head drops or lifts and tips. */
+  const posture = input.posture ?? null;
+  if (posture !== null) {
+    const rad = Math.PI / 180;
+    turnInWorld(rig.spine, side, posture.spine * rad);
+    turnInWorld(rig.chest, side, posture.chest * rad);
+    /*
+     * A body with a short or no neck (`lookScale` under 1, the Boss) takes
+     * only its share of the head's drop; the rest goes into the chest, so a
+     * slump bends the back instead of burying the head in the chest.
+     */
+    turnInWorld(rig.head, side, posture.head * rig.lookScale * rad);
+    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * rad);
+    turnInWorld(rig.head, forward, posture.tilt * rad);
+    for (const [index, out] of [
+      [0, 1],
+      [1, -1],
+    ] as const) {
+      /* A hanging arm turned the head's way swings its paw back, so the shoulders go the other way. */
+      turnInWorld(rig.arm[index], side, -posture.shoulders * rad);
+      turnInWorld(rig.arm[index], forward, out * posture.armsIn * rad);
+      turnInWorld(rig.fore[index], side, -posture.elbows * rad);
+      turnInWorld(rig.thigh[index], side, -posture.knees * rad);
+      turnInWorld(rig.shin[index], side, 2 * posture.knees * rad);
+      turnInWorld(rig.foot[index], side, -posture.knees * rad);
+    }
+    /* The recoil lifts the right knee; the shin hangs from it, toes clear of the floor. */
+    turnInWorld(rig.thigh[1], side, -posture.footUp * rad);
+    turnInWorld(rig.shin[1], side, 1.4 * posture.footUp * rad);
+  }
 
   /* Somebody talking talks with their hands. */
   if (input.talking === true) {

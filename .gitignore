@@ -30,3 +30,6 @@ assets/gallery/candidates/**/*.blend
 
 # Pixabay API answers, cached for 24 hours as Pixabay asks. Never committed.
 tools/pixabay/.cache/
+
+# Prop kit (Lane G): Poly Haven texture downloads, refilled by `pnpm props build`.
+tools/props/.cache/

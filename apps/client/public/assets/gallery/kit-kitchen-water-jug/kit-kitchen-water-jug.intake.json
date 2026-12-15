@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-water-jug",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-water-jug/kit-kitchen-water-jug.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-water-jug/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Filter water jug, half full",
+    "credit": null
+  },
+  "sourceTriangles": 624,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 624,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 8924,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 422,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8416,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 6088,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.lod2.glb"
+    }
+  ],
+  "totalBytes": 23428,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

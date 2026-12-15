@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-headphones-hook",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-headphones-hook/kit-living-headphones-hook.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-headphones-hook/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Over-ear headphones",
+    "credit": null
+  },
+  "sourceTriangles": 872,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 872,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 151908,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 472,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 38620,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 11432,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.lod2.glb"
+    }
+  ],
+  "totalBytes": 201960,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-monitors-three",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bedroom-monitors-three/kit-bedroom-monitors-three.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-monitors-three/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Three monitors with code-like glow",
+    "credit": null
+  },
+  "sourceTriangles": 4180,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1942,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 39696,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 794,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 24516,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 199,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 12168,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.lod2.glb"
+    }
+  ],
+  "totalBytes": 76380,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -35,6 +35,7 @@
     "assets:preview": "tsx tools/assets/preview.ts",
     "assets:fetch": "NODE_USE_ENV_PROXY=1 tsx tools/assets/fetch.ts",
     "assets:intake": "tsx tools/assets/intake.ts",
+    "props": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx tools/props/cli.ts",
     "sketchfab": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx tools/sketchfab/cli.ts",
     "assets:founder-list": "tsx tools/assets/founder-list.ts",
     "assets:diet": "tsx tools/assets/diet.ts",

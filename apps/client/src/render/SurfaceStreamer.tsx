@@ -8,15 +8,13 @@
 
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { ktx2LoaderFor } from '../perf/gltfLoaders.ts';
 import { SURFACES, type SurfaceId } from '@roomate/content';
 import { madeMaterials, SURFACE_OF_BATCH } from '../world/districtMaterials.ts';
-import { BASIS_BASE, dressIfLoaded, keepSurface, SURFACE_BASE } from './surfaceMaps.ts';
+import { dressIfLoaded, keepSurface, SURFACE_BASE } from './surfaceMaps.ts';
 
 /** How long after mounting to start, so the first frames are not competing. */
 const AFTER_MS = 1200;
-
-let loader: KTX2Loader | null = null;
 
 export function SurfaceStreamer({ enabled }: { readonly enabled: boolean }): null {
   const gl = useThree((state) => state.gl);
@@ -25,8 +23,7 @@ export function SurfaceStreamer({ enabled }: { readonly enabled: boolean }): nul
     if (!enabled) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      loader ??= new KTX2Loader().setTranscoderPath(BASIS_BASE).detectSupport(gl);
-      const ktx = loader;
+      const ktx = ktx2LoaderFor(gl);
       const ids = Object.keys(SURFACES) as SurfaceId[];
       void Promise.all(
         ids.map(async (id) => {

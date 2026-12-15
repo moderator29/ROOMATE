@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-island-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-kitchen-island-oak/kit-kitchen-island-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-island-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Kitchen island, oak with marble top",
+    "credit": null
+  },
+  "sourceTriangles": 3756,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3756,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 112428,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1936,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 98428,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 480,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 32532,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 243388,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

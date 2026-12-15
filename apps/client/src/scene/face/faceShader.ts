@@ -53,7 +53,7 @@ uniform vec4 roomateFaceEye;      // x, y, rx, ry
 uniform vec4 roomateFaceLens;     // x, y, rx, ry
 uniform vec4 roomateFaceBrow;     // x, y, length, thickness
 uniform vec4 roomateFaceMouth;    // y, halfWidth, nose y, nose ry
-uniform vec4 roomateFaceStyle;    // eye style (0 open, 1 tinted, 2 hidden), lens show, on, nose rx
+uniform vec4 roomateFaceStyle;    // eye style (0 open, 1 tinted, 2 hidden), lens show, on (2 with lashes), nose rx
 uniform vec3 roomateFaceIris;
 uniform vec3 roomateFaceLid;
 uniform vec3 roomateFaceLensColour;
@@ -245,6 +245,22 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float wing = max(abs(q.y - (upper * 0.3 + ry * 0.05) + (side * q.x - rx) * 0.35) - ry * 0.07, max(rx * 0.95 - side * q.x, side * q.x - rx * 1.3));
     float lashA = roomateCover(min(lash, wing), px, 0.0006) * step(-ry * 0.95, q.y + ry);
     col = mix(col, mix(vec3(0.05, 0.04, 0.04), under, 0.25 * tinted), lashA * mask * mix(1.0, roomateFaceStyle.y + 0.2, tinted));
+    // Lashes (style.z 2): three strokes flicked up and out from the outer half of the lid.
+    if (roomateFaceStyle.z > 1.5) {
+      float lashes = 1e3;
+      for (int i = 0; i < 3; i++) {
+        float t = 0.42 + 0.27 * float(i);
+        float lx = side * rx * t;
+        float ly = ry * sqrt(max(1.0 - t * t, 0.0));
+        ly = ly - (1.0 - clamp(lid, 0.0, 1.0)) * 2.0 * ly;
+        vec2 a = vec2(lx, ly);
+        vec2 dir = normalize(vec2(side * (0.35 + 0.5 * t), 1.0));
+        vec2 rel = q - a;
+        float along = clamp(dot(rel, dir), 0.0, ry * (0.34 + 0.12 * t));
+        lashes = min(lashes, length(rel - dir * along) - ry * (0.075 - 0.03 * along / ry));
+      }
+      col = mix(col, vec3(0.05, 0.04, 0.04), roomateCover(lashes, px, 0.0006) * mask * mix(1.0, roomateFaceStyle.y + 0.2, tinted));
+    }
   }
 
   // ---- Brows: soft fur strokes, thick at the inner end.

@@ -65,6 +65,11 @@ export interface PerfStats {
    */
   cameraDistance: number;
   /**
+   * Raccoons whose model is still loading, so only their soft shadow is on
+   * the floor (`scene/ArrivingShadow.tsx`). The no-capsule e2e reads it.
+   */
+  raccoonsArriving: number;
+  /**
    * The nearest raccoon to the camera this frame, in metres, and how solid
    * the near-camera fade is drawing him, 1 whole and 0 gone. Written only
    * behind `?debug=1`, and reset each frame by `AdaptiveQuality`. They are
@@ -150,6 +155,7 @@ export const perfStats: PerfStats = {
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,
+  raccoonsArriving: 0,
   nearestRaccoonM: Infinity,
   nearFadeMin: 1,
   cameraLevel: 'room',

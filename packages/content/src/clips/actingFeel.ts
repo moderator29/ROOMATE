@@ -43,3 +43,98 @@ export const RIPPLE = {
   /** A bystander nearer than this, metres, turns the whole body; further, only the head. */
   bodyWithinMetres: 6,
 } as const;
+
+/** How a feeling sits in the body, degrees laid over whatever he is doing. */
+export interface MoodPosture {
+  /** Forward bend of the spine (positive) or a lean back (negative). */
+  readonly spine: number;
+  /** The chest: positive caves it in, negative puffs it out. */
+  readonly chest: number;
+  /** Head down (positive) or up. */
+  readonly head: number;
+  /** Head tipped to his right (positive) or left. */
+  readonly tilt: number;
+  /** Shoulders rolled forward, the paws swinging ahead (positive), or pulled back. */
+  readonly shoulders: number;
+  /** Arms drawn in to hang against the body (positive), or elbows out. */
+  readonly armsIn: number;
+  /** Elbows bent, bringing the paws up towards the hips. */
+  readonly elbows: number;
+  /** Knees softened. */
+  readonly knees: number;
+  /** One knee lifted off the floor (degrees at the hip): a recoil's weight on the other heel. */
+  readonly footUp: number;
+}
+
+const POSE = (
+  spine: number,
+  chest: number,
+  head: number,
+  tilt: number,
+  shoulders: number,
+  armsIn: number,
+  elbows: number,
+  knees: number,
+  footUp = 0,
+): MoodPosture => ({ spine, chest, head, tilt, shoulders, armsIn, elbows, knees, footUp });
+
+/**
+ * Expression drives posture, in degrees: a sad raccoon slumps, a smug one
+ * puffs his chest and lifts his nose, a guilty one shrinks. Sized to read
+ * as a silhouette at phone size, eased in over `POSTURE_SECONDS`, and laid
+ * over idle, walk and clips alike.
+ */
+export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
+  /*                     spine chest head tilt shoulders armsIn elbows knees */
+  neutral: POSE(0, 0, 0, 0, 0, 0, 0, 0),
+  happy: POSE(-5, -8, -8, 6, -4, -2, 10, 0),
+  /* Forward from the hips, head jutting at the target, elbows out, fists up. */
+  angry: POSE(28, 4, -16, 0, 2, -26, 75, 8),
+  embarrassed: POSE(10, 10, 18, -10, 12, 12, 25, 5),
+  hungry: POSE(8, 0, -4, 10, 8, 4, 30, 2),
+  frustrated: POSE(10, 6, 12, 0, 8, -6, 15, 3),
+  /* The recoil: back from the hips, head back, both paws up and open at the chest, one foot up. */
+  surprised: POSE(-14, -6, -4, 0, -4, 16, 95, 0, 28),
+  sleepy: POSE(14, 10, 22, 10, 12, 8, 0, 6),
+  sad: POSE(16, 12, 20, -5, 14, 10, 0, 7),
+  guilty: POSE(12, 10, 18, -8, 12, 12, 20, 6),
+  smug: POSE(-5, -9, 5, 10, -12, -10, 35, 0),
+  asleep: POSE(0, 0, 0, 0, 0, 0, 0, 0),
+  wink: POSE(-4, -6, -4, 14, -4, 0, 10, 0),
+  'side-eye': POSE(4, 0, 8, -8, 2, 4, 0, 0),
+};
+
+/** Seconds for the body to settle into a new feeling. */
+export const POSTURE_SECONDS = 0.45;
+
+/**
+ * The generated idle holds the left forearm out, palm up, as if offering
+ * something, in every frame: the founder's review read it as a stiff arm
+ * left over from a blend. Standing in the idle, the life layer lets it
+ * down by this much (degrees), so both arms hang and the posture can move
+ * them.
+ */
+export const IDLE_ARM_RELAX = { leftElbow: 55, rightElbow: 0 } as const;
+
+/** A fixed piece of a character's own look, drawn beside the model (`Trimmings.tsx`). */
+export type TrimmingId = 'bun' | 'whistle' | 'clipboard';
+
+/**
+ * What a character always has on, when the model does not carry it. The
+ * Boss Lady is the Student's body re-dyed (DECISIONS, 15 December), so her
+ * bun, her whistle and her clipboard come from here
+ * until a model of her own is approved.
+ */
+export const CHARACTER_TRIMMINGS: Readonly<Record<string, readonly TrimmingId[]>> = {
+  bosslady: ['bun', 'whistle', 'clipboard'],
+};
+
+/** The trimmings' colours: her bun and scrunchie, a whistle's steel and cord, the clipboard. */
+export const TRIMMING_COLOURS = {
+  fur: '#9a8578',
+  plum: '#6b3f8f',
+  steel: '#c9ccd1',
+  cord: '#2a2326',
+  board: '#9a6b43',
+  paper: '#f3efe6',
+} as const;

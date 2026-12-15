@@ -1,0 +1,17 @@
+{
+  "id": "kit-bath-plant-bath",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/fern_02",
+      "title": "Fern 02",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 1688,
+  "size": [0.866, 0.62, 0.962]
+}

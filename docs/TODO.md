@@ -11,6 +11,33 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
+
+Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.
+
+- [ ] **Lane B:** family-house tier carries a sale price while rented (`homes/tiers.ts`); null it and test that only owned tiers have a price.
+- [ ] **Lane B:** cook at the hob, not on a menu sheet; "Cold plate" shows a flame icon; the 3am fridge reads the real larder, not a fixed list of 27; larder lines need owners for `labelled-food`.
+- [ ] **Lane B:** the power bill from `sim/homes/devices.ts` is computed but never charged. Charge it weekly as a real bill transaction, shown on the phone.
+- [ ] **Lane B / A:** add the Musician's flat to `building/neighbours.ts`, with practice hours. Stage the Night Nurse at her door with the `nurse` model.
+- [ ] **Lane C:** a make-up interaction in `ai/memory.ts` that clears a grudge and adds a fond moment. Grudges stay between characters only.
+- [ ] **Lane C:** the speech bubble clamps inside the safe area (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`).
+- [ ] **Lane C:** fitted garments (the jumper renders as a cylinder); the "Flat cap" shows nothing; at-work cast barefoot, with glasses only where there's a reason.
+- [ ] **Lane D:** move Late Corner and Block Gate stops to the south kerb (ruling 15 December).
+- [ ] **Lane H:** dark sheets restyled in the light finish (phone, job board, shop, wardrobe). Open shifts first on the job board. `silentControls` widened. Clips record MP4 first, with a motto end card.
+- [ ] **Lane A:** gym is 254,658 triangles against a 220k budget; the debug stats box shows on the shipped still; members stand on the floor while `activity/stations.ts` choreography goes unused.
+- [ ] **Lane A:** Terrace Gardens: towers render a blue-white checker (a missing texture), hedges are hard pixelated cubes, the seat stair is packed like a stadium, the ground is blotchy.
+- [ ] **Lane C:** the dignity rule: no camera shot on the toilet or in the shower, with a test. Library #43 (the toilet roll) needs an item and a bit.
+- [ ] **Lane C:** the Boss Lady shares `bed-b` with the Bill-Payer; give her her own bed, and test that no two roommates share one.
+- [ ] **Lane H (top):** a per-model ErrorBoundary around each of the 26 null-fallback Suspense in 3D scenes. One failed GLB must not take down the canvas. Add an e2e that blocks one asset. Then a 250 ms fade-in.
+- [ ] **Server:** purchases carry an idempotency key, so a retried purchase after a timeout can't charge twice.
+- [ ] **Lane E:** the lake still: the camera is under a parasol, and the deck planks smear (anisotropy).
+- [ ] **Lane H:** copy fixes:
+  - "Roomates" becomes "Roommates" (`hud.roommates.title`, "Model roomate");
+  - `shop.empty.line` still says "arrive with Season 1";
+  - a test that fails any line over twelve words (16 lines break the rule);
+  - settings: one name for Picture, Display and View; the mute switch shows its state; Reset is press-and-hold; re-shoot the settings still (the "Test sound" button is gone).
+- [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

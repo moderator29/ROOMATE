@@ -103,3 +103,16 @@ textures re-encoded. All are fictional designs with no real make. Shipped as
 - "Urban '10 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d
 - "Shvan '92 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f
 - "LCT 3000 '07- Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052
+
+## Models
+
+- **House slippers, a pair** by headless_christ — CC BY 4.0, credit required — https://sketchfab.com/3d-models/ac25fc96e7ff4c138d8503b1072b7ea3
+  "house slippers" (https://sketchfab.com/3d-models/ac25fc96e7ff4c138d8503b1072b7ea3) by headless_christ (https://sketchfab.com/headless_christ), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Snake plant in a white pot** by Massimiliano Castiglione — CC BY 4.0, credit required — https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc
+  "Sansevieria Snake Plant" (https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc) by Massimiliano Castiglione (https://sketchfab.com/Maxider), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Executive chair, black leather** by clon6767 — CC BY 4.0, credit required — https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b
+  "Office Chair" (https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b) by clon6767 (https://sketchfab.com/clon6767), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Ergonomic desk chair, grey** by Red Fox / nokillnando — CC BY 4.0, credit required — https://sketchfab.com/3d-models/b228a29fa84544c2be501c295653ffe7
+  "Office Chair" (https://sketchfab.com/3d-models/b228a29fa84544c2be501c295653ffe7) by Red Fox / nokillnando (https://sketchfab.com/nokillnando), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Monstera in a stone pot** by MozzarellaARC — CC BY 4.0, credit required — https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50
+  "Monstera B02" (https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50) by MozzarellaARC (https://sketchfab.com/mozzarellaARC), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.

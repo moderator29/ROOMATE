@@ -1279,6 +1279,60 @@ export function playCentred(sound: SoundId, delaySeconds = 0, gain = 1): boolean
   return true;
 }
 
+/** The audio context while sound is on, for code that renders its own buffers. */
+export function soundContext(): AudioContext | null {
+  return running();
+}
+
+/** A file by url, through the shared bank: null until it has landed, asking for it if not. */
+export function bufferAt(url: string): AudioBuffer | null {
+  const context = running();
+  if (context === null || bank === null) return null;
+  return bank.get(url, context.currentTime);
+}
+
+/** How `playBuffer` plays one buffer. */
+export interface BufferShot {
+  readonly bus: 'world' | 'voice';
+  readonly delaySeconds?: number;
+  readonly gain?: number;
+  readonly rate?: number;
+  /** -1 left to 1 right. */
+  readonly pan?: number;
+}
+
+/**
+ * One decoded buffer played once, near the middle, on the world or voice
+ * bus: the comedy's cues and the raccoons' voices (`comedy/sound/player.ts`).
+ * Counted with the centred shots, so the voice caps still see it. False when
+ * sound is off or the tier has no voice to spare.
+ */
+export function playBuffer(buffer: AudioBuffer, shot: BufferShot): boolean {
+  const context = running();
+  if (context === null || graph === null) return false;
+  if (shot.bus === 'world' && worldCap() <= oneShots.size) return false;
+  const gain = context.createGain();
+  gain.gain.value = shot.gain ?? 1;
+  const panner = context.createStereoPanner();
+  panner.pan.value = Math.max(-1, Math.min(1, shot.pan ?? 0));
+  gain.connect(panner);
+  panner.connect(graph.inputs[shot.bus]);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.playbackRate.value = shot.rate ?? 1;
+  source.connect(gain);
+  centreShots += 1;
+  source.onended = () => {
+    centreShots -= 1;
+    source.disconnect();
+    gain.disconnect();
+    panner.disconnect();
+  };
+  source.start(context.currentTime + Math.max(0, shot.delaySeconds ?? 0));
+  counts.played += 1;
+  return true;
+}
+
 /** Ask for a buffer ahead of need, so a crossing's sounds are ready on the tap. */
 export function prefetch(sounds: readonly SoundId[]): void {
   const context = graph?.context;

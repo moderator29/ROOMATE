@@ -74,6 +74,23 @@ first. After the videos, a brief round-up.
        the approved T-poses kept.
 9. [ ] The showcase video.
 
+## SOUND — the films and the game heard (Lane C, 15 December 2026; branch `sound`)
+
+- [x] One cue table for the game and the films: `packages/content/src/comedy/soundCues.ts`
+      (clips, gestures, stings, props, footsteps by floor, the films' beds).
+- [x] A voice for every raccoon (`packages/content/src/comedy/voices.ts`), babble built in code
+      (`apps/client/src/audio/synth/voice.ts`): the line's length, its rise, fall and anger.
+- [x] The missing cues built in code (`audio/synth/fx.ts`): thud, clap, slap, whoosh, snow puff,
+      snow crunch, tiptoe, munch, clink, cardboard, four stings, a thinking hum.
+- [x] Two music beds built in code (`audio/synth/music.ts`): night piano, winter music box.
+- [x] The film tool `pnpm audio:film apartment|city|characters`: the same timeline, mixed,
+      -16 LUFS, muxed as AAC into the three films with the video stream copied untouched.
+- [x] The game: the flat's directed scene, the street story, duets, the comedy stings and every
+      speech bubble play through the engine; files load on first use, never at first load.
+- [ ] Hear the street story live in the game (only the flat's scene was run live in a browser).
+- [ ] Voices on online chat bubbles (`NetSpeechLayer`), if the founder wants typed chat heard.
+- [ ] A founder listen: the voices' character, and the music beds' level under the voices.
+
 ## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
 
 ### Lane A: THE CITY for the pitch (15 December, `real-world`)

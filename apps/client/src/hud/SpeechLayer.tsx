@@ -29,6 +29,7 @@ import { rightControlRail } from '../overlay/controlRail.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
+import { useBubbleVoices } from '../comedy/sound/useBubbleVoices.ts';
 import styles from './hud.module.css';
 
 /** How long before the end of a bubble's life the fade starts. */
@@ -57,6 +58,8 @@ export function SpeechLayer(): React.JSX.Element | null {
   /* A bit's lines land in the same bubbles as the flat's, with their own hold. */
   const joke = useComedyView((s) => s.bubbles);
   const bubbles: readonly Line[] = useMemo(() => [...flat, ...joke], [flat, joke]);
+  /* Every line is heard as well as read: the speaker's own babble. */
+  useBubbleVoices(bubbles);
   const [leaving, setLeaving] = useState<readonly number[]>([]);
 
   useEffect(() => {

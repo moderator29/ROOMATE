@@ -26,6 +26,7 @@ import {
   type DirectedScene,
   type InteriorObjectDef,
   type PlanPoint,
+  type SceneFloor,
   type SceneProp,
 } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
@@ -33,6 +34,8 @@ import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
+import { directedSound } from '../sound/timeline.ts';
+import { useSceneSound } from '../sound/useSceneSound.ts';
 import {
   cheatOut,
   doorAt,
@@ -65,6 +68,19 @@ export const sceneClock: SceneClock = {
 
 /** Which way a raccoon faces to look into the camera, radians: the Director's azimuth. */
 const cameraFacing = { current: 0 };
+
+/** The scene's sound: every cue and line of babble as the clock passes it. */
+function Sound({
+  scene,
+  floor,
+}: {
+  readonly scene: DirectedScene;
+  readonly floor: SceneFloor;
+}): null {
+  const moments = useMemo(() => directedSound(scene, floor), [scene, floor]);
+  useSceneSound(moments, () => sceneClock.time);
+  return null;
+}
 
 /** The clock moves first each frame, and the camera with it. */
 function Director({ scene }: { readonly scene: DirectedScene }): null {
@@ -378,10 +394,16 @@ export interface DirectedStageProps {
   readonly scene: DirectedScene;
   /** Everything in the home, for a raccoon who sits on something (`Blocking.rest`). */
   readonly objects: readonly InteriorObjectDef[];
+  /** What the feet land on, for the footsteps. Wood unless the home says otherwise. */
+  readonly floor?: SceneFloor;
 }
 
 /** Everything a directed scene puts in the home, to be mounted inside `HouseScene`. */
-export function DirectedStage({ scene, objects }: DirectedStageProps): React.JSX.Element {
+export function DirectedStage({
+  scene,
+  objects,
+  floor = 'wood',
+}: DirectedStageProps): React.JSX.Element {
   useEffect(() => {
     sceneClock.time = 0;
   }, [scene]);
@@ -402,6 +424,7 @@ export function DirectedStage({ scene, objects }: DirectedStageProps): React.JSX
   return (
     <>
       <Director scene={scene} />
+      <Sound scene={scene} floor={floor} />
       <Doors scene={scene} />
       <Suspense fallback={null}>
         <Ready urls={urls} />

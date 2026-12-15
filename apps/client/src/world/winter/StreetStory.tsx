@@ -22,7 +22,8 @@ import { STREET_SCENE, WINTER } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
 import { blockScene, type StagePose } from '../../comedy/gate/blocking.ts';
 import { StagedCast } from '../../comedy/gate/StagedCast.tsx';
-import { playSting } from '../../comedy/stings.ts';
+import { stagedSound } from '../../comedy/sound/timeline.ts';
+import { hearingAt, useSceneSound } from '../../comedy/sound/useSceneSound.ts';
 
 /** How long the puff hangs after he lands, milliseconds. */
 const PUFF_MS = 1100;
@@ -180,22 +181,30 @@ export function StreetStory({
   readonly time?: () => number;
 }): React.JSX.Element {
   const scene = STREET_SCENE;
-  const { blocking, fallAt } = useMemo(() => {
+  const { blocking, fallAt, moments } = useMemo(() => {
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
     const fall = laid.directions.find((d) => d.beat === 'fall');
+    const blocked = blockScene(
+      laid.directions,
+      scene,
+      { objects: [], rooms: [] },
+      laid.endMs,
+      scene.ice.slideM,
+    );
     return {
-      blocking: blockScene(
-        laid.directions,
-        scene,
-        { objects: [], rooms: [] },
-        laid.endMs,
-        scene.ice.slideM,
-      ),
+      blocking: blocked,
       fallAt: fall === undefined ? -1 : fall.atMs + fall.ms * 0.45,
+      /* The stings are in here too, from the one cue table, so the cast plays none of its own. */
+      moments: stagedSound(blocked, laid.directions, 'snow'),
     };
   }, [scene]);
   const puff = useRef<Points>(null);
   const holder = useRef<{ t: number }>({ t: 0 });
+  useSceneSound(
+    moments,
+    () => holder.current.t / 1000,
+    () => hearingAt(scene.pile.x, scene.pile.z),
+  );
 
   useFrame(() => {
     const p = puff.current;
@@ -213,7 +222,6 @@ export function StreetStory({
       <StagedCast
         blocking={blocking}
         restMs={4000}
-        onSting={playSting}
         {...(time === undefined ? {} : { time })}
         onPose={(pose, t) => {
           holder.current.t = t;

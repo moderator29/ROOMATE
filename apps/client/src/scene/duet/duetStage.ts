@@ -10,7 +10,7 @@
 
 import { DUET_FEEL, type DuetKind } from '@roomate/content';
 import { duetAt, planDuet, type DuetPlan, type DuetSpot } from '@roomate/sim';
-import type { Motion } from '../CharacterRig.tsx';
+import type { Motion } from '../motion.ts';
 
 function shortest(from: number, to: number): number {
   const turn = (((to - from) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2);

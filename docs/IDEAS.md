@@ -2649,3 +2649,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 2. **Windows that switch on as you watch.** The hero rooms follow `paneGlow`'s own evening, so lights come on one by one at dusk on the windows a player is actually looking at. Small.
 3. **A face at the window.** Now and then a raccoon silhouette crosses a lit hero room, or a curtain twitches when the slip gag happens below. Small, and pure comedy.
 4. **Shop interiors from the sim.** The fitted shops' painted interiors come from the shop's real kind (bakery, café), and the café's queue shows through the glass. Medium.
+
+### From Lane C, sound (15 December 2026)
+
+1. **A voice picker in the character creator.** Each raccoon's voice is six numbers in content already. Let the player nudge pitch and pace with two sliders and hear a line. Small; it uses `renderVoice` as it is.
+2. **Babble on typed chat.** Online players' chat bubbles spoken in their raccoon's voice, with a mute in settings. Small; `NetSpeechLayer` would call the same `speak`.
+3. **Footsteps from the real floor.** The flat's footsteps read the floor under each raccoon (rug, tile, wood) from the room plan, not one floor for the scene. Medium.
+4. **A sting family for every comedy beat.** Pratfall, reveal, awkward silence and smug win, each with three takes built in code and tuned by ear with the founder. Small to medium.
+5. **A sound pass on the clip tool.** The comedy clips players share carry the same mixed track the films do: the film tool's mixer run on the replay's timeline. Medium.

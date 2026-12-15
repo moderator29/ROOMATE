@@ -17,6 +17,7 @@ import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import { HERO_CAR, type HeroDoor } from '@roomate/content';
 import {
   blob,
+  hoop,
   join,
   loft,
   mirrored,
@@ -422,9 +423,9 @@ function shell(parts: CabinParts): void {
       tint(
         pipe(
           [
-            [side * 0.7, 1.1, 0.95],
-            [side * 0.59, 1.26, 0.6],
-            [side * 0.47, 1.42, 0.3],
+            [side * 0.66, 1.08, 0.92],
+            [side * 0.56, 1.23, 0.6],
+            [side * 0.45, 1.37, 0.32],
           ],
           0.03,
           8,
@@ -456,10 +457,32 @@ function shell(parts: CabinParts): void {
       'jamb',
       tint(put(softBox(0.12, 0.56, 0.04, 6), { at: [side * 0.74, 0.7, 0.71] }), '#ffffff'),
     );
+    /* The rear opening's lock face follows the door's back edge up over
+       the wheel arch to the roof, so an open rear door shows paint there,
+       not the boot through the gap. */
     add(
       parts,
       'jamb',
-      tint(put(softBox(0.12, 0.52, 0.04, 6), { at: [side * 0.74, 0.7, -0.96] }), '#ffffff'),
+      tint(
+        pipe(
+          (
+            [
+              [-0.9, 0.36],
+              [-0.95, 0.55],
+              [-1.05, 0.65],
+              [-1.15, 0.73],
+              [-1.21, 0.85],
+              [-1.25, 1.0],
+              [-1.27, 1.15],
+              [-1.26, 1.3],
+            ] as const
+          ).map(([z, y]): [number, number, number] => [side * 0.74, y, z]),
+          0.07,
+          8,
+          16,
+        ),
+        '#ffffff',
+      ),
     );
     add(
       parts,
@@ -477,8 +500,8 @@ function shell(parts: CabinParts): void {
       parts,
       'plastic',
       tint(
-        put(softBox(0.06, 0.48, 0.3, 10), {
-          at: [side * 0.68, 1.22, -1.5],
+        put(softBox(0.06, 0.44, 0.28, 10), {
+          at: [side * 0.6, 1.17, -1.42],
           turn: [0.3, 0, side * 0.2],
         }),
         c.headliner,
@@ -496,7 +519,7 @@ function shell(parts: CabinParts): void {
       'vinyl',
       tint(
         put(softBox(0.36, 0.17, 0.022, 10), { at: [side * 0.34, 1.47, 0.3], turn: [-1.32, 0, 0] }),
-        c.headliner,
+        c.dashTop,
       ),
     );
   }
@@ -640,59 +663,95 @@ export function buildDoorCard(door: HeroDoor): CabinParts {
   const mid = (z0 + z1) / 2;
   const len = z0 - z1;
   const x = 0.775;
+  /* The card's inner face: the card is 12 cm deep, a door's depth when open. */
+  const face = x - 0.06;
   const pieces: { slot: CabinSlot; g: BufferGeometry }[] = [
     {
       slot: 'plastic',
-      g: tint(put(softBox(0.06, 0.6, len, 10), { at: [x, 0.72, mid] }), c.dashLow),
+      /* Down to the sill, so an open door is a door's depth, not a skin. */
+      g: tint(put(softBox(0.12, 0.74, len, 10), { at: [x - 0.03, 0.66, mid] }), c.dashLow),
     },
     {
       slot: 'vinyl',
-      g: tint(put(softBox(0.08, 0.06, len + 0.02, 10), { at: [x - 0.01, 1.03, mid] }), c.dashTop),
+      /* The capping rail along the window line, standing proud of the card. */
+      g: tint(put(softBox(0.14, 0.07, len + 0.02, 10), { at: [x - 0.04, 1.03, mid] }), c.dashTop),
     },
     {
       slot: 'cloth',
       g: tint(
-        put(softBox(0.02, 0.18, len * 0.6, 10), { at: [x - 0.035, 0.88, mid + len * 0.05] }),
+        put(softBox(0.02, 0.2, len * 0.62, 10), { at: [face - 0.005, 0.88, mid + len * 0.05] }),
         c.cloth,
       ),
     },
     {
       slot: 'vinyl',
+      /* The armrest: a padded shelf with the pull moulded under it. */
       g: tint(
-        put(softBox(0.09, 0.055, len * 0.42, 10), { at: [x - 0.06, 0.76, mid - len * 0.08] }),
+        put(softBox(0.13, 0.07, len * 0.44, 12), { at: [face - 0.05, 0.76, mid - len * 0.08] }),
         c.vinyl,
       ),
     },
     {
+      slot: 'plastic',
+      g: tint(
+        put(softBox(0.05, 0.05, len * 0.3, 8), { at: [face - 0.06, 0.7, mid - len * 0.08] }),
+        c.vinylDark,
+      ),
+    },
+    {
       slot: 'metal',
-      g: tint(put(softBox(0.018, 0.03, 0.09, 6), { at: [x - 0.04, 0.93, z0 - 0.17] }), c.metal),
+      g: tint(put(softBox(0.02, 0.035, 0.1, 6), { at: [face - 0.01, 0.93, z0 - 0.17] }), c.metal),
     },
     {
       slot: 'plastic',
+      /* The door pocket, a lip standing off the card. */
       g: tint(
-        put(softBox(0.05, 0.12, len * 0.5, 8), { at: [x - 0.03, 0.5, mid - len * 0.1] }),
+        put(softBox(0.06, 0.13, len * 0.5, 8), { at: [face - 0.02, 0.5, mid - len * 0.1] }),
         c.vinylDark,
       ),
     },
     {
       slot: 'plastic',
+      /* The speaker: a grille dished into the card, in a bright ring. */
       g: tint(
         put(
           turned(
             [
-              [0.0, -0.005],
-              [0.07, -0.005],
-              [0.075, 0.004],
-              [0, 0.004],
+              [0.0, -0.004],
+              [0.07, -0.004],
+              [0.075, 0.006],
+              [0, 0.006],
             ],
             22,
           ),
-          { at: [x - 0.034, 0.56, z0 - 0.17] },
+          { at: [face - 0.002, 0.56, z0 - 0.17] },
         ),
         c.black,
       ),
     },
   ];
+  for (const r of [0.025, 0.045]) {
+    pieces.push({
+      slot: 'plastic',
+      g: tint(
+        put(hoop(r, 0.003, 22, 4), {
+          at: [face - 0.006, 0.56, z0 - 0.17],
+          turn: [0, Math.PI / 2, 0],
+        }),
+        c.vinylDark,
+      ),
+    });
+  }
+  pieces.push({
+    slot: 'metal',
+    g: tint(
+      put(hoop(0.076, 0.005, 26, 6), {
+        at: [face - 0.006, 0.56, z0 - 0.17],
+        turn: [0, Math.PI / 2, 0],
+      }),
+      c.metal,
+    ),
+  });
   const left = door === 'fl' || door === 'rl';
   for (const { slot, g } of pieces) add(parts, slot, left ? g : mirrored(g));
   return parts;

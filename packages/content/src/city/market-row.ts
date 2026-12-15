@@ -31,6 +31,7 @@ import {
   SQUARE_BLOCK,
 } from './places.js';
 import { SQUARE_PAVILION } from './square.js';
+import { LOOP_ROUTE } from '../transit/routes.js';
 import { MEND_COLOURS, MEND_FRONT } from './hospital.js';
 import { OVERNIGHT_COLOURS, OVERNIGHT_FRONT } from '../leisure/colours.js';
 
@@ -70,6 +71,37 @@ const ROOFS = [
 ] as const;
 
 const AWNINGS = [PALETTE.fabric, PALETTE.accent, '#5d8f6e', '#c47d3a', '#7f9bb5'] as const;
+
+/**
+ * Kerb lengths, in metres. A stop holds the Loop's coach (8.2 m) with two
+ * metres clear at each end to pull in and out; a loading bay holds one van
+ * (5 m) with room to open its back doors.
+ */
+export const KERB_ZONE_LENGTH = { stop: 12.2, loading: 7.5 } as const;
+
+/**
+ * The Row's kerbs that are not for parking (MKT-050, MKT-051). Every Loop
+ * stop is kept clear, and the hall's goods come in through one loading bay
+ * on the kerb in front of it, west of its door and clear of the junction,
+ * where the delivery van stands. District metres, as the stops are; the
+ * hall's door is at x 43.9 on this kerb (`generateDistrict`).
+ */
+const MARKET_ROW_KERB_ZONES = [
+  ...LOOP_ROUTE.stops.map((stop) => ({
+    id: `stop-${stop.id}`,
+    use: 'stop' as const,
+    x: stop.x,
+    z: stop.z,
+    length: KERB_ZONE_LENGTH.stop,
+  })),
+  {
+    id: 'hall-loading',
+    use: 'loading' as const,
+    x: 33,
+    z: 19,
+    length: KERB_ZONE_LENGTH.loading,
+  },
+];
 
 export const MARKET_ROW = {
   id: SEED_DISTRICT,
@@ -348,4 +380,5 @@ export const MARKET_ROW = {
    * podium and the city climbs behind it.
    */
   towers: 'downtown',
+  kerbZones: MARKET_ROW_KERB_ZONES,
 } as const;

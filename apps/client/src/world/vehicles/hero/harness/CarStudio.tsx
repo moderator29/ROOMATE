@@ -63,13 +63,17 @@ function liveryAsked(): HeroLivery {
   return HERO_LIVERIES.find((l) => l === asked) ?? 'taxi';
 }
 
-/** Who sits where. The Gym Bro takes the middle of the back, as he would. */
+/**
+ * Who sits where. Four up: the middle of the back stays empty, because a
+ * raccoon there sits shoulder-into-shoulder with both neighbours in a car
+ * this size (the coordinator's review, 15 December). The Gym Bro takes the
+ * front, as he would.
+ */
 const CREW: readonly { readonly id: CharacterId; readonly passenger: Passenger }[] = [
   { id: 'boss', passenger: FULL_CAR[0] ?? { seat: 'driver', order: 0 } },
-  { id: 'freeloader', passenger: { seat: 'front', order: 1 } },
-  { id: 'gymbro', passenger: { seat: 'rearMiddle', order: 2 } },
-  { id: 'billpayer', passenger: { seat: 'rearLeft', order: 3 } },
-  { id: 'nightowl', passenger: { seat: 'rearRight', order: 4 } },
+  { id: 'gymbro', passenger: { seat: 'front', order: 1 } },
+  { id: 'billpayer', passenger: { seat: 'rearLeft', order: 2 } },
+  { id: 'nightowl', passenger: { seat: 'rearRight', order: 3 } },
 ];
 
 function newMotion(): { current: Motion } {

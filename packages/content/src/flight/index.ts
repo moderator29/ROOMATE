@@ -8,3 +8,4 @@ export * from './shell.js';
 export * from './airfield.js';
 export * from './hallDressing.js';
 export * from './filmAnchors.js';
+export * from './cabin.js';

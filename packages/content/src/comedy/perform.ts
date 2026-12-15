@@ -144,7 +144,6 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   sweep: ['scrub'],
   'bar-serve': ['stand-use', 'reach'],
   cook: ['stand-use'],
-  squeeze: ['seated', 'sit'],
   marshal: ['wave', 'idle'],
   'load-bag': ['carry', 'reach'],
   /* The generated clips only seven models carry. */

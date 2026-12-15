@@ -87,7 +87,6 @@ export const AUTHORED_CLIPS = [
   'eye-roll',
   'shiver',
   /* Travel and the airfield (Lane D). */
-  'squeeze',
   'marshal',
   'load-bag',
   ...ACTING_CLIPS,

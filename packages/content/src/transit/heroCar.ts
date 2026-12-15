@@ -72,8 +72,8 @@ export const HERO_CAR = {
   /** The road wheels' largest angle, radians. */
   maxSteer: 0.55,
   seats: {
-    driver: { x: 0.38, y: 0.47, z: -0.16, door: 'fl' },
-    front: { x: -0.38, y: 0.47, z: -0.16, door: 'fr' },
+    driver: { x: 0.38, y: 0.41, z: -0.26, door: 'fl' },
+    front: { x: -0.38, y: 0.41, z: -0.16, door: 'fr' },
     rearLeft: { x: 0.42, y: 0.49, z: -1.04, door: 'rl' },
     rearMiddle: { x: 0, y: 0.52, z: -1.06, door: 'rl' },
     rearRight: { x: -0.42, y: 0.49, z: -1.04, door: 'rr' },
@@ -97,8 +97,8 @@ export const HERO_CAR = {
    * - `side`: a low tracking shot alongside, level with the windows.
    */
   lenses: {
-    dash: { at: [0.16, 1.18, 0.64], look: [0.38, 0.98, -0.05], fov: 56, lag: 0 },
-    frontFace: { at: [-0.1, 1.3, 0.66], look: [-0.4, 1.2, 0], fov: 50, lag: 0 },
+    dash: { at: [0.06, 1.25, 0.68], look: [0.42, 1.1, -0.2], fov: 58, lag: 0 },
+    frontFace: { at: [-0.1, 1.25, 0.66], look: [-0.4, 1.14, 0], fov: 50, lag: 0 },
     rearFace: { at: [0, 1.3, 0.02], look: [0, 1.02, -1.05], fov: 66, lag: 0 },
     mirror: { at: [-0.04, 1.36, 0.28], look: [0.02, 1.04, -0.9], fov: 64, lag: 0 },
     passenger: { at: [-0.34, 1.26, -0.2], look: [0.1, 1.0, 6], fov: 62, lag: 0 },

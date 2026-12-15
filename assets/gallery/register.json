@@ -39882,7 +39882,7 @@
         "animations": [],
         "downloadBytes": null
       },
-      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts); also the film hero car, apps/client/public/assets/library/vehicles/hero-car.glb, refined by tools/world/refine-hero-car.ts with opening doors and boot (Lane D, 15 December)",
       "replaces": "Code-built car bodies in world/vehicle/geometry",
       "qualityNotes": "Realistic PBR game car, fictional design, 18254 triangles after refining; far LOD about a third.",
       "previews": [],

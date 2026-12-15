@@ -15,7 +15,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -25,8 +26,10 @@ export const CACHE = fileURLToPath(new URL('./.cache/', import.meta.url));
 const SIZE = 512;
 
 export interface SurfaceDef {
-  /** The Poly Haven texture slug; its page is https://polyhaven.com/a/<slug>. `brushed` is drawn by us. */
+  /** The texture's id: a Poly Haven slug (https://polyhaven.com/a/<slug>), or an ambientCG id with `site`. `brushed` is drawn by us. */
   readonly slug: string;
+  /** Where it comes from: Poly Haven unless set. Both are CC0. */
+  readonly site?: 'ambientcg';
   readonly author: string;
   /** 1 for metals: the ORM map's blue channel. */
   readonly metal?: number;
@@ -112,6 +115,21 @@ export const SURFACES = {
     contrast: 0.9,
     roughnessScale: 0.5,
   },
+  'marble-veined': {
+    slug: 'Marble012',
+    site: 'ambientcg',
+    author: 'ambientCG (Lennart Demes)',
+    mode: 'neutral',
+    tileMetres: 1.2,
+    contrast: 1.3,
+    roughnessScale: 0.35,
+  },
+  nubby: {
+    slug: 'nubby',
+    author: 'EBEN STUDIO for ROOMATE',
+    mode: 'neutral',
+    tileMetres: 0.3,
+  },
   brushed: {
     slug: 'brushed',
     author: 'EBEN STUDIO for ROOMATE',
@@ -161,10 +179,15 @@ function pick(files: unknown, map: string): FileEntry {
 /** Fetches the three 1K maps of a surface into the cache, once. */
 export async function fetchSurface(id: SurfaceId): Promise<void> {
   const def: SurfaceDef = SURFACES[id];
-  if (def.slug === 'brushed') return;
+  if (def.slug === 'brushed' || def.slug === 'nubby') return;
   const dir = join(CACHE, 'surfaces', def.slug);
   if (existsSync(join(dir, 'rough.jpg'))) return;
   mkdirSync(dir, { recursive: true });
+  if (def.site === 'ambientcg') {
+    fetchAmbientCg(def.slug, dir);
+    console.log(`surface ${id}: ${def.slug} fetched`);
+    return;
+  }
   const response = await fetch(`https://api.polyhaven.com/files/${def.slug}`, {
     headers: { 'User-Agent': USER_AGENT },
   });
@@ -188,8 +211,8 @@ export async function surfaceImages(id: SurfaceId): Promise<SurfaceImages> {
   if (cached) return cached;
   await fetchSurface(id);
   const def: SurfaceDef = SURFACES[id];
-  if (def.slug === 'brushed') {
-    const images = await brushedImages();
+  if (def.slug === 'brushed' || def.slug === 'nubby') {
+    const images = def.slug === 'brushed' ? await brushedImages() : await nubbyImages();
     memo.set(id, images);
     return images;
   }
@@ -242,8 +265,49 @@ export async function surfaceImages(id: SurfaceId): Promise<SurfaceImages> {
   return images;
 }
 
-export const surfacePage = (id: SurfaceId): string =>
-  `https://polyhaven.com/a/${SURFACES[id].slug}`;
+export const surfacePage = (id: SurfaceId): string => {
+  const def: SurfaceDef = SURFACES[id];
+  return def.site === 'ambientcg'
+    ? `https://ambientcg.com/a/${def.slug}`
+    : `https://polyhaven.com/a/${def.slug}`;
+};
+
+/** The licence page that covers a surface's site. */
+export const surfaceLicence = (id: SurfaceId): string => {
+  const def: SurfaceDef = SURFACES[id];
+  return def.site === 'ambientcg'
+    ? 'https://docs.ambientcg.com/license/'
+    : 'https://polyhaven.com/license';
+};
+
+/**
+ * ambientCG ships a material as a zip: fetched with curl, unpacked with unzip
+ * into its own folder, and only the three maps kept under our names.
+ */
+function fetchAmbientCg(slug: string, dir: string): void {
+  const zip = join(dir, 'download.zip');
+  const run = (command: string, args: readonly string[]): void => {
+    const result = spawnSync(command, args, { stdio: 'inherit' });
+    if (result.status !== 0) throw new Error(`${command} failed for ${slug}`);
+  };
+  run('curl', [
+    '-sfL',
+    '--max-time',
+    '120',
+    '-o',
+    zip,
+    `https://ambientcg.com/get?file=${slug}_1K-JPG.zip`,
+  ]);
+  const maps = [
+    ['Color', 'diff.jpg'],
+    ['NormalGL', 'nor.jpg'],
+    ['Roughness', 'rough.jpg'],
+  ] as const;
+  run('unzip', ['-o', '-q', '-d', dir, zip, ...maps.map(([map]) => `${slug}_1K-JPG_${map}.jpg`)]);
+  for (const [map, name] of maps)
+    renameSync(join(dir, `${slug}_1K-JPG_${map}.jpg`), join(dir, name));
+  rmSync(zip);
+}
 
 /**
  * Brushed metal, drawn by us: fine streaks along v in colour, roughness and a
@@ -276,6 +340,69 @@ async function brushedImages(): Promise<SurfaceImages> {
       colour.set([v, v, v], o);
       normal.set([Math.round(128 + slope * 14), 128, 255], o);
       orm.set([255, Math.round(78 + (streak * 0.6 + grain) * 26), 255], o);
+    }
+  }
+  const webp = (data: Buffer): Promise<Buffer> =>
+    sharp(data, { raw: { width: SIZE, height: SIZE, channels: 3 } })
+      .webp({ quality: 90 })
+      .toBuffer();
+  return { colour: await webp(colour), normal: await webp(normal), orm: await webp(orm) };
+}
+
+/**
+ * A nubby boucle drawn in code: thousands of small soft loops scattered at
+ * random over a tileable field, so the cloth reads knotted and irregular with
+ * no weave grid. Height drives a gentle normal; the cloth stays matte.
+ */
+async function nubbyImages(): Promise<SurfaceImages> {
+  let seed = 7654321;
+  const random = (): number => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const height = new Float32Array(SIZE * SIZE);
+  for (let n = 0; n < 9000; n += 1) {
+    const cx = random() * SIZE;
+    const cy = random() * SIZE;
+    const r = 3 + random() * 5;
+    const lift = 0.5 + random() * 0.5;
+    const ring = random() < 0.6;
+    for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy += 1) {
+      for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx += 1) {
+        const d = Math.hypot(dx, dy) / r;
+        if (d > 1) continue;
+        // A loop is a soft ring of yarn; a knot is a soft dome.
+        const shape = ring ? Math.max(0, 1 - Math.abs(d - 0.65) / 0.35) : 1 - d * d;
+        const x = (Math.floor(cx + dx) + SIZE) % SIZE;
+        const y = (Math.floor(cy + dy) + SIZE) % SIZE;
+        const i = y * SIZE + x;
+        height[i] = Math.max(height[i] ?? 0, shape * lift);
+      }
+    }
+  }
+  const at = (x: number, y: number): number =>
+    height[((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)] ?? 0;
+  const colour = Buffer.alloc(SIZE * SIZE * 3);
+  const normal = Buffer.alloc(SIZE * SIZE * 3);
+  const orm = Buffer.alloc(SIZE * SIZE * 3);
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      const h = at(x, y);
+      const nx = (at(x - 1, y) - at(x + 1, y)) * 0.9;
+      const ny = (at(x, y - 1) - at(x, y + 1)) * 0.9;
+      const length = Math.hypot(nx, ny, 1);
+      const o = (y * SIZE + x) * 3;
+      const v = Math.round(196 + h * 26);
+      colour.set([v, v, v], o);
+      normal.set(
+        [
+          Math.round(128 + (nx / length) * 127),
+          Math.round(128 + (ny / length) * 127),
+          Math.round(128 + (1 / length) * 127),
+        ],
+        o,
+      );
+      orm.set([Math.round(200 + h * 55), Math.round(236 - h * 18), 0], o);
     }
   }
   const webp = (data: Buffer): Promise<Buffer> =>

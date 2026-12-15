@@ -168,7 +168,7 @@ import {
   type SoloFlat,
   type SoloShop,
 } from './soloComedy.ts';
-import { startingRoommates } from './household.ts';
+import { houseCast, startingRoommates } from './household.ts';
 import {
   useGameStore,
   type ActionEvent,
@@ -437,6 +437,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
   const household = resumed.household;
+  /* Who else lives here: when the flat is full, one AI roommate makes way, by the house seed. */
+  const cast = houseCast(options.playerId, options.seed ?? home.id);
   const state: LocalState = {
     clock: resumed.clock,
     home: createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5),
@@ -444,6 +446,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       home,
       createRng(seedFromString(`${options.seed ?? home.id}-flat`)),
       options.playerId,
+      cast,
     ),
     needs: resumed.needs,
     household,
@@ -485,7 +488,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
 
-  const roommates = startingRoommates(options.playerId);
+  const roommates = startingRoommates(options.playerId, cast);
   /**
    * The house seed, for the idle life. Same seed and same minute gives the
    * same raccoon the same scratch on every machine, which is what keeps the

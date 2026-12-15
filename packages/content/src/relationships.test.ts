@@ -66,6 +66,6 @@ describe('bonds', () => {
 
   it('reads what each roommate cares about most off his own weights', () => {
     const goals = ROOMMATES.map((mate) => strongestGoal(mate.weights));
-    expect(goals).toEqual(['work', 'tidy', 'fun']);
+    expect(goals).toEqual(['work', 'tidy', 'fun', 'tidy']);
   });
 });

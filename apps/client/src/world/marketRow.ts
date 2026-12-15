@@ -8,7 +8,7 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
-import { MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
+import { DEEP_END_LOT, MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
 import {
   districtPlanting,
   districtTowers,
@@ -131,6 +131,8 @@ export const MARKET_ROW_FRONTAGE: FrontagePlan = (() => {
   return planFrontage(
     MARKET_ROW_LAYOUT,
     streetPieces(roads, doors).filter((piece) => piece.kind === 'hoops'),
+    undefined,
+    new Set([DEEP_END_LOT]),
   );
 })();
 

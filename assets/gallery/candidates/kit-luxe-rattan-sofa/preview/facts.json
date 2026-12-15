@@ -1,16 +1,16 @@
 {
-  "bytes": 1315648,
+  "bytes": 904232,
   "triangles": 18288,
   "vertices": 10810,
   "meshes": 2,
   "nodes": 10,
   "materials": ["LegMetal", "OutdoorCouch"],
   "textures": [
-    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 266216 },
-    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 164280 },
-    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 142666 }
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 61782 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 48828 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 51144 }
   ],
-  "textureBytes": 573162,
+  "textureBytes": 161754,
   "sizeMetres": [1.244, 0.8, 0.816],
   "min": [-0.622, 0, -0.408],
   "max": [0.622, 0.8, 0.408],

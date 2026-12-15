@@ -8,6 +8,7 @@
 
 import { bowl } from './forms.ts';
 import { mug } from './flat-kitchen.ts';
+import { ribbedPlanter } from './flat-luxe.ts';
 import { lathe, place, puck, type Part } from '../mesh.ts';
 import { REG } from './recipe.ts';
 import type { KitExisting, KitSourced, SourcePiece } from './types.ts';
@@ -369,96 +370,124 @@ export const FLAT_SOURCED: readonly (KitSourced | KitExisting)[] = [
     'Paired by the bed; the same pair as the living room',
     'kit-living-slippers-pair',
   ),
+  {
+    ...sourced(
+      'kit/luxe/rattan-sofa',
+      'Woven outdoor sofa with cushions',
+      REG.hall,
+      'furniture',
+      'floor',
+      ['luxe', 'terrace', 'balcony'],
+      'Under the pergola on the roof terrace',
+      [
+        {
+          from: 'sketchfab',
+          uid: 'e8ffe7c914b24d3488cd1636902d72dd',
+          height: 0.8,
+          turn: [0, -90, 0],
+        },
+      ],
+    ),
+    // Scan textures at 1024 px overrun the download budget.
+    textureSize: 512,
+  },
+  {
+    ...sourced(
+      'kit/luxe/rattan-armchair',
+      'Woven outdoor armchair with a cushion',
+      REG.hall,
+      'furniture',
+      'floor',
+      ['luxe', 'terrace', 'balcony'],
+      'Beside the woven sofa, angled in',
+      [{ from: 'sketchfab', uid: '7e6a2bd7e4f7459c9c799f3733545b8c', height: 0.8 }],
+    ),
+    // Scan textures at 1024 px overrun the download budget.
+    textureSize: 512,
+  },
+  {
+    ...sourced(
+      'kit/luxe/lounge-chair-velvet',
+      'Lounge chair, sage velvet, slim oak-tone legs',
+      REG.bedroom,
+      'furniture',
+      'floor',
+      ['luxe', 'bedroom', 'dressing', 'living'],
+      'At the vanity desk or a reading corner',
+      [
+        {
+          from: 'sketchfab',
+          uid: '5a45cfb8abb04d7cbcf147c6eb76f23d',
+          height: 0.72,
+          tint: { Velvet: 'deep-sage', 'Material.008': 'brass' },
+          // The scan's legs read as long sticks: about 30% shorter.
+          legs: { fraction: 0.36, scale: 0.7 },
+        },
+      ],
+    ),
+    // Scan textures at 1024 px overrun the download budget.
+    textureSize: 512,
+  },
+  {
+    ...sourced(
+      'kit/luxe/palm-potted',
+      'Areca palm in a pot',
+      REG.living,
+      'tree',
+      'floor',
+      ['luxe', 'living', 'plant', 'terrace'],
+      'Tall green in a corner, by the glass or on the terrace',
+      [{ from: 'sketchfab', uid: '92f75abd656049608248cf76a8c88136', height: 1.7 }],
+    ),
+    // Scan textures at 1024 px overrun the download budget.
+    textureSize: 512,
+  },
+  {
+    ...sourced(
+      'kit/luxe/palm-bamboo-planter',
+      'Bamboo palm in a tall stone planter',
+      REG.living,
+      'building',
+      'floor',
+      ['luxe', 'living', 'plant', 'hall'],
+      'A pair either side of the foyer or the terrace doors',
+      [
+        {
+          from: 'sketchfab',
+          uid: '395858acaf8b40d5ad72f07e645fe7ef',
+          height: 1.3,
+          at: [0, 0.57, 0],
+        },
+      ],
+      () => planter(0.27, 0.6, 's:concrete:stone'),
+    ),
+    // Twelve leaf materials: small maps keep it light. The intake's tree-budget simplify
+    // stops on an assertion in this scan, so it is taken in whole on the building budget.
+    textureSize: 256,
+  },
+  {
+    ...sourced(
+      'kit/luxe/plant-bird-of-paradise',
+      'Bird of paradise in a ceramic pot',
+      REG.living,
+      'tree',
+      'floor',
+      ['luxe', 'living', 'plant', 'bedroom'],
+      'Big broad leaves beside the sofa or the bed',
+      [{ from: 'sketchfab', uid: '63355803f8ec4f4e84ebae2fb7d7265a', height: 1.5 }],
+    ),
+    // Scan textures at 1024 px overrun the download budget.
+    textureSize: 512,
+  },
   sourced(
-    'kit/luxe/sofa-curved',
-    'Curved sofa, oatmeal boucle',
+    'kit/luxe/planter-tall-fern',
+    'Tall ribbed planter with a fern',
     REG.living,
-    'furniture',
-    'floor',
-    ['luxe', 'living'],
-    'The lounge centrepiece, facing the media wall',
-    [
-      {
-        from: 'sketchfab',
-        uid: '5c123f31ae894d5db5b82a546998b92a',
-        height: 0.74,
-        tint: { '*': 'oatmeal' },
-      },
-    ],
-  ),
-  sourced(
-    'kit/luxe/rattan-sofa',
-    'Woven outdoor sofa with cushions',
-    REG.hall,
-    'furniture',
-    'floor',
-    ['luxe', 'terrace', 'balcony'],
-    'Under the pergola on the roof terrace',
-    [
-      {
-        from: 'sketchfab',
-        uid: 'e8ffe7c914b24d3488cd1636902d72dd',
-        height: 0.8,
-        turn: [0, -90, 0],
-      },
-    ],
-  ),
-  sourced(
-    'kit/luxe/rattan-armchair',
-    'Woven outdoor armchair with a cushion',
-    REG.hall,
-    'furniture',
-    'floor',
-    ['luxe', 'terrace', 'balcony'],
-    'Beside the woven sofa, angled in',
-    [{ from: 'sketchfab', uid: '7e6a2bd7e4f7459c9c799f3733545b8c', height: 0.8 }],
-  ),
-  sourced(
-    'kit/luxe/armchair-velvet',
-    'Armchair, soft velvet',
-    REG.bedroom,
-    'furniture',
-    'floor',
-    ['luxe', 'bedroom', 'dressing', 'living'],
-    'At the vanity desk or a reading corner',
-    [
-      {
-        from: 'sketchfab',
-        uid: '8bad07e70f9743c1b1ef5b652da6cafb',
-        height: 0.82,
-        tint: { '*': 'deep-sage' },
-      },
-    ],
-  ),
-  sourced(
-    'kit/luxe/palm-potted',
-    'Areca palm in a pot',
-    REG.living,
-    'tree',
+    'prop',
     'floor',
     ['luxe', 'living', 'plant', 'terrace'],
-    'Tall green in a corner, by the glass or on the terrace',
-    [{ from: 'sketchfab', uid: '92f75abd656049608248cf76a8c88136', height: 1.7 }],
-  ),
-  sourced(
-    'kit/luxe/palm-bamboo-planter',
-    'Bamboo palm in a tall stone planter',
-    REG.living,
-    'tree',
-    'floor',
-    ['luxe', 'living', 'plant', 'hall'],
-    'A pair either side of the foyer or the terrace doors',
-    [{ from: 'sketchfab', uid: '395858acaf8b40d5ad72f07e645fe7ef', height: 1.3, at: [0, 0.57, 0] }],
-    () => planter(0.27, 0.6, 's:concrete:stone'),
-  ),
-  sourced(
-    'kit/luxe/plant-bird-of-paradise',
-    'Bird of paradise in a ceramic pot',
-    REG.living,
-    'tree',
-    'floor',
-    ['luxe', 'living', 'plant', 'bedroom'],
-    'Big broad leaves beside the sofa or the bed',
-    [{ from: 'sketchfab', uid: '63355803f8ec4f4e84ebae2fb7d7265a', height: 1.5 }],
+    'The planted option: by a sofa, a bath or the terrace doors',
+    [{ from: 'polyhaven', slug: 'fern_02', part: 'fern_02_a', height: 0.42, at: [0, 0.7, 0] }],
+    ribbedPlanter,
   ),
 ];

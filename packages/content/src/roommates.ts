@@ -118,34 +118,34 @@ export const FLATMATES: readonly RoommateDef[] = [
   },
   {
     /*
-     * The Boss Lady (`docs/design/COMEDY.md` §2). Flat 3B has two bedrooms
-     * and a sofa, so she names bedroom B's bed as hers, which is a bit in
-     * itself; the sleep goal only prefers it, whoever gets there first.
+     * The Boss Lady (`docs/design/COMEDY.md` §2). Her own bed, `bed-c`, is in
+     * the fourth room of Lane B's bigger Flat 3B plan. Until that room is
+     * built the id names nothing, and the sleep goal sends her to whichever
+     * bed or sofa is free, as it does anyone whose bed is taken.
      */
     id: 'bosslady',
     personality: 'bossy',
-    bedObjectId: 'bed-b',
+    bedObjectId: 'bed-c',
     weights: { sleep: 0.9, eat: 1, wash: 1.2, tidy: 1.6, work: 1.2, fun: 0.7, social: 1.3 },
     baselineMood: 5,
     tidiness: 0.95,
     temper: 0.8,
     schedule: [
+      /*
+       * One inspection round at dawn, and after that she organises: she
+       * cares more than anyone that the flat is tidy (her weight) and does
+       * the least of it, which is the joke. Tidying all day, she kept the
+       * held flat spotless and the mess bits never fired.
+       */
       { fromHour: 6, toHour: 7, bias: { wash: 1.8, tidy: 1.4, sleep: 0.3 } },
-      { fromHour: 7, toHour: 12, bias: { tidy: 1.6, work: 1.4, sleep: 0.2 } },
+      { fromHour: 7, toHour: 12, bias: { work: 1.5, social: 1.2, tidy: 1.1, sleep: 0.2 } },
       { fromHour: 12, toHour: 13, bias: { eat: 1.8, social: 1.4 } },
-      { fromHour: 13, toHour: 18, bias: { work: 1.4, tidy: 1.5, sleep: 0.3 } },
-      { fromHour: 18, toHour: 22, bias: { social: 1.6, eat: 1.3, tidy: 1.2 } },
+      { fromHour: 13, toHour: 18, bias: { work: 1.4, social: 1.2, tidy: 1.1, sleep: 0.3 } },
+      { fromHour: 18, toHour: 22, bias: { social: 1.6, eat: 1.3, tidy: 1.1 } },
       { fromHour: 22, toHour: 6, bias: { sleep: 1.8, work: 0.3, fun: 0.5, social: 0.5 } },
     ],
   },
 ] as const;
-
-/**
- * Flatmates who are drawn but not yet moved in: the Boss Lady's stand-in
- * body (`tools/characters/make-bosslady.ts`) waits on the coordinator's
- * turnaround review before she joins the flat and the sim's cast.
- */
-const AWAITING_SIGN_OFF: readonly string[] = ['bosslady'];
 
 /**
  * The flatmates who live in the flat today: those who can be drawn. The Boss
@@ -154,9 +154,7 @@ const AWAITING_SIGN_OFF: readonly string[] = ['bosslady'];
  * own tests and never stands in the flat as an undrawn shape.
  */
 export const ROOMMATES: readonly RoommateDef[] = FLATMATES.filter(
-  (mate) =>
-    CHARACTERS.find((character) => character.id === mate.id)?.model !== null &&
-    !AWAITING_SIGN_OFF.includes(mate.id),
+  (mate) => CHARACTERS.find((character) => character.id === mate.id)?.model !== null,
 );
 
 /** Which verbs satisfy a goal. The AI asks the player's own catalogue. */
@@ -195,6 +193,13 @@ export const AI = {
    * never goes to bed, which reads as nobody living there.
    */
   bedtimePressure: 0.45,
+  /**
+   * How much farther, in metres, a roommate will walk rather than sleep in
+   * another roommate's bed. The sofa is nobody's private bed. Without it the
+   * Boss Lady, whose room is not built yet, took the Bill-Payer's bed every
+   * night and he slept through the afternoons instead.
+   */
+  othersBedMetres: 12,
   /**
    * The longest a roommate sleeps outside their own sleeping hours.
    *

@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-chandelier-ring",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-chandelier-ring/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Brass ring chandelier with crystal drops",
+    "credit": null
+  },
+  "sourceTriangles": 4696,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4696,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 43136,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1826,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 23784,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 470,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 11260,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.lod2.glb"
+    }
+  ],
+  "totalBytes": 78180,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

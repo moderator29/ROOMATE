@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-glazed-cabinet",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-glazed-cabinet/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Glazed display cabinet",
+    "credit": null
+  },
+  "sourceTriangles": 5684,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4848,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 38868,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1914,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 22268,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 11220,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.lod2.glb"
+    }
+  ],
+  "totalBytes": 72356,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-coaster-stack",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-coaster-stack/kit-living-coaster-stack.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-coaster-stack/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "A stack of cork coasters",
+    "credit": null
+  },
+  "sourceTriangles": 2400,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 962,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 105540,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 29224,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 9392,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.lod2.glb"
+    }
+  ],
+  "totalBytes": 144156,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

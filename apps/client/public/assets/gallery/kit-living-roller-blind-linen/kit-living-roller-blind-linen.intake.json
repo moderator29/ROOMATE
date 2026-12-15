@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-roller-blind-linen",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-roller-blind-linen/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Roller blind, linen, half down",
+    "credit": null
+  },
+  "sourceTriangles": 1568,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1568,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 80108,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 75708,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 193,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 13376,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.lod2.glb"
+    }
+  ],
+  "totalBytes": 169192,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

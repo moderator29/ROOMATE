@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-cove-2m",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-luxe-cove-2m/kit-luxe-cove-2m.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-cove-2m/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Cove ceiling edge with warm LED, 2 m",
+    "credit": null
+  },
+  "sourceTriangles": 432,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 432,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 6600,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 432,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 6600,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5332,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.lod2.glb"
+    }
+  ],
+  "totalBytes": 18532,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

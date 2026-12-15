@@ -2849,14 +2849,14 @@
         "assets/gallery/candidates/kit-bath-hairdryer/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-hairdryer/kit-bath-hairdryer.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -2880,10 +2880,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-hairdryer/kit-bath-hairdryer.glb",
+        "apps/client/public/assets/gallery/kit-bath-hairdryer/kit-bath-hairdryer.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-hairdryer/kit-bath-hairdryer.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-hairdryer/kit-bath-hairdryer.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3016,14 +3027,14 @@
         "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3047,10 +3058,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb",
+        "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3824,17 +3846,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 804,
+        "triangles": 1840,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.189, 0.049, 0.033],
+        "sizeMetres": [0.186, 0.053, 0.033],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 25508
+        "downloadBytes": 54644
       },
       "intendedUse": "On the basin edge",
       "replaces": null,
@@ -3851,7 +3873,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Redone after main's review: kit-bath-toothpaste-squeezed",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -3878,6 +3900,18 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: still reads as a rolled paper towel; needs a screw cap, a crimped flat end and a pinched, dented middle, about a third of the length"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone after main's review: kit-bath-toothpaste-squeezed"
         }
       ],
       "notes": [],
@@ -4097,14 +4131,14 @@
         "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4128,10 +4162,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4430,14 +4475,14 @@
         "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4461,10 +4506,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5095,14 +5151,14 @@
         "assets/gallery/candidates/kit-bedroom-nightlight/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-nightlight/kit-bedroom-nightlight.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5126,10 +5182,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5428,14 +5495,14 @@
         "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5459,10 +5526,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5678,14 +5756,14 @@
         "assets/gallery/candidates/kit-hall-balcony-washing/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-washing/kit-hall-balcony-washing.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5709,10 +5787,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5845,14 +5934,14 @@
         "assets/gallery/candidates/kit-hall-doorbell-panel/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-doorbell-panel/kit-hall-doorbell-panel.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5876,10 +5965,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-doorbell-panel/kit-hall-doorbell-panel.glb",
+        "apps/client/public/assets/gallery/kit-hall-doorbell-panel/kit-hall-doorbell-panel.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-doorbell-panel/kit-hall-doorbell-panel.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-doorbell-panel/kit-hall-doorbell-panel.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7257,14 +7357,14 @@
         "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7288,10 +7388,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7590,14 +7701,14 @@
         "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7621,10 +7732,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7923,14 +8045,14 @@
         "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7954,10 +8076,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8505,14 +8638,14 @@
         "assets/gallery/candidates/kit-living-coaster-stack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-coaster-stack/kit-living-coaster-stack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8536,10 +8669,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.glb",
+        "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.intake.json",
+        "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-coaster-stack/kit-living-coaster-stack.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9575,14 +9719,14 @@
         "assets/gallery/candidates/kit-living-open-book/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-open-book/kit-living-open-book.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9606,10 +9750,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-open-book/kit-living-open-book.glb",
+        "apps/client/public/assets/gallery/kit-living-open-book/kit-living-open-book.intake.json",
+        "apps/client/public/assets/gallery/kit-living-open-book/kit-living-open-book.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-open-book/kit-living-open-book.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10489,14 +10644,14 @@
         "assets/gallery/candidates/kit-living-roller-blind-linen/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -10520,10 +10675,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb",
+        "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.intake.json",
+        "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-roller-blind-linen/kit-living-roller-blind-linen.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10822,14 +10988,14 @@
         "assets/gallery/candidates/kit-living-snack-bowl/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-snack-bowl/kit-living-snack-bowl.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's flat review: closer detail, real proportions",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -10853,10 +11019,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's flat review: closer detail, real proportions"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-snack-bowl/kit-living-snack-bowl.glb",
+        "apps/client/public/assets/gallery/kit-living-snack-bowl/kit-living-snack-bowl.intake.json",
+        "apps/client/public/assets/gallery/kit-living-snack-bowl/kit-living-snack-bowl.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-snack-bowl/kit-living-snack-bowl.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11404,14 +11581,14 @@
         "assets/gallery/candidates/kit-luxe-accent-stool/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-accent-stool/kit-luxe-accent-stool.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 1600 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11423,10 +11600,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 1600 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.glb",
+        "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11476,11 +11664,11 @@
         "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-armchair-velvet/kit-luxe-armchair-velvet.glb",
-      "status": "shortlisted",
+      "status": "rejected",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 5625 triangles before the intake's LODs.",
+        "why": "Main's review, 15 December 2026: the carved classic frame does not fit the modern flats; replace with a modern curved velvet lounge chair on a slim base, sage",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -11495,6 +11683,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 5625 triangles before the intake's LODs."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: the carved classic frame does not fit the modern flats; replace with a modern curved velvet lounge chair on a slim base, sage"
         }
       ],
       "notes": [],
@@ -11548,14 +11742,14 @@
         "assets/gallery/candidates/kit-luxe-bag-shelf/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 6852 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11567,10 +11761,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 6852 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb",
+        "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11620,14 +11825,14 @@
         "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1140 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11639,10 +11844,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1140 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb",
+        "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11692,14 +11908,14 @@
         "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 6876 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11711,10 +11927,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 6876 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.glb",
+        "apps/client/public/assets/gallery/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11764,14 +11991,14 @@
         "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, ceiling); 4696 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11783,10 +12010,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, ceiling); 4696 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.glb",
+        "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11836,14 +12074,14 @@
         "assets/gallery/candidates/kit-luxe-clothes-rail/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 7176 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11855,10 +12093,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 7176 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb",
+        "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11908,14 +12157,14 @@
         "assets/gallery/candidates/kit-luxe-cove-1m/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-1m/kit-luxe-cove-1m.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11927,10 +12176,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-cove-1m/kit-luxe-cove-1m.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-1m/kit-luxe-cove-1m.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-cove-1m/kit-luxe-cove-1m.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-1m/kit-luxe-cove-1m.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -11980,14 +12240,14 @@
         "assets/gallery/candidates/kit-luxe-cove-2m/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-2m/kit-luxe-cove-2m.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -11999,10 +12259,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12052,14 +12323,14 @@
         "assets/gallery/candidates/kit-luxe-cove-corner/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-corner/kit-luxe-cove-corner.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, ceiling); 864 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12071,10 +12342,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, ceiling); 864 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12124,14 +12406,14 @@
         "assets/gallery/candidates/kit-luxe-downlight/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-downlight/kit-luxe-downlight.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, ceiling); 1008 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12143,10 +12425,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, ceiling); 1008 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-downlight/kit-luxe-downlight.glb",
+        "apps/client/public/assets/gallery/kit-luxe-downlight/kit-luxe-downlight.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-downlight/kit-luxe-downlight.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-downlight/kit-luxe-downlight.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12173,17 +12466,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 4440,
+        "triangles": 6828,
         "vertices": null,
         "materials": 3,
         "textures": "a 128 px palette atlas and 512 px WebP sets: velvet",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.416, 0.91, 0.66],
+        "sizeMetres": [1.4, 0.9, 0.66],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 294300
+        "downloadBytes": 360340
       },
       "intendedUse": "In the middle of a dressing nook",
       "replaces": null,
@@ -12200,7 +12493,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 4440 triangles before the intake's LODs.",
+        "why": "Redone after main's review: kit-luxe-dressing-island",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -12215,6 +12508,18 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 4440 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: glass top looks stepped; one clean pane with the drawer trays visible beneath"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone after main's review: kit-luxe-dressing-island"
         }
       ],
       "notes": [],
@@ -12268,14 +12573,14 @@
         "assets/gallery/candidates/kit-luxe-executive-desk/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-executive-desk/kit-luxe-executive-desk.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 4932 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12287,10 +12592,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 4932 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.glb",
+        "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12317,17 +12633,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1080,
+        "triangles": 1098,
         "vertices": null,
         "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: marble",
+        "textures": "a 128 px palette atlas and 512 px WebP sets: marble-veined",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
         "sizeMetres": [2.4, 0.014, 2.4],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 67724
+        "downloadBytes": 131940
       },
       "intendedUse": "Shared areas: lay modules side by side",
       "replaces": null,
@@ -12344,7 +12660,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1080 triangles before the intake's LODs.",
+        "why": "Redone after main's review: kit-luxe-floor-marble-tiles",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -12359,6 +12675,18 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1080 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: plain white; needs soft grey veining, varied tile rotation, fine grout and a slight sheen"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone after main's review: kit-luxe-floor-marble-tiles"
         }
       ],
       "notes": [],
@@ -12412,14 +12740,14 @@
         "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1836 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12431,10 +12759,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1836 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.glb",
+        "apps/client/public/assets/gallery/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12484,14 +12823,14 @@
         "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 1728 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12503,10 +12842,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 1728 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.glb",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12533,7 +12883,7 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1728,
+        "triangles": 3240,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
@@ -12543,7 +12893,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 62540
+        "downloadBytes": 114624
       },
       "intendedUse": "Feature walls and the buffet front, side by side",
       "replaces": null,
@@ -12560,7 +12910,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 1728 triangles before the intake's LODs.",
+        "why": "Redone after main's review: kit-luxe-fluted-panel-white",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -12575,6 +12925,18 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 1728 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: flutes do not read under flat light; add occlusion in the grooves"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone after main's review: kit-luxe-fluted-panel-white"
         }
       ],
       "notes": [],
@@ -12628,14 +12990,14 @@
         "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 5684 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12647,10 +13009,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 5684 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb",
+        "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12700,11 +13073,94 @@
         "assets/gallery/candidates/kit-luxe-library-wall/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-library-wall/kit-luxe-library-wall.glb",
+      "status": "approved",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
+        "licenceVerifiedBy": "lane-g",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Lane G prop kit (flat, building, wall); 13624 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
+        }
+      ],
+      "notes": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb",
+        "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.lod2.glb"
+      ],
+      "addedBy": "lane-g",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "kit-luxe-lounge-chair-velvet",
+      "name": "Lounge chair, sage velvet, slim oak-tone legs",
+      "category": "Furniture and household objects",
+      "subcategory": "Bedroom",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d",
+        "creator": "Sempay_3D",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Minimalist Upholstered Chair\" (https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d) by Sempay_3D (https://sketchfab.com/sempay_3D), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 13412,
+        "vertices": null,
+        "materials": 2,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.781, 0.8, 0.543],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 599668
+      },
+      "intendedUse": "At the vanity desk or a reading corner",
+      "replaces": null,
+      "qualityNotes": "Sourced: \"Minimalist Upholstered Chair\" (Sketchfab, CC BY 4.0). Recoloured and rescaled.",
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
       "status": "shortlisted",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, building, wall); 13624 triangles before the intake's LODs.",
+        "why": "Lane G prop kit (flat, furniture, floor); 13412 triangles before the intake's LODs.",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -12718,7 +13174,7 @@
           "status": "shortlisted",
           "by": "lane-g",
           "on": "2026-12-15",
-          "why": "Lane G prop kit (flat, building, wall); 13624 triangles before the intake's LODs."
+          "why": "Lane G prop kit (flat, furniture, floor); 13412 triangles before the intake's LODs."
         }
       ],
       "notes": [],
@@ -12772,14 +13228,14 @@
         "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, tree, floor); 11621 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12791,10 +13247,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, tree, floor); 11621 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
+        "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12844,14 +13311,14 @@
         "assets/gallery/candidates/kit-luxe-palm-potted/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-palm-potted/kit-luxe-palm-potted.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, tree, floor); 35202 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12863,10 +13330,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, tree, floor); 35202 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb",
+        "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12916,14 +13394,14 @@
         "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12935,10 +13413,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12988,14 +13477,14 @@
         "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, ceiling); 5856 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13007,10 +13496,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, ceiling); 5856 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13060,14 +13560,14 @@
         "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13079,10 +13579,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13132,14 +13643,14 @@
         "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13151,10 +13662,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, ceiling); 2864 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13204,14 +13726,14 @@
         "assets/gallery/candidates/kit-luxe-pergola-timber/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 2484 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13223,10 +13745,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 2484 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13276,14 +13809,14 @@
         "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, tree, floor); 18432 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13295,10 +13828,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, tree, floor); 18432 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb",
+        "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13325,17 +13869,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1312,
+        "triangles": 2208,
         "vertices": null,
         "materials": 1,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete",
+        "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.56, 0.74, 0.56],
+        "sizeMetres": [0.542, 0.74, 0.536],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 230196
+        "downloadBytes": 63192
       },
       "intendedUse": "Pairs by the terrace doors; plant it with a palm",
       "replaces": null,
@@ -13352,7 +13896,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 1312 triangles before the intake's LODs.",
+        "why": "Redone after main's review: kit-luxe-planter-tall",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -13367,6 +13911,18 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 1312 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: reads as crumpled paper; clean vertical ribs, matte concrete with slight tonal variation"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone after main's review: kit-luxe-planter-tall"
         }
       ],
       "notes": [],
@@ -13420,14 +13976,14 @@
         "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 15664 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13439,10 +13995,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 15664 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13492,14 +14059,14 @@
         "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 18288 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13511,10 +14078,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 18288 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13564,14 +14142,14 @@
         "assets/gallery/candidates/kit-luxe-relief-pair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-relief-pair/kit-luxe-relief-pair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 3120 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13583,10 +14161,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 3120 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.glb",
+        "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13636,14 +14225,14 @@
         "assets/gallery/candidates/kit-luxe-relief-set/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-relief-set/kit-luxe-relief-set.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 5052 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13655,10 +14244,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 5052 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-relief-set/kit-luxe-relief-set.glb",
+        "apps/client/public/assets/gallery/kit-luxe-relief-set/kit-luxe-relief-set.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-relief-set/kit-luxe-relief-set.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-relief-set/kit-luxe-relief-set.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13708,14 +14308,14 @@
         "assets/gallery/candidates/kit-luxe-sconce-pair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-sconce-pair/kit-luxe-sconce-pair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 2120 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13727,10 +14327,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 2120 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-sconce-pair/kit-luxe-sconce-pair.glb",
+        "apps/client/public/assets/gallery/kit-luxe-sconce-pair/kit-luxe-sconce-pair.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-sconce-pair/kit-luxe-sconce-pair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-sconce-pair/kit-luxe-sconce-pair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13780,11 +14391,11 @@
         "assets/gallery/candidates/kit-luxe-sofa-curved/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved/kit-luxe-sofa-curved.glb",
-      "status": "shortlisted",
+      "status": "rejected",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 49280 triangles before the intake's LODs.",
+        "why": "Replaced by kit-luxe-sofa-curved-boucle: modelled modules with seams, split cushions, a recessed plinth and boucle at true scale",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -13799,6 +14410,90 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 49280 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review, 15 December 2026: a featureless blob; needs a seat-and-back seam, a split seat cushion, a recessed plinth with a shadow gap, boucle visible at 1 m"
+        },
+        {
+          "status": "rejected",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Replaced by kit-luxe-sofa-curved-boucle: modelled modules with seams, split cushions, a recessed plinth and boucle at true scale"
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "lane-g",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "kit-luxe-sofa-curved-boucle",
+      "name": "Curved modular sofa, oatmeal boucle",
+      "category": "Furniture and household objects",
+      "subcategory": "Living room",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-sofa-curved-boucle/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-sofa-curved-boucle/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 6048,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: boucle",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [2.949, 0.835, 1.221],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 501500
+      },
+      "intendedUse": "The lounge centrepiece, round the coffee table and facing the media wall",
+      "replaces": null,
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
+      "status": "shortlisted",
+      "decision": {
+        "by": "lane-g",
+        "on": "2026-12-15",
+        "why": "Lane G prop kit (flat, furniture, floor); 6048 triangles before the intake's LODs.",
+        "licenceVerifiedBy": "lane-g",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Lane G prop kit (flat, furniture, floor); 6048 triangles before the intake's LODs."
         }
       ],
       "notes": [],
@@ -13852,14 +14547,14 @@
         "assets/gallery/candidates/kit-luxe-trim-brass/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-trim-brass/kit-luxe-trim-brass.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 24 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13871,10 +14566,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 24 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.glb",
+        "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13924,14 +14630,14 @@
         "assets/gallery/candidates/kit-luxe-vanity-desk/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 4486 triangles before the intake's LODs.",
+        "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13943,10 +14649,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 4486 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of the redo and FLAT-LUXE sheets, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb",
+        "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },

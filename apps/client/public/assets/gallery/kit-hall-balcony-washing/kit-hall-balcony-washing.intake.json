@@ -1,0 +1,79 @@
+{
+  "name": "kit-hall-balcony-washing",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-hall-balcony-washing/kit-hall-balcony-washing.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-hall-balcony-washing/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Drying rack with washing",
+    "credit": null
+  },
+  "sourceTriangles": 4240,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4240,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 11,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 332100,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1934,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 11,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 317600,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 11,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48424,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-washing/kit-hall-balcony-washing.lod2.glb"
+    }
+  ],
+  "totalBytes": 698124,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

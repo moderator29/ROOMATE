@@ -41,6 +41,7 @@ export * from './ai/types.js';
 export * from './ai/schedule.js';
 export * from './ai/reservations.js';
 export * from './ai/memory.js';
+export * from './comedy/index.js';
 export * from './ai/respond.js';
 export * from './ai/reason.js';
 export * from './ai/staging.js';

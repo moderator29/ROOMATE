@@ -18,6 +18,8 @@ export type CharacterId =
   | 'boss'
   | 'billpayer'
   | 'freeloader'
+  // The fourth flatmate, ruled in on 14 December (`docs/design/COMEDY.md` §2).
+  | 'bosslady'
   // The flatmates he drew on sheet 3: people you can be, once modelled.
   | 'cryptodegen'
   | 'nightowl'
@@ -160,6 +162,26 @@ export const CHARACTERS: readonly CharacterDef[] = [
     build: { height: 0.94, girth: 1.1 },
     ownEyewear: true,
     ownFootwear: 'sandals',
+  },
+  {
+    /*
+     * The Boss Lady moves into Flat 3B and the Boss stays: two self-appointed
+     * heads of one flat (DECISIONS, 14 December). No sheet is approved yet,
+     * so there is no model of her own: World dresses her from our raccoon
+     * body with the wardrobe (glasses on a chain, cardigan, clipboard,
+     * whistle) until the founder approves one. Not playable until then.
+     */
+    id: 'bosslady',
+    name: 'The Boss Lady',
+    tagline: 'Runs the whole flat. Nobody appointed her.',
+    model: null,
+    furColour: '#7f6a62',
+    accentColour: '#6b3f8f',
+    playable: false,
+    build: { height: 1.02, girth: 1 },
+    /* Her reading glasses on a chain are part of her: nothing worn goes over them. */
+    ownEyewear: true,
+    ownFootwear: 'none',
   },
   {
     id: 'landlord',

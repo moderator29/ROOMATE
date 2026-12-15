@@ -275,6 +275,7 @@ export const GESTURES = {
     messy: { scratch: 2.2, tail: 1.3 },
     hustler: { shift: 1.8, look: 1.4, yawn: 0.5 },
     nightowl: { look: 1.8, yawn: 1.6 },
+    bossy: { look: 1.6, shift: 1.3, scratch: 0.5 },
   },
   /**
    * Need pressure that reads on the body. Below `whenBelow` the gesture is

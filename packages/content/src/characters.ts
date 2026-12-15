@@ -191,7 +191,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     id: 'bosslady',
     name: 'The Boss Lady',
     tagline: 'Runs the whole flat. Nobody appointed her.',
-    model: null,
+    model: '/assets/raccoon/bosslady.glb',
     furColour: '#7f6a62',
     accentColour: '#6b3f8f',
     playable: false,

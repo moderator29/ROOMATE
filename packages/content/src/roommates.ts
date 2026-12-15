@@ -141,13 +141,22 @@ export const FLATMATES: readonly RoommateDef[] = [
 ] as const;
 
 /**
+ * Flatmates who are drawn but not yet moved in: the Boss Lady's stand-in
+ * body (`tools/characters/make-bosslady.ts`) waits on the coordinator's
+ * turnaround review before she joins the flat and the sim's cast.
+ */
+const AWAITING_SIGN_OFF: readonly string[] = ['bosslady'];
+
+/**
  * The flatmates who live in the flat today: those who can be drawn. The Boss
  * Lady moves in the moment World gives her a model (`characters.ts`), with no
  * code to change; until then she is cast in bits only by the comedy engine's
  * own tests and never stands in the flat as an undrawn shape.
  */
 export const ROOMMATES: readonly RoommateDef[] = FLATMATES.filter(
-  (mate) => CHARACTERS.find((character) => character.id === mate.id)?.model !== null,
+  (mate) =>
+    CHARACTERS.find((character) => character.id === mate.id)?.model !== null &&
+    !AWAITING_SIGN_OFF.includes(mate.id),
 );
 
 /** Which verbs satisfy a goal. The AI asks the player's own catalogue. */

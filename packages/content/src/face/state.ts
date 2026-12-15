@@ -35,3 +35,11 @@ export const FACE_FROM_MOOD: readonly { readonly from: number; readonly expressi
     { from: -55, expression: 'sad' },
     { from: -101, expression: 'angry' },
   ];
+
+/** Faces a moment puts on a raccoon (`cueExpression` in `packages/sim`). */
+export const FACE_CUES = {
+  /** Seconds a fresh grievance shows as surprise before his own face comes back. */
+  surprisedSeconds: 1.4,
+  /** Metres: somebody this close while his mess is still out has caught him. */
+  caughtMetres: 3,
+} as const;

@@ -74,6 +74,7 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
           objectId: null,
           verb: null,
           goal: null,
+          expression: null,
         },
       ],
     });

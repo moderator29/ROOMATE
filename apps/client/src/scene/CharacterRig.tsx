@@ -447,6 +447,7 @@ function GlbRig({
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
+        peer: faceDriver.current?.peer() ?? 0,
         posture: easePosture(
           posture.current,
           faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
@@ -660,6 +661,7 @@ const STILL_POSTURE: MoodPosture = {
   elbows: 0,
   knees: 0,
   footUp: 0,
+  breath: 0,
 };
 const POSTURE_KEYS = Object.keys(STILL_POSTURE) as readonly (keyof MoodPosture)[];
 

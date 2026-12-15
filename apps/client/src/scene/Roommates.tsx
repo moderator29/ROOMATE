@@ -93,6 +93,8 @@ function Roommate({
     // front of it. The rig eases him onto it; nothing here moves him there.
     here.rest = agent.rest;
     here.gesture = agent.gesture;
+    /* Startled by what was just done to him, or caught by his own mess: the moment's face. */
+    here.expression = agent.expression;
     /* He listens: looks at whoever talks, jumps at a shout, nods; his mouth moves with his voice. */
     FLAT_CAST.act(characterId, here, nowSeconds());
   });

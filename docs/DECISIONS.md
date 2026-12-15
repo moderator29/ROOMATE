@@ -3404,3 +3404,21 @@ A character lane is added for this. The team stays at three agents:
 - CHARACTERS: expressions, new clips and interactions.
 
 The interface waits for the frames to be approved.
+
+## 15 December 2026, CHARACTERS (Lane C): the face, clip and duet API (published early for Lanes A and B)
+
+**Call these by name.** Everything is data in `@roomate/content`; the rig reads it per frame from the `Motion` ref it already takes (`apps/client/src/scene/CharacterRig.tsx`).
+
+- **`motion.current.expression`**: one of `EXPRESSIONS` (`packages/content/src/face/expressions.ts`): `neutral`, `happy`, `angry`, `embarrassed`, `hungry`, `frustrated`, `surprised`, `sleepy`, `sad`, `guilty`, `smug`. The face eases to it (about 0.35 s), keeps blinking, glancing and breathing underneath, and the body language for it is laid over whatever clip plays. Null or unset is the raccoon's own neutral face, which is his approved design.
+- **`motion.current.clip`**: one of `AUTHORED_CLIPS` (`packages/content/src/clips/authored.ts`), played while he stands still, in place of the idle and of `action`; moving always wins. Every raccoon has every authored clip (they are keyframed in code on the shared rig and cost no download):
+  - rest: `sleep-bed`, `sleep-sofa`;
+  - rows: `argue`, `argue-point`, `hands-hips`;
+  - reactions: `react-jump`, `cheer`, `facepalm`, `laugh`, `shrug`;
+  - conversation: `talk`, `listen`;
+  - together: `hug`, `high-five`, `hand-over`, `receive`;
+  - comedy library: `sneak`, `slip-fall`, `hide-behind-back`, `fake-call`, `caught-freeze`, `eye-roll`, `shiver`.
+    `LIFE_CLIPS` (`look-around`, `phone`, `dance`, `wave`, `carry`, `push`, `jump`) are accepted too; a model without one plays its idle.
+- **Duets** (two raccoons together): `DUET_KINDS` in `packages/content/src/social/duets.ts`: `chat`, `argue`, `high-five`, `hug`, `hand-over`, `caught` (the 3am thief and the owner). Each is a spacing and a timeline of beats, each beat a clip and an expression for both sides. The pure rules (where they stand, which way they face, which beat is live, which duet a meeting turns into) are in `packages/sim/src/social/duet.ts`; the client hook that drives two `Motion` refs from a plan is `apps/client/src/scene/duet/useDuet.ts`.
+- **Sim hook**: `expressionFromState(needs, mood)` in `packages/sim` gives the face a mood when nobody has asked for one (hungry when hunger is low, sleepy when energy is low, and so on).
+
+These names are fixed from now on; anything added later is added, not renamed.

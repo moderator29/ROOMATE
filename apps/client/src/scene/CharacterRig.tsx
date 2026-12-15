@@ -54,7 +54,7 @@ import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
+import type { AnimHint, CharacterClip, Expression, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
@@ -128,6 +128,19 @@ export interface Motion {
    * lasts.
    */
   gesture?: Gesture | null;
+  /**
+   * What the face says (`EXPRESSIONS` in `packages/content/src/face`). The
+   * rig eases to it, keeps blinking and glancing underneath, and lays the
+   * matching body language over the clip. Unset or null is the raccoon's
+   * own neutral face.
+   */
+  expression?: Expression | null;
+  /**
+   * A performance clip by name (`AUTHORED_CLIPS` or `LIFE_CLIPS`), played
+   * while standing still in place of the idle or the action. Moving always
+   * wins, as it does for `action`. Null for none.
+   */
+  clip?: CharacterClip | null;
 }
 
 export type MotionRef = { readonly current: Motion };

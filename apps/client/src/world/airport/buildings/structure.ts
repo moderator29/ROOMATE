@@ -25,7 +25,8 @@ export type StructureSlot =
   | 'road'
   | 'paint'
   | 'hivis'
-  | 'ceiling';
+  | 'ceiling'
+  | 'mown';
 
 type Vec3 = readonly [number, number, number];
 

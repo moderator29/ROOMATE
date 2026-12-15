@@ -185,7 +185,7 @@ export function AirfieldGround(): React.JSX.Element {
     <group name="airfield-ground">
       <mesh
         geometry={built.ground.grass}
-        material={surfaceMaterial('grass', 3, { tint: '#f0ead0' })}
+        material={surfaceMaterial('grass', 3, { tint: '#bfb99e' })}
         receiveShadow
       />
       <mesh

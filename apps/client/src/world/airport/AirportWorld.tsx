@@ -13,17 +13,20 @@
 import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Fog, PerspectiveCamera } from 'three';
-import { SkyLight } from '../../render/SkyLight.tsx';
+import { FarGround } from '../../render/foundation/FarGround.tsx';
+import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
 import { AirportAircraft } from './aircraft/AirportAircraft.tsx';
 import { GroundVehicles } from './apron/GroundVehicles.tsx';
 import { JetBridges } from './apron/JetBridges.tsx';
 import { HallCeiling } from './buildings/HallCeiling.tsx';
+import { HallFittings } from './buildings/HallFittings.tsx';
 import { Landside } from './buildings/Landside.tsx';
 import { Piers } from './buildings/Piers.tsx';
 import { LandsideTraffic } from './landside/LandsideTraffic.tsx';
 import { disposeStructureMaterials } from './buildings/structureMaterials.ts';
 import { setAirfieldClock } from './airfieldClock.ts';
 import { AirfieldGround } from './field/AirfieldGround.tsx';
+import { FieldDressing } from './field/FieldDressing.tsx';
 import { disposeSurfaces } from './field/surfaces.ts';
 
 /** How far the airport is drawn, and where its haze starts and ends. */
@@ -32,11 +35,22 @@ const VIEW = { near: 0.3, far: 6000, hazeNear: 260, hazeFar: 4200 } as const;
 export interface AirportWorldProps {
   /** The fractional sim minute to draw, read each frame. */
   readonly minute: () => number;
-  /** 0 by day to 1 at night: how far down the sky's own light goes. */
-  readonly night: number;
+  /** Hours since midnight, for the sky the foundation lends the airport. */
+  readonly hour: number;
 }
 
-export function AirportWorld({ minute, night }: AirportWorldProps): React.JSX.Element {
+/** The middle of the terminal: what the foundation's light is centred on. */
+const CENTRE = { current: [22, 0, 24] as const };
+
+/**
+ * The foundation's sky light for the airport district (its street-level
+ * backdrop would stand a city street on the horizon at the wrong scale). The
+ * scene keeps its own sun (the light rig) and its own haze, held open
+ * below, because the airfield runs kilometres past a room's haze.
+ */
+const FOUNDATION_PARTS = { sky: true, backdrop: false, fog: false, sun: false } as const;
+
+export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Element {
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
 
@@ -87,14 +101,17 @@ export function AirportWorld({ minute, night }: AirportWorldProps): React.JSX.El
 
   return (
     <group name="airport-world">
-      <SkyLight night={night} />
+      <RenderFoundation district="airport" hour={hour} focusRef={CENTRE} parts={FOUNDATION_PARTS} />
+      <FarGround level={-0.6} />
       <AirfieldGround />
+      <FieldDressing />
       <AirportAircraft />
       <Piers />
       <JetBridges />
       <GroundVehicles />
       <Landside />
       <HallCeiling />
+      <HallFittings />
       <LandsideTraffic />
     </group>
   );

@@ -6,3 +6,6 @@
 export * from './schedule.js';
 export * from './ticket.js';
 export * from './seats.js';
+export * from './path.js';
+export * from './airfield.js';
+export * from './boards.js';

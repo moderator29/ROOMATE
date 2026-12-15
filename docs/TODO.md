@@ -43,6 +43,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
   - the clip should end on "Never smooth.", not the tag line.
 - [ ] **Lane A:** the Deep End bar needs a drip tray, and the coat check needs numbered tickets.
 - [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+- [ ] **Money (sim owner, top priority):** `runner.ts` settleOwed can pay out twice when a player reloads. Give each earning an idempotency key and add a test that reloads twice. StoryEvent also needs `did` and `paid` (`packages/sim/src/story/missions.ts`).
+- [ ] **Lane H:** the Mend screen has a cut-off gold button and a HUD purse that disagrees with the sheet (250 against 1.3K), and patients lie face down. `ActivityDesk.tsx` always passes `storm:false`, so the weather refusal never fires.
+- [ ] **Safety (server):** `sendReach` is never called; reports live only in memory; mutes last only one session.
+- [ ] **Lane A / systems:** snow sits behind a dev URL flag; add `snow` to WEATHERS and drive it from the `season` value.
+- [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
+- [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
+- [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
 
 ## Lane A: THE CITY (`real-world`)
 
@@ -3011,6 +3018,23 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
       suspends the context when hidden and resumes on return. Needs an e2e.
 
 ### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
+
+**Lane D, 15 Dec (vehicles and aircraft for the three films).**
+
+- [x] Hero car: clean door cuts, painted rear jamb, trims kept inside, deeper door cards with armrest and speaker, dash and front-face lenses, studio seats four (d3c22859, 72e6feec, be7c0566, bb0f29cc)
+- [x] hero-car.glb logged in ASSETS.csv, CREDITS.md and the gallery register (ace11, CC BY 4.0)
+- [x] Carriage interior kit, then the redo: cove with ad cards and route strips, diffusers, moquette, speckled vinyl with baked shade, gaskets, pole caps, door rubbers (5f544aff, bb0f29cc)
+- [x] The render counter counts the whole frame (`preview/Measure.tsx`)
+- [x] Kerb zones: no car on a stop or crossing, the delivery van in the loading bay; Late Corner and Block Gate on the south kerb (e30de1fa, d3df815a)
+- [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
+- [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
+- [ ] Rail interior view under 300k triangles (high tier) and 150k (low); now 723k and 201 calls
+- [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
+- [ ] Lane-ring ends 150 m past the district edge, beyond `VEHICLE_LOOK.farM`, with the honest test
+- [ ] Taxi rear-quarter shards (jamb pipe, C-pillar trim); frontFace reshoot
+- [ ] Driver silhouettes seen on screen in the traffic harness
+- [ ] AP-15 jet bridge interior at stand 2, then the airfield, ground staff and aerial rigs
+- [ ] Moss Line boarding at 19:12 for film 2: confirm against `tailwayDeparturesAt`
 
 **Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
 

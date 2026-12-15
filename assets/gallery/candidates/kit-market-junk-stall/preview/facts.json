@@ -1,0 +1,123 @@
+{
+  "bytes": 1144200,
+  "triangles": 24714,
+  "vertices": 19747,
+  "meshes": 6,
+  "nodes": 15,
+  "materials": [
+    "boombox",
+    "boombox_speakers",
+    "brass_pot_01",
+    "industrial_pipe_lamp",
+    "industrial_pipe_lamp_glass",
+    "kit-palette"
+  ],
+  "textures": [
+    {
+      "name": "boombox_nor_gl",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 16776
+    },
+    {
+      "name": "boombox_diff",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 29532
+    },
+    {
+      "name": "boombox_metal-boombox_rough",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 28630
+    },
+    {
+      "name": "boombox_speakers_diff",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 63050
+    },
+    {
+      "name": "boombox_speakers_metal-boombox_speakers_rough",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 57148
+    },
+    {
+      "name": "brass_pot_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 11028
+    },
+    {
+      "name": "brass_pot_01_diff",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 33820
+    },
+    {
+      "name": "brass_pot_01_metal-brass_pot_01_rough",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 15988
+    },
+    {
+      "name": "industrial_pipe_lamp_emission",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 1390
+    },
+    {
+      "name": "industrial_pipe_lamp_nor_gl",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 16342
+    },
+    {
+      "name": "industrial_pipe_lamp_diff",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 41348
+    },
+    {
+      "name": "industrial_pipe_lamp_metal-industrial_pipe_lamp_rough",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 37262
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 532
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 353368,
+  "sizeMetres": [1.2, 0.42, 0.568],
+  "min": [-0.6, 0, -0.284],
+  "max": [0.6, 0.42, 0.284],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_emissive_strength"],
+  "generator": "glTF-Transform v4.5.1"
+}

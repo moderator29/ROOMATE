@@ -23,9 +23,10 @@ export interface QuestContext {
   /**
    * How many roommates the flat is actually running, when the caller knows.
    *
-   * The player takes one of the three roommate slots, so a flat with a human
-   * in it has two raccoons left to meet, not three. Without this the opening
-   * quest asks for a greeting that has nobody to give it. Left out, the
+   * The opening quest asks the player to meet everyone, and who is in the
+   * flat depends on the cast drawn for it (`flatCast`): one roommate makes
+   * way when the flat is full. Given, this is the target, so the quest is
+   * done exactly when every roommate there has been met. Left out, the
    * quest's own target stands, which is what a test or a spectator wants.
    */
   readonly roommatesTotal?: number;
@@ -46,12 +47,12 @@ export function createQuestState(): QuestState {
  * What this quest is actually asking for.
  *
  * Only `roommates-met` differs from the number written in the content: it
- * can never ask for more roommates than the flat contains.
+ * asks for every roommate the flat is actually running, no more and no fewer.
  */
 export function questTarget(def: QuestDef, context: QuestContext): number {
   if (def.kind !== 'roommates-met') return def.target;
   const total = context.roommatesTotal;
-  return total === undefined ? def.target : Math.min(def.target, total);
+  return total === undefined ? def.target : total;
 }
 
 /** How far along a quest is, 0 to 1. */

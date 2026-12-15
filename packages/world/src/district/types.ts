@@ -172,6 +172,8 @@ export interface DistrictDef {
   readonly dressing: DressingDensity;
   /** Towers out of the blocks' cores, if this district is downtown. */
   readonly towers?: TowerRuleId;
+  /** Bus stops kept clear and loading bays for the vans. */
+  readonly kerbZones?: readonly KerbZone[];
 }
 
 export interface Rect {
@@ -234,6 +236,24 @@ export interface DressingRecord {
   readonly rotationY: number;
   readonly scale: number;
   readonly colour: string;
+  /** Set on the one vehicle a loading bay holds: the delivery van. */
+  readonly bay?: 'loading';
+}
+
+/**
+ * A stretch of kerb with its own use, in district metres.
+ *
+ * A bus stop is kept clear: no car parks on its marking. A loading bay is
+ * the only place a delivery van stands, and nothing else parks in it.
+ */
+export interface KerbZone {
+  readonly id: string;
+  readonly use: 'stop' | 'loading';
+  /** A point on the pavement beside the zone, as a stop's kerb is given. */
+  readonly x: number;
+  readonly z: number;
+  /** Metres of kerb the zone holds, centred on the point. */
+  readonly length: number;
 }
 
 export interface Bounds {

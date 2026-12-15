@@ -24,7 +24,7 @@ import { mug } from './flat-kitchen.ts';
 import { recipe, REG } from './recipe.ts';
 import type { KitRecipe } from './types.ts';
 
-const street =
+export const street =
   (family: string) =>
   (
     name: string,
@@ -53,7 +53,7 @@ const market = street('market');
 const square = street('square');
 
 /** A soft mound of snow lying on a top of `size`, at `at` (its underside). */
-function snowCap(size: readonly [number, number], depth: number, at: Vec3): Part {
+export function snowCap(size: readonly [number, number], depth: number, at: Vec3): Part {
   return place(
     cushion([size[0], depth, size[1]], Math.min(depth * 0.5, size[0] / 3), 0.35, 'p:snow', 2),
     [at[0], at[1] + depth / 2, at[2]],
@@ -491,7 +491,7 @@ const doorbellCam = corner(
 );
 
 /** A bistro chair, folded flat against something. */
-function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
+export function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
   const parts: Part[] = [];
   for (const s of [-1, 1])
     parts.push(
@@ -510,7 +510,7 @@ function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
   return parts.map((part) => place(part, at, [lean, turn, 0]));
 }
 
-function bistroTable(at: Vec3): Part[] {
+export function bistroTable(at: Vec3): Part[] {
   return [
     place(
       lathe(
@@ -554,7 +554,7 @@ function bistroTable(at: Vec3): Part[] {
   ];
 }
 
-function patioHeater(at: Vec3): Part[] {
+export function patioHeater(at: Vec3): Part[] {
   return [
     lathe(
       [
@@ -754,7 +754,7 @@ const thermos = market(
 );
 
 /** A slatted wooden crate, 0.5 x 0.3 x 0.35. */
-function crate(at: Vec3, turn: number): Part[] {
+export function crate(at: Vec3, turn: number): Part[] {
   const [w, h, d] = [0.5, 0.3, 0.35];
   const out: Part[] = [];
   for (const z of [-1, 1])

@@ -7,6 +7,7 @@ import { FLAT_RECIPES } from './flat-living.ts';
 import { FLAT_LIVING_SMALL } from './flat-living-small.ts';
 import { FLAT_ROOMS } from './flat-rooms.ts';
 import { STREET } from './street.ts';
+import { STREET_MORE_RECIPES, STREET_MORE_SOURCED } from './street-more.ts';
 import { FLAT_SOURCED } from './flat-sourced.ts';
 import type { KitProp } from './types.ts';
 
@@ -19,6 +20,8 @@ export const KIT: readonly KitProp[] = [
   ...FLAT_SOURCED,
   ...FLAT_LUXE,
   ...STREET,
+  ...STREET_MORE_RECIPES,
+  ...STREET_MORE_SOURCED,
 ];
 
 export function kitById(id: string): KitProp {

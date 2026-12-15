@@ -20,6 +20,7 @@ import type {
   DressingKind,
   DressingRecord,
   Facing,
+  KerbZone,
   LandmarkDef,
   LotRecord,
   PavilionDef,
@@ -384,6 +385,63 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
   return points;
 }
 
+/**
+ * Half a parked car's length, and how far across the kerb a zone reaches.
+ * A parked car's centre is the pavement's width and a little more out from
+ * the block, and a stop's kerb point a little inside the kerb edge, so four
+ * metres across takes in the bay beside one and never the far side's.
+ */
+const PARKED_HALF_LENGTH = 2.6;
+const ZONE_ACROSS = 4;
+
+/** True when a parked car at this kerb point would stand in the zone. */
+function inKerbZone(zone: KerbZone, point: RingPoint): boolean {
+  const alongX = point.axis === 'x';
+  const along = Math.abs(alongX ? point.x - zone.x : point.z - zone.z);
+  const across = Math.abs(alongX ? point.z - zone.z : point.x - zone.x);
+  return across < ZONE_ACROSS && along < zone.length / 2 + PARKED_HALF_LENGTH;
+}
+
+/**
+ * The parking line beside a loading bay: the nearest block edge, pushed out
+ * to where the street's parked cars stand. Null when no block is near.
+ */
+function loadingSpot(zone: KerbZone, blocks: readonly Rect[], offset: number): RingPoint | null {
+  let best: RingPoint | null = null;
+  let bestGap = Number.POSITIVE_INFINITY;
+  for (const block of blocks) {
+    const withinX = zone.x > block.x && zone.x < block.x + block.width;
+    const withinZ = zone.z > block.z && zone.z < block.z + block.depth;
+    const edges: readonly { gap: number; point: RingPoint }[] = [
+      withinX
+        ? { gap: Math.abs(zone.z - block.z), point: { x: zone.x, z: block.z - offset, axis: 'x' } }
+        : null,
+      withinX
+        ? {
+            gap: Math.abs(zone.z - (block.z + block.depth)),
+            point: { x: zone.x, z: block.z + block.depth + offset, axis: 'x' },
+          }
+        : null,
+      withinZ
+        ? { gap: Math.abs(zone.x - block.x), point: { x: block.x - offset, z: zone.z, axis: 'z' } }
+        : null,
+      withinZ
+        ? {
+            gap: Math.abs(zone.x - (block.x + block.width)),
+            point: { x: block.x + block.width + offset, z: zone.z, axis: 'z' },
+          }
+        : null,
+    ].filter((edge): edge is { gap: number; point: RingPoint } => edge !== null);
+    for (const edge of edges) {
+      if (edge.gap < bestGap) {
+        bestGap = edge.gap;
+        best = edge.point;
+      }
+    }
+  }
+  return bestGap <= offset + ZONE_ACROSS ? best : null;
+}
+
 /** True when a point stands within a rectangle of the district. */
 function inside(bounds: Bounds, point: { readonly x: number; readonly z: number }): boolean {
   return (
@@ -453,6 +511,7 @@ function dressBlocks(
    * is enough to keep the whole serving spot clear.
    */
   const DOOR_CLEAR = def.grid.pavement + 4;
+  const zones = def.kerbZones ?? [];
 
   for (const block of blocks) {
     // The middle of a block is a courtyard, not an empty slab: a handful of
@@ -512,6 +571,11 @@ function dressBlocks(
          */
         if (entry.kind === 'car' && nearCorner(block, point, CORNER_CLEAR)) continue;
         /*
+         * Nor on a bus stop's marking, nor in a loading bay: the stop is
+         * the coach's and the bay is the van's (MKT-050, MKT-051).
+         */
+        if (entry.kind === 'car' && zones.some((zone) => inKerbZone(zone, point))) continue;
+        /*
          * And nothing rolled stands on a hand-dressed front. A landmark
          * that draws its own canopy, sign and kerb blade has had the paving
          * in front of it measured for those; a tree two paces off its door,
@@ -568,6 +632,27 @@ function dressBlocks(
         });
       }
     }
+  }
+
+  /* The delivery van, in each loading bay and nowhere else. */
+  for (const zone of zones) {
+    if (zone.use !== 'loading') continue;
+    const spot = loadingSpot(zone, blocks, kerbOffset);
+    if (spot === null) continue;
+    /* A bay drawn over a door or into a junction is a data mistake; the
+       van stays away rather than stand there, and the test says so. */
+    if (blocks.some((block) => nearCorner(block, spot, CORNER_CLEAR))) continue;
+    if (doors.some((door) => Math.hypot(door.x - spot.x, door.z - spot.z) < DOOR_CLEAR)) continue;
+    out.push({
+      id: `${zone.id}-van`,
+      kind: 'car',
+      x: spot.x,
+      z: spot.z,
+      rotationY: spot.axis === 'x' ? Math.PI / 2 : 0,
+      scale: 1,
+      colour: def.palette.trim,
+      bay: 'loading',
+    });
   }
 
   return { state: rng, value: out };

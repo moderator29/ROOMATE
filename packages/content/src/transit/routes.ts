@@ -66,7 +66,9 @@ export const HOME_KERB: TransitStop = {
   id: 'block-gate',
   name: 'Block Gate',
   x: MARKET_ROW_ANCHORS.home.x + 4,
-  z: KERB_LINE.northOfE2,
+  /* Across the road from the door: the near kerb is where the player's own
+     vehicles stand (DECISIONS, 15 December, MKT-051). */
+  z: KERB_LINE.southOfE2,
   placeId: HOME_BUILDING,
 };
 
@@ -101,7 +103,8 @@ export const LOOP_ROUTE: TransitRoute = {
       id: 'late-corner',
       name: 'Late Corner',
       x: SHOP_ANCHORS.cornerShop.x + 3,
-      z: KERB_LINE.northOfE2,
+      /* The far kerb, so the player's own row outside Number 14 is clear. */
+      z: KERB_LINE.southOfE2,
       placeId: CORNER_SHOP,
     },
     {

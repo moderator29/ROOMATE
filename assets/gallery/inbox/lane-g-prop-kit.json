@@ -8,13 +8,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "On the windowsill",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-hairdryer/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-hairdryer/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-hairdryer/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-hairdryer/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-hairdryer/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-hairdryer/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-hairdryer/kit-bath-hairdryer.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 2144 triangles before the intake's LODs.",
@@ -57,13 +51,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "In the bathroom corner or by the wardrobe, overflowing",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-laundry-basket/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-laundry-basket/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-laundry-basket/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-laundry-basket/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-laundry-basket/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-laundry-basket/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-laundry-basket/kit-bath-laundry-basket.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 11338 triangles before the intake's LODs.",
@@ -106,13 +94,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Over the basin",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-mirror-cabinet/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 9854 triangles before the intake's LODs.",
@@ -155,13 +137,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Over the vanity, or by the front door",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-mirror-round/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-mirror-round/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-mirror-round/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-mirror-round/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-mirror-round/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-mirror-round/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-mirror-round/kit-bath-mirror-round.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 816 triangles before the intake's LODs.",
@@ -204,13 +180,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "A fern that loves the steam",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-plant-bath/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-plant-bath/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-plant-bath/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-plant-bath/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-plant-bath/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-plant-bath/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-plant-bath/kit-bath-plant-bath.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1688 triangles before the intake's LODs.",
@@ -253,13 +223,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Pushed against the bathroom wall",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-scale-floor/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-scale-floor/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-scale-floor/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-scale-floor/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-scale-floor/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-scale-floor/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-scale-floor/kit-bath-scale-floor.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, floor); 708 triangles before the intake's LODs.",
@@ -302,13 +266,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "On the shower ledge, half empty",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-shampoo-row/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-shampoo-row/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-shampoo-row/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-shampoo-row/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-shampoo-row/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-shampoo-row/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-shampoo-row/kit-bath-shampoo-row.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1980 triangles before the intake's LODs.",
@@ -351,13 +309,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Beside the tray in the bathroom",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-shower-screen/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-shower-screen/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-shower-screen/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-shower-screen/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-shower-screen/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-shower-screen/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-shower-screen/kit-bath-shower-screen.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 364 triangles before the intake's LODs.",
@@ -400,13 +352,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "On the basin; a little puddle (decal) under it",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-soap-dispenser/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-soap-dispenser/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-soap-dispenser/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-soap-dispenser/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-soap-dispenser/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-soap-dispenser/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-soap-dispenser/kit-bath-soap-dispenser.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 432 triangles before the intake's LODs.",
@@ -449,13 +395,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Beside the toilet",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-toilet-brush/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-toilet-brush/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-toilet-brush/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-toilet-brush/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-toilet-brush/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-toilet-brush/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-toilet-brush/kit-bath-toilet-brush.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, floor); 620 triangles before the intake's LODs.",
@@ -499,11 +439,7 @@
       "intendedUse": "Beside the toilet: nobody changed the roll",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/close.webp"
+        "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.glb",
       "status": "shortlisted",
@@ -547,13 +483,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "On the basin: four cups, one with five brushes",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-toothbrush-cups/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1696 triangles before the intake's LODs.",
@@ -597,11 +527,7 @@
       "intendedUse": "On the basin edge",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/close.webp"
+        "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.glb",
       "status": "shortlisted",
@@ -646,11 +572,7 @@
       "intendedUse": "On the bathroom wall; three towels, one fallen to the floor",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/close.webp"
+        "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.glb",
       "status": "shortlisted",
@@ -694,13 +616,7 @@
       "subcategory": "Bathroom",
       "intendedUse": "Under the bathroom mirror",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bath-vanity-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bath-vanity-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-bath-vanity-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-bath-vanity-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-bath-vanity-oak/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bath-vanity-oak/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bath-vanity-oak/kit-bath-vanity-oak.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, wall); 2844 triangles before the intake's LODs.",
@@ -743,13 +659,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "On the bedside table: the alarm war",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-alarm-clock/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 2752 triangles before the intake's LODs.",
@@ -792,13 +702,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "On the bedside table; a warm pool on the duvet",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 800 triangles before the intake's LODs.",
@@ -841,13 +745,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "By the bed",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-bedside-oak/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 1216 triangles before the intake's LODs.",
@@ -891,11 +789,7 @@
       "intendedUse": "By the bed or on the bedside table",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/close.webp"
+        "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.glb",
       "status": "shortlisted",
@@ -940,11 +834,7 @@
       "intendedUse": "On the bedside table, its cable snaking to the socket",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/close.webp"
+        "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb",
       "status": "shortlisted",
@@ -988,13 +878,7 @@
       "subcategory": "Home office",
       "intendedUse": "At a bedroom desk; a jacket can be slung over it",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-desk-chair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-chair/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-chair/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-chair/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-chair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-desk-chair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-chair/kit-bedroom-desk-chair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 9450 triangles before the intake's LODs.",
@@ -1037,13 +921,7 @@
       "subcategory": "Home office",
       "intendedUse": "On the bedroom desk",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-desk-monitor/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, surface); 2160 triangles before the intake's LODs.",
@@ -1086,13 +964,7 @@
       "subcategory": "Home office",
       "intendedUse": "In a bedroom, under the monitor",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-desk-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-desk-oak/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-desk-oak/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-oak/kit-bedroom-desk-oak.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 552 triangles before the intake's LODs.",
@@ -1135,13 +1007,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "On the bedside table",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-glass-water/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-glass-water/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-glass-water/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-glass-water/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-glass-water/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-glass-water/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-glass-water/kit-bedroom-glass-water.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 320 triangles before the intake's LODs.",
@@ -1184,13 +1050,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "The Gym Bro's corner",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-gym-bench/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-gym-bench/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-gym-bench/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-gym-bench/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-gym-bench/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-gym-bench/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-gym-bench/kit-bedroom-gym-bench.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 1812 triangles before the intake's LODs.",
@@ -1233,13 +1093,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "Against the bedroom wall; a sticky note on the glass",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-mirror-full/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-mirror-full/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-mirror-full/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-mirror-full/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-mirror-full/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-mirror-full/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 1310 triangles before the intake's LODs.",
@@ -1283,11 +1137,7 @@
       "intendedUse": "The Night Owl's desk",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/close.webp"
+        "assets/gallery/candidates/kit-bedroom-monitors-three/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-monitors-three/kit-bedroom-monitors-three.glb",
       "status": "shortlisted",
@@ -1331,13 +1181,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "In a socket by the bedroom door",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-nightlight/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-nightlight/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-nightlight/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-nightlight/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-nightlight/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-nightlight/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-nightlight/kit-bedroom-nightlight.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 780 triangles before the intake's LODs.",
@@ -1381,11 +1225,7 @@
       "intendedUse": "In a bedroom corner or by the hall mirror",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/close.webp"
+        "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.glb",
       "status": "shortlisted",
@@ -1429,13 +1269,7 @@
       "subcategory": "Living room",
       "intendedUse": "Under the sofa and coffee table, or by the bed",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-rug-bedside/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 732 triangles before the intake's LODs.",
@@ -1478,13 +1312,7 @@
       "subcategory": "Home office",
       "intendedUse": "The Boss's desk chair, set like a throne",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-throne-chair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-throne-chair/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-throne-chair/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-throne-chair/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-throne-chair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-throne-chair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-throne-chair/kit-bedroom-throne-chair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 6978 triangles before the intake's LODs.",
@@ -1527,13 +1355,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "Against a bedroom wall",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 1916 triangles before the intake's LODs.",
@@ -1576,13 +1398,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "On the balcony",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-balcony-chairs/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-balcony-chairs/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-balcony-chairs/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-balcony-chairs/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-balcony-chairs/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-balcony-chairs/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-chairs/kit-hall-balcony-chairs.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 1768 triangles before the intake's LODs.",
@@ -1626,11 +1442,7 @@
       "intendedUse": "In a balcony corner",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/close.webp"
+        "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.glb",
       "status": "shortlisted",
@@ -1674,13 +1486,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "On the balcony",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-balcony-washing/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-balcony-washing/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-balcony-washing/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-balcony-washing/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-balcony-washing/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-balcony-washing/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-washing/kit-hall-balcony-washing.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 4240 triangles before the intake's LODs.",
@@ -1723,13 +1529,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "By the front door, at shoulder height",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-coat-hooks/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-coat-hooks/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-coat-hooks/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-coat-hooks/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-coat-hooks/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-coat-hooks/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-coat-hooks/kit-hall-coat-hooks.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 780 triangles before the intake's LODs.",
@@ -1772,13 +1572,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "By the front door at shoulder height",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-doorbell-panel/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-doorbell-panel/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-doorbell-panel/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-doorbell-panel/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-doorbell-panel/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-doorbell-panel/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-doorbell-panel/kit-hall-doorbell-panel.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 2664 triangles before the intake's LODs.",
@@ -1821,13 +1615,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "On the hall shelf",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-key-bowl/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-key-bowl/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-key-bowl/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-key-bowl/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-key-bowl/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-key-bowl/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-key-bowl/kit-hall-key-bowl.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1892 triangles before the intake's LODs.",
@@ -1870,13 +1658,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "On the balcony ledge: a succulent in an old mug",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-mug-planter/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-mug-planter/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-mug-planter/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-mug-planter/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-mug-planter/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-mug-planter/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-mug-planter/kit-hall-mug-planter.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 3334 triangles before the intake's LODs.",
@@ -1919,13 +1701,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "By the front door; one umbrella still dripping",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-hall-umbrella-stand/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-hall-umbrella-stand/preview/front.webp",
-        "assets/gallery/candidates/kit-hall-umbrella-stand/preview/side.webp",
-        "assets/gallery/candidates/kit-hall-umbrella-stand/preview/top.webp",
-        "assets/gallery/candidates/kit-hall-umbrella-stand/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-hall-umbrella-stand/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 896 triangles before the intake's LODs.",
@@ -1969,11 +1745,7 @@
       "intendedUse": "At the island overhang or a café window counter, in twos and threes",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.glb",
       "status": "shortlisted",
@@ -2017,13 +1789,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "At the end of the kitchen run; a bag edge folds over the rim",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-bin-pedal/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, floor); 1452 triangles before the intake's LODs.",
@@ -2066,13 +1832,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop; a heel of a loaf shows under the lid",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-bread-bin/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-bread-bin/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-bread-bin/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-bread-bin/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-bread-bin/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-bread-bin/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 836 triangles before the intake's LODs.",
@@ -2116,11 +1876,7 @@
       "intendedUse": "Leaning on the splashback behind the worktop",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-chopping-board/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-chopping-board/kit-kitchen-chopping-board.glb",
       "status": "shortlisted",
@@ -2165,11 +1921,7 @@
       "intendedUse": "On the worktop, a used cup under the spout",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.glb",
       "status": "shortlisted",
@@ -2214,11 +1966,7 @@
       "intendedUse": "Open on the dining table or a desk, no stickers",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.glb",
       "status": "shortlisted",
@@ -2262,13 +2010,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "By the sink",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-dish-rack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-dish-rack/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-dish-rack/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-dish-rack/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-dish-rack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-dish-rack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-dish-rack/kit-kitchen-dish-rack.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, surface); 4144 triangles before the intake's LODs.",
@@ -2312,11 +2054,7 @@
       "intendedUse": "Over the hob on the kitchen wall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb",
       "status": "shortlisted",
@@ -2361,11 +2099,7 @@
       "intendedUse": "On the dining table or the island, true scale",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
       "status": "shortlisted",
@@ -2409,13 +2143,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "The centre of an open kitchen: drawers on the cooking side, an overhang to sit at on the other",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-island-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-island-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-island-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-island-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-island-oak/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-island-oak/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-island-oak/kit-kitchen-island-oak.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 3756 triangles before the intake's LODs.",
@@ -2458,13 +2186,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop by the hob; the steam wisp is a separate effect",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-kettle-steel/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1496 triangles before the intake's LODs.",
@@ -2507,13 +2229,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop by the hob; one slot is empty (that knife is in the sink)",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-knife-block/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-knife-block/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-knife-block/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-knife-block/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-knife-block/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-knife-block/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-knife-block/kit-kitchen-knife-block.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1200 triangles before the intake's LODs.",
@@ -2557,11 +2273,7 @@
       "intendedUse": "On the worktop or a shelf; the clock blinks 00:00 as an effect",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.glb",
       "status": "shortlisted",
@@ -2605,13 +2317,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "By the hob, an oil ring under them",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-oil-bottles/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 2256 triangles before the intake's LODs.",
@@ -2654,13 +2360,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the hob, the glass lid on the worktop beside it",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1004 triangles before the intake's LODs.",
@@ -2704,11 +2404,7 @@
       "intendedUse": "Over an island or a dining table, in a row of two or three",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.glb",
       "status": "shortlisted",
@@ -2752,13 +2448,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the back burner; steam is a separate effect",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-pot-steam/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-pot-steam/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-pot-steam/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-pot-steam/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-pot-steam/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-pot-steam/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pot-steam/kit-kitchen-pot-steam.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1276 triangles before the intake's LODs.",
@@ -2801,13 +2491,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "In the sink; the sim picks how many from the mess level",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-sink-dishes/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 3616 triangles before the intake's LODs.",
@@ -2850,13 +2534,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the kitchen wall; two lids are missing",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-spice-rack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-spice-rack/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-spice-rack/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-spice-rack/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-spice-rack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-spice-rack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-spice-rack/kit-kitchen-spice-rack.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 4572 triangles before the intake's LODs.",
@@ -2899,13 +2577,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "By the tap",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-sponge-soap/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 864 triangles before the intake's LODs.",
@@ -2948,13 +2620,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop; the burnt-toast gag starts here",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-toaster-two/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-toaster-two/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-toaster-two/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-toaster-two/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-toaster-two/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-toaster-two/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-toaster-two/kit-kitchen-toaster-two.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1500 triangles before the intake's LODs.",
@@ -2998,11 +2664,7 @@
       "intendedUse": "By the hob",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/close.webp"
+        "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb",
       "status": "shortlisted",
@@ -3046,13 +2708,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-water-jug/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-water-jug/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-water-jug/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-water-jug/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-water-jug/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-water-jug/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-water-jug/kit-kitchen-water-jug.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 624 triangles before the intake's LODs.",
@@ -3095,13 +2751,7 @@
       "subcategory": "Kitchen",
       "intendedUse": "On the worktop or a shelf",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-kitchen-wine-rack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-kitchen-wine-rack/preview/front.webp",
-        "assets/gallery/candidates/kit-kitchen-wine-rack/preview/side.webp",
-        "assets/gallery/candidates/kit-kitchen-wine-rack/preview/top.webp",
-        "assets/gallery/candidates/kit-kitchen-wine-rack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-kitchen-wine-rack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-wine-rack/kit-kitchen-wine-rack.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 740 triangles before the intake's LODs.",
@@ -3144,13 +2794,7 @@
       "subcategory": "Electronics",
       "intendedUse": "Humming in a corner",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-air-purifier/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-air-purifier/preview/front.webp",
-        "assets/gallery/candidates/kit-living-air-purifier/preview/side.webp",
-        "assets/gallery/candidates/kit-living-air-purifier/preview/top.webp",
-        "assets/gallery/candidates/kit-living-air-purifier/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-air-purifier/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-air-purifier/kit-living-air-purifier.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 1936 triangles before the intake's LODs.",
@@ -3194,11 +2838,7 @@
       "intendedUse": "Against a living-room wall: two open bays of books and a vase on top",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/close.webp"
+        "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.glb",
       "status": "shortlisted",
@@ -3242,13 +2882,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the sideboard or the bath edge",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-candle-jar/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-candle-jar/preview/front.webp",
-        "assets/gallery/candidates/kit-living-candle-jar/preview/side.webp",
-        "assets/gallery/candidates/kit-living-candle-jar/preview/top.webp",
-        "assets/gallery/candidates/kit-living-candle-jar/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-candle-jar/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-candle-jar/kit-living-candle-jar.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 544 triangles before the intake's LODs.",
@@ -3291,13 +2925,7 @@
       "subcategory": "Electronics",
       "intendedUse": "On the sofa arm or the bedside table, the cable stretched to a socket",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-charger-sofa/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-charger-sofa/preview/front.webp",
-        "assets/gallery/candidates/kit-living-charger-sofa/preview/side.webp",
-        "assets/gallery/candidates/kit-living-charger-sofa/preview/top.webp",
-        "assets/gallery/candidates/kit-living-charger-sofa/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-charger-sofa/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-charger-sofa/kit-living-charger-sofa.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 684 triangles before the intake's LODs.",
@@ -3340,13 +2968,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the coffee table, unused",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-coaster-stack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-coaster-stack/preview/front.webp",
-        "assets/gallery/candidates/kit-living-coaster-stack/preview/side.webp",
-        "assets/gallery/candidates/kit-living-coaster-stack/preview/top.webp",
-        "assets/gallery/candidates/kit-living-coaster-stack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-coaster-stack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-coaster-stack/kit-living-coaster-stack.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 2400 triangles before the intake's LODs.",
@@ -3390,11 +3012,7 @@
       "intendedUse": "On the coffee table; the rings are a decal",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/front.webp",
-        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/side.webp",
-        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/top.webp",
-        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/close.webp"
+        "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
       "status": "shortlisted",
@@ -3439,11 +3057,7 @@
       "intendedUse": "Under the TV; the controller cables run across the rug",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-console-controllers/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-console-controllers/preview/front.webp",
-        "assets/gallery/candidates/kit-living-console-controllers/preview/side.webp",
-        "assets/gallery/candidates/kit-living-console-controllers/preview/top.webp",
-        "assets/gallery/candidates/kit-living-console-controllers/preview/close.webp"
+        "assets/gallery/candidates/kit-living-console-controllers/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-console-controllers/kit-living-console-controllers.glb",
       "status": "shortlisted",
@@ -3488,11 +3102,7 @@
       "intendedUse": "On the sofa, one dented, one on the floor; placed one by one",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-cushions-mixed/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-cushions-mixed/preview/front.webp",
-        "assets/gallery/candidates/kit-living-cushions-mixed/preview/side.webp",
-        "assets/gallery/candidates/kit-living-cushions-mixed/preview/top.webp",
-        "assets/gallery/candidates/kit-living-cushions-mixed/preview/close.webp"
+        "assets/gallery/candidates/kit-living-cushions-mixed/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-cushions-mixed/kit-living-cushions-mixed.glb",
       "status": "shortlisted",
@@ -3537,11 +3147,7 @@
       "intendedUse": "On the sideboard",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/front.webp",
-        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/side.webp",
-        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/top.webp",
-        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/close.webp"
+        "assets/gallery/candidates/kit-living-diffuser-reeds/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-diffuser-reeds/kit-living-diffuser-reeds.glb",
       "status": "shortlisted",
@@ -3586,11 +3192,7 @@
       "intendedUse": "The Gym Bro's, left by the sofa",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/front.webp",
-        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/side.webp",
-        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/top.webp",
-        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/close.webp"
+        "assets/gallery/candidates/kit-living-dumbbell-stray/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb",
       "status": "shortlisted",
@@ -3635,11 +3237,7 @@
       "intendedUse": "Over the sofa; a warm pool on the floor",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/front.webp",
-        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/side.webp",
-        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/top.webp",
-        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/close.webp"
+        "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.glb",
       "status": "shortlisted",
@@ -3683,13 +3281,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the coffee table or the counter",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-fruit-wilted/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-fruit-wilted/preview/front.webp",
-        "assets/gallery/candidates/kit-living-fruit-wilted/preview/side.webp",
-        "assets/gallery/candidates/kit-living-fruit-wilted/preview/top.webp",
-        "assets/gallery/candidates/kit-living-fruit-wilted/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-fruit-wilted/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-fruit-wilted/kit-living-fruit-wilted.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 26436 triangles before the intake's LODs.",
@@ -3733,11 +3325,7 @@
       "intendedUse": "Hanging on the floor lamp or lying on the desk",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-headphones-hook/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-headphones-hook/preview/front.webp",
-        "assets/gallery/candidates/kit-living-headphones-hook/preview/side.webp",
-        "assets/gallery/candidates/kit-living-headphones-hook/preview/top.webp",
-        "assets/gallery/candidates/kit-living-headphones-hook/preview/close.webp"
+        "assets/gallery/candidates/kit-living-headphones-hook/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-headphones-hook/kit-living-headphones-hook.glb",
       "status": "shortlisted",
@@ -3830,13 +3418,7 @@
       "subcategory": "Lighting",
       "intendedUse": "Under wall cabinets, behind the TV or along a shelf: a warm line of light",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-led-strip/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-led-strip/preview/front.webp",
-        "assets/gallery/candidates/kit-living-led-strip/preview/side.webp",
-        "assets/gallery/candidates/kit-living-led-strip/preview/top.webp",
-        "assets/gallery/candidates/kit-living-led-strip/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-led-strip/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-led-strip/kit-living-led-strip.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 216 triangles before the intake's LODs.",
@@ -3880,11 +3462,7 @@
       "intendedUse": "Under the TV in a living room: long, low, oak, on slim black legs",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-media-unit-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-media-unit-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-living-media-unit-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-living-media-unit-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-living-media-unit-oak/preview/close.webp"
+        "assets/gallery/candidates/kit-living-media-unit-oak/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-media-unit-oak/kit-living-media-unit-oak.glb",
       "status": "shortlisted",
@@ -3928,13 +3506,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the side table or the sofa arm",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-open-book/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-open-book/preview/front.webp",
-        "assets/gallery/candidates/kit-living-open-book/preview/side.webp",
-        "assets/gallery/candidates/kit-living-open-book/preview/top.webp",
-        "assets/gallery/candidates/kit-living-open-book/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-open-book/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-open-book/kit-living-open-book.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 564 triangles before the intake's LODs.",
@@ -3977,13 +3549,7 @@
       "subcategory": "Lighting",
       "intendedUse": "A soft glowing globe over a dining table, a bed corner or a café counter",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-pendant-globe/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-pendant-globe/preview/front.webp",
-        "assets/gallery/candidates/kit-living-pendant-globe/preview/side.webp",
-        "assets/gallery/candidates/kit-living-pendant-globe/preview/top.webp",
-        "assets/gallery/candidates/kit-living-pendant-globe/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-pendant-globe/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-pendant-globe/kit-living-pendant-globe.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, ceiling); 1104 triangles before the intake's LODs.",
@@ -4027,11 +3593,7 @@
       "intendedUse": "A low leafy plant by the sofa",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-plant-calathea/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-plant-calathea/preview/front.webp",
-        "assets/gallery/candidates/kit-living-plant-calathea/preview/side.webp",
-        "assets/gallery/candidates/kit-living-plant-calathea/preview/top.webp",
-        "assets/gallery/candidates/kit-living-plant-calathea/preview/close.webp"
+        "assets/gallery/candidates/kit-living-plant-calathea/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-calathea/kit-living-plant-calathea.glb",
       "status": "shortlisted",
@@ -4076,11 +3638,7 @@
       "intendedUse": "A medium floor plant",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-plant-money-tree/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-plant-money-tree/preview/front.webp",
-        "assets/gallery/candidates/kit-living-plant-money-tree/preview/side.webp",
-        "assets/gallery/candidates/kit-living-plant-money-tree/preview/top.webp",
-        "assets/gallery/candidates/kit-living-plant-money-tree/preview/close.webp"
+        "assets/gallery/candidates/kit-living-plant-money-tree/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
       "status": "shortlisted",
@@ -4125,11 +3683,7 @@
       "intendedUse": "A large leafy floor plant by the window or the sofa",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-plant-monstera/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-plant-monstera/preview/front.webp",
-        "assets/gallery/candidates/kit-living-plant-monstera/preview/side.webp",
-        "assets/gallery/candidates/kit-living-plant-monstera/preview/top.webp",
-        "assets/gallery/candidates/kit-living-plant-monstera/preview/close.webp"
+        "assets/gallery/candidates/kit-living-plant-monstera/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-monstera/kit-living-plant-monstera.glb",
       "status": "shortlisted",
@@ -4173,13 +3727,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A framed print for a wall, with a mount",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-print-arches/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-print-arches/preview/front.webp",
-        "assets/gallery/candidates/kit-living-print-arches/preview/side.webp",
-        "assets/gallery/candidates/kit-living-print-arches/preview/top.webp",
-        "assets/gallery/candidates/kit-living-print-arches/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-print-arches/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-print-arches/kit-living-print-arches.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
@@ -4222,13 +3770,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A framed print for a wall, with a mount",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-print-blocks/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-print-blocks/preview/front.webp",
-        "assets/gallery/candidates/kit-living-print-blocks/preview/side.webp",
-        "assets/gallery/candidates/kit-living-print-blocks/preview/top.webp",
-        "assets/gallery/candidates/kit-living-print-blocks/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-print-blocks/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-print-blocks/kit-living-print-blocks.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
@@ -4272,11 +3814,7 @@
       "intendedUse": "A framed print for a wall, with a mount",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-print-landscape/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-print-landscape/preview/front.webp",
-        "assets/gallery/candidates/kit-living-print-landscape/preview/side.webp",
-        "assets/gallery/candidates/kit-living-print-landscape/preview/top.webp",
-        "assets/gallery/candidates/kit-living-print-landscape/preview/close.webp"
+        "assets/gallery/candidates/kit-living-print-landscape/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-print-landscape/kit-living-print-landscape.glb",
       "status": "shortlisted",
@@ -4320,13 +3858,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A framed print for a wall, with a mount",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-print-leaf/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-print-leaf/preview/front.webp",
-        "assets/gallery/candidates/kit-living-print-leaf/preview/side.webp",
-        "assets/gallery/candidates/kit-living-print-leaf/preview/top.webp",
-        "assets/gallery/candidates/kit-living-print-leaf/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-print-leaf/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-print-leaf/kit-living-print-leaf.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
@@ -4370,11 +3902,7 @@
       "intendedUse": "Under a window; a sock or gloves can dry on it",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-radiator-towel/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-radiator-towel/preview/front.webp",
-        "assets/gallery/candidates/kit-living-radiator-towel/preview/side.webp",
-        "assets/gallery/candidates/kit-living-radiator-towel/preview/top.webp",
-        "assets/gallery/candidates/kit-living-radiator-towel/preview/close.webp"
+        "assets/gallery/candidates/kit-living-radiator-towel/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-radiator-towel/kit-living-radiator-towel.glb",
       "status": "shortlisted",
@@ -4418,13 +3946,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the sofa; one wedged between the cushions",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-remote-pair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-remote-pair/preview/front.webp",
-        "assets/gallery/candidates/kit-living-remote-pair/preview/side.webp",
-        "assets/gallery/candidates/kit-living-remote-pair/preview/top.webp",
-        "assets/gallery/candidates/kit-living-remote-pair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-remote-pair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-remote-pair/kit-living-remote-pair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 2040 triangles before the intake's LODs.",
@@ -4468,11 +3990,7 @@
       "intendedUse": "In a window recess: a linen blind, half drawn",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/front.webp",
-        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/side.webp",
-        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/top.webp",
-        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/close.webp"
+        "assets/gallery/candidates/kit-living-roller-blind-linen/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb",
       "status": "shortlisted",
@@ -4516,13 +4034,7 @@
       "subcategory": "Electronics",
       "intendedUse": "On the floor behind the TV unit, cables tangled behind it",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-router-lights/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-router-lights/preview/front.webp",
-        "assets/gallery/candidates/kit-living-router-lights/preview/side.webp",
-        "assets/gallery/candidates/kit-living-router-lights/preview/top.webp",
-        "assets/gallery/candidates/kit-living-router-lights/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-router-lights/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-router-lights/kit-living-router-lights.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, floor); 1116 triangles before the intake's LODs.",
@@ -4566,11 +4078,7 @@
       "intendedUse": "Under the sofa and coffee table, or by the bed",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-rug-oat-border/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-rug-oat-border/preview/front.webp",
-        "assets/gallery/candidates/kit-living-rug-oat-border/preview/side.webp",
-        "assets/gallery/candidates/kit-living-rug-oat-border/preview/top.webp",
-        "assets/gallery/candidates/kit-living-rug-oat-border/preview/close.webp"
+        "assets/gallery/candidates/kit-living-rug-oat-border/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-rug-oat-border/kit-living-rug-oat-border.glb",
       "status": "shortlisted",
@@ -4614,13 +4122,7 @@
       "subcategory": "Living room",
       "intendedUse": "Kicked off under the coffee table, or paired by the bed",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-slippers-pair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-slippers-pair/preview/front.webp",
-        "assets/gallery/candidates/kit-living-slippers-pair/preview/side.webp",
-        "assets/gallery/candidates/kit-living-slippers-pair/preview/top.webp",
-        "assets/gallery/candidates/kit-living-slippers-pair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-slippers-pair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-slippers-pair/kit-living-slippers-pair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, floor); 3924 triangles before the intake's LODs.",
@@ -4663,13 +4165,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the coffee table; the crumbs are a decal",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-snack-bowl/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-snack-bowl/preview/front.webp",
-        "assets/gallery/candidates/kit-living-snack-bowl/preview/side.webp",
-        "assets/gallery/candidates/kit-living-snack-bowl/preview/top.webp",
-        "assets/gallery/candidates/kit-living-snack-bowl/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-snack-bowl/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-snack-bowl/kit-living-snack-bowl.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 4208 triangles before the intake's LODs.",
@@ -4713,11 +4209,7 @@
       "intendedUse": "Behind the TV unit",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-living-socket-extension/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-socket-extension/preview/front.webp",
-        "assets/gallery/candidates/kit-living-socket-extension/preview/side.webp",
-        "assets/gallery/candidates/kit-living-socket-extension/preview/top.webp",
-        "assets/gallery/candidates/kit-living-socket-extension/preview/close.webp"
+        "assets/gallery/candidates/kit-living-socket-extension/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-socket-extension/kit-living-socket-extension.glb",
       "status": "shortlisted",
@@ -4761,13 +4253,7 @@
       "subcategory": "Electronics",
       "intendedUse": "On a shelf; the ring glows when music plays",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-speaker-smart/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-speaker-smart/preview/front.webp",
-        "assets/gallery/candidates/kit-living-speaker-smart/preview/side.webp",
-        "assets/gallery/candidates/kit-living-speaker-smart/preview/top.webp",
-        "assets/gallery/candidates/kit-living-speaker-smart/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-speaker-smart/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-speaker-smart/kit-living-speaker-smart.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 952 triangles before the intake's LODs.",
@@ -4810,13 +4296,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the windowsill",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-succulent-row/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-succulent-row/preview/front.webp",
-        "assets/gallery/candidates/kit-living-succulent-row/preview/side.webp",
-        "assets/gallery/candidates/kit-living-succulent-row/preview/top.webp",
-        "assets/gallery/candidates/kit-living-succulent-row/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-succulent-row/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-succulent-row/kit-living-succulent-row.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 9485 triangles before the intake's LODs.",
@@ -4859,13 +4339,7 @@
       "subcategory": "Electronics",
       "intendedUse": "On the media unit or wall: a thin, nearly frameless panel with a soft dusk picture",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-tv-slim/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-tv-slim/preview/front.webp",
-        "assets/gallery/candidates/kit-living-tv-slim/preview/side.webp",
-        "assets/gallery/candidates/kit-living-tv-slim/preview/top.webp",
-        "assets/gallery/candidates/kit-living-tv-slim/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-tv-slim/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-tv-slim/kit-living-tv-slim.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, surface); 602 triangles before the intake's LODs.",
@@ -4908,13 +4382,7 @@
       "subcategory": "Living room",
       "intendedUse": "On the sideboard",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-vinyl-crate/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-vinyl-crate/preview/front.webp",
-        "assets/gallery/candidates/kit-living-vinyl-crate/preview/side.webp",
-        "assets/gallery/candidates/kit-living-vinyl-crate/preview/top.webp",
-        "assets/gallery/candidates/kit-living-vinyl-crate/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-vinyl-crate/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-vinyl-crate/kit-living-vinyl-crate.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, surface); 3780 triangles before the intake's LODs.",
@@ -4957,13 +4425,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A quiet round clock over a kitchen table or a desk",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-living-wall-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-living-wall-clock/preview/front.webp",
-        "assets/gallery/candidates/kit-living-wall-clock/preview/side.webp",
-        "assets/gallery/candidates/kit-living-wall-clock/preview/top.webp",
-        "assets/gallery/candidates/kit-living-wall-clock/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-living-wall-clock/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-living-wall-clock/kit-living-wall-clock.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, wall); 520 triangles before the intake's LODs.",
@@ -5006,13 +4468,7 @@
       "subcategory": "Living room",
       "intendedUse": "At the vanity, by the sofa or at the foot of a bed",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-accent-stool/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-accent-stool/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-accent-stool/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-accent-stool/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-accent-stool/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-accent-stool/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-accent-stool/kit-luxe-accent-stool.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, floor); 1600 triangles before the intake's LODs.",
@@ -5055,13 +4511,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "The dressing-nook wall beside the rail",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-bag-shelf/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-bag-shelf/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-bag-shelf/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-bag-shelf/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-bag-shelf/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-bag-shelf/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, wall); 6852 triangles before the intake's LODs.",
@@ -5104,13 +4554,7 @@
       "subcategory": "Lighting",
       "intendedUse": "On the study desk",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-bankers-lamp/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-bankers-lamp/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, surface); 1140 triangles before the intake's LODs.",
@@ -5154,11 +4598,7 @@
       "intendedUse": "Along the dining wall, under relief art",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-buffet-sideboard/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-buffet-sideboard/kit-luxe-buffet-sideboard.glb",
       "status": "shortlisted",
@@ -5202,13 +4642,7 @@
       "subcategory": "Lighting",
       "intendedUse": "One statement light per home: the foyer or the dining room",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-chandelier-ring/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-chandelier-ring/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-chandelier-ring/kit-luxe-chandelier-ring.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, ceiling); 4696 triangles before the intake's LODs.",
@@ -5251,13 +4685,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "Along the dressing-nook wall",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-clothes-rail/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-clothes-rail/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-clothes-rail/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-clothes-rail/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-clothes-rail/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-clothes-rail/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 7176 triangles before the intake's LODs.",
@@ -5300,13 +4728,7 @@
       "subcategory": "Lighting",
       "intendedUse": "Round a dropped ceiling: lay pieces end to end",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-cove-1m/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-cove-1m/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-cove-1m/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-cove-1m/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-cove-1m/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-cove-1m/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-1m/kit-luxe-cove-1m.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs.",
@@ -5349,13 +4771,7 @@
       "subcategory": "Lighting",
       "intendedUse": "Round a dropped ceiling: lay pieces end to end",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-cove-2m/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-cove-2m/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-cove-2m/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-cove-2m/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-cove-2m/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-cove-2m/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-2m/kit-luxe-cove-2m.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, ceiling); 432 triangles before the intake's LODs.",
@@ -5398,13 +4814,7 @@
       "subcategory": "Lighting",
       "intendedUse": "The outside corner of a dropped ceiling",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-cove-corner/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-cove-corner/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-cove-corner/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-cove-corner/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-cove-corner/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-cove-corner/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-cove-corner/kit-luxe-cove-corner.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop, ceiling); 864 triangles before the intake's LODs.",
@@ -5447,13 +4857,7 @@
       "subcategory": "Lighting",
       "intendedUse": "In rows across a dropped ceiling, about 1.2 m apart",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-downlight/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-downlight/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-downlight/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-downlight/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-downlight/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-downlight/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-downlight/kit-luxe-downlight.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, ceiling); 1008 triangles before the intake's LODs.",
@@ -5496,13 +4900,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "In the middle of a dressing nook",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-dressing-island/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-dressing-island/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-dressing-island/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-dressing-island/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-dressing-island/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-dressing-island/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-dressing-island/kit-luxe-dressing-island.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 6828 triangles before the intake's LODs.",
@@ -5545,13 +4943,7 @@
       "subcategory": "Home office",
       "intendedUse": "The study, facing the room",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-executive-desk/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-executive-desk/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-executive-desk/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-executive-desk/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-executive-desk/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-executive-desk/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-executive-desk/kit-luxe-executive-desk.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 4932 triangles before the intake's LODs.",
@@ -5595,11 +4987,7 @@
       "intendedUse": "Shared areas: lay modules side by side",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb",
       "status": "shortlisted",
@@ -5644,11 +5032,7 @@
       "intendedUse": "Kitchen, hall and bathroom floors",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-floor-terrazzo-tiles/kit-luxe-floor-terrazzo-tiles.glb",
       "status": "shortlisted",
@@ -5693,11 +5077,7 @@
       "intendedUse": "Feature walls and joinery fronts, side by side",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-fluted-panel-oak/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-fluted-panel-oak/kit-luxe-fluted-panel-oak.glb",
       "status": "shortlisted",
@@ -5742,11 +5122,7 @@
       "intendedUse": "Feature walls and the buffet front, side by side",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.glb",
       "status": "shortlisted",
@@ -5790,13 +5166,7 @@
       "subcategory": "Home office",
       "intendedUse": "Beside the library wall or in the dining room",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-glazed-cabinet/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 5684 triangles before the intake's LODs.",
@@ -5839,13 +5209,7 @@
       "subcategory": "Home office",
       "intendedUse": "The study corner or the lounge: full height, full of books",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-library-wall/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-library-wall/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-library-wall/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-library-wall/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-library-wall/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-library-wall/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-library-wall/kit-luxe-library-wall.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, building, wall); 13624 triangles before the intake's LODs.",
@@ -5889,11 +5253,7 @@
       "intendedUse": "At the vanity desk or a reading corner",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
       "status": "shortlisted",
@@ -5938,11 +5298,7 @@
       "intendedUse": "A pair either side of the foyer or the terrace doors",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
       "status": "shortlisted",
@@ -5986,13 +5342,7 @@
       "subcategory": "Living room",
       "intendedUse": "Tall green in a corner, by the glass or on the terrace",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-palm-potted/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-palm-potted/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-palm-potted/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-palm-potted/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-palm-potted/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-palm-potted/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-palm-potted/kit-luxe-palm-potted.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, tree, floor); 35202 triangles before the intake's LODs.",
@@ -6036,11 +5386,7 @@
       "intendedUse": "Over a table or a reading corner; hang them in clusters",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.glb",
       "status": "shortlisted",
@@ -6085,11 +5431,7 @@
       "intendedUse": "The statement over the dining table or the lounge",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb",
       "status": "shortlisted",
@@ -6134,11 +5476,7 @@
       "intendedUse": "Over a table or a reading corner; hang them in clusters",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-dome/kit-luxe-pendant-rattan-dome.glb",
       "status": "shortlisted",
@@ -6183,11 +5521,7 @@
       "intendedUse": "Over a table or a reading corner; hang them in clusters",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.glb",
       "status": "shortlisted",
@@ -6231,13 +5565,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "Over the roof-terrace seating",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-pergola-timber/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-pergola-timber/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-pergola-timber/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-pergola-timber/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-pergola-timber/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-pergola-timber/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 2484 triangles before the intake's LODs.",
@@ -6281,11 +5609,7 @@
       "intendedUse": "Big broad leaves beside the sofa or the bed",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb",
       "status": "shortlisted",
@@ -6427,13 +5751,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "Beside the woven sofa, angled in",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-armchair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-rattan-armchair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 15664 triangles before the intake's LODs.",
@@ -6476,13 +5794,7 @@
       "subcategory": "Hall and balcony",
       "intendedUse": "Under the pergola on the roof terrace",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-rattan-sofa/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-rattan-sofa/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 18288 triangles before the intake's LODs.",
@@ -6525,13 +5837,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A pair above the sofa or the buffet",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-relief-pair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-relief-pair/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-relief-pair/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-relief-pair/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-relief-pair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-relief-pair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-relief-pair/kit-luxe-relief-pair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, wall); 3120 triangles before the intake's LODs.",
@@ -6574,13 +5880,7 @@
       "subcategory": "Decorations",
       "intendedUse": "A set of three on a lounge or foyer wall, 5 cm apart",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-relief-set/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-relief-set/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-relief-set/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-relief-set/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-relief-set/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-relief-set/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-relief-set/kit-luxe-relief-set.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, wall); 5052 triangles before the intake's LODs.",
@@ -6623,13 +5923,7 @@
       "subcategory": "Lighting",
       "intendedUse": "Either side of art, a bed or a mirror, at about 1.7 m",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-sconce-pair/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-sconce-pair/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-sconce-pair/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-sconce-pair/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-sconce-pair/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-sconce-pair/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-sconce-pair/kit-luxe-sconce-pair.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 2120 triangles before the intake's LODs.",
@@ -6673,11 +5967,7 @@
       "intendedUse": "The lounge centrepiece, round the coffee table and facing the media wall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
       "status": "shortlisted",
@@ -6721,13 +6011,7 @@
       "subcategory": "Decorations",
       "intendedUse": "Along joinery edges, skirting and panel joints",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-trim-brass/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-trim-brass/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-trim-brass/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-trim-brass/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-trim-brass/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-trim-brass/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-trim-brass/kit-luxe-trim-brass.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, prop-small, wall); 24 triangles before the intake's LODs.",
@@ -6770,13 +6054,7 @@
       "subcategory": "Bedroom",
       "intendedUse": "In the dressing nook or the bedroom, with an armchair",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-vanity-desk/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-vanity-desk/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-vanity-desk/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-vanity-desk/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-vanity-desk/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-luxe-vanity-desk/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (flat, furniture, floor); 4486 triangles before the intake's LODs.",
@@ -6860,6 +6138,55 @@
         "downloadBytes": 67200
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-market-bread-stall",
+      "name": "Loaves and croissants in baskets, a bread knife",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On the bread stall counter",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-bread-stall/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-bread-stall/preview/front.webp",
+        "assets/gallery/candidates/kit-market-bread-stall/preview/side.webp",
+        "assets/gallery/candidates/kit-market-bread-stall/preview/top.webp",
+        "assets/gallery/candidates/kit-market-bread-stall/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-bread-stall/kit-market-bread-stall.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, surface); 15326 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-bread-stall/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Alexander Shulha, Greg Zaal, Dario Barresi",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-bread-stall/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 15326,
+        "vertices": null,
+        "materials": 6,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.871, 0.11, 0.425],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 496040
+      },
+      "qualityNotes": "Sourced: \"Hamburger Buns\" (Poly Haven, CC0 1.0), \"Croissant\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
     {
       "id": "kit-market-cash-tin",
@@ -6960,6 +6287,104 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
     {
+      "id": "kit-market-cheese-wheels",
+      "name": "Cheese wheels and a wire cutter on a board",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On the cheese stall counter",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-cheese-wheels/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-cheese-wheels/preview/front.webp",
+        "assets/gallery/candidates/kit-market-cheese-wheels/preview/side.webp",
+        "assets/gallery/candidates/kit-market-cheese-wheels/preview/top.webp",
+        "assets/gallery/candidates/kit-market-cheese-wheels/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-cheese-wheels/kit-market-cheese-wheels.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, surface); 1828 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-cheese-wheels/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-cheese-wheels/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1828,
+        "vertices": null,
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak, walnut",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.7, 0.19, 0.505],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 246416
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-market-crates-produce",
+      "name": "Crates of apples, pears and limes",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On the greengrocer's tilted display",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-crates-produce/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-crates-produce/preview/front.webp",
+        "assets/gallery/candidates/kit-market-crates-produce/preview/side.webp",
+        "assets/gallery/candidates/kit-market-crates-produce/preview/top.webp",
+        "assets/gallery/candidates/kit-market-crates-produce/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-crates-produce/kit-market-crates-produce.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 27180 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-crates-produce/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Oliver Harries, Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-crates-produce/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 27180,
+        "vertices": null,
+        "materials": 4,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.612, 0.39, 0.362],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 773092
+      },
+      "qualityNotes": "Sourced: \"Food Apple 01\" (Poly Haven, CC0 1.0), \"Pears Asian 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
+    },
+    {
       "id": "kit-market-doorstep-crates",
       "name": "Stacked plastic crates on a doorstep",
       "category": "Streets and infrastructure",
@@ -7007,6 +6432,104 @@
         "downloadBytes": 170996
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-market-flower-buckets",
+      "name": "Flower buckets, water on the ground",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "In front of the flower stall",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/front.webp",
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/side.webp",
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/top.webp",
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-flower-buckets/kit-market-flower-buckets.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 8534 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-flower-buckets/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by James Ray Cock, Jenelle van Heerden, Jenelle van Heerden, Rico Cilliers, Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-flower-buckets/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 8534,
+        "vertices": null,
+        "materials": 5,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.321, 0.62, 0.949],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 379092
+      },
+      "qualityNotes": "Sourced: \"Flower Gazania\" (Poly Haven, CC0 1.0), \"Flower Ursinia\" (Poly Haven, CC0 1.0), \"Celandine 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
+    },
+    {
+      "id": "kit-market-junk-stall",
+      "name": "Junk stall: an old radio, a lamp, a pot and records",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On the junk dealer's trestle table",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-junk-stall/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-junk-stall/preview/front.webp",
+        "assets/gallery/candidates/kit-market-junk-stall/preview/side.webp",
+        "assets/gallery/candidates/kit-market-junk-stall/preview/top.webp",
+        "assets/gallery/candidates/kit-market-junk-stall/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-junk-stall/kit-market-junk-stall.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, surface); 24714 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-junk-stall/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Thomas Paul Mouilleron, Rico Cilliers, Mateusz Sadek",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-junk-stall/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 24714,
+        "vertices": null,
+        "materials": 6,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.2, 0.42, 0.568],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1144200
+      },
+      "qualityNotes": "Sourced: \"Boombox\" (Poly Haven, CC0 1.0), \"Brass Pot 01\" (Poly Haven, CC0 1.0), \"Industrial Pipe Lamp\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
     {
       "id": "kit-market-keeper-thermos",
@@ -7107,6 +6630,55 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
+      "id": "kit-market-patio-heater-stall",
+      "name": "Patio heater glowing by the hot-drinks stall",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Beside the hot-drinks stall, where people stand and warm their hands",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/front.webp",
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/side.webp",
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/top.webp",
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-patio-heater-stall/kit-market-patio-heater-stall.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 1196 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-patio-heater-stall/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-patio-heater-stall/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1196,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.8, 2.21, 0.8],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 38596
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
       "id": "kit-market-scale-hanging",
       "name": "Hanging scale with a swinging dish",
       "category": "Streets and infrastructure",
@@ -7152,6 +6724,104 @@
         "animated": false,
         "animations": [],
         "downloadBytes": 50448
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-market-trolley-shopping",
+      "name": "Two-wheeled shopping trolley, checked fabric",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Pulled by an elder along the stalls; parked by the bread stall",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/front.webp",
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/side.webp",
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/top.webp",
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-market-trolley-shopping/kit-market-trolley-shopping.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 1788 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-trolley-shopping/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-trolley-shopping/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1788,
+        "vertices": null,
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: linen",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.44, 1.006, 0.485],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 221848
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-square-benches-ring",
+      "name": "Four curved benches round the fountain",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "A ring round the fountain; people sit facing out",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-square-benches-ring/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-square-benches-ring/preview/front.webp",
+        "assets/gallery/candidates/kit-square-benches-ring/preview/side.webp",
+        "assets/gallery/candidates/kit-square-benches-ring/preview/top.webp",
+        "assets/gallery/candidates/kit-square-benches-ring/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-square-benches-ring/kit-square-benches-ring.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 4688 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-benches-ring/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-benches-ring/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4688,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [5.084, 0.495, 5.084],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 242468
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
@@ -7254,6 +6924,104 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
+      "id": "kit-square-cafe-terrace-square",
+      "name": "Café terrace with a heater and blankets on the chairs",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Outside the café on the square",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/front.webp",
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/side.webp",
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/top.webp",
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 5848 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-cafe-terrace-square/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-cafe-terrace-square/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 5848,
+        "vertices": null,
+        "materials": 5,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: knit, marble, oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [2.35, 2.18, 2.08],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 578196
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 5 materials."
+    },
+    {
+      "id": "kit-square-food-truck",
+      "name": "Food truck, hatch open, steam from the counter",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Parked on the square for the market and the festival",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-square-food-truck/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-square-food-truck/preview/front.webp",
+        "assets/gallery/candidates/kit-square-food-truck/preview/side.webp",
+        "assets/gallery/candidates/kit-square-food-truck/preview/top.webp",
+        "assets/gallery/candidates/kit-square-food-truck/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-square-food-truck/kit-square-food-truck.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 5116 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-food-truck/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-food-truck/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 5116,
+        "vertices": null,
+        "materials": 2,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [4.63, 2.5, 2.862],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 143252
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
       "id": "kit-square-public-clock",
       "name": "Square clock on a post",
       "category": "Streets and infrastructure",
@@ -7299,6 +7067,104 @@
         "animated": false,
         "animations": [],
         "downloadBytes": 73120
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-square-square-planters",
+      "name": "Big planter with a clipped evergreen",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "In pairs round the square and by the café",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-square-square-planters/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-square-square-planters/preview/front.webp",
+        "assets/gallery/candidates/kit-square-square-planters/preview/side.webp",
+        "assets/gallery/candidates/kit-square-square-planters/preview/top.webp",
+        "assets/gallery/candidates/kit-square-square-planters/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-square-square-planters/kit-square-square-planters.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 2028 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-square-planters/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-square-planters/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2028,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.98, 2.1, 0.96],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 244124
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-square-stage-small",
+      "name": "Small festival stage with a mic stand",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On the square for the festival, facing the benches",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-square-stage-small/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-square-stage-small/preview/front.webp",
+        "assets/gallery/candidates/kit-square-stage-small/preview/side.webp",
+        "assets/gallery/candidates/kit-square-stage-small/preview/top.webp",
+        "assets/gallery/candidates/kit-square-stage-small/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-square-stage-small/kit-square-stage-small.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 3920 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-stage-small/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-stage-small/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 3920,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [4, 2.174, 3.5],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 226572
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
@@ -7350,6 +7216,104 @@
         "downloadBytes": 195380
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-street-bike-railing",
+      "name": "Bike locked to the railing, snow on the saddle",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Against the front railing of Number 14",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-street-bike-railing/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-street-bike-railing/preview/front.webp",
+        "assets/gallery/candidates/kit-street-bike-railing/preview/side.webp",
+        "assets/gallery/candidates/kit-street-bike-railing/preview/top.webp",
+        "assets/gallery/candidates/kit-street-bike-railing/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-street-bike-railing/kit-street-bike-railing.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, furniture, floor); 7720 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-bike-railing/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-bike-railing/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 7720,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: leather",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.718, 1.11, 2.036],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 460228
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-street-bike-stands",
+      "name": "Bike stands, three steel hoops",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "On a wide pavement by the shops",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-street-bike-stands/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-street-bike-stands/preview/front.webp",
+        "assets/gallery/candidates/kit-street-bike-stands/preview/side.webp",
+        "assets/gallery/candidates/kit-street-bike-stands/preview/top.webp",
+        "assets/gallery/candidates/kit-street-bike-stands/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-street-bike-stands/kit-street-bike-stands.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 1656 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-bike-stands/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-bike-stands/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1656,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.7, 0.97, 0.74],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 45768
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
       "id": "kit-street-bins-out",
@@ -7548,6 +7512,55 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
     },
     {
+      "id": "kit-street-door-wreath",
+      "name": "Wreath on a neighbour's door",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Hung on a front door at eye height",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-street-door-wreath/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-street-door-wreath/preview/front.webp",
+        "assets/gallery/candidates/kit-street-door-wreath/preview/side.webp",
+        "assets/gallery/candidates/kit-street-door-wreath/preview/top.webp",
+        "assets/gallery/candidates/kit-street-door-wreath/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-street-door-wreath/kit-street-door-wreath.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop-small, wall); 5052 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-door-wreath/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-door-wreath/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 5052,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.51, 0.51, 0.43],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 147176
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
       "id": "kit-street-doorbell-cam",
       "name": "Video doorbell, glowing ring",
       "category": "Streets and infrastructure",
@@ -7695,6 +7708,55 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
+      "id": "kit-street-railing-iron",
+      "name": "Front railing, cast iron, 2 m",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Along a front area or the basement light well, end to end",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-street-railing-iron/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-street-railing-iron/preview/front.webp",
+        "assets/gallery/candidates/kit-street-railing-iron/preview/side.webp",
+        "assets/gallery/candidates/kit-street-railing-iron/preview/top.webp",
+        "assets/gallery/candidates/kit-street-railing-iron/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-street-railing-iron/kit-street-railing-iron.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 2172 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-railing-iron/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-railing-iron/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2172,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [2.06, 1.265, 0.22],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 72164
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
       "id": "kit-street-satellite-dish",
       "name": "Satellite dish on a wall bracket",
       "category": "Streets and infrastructure",
@@ -7789,6 +7851,55 @@
         "animated": false,
         "animations": [],
         "downloadBytes": 53456
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-street-tree-pit",
+      "name": "Tree pit: cast-iron grate and guard, snow in the gaps",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "intendedUse": "Round each street tree on the pavement; the tree stands in the middle",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-street-tree-pit/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-street-tree-pit/preview/front.webp",
+        "assets/gallery/candidates/kit-street-tree-pit/preview/side.webp",
+        "assets/gallery/candidates/kit-street-tree-pit/preview/top.webp",
+        "assets/gallery/candidates/kit-street-tree-pit/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-street-tree-pit/kit-street-tree-pit.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (street, prop, floor); 5364 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-tree-pit/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-tree-pit/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 5364,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.2, 1.37, 1.2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 146860
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     }

@@ -3645,3 +3645,19 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 ### Not possible yet
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+- **2026-12-15: The apartment showcase comes first: one complete Flat 3B scene with three raccoons interacting.** ROOMATE's own review, which the founder forwarded, asks to see one complete apartment scene at the agreed quality with three raccoons interacting before the full development budget is committed. Its five tests are richer textures and detail, natural lighting and shadow, distinctive and expressive characters, convincing animation (walking, running, sitting, arguing, eating, interacting), and consistency. That review is the gate, so:
+  - **The Flat 3B showcase is the top priority for Lanes B and C.** It is a playable scene that also films well: one morning in a complete, refurnished, finely lit Flat 3B. Three roommates move through it with real business together: an argument at the fridge, eating at the island, sitting on the sofa, the bathroom queue, a reaction ripple and a punchline. Film 1's morning act is this scene filmed.
+  - **The city keeps moving in parallel** (Lanes A and D), because the founder also asked in the same message for the city's buildings and roads to be clean and modern. But no lane takes a CPU or a review slot from the showcase.
+  - **The three window views follow his images 1 to 3** (`docs/refs/benchmark/2026-12-15-flat-views/`): the modern duplex lane, the golden-hour boulevard, and the dusk villas with lit soffits. Each home picks one in content data. Flat 3B gets one, and the other homes share the three out.
+    Why: the review names the apartment as "where the main gameplay happens" and says memorable characters are what make ROOMATE special. Proving that first protects the budget decision.
+- **2026-12-15: No vehicle ever passes through a character.** The founder's recording (`docs/refs/founder-bugs/2026-12-15/van-through-raccoon.mp4`) shows a van driving straight through a raccoon. Every vehicle, in traffic or driven, checks the corridor in front of it each frame. When a character is in it, the vehicle brakes smoothly to a stop and waits. After a short pause it sounds its horn and the driver gestures; that is the world's sound, not a control sound, and a comedy beat. Characters cannot walk through a vehicle either. A unit test on the yield rule and an e2e check of a stopped van guard it. Why: small physical wrongs break belief faster than any texture does.
+- **2026-12-15: City buildings and roads get a full detail pass.** Image 4 shows the hero corner from above: flat boxes with painted window squares, bare skyscrapers and plain asphalt. The standard from now on is:
+  - windows with real depth, frames, sills and lintels;
+  - cornices and parapets, balconies, rooftop plant and water tanks;
+  - brick, stone and render at the right scale, with normal maps;
+  - skyscrapers with curtain-wall mullions, spandrel panels and sky reflections;
+  - lit interiors seen through the glass;
+  - roads with worn asphalt, crisp markings, kerbs with gutters, drains and manholes, and patched joints;
+  - natural light, with soft shadows and contact shadows.
+    It is clean and modern, never gritty.

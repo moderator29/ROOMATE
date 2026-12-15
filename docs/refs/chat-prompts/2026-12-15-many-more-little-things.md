@@ -6,7 +6,7 @@ Word for word, from the main session's chat. He quoted my list of wave-3 fixes (
 
 ## Images
 
-He mentions image 1, image 2 and image 3, but no images arrived with this message. I have asked him to send them again. They will be saved in `docs/refs/benchmark/2026-12-15-flat-views/` when they arrive.
+He mentioned images 1, 2 and 3. They arrived with the next message and are saved in `docs/refs/benchmark/2026-12-15-flat-views/` (see `2026-12-15-flat-views-city-quality-apartment-first.md`).
 
 ## What it asks (coordinator's reading)
 

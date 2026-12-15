@@ -71,6 +71,14 @@ export const LIVED_IN_TUNING = {
   laundryBelow: 58,
   /** Two things on one surface are at least this far apart, in metres. */
   slotSpacing: 0.24,
+  /** Slots are looked for along a top at this step, in metres. */
+  slotStep: 0.05,
+  /** A slot's centre stays this far in from the ends of a top, in metres. */
+  slotInset: 0.12,
+  /** A lamp's base is this share of its shade: things go under the shade's edge. */
+  lampBase: 0.6,
+  /** Nothing is put on a top this high or higher: out of reach, out of sight. */
+  highestTop: 1.5,
   /** A floor slot keeps this clear of where a raccoon stands to use a thing. */
   floorClear: 0.55,
 } as const;

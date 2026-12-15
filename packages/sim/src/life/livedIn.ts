@@ -177,6 +177,11 @@ const ON_A_SURFACE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'cooker',
 ]);
 
+/** How much of a thing's size is its foot on the surface. */
+function footprintShare(kind: ObjectKind): number {
+  return kind === 'lamp' || kind === 'table-lamp' ? LIVED_IN_TUNING.lampBase : 1;
+}
+
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 
 /**
@@ -192,32 +197,44 @@ export function dressingSlots(interior: InteriorDef): readonly DressingSlot[] {
     !standing.some(
       (o) =>
         o.id !== self &&
-        Math.abs((o.elevation ?? 0) - top) < 0.3 &&
+        /* On the top, or set into it, as a sink is in a counter. */
+        (Math.abs((o.elevation ?? 0) - top) < 0.3 ||
+          ((o.elevation ?? 0) < top && (o.elevation ?? 0) + o.height > top)) &&
         Math.hypot(o.x - x, o.z - z) <
-          Math.max(o.width, o.depth) / 2 + LIVED_IN_TUNING.slotSpacing / 2,
+          (Math.max(o.width, o.depth) / 2) * footprintShare(o.kind) +
+            LIVED_IN_TUNING.slotSpacing / 2,
     );
   const out: DressingSlot[] = [];
   for (const object of interior.objects) {
     const where = whereOf(object.kind, object.room);
-    if (where !== null) {
+    const top = (object.elevation ?? 0) + object.height;
+    if (where !== null && top < LIVED_IN_TUNING.highestTop) {
+      /*
+       * Walk the top end to end and keep every spot clear of what already
+       * stands there and of the last spot kept: a desk with a laptop and
+       * books on it still has the gaps between them.
+       */
       const turned = Math.round(object.rotation / 90) % 2 !== 0;
       const long = Math.max(object.width, object.depth);
       const alongX = object.width >= object.depth !== turned;
-      const count = Math.max(1, Math.floor((long - 0.2) / 0.34));
-      const top = (object.elevation ?? 0) + object.height;
-      for (let i = 0; i < count; i += 1) {
-        const along = -long / 2 + (long / count) * (i + 0.5);
+      const reach = Math.max(0, long / 2 - LIVED_IN_TUNING.slotInset);
+      const steps = Math.floor((2 * reach) / LIVED_IN_TUNING.slotStep + 1e-6);
+      const kept: number[] = [];
+      for (let step = 0; step <= steps; step += 1) {
+        const along = steps === 0 ? 0 : -reach + step * LIVED_IN_TUNING.slotStep;
+        if (kept.some((at) => Math.abs(at - along) < LIVED_IN_TUNING.slotSpacing)) continue;
         const x = round3(object.x + (alongX ? along : 0));
         const z = round3(object.z + (alongX ? 0 : along));
         if (!clearOf(x, z, top, object.id)) continue;
         out.push({
-          id: `${object.id}:top:${i.toString()}`,
+          id: `${object.id}:top:${kept.length.toString()}`,
           where,
           room: object.room,
           x,
           z,
           elevation: round3(top),
         });
+        kept.push(along);
       }
     }
     if (object.kind === 'bed') {

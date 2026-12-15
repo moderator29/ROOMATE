@@ -6,7 +6,7 @@
  * the way a plan is.
  */
 
-import { Building2, DoorOpen, DraftingCompass, Lock } from 'lucide-react';
+import { Building2, DoorOpen, DraftingCompass, Lock } from '../../../ui/icons/index.ts';
 import { STANDING_COPY, type DestinationStanding } from '@roomate/content';
 import { cx } from '../../../ui/index.ts';
 import styles from './standing.module.css';

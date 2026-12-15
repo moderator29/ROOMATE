@@ -975,7 +975,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'lamp-bedside-a',
       kind: 'lamp',
       room: 'bedroom-a',
-      x: 1.2,
+      /* To one side of the bedside, so a book or a glass of water has room. */
+      x: 1.08,
       z: 6.32,
       width: 0.24,
       depth: 0.24,

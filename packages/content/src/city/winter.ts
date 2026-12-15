@@ -20,9 +20,11 @@ export const WINTER = {
   /** The drift the wind gives the whole fall, metres a second (x, z). */
   drift: [0.35, 0.12] as const,
   /** Flake size on screen at one metre, pixels, before the pixel ratio. */
-  flakePx: 38,
+  flakePx: 30,
   /** The largest a flake may draw, pixels before the pixel ratio, so none reads as a blob. */
-  flakeMaxPx: 7,
+  flakeMaxPx: 4.5,
+  /** Flakes fade in between these distances from the lens, metres, so none sits on a face. */
+  flakeNearM: [2.5, 7],
   /** How white a flake is against the light, 0 to 1. */
   flakeOpacity: 0.85,
 
@@ -99,6 +101,15 @@ export const WINTER = {
    * `everyS`.
    */
   coldIdle: { afterS: 3.5, everyS: 7, shiverS: 2.4 },
+
+  /**
+   * A winter afternoon is short: the street's light runs ahead of the clock
+   * from midday, by `shiftH` hours from `fullFrom` to `holdTo`, and falls
+   * back to the clock by `endAt`, so half past five is blue dusk with the
+   * windows and lamps lit, not grey daylight (15 December, the founder's
+   * note on the 17.6 still). Hours.
+   */
+  light: { shiftH: 2.6, rampFrom: 12, fullFrom: 16.5, holdTo: 20, endAt: 24 },
 
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },

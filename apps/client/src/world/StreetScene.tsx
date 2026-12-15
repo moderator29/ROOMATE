@@ -20,6 +20,7 @@
 
 import { Winter } from './winter/Winter.tsx';
 import { winterAsked } from './winter/season.ts';
+import { winterSky } from './winter/light.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
 import { Breath } from './winter/Breath.tsx';
 import { ColdIdle } from './winter/ColdIdle.tsx';
@@ -181,7 +182,7 @@ export function StreetScene({
   const hour = opened.current.hour;
   const today = opened.current.day;
   /* Where the street's own clock has got to since: what lights it. */
-  const [sky, setSky] = useState({ hour, night: 0 });
+  const [clockSky, setSky] = useState({ hour, night: 0 });
   const viewer = useRef({ x: start.x, z: start.z });
   /*
    * The raccoon, as the one thing on the road the traffic must not hit. An
@@ -244,6 +245,8 @@ export function StreetScene({
   const { tier, settings } = useGraphicsTier();
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
+  /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
+  const sky = useMemo(() => (winter ? winterSky(clockSky) : clockSky), [winter, clockSky]);
   const filming = useMemo(() => filmAsked(), []);
   /* Pitch film 2's street shots: its own cast, no player and no street story of the day. */
   const filmShot = useMemo(() => pitch2ShotAsked(), []);
@@ -520,7 +523,7 @@ export function StreetScene({
           drivenRef={fleetDriven}
           lanes={lanes}
           seed={MARKET_ROW_LAYOUT.def.seed}
-          hours={sky.hour}
+          hours={clockSky.hour}
           signals={signals}
           parked={parked}
           walkersRef={walkers}

@@ -188,7 +188,17 @@ export const APARTMENT_TOWER: BuildingDesign = {
         finish: 'timber-honey',
       },
     ],
-    stairs: [{ id: 'stair', volume: 'shaft', x: -10.8, z: -31.4, faces: 'front' }],
+    /* One stair from the lobby to the penthouse: the way down when the lifts are off. */
+    stairs: [
+      {
+        id: 'stair',
+        volume: 'penthouse',
+        through: ['podium', 'shaft'],
+        x: -9.2,
+        z: -31.4,
+        faces: 'front',
+      },
+    ],
     lobby: {
       volume: 'podium',
       zone: 'tower-lobby',

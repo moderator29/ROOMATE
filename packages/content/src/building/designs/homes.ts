@@ -182,6 +182,25 @@ export const BOSS_DUPLEX: BuildingDesign = {
       { x: -7.6, z: -0.9 },
     ],
   },
+  /*
+   * The tower is the Boss's stair and his lift: a dog-leg to the third
+   * storey, and a one-car home lift beside it, because the Boss would. The
+   * only house in the kit with a lift (HOMES, 15 December, DECISIONS).
+   */
+  vertical: {
+    stairs: [{ id: 'stair', volume: 'tower', x: 6.3, z: -19.7, faces: 'front' }],
+    lifts: [
+      {
+        id: 'home',
+        volume: 'tower',
+        x: 7.8,
+        z: -10.2,
+        faces: 'front',
+        cars: 1,
+        finish: 'metal-black',
+      },
+    ],
+  },
 };
 
 /*

@@ -154,6 +154,12 @@ export const DUPLEX_STACK: BuildingDesign = {
       { x: 2.3, z: -1.5 },
     ],
   },
+  /* A dog-leg stair from the ground floor up into the upper box. A house: no lift. */
+  vertical: {
+    stairs: [
+      { id: 'stair', volume: 'upper', through: ['ground'], x: -5.2, z: -16.7, faces: 'front' },
+    ],
+  },
 };
 
 /**
@@ -270,6 +276,12 @@ export const DUPLEX_SPLIT: BuildingDesign = {
       { x: 0.8, z: -5 },
     ],
   },
+  /* A dog-leg stair from the ground floor up into the upper box. A house: no lift. */
+  vertical: {
+    stairs: [
+      { id: 'stair', volume: 'upper', through: ['ground'], x: 3.2, z: -16.7, faces: 'front' },
+    ],
+  },
 };
 
 /**
@@ -383,6 +395,12 @@ export const DUPLEX_CORNER: BuildingDesign = {
     lights: [
       { x: 0, z: -2.4 },
       { x: 0, z: -4.8 },
+    ],
+  },
+  /* A dog-leg stair from the ground floor up into the upper box. A house: no lift. */
+  vertical: {
+    stairs: [
+      { id: 'stair', volume: 'upper', through: ['ground'], x: -5.2, z: -16.2, faces: 'front' },
     ],
   },
 };

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1420 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1122 film, 298 later. Done 50, in progress 8, assigned 123, open 1234, parked 5.
+**1438 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1133 film, 305 later. Done 50, in progress 8, assigned 123, open 1252, parked 5.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 44    | 34   | 10    | 10   | 0           | 0        | 34   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 125   | 102  | 23    | 0    | 0           | 1        | 124  | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 143   | 113  | 30    | 0    | 0           | 1        | 142  | 0      |
 | [sound.md](sound.md)                     | Sound                                                    | 13    | 11   | 2     | 2    | 0           | 0        | 11   | 0      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
@@ -126,3 +126,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 17, 15 December:** the landlord: 14 items in [landlord.md](landlord.md) (new file).
 - **Wave 18, 15 December:** the showcase, the 3am kitchen thief, a deep pass for Lane B: 42 items in [comedy.md](comedy.md).
 - **Wave 19, 15 December:** story mode hooks: 21 items in [story.md](story.md) (new file).
+- **Wave 20, 15 December:** accessibility: 18 items in [ui-flows.md](ui-flows.md).

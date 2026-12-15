@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1579 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1247 film, 332 later. Done 51, in progress 8, assigned 132, open 1381, parked 7.
+**1594 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1258 film, 336 later. Done 51, in progress 8, assigned 134, open 1394, parked 7.
 
 ## How to read an item
 
@@ -89,7 +89,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
-| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 82    | 65   | 17    | 0    | 1           | 0        | 81   | 0      |
+| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 97    | 76   | 21    | 0    | 1           | 2        | 94   | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 61    | 52   | 9     | 0    | 0           | 1        | 60   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
@@ -136,3 +136,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 26, 15 December:** the ambience beds and voice-over placement: 18 items in [sound.md](sound.md).
 - **Wave 27, 15 December:** social and sharing: 15 items in [social.md](social.md) (new file).
 - **Wave 28, 15 December:** jobs and the work loop: 16 items in [systems.md](systems.md).
+- **Wave 29, 15 December:** the mall as a trip: 15 items in [mall.md](mall.md).

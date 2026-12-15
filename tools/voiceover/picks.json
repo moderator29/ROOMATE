@@ -390,5 +390,29 @@
   "ANN-09": {
     "take": 1,
     "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "STN-01": {
+    "take": 1,
+    "why": "Clean and clear; take 2 cleared its throat."
+  },
+  "STN-02": {
+    "take": 1,
+    "why": "Clean and brisk; take 2 began with a hum."
+  },
+  "STN-03": {
+    "take": 2,
+    "why": "The brisker of two, both clean."
+  },
+  "STN-04": {
+    "take": 1,
+    "why": "Firm, a clean fall on \"please\"."
+  },
+  "STN-05": {
+    "take": 3,
+    "why": "The quickest, a straight face on \"or the tail\"."
+  },
+  "STN-06": {
+    "take": 1,
+    "why": "Level and polite, the joke played straight."
   }
 }

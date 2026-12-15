@@ -16,7 +16,7 @@ Three voices were designed with ElevenLabs Voice Design and saved in the account
 
 ## The lines
 
-Lines marked as jokes play at most once in five lines in the game.
+In the game (`apps/client/src/audio/airportRadio.ts`), the radio exchanges play when an aircraft outside starts the matching phase: pushback, line-up, take-off, climb, approach or taxi-in (`AIRPORT_RADIO_EXCHANGES`). They are heard at the gate windows. Between them, the announcer and the routine calls fill the quiet in a fixed order (`AIRPORT_RADIO_FILL`), with a joke about every fourth call. Each announcement has a chime before it. The baked files are in `apps/client/public/assets/audio/radio/`; `pnpm voiceover:radio` makes them from the chosen takes.
 
 | #      | Voice           | Line                                                                                     | Joke |
 | ------ | --------------- | ---------------------------------------------------------------------------------------- | ---- |
@@ -52,3 +52,16 @@ Lines marked as jokes play at most once in five lines in the game.
 ## Film 3
 
 Film 3 can use any of these lines. The terminal scenes suit the ANN lines; the airfield aerial and the take-off suit the ATC exchanges, especially ATC-06 and ATC-07 ("cleared for take-off") and the baggage-belt joke, ATC-14 to ATC-16.
+
+## The station (film 2)
+
+Riverside Central's platform announcements use the same announcer. They are timed to Lane D's `RAIL_FILM_BEATS` and kept in `STATION_PA`.
+
+| #      | Beat         | Line                                                                  |
+| ------ | ------------ | --------------------------------------------------------------------- |
+| STN-01 | announce     | The train now approaching platform three is the Moss Line to Harbour. |
+| STN-02 | announce     | Please stand back from the platform edge.                             |
+| STN-03 | doorsOpen    | This is Riverside Central. Change here for all lines.                 |
+| STN-04 | doorsClosing | Doors closing. Stand clear, please.                                   |
+| STN-05 | doorsClosing | Please do not hold the doors. Or the tail. Thank you. (joke)          |
+| STN-06 | shut         | A reminder: seats are for sitting, not for lying across. (joke)       |

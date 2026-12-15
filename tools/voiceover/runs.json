@@ -1007,6 +1007,48 @@
       "charactersBefore": 12058,
       "charactersAfter": 12058,
       "note": "takes 4, 5: 97 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:10.578Z",
+      "what": "takes STN-01",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 175 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:15.997Z",
+      "what": "takes STN-02",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 119 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:21.376Z",
+      "what": "takes STN-03",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 143 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:32.022Z",
+      "what": "takes STN-04",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 107 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:39.743Z",
+      "what": "takes STN-05",
+      "charactersBefore": 12225,
+      "charactersAfter": 12525,
+      "note": "takes 1, 2, 3: 205 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:46.698Z",
+      "what": "takes STN-06",
+      "charactersBefore": 12525,
+      "charactersAfter": 12525,
+      "note": "takes 1, 2, 3: 214 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

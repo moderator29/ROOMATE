@@ -99,13 +99,80 @@ export const AIRPORT_RADIO: readonly AirportRadioLine[] = [
   hall('ANN-09', 'Would the owner of a suitcase that is humming please come to gate two.', true),
 ];
 
+/**
+ * Riverside Central's platform announcements, in the same announcer's voice
+ * (film 2's station, timed to Lane D's `RAIL_FILM_BEATS`): the approach,
+ * the stop, the doors closing, and two jokes for the door gag and the
+ * seat-hog. The beat each one plays on is its `beat`.
+ */
+export interface StationPaLine extends AirportRadioLine {
+  readonly beat: 'announce' | 'doorsOpen' | 'doorsClosing' | 'shut';
+}
+
+export const STATION_PA: readonly StationPaLine[] = [
+  {
+    ...hall('STN-01', 'The train now approaching platform three is the Moss Line to Harbour.'),
+    beat: 'announce',
+  },
+  { ...hall('STN-02', 'Please stand back from the platform edge.'), beat: 'announce' },
+  { ...hall('STN-03', 'This is Riverside Central. Change here for all lines.'), beat: 'doorsOpen' },
+  { ...hall('STN-04', 'Doors closing. Stand clear, please.'), beat: 'doorsClosing' },
+  {
+    ...hall('STN-05', 'Please do not hold the doors. Or the tail. Thank you.', true),
+    beat: 'doorsClosing',
+  },
+  {
+    ...hall('STN-06', 'A reminder: seats are for sitting, not for lying across.', true),
+    beat: 'shut',
+  },
+];
+
+/**
+ * The radio keyed to the airfield: when an aircraft starts one of these
+ * phases (the sim's `AircraftPhase`), the exchange that goes with it is
+ * heard at the gate windows, pilot and tower in turn.
+ */
+export const AIRPORT_RADIO_EXCHANGES: Readonly<Record<string, readonly string[]>> = {
+  pushback: ['ATC-01', 'ATC-02', 'ATC-03'],
+  'line-up': ['ATC-04', 'ATC-05'],
+  takeoff: ['ATC-06', 'ATC-07'],
+  climb: ['ATC-08', 'ATC-09'],
+  approach: ['ATC-10'],
+  'taxi-in': ['ATC-11'],
+};
+
+/** Heard between the airfield's own calls: the routine fillers, then the jokes, in order. */
+export const AIRPORT_RADIO_FILL: readonly (readonly string[])[] = [
+  ['ANN-05'],
+  ['ATC-12'],
+  ['ANN-01'],
+  ['ATC-13'],
+  ['ANN-02'],
+  ['ATC-14', 'ATC-15', 'ATC-16'],
+  ['ANN-04'],
+  ['ANN-06'],
+  ['ANN-03'],
+  ['ATC-17', 'ATC-18'],
+  ['ANN-07'],
+  ['ANN-08'],
+  ['ATC-19'],
+  ['ANN-09'],
+];
+
 /** How the game plays the airport's voices near the gate windows. */
 export const AIRPORT_RADIO_FEEL = {
+  /** The speakers by the gate windows, in the terminal's metres (`RIVERSIDE_INTL`). */
+  speakers: [
+    { x: 25, z: 15 },
+    { x: 41, z: 15 },
+  ],
+  /** Seconds between one line and the next of an exchange. */
+  turnSeconds: 0.45,
+  /** Seconds the chime leads a hall announcement by. */
+  chimeLeadSeconds: 1.5,
   /** Quiet between lines, seconds: the room breathes between calls. */
   minGapSeconds: 7,
   maxGapSeconds: 16,
-  /** A joke at most once in this many lines. */
-  comedyEvery: 5,
   /** Heard within this many metres of a gate window's speaker. */
   hearMetres: 14,
   /** Gain at the speaker, before distance. */

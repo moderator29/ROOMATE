@@ -2595,6 +2595,13 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 6. Lived-in interior kits driven by the sim's real state. Medium.
 7. A road and traffic kit with engineered junctions. Medium.
 
+## 15 December 2026: from the districts (DISTRICTS agent)
+
+1. **A ride the tram moment.** The raccoon boards at the halt and the chase camera rides along the coast to the next district: travel as a scene, not a loading screen. Medium.
+2. **District arrival cards.** A two-second drone fly-in with the district's invented name in the game's type, on first visit only. Small.
+3. **Shared hedgerow and field kit.** The coast's fields and hedgerows could fill the edges of every district map so no edge ever shows void. Small.
+4. **Golden-hour photo spots.** Each district marks one spot and one hour when it looks its best, and the phone camera app hints at it. Small.
+5. **Timetable sound.** The crossing bell, tram brakes and the door chime, keyed to the sim's tram times, so you hear the tram before you see it. Small.
 ## CITY (Agent 4), 15 December 2026
 
 - **Per-tower reflection probes for the hero towers.** One extra cube bake from the hero's own position, so its glass mirrors the street it stands on rather than the district's middle. Small.

@@ -10,18 +10,15 @@
 import { useEffect, useMemo } from 'react';
 import { Color, DoubleSide, MeshStandardMaterial, type Texture } from 'three';
 import { COAST_LINE } from '@roomate/content';
+import { hasSharedMaps, surfaceMaterial } from '../districts/surfaceMaterial.ts';
 import {
   armTexture,
-  asphaltSurface,
   ballastSurface,
-  concreteSurface,
   crossingPlateSurface,
   gratingSurface,
   hazardTexture,
   paintTexture,
-  platformSurface,
   tactileSurface,
-  timberSurface,
   type Surface,
 } from './coastTextures.ts';
 
@@ -120,20 +117,21 @@ export interface CoastMaterials {
 
 function make(night: boolean): CoastMaterials {
   const n = (day: number, dark: number): number => (night ? dark : day);
-  const asphalt = surface(asphaltSurface(), '#5d6066', 0.86, 0.025);
+  /* The real CC0 sets (`DISTRICT_SURFACES`), laid on in world metres. */
+  const asphalt = surfaceMaterial('asphalt', { tint: '#c4c6ca', roughness: 1, macro: 0.7 });
   const plate = surface(crossingPlateSurface(), '#d9a72a', 0.7, 0.02);
   const ballast = surface(ballastSurface(), '#5a5550', 0.95, 0.06);
-  const concrete = surface(concreteSurface(), '#a29d94', 0.9, 0.02);
-  const sleeper = surface(concreteSurface('#8f8a82'), '#8f8a82', 0.92, 0.02);
-  const seawall = surface(concreteSurface('#b3ab9c'), '#b3ab9c', 0.92, 0.03);
-  const paving = surface(concreteSurface('#bdb5a6'), '#bdb5a6', 0.88, 0.02);
-  const kerb = surface(concreteSurface('#c9c4ba'), '#c9c4ba', 0.85, 0.02);
-  const platform = surface(platformSurface(), '#7d8ea3', 0.78, 0.01);
+  const concrete = surfaceMaterial('concrete', { tint: '#d6d1c8' });
+  const sleeper = surfaceMaterial('concrete', { tint: '#a8a49c', scale: 0.4 });
+  const seawall = surfaceMaterial('concrete', { tint: '#d8cfbf', macro: 0.8 });
+  const paving = surfaceMaterial('pavement', { tint: '#e4ddd0' });
+  const kerb = surfaceMaterial('concrete', { tint: '#e6e2da', scale: 0.5 });
+  const platform = surfaceMaterial('tiles', { tint: '#a9b4c2', macro: 0.4 });
   const tactile = surface(tactileSurface(), '#e2b52a', 0.7, 0.03);
   const grating = surface(gratingSurface(), '#8c9196', 0.45, 0.04);
   grating.metalness = 0.6;
-  const timber = surface(timberSurface(), '#6a4a32', 0.72, 0.01);
-  const timberDark = surface(timberSurface('#4a3324'), '#4a3324', 0.75, 0.01);
+  const timber = surfaceMaterial('deck', { tint: '#b08a6a', scale: 0.6 });
+  const timberDark = surfaceMaterial('deck', { tint: '#6e5240', scale: 0.6 });
   const paint = paintTexture('#f2f1ec');
   const paintY = paintTexture('#e8b82c');
   const paintWhite = textured(paint, '#f2f1ec', 0.7);
@@ -148,7 +146,7 @@ function make(night: boolean): CoastMaterials {
   paintYellow.polygonOffsetFactor = -2;
   const hazard = textured(hazardTexture(), '#e3b324', 0.6);
   const arm = textured(armTexture(), '#e8b81f', 0.5);
-  const roofUnder = surface(timberSurface('#3c2c22'), '#3c2c22', 0.8, 0.01);
+  const roofUnder = surfaceMaterial('deck', { tint: '#5a4636', scale: 0.6 });
   roofUnder.side = DoubleSide;
   return {
     asphalt,
@@ -207,8 +205,8 @@ function make(night: boolean): CoastMaterials {
     headlamp: glow('#fff4d6', n(1.2, 4)),
     tailLamp: glow('#ff2a20', n(1.4, 3.4)),
     rust: plain('#5c3a2a', 0.9, 0.3),
-    render: plain('#d8d0c2', 0.9),
-    renderWarm: plain('#cdb79a', 0.9),
+    render: surfaceMaterial('render', { tint: '#efe7da', scale: 1.6 }),
+    renderWarm: surfaceMaterial('plaster', { tint: '#e2c29c' }),
     roofTile: plain('#6b4a3e', 0.8),
     windowDark: plain('#2c3542', 0.15, 0.4),
     windowLit: night ? glow('#ffcf8a', 1.3) : plain('#3d4b5c', 0.15, 0.4),
@@ -226,8 +224,10 @@ export function useCoastMaterials(night: boolean): CoastMaterials {
       for (const m of Object.values(materials) as MeshStandardMaterial[]) {
         if (seen.has(m)) continue;
         seen.add(m);
-        m.map?.dispose();
-        m.bumpMap?.dispose();
+        if (!hasSharedMaps(m)) {
+          m.map?.dispose();
+          m.bumpMap?.dispose();
+        }
         m.dispose();
       }
     },

@@ -1,0 +1,206 @@
+/**
+ * A district surface: a CC0 PBR set laid on by world position, in metres.
+ *
+ * The districts are built from instanced and merged pieces of every size, so
+ * a texture on a mesh's own UVs would stretch: a 40 m road and a 0.1 m kerb
+ * would wear one tile each. Instead the maps are projected from the world
+ * along whichever axis the surface faces (a box projection), at the set's
+ * real size (`DISTRICT_SURFACES[id].metresPerTile`). A road, a kerb and a
+ * wall of one set therefore read at one scale, and the same material serves
+ * every piece of it in one draw call.
+ *
+ * A slow macro variation in the albedo (two octaves of value noise, a few
+ * tens of metres across) breaks the repeat that a tiled set shows from a
+ * height: the "no distracting texture repetition" gate in GRAPHICS.md §9.
+ *
+ * Until the maps arrive (they stream once the district opens) the material
+ * is its tint alone, so nothing is ever drawn missing.
+ */
+
+import {
+  Color,
+  MeshStandardMaterial,
+  RepeatWrapping,
+  SRGBColorSpace,
+  TextureLoader,
+  type Texture,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
+import { DISTRICT_SURFACES, type DistrictSurfaceId } from '@roomate/content';
+
+/** Where `tools/textures/bake-districts.ts` writes the sets. */
+export const DISTRICT_TEXTURE_BASE = '/assets/districts/textures';
+
+interface SurfaceMaps {
+  readonly color: Texture;
+  readonly normal: Texture;
+  readonly orm: Texture;
+}
+
+const cache = new Map<DistrictSurfaceId, Promise<SurfaceMaps>>();
+const loader = new TextureLoader();
+
+function prepare(texture: Texture, colour: boolean): Texture {
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.anisotropy = 8;
+  if (colour) texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** Fetches a set once, however many materials wear it. */
+export function loadSurface(id: DistrictSurfaceId): Promise<SurfaceMaps> {
+  const held = cache.get(id);
+  if (held !== undefined) return held;
+  const base = `${DISTRICT_TEXTURE_BASE}/${id}`;
+  const made = Promise.all([
+    loader.loadAsync(`${base}/color.webp`),
+    loader.loadAsync(`${base}/normal.webp`),
+    loader.loadAsync(`${base}/orm.webp`),
+  ]).then(([color, normal, orm]) => ({
+    color: prepare(color, true),
+    normal: prepare(normal, false),
+    orm: prepare(orm, false),
+  }));
+  cache.set(id, made);
+  return made;
+}
+
+export interface SurfaceOptions {
+  /** Multiplies the albedo: one set, many colours. */
+  readonly tint?: string;
+  /** Multiplies the set's own roughness. */
+  readonly roughness?: number;
+  readonly metalness?: number;
+  /** Strength of the normal map. */
+  readonly normalScale?: number;
+  /** Scale on the set's real tile size (2 = tiles twice as large). */
+  readonly scale?: number;
+  /** 0..1: how strongly the slow albedo variation shows. */
+  readonly macro?: number;
+  /** Ambient occlusion strength from the set's AO map. */
+  readonly ao?: number;
+  /** Multiply each piece's own colour in (merged batches, `batch.ts`). */
+  readonly vertexColors?: boolean;
+}
+
+const VERTEX_PARS = /* glsl */ `
+varying vec3 vDistrictWorld;
+varying vec3 vDistrictNormal;
+`;
+
+const VERTEX_MAIN = /* glsl */ `
+{
+  vec4 dw = vec4(transformed, 1.0);
+  vec3 dn = objectNormal;
+  #ifdef USE_INSTANCING
+    dw = instanceMatrix * dw;
+    dn = mat3(instanceMatrix) * dn;
+  #endif
+  dw = modelMatrix * dw;
+  vDistrictWorld = dw.xyz;
+  vDistrictNormal = normalize(mat3(modelMatrix) * dn);
+}
+`;
+
+const FRAGMENT_PARS = /* glsl */ `
+varying vec3 vDistrictWorld;
+varying vec3 vDistrictNormal;
+uniform float uDistrictTile;
+uniform float uDistrictMacro;
+vec2 dUv;
+float districtHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float districtNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(districtHash(i), districtHash(i + vec2(1.0, 0.0)), u.x),
+    mix(districtHash(i + vec2(0.0, 1.0)), districtHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+vec2 districtUv() {
+  vec3 n = abs(vDistrictNormal);
+  vec2 p;
+  if (n.y >= n.x && n.y >= n.z) p = vec2(vDistrictWorld.x, -vDistrictWorld.z);
+  else if (n.x >= n.z) p = vec2(vDistrictWorld.z * sign(vDistrictNormal.x), vDistrictWorld.y);
+  else p = vec2(-vDistrictWorld.x * sign(vDistrictNormal.z), vDistrictWorld.y);
+  return p * uDistrictTile;
+}
+`;
+
+const MACRO = /* glsl */ `
+#include <map_fragment>
+{
+  vec2 mp = vDistrictWorld.xz;
+  float m = districtNoise(mp * 0.045) * 0.65 + districtNoise(mp * 0.19) * 0.35;
+  diffuseColor.rgb *= mix(1.0, 0.82 + m * 0.36, uDistrictMacro);
+}
+`;
+
+function patch(
+  shader: WebGLProgramParametersWithUniforms,
+  tile: { value: number },
+  macro: { value: number },
+): void {
+  shader.uniforms['uDistrictTile'] = tile;
+  shader.uniforms['uDistrictMacro'] = macro;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
+    .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
+  const [head = '', body = ''] = shader.fragmentShader.split('void main() {');
+  const uvNames = /\b(vMapUv|vNormalMapUv|vRoughnessMapUv|vMetalnessMapUv|vAoMapUv)\b/g;
+  shader.fragmentShader =
+    head.replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`) +
+    'void main() {\n  dUv = districtUv();' +
+    body.replace(uvNames, 'dUv').replace('#include <map_fragment>', MACRO);
+}
+
+/** True for a material whose maps belong to the shared cache. */
+export function hasSharedMaps(material: MeshStandardMaterial): boolean {
+  return material.userData['sharedMaps'] === true;
+}
+
+/**
+ * A material wearing one of the district sets. The maps attach themselves
+ * when they arrive; dispose the material as usual (the maps are shared and
+ * stay cached for the next visit).
+ */
+
+export function surfaceMaterial(
+  id: DistrictSurfaceId,
+  options: SurfaceOptions = {},
+): MeshStandardMaterial {
+  const look = DISTRICT_SURFACES[id];
+  const material = new MeshStandardMaterial({
+    color: new Color(options.tint ?? '#ffffff'),
+    roughness: options.roughness ?? 1,
+    metalness: options.metalness ?? 0,
+    vertexColors: options.vertexColors ?? false,
+  });
+  const tile = { value: 1 / (look.metresPerTile * (options.scale ?? 1)) };
+  const macro = { value: options.macro ?? 0.6 };
+  material.onBeforeCompile = (shader) => {
+    patch(shader, tile, macro);
+  };
+  material.customProgramCacheKey = () => 'district-surface';
+  /* Its maps are cached for every material and every visit: never dispose them with it. */
+  material.userData['sharedMaps'] = true;
+  void loadSurface(id)
+    .then((maps) => {
+      material.map = maps.color;
+      material.normalMap = maps.normal;
+      const strength = options.normalScale ?? 1;
+      material.normalScale.set(strength, strength);
+      material.roughnessMap = maps.orm;
+      material.aoMap = maps.orm;
+      material.aoMapIntensity = options.ao ?? 0.8;
+      material.needsUpdate = true;
+    })
+    /* Without the maps the surface keeps its tint: plainer, never missing. */
+    .catch(() => undefined);
+  return material;
+}

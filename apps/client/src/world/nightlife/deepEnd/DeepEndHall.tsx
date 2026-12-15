@@ -70,8 +70,8 @@ function hallMaterials(): Readonly<Record<HallSlot, Material>> {
   };
 }
 
-function Room(): React.JSX.Element {
-  const parts = useMemo(() => [...buildHall()], []);
+function Room({ open }: { readonly open: boolean }): React.JSX.Element {
+  const parts = useMemo(() => [...buildHall(open)], [open]);
   const materials = useMemo(() => hallMaterials(), []);
   useEffect(
     () => () => {
@@ -345,7 +345,11 @@ function Person({ person }: { readonly person: ClubPerson }): React.JSX.Element 
   );
 }
 
-export function DeepEndHall(): React.JSX.Element {
+/**
+ * The club. `open` is how play draws it (the near walls at the dado, no
+ * vault, so the follow camera sees in); the film's wide shots keep it closed.
+ */
+export function DeepEndHall({ open = false }: { readonly open?: boolean }): React.JSX.Element {
   const l = H.light;
   return (
     <group name="deep-end">
@@ -363,7 +367,7 @@ export function DeepEndHall(): React.JSX.Element {
           decay={1.6}
         />
       ))}
-      <Room />
+      <Room open={open} />
       <Bottles />
       <Beams />
       <MirrorBall />

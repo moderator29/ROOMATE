@@ -21,9 +21,11 @@
  * HUD; that still holds.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
+  DEEP_END_OFFSET,
+  DEEP_END_PLACE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
@@ -144,6 +146,11 @@ import {
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 
+/* The Deep End's hall is fetched when somebody walks in, not on first load. */
+const DeepEndHall = lazy(async () => ({
+  default: (await import('../world/nightlife/deepEnd/DeepEndHall.tsx')).DeepEndHall,
+}));
+
 /**
  * Where the player lies in room 904: the bed as a rest object, through the
  * shared rest rules (`packages/sim/src/interact/rest.ts`), the same way a
@@ -203,6 +210,7 @@ export function FlatGame({
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
+  const inDeepEnd = place === DEEP_END_PLACE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked(), []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
@@ -610,6 +618,7 @@ export function FlatGame({
             focusRef={focus}
             interior={interior}
             extras={scenery}
+            {...(inDeepEnd ? { outside: 'own' as const } : {})}
             {...(commerceLight === undefined ? {} : { hours: commerceLight })}
           >
             {filmShot === null ? (
@@ -679,6 +688,14 @@ export function FlatGame({
                 {commerceLight === undefined ? null : (
                   <CommercePlace place={place} hour={commerceLight} />
                 )}
+                {inDeepEnd ? (
+                  /* The club draws its own hall, light and crowd, centred on its plan. */
+                  <Suspense fallback={null}>
+                    <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
+                      <DeepEndHall open />
+                    </group>
+                  </Suspense>
+                ) : null}
                 {inAirport ? (
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />

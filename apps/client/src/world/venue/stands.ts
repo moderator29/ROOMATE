@@ -13,6 +13,9 @@
 
 import {
   AIRPORT,
+  DEEP_END_LOT,
+  DEEP_END_PLACE,
+  SEED_PLACES,
   FORKYARD_ARRIVAL,
   FORKYARD_COUNTERS,
   FORKYARD_PLACE,
@@ -237,6 +240,29 @@ function openPlace(
         z: home.entrance.z - Math.cos(inward) * 2.2,
         facing: inward + Math.PI,
       },
+    };
+  }
+  if (id === 'deep-end-front') {
+    /* On the pavement across from the Deep End's door, looking at it. */
+    const club = layout.buildings.find((building) => building.id === DEEP_END_LOT);
+    if (club === undefined) return null;
+    const inward = facingRadians(club.entrance.facing);
+    return {
+      place: layout.def.id,
+      landing: {
+        x: club.entrance.x - Math.sin(inward) * 6,
+        z: club.entrance.z - Math.cos(inward) * 6,
+        facing: inward,
+      },
+    };
+  }
+  if (id === 'the-deep-end') {
+    /* Just in from the door, on the deck. */
+    const arrival = SEED_PLACES.find((entry) => entry.id === DEEP_END_PLACE)?.arrival;
+    if (arrival === undefined) return null;
+    return {
+      place: DEEP_END_PLACE,
+      landing: { x: arrival.x, z: arrival.z, facing: arrival.facing },
     };
   }
   if (id.startsWith('street:')) return streetStand(layout, id);

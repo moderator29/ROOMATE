@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-plant-monstera",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-living-plant-monstera/kit-living-plant-monstera.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50",
+    "author": "MozzarellaARC",
+    "title": "Monstera in a stone pot",
+    "credit": "\"Monstera B02\" (https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50) by MozzarellaARC (https://sketchfab.com/mozzarellaARC), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 8704,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4848,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 416812,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1972,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 156488,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 479,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 54956,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.lod2.glb"
+    }
+  ],
+  "totalBytes": 628256,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

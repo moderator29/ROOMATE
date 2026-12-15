@@ -1,0 +1,35 @@
+{
+  "id": "kit-living-succulent-row",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "title": "Cheiridopsis Succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "title": "Cheiridopsis Succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "title": "Cheiridopsis Succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 9485,
+  "size": [0.385, 0.16, 0.11]
+}

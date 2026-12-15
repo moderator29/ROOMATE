@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-laundry-basket",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bath-laundry-basket/kit-bath-laundry-basket.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-laundry-basket/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Kuutti Siitonen",
+    "title": "Wicker laundry basket, lid off",
+    "credit": null
+  },
+  "sourceTriangles": 11338,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1980,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 185344,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 173004,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 50796,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.lod2.glb"
+    }
+  ],
+  "totalBytes": 409144,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

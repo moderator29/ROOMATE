@@ -1,0 +1,53 @@
+{
+  "bytes": 371180,
+  "triangles": 6808,
+  "vertices": 3933,
+  "meshes": 2,
+  "nodes": 7,
+  "materials": ["calathea_orbifolia_01", "kit-palette"],
+  "textures": [
+    {
+      "name": "calathea_orbifolia_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 93322
+    },
+    {
+      "name": "calathea_orbifolia_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 61404
+    },
+    {
+      "name": "calathea_orbifolia_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44824
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 534
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 200606,
+  "sizeMetres": [0.708, 0.71, 0.62],
+  "min": [-0.354, 0, -0.31],
+  "max": [0.354, 0.71, 0.31],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_ior", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

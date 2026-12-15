@@ -1,0 +1,21 @@
+{
+  "bytes": 242564,
+  "triangles": 5948,
+  "vertices": 3171,
+  "meshes": 2,
+  "nodes": 8,
+  "materials": ["Foglia", "Vaso_Pianta"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 128, "height": 512, "bytes": 16054 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 29040 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 21366 }
+  ],
+  "textureBytes": 66460,
+  "sizeMetres": [0.228, 0.8, 0.224],
+  "min": [-0.114, 0, -0.112],
+  "max": [0.114, 0.8, 0.112],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

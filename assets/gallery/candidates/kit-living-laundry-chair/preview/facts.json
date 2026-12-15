@@ -1,0 +1,30 @@
+{
+  "bytes": 964584,
+  "triangles": 4800,
+  "vertices": 3766,
+  "meshes": 2,
+  "nodes": 11,
+  "materials": ["PileofClothes3", "PileofClothes4"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 98136 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 88410 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 92742 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 91892 },
+    {
+      "name": "-neutral",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 152780
+    },
+    { "name": "-neutral", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 197596 }
+  ],
+  "textureBytes": 721556,
+  "sizeMetres": [0.698, 0.3, 0.348],
+  "min": [-0.349, 0, -0.174],
+  "max": [0.349, 0.3, 0.174],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

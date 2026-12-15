@@ -1,0 +1,35 @@
+{
+  "id": "kit-kitchen-fruit-bowl-real",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/food_apple_01",
+      "title": "Food Apple 01",
+      "creator": "Oliver Harries",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/lemon",
+      "title": "Lemon",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/bananas",
+      "title": "Bananas",
+      "creator": "Alexander Shulha",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 16576,
+  "size": [0.28, 0.128, 0.303]
+}

@@ -1,0 +1,39 @@
+{
+  "bytes": 1044100,
+  "triangles": 12724,
+  "vertices": 6740,
+  "meshes": 4,
+  "nodes": 10,
+  "materials": ["throw_pillows_01", "throw_pillows_01"],
+  "textures": [
+    {
+      "name": "throw_pillows_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 434082
+    },
+    {
+      "name": "throw_pillows_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 346176
+    },
+    {
+      "name": "throw_pillows_01_diff-neutral",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 113270
+    }
+  ],
+  "textureBytes": 893528,
+  "sizeMetres": [1.432, 0.45, 0.506],
+  "min": [-0.716, 0, -0.253],
+  "max": [0.716, 0.45, 0.253],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

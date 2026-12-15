@@ -1,0 +1,79 @@
+{
+  "name": "kit-hall-balcony-plant-dead",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-hall-balcony-plant-dead/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "A dead plant in a pot",
+    "credit": null
+  },
+  "sourceTriangles": 1020,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1020,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 10968,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8068,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 120,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5248,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.lod2.glb"
+    }
+  ],
+  "totalBytes": 24284,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-wall-clock",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-wall-clock/kit-living-wall-clock.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-wall-clock/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Wall clock, oak rim",
+    "credit": null
+  },
+  "sourceTriangles": 520,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 520,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 85620,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 520,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 77668,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 195,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 28084,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.lod2.glb"
+    }
+  ],
+  "totalBytes": 191372,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

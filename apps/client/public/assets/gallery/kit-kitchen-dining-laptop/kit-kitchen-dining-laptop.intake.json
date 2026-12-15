@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-dining-laptop",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-dining-laptop/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Laptop, open, screen on",
+    "credit": null
+  },
+  "sourceTriangles": 818,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 818,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 44228,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 686,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 35744,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 200,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 16860,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.lod2.glb"
+    }
+  ],
+  "totalBytes": 96832,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

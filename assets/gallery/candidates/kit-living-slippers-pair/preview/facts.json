@@ -1,0 +1,22 @@
+{
+  "bytes": 361212,
+  "triangles": 3924,
+  "vertices": 2562,
+  "meshes": 2,
+  "nodes": 8,
+  "materials": ["shvy", "voylok"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 27500 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 11026 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 121944 },
+    { "name": "-neutral", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 54212 }
+  ],
+  "textureBytes": 214682,
+  "sizeMetres": [0.364, 0.09, 0.452],
+  "min": [-0.182, 0, -0.226],
+  "max": [0.182, 0.09, 0.226],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

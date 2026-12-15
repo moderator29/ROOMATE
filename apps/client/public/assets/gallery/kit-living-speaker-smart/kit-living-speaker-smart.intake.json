@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-speaker-smart",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-speaker-smart/kit-living-speaker-smart.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-speaker-smart/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Smart speaker, fabric, with a light ring",
+    "credit": null
+  },
+  "sourceTriangles": 952,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 952,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 141488,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 458,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 19856,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.lod2.glb"
+    }
+  ],
+  "totalBytes": 169392,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-vanity-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-bath-vanity-oak/kit-bath-vanity-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-vanity-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Wall vanity, oak, with a ceramic basin",
+    "credit": null
+  },
+  "sourceTriangles": 2844,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2844,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 86124,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 80540,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27016,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 193680,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

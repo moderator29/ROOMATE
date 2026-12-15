@@ -1,0 +1,17 @@
+{
+  "id": "kit-living-plant-monstera",
+  "pieces": [
+    {
+      "site": "Sketchfab",
+      "url": "https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50",
+      "title": "Monstera B02",
+      "creator": "MozzarellaARC",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"Monstera B02\" (https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50) by MozzarellaARC (https://sketchfab.com/mozzarellaARC), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+    }
+  ],
+  "ownParts": false,
+  "triangles": 8704,
+  "size": [1.135, 1.15, 1.002]
+}

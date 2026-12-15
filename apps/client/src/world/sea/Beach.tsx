@@ -72,7 +72,8 @@ function sandGeometry(shore: Shore, length: number, landward: number): BufferGeo
   for (let j = 0; j < across; j += 1) {
     for (let i = 0; i < lengthwise; i += 1) {
       const a = j * row + i;
-      index.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
+      /* Wound so the faces look up: rows run seaward, columns along the shore. */
+      index.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
     }
   }
   const geometry = new BufferGeometry();
@@ -128,7 +129,10 @@ const SAND_NORMAL = /* glsl */ `
     float along = roomateAlong(vSandWorld.xz);
     float warp = roomateNoise(vSandWorld.xz * 0.25) * 6.0;
     float phaseR = (sandS + warp) / ${f(SEA_BEACH.rippleWavelength)} + sin(along * 0.07) * 2.0;
-    float slope = cos(phaseR * 6.2831853) * ${f(SEA_BEACH.rippleStrength)} * (1.0 - wet * 0.85);
+    // Faded out with distance: past a few tens of metres the ripples are
+    // finer than a pixel and only alias into stripes.
+    float rippleNear = 1.0 - smoothstep(12.0, 45.0, length(cameraPosition - vSandWorld));
+    float slope = cos(phaseR * 6.2831853) * ${f(SEA_BEACH.rippleStrength)} * (1.0 - wet * 0.85) * rippleNear;
     vec2 g = vec2(roomateNoise(vSandWorld.xz * 23.0) - 0.5, roomateNoise(vSandWorld.zx * 23.0) - 0.5);
     vec3 bump = vec3(uSeaward.x * slope + g.x * 0.25, 0.0, uSeaward.y * slope + g.y * 0.25);
     normal = normalize(normal + (viewMatrix * vec4(bump, 0.0)).xyz * (1.0 - film * 0.8));

@@ -18,6 +18,10 @@ import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import { CameraRig } from '../../../scene/CameraRig.tsx';
 import { LocalPlayer } from '../../../scene/LocalPlayer.tsx';
+import {
+  CharacterEnvIntensity,
+  OUTDOOR_ENV_INTENSITY,
+} from '../../../scene/lighting/characterEnv.ts';
 import type { InputSource } from '../../../input/useInput.ts';
 import type { Motion } from '../../../scene/motion.ts';
 import { coastTown } from '../CoastTown.tsx';
@@ -115,14 +119,17 @@ export function CoastPlay({
         blockers={blockers}
       />
       <Grounded motionRef={motionRef} from={coastGroundY(start.x, start.z)}>
-        <LocalPlayer
-          characterId={characterId}
-          start={start}
-          arrivals={arrivals}
-          obstacles={obstacles}
-          input={input}
-          onMove={onMove}
-        />
+        {/* Out of doors: the flat's walls at full strength turn his fur beige. */}
+        <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+          <LocalPlayer
+            characterId={characterId}
+            start={start}
+            arrivals={arrivals}
+            obstacles={obstacles}
+            input={input}
+            onMove={onMove}
+          />
+        </CharacterEnvIntensity>
       </Grounded>
       {children}
     </Canvas>

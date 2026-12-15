@@ -8,7 +8,7 @@
  * invisible and the scene never blocks on art.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
@@ -48,7 +48,8 @@ import {
   applyNormalisation,
   measureNormalisation,
 } from './normaliseCharacter.ts';
-import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { CharacterEnvIntensity } from './lighting/characterEnv.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
@@ -161,6 +162,8 @@ function GlbRig({
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
+  /* Full strength indoors, less out of doors: see `lighting/characterEnv.ts`. */
+  const envIntensity = useContext(CharacterEnvIntensity);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
   useEffect(() => {
     if (player) markPlayerModelReady();
@@ -270,7 +273,7 @@ function GlbRig({
   useEffect(() => {
     tuneCharacterMaterials(scene, renderer, characterId, {
       environment: createRoomEnvironment(renderer),
-      intensity: ROOM_ENV_INTENSITY,
+      intensity: envIntensity,
     });
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
@@ -294,14 +297,14 @@ function GlbRig({
       face.current = null;
       for (const material of own) material.dispose();
     };
-  }, [scene, renderer, characterId]);
+  }, [scene, renderer, characterId, envIntensity]);
 
   /*
    * His far levels (`perf/characterLod.ts`), on his own bones and in copies
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, characterId);
+  useCharacterLods(scene, url, `${characterId}:${envIntensity}`);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon

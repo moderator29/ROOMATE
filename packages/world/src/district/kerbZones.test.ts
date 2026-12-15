@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
 import { districtCrossings } from './kit.js';
+import { kerbSpots } from './kerb.js';
 import type { DistrictDef, DressingRecord, KerbZone } from './types.js';
 
 /** Half a parked car's length, the longest the street parks (a van is 5 m). */
@@ -63,6 +64,16 @@ describe('kerbs kept clear', () => {
         onIt.map((record) => record.id),
         crossing.id,
       ).toEqual([]);
+    }
+  });
+
+  it('keeps the player’s own row outside Number 14 off every bus stop', () => {
+    const spots = kerbSpots(LAYOUT, 'number-14', 3);
+    expect(spots).toHaveLength(3);
+    for (const zone of ZONES.filter((entry) => entry.use === 'stop')) {
+      for (const spot of spots) {
+        expect(inZone(spot, zone, Math.abs(Math.sin(spot.facing)) > 0.5), zone.id).toBe(false);
+      }
     }
   });
 

@@ -25,6 +25,10 @@ import {
   type TowerBox,
 } from '@roomate/world';
 import { crownSigns, fasciaSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
+import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
+import { districtRoadNetwork } from './road/districtNetwork.ts';
+import { streetPieces } from './road/furnish.ts';
+import { layoutRoads } from './road/layout.ts';
 
 const GENERATED = generateDistrict(MARKET_ROW);
 
@@ -116,6 +120,20 @@ export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
   ...crownSigns(MARKET_ROW_TOWERS),
 ];
 
+/**
+ * What the shops on the film streets put out on their own pavement: café
+ * terraces, boards, crates, planters and lockers, and bikes on the road
+ * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
+ */
+export const MARKET_ROW_FRONTAGE: FrontagePlan = (() => {
+  const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
+  const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
+  return planFrontage(
+    MARKET_ROW_LAYOUT,
+    streetPieces(roads, doors).filter((piece) => piece.kind === 'hoops'),
+  );
+})();
+
 /** The district's obstacles, with the square's furniture and the trunks, hedges and planters in them. */
 export const MARKET_ROW_OBSTACLES = {
   boxes: [
@@ -123,6 +141,7 @@ export const MARKET_ROW_OBSTACLES = {
     ...SQUARE_BOXES,
     ...plantObstacles(MARKET_ROW_PLANTING.plants),
     ...towerObstacles(MARKET_ROW_TOWERS),
+    ...MARKET_ROW_FRONTAGE.blocks,
   ],
   arena: MARKET_ROW_LAYOUT.obstacles.arena,
 };

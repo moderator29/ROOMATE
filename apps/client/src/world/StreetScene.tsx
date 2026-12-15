@@ -53,11 +53,13 @@ import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HeroCorner } from './heroCorner/HeroCorner.tsx';
+import { Frontage } from './frontage/Frontage.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
   MARKET_ROW_OBSTACLES,
+  MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
@@ -457,6 +459,7 @@ export function StreetScene({
         <RowPaving />
         {winter ? <Winter /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
+        <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}

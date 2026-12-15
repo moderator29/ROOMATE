@@ -24,6 +24,13 @@ const OUT = 'docs/screens/streak';
 /** The database's day for the browser's clock, as `deviceDay` counts it. */
 const TODAY_SCRIPT = `Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440)`;
 
+/*
+ * The flat has to load and draw before the chip can be read, and on a
+ * software-rendered machine shared with other jobs that alone took most of
+ * the default 30 seconds (53 seconds seen, 15 December).
+ */
+test.describe.configure({ timeout: 120_000 });
+
 async function openWith(page: Page, back: number, current: number): Promise<void> {
   await page.addInitScript(`
     window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});

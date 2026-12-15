@@ -258,6 +258,10 @@ export interface EngineSet {
   readonly rate: readonly [number, number];
   /** Metres a second above which a stopped vehicle counts as pulling away. */
   readonly setOff: number;
+  /** Getting in and out: the door, the starter, the engine dying. A bike has none. */
+  readonly door?: AudioLevelName;
+  readonly start?: AudioLevelName;
+  readonly stop?: AudioLevelName;
 }
 
 export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
@@ -268,6 +272,9 @@ export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
     passBy: 'carPass',
     rate: [0.8, 1.35],
     setOff: 1.2,
+    door: 'carDoorOpen',
+    start: 'carStart',
+    stop: 'carStop',
   },
   motorbike: {
     idle: 'bikeIdle',
@@ -285,6 +292,9 @@ export const ENGINE_SETS: Readonly<Record<EngineSetId, EngineSet>> = {
     passBy: 'busPass',
     rate: [0.9, 1.5],
     setOff: 0.8,
+    door: 'carDoorOpen',
+    start: 'carStart',
+    stop: 'carStop',
   },
 };
 

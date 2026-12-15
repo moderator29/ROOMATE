@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { CalendarDays, DoorOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { CalendarDays, DoorOpen, PanelRightClose, PanelRightOpen } from '../../ui/icons/index.ts';
 import { formatCoinsFull, type EstateDef, type FacilityId } from '@roomate/content';
 import {
   eventsOn,

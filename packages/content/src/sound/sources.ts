@@ -223,6 +223,26 @@ export const SOUND_SOURCES = {
     author: 'Ryding',
     url: 'https://freesound.org/people/Ryding/sounds/110130/',
   },
+  'freesound-166703': {
+    licence: 'CC0-1.0',
+    author: 'Snapper4298',
+    url: 'https://freesound.org/people/Snapper4298/sounds/166703/',
+  },
+  'freesound-251977': {
+    licence: 'CC0-1.0',
+    author: 'clif_creates',
+    url: 'https://freesound.org/people/clif_creates/sounds/251977/',
+  },
+  'freesound-628404': {
+    licence: 'CC0-1.0',
+    author: 'xkeril',
+    url: 'https://freesound.org/people/xkeril/sounds/628404/',
+  },
+  'freesound-871591': {
+    licence: 'CC0-1.0',
+    author: 'brunoboselli',
+    url: 'https://freesound.org/people/brunoboselli/sounds/871591/',
+  },
 } as const satisfies Record<string, SoundSource>;
 
 export type SoundSourceId = keyof typeof SOUND_SOURCES;

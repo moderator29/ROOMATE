@@ -158,7 +158,8 @@ function tableFor(x: number, z: number, n: number): InteriorObjectDef[] {
       width: 0.45,
       depth: 0.45,
       height: 0.9,
-      rotation: facing === 0 ? 180 : 0,
+      /* Turned to the table: a chair's back is behind the way it faces. */
+      rotation: facing,
       solid: false,
       restAt: [seat],
     };

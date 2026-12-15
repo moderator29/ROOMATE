@@ -26,7 +26,6 @@ export type PointUse = 'seat' | 'lie' | 'lean' | 'cook' | 'wash' | 'watch' | 'sw
  * added there. See `PROPOSED_POINTS` below.
  */
 export type ProposedPiece =
-  | 'lounger'
   | 'daybed'
   | 'hammock'
   | 'seat-step'
@@ -50,12 +49,16 @@ export interface KindPointDef {
    * base. Standing points leave it out: they are on the floor.
    */
   readonly surfaceY?: number;
-  /** Instead of `surfaceY`: a share of the piece's height (a stool's top). */
+  /**
+   * A share of the piece's height (a stool's top). With `surfaceY` too, that
+   * is added on: a bed's duvet sits a fixed amount over its scaled mattress.
+   */
   readonly surfaceOfHeight?: number;
   readonly facing: number;
   /**
    * Repeat the point across the width: one per `pitch` metres of the width
-   * left inside `inset` at each end. `u` is ignored when this is set.
+   * left inside `inset` at each end, then moved along by `du`. `u` is
+   * ignored when this is set.
    */
   readonly row?: { readonly pitch: number; readonly inset: number };
   /** The pose asked for. `clips/manifest.ts` says what plays. */
@@ -78,6 +81,8 @@ const SEAT_Y = 0.445;
 const SOFT_SEAT_Y = 0.42;
 const BENCH_Y = 0.48;
 const MATTRESS_Y = 0.56;
+const BED_MATTRESS_SHARE = 0.55;
+const BED_DUVET_OVER = 0.23;
 
 const seat = (surfaceY: number, extra: Partial<KindPointDef> = {}): KindPointDef => ({
   use: 'seat',
@@ -143,8 +148,46 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
     seat(BENCH_Y, { v: -1, dv: 0.15, facing: 0, row: { pitch: 0.62, inset: 0.1 } }),
   ],
   'swing-set': [seat(0.5, { row: { pitch: 1.1, inset: 0.3 } })],
+  /*
+   * A terrace's deck-steps: three tiers rising away from the front, a row on
+   * each, staggered so nobody sits straight behind somebody.
+   */
+  'deck-steps': [
+    seat(0, {
+      v: -1,
+      dv: 0.65,
+      surfaceOfHeight: 1 / 3,
+      facing: 180,
+      row: { pitch: 1.75, inset: 0.3 },
+      clip: 'sit-step',
+    }),
+    seat(0, {
+      v: 0,
+      dv: -0.05,
+      surfaceOfHeight: 2 / 3,
+      facing: 180,
+      du: 0.2,
+      row: { pitch: 2.2, inset: 0.5 },
+      clip: 'sit-step',
+    }),
+    seat(0, {
+      v: 1,
+      dv: -0.75,
+      surfaceOfHeight: 1,
+      facing: 180,
+      du: 0.1,
+      row: { pitch: 2.6, inset: 1.2 },
+      clip: 'sit-step',
+    }),
+  ],
   /* Beds and loungers. */
-  bed: [lieAlong(MATTRESS_Y, 0.38)],
+  /* The duvet's top on the bed prop: the mattress at 0.55 of the height, 0.23 under it. */
+  bed: [{ ...lieAlong(BED_DUVET_OVER, 0.38), surfaceOfHeight: BED_MATTRESS_SHARE }],
+  /*
+   * A guest sits up on the middle of the cushion until the lie-down is
+   * fixed (`leisure/overnight.ts`), and lies along it after.
+   */
+  lounger: [seat(0.3), lieAlong(0.36, 0.35, 'lie-lounger')],
   'hospital-bed': [lieAlong(MATTRESS_Y, 0.3)],
   /* The couch runs along its width. A patient sits on the near edge to be seen. */
   'exam-bed': [
@@ -196,7 +239,6 @@ export const PROPOSED_POINTS: Readonly<Record<ProposedPiece, readonly KindPointD
     seat(0.35, { v: 1, dv: -0.3, facing: 180, row: { pitch: 0.8, inset: 0.3 } }),
   ],
 
-  lounger: [lieAlong(0.36, 0.35, 'lie-lounger')],
   daybed: [lieAlong(0.45, 0.4, 'lie-lounger'), seat(0.45, { v: 1, dv: -0.25 })],
   hammock: [lieAlong(0.6, 0.45, 'lie-lounger')],
 
@@ -267,6 +309,8 @@ export const KINDS_WITH_A_SEAT: readonly ObjectKind[] = [
   'wheelchair',
   'exam-stool',
   'exam-bed',
+  'lounger',
+  'deck-steps',
 ];
 
 export function pointsOfKind(kind: ObjectKind): readonly KindPointDef[] {

@@ -428,3 +428,15 @@ export function takeOffSetAt(seconds: number): TakeOffSet {
   if (last === undefined) throw new Error('The film has no sets.');
   return last;
 }
+
+/**
+ * How long each voiced take really runs, seconds, once Lane C has recorded
+ * it. A line's bubble is on screen for exactly its take; until a take is
+ * measured, the line's `maxSeconds` stands in.
+ */
+export const TAKE_OFF_TAKE_SECONDS: Readonly<Partial<Record<string, number>>> = {};
+
+/** Seconds a line is on screen: its recorded take, or its slot until there is one. */
+export function takeOffLineSeconds(line: TakeOffLine): number {
+  return TAKE_OFF_TAKE_SECONDS[line.id] ?? line.maxSeconds;
+}

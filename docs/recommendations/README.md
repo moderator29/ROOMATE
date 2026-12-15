@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1908 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1416 film, 492 later. Done 72, in progress 9, assigned 136, open 1683, parked 8.
+**1908 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1416 film, 492 later. Done 73, in progress 9, assigned 166, open 1652, parked 8.
 
 ## How to read an item
 
@@ -79,12 +79,12 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 250   | 204  | 46    | 2    | 1           | 70       | 177  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 0    | 0           | 1        | 90   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 18       | 47   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 22       | 109  | 1      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 250   | 204  | 46    | 2    | 1           | 71       | 176  | 0      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 20       | 45   | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 25       | 106  | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
-| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 0        | 74   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
@@ -95,20 +95,20 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
-| [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 1        | 64   | 0      |
+| [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 178   | 142  | 36    | 0    | 0           | 2        | 175  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 0           | 0        | 28   | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 178   | 142  | 36    | 0    | 0           | 6        | 171  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 0           | 1        | 27   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 2        | 73   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 1        | 19   | 1      |
-| [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 3        | 12   | 0      |
-| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 0        | 15   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 0        | 23   | 0      |
+| [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 4        | 11   | 0      |
+| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 1        | 14   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
 
 ## Waves after the clean-up

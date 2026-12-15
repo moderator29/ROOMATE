@@ -51,10 +51,11 @@ function metreUvs(g: BufferGeometry): BufferGeometry {
 }
 
 /** Pieces of structure, by slot, to be merged. */
-export class Structure {
-  private readonly parts = new Map<StructureSlot, BufferGeometry[]>();
+/** `S` names the materials: the airport's own slots unless a builder brings its own. */
+export class Structure<S extends string = StructureSlot> {
+  private readonly parts = new Map<S, BufferGeometry[]>();
 
-  add(slot: StructureSlot, g: BufferGeometry): this {
+  add(slot: S, g: BufferGeometry): this {
     const list = this.parts.get(slot) ?? [];
     list.push(g.index === null ? g : g.toNonIndexed());
     if (g.index !== null) g.dispose();
@@ -63,7 +64,7 @@ export class Structure {
   }
 
   /** A box by its centre and size, turned about y (radians) at its centre. */
-  box(slot: StructureSlot, centre: Vec3, size: Vec3, turn = 0): this {
+  box(slot: S, centre: Vec3, size: Vec3, turn = 0): this {
     const g = new BoxGeometry(size[0], size[1], size[2]);
     g.rotateY(turn);
     g.translate(centre[0], centre[1], centre[2]);
@@ -72,7 +73,7 @@ export class Structure {
 
   /** A box from one ground point to another, a width across and a height up from a base. */
   beam(
-    slot: StructureSlot,
+    slot: S,
     from: readonly [number, number],
     to: readonly [number, number],
     width: number,
@@ -93,7 +94,7 @@ export class Structure {
 
   /** An upright cylinder from a base. */
   cylinder(
-    slot: StructureSlot,
+    slot: S,
     centre: Vec3,
     radiusTop: number,
     radiusBottom: number,
@@ -110,7 +111,7 @@ export class Structure {
    * at a height and its crown a rise above them, a skin of a thickness.
    */
   vault(
-    slot: StructureSlot,
+    slot: S,
     x0: number,
     x1: number,
     z0: number,
@@ -158,8 +159,8 @@ export class Structure {
   }
 
   /** Every slot's pieces as one geometry each. */
-  build(): Map<StructureSlot, BufferGeometry> {
-    const out = new Map<StructureSlot, BufferGeometry>();
+  build(): Map<S, BufferGeometry> {
+    const out = new Map<S, BufferGeometry>();
     for (const [slot, list] of this.parts) {
       const merged = mergeGeometries(list, false);
       for (const g of list) g.dispose();

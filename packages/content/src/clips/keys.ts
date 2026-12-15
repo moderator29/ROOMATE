@@ -1216,6 +1216,68 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
       }),
     ],
   },
+
+  /* ---- Travel and the airfield (Lane D). */
+  /* Ground crew: the marshaller's come-ahead, both wands up and beckoning back over the head. */
+  marshal: {
+    seconds: 1.4,
+    loop: true,
+    keys: [0, 0.7, 1.4].map((t, i) =>
+      k(t, STAND, {
+        spine: { x: -2 },
+        lArm: { dir: i === 1 ? [0.35, 0.92, -0.18] : [0.5, 0.78, 0.38] },
+        lFore: { dir: i === 1 ? [-0.25, 0.75, -0.6] : [-0.1, 0.98, 0.15] },
+        rArm: { dir: i === 1 ? [-0.35, 0.92, -0.18] : [-0.5, 0.78, 0.38] },
+        rFore: { dir: i === 1 ? [0.25, 0.75, -0.6] : [0.1, 0.98, 0.15] },
+        head: { x: -6 },
+      }),
+    ),
+  },
+  /* Ground crew: a bag swung from the cart onto the belt, and back for the next. */
+  'load-bag': {
+    seconds: 2.4,
+    loop: true,
+    keys: [
+      k(0, STAND, {
+        spine: { x: 34, y: -24 },
+        at: [0, -0.06, 0],
+        lThigh: { x: -30 },
+        rThigh: { x: -30 },
+        lShin: { x: 40 },
+        rShin: { x: 40 },
+        lArm: { dir: [0.2, -0.9, 0.4] },
+        rArm: { dir: [-0.1, -0.9, 0.4] },
+        lFore: { dir: [-0.2, -0.85, 0.5] },
+        rFore: { dir: [0.2, -0.85, 0.5] },
+      }),
+      k(0.9, STAND, {
+        spine: { x: 6, y: 10 },
+        lArm: { dir: [0.25, -0.3, 0.92] },
+        rArm: { dir: [-0.25, -0.3, 0.92] },
+        lFore: { dir: [-0.3, 0.1, 0.95] },
+        rFore: { dir: [0.3, 0.1, 0.95] },
+      }),
+      k(1.3, STAND, {
+        spine: { x: 10, y: 40 },
+        lArm: { dir: [0.6, -0.1, 0.78] },
+        rArm: { dir: [0.1, -0.1, 0.99] },
+        lFore: { dir: [0.3, 0.1, 0.95] },
+        rFore: { dir: [0.6, 0.1, 0.78] },
+      }),
+      k(2.4, STAND, {
+        spine: { x: 34, y: -24 },
+        at: [0, -0.06, 0],
+        lThigh: { x: -30 },
+        rThigh: { x: -30 },
+        lShin: { x: 40 },
+        rShin: { x: 40 },
+        lArm: { dir: [0.2, -0.9, 0.4] },
+        rArm: { dir: [-0.1, -0.9, 0.4] },
+        lFore: { dir: [-0.2, -0.85, 0.5] },
+        rFore: { dir: [0.2, -0.85, 0.5] },
+      }),
+    ],
+  },
   ...ACTING_CLIP_DEFS,
 };
 
@@ -1266,6 +1328,7 @@ export const CLIP_FACES: Partial<
   ],
   'eye-roll': [{ at: 0, expression: 'frustrated' }],
   shiver: [{ at: 0, expression: 'sad' }],
+  marshal: [{ at: 0, expression: 'happy' }],
   ...ACTING_CLIP_FACES,
 };
 

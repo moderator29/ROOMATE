@@ -1,0 +1,807 @@
+/**
+ * Pitch film 2, "The City Never Sleeps" (`docs/pitch/THREE-FILMS.md`,
+ * `docs/pitch/VO-film2.md`): the shot list.
+ *
+ * The city as a living world from blue dusk to the small hours: an aerial
+ * into the snowy hero corner, the crew out of Number 14 with a plan, Market
+ * Row's stalls, Fairlight Square under its lights, Riverside Central and the
+ * train across town (the door gag, the seat-hog), the queue at the Deep End
+ * and the night inside it, and the walk home in the snow. Calm, beautiful
+ * moments, broken by raccoons. "Slow is smooth. Smooth is fast. But living
+ * with these raccoons is never smooth."
+ *
+ * Each shot is played on its own page (`tools/film/render-pitch2.ts`): the
+ * page is opened with the shot's query, the film waits until the world has
+ * loaded, then its clock is stepped a frame at a time. Every number a shot
+ * needs is here: the camera's keys, the scene's beats and marks, the film's
+ * own props and what the actors do beyond the beats (a lift onto a seat, a
+ * clip a beat has no word for, getting into a car).
+ *
+ * Station shots are played in the station's own frame (`rail/film.ts`,
+ * `rail.html`) and the club's in the hall's (`nightlife/deepEndHall.ts`,
+ * `nightlife.html?inside=deep-end`); the street's in the city's.
+ *
+ * Comedy library (`docs/founder/COMEDY-LIBRARY.md`): #124 the embarrassing
+ * dance and #112 the holiday photographer, the free sample, the door that
+ * will not wait and the bag that needs its own seat.
+ */
+
+import type { CharacterId } from '../characters.js';
+import type { CharacterClip } from '../clips/authored.js';
+import type { FilmKey } from '../city/film.js';
+import { MARKET_ROW_MARKET } from '../city/market.js';
+import { DEEP_END_FILM, DEEP_END_HALL } from '../nightlife/deepEndHall.js';
+import {
+  HERO_TRAIN_DOORS,
+  HERO_TRAIN_SEATS,
+  RAIL_FILM_SHOTS,
+  RAIL_FILM_SPOTS,
+  type RailShot,
+} from '../rail/film.js';
+import {
+  at,
+  catchCam,
+  does,
+  face,
+  go,
+  look,
+  pause,
+  say,
+  shout,
+  sting,
+  withPrev,
+} from '../comedy/beats.js';
+import type { SceneScriptDef } from '../comedy/script.js';
+import type { BitBeat, BitRole } from '../comedy/types.js';
+
+/** Which world a shot is played in. */
+export type Pitch2Stage = 'card' | 'street' | 'station' | 'airport' | 'quarter' | 'club' | 'play';
+
+/** A scene the film directs: the comedy library's beats on marks of its own. */
+export interface Pitch2Scene extends Pick<SceneScriptDef, 'cast' | 'marks' | 'entrances'> {
+  readonly roles: Readonly<Record<BitRole, CharacterId>>;
+  readonly beats: readonly BitBeat[];
+  /** Seconds into the shot the first beat plays. */
+  readonly fromS: number;
+}
+
+/** What an actor does beyond the beats, for a stretch of the shot. */
+export interface Pitch2Acting {
+  readonly who: CharacterId;
+  readonly fromS: number;
+  readonly toS: number;
+  /** A clip no beat names: asleep on the seats, dancing, a hug. */
+  readonly clip?: CharacterClip;
+  /** Metres off the floor: lying across the gate seats. */
+  readonly lift?: number;
+  /** Stood here instead of where the beats put them, facing in degrees (0 is +Z, 90 is +X). */
+  readonly at?: { readonly x: number; readonly z: number; readonly facingDeg: number };
+  /** Gone from sight: in the car. */
+  readonly hidden?: boolean;
+}
+
+export type Pitch2PropKind =
+  | 'check-case'
+  | 'case-open'
+  | 'dumbbell'
+  | 'burrito'
+  | 'scale-red'
+  | 'arch-alarm'
+  | 'flash'
+  | 'bag';
+
+/** One of the film's own props, shown for a stretch of the shot. */
+export interface Pitch2Prop {
+  readonly kind: Pitch2PropKind;
+  readonly fromS: number;
+  readonly toS: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw?: number;
+  readonly colour?: string;
+  /** Carried: in front of this actor's chest instead of at x, y, z. */
+  readonly heldBy?: CharacterId;
+}
+
+/** A thumb on the screen in a gameplay shot: where, and the stick's lean. */
+export interface Pitch2Touch {
+  readonly fromS: number;
+  readonly toS: number;
+  /** The stick's lean, -1 to 1: x right, y down the screen. */
+  readonly stick?: readonly [number, number];
+  /** A tap on a control, by test id. */
+  readonly tap?: string;
+}
+
+export interface Pitch2Shot {
+  readonly id: string;
+  readonly stage: Pitch2Stage;
+  readonly seconds: number;
+  /** Added to the page's query: the place, the hour, the season, the view. */
+  readonly query: string;
+  /** The page the shot is played on, under the client's root. */
+  readonly page: string;
+  readonly camera?: readonly FilmKey[];
+  readonly scene?: Pitch2Scene;
+  readonly acting?: readonly Pitch2Acting[];
+  readonly props?: readonly Pitch2Prop[];
+  /** No passer-by is drawn in here, metres: the stage the shot plays on. */
+  readonly keepOut?: {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minZ: number;
+    readonly maxZ: number;
+  };
+  /** A card's lines, top to bottom. */
+  readonly card?: readonly string[];
+  /** A gameplay shot's thumbs. */
+  readonly touches?: readonly Pitch2Touch[];
+}
+
+/** The five voiced raccoons, by the slots every scene uses. */
+const ROLES: Readonly<Record<BitRole, CharacterId>> = {
+  culprit: 'gymbro',
+  owner: 'nightowl',
+  witness: 'billpayer',
+  authority: 'boss',
+  bystander: 'freeloader',
+};
+
+/* ------------------------------------------------------------ the street */
+
+/** The south pavement of the Row outside Number 14 (`STREET_SCENE`), and its kerb. */
+const PAVE_Z = 18.75;
+const DOOR_X = -18.3;
+const DOOR_Z = 16.65;
+/** The hero corner's stage: no passer-by walks through the crew. */
+const HOME_STAGE = { minX: -30, maxX: 4, minZ: PAVE_Z - 3, maxZ: PAVE_Z + 4 } as const;
+
+const DEG = 180 / Math.PI;
+
+/** From the sky over the snowy city at blue dusk, down into the hero corner. */
+const CITY_AERIAL: Pitch2Shot = {
+  id: 'city-aerial',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 7,
+  query: 'debug=1&hour=17.4&season=winter',
+  camera: [
+    { t: 0, pos: [-70, 95, 125], look: [-22, 0, 10] },
+    { t: 3.5, pos: [-44, 38, 66], look: [-20, 4, 16] },
+    { t: 7, pos: [-27, 9, 33], look: [-18.5, 3, 17] },
+  ],
+};
+
+/** Out of Number 14 with a plan, from across the road. */
+const HERO_CORNER: Pitch2Shot = {
+  id: 'hero-corner',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 14,
+  query: 'debug=1&hour=17.5&season=winter',
+  keepOut: HOME_STAGE,
+  camera: [
+    { t: 0, pos: [-8, 1.3, 27.5], look: [-18, 1.4, 18] },
+    { t: 6, pos: [-12.5, 1.4, 24.5], look: [-18.4, 1.2, 18.2] },
+    { t: 10, pos: [-15.6, 1.35, 22.2], look: [-18.6, 1.1, 18.3] },
+    { t: 14, pos: [-16.2, 1.9, 23.6], look: [-19, 1.2, 18.2] },
+  ],
+  scene: {
+    fromS: 0.8,
+    roles: ROLES,
+    cast: [
+      { character: 'boss', start: { x: DOOR_X + 0.6, z: PAVE_Z - 0.6, facingDeg: 150 } },
+      { character: 'billpayer', start: { x: DOOR_X - 1.6, z: PAVE_Z + 0.1, facingDeg: 80 } },
+      { character: 'nightowl', start: { x: DOOR_X - 2.5, z: PAVE_Z - 0.2, facingDeg: 70 } },
+      { character: 'gymbro', start: { x: DOOR_X, z: DOOR_Z + 0.2, facingDeg: 0 } },
+      { character: 'freeloader', start: { x: DOOR_X + 1.9, z: PAVE_Z + 0.2, facingDeg: 250 } },
+    ],
+    marks: {
+      'room:door#gymbro': { x: DOOR_X, z: DOOR_Z + 0.2, facingDeg: 0 },
+    },
+    entrances: {
+      gymbro: { x: DOOR_X + 0.1, z: PAVE_Z - 0.3, facingDeg: 20 },
+    },
+    beats: [
+      { ...does('authority', 'phone-call'), ms: 2400 },
+      withPrev(say('authority', 'Plan. Market, train, club. Home by one.')),
+      { beat: 'enter', who: 'culprit', from: at.room('door'), ms: 1600 },
+      withPrev(face('culprit', 'smug')),
+      say('culprit', 'Home by one is a lie.'),
+      face('bystander', 'happy'),
+      say('bystander', 'Who is paying?'),
+      look('authority', 'witness'),
+      withPrev(look('culprit', 'witness')),
+      withPrev(look('owner', 'witness')),
+      withPrev(look('bystander', 'witness')),
+      pause(600),
+      face('witness', 'cross'),
+      say('witness', 'It is always me.'),
+    ],
+  },
+};
+
+/* ------------------------------------------------------------- the market */
+
+/** The coffee cart on Market Row: its stand in the city, from the hall's front. */
+const MARKET_HALL = { x: 43.9, z: 11.55 } as const;
+const CART = MARKET_ROW_MARKET.stalls[1].stand;
+const CART_X = MARKET_HALL.x + CART.x;
+const CART_Z = MARKET_HALL.z + CART.z;
+/** Where a customer stands at a stall: a pace out from its counter. */
+const SHOP_Z = CART_Z + 1.3;
+
+const MARKET: Pitch2Shot = {
+  id: 'market-row',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 16,
+  query: 'debug=1&hour=17.8&season=winter',
+  keepOut: { minX: CART_X - 10, maxX: CART_X + 12, minZ: CART_Z - 1, maxZ: CART_Z + 4 },
+  camera: [
+    { t: 0, pos: [CART_X + 9, 2.6, SHOP_Z + 5.5], look: [CART_X, 1.2, CART_Z] },
+    { t: 6, pos: [CART_X + 4.2, 1.6, SHOP_Z + 3.4], look: [CART_X - 0.3, 1.1, CART_Z] },
+    { t: 11, pos: [CART_X + 1.6, 1.4, SHOP_Z + 2.4], look: [CART_X - 0.8, 1.1, SHOP_Z] },
+    { t: 16, pos: [CART_X - 3.5, 2.2, SHOP_Z + 4.5], look: [CART_X + 3, 1.0, SHOP_Z] },
+  ],
+  scene: {
+    fromS: 0.6,
+    roles: ROLES,
+    cast: [
+      { character: 'freeloader', start: { x: CART_X, z: SHOP_Z, facingDeg: 180 } },
+      { character: 'nightowl', start: { x: CART_X - 1.0, z: SHOP_Z + 0.3, facingDeg: 150 } },
+      { character: 'billpayer', start: { x: CART_X + 1.1, z: SHOP_Z + 0.4, facingDeg: 210 } },
+      { character: 'gymbro', start: { x: CART_X + 2.3, z: SHOP_Z + 0.2, facingDeg: 240 } },
+      { character: 'boss', start: { x: CART_X + 3.3, z: SHOP_Z + 0.6, facingDeg: 260 } },
+    ],
+    marks: {
+      'room:on#boss': { x: CART_X - 6, z: SHOP_Z + 0.6, facingDeg: 270 },
+      'room:on#gymbro': { x: CART_X - 5.2, z: SHOP_Z + 0.1, facingDeg: 270 },
+    },
+    entrances: {},
+    beats: [
+      face('bystander', 'happy'),
+      say('bystander', 'Is this a free sample?'),
+      { ...does('bystander', 'chew'), ms: 1800 },
+      withPrev(face('bystander', 'chewing')),
+      look('owner', 'bystander'),
+      withPrev(face('owner', 'wide')),
+      say('owner', 'That is a whole coffee.'),
+      look('witness', 'bystander'),
+      { ...does('witness', 'facepalm'), ms: 1200 },
+      say('witness', 'Put it on my tab. Like everything.'),
+      { ...does('authority', 'tap-foot'), ms: 1200 },
+      shout('authority', 'Keep moving. The train is at eight.'),
+      { ...go('authority', at.room('on')), ms: 2600 },
+      withPrev({ ...go('culprit', at.room('on')), ms: 2600 }),
+    ],
+  },
+  acting: [{ who: 'billpayer', fromS: 9.5, toS: 11.5, clip: 'hand-over' }],
+};
+
+/* ------------------------------------------------------------- the square */
+
+/** Fairlight Square's north edge, across the road from the Deep End. */
+const SQ = { x: -82, z: -9 } as const;
+
+const SQUARE: Pitch2Shot = {
+  id: 'square',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 12,
+  query: 'debug=1&hour=18.4&season=winter',
+  keepOut: { minX: SQ.x - 8, maxX: SQ.x + 8, minZ: SQ.z - 4, maxZ: SQ.z + 5 },
+  camera: [
+    { t: 0, pos: [SQ.x - 14, 7, SQ.z + 16], look: [SQ.x, 1.5, SQ.z] },
+    { t: 6, pos: [SQ.x - 5, 2.2, SQ.z + 6.5], look: [SQ.x, 1.2, SQ.z] },
+    { t: 12, pos: [SQ.x - 2, 1.6, SQ.z + 4.2], look: [SQ.x + 2, 1.1, SQ.z - 1] },
+  ],
+  scene: {
+    fromS: 0.6,
+    roles: ROLES,
+    cast: [
+      { character: 'nightowl', start: { x: SQ.x, z: SQ.z, facingDeg: 160 } },
+      { character: 'boss', start: { x: SQ.x + 1.3, z: SQ.z + 0.5, facingDeg: 200 } },
+      { character: 'billpayer', start: { x: SQ.x - 1.2, z: SQ.z + 0.6, facingDeg: 140 } },
+      { character: 'gymbro', start: { x: SQ.x + 2.4, z: SQ.z - 0.4, facingDeg: 230 } },
+      { character: 'freeloader', start: { x: SQ.x - 2.2, z: SQ.z - 0.2, facingDeg: 110 } },
+    ],
+    marks: {
+      'room:run#boss': { x: SQ.x + 9, z: SQ.z + 1, facingDeg: 90 },
+      'room:run#billpayer': { x: SQ.x + 8.5, z: SQ.z + 2, facingDeg: 90 },
+      'room:run#gymbro': { x: SQ.x + 10, z: SQ.z + 0.5, facingDeg: 90 },
+      'room:run#nightowl': { x: SQ.x + 8, z: SQ.z + 1.4, facingDeg: 90 },
+      'room:run#freeloader': { x: SQ.x + 7.6, z: SQ.z + 0.2, facingDeg: 90 },
+    },
+    entrances: {},
+    beats: [
+      face('owner', 'happy'),
+      say('owner', 'Night time. Finally. My hours.'),
+      { ...does('owner', 'stretch'), ms: 1400 },
+      { ...does('authority', 'phone-call'), ms: 1400 },
+      face('authority', 'shock'),
+      shout('authority', 'Train in four minutes. Run!'),
+      { ...go('authority', at.room('run'), 'run'), ms: 2400 },
+      withPrev({ ...go('witness', at.room('run'), 'run'), ms: 2500 }),
+      withPrev({ ...go('culprit', at.room('run'), 'run'), ms: 2200 }),
+      withPrev({ ...go('owner', at.room('run'), 'run'), ms: 2700 }),
+      withPrev({ ...go('bystander', at.room('run'), 'run'), ms: 2900 }),
+    ],
+  },
+};
+
+/* ----------------------------------------------------- station and train */
+
+/** A framed rail move (`RAIL_FILM_SHOTS`) as the film's camera keys, from `t0`. */
+function railKeys(move: RailShot, t0 = 0, seconds = move.seconds): readonly FilmKey[] {
+  return [
+    { t: t0, pos: move.from.eye, look: move.from.at },
+    { t: t0 + seconds, pos: move.to.eye, look: move.to.at },
+  ];
+}
+
+/** Riverside Central in the evening, a Moss Line train calling at platform 3. */
+const STATION_QUERY = 'view=platform&panel=off&hour=19&minute=12';
+
+/** Car 1, door 1: where the door gag plays; and car 1's first bench, for the seat-hog. */
+const HERO_DOOR = HERO_TRAIN_DOORS.find((d) => d.car === 1 && d.door === 1);
+const DOOR_WAIT = HERO_DOOR?.wait ?? [0, 0, 0];
+const DOOR_IN = HERO_DOOR?.inside ?? [0, 0, 0];
+const BENCH = HERO_TRAIN_SEATS.filter((s) => s.car === 1 && s.bench === 1 && s.side === 'far');
+const seatAt = (i: number): { x: number; z: number; facingDeg: number } => {
+  const seat = BENCH[Math.min(i, BENCH.length - 1)];
+  return {
+    x: seat?.at[0] ?? 0,
+    z: seat?.at[2] ?? 0,
+    facingDeg: (seat?.facing ?? 0) * DEG,
+  };
+};
+const spot = (s: {
+  readonly at: readonly [number, number, number];
+  readonly facing: number;
+}): { x: number; z: number; facingDeg: number } => ({
+  x: s.at[0],
+  z: s.at[2],
+  facingDeg: s.facing * DEG,
+});
+const QUEUE = RAIL_FILM_SPOTS.machineQueue;
+
+const STATION_AERIAL: Pitch2Shot = {
+  id: 'station-aerial',
+  stage: 'station',
+  page: 'rail.html',
+  seconds: RAIL_FILM_SHOTS.aerial.seconds,
+  query: STATION_QUERY,
+  camera: railKeys(RAIL_FILM_SHOTS.aerial),
+};
+
+/** The ticket machine: one raccoon pays for five, one walks through the wide gate. */
+const STATION_HALL: Pitch2Shot = {
+  id: 'station-hall',
+  stage: 'station',
+  page: 'rail.html',
+  seconds: 10,
+  query: STATION_QUERY,
+  camera: [...railKeys(RAIL_FILM_SHOTS.hall, 0, 5), ...railKeys(RAIL_FILM_SHOTS.gates, 5.5, 4.5)],
+  scene: {
+    fromS: 0.4,
+    roles: ROLES,
+    cast: [
+      { character: 'billpayer', start: spot(QUEUE[0]) },
+      { character: 'boss', start: spot(QUEUE[1]) },
+      { character: 'freeloader', start: spot(QUEUE[2]) },
+      { character: 'gymbro', start: spot(RAIL_FILM_SPOTS.hallEntrance) },
+      {
+        character: 'nightowl',
+        start: { ...spot(RAIL_FILM_SPOTS.hallEntrance), x: RAIL_FILM_SPOTS.hallEntrance.at[0] + 1 },
+      },
+    ],
+    marks: {
+      'room:gate#freeloader': spot(RAIL_FILM_SPOTS.gateOut),
+    },
+    entrances: {},
+    beats: [
+      say('witness', 'Five singles, please.'),
+      withPrev(face('witness', 'cross')),
+      say('bystander', 'Make it four. I know a way.'),
+      withPrev(face('bystander', 'smug')),
+      { ...go('bystander', at.room('gate'), 'sneak'), ms: 3200 },
+      look('authority', 'bystander'),
+      withPrev(face('authority', 'wide')),
+      say('authority', 'That is the staff gate.'),
+    ],
+  },
+};
+
+/** The doors chime, everybody is in but one, and his bag is in without him. */
+const TRAIN_DOOR: Pitch2Shot = {
+  id: 'train-door',
+  stage: 'station',
+  page: 'rail.html',
+  seconds: 10,
+  query: STATION_QUERY,
+  camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 6)],
+  scene: {
+    fromS: 4.2,
+    roles: ROLES,
+    cast: [
+      { character: 'gymbro', start: { x: DOOR_WAIT[0], z: DOOR_WAIT[2], facingDeg: 0 } },
+      { character: 'boss', start: { x: DOOR_WAIT[0] + 0.8, z: DOOR_WAIT[2] - 0.3, facingDeg: 0 } },
+      {
+        character: 'billpayer',
+        start: { x: DOOR_WAIT[0] - 0.8, z: DOOR_WAIT[2] - 0.2, facingDeg: 0 },
+      },
+      {
+        character: 'nightowl',
+        start: { x: DOOR_WAIT[0] + 1.5, z: DOOR_WAIT[2] - 0.6, facingDeg: 0 },
+      },
+      {
+        character: 'freeloader',
+        start: { x: DOOR_WAIT[0] - 1.5, z: DOOR_WAIT[2] - 0.5, facingDeg: 0 },
+      },
+    ],
+    marks: {
+      'room:in#boss': { x: DOOR_IN[0] + 0.5, z: DOOR_IN[2], facingDeg: 180 },
+      'room:in#billpayer': { x: DOOR_IN[0] - 0.5, z: DOOR_IN[2], facingDeg: 180 },
+      'room:in#nightowl': { x: DOOR_IN[0] + 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 },
+      'room:in#freeloader': { x: DOOR_IN[0] - 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 },
+    },
+    entrances: {},
+    beats: [
+      shout('authority', 'Doors are closing. In!'),
+      { ...go('authority', at.room('in'), 'run'), ms: 1300 },
+      withPrev({ ...go('witness', at.room('in'), 'run'), ms: 1400 }),
+      withPrev({ ...go('owner', at.room('in'), 'run'), ms: 1500 }),
+      withPrev({ ...go('bystander', at.room('in'), 'run'), ms: 1600 }),
+      face('culprit', 'smug'),
+      say('culprit', 'I am in. Mostly.'),
+      look('witness', 'culprit'),
+      withPrev(face('witness', 'wide')),
+      say('witness', 'Your bag is in. You are not.'),
+      sting('trombone'),
+    ],
+  },
+  acting: [{ who: 'gymbro', fromS: 6.5, toS: 10, clip: 'push' }],
+  props: [
+    {
+      kind: 'bag',
+      fromS: 0,
+      toS: 10,
+      x: DOOR_IN[0],
+      y: 0,
+      z: DOOR_IN[2] + 0.3,
+      yaw: 0.2,
+      colour: '#2f4a5c',
+    },
+  ],
+};
+
+/** Across town: the bag that needs its own seat, and a nap against the window. */
+const TRAIN_SEAT: Pitch2Shot = {
+  id: 'train-seat',
+  stage: 'station',
+  page: 'rail.html',
+  seconds: 10,
+  query: 'view=interior&panel=off&hour=19&minute=12',
+  camera: [
+    ...railKeys(RAIL_FILM_SHOTS.interior, 0, 6),
+    ...railKeys(RAIL_FILM_SHOTS.window, 6.3, 3.7),
+  ],
+  scene: {
+    fromS: 0.5,
+    roles: ROLES,
+    cast: [
+      { character: 'gymbro', start: seatAt(0) },
+      { character: 'nightowl', start: seatAt(3) },
+      { character: 'billpayer', start: { x: seatAt(1).x, z: seatAt(1).z - 0.9, facingDeg: 0 } },
+      { character: 'boss', start: { x: seatAt(2).x + 0.4, z: seatAt(2).z - 1.0, facingDeg: 300 } },
+      {
+        character: 'freeloader',
+        start: { x: seatAt(1).x - 1.4, z: seatAt(1).z - 1.1, facingDeg: 60 },
+      },
+    ],
+    marks: {},
+    entrances: {},
+    beats: [
+      say('witness', 'Is this seat free?'),
+      look('culprit', 'witness'),
+      withPrev(face('culprit', 'smug')),
+      say('culprit', 'It is taken. Leg day. The bag needs a rest.'),
+      face('witness', 'cross'),
+      { ...does('witness', 'facepalm'), ms: 1200 },
+      face('owner', 'sleepy'),
+      say('owner', 'Wake me at the club.', 'whisper'),
+    ],
+  },
+  acting: [
+    { who: 'gymbro', fromS: 0, toS: 10, clip: 'seated' },
+    { who: 'nightowl', fromS: 0, toS: 10, clip: 'seated' },
+  ],
+  props: [
+    {
+      kind: 'bag',
+      fromS: 0,
+      toS: 10,
+      x: seatAt(1).x,
+      y: 0.46,
+      z: seatAt(1).z,
+      yaw: 0.1,
+      colour: '#2f4a5c',
+    },
+  ],
+};
+
+/* --------------------------------------------------------- the night out */
+
+/** The Deep End's door on its lot across the north street from the square. */
+const CLUB_DOOR = { x: -88.6, z: -35.35 } as const;
+const CLUB_PAVE_Z = CLUB_DOOR.z + 2.4;
+
+const CLUB_STREET: Pitch2Shot = {
+  id: 'club-street',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 13,
+  query: 'debug=1&hour=21.5&season=winter',
+  keepOut: {
+    minX: CLUB_DOOR.x - 6,
+    maxX: CLUB_DOOR.x + 10,
+    minZ: CLUB_DOOR.z,
+    maxZ: CLUB_PAVE_Z + 3,
+  },
+  camera: [
+    { t: 0, pos: [CLUB_DOOR.x + 9, 4.5, CLUB_DOOR.z + 12], look: [CLUB_DOOR.x, 2.4, CLUB_DOOR.z] },
+    { t: 6, pos: [CLUB_DOOR.x + 5, 1.7, CLUB_PAVE_Z + 4], look: [CLUB_DOOR.x, 1.5, CLUB_DOOR.z] },
+    {
+      t: 13,
+      pos: [CLUB_DOOR.x + 2.2, 1.4, CLUB_PAVE_Z + 2.4],
+      look: [CLUB_DOOR.x - 0.4, 1.2, CLUB_PAVE_Z],
+    },
+  ],
+  scene: {
+    fromS: 0.5,
+    roles: ROLES,
+    cast: [
+      { character: 'boss', start: { x: CLUB_DOOR.x + 6, z: CLUB_PAVE_Z, facingDeg: 270 } },
+      {
+        character: 'billpayer',
+        start: { x: CLUB_DOOR.x + 7, z: CLUB_PAVE_Z + 0.5, facingDeg: 270 },
+      },
+      {
+        character: 'gymbro',
+        start: { x: CLUB_DOOR.x + 7.6, z: CLUB_PAVE_Z - 0.3, facingDeg: 270 },
+      },
+      {
+        character: 'nightowl',
+        start: { x: CLUB_DOOR.x + 8.4, z: CLUB_PAVE_Z + 0.3, facingDeg: 270 },
+      },
+      { character: 'freeloader', start: { x: CLUB_DOOR.x + 9.2, z: CLUB_PAVE_Z, facingDeg: 270 } },
+    ],
+    marks: {
+      'room:rope#boss': { x: CLUB_DOOR.x + 0.8, z: CLUB_PAVE_Z - 0.2, facingDeg: 270 },
+      'room:rope#billpayer': { x: CLUB_DOOR.x + 1.8, z: CLUB_PAVE_Z + 0.4, facingDeg: 270 },
+      'room:rope#freeloader': { x: CLUB_DOOR.x + 2.6, z: CLUB_PAVE_Z - 0.1, facingDeg: 270 },
+    },
+    entrances: {},
+    beats: [
+      { ...go('authority', at.room('rope')), ms: 3200 },
+      withPrev({ ...go('witness', at.room('rope')), ms: 3400 }),
+      withPrev({ ...go('bystander', at.room('rope')), ms: 3600 }),
+      face('authority', 'smug'),
+      say('authority', 'We are on the list.'),
+      say('witness', 'There is no list.'),
+      say('authority', 'There is always a list.'),
+      face('bystander', 'happy'),
+      say('bystander', 'I am the plus-one.'),
+      look('witness', 'bystander'),
+      say('witness', 'Plus one of who?'),
+      say('bystander', 'Yes.'),
+    ],
+  },
+};
+
+/** Inside the Deep End: the dance-off at the pool's edge, the bar, the group photo. */
+const DECK = DEEP_END_FILM.deckSpot;
+const BAR_Z = DEEP_END_HALL.bar.z + 1;
+
+const CLUB_INSIDE: Pitch2Shot = {
+  id: 'club-inside',
+  stage: 'club',
+  page: 'nightlife.html',
+  seconds: 20,
+  query: 'inside=deep-end&panel=off',
+  camera: [
+    { t: 0, pos: DEEP_END_FILM.wide.pos, look: DEEP_END_FILM.wide.look },
+    { t: 6, pos: [DECK.x - 2.6, 1.6, DECK.z + 4.2], look: [DECK.x + 0.5, 1.0, DECK.z] },
+    { t: 11, pos: DEEP_END_FILM.bar.pos, look: DEEP_END_FILM.bar.look },
+    { t: 14, pos: [DECK.x - 0.4, 1.4, DECK.z + 3.4], look: [DECK.x + 0.2, 1.05, DECK.z + 0.6] },
+    { t: 20, pos: [DECK.x - 3.4, 2.4, DECK.z + 6.2], look: [DECK.x + 1, 1.1, DECK.z] },
+  ],
+  scene: {
+    fromS: 0.4,
+    roles: ROLES,
+    cast: [
+      { character: 'gymbro', start: { x: DECK.x + 1.4, z: DECK.z + 0.4, facingDeg: 300 } },
+      { character: 'nightowl', start: { x: DECK.x - 0.2, z: DECK.z + 0.6, facingDeg: 70 } },
+      { character: 'freeloader', start: { x: DECK.x + 0.6, z: DECK.z + 1.6, facingDeg: 200 } },
+      { character: 'billpayer', start: { x: -4.2, z: BAR_Z, facingDeg: 180 } },
+      { character: 'boss', start: { x: DECK.x - 1.4, z: DECK.z + 1.8, facingDeg: 120 } },
+    ],
+    marks: {
+      'room:selfie#boss': { x: DECK.x + 0.2, z: DECK.z + 2.6, facingDeg: 180 },
+      'room:selfie#billpayer': { x: DECK.x - 0.5, z: DECK.z + 1.8, facingDeg: 0 },
+      'room:selfie#nightowl': { x: DECK.x + 0.9, z: DECK.z + 1.7, facingDeg: 0 },
+      'room:selfie#freeloader': { x: DECK.x + 0.2, z: DECK.z + 1.4, facingDeg: 0 },
+      'room:selfie#gymbro': { x: DECK.x + 1.6, z: DECK.z + 1.9, facingDeg: 330 },
+    },
+    entrances: {},
+    beats: [
+      face('culprit', 'happy'),
+      say('culprit', 'Dance-off. Winner never pays rent.', 'sing'),
+      face('owner', 'smug'),
+      say('owner', 'You cannot beat a raccoon at night.'),
+      pause(1800),
+      say('witness', 'Five waters. And a receipt.'),
+      withPrev(face('witness', 'cross')),
+      shout('authority', 'Group photo! Everybody in!'),
+      { ...go('authority', at.room('selfie')), ms: 1200 },
+      withPrev({ ...go('witness', at.room('selfie')), ms: 1600 }),
+      withPrev({ ...go('owner', at.room('selfie')), ms: 1200 }),
+      withPrev({ ...go('bystander', at.room('selfie')), ms: 1200 }),
+      withPrev({ ...go('culprit', at.room('selfie')), ms: 1200 }),
+      { ...does('authority', 'film'), ms: 2400 },
+      withPrev(say('authority', 'Everybody say rent!')),
+      sting('reveal'),
+      withPrev(face('witness', 'happy')),
+      withPrev(face('owner', 'happy')),
+      catchCam('authority'),
+      withPrev(face('authority', 'cross')),
+      say('authority', 'Again. Without the dance.'),
+      say('culprit', 'That was without the dance.'),
+    ],
+  },
+  acting: [
+    { who: 'gymbro', fromS: 0.4, toS: 9.5, clip: 'dance-party' },
+    { who: 'nightowl', fromS: 3.2, toS: 9.5, clip: 'dance-groove' },
+    { who: 'freeloader', fromS: 0.4, toS: 9.5, clip: 'cheer' },
+    { who: 'billpayer', fromS: 0.4, toS: 9.5, clip: 'receive' },
+  ],
+  props: [{ kind: 'flash', fromS: 15.4, toS: 15.7, x: DECK.x + 0.2, y: 1.5, z: DECK.z + 2.4 }],
+};
+
+/* ------------------------------------------------------------- home again */
+
+const WALK_HOME: Pitch2Shot = {
+  id: 'walk-home',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 15,
+  query: 'debug=1&hour=0.9&season=winter',
+  keepOut: HOME_STAGE,
+  camera: [
+    { t: 0, pos: [-12.5, 1.5, 22.6], look: [-17.2, 1.0, 18.6] },
+    { t: 7, pos: [-15.4, 1.25, 21.6], look: [-18.3, 1.0, 18.2] },
+    { t: 11, pos: [-16.6, 1.35, 21.2], look: [-18.3, 1.05, 18.0] },
+    { t: 15, pos: [-14.0, 6.5, 27.0], look: [-18.3, 4.2, 16.0] },
+  ],
+  scene: {
+    fromS: 0.3,
+    roles: ROLES,
+    cast: [
+      { character: 'boss', start: { x: -10.6, z: PAVE_Z - 0.2, facingDeg: 270 } },
+      { character: 'billpayer', start: { x: -10.0, z: PAVE_Z + 0.5, facingDeg: 270 } },
+      { character: 'gymbro', start: { x: -9.4, z: PAVE_Z - 0.1, facingDeg: 270 } },
+      { character: 'nightowl', start: { x: -8.8, z: PAVE_Z + 0.4, facingDeg: 270 } },
+      { character: 'freeloader', start: { x: -8.0, z: PAVE_Z, facingDeg: 270 } },
+    ],
+    marks: {
+      'room:home#boss': { x: DOOR_X + 0.4, z: PAVE_Z - 0.8, facingDeg: 160 },
+      'room:home#billpayer': { x: DOOR_X - 0.5, z: PAVE_Z - 0.2, facingDeg: 120 },
+      'room:home#gymbro': { x: DOOR_X + 1.2, z: PAVE_Z - 0.1, facingDeg: 230 },
+      'room:home#nightowl': { x: DOOR_X - 1.1, z: PAVE_Z + 0.4, facingDeg: 100 },
+      'room:home#freeloader': { x: DOOR_X + 0.6, z: PAVE_Z + 0.6, facingDeg: 200 },
+    },
+    entrances: {},
+    beats: [
+      { ...go('authority', at.room('home')), ms: 6200 },
+      withPrev({ ...go('witness', at.room('home')), ms: 6400 }),
+      withPrev({ ...go('culprit', at.room('home')), ms: 6000 }),
+      withPrev({ ...go('owner', at.room('home')), ms: 6600 }),
+      withPrev({ ...go('bystander', at.room('home')), ms: 6800 }),
+      withPrev(face('witness', 'sleepy')),
+      withPrev(face('authority', 'sleepy')),
+      say('authority', 'Home by one. As planned.'),
+      face('culprit', 'smug'),
+      say('culprit', 'It is four.'),
+      pause(500),
+      face('bystander', 'happy'),
+      say('bystander', 'Same time tomorrow?'),
+      look('authority', 'bystander'),
+      withPrev(look('culprit', 'bystander')),
+      withPrev(look('witness', 'bystander')),
+      withPrev(look('owner', 'bystander')),
+      pause(700),
+      { ...does('authority', 'slow-clap'), ms: 1600 },
+    ],
+  },
+  acting: [
+    { who: 'boss', fromS: 12.4, toS: 15, clip: 'hug' },
+    { who: 'billpayer', fromS: 12.4, toS: 15, clip: 'hug' },
+    { who: 'gymbro', fromS: 12.4, toS: 15, clip: 'hug' },
+    { who: 'nightowl', fromS: 12.4, toS: 15, clip: 'hug' },
+    { who: 'freeloader', fromS: 12.4, toS: 15, clip: 'hug' },
+  ],
+};
+
+/* ---------------------------------------------------- cards and gameplay */
+
+const MOTTO = [
+  'Slow is smooth. Smooth is fast.',
+  'But living with these raccoons is never smooth.',
+] as const;
+
+const OPEN_CARD: Pitch2Shot = {
+  id: 'card-open',
+  stage: 'card',
+  page: 'film2-card.html',
+  seconds: 6,
+  query: 'card=open',
+  card: MOTTO,
+};
+
+const CLOSE_CARD: Pitch2Shot = {
+  id: 'card-close',
+  stage: 'card',
+  page: 'film2-card.html',
+  seconds: 6,
+  query: 'card=close',
+  card: ['ROOMATE', 'Life in the Trenches', MOTTO[1]],
+};
+
+/** The player on the snowy pavement after the club, with the HUD and a thumb on the stick. */
+const PLAY_STREET: Pitch2Shot = {
+  id: 'play-street',
+  stage: 'play',
+  page: 'index.html',
+  seconds: 8,
+  query: 'debug=1&hour=23&season=winter',
+  touches: [
+    { fromS: 0.6, toS: 5.0, stick: [-0.95, -0.1] },
+    { fromS: 5.0, toS: 7.4, stick: [-0.6, -0.75] },
+  ],
+};
+
+/** The film in order. */
+export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
+  OPEN_CARD,
+  CITY_AERIAL,
+  HERO_CORNER,
+  MARKET,
+  SQUARE,
+  STATION_AERIAL,
+  STATION_HALL,
+  TRAIN_DOOR,
+  TRAIN_SEAT,
+  CLUB_STREET,
+  CLUB_INSIDE,
+  PLAY_STREET,
+  WALK_HOME,
+  CLOSE_CARD,
+];
+
+export const PITCH2_FPS = 30;
+
+export function pitch2Shot(id: string): Pitch2Shot | undefined {
+  return PITCH2_SHOTS.find((shot) => shot.id === id);
+}
+
+/** Where each shot starts in the whole film, seconds. */
+export function pitch2Starts(): readonly { readonly id: string; readonly fromS: number }[] {
+  let t = 0;
+  return PITCH2_SHOTS.map((shot) => {
+    const from = t;
+    t += shot.seconds;
+    return { id: shot.id, fromS: from };
+  });
+}

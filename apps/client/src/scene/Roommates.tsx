@@ -12,20 +12,50 @@
  * being moved there outright: the same rule the networked players follow.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { CharacterId } from '@roomate/content';
+import { LATE_HOME, type CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
+import { usePlayerFirst } from '../perf/playerFirst.ts';
+
+/**
+ * True once a late roommate may come home: the player's raccoon is in, the
+ * page has had an idle moment, and `LATE_HOME.afterSeconds` have passed.
+ * Until then nothing of hers is asked for, so her model is not first-load.
+ */
+function useHomeLate(late: boolean): boolean {
+  const playerIn = usePlayerFirst();
+  const [home, setHome] = useState(!late);
+  useEffect(() => {
+    if (home || !playerIn) return;
+    let timer = 0;
+    const wait = (): void => {
+      timer = window.setTimeout(() => setHome(true), LATE_HOME.afterSeconds * 1000);
+    };
+    /* Safari has no idle callback: a zero timeout still waits for this frame to finish. */
+    const idle = typeof window.requestIdleCallback === 'function';
+    const ask = idle
+      ? window.requestIdleCallback(wait, { timeout: 2000 })
+      : window.setTimeout(wait, 0);
+    return () => {
+      if (idle) window.cancelIdleCallback(ask);
+      else window.clearTimeout(ask);
+      window.clearTimeout(timer);
+    };
+  }, [home, playerIn]);
+  return home;
+}
 
 function Roommate({
   characterId,
 }: {
   readonly characterId: CharacterId;
 }): React.JSX.Element | null {
+  const home = useHomeLate(LATE_HOME.ids.includes(characterId));
   // Seeded from the agent's first published position, so he is never born at
   // the origin and slid across the floor into the room on his first frame.
   const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
@@ -63,12 +93,14 @@ function Roommate({
     // front of it. The rig eases him onto it; nothing here moves him there.
     here.rest = agent.rest;
     here.gesture = agent.gesture;
+    /* Startled by what was just done to him, or caught by his own mess: the moment's face. */
+    here.expression = agent.expression;
     /* He listens: looks at whoever talks, jumps at a shout, nods; his mouth moves with his voice. */
     FLAT_CAST.act(characterId, here, nowSeconds());
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
-  if (!seed) return null;
+  if (!seed || !home) return null;
   return <CharacterRig characterId={characterId} motion={motion} />;
 }
 

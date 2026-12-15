@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK, FLAT_3B, NEEDS } from '@roomate/content';
+import { CLOCK, FLAT_3B, NEEDS, ROOMMATES } from '@roomate/content';
 import { createClock, clockHour, tickClock, type SimClock } from '../clock/clock.js';
 import { createHousehold } from '../economy/household.js';
 import type { HouseholdState } from '../interact/interact.js';
@@ -7,7 +7,7 @@ import { createRng, seedFromString } from '../core/rng.js';
 import { findInteraction } from '../interact/catalogue.js';
 import { restCapacity } from '../interact/rest.js';
 import { buildObstacles } from '../world/obstacles.js';
-import { addMess, createAgents, stepAgents, type AgentsState } from './agents.js';
+import { addMess, createAgents, flatCast, stepAgents, type AgentsState } from './agents.js';
 import type { AgentLine } from './types.js';
 
 /** One sim minute a step, which is what a coarse server tick would do. */
@@ -161,10 +161,10 @@ function hashOf(run: Run): number {
 }
 
 describe('the flat runs without the player', () => {
-  it('has all three roommates doing things, in different places', () => {
+  it('has all four roommates doing things, in different places', () => {
     const run = live();
     const spots = run.state.agents.map((a) => `${Math.round(a.mover.x)},${Math.round(a.mover.z)}`);
-    expect(run.state.agents).toHaveLength(3);
+    expect(run.state.agents).toHaveLength(4);
     expect(new Set(spots).size).toBeGreaterThan(1);
     expect(run.speech.length).toBeGreaterThan(3);
     // They went somewhere: a raccoon standing on its spawn point all day is
@@ -340,18 +340,49 @@ describe('determinism', () => {
 describe('the slot the player has taken', () => {
   it('simulates the whole cast when nobody is playing one of them', () => {
     const state = createAgents(FLAT_3B, createRng(7));
-    expect(state.agents.map((a) => a.id).sort()).toEqual(['billpayer', 'boss', 'freeloader']);
+    expect(state.agents.map((a) => a.id).sort()).toEqual([
+      'billpayer',
+      'boss',
+      'bosslady',
+      'freeloader',
+    ]);
   });
 
   it('leaves out the roommate the player drives', () => {
     const state = createAgents(FLAT_3B, createRng(7), 'boss');
     expect(state.agents.map((a) => a.id)).not.toContain('boss');
-    expect(state.agents).toHaveLength(2);
+    expect(state.agents).toHaveLength(3);
   });
 
   it('still stands everyone left on a spawn point of their own', () => {
     const state = createAgents(FLAT_3B, createRng(7), 'freeloader');
     const places = state.agents.map((a) => `${String(a.mover.x)},${String(a.mover.z)}`);
     expect(new Set(places).size).toBe(places.length);
+  });
+});
+
+describe('flatCast: who makes way when the flat is full', () => {
+  it('keeps every roommate when nobody has moved in', () => {
+    expect(flatCast(4, 1).map((mate) => mate.id)).toEqual(ROOMMATES.map((mate) => mate.id));
+  });
+
+  it('lets a roommate the player is take his own place, and nobody else leaves', () => {
+    const cast = flatCast(4, 1, 'boss').map((mate) => mate.id);
+    expect(cast).toEqual(ROOMMATES.filter((mate) => mate.id !== 'boss').map((mate) => mate.id));
+  });
+
+  it('sends exactly one roommate away for a player from outside, the same one for the same seed', () => {
+    const cast = flatCast(4, 77, 'nightowl');
+    expect(cast).toHaveLength(ROOMMATES.length - 1);
+    expect(flatCast(4, 77, 'nightowl')).toEqual(cast);
+  });
+
+  it('over many joins, sends each roommate away at least once', () => {
+    const away = new Set<string>();
+    for (let seed = 1; seed <= 64; seed += 1) {
+      const kept = flatCast(4, seed, 'nightowl').map((mate) => mate.id);
+      for (const mate of ROOMMATES) if (!kept.includes(mate.id)) away.add(mate.id);
+    }
+    expect([...away].sort()).toEqual(ROOMMATES.map((mate) => mate.id).sort());
   });
 });

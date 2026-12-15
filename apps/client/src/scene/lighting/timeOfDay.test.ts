@@ -56,4 +56,27 @@ describe('skyAt', () => {
       expect(lift(sky.backdropHigh), `hour ${hour}`).toBeLessThan(lift(sky.backdrop));
     }
   });
+
+  it('keeps 3am as dark as midnight, not halfway to dawn', () => {
+    const three = skyAt(3, CENTRE);
+    const midnight = skyAt(0, CENTRE);
+    expect(three.sunIntensity).toBeCloseTo(midnight.sunIntensity, 3);
+    expect(three.hemisphere).toBeCloseTo(midnight.hemisphere, 3);
+    expect(three.sun.getHex()).toBe(midnight.sun.getHex());
+  });
+
+  it('holds the moon still all night, so shadows do not wheel across the floor', () => {
+    const at = (hour: number): readonly [number, number, number] => skyAt(hour, CENTRE).sunPosition;
+    const midnight = at(0);
+    for (const hour of [21, 22.5, 23.5, 1, 2, 3, 4, 5]) {
+      const p = at(hour);
+      for (let i = 0; i < 3; i += 1) expect(p[i], `hour ${hour}`).toBeCloseTo(midnight[i] ?? 0, 3);
+    }
+  });
+
+  it('passes through a blue hour after sunset', () => {
+    const sunset = skyAt(18, CENTRE).sun;
+    const blue = skyAt(18.75, CENTRE).sun;
+    expect(blue.b - blue.r).toBeGreaterThan(sunset.b - sunset.r);
+  });
 });

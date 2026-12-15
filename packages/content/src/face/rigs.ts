@@ -23,7 +23,7 @@
  */
 
 import type { CharacterId } from '../characters.js';
-import type { FaceDials } from './expressions.js';
+import type { Expression, FaceDials } from './expressions.js';
 
 export type EyeStyle = 'open' | 'tinted' | 'hidden';
 
@@ -52,6 +52,13 @@ export interface FaceRig {
   readonly mouth: { readonly y: number; readonly halfWidth: number; readonly muzzle: number };
   /** The design's own face: the dials this raccoon has when he feels nothing. */
   readonly neutral: Partial<FaceDials>;
+  /** Lashes flicked out from the upper lid: part of the Boss Lady's read. */
+  readonly lashes?: boolean;
+  /**
+   * His own take on an expression, laid over the shared one: behind shades
+   * the mouth carries the face, so each roommate's mouth is his own.
+   */
+  readonly expressions?: Readonly<Partial<Record<Expression, Partial<FaceDials>>>>;
 }
 
 export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
@@ -78,6 +85,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.445, rx: 0.06, ry: 0.03 },
     mouth: { y: 0.38, halfWidth: 0.07, muzzle: 0xf3f3ea },
     neutral: { lid: 0.55, mouthCurve: -0.45, browTilt: 0.2 },
+    /* The worried smile: glad, and already doing the sums. */
+    expressions: {
+      happy: { mouthCurve: 0.65, mouthOpen: 0.25, teeth: 0.4, browTilt: 0.85, mouthWobble: 0.35 },
+      smug: { mouthCurve: 0.4, browTilt: 0.6, mouthWobble: 0.25 },
+    },
   },
   boss: {
     eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x302520 },
@@ -86,6 +98,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.44, rx: 0.068, ry: 0.025 },
     mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0xb08c77 },
     neutral: { mouthCurve: 0.6, mouthSkew: 0.15 },
+    /* Calm smirk-anger: he never shouts. The brows come down and the smirk stays. */
+    expressions: {
+      angry: { mouthCurve: 0.25, mouthSkew: 0.75, mouthOpen: 0, teeth: 0, browRaise: -0.8 },
+      frustrated: { mouthCurve: 0.1, mouthSkew: 0.6, mouthWobble: 0.2, teeth: 0 },
+    },
   },
   caretaker: {
     eye: { x: 0.14, y: 0.48, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x020000 },
@@ -126,6 +143,12 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.543, rx: 0.05, ry: 0.03 },
     mouth: { y: 0.465, halfWidth: 0.1, muzzle: 0xe6cca7 },
     neutral: { lid: 0.5, mouthCurve: 0.35, browTilt: 0.15 },
+    /* The lazy half-smile: one corner up, no effort spent on the other. */
+    expressions: {
+      happy: { mouthCurve: 0.7, mouthSkew: 0.65, mouthOpen: 0.15, teeth: 0.2, mouthWidth: 1.05 },
+      smug: { mouthCurve: 0.6, mouthSkew: 0.85, mouthOpen: 0 },
+      guilty: { mouthCurve: 0.3, mouthSkew: 0.7 },
+    },
   },
   gymbro: {
     eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'hidden', iris: 0x3a2418, lid: 0x49261c },
@@ -134,6 +157,13 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.545, rx: 0.047, ry: 0.025 },
     mouth: { y: 0.488, halfWidth: 0.09, muzzle: 0xf6c2a9 },
     neutral: { mouthCurve: 0.4 },
+    /* All teeth, all the time: a grin, a grimace and a war cry are the same mouth. */
+    expressions: {
+      happy: { teeth: 1, mouthOpen: 0.75, mouthWidth: 1.32, mouthCurve: 1 },
+      angry: { teeth: 1, mouthOpen: 0.45, mouthWidth: 1.25 },
+      smug: { teeth: 1, mouthOpen: 0.2, mouthWidth: 1.2, mouthCurve: 0.85 },
+      surprised: { teeth: 0.8 },
+    },
   },
   influencer: {
     eye: { x: 0.15, y: 0.535, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x1c1c1c },
@@ -215,6 +245,21 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     mouth: { y: 0.406, halfWidth: 0.07, muzzle: 0xcec5be },
     neutral: { lid: 1.05, mouthCurve: 0.05, browTilt: 0.3 },
   },
+  /*
+   * The Boss Lady wears the Student's body (`tools/characters/make-bosslady.ts`),
+   * so her face sits where his does; lashes, a soft blush, a firmer set brow
+   * and a pursed mouth make it hers.
+   */
+  bosslady: {
+    eye: { x: 0.125, y: 0.567, rx: 0.06, ry: 0.05, style: 'open', iris: 0x3b2a33, lid: 0x1e1a1b },
+    lens: null,
+    brow: { x: 0.13, y: 0.69, colour: 0x2c2224 },
+    nose: { y: 0.485, rx: 0.045, ry: 0.022 },
+    mouth: { y: 0.406, halfWidth: 0.065, muzzle: 0xd8c9c1 },
+    /* A soft colour in the cheeks at rest: her one touch of make-up. */
+    neutral: { lid: 0.92, mouthCurve: 0.1, browTilt: -0.15, blush: 0.3 },
+    lashes: true,
+  },
   techbro: {
     eye: { x: 0.13, y: 0.63, rx: 0.045, ry: 0.035, style: 'hidden', iris: 0x3a2418, lid: 0x292321 },
     lens: { x: 0.15, y: 0.65, rx: 0.13, ry: 0.07, colour: 0x292321 },
@@ -242,8 +287,19 @@ export const FACE_DRAW = {
   browDark: 0x1a1412,
   /** How much lighter than the mask a closing lid is drawn, so the lid reads on a dark mask. */
   lidLift: 0.16,
-  /** Behind glasses the mouth carries the face: this much wider. */
-  mouthWidenBehindGlasses: 1.18,
+  /**
+   * Behind dark lenses (`tinted` and `hidden`) the brows and mouth carry the
+   * face, so they are drawn bigger and the brows move further, with a softer
+   * edge so a bigger brow still reads as fur and not paint.
+   */
+  shaded: {
+    mouth: 1.4,
+    browThickness: 1.4,
+    browLength: 1.15,
+    browMove: 1.4,
+    /** Brow edge softness, as a share of the stroke's thickness. */
+    browSoft: 0.28,
+  },
   /** How far a full raise lifts the brows, and a full tilt turns them, in eye heights. */
   browLift: 1.35,
   browTilt: 1.15,

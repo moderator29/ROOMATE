@@ -31,7 +31,7 @@ describe('scriptScene', () => {
     };
     const kind = scriptScene(landed);
     expect(kind.acts.map((a) => a.landed)).toEqual([true, true]);
-    expect(lines(kind)).toContain('freeloader: Food poisoning does not respect office hours.');
+    expect(lines(kind)).toContain("freeloader: Food poisoning doesn't respect office hours.");
   });
 
   it('speaks the library: the flopped excuse, the sauce, the screen', () => {

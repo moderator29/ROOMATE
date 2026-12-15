@@ -8,7 +8,7 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
-import { MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
+import { DEEP_END_LOT, MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
 import {
   districtPlanting,
   districtTowers,
@@ -19,11 +19,16 @@ import {
   streetWall,
   towerBoxes,
   towerObstacles,
+  type BuildingRecord,
   type Bounds,
   type CityTower,
   type TowerBox,
 } from '@roomate/world';
 import { crownSigns, fasciaSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
+import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
+import { districtRoadNetwork } from './road/districtNetwork.ts';
+import { streetPieces } from './road/furnish.ts';
+import { layoutRoads } from './road/layout.ts';
 
 const GENERATED = generateDistrict(MARKET_ROW);
 
@@ -33,9 +38,24 @@ const GENERATED = generateDistrict(MARKET_ROW);
  * (`world/road/furnish.ts`, ROADS.md §5b), so the generator's scattered
  * pieces are left out; its parked cars and market stalls stay.
  */
+/*
+ * The kerb at the Deep End's door is kept clear: no car is parked across
+ * its rope, so a taxi can pull in (for the film, and for a night out).
+ * Until the road kit's stop zone lands this is the parked cars left out
+ * within `CLUB_KERB` metres of the club's entrance.
+ */
+const CLUB_LOT = GENERATED.buildings.find((building) => building.id === DEEP_END_LOT) ?? null;
+const CLUB_KERB = { along: 8, across: 7 } as const;
+const atClubKerb = (x: number, z: number): boolean =>
+  CLUB_LOT !== null &&
+  Math.abs(x - CLUB_LOT.entrance.x) < CLUB_KERB.along &&
+  Math.abs(z - CLUB_LOT.entrance.z) < CLUB_KERB.across;
+
 export const MARKET_ROW_LAYOUT = {
   ...GENERATED,
-  dressing: GENERATED.dressing.filter((item) => item.kind === 'car' || item.kind === 'stall'),
+  dressing: GENERATED.dressing.filter(
+    (item) => item.kind === 'stall' || (item.kind === 'car' && !atClubKerb(item.x, item.z)),
+  ),
 };
 
 /**
@@ -115,6 +135,22 @@ export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
   ...crownSigns(MARKET_ROW_TOWERS),
 ];
 
+/**
+ * What the shops on the film streets put out on their own pavement: café
+ * terraces, boards, crates, planters and lockers, and bikes on the road
+ * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
+ */
+export const MARKET_ROW_FRONTAGE: FrontagePlan = (() => {
+  const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
+  const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
+  return planFrontage(
+    MARKET_ROW_LAYOUT,
+    streetPieces(roads, doors).filter((piece) => piece.kind === 'hoops'),
+    undefined,
+    new Set([DEEP_END_LOT]),
+  );
+})();
+
 /** The district's obstacles, with the square's furniture and the trunks, hedges and planters in them. */
 export const MARKET_ROW_OBSTACLES = {
   boxes: [
@@ -122,6 +158,7 @@ export const MARKET_ROW_OBSTACLES = {
     ...SQUARE_BOXES,
     ...plantObstacles(MARKET_ROW_PLANTING.plants),
     ...towerObstacles(MARKET_ROW_TOWERS),
+    ...MARKET_ROW_FRONTAGE.blocks,
   ],
   arena: MARKET_ROW_LAYOUT.obstacles.arena,
 };
@@ -132,6 +169,19 @@ export const HOME_LANDMARK = 'number-14';
 /** The player's own building, as the generator placed it on the street. */
 export const HOME_ON_STREET =
   MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === HOME_LANDMARK) ?? null;
+
+/**
+ * A building on the Row named by a street portal: by its landmark id, or by
+ * the generator's own building id for a place that claims a plain lot (the
+ * Deep End, `DEEP_END_LOT`) rather than spending district data on a landmark.
+ */
+export function buildingOnRow(id: string): BuildingRecord | null {
+  return (
+    MARKET_ROW_LAYOUT.buildings.find(
+      (building) => building.landmarkId === id || building.id === id,
+    ) ?? null
+  );
+}
 
 /**
  * The doorstep of a building on the Row: a pace out from the entrance the
@@ -153,10 +203,7 @@ export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
   facing: number;
 } {
   const home =
-    landmarkId === HOME_LANDMARK
-      ? HOME_ON_STREET
-      : (MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === landmarkId) ??
-        HOME_ON_STREET);
+    landmarkId === HOME_LANDMARK ? HOME_ON_STREET : (buildingOnRow(landmarkId) ?? HOME_ON_STREET);
   if (home === null) {
     const arena = MARKET_ROW_LAYOUT.obstacles.arena;
     return { x: (arena.minX + arena.maxX) / 2, z: (arena.minZ + arena.maxZ) / 2, facing: 0 };

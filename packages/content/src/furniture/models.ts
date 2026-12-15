@@ -29,6 +29,7 @@
  */
 
 import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
+import { PROP_KIT } from '../props/kit.js';
 
 export interface FurnitureModel {
   /** The gallery id; the files are under `/assets/gallery/<asset>/`. */
@@ -115,6 +116,10 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
  * kind they already share.
  */
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  if (object.kit !== undefined) {
+    const piece = PROP_KIT.find((entry) => entry.id === object.kit);
+    if (piece !== undefined) return model(piece.gallery);
+  }
   if (object.kind === 'lamp') {
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];

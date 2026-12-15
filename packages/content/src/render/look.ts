@@ -287,7 +287,7 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
     },
     environmentScale: 1.2,
     fogScale: 1.2,
-    lean: { temperature: -0.04, saturation: 0, contrast: 0.02 },
+    lean: { temperature: 0.03, saturation: 0.02, contrast: 0.02 },
   },
   /* A room: lit by its window and its lamps, no haze, warmer than outside. */
   interior: {

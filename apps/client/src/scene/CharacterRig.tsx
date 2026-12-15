@@ -3,9 +3,9 @@
  *
  * `GlbRig` loads one of the three generated models, seats it through
  * `normaliseCharacter` (the files do not honour the contract on their own)
- * and blends idle, walk and run from the raccoon's own speed. `CapsuleRig`
- * stands in while a model loads or if one is missing, so a player is never
- * invisible and the scene never blocks on art.
+ * and blends idle, walk and run from the raccoon's own speed. While a model
+ * loads only his soft shadow is on the floor (`ArrivingShadow`), and a
+ * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,12 +34,12 @@ import {
   clipChain,
   MOVEMENT,
   NEAR_FADE,
-  PALETTE,
   REST,
   LOOK_SCALE,
   STAGE_FACING,
   clampBuild,
   getCharacter,
+  STAND_IN_MODEL,
   type CharacterBuild,
   type CharacterId,
 } from '@roomate/content';
@@ -58,15 +58,27 @@ import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesture
 import { gaitForSpeed, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
 import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
-import { AUTHORED_CLIP_DEFS, CLIP_PACE, NOD, clipFace, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CLIP_PACE,
+  CHARACTER_TRIMMINGS,
+  EXPRESSION_POSTURE,
+  NOD,
+  POSTURE_SECONDS,
+  clipFace,
+  isAuthoredClip,
+  type MoodPosture,
+} from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
+import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
@@ -106,24 +118,6 @@ interface LieDrawing {
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
 
 export type { Motion, MotionRef };
-
-function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
-  const character = getCharacter(characterId);
-  const colour = character?.furColour ?? PALETTE.woodWarm;
-  const body = CHARACTER_HEIGHT_M * 0.62;
-  return (
-    <group>
-      <mesh position={[0, body / 2 + 0.18, 0]} castShadow>
-        <capsuleGeometry args={[0.24, body * 0.5, 4, 10]} />
-        <meshLambertMaterial color={colour} />
-      </mesh>
-      <mesh position={[0, CHARACTER_HEIGHT_M * 0.84, 0]} castShadow>
-        <sphereGeometry args={[0.26, 12, 10]} />
-        <meshLambertMaterial color={colour} />
-      </mesh>
-    </group>
-  );
-}
 
 function GlbRig({
   url,
@@ -199,6 +193,8 @@ function GlbRig({
   const faceDriver = useRef<FaceDriver | null>(null);
   /** The nod count last seen and seconds into the nod playing (-1 for none). */
   const nod = useRef<NodState>({ seen: null, since: -1 });
+  /** The posture his feeling puts in his body, eased (`EXPRESSION_POSTURE`). */
+  const posture = useRef<Record<keyof MoodPosture, number>>({ ...STILL_POSTURE });
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -450,6 +446,13 @@ function GlbRig({
         talking: (motion.current.talk ?? 0) > 0.05 && !authoredNow,
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
+        idle: stance.current,
+        peer: faceDriver.current?.peer() ?? 0,
+        posture: easePosture(
+          posture.current,
+          faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
+          delta,
+        ),
       });
       seatedBend.current = MathUtils.damp(
         seatedBend.current,
@@ -635,6 +638,33 @@ function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number
   return lookToward({ x: motion.x, y: LOOK_HEIGHT_M, z: motion.z }, motion.facing, at);
 }
 
+/** Eases the body's posture towards the one his feeling wants, and returns it. */
+function easePosture(
+  now: Record<keyof MoodPosture, number>,
+  expression: string,
+  delta: number,
+): MoodPosture {
+  const wanted = EXPRESSION_POSTURE[expression] ?? STILL_POSTURE;
+  const k = 1 - Math.exp(-delta / (POSTURE_SECONDS / 3));
+  for (const key of POSTURE_KEYS) now[key] += (wanted[key] - now[key]) * k;
+  return now;
+}
+
+/** A body with no feeling in it. */
+const STILL_POSTURE: MoodPosture = {
+  spine: 0,
+  chest: 0,
+  head: 0,
+  tilt: 0,
+  shoulders: 0,
+  armsIn: 0,
+  elbows: 0,
+  knees: 0,
+  footUp: 0,
+  breath: 0,
+};
+const POSTURE_KEYS = Object.keys(STILL_POSTURE) as readonly (keyof MoodPosture)[];
+
 interface NodState {
   seen: number | null;
   since: number;
@@ -774,7 +804,7 @@ export function CharacterRig({
   /** The anchor being settled onto, or the one being left. */
   const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
-  const model = character?.model ?? null;
+  const model = character?.model ?? STAND_IN_MODEL;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
   /** The duvet's drape over him, read off his lying body, and how long he has been read. */
   const drape = useRef<DrapeGrid | null>(null);
@@ -805,12 +835,17 @@ export function CharacterRig({
   const sitHip = useRef<number | null>(null);
   /** The origin height that put him on this seat, kept while he gets up. */
   const seatedY = useRef<number | null>(null);
+  /** The pieces of his own look the model does not carry (`CHARACTER_TRIMMINGS`). */
+  const trimmings = CHARACTER_TRIMMINGS[characterId];
+  /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
+  const handsBusy = useRef(false);
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const here = motion.current;
     const wanted = here.rest ?? null;
+    handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
     // The anchor is held after the raccoon lets go of it, so getting up is
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.
@@ -986,21 +1021,17 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <Suspense fallback={<CapsuleRig characterId={characterId} />}>
-          {model ? (
-            <GlbRig
-              url={model}
-              motion={motion}
-              characterId={characterId}
-              measured={body !== undefined}
-              young={(build ?? character?.build)?.young === true}
-              lie={lie}
-              player={player}
-              sitHip={sitHip}
-            />
-          ) : (
-            <CapsuleRig characterId={characterId} />
-          )}
+        <Suspense fallback={<ArrivingShadow />}>
+          <GlbRig
+            url={model}
+            motion={motion}
+            characterId={characterId}
+            measured={body !== undefined}
+            young={(build ?? character?.build)?.young === true}
+            lie={lie}
+            player={player}
+            sitHip={sitHip}
+          />
         </Suspense>
         {/*
           Inside the build wrapper, beside the model rather than parented to
@@ -1012,6 +1043,9 @@ export function CharacterRig({
         */}
         {worn === undefined || !mounted ? null : (
           <WornItems outfit={worn} characterId={characterId} root={buildGroup.current} />
+        )}
+        {trimmings === undefined || !mounted ? null : (
+          <Trimmings pieces={trimmings} root={buildGroup.current} handsBusy={handsBusy} />
         )}
         {carrying === undefined || carrying.length === 0 || !mounted ? null : (
           <CarriedThing root={buildGroup.current} lines={carrying} />

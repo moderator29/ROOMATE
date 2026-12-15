@@ -24,6 +24,14 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { lanesOfDistrict } from './lanes.ts';
 
 /**
+ * The delivery van stands in a loading bay and nowhere else (MKT-050): the
+ * generator marks the bay's record, and every other kerb draws from the mix.
+ */
+const DELIVERY_VAN = 'delivery';
+/** Vans of any kind stand in bays, not in the general kerb mix. */
+const VANS: readonly string[] = ['van', 'delivery'];
+
+/**
  * What is found parked on an ordinary street.
  *
  * The coach belongs to the Loop and the flag car turns up when a raccoon
@@ -33,7 +41,7 @@ import { lanesOfDistrict } from './lanes.ts';
  * bicycle. They want a rack, which is its own piece of work.
  */
 const PARKED_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
-  (kind) => kind.class !== 'service' && kind.wheels === 4,
+  (kind) => kind.class !== 'service' && kind.wheels === 4 && !VANS.includes(kind.id),
 );
 
 /** A small, stable hash of a string. Same answer on every device, forever. */
@@ -72,7 +80,10 @@ function withTraffic(record: DressingRecord, lanes: readonly TrafficLane[]): num
 /** One parked record, as a vehicle. Null when the mix is somehow empty. */
 function parkedVehicle(record: DressingRecord, lanes: readonly TrafficLane[]): DrawnVehicle | null {
   const hash = hashOf(record.id);
-  const kind = PARKED_MIX[hash % PARKED_MIX.length];
+  const kind =
+    record.bay === 'loading'
+      ? VEHICLE_KINDS.find((entry) => entry.id === DELIVERY_VAN)
+      : PARKED_MIX[hash % PARKED_MIX.length];
   if (kind === undefined) return null;
   const colour = kind.colours[(hash >>> 8) % kind.colours.length];
   if (colour === undefined) return null;
@@ -98,14 +109,47 @@ function parkedVehicle(record: DressingRecord, lanes: readonly TrafficLane[]): D
   };
 }
 
+/**
+ * A colour the cars either side are not wearing. Three white cars in a row
+ * read as one car copied (wave 54), so a car that would match its neighbour
+ * steps on through its own kind's colours, then through the street palette.
+ */
+function unlike(vehicle: DrawnVehicle, previous: readonly string[]): DrawnVehicle {
+  if (!previous.includes(vehicle.colour)) return vehicle;
+  const kind = VEHICLE_KINDS.find((entry) => entry.id === vehicle.kindId);
+  const choices = [...(kind?.colours ?? []), ...STREET_COLOURS];
+  const start = choices.indexOf(vehicle.colour);
+  for (let k = 1; k <= choices.length; k += 1) {
+    const colour = choices[(start + k) % choices.length];
+    if (colour !== undefined && !previous.includes(colour)) return { ...vehicle, colour };
+  }
+  return vehicle;
+}
+
+/** Everyday paint, for when a kind's own list runs out of difference. */
+const STREET_COLOURS: readonly string[] = [
+  '#8a2b2b',
+  '#2f4a66',
+  '#c9a046',
+  '#4a5a3c',
+  '#6b6f74',
+  '#e3e3de',
+  '#1f2328',
+];
+
 /** Every parked vehicle in a district, ready to be written into the fleet. */
 export function parkedVehiclesOf(layout: DistrictLayout): readonly DrawnVehicle[] {
   const out: DrawnVehicle[] = [];
   const lanes = lanesOfDistrict(layout);
+  const previous: string[] = [];
   for (const record of layout.dressing) {
     if (record.kind !== 'car') continue;
     const vehicle = parkedVehicle(record, lanes);
-    if (vehicle !== null) out.push(vehicle);
+    if (vehicle === null) continue;
+    const painted = unlike(vehicle, previous);
+    out.push(painted);
+    previous.push(painted.colour);
+    if (previous.length > 2) previous.shift();
   }
   return out;
 }

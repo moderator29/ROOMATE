@@ -33,7 +33,11 @@ describe('district generation', () => {
   });
 
   it('grows a street of buildings from four kilobytes of data', () => {
-    expect(JSON.stringify(def).length).toBeLessThan(4096);
+    /* The kerb zones are copied from the Loop's stop table, not typed in as
+       street rules, so they are held to their own small budget. */
+    const { kerbZones, ...rules } = def;
+    expect(JSON.stringify(rules).length).toBeLessThan(4096);
+    expect(JSON.stringify(kerbZones ?? []).length).toBeLessThan(1024);
     expect(layout.buildings.length).toBeGreaterThan(60);
   });
 

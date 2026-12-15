@@ -11,6 +11,53 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
+
+Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.
+
+- [ ] **Lane B:** family-house tier carries a sale price while rented (`homes/tiers.ts`); null it and test that only owned tiers have a price.
+- [ ] **Lane B:** cook at the hob, not on a menu sheet; "Cold plate" shows a flame icon; the 3am fridge reads the real larder, not a fixed list of 27; larder lines need owners for `labelled-food`.
+- [ ] **Lane B:** the power bill from `sim/homes/devices.ts` is computed but never charged. Charge it weekly as a real bill transaction, shown on the phone.
+- [ ] **Lane B / A:** add the Musician's flat to `building/neighbours.ts`, with practice hours. Stage the Night Nurse at her door with the `nurse` model.
+- [ ] **Lane C:** a make-up interaction in `ai/memory.ts` that clears a grudge and adds a fond moment. Grudges stay between characters only.
+- [ ] **Lane C:** the speech bubble clamps inside the safe area (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`).
+- [ ] **Lane C:** fitted garments (the jumper renders as a cylinder); the "Flat cap" shows nothing; at-work cast barefoot, with glasses only where there's a reason.
+- [ ] **Lane D:** move Late Corner and Block Gate stops to the south kerb (ruling 15 December).
+- [ ] **Lane H:** dark sheets restyled in the light finish (phone, job board, shop, wardrobe). Open shifts first on the job board. `silentControls` widened. Clips record MP4 first, with a motto end card.
+- [ ] **Lane A:** gym is 254,658 triangles against a 220k budget; the debug stats box shows on the shipped still; members stand on the floor while `activity/stations.ts` choreography goes unused.
+- [ ] **Lane A:** Terrace Gardens: towers render a blue-white checker (a missing texture), hedges are hard pixelated cubes, the seat stair is packed like a stadium, the ground is blotchy.
+- [ ] **Lane C:** the dignity rule: no camera shot on the toilet or in the shower, with a test. Library #43 (the toilet roll) needs an item and a bit.
+- [ ] **Lane C:** the Boss Lady shares `bed-b` with the Bill-Payer; give her her own bed, and test that no two roommates share one.
+- [ ] **Lane H (top):** a per-model ErrorBoundary around each of the 26 null-fallback Suspense in 3D scenes. One failed GLB must not take down the canvas. Add an e2e that blocks one asset. Then a 250 ms fade-in.
+- [ ] **Server:** purchases carry an idempotency key, so a retried purchase after a timeout can't charge twice.
+- [ ] **Lane E:** the lake still: the camera is under a parasol, and the deck planks smear (anisotropy).
+- [ ] **Lane H:** copy fixes:
+  - "Roomates" becomes "Roommates" (`hud.roommates.title`, "Model roomate");
+  - `shop.empty.line` still says "arrive with Season 1";
+  - a test that fails any line over twelve words (16 lines break the rule);
+  - settings: one name for Picture, Display and View; the mute switch shows its state; Reset is press-and-hold; re-shoot the settings still (the "Test sound" button is gone).
+- [ ] **Lane H (clips, wave 59):**
+  - clips are silent: mix the game audio into the recorder stream;
+  - other real players' names are burned into the shared file: show "Roommate" unless they opt in;
+  - the greyed Clip chip hides its reason on touch;
+  - the clip should end on "Never smooth.", not the tag line.
+- [ ] **Lane A:** the Deep End bar needs a drip tray, and the coat check needs numbered tickets.
+- [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+- [ ] **Money (sim owner, top priority):** `runner.ts` settleOwed can pay out twice when a player reloads. Give each earning an idempotency key and add a test that reloads twice. StoryEvent also needs `did` and `paid` (`packages/sim/src/story/missions.ts`).
+- [ ] **Lane H:** the Mend screen has a cut-off gold button and a HUD purse that disagrees with the sheet (250 against 1.3K), and patients lie face down. `ActivityDesk.tsx` always passes `storm:false`, so the weather refusal never fires.
+- [ ] **Safety (server):** `sendReach` is never called; reports live only in memory; mutes last only one session.
+- [ ] **Lane A / systems:** snow sits behind a dev URL flag; add `snow` to WEATHERS and drive it from the `season` value.
+- [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
+- [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
+- [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
+- [ ] **Lane C / systems (multiplayer):** online, the AI copy of a character a real player uses still walks beside them (`RemoteRaccoons.tsx:57`). Flat verbs reach the room only from the test page (`NetGame.tsx:107`), so other players never see the fridge, eating or tidying.
+- [ ] **Lane H:** speech bubbles always hold 3.4 s (`speech.ts:247`); scale with the line's length. `DirectedStage.tsx:100-122` ignores reduced motion. `SpeechBubble.tsx:61` should be a live region so screen readers hear the flat.
+- [ ] **Perf (A, D, B):** add perf scene rows for the Deep End and the airport hall; re-measure the flat row with the prop kit and the fourth raccoon.
+- [ ] **Systems:** a `season` value on the sim clock; it unblocks snow, the coast and the invented festivals (Lantern Week, Kerb Day, The Big Vegetable, Landing Supper).
+- [ ] **Lane B (with the cat GLB):** the cat's sim (`packages/sim/src/pet`, `stepCat` at `cat.ts:335`) has no caller in the game. Wire Tuesday into the flat; Biscuit stays as data until it has a model.
+- [ ] **Systems:** one missed rent day drops patience 100 to 70, which equals noticeAt (`content journey/eviction.ts:20-22`), so the first late rent jumps straight to the notice. Add the "warned" step first. **Lane C:** the landlord needs a voice in VOICEOVER_VOICES.
+- [ ] **Lane G (material library):** one brass, one steel, one oak. Brass has 8 hex values in 8 files; the flat floor oak and the kit oak are separate sets; steel has three recipes.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.
@@ -73,6 +120,27 @@ first. After the videos, a brief round-up.
 8. [ ] Character finish: distinctive, beautifully modelled and shaded;
        the approved T-poses kept.
 9. [ ] The showcase video.
+
+### Lane C queue (15 December 2026, branch `acting`), in order
+
+- [x] Boss Lady blockers: Boss barefoot paws on her rig (`tools/characters/bossladyFeet.ts`), back of head matched to the front (`bossladyHead.ts`), bun readable from behind, ribbed knit hem tucked under the cardigan, whistle hung low.
+- [x] Four roommates and a flat that sleeps four: one AI roommate makes way for an outside player, chosen by the house seed (`flatCast`), with a test that each is sent away over many joins.
+- [x] Her own bed id `bed-c`, with a test that no two roommates share a bed. Roommates avoid each other's beds (`AI.othersBedMetres`).
+- [ ] Polish (no blocker): the bun as hair, with fur strands and texture, not a smooth ball on two rings.
+- [ ] **Lane B:** build the fourth room in the bigger Flat 3B plan with a bed `bed-c` and a spawn point. Until then she sleeps on the sofa.
+- [x] Shaded faces (high priority, founder), done 15 December (0e0362a5; sheets in `docs/screens/faces-shaded/`): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
+- [x] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio. Film 1: 31 lines, 1,132 characters; film 2: 35 lines, 823.
+- [x] First load back under 8 MB: the Boss Lady comes home late (`LATE_HOME`), 7.81 MB measured (a580df9f).
+- [ ] Follow-up: the idle turns the head about 60 degrees after half a second on most rigs (pre-existing; seen in the sheets). Check it in play.
+- [ ] Follow-up: walk a late roommate in through the front door through the sim's own pathing, not a fade-up in place.
+- [ ] SH-01..15 showcase voices (`tools/voiceover/showcase.ts`).
+- [ ] CH-23 key and rim light (WIP commit), stills, including backlit.
+- [ ] CH-02 fur shingle (the Boss as the test case), CH-01 tail and ear springs.
+- [ ] Speech bubbles: clamp the whole box inside the safe area on both sides (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`), with a test for an anchor 20 px from each edge.
+- [ ] Wave 25: the wool jumper as a skinned garment on the 28-joint rig; a test that every slot listed as worn has a mesh ("Flat cap" shows nothing); one cap, one pair of glasses and one backpack proved on all nine rigs before anything new.
+- [ ] Movement feel (wave 51, after the faces): MOVEMENT.walkSpeed 1.8 and the walk clip scaled by speed over authored speed now; author a walk at about 2 m/s; a blend table by from and to clip; a lean before the first step, a settle on stopping, a pivot clip for turns over 120 degrees; pick-up, put-down, door push and carry walk clips; check sit and lie have get-down and get-up phases.
+- [ ] Townsfolk (wave 55, after movement): no named roommate model in the crowd (`content/city/crowd.ts`), with a test; four more silhouettes (older raccoon with a cane, parent with child, office worker, worker in overalls); held props by role and weather (bag, coffee, phone, umbrella); winter outfits for the film 2 snow city.
+- [ ] Showcase clips, personality layers, the 3am thief reactions.
 
 ## SOUND — the films and the game heard (Lane C, 15 December 2026; branch `sound`)
 
@@ -2962,6 +3030,34 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 
 ### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
 
+**Lane D, 15 Dec (vehicles and aircraft for the three films).**
+
+- [x] Hero car: clean door cuts, painted rear jamb, trims kept inside, deeper door cards with armrest and speaker, dash and front-face lenses, studio seats four (d3c22859, 72e6feec, be7c0566, bb0f29cc)
+- [x] hero-car.glb logged in ASSETS.csv, CREDITS.md and the gallery register (ace11, CC BY 4.0)
+- [x] Carriage interior kit, then the redo: cove with ad cards and route strips, diffusers, moquette, speckled vinyl with baked shade, gaskets, pole caps, door rubbers (5f544aff, bb0f29cc)
+- [x] The render counter counts the whole frame (`preview/Measure.tsx`)
+- [x] Kerb zones: no car on a stop or crossing, the delivery van in the loading bay; Late Corner and Block Gate on the south kerb (e30de1fa, d3df815a)
+- [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
+- [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
+- [ ] Rail interior view under 300k triangles (high tier) and 150k (low); now 723k and 201 calls
+- [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
+- [ ] Lane-ring ends 150 m past the district edge, beyond `VEHICLE_LOOK.farM`, with the honest test
+- [ ] Taxi rear-quarter shards (jamb pipe, C-pillar trim); frontFace reshoot
+- [ ] Driver silhouettes seen on screen in the traffic harness
+- [ ] AP-15 jet bridge interior at stand 2, then the airfield, ground staff and aerial rigs
+- [ ] Moss Line boarding at 19:12 for film 2: confirm against `tailwayDeparturesAt`
+
+**Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
+
+- [x] Forward corridor for every vehicle, traffic and driven, stopping distance by speed (`yield.ts`)
+- [x] Every character reported: player, remote players, crowd, staged cast (`characterSpots.ts`)
+- [x] Horn after 1.5 s as a world sound, headlamp flash as the gesture, creep on when clear
+- [x] Player collides with moving, parked and owned vehicle footprints
+- [x] Unit tests, overlap invariant (CI-06), harness clearance read-out and e2e
+- [x] Street scene staging moved out of the cross street's mouth
+- [ ] Crowd NPCs blocked by a stopped vehicle's side (they keep to their paths; traffic stops for them)
+- [ ] A visible driver who gestures, once the fleet has drivers
+
 Surveyed on 14 December. What was old-look or missing when Lane 12 started:
 
 - [x] The fleet was boxes: a hull, a cabin box and a glass box per car, matte
@@ -4800,7 +4896,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
 
 Open, and honest about it:
 
-- [ ] **"Meet the Roomates" still says "all three".** The count is wrong now
+- [x] **"Meet the Roomates" still says "all three".** Fixed 15 December (Lane C): "Meet the Roommates", "Say hello to all.", target is the live cast. The count is wrong now
       and "roomates" as a plain noun reads as a typo. Whether the player is
       one of the three or a fourth raccoon is the founder's call, so the
       copy is flagged for Lane B rather than guessed at here.

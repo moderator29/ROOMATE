@@ -1,0 +1,187 @@
+/**
+ * The frontage pass (`docs/SMALL-DETAILS.md` §7 to §9 and §16, the founder's
+ * "many many more things, little things … city glow", 15 December): what
+ * stands against the shops and in the gutters of the streets the films walk.
+ *
+ * The road kit owns the furniture line along the kerb (lamps, trees,
+ * benches, bins, hoops, bollards: `world/road/furnish.ts`), placed by rule
+ * and kept "organized neat". This is the other edge of the pavement: the
+ * shop's own strip in front of its glass, where a café puts its tables, a
+ * shop its board, a grocer its crates and a block its parcel lockers. And
+ * the gutter: the kerb's snow ridge, the wet patches under the lamps, the
+ * steam off a drain.
+ *
+ * Every size is a real one scaled to the city's people, the way
+ * `street-furniture.ts` does it: a townsperson stands 1.31 m in world metres
+ * where a real adult stands 1.70, so a real café chair is drawn at
+ * `FRONTAGE_SCALE` of its catalogue size.
+ *
+ * Nothing carries a word, a logo or a brand.
+ */
+
+/** Real metres to the city's metres: 1.31 m townsperson over a 1.70 m adult. */
+export const FRONTAGE_SCALE = 1.31 / 1.7;
+
+/** A rectangle of district metres. */
+export interface FrontageArea {
+  readonly id: string;
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
+/**
+ * The streets the films walk, where the frontage pass is laid. Elsewhere on
+ * the Row the street stays as the road kit leaves it, so the cost is paid
+ * where the camera is.
+ */
+export const FRONTAGE_AREAS: readonly FrontageArea[] = [
+  /* Number 14 and its neighbours, both sides of the street. */
+  { id: 'hero-corner', minX: -62, maxX: 22, minZ: -8, maxZ: 40 },
+  /* Market Row's middle: the market hall, the Short Lease, the Long Room. */
+  { id: 'market-row', minX: -8, maxX: 64, minZ: -44, maxZ: 40 },
+  /* Fairlight Square and the street across from it, with the Deep End's door. */
+  { id: 'fairlight-square', minX: -128, maxX: -60, minZ: -48, maxZ: 26 },
+];
+
+export const FRONTAGE = {
+  /** Pavement top: the district's slab. */
+  surfaceY: 0.14,
+  /** Where the shop's strip sits, metres out from the entrance line. */
+  stripOutM: 0.75,
+  /** Kept clear either side of a door, metres along the front. */
+  doorClearM: 1.1,
+  /** One in this many shopfronts puts out a café terrace; the rest a board or crates. */
+  terraceEvery: 3,
+  terrace: {
+    /** Tables along the front, and how far apart. */
+    tables: 2,
+    pitchM: 2.1,
+    /** Out from the glass. */
+    outM: 1.15,
+    /** The parasol: pole height and canopy radius, city metres. */
+    parasolH: 1.9,
+    parasolR: 1.05,
+    /** The patio heater beside the terrace, and its glow. */
+    heaterH: 1.75,
+    heaterGlow: '#ff9a4a',
+    heaterIntensity: 2.2,
+    parasol: ['#e9e2d2', '#3d5a52', '#8b4a3c'],
+  },
+  board: {
+    /** The A-board stands this far out and beside the door. */
+    outM: 1.2,
+    sideM: 1.5,
+  },
+  crates: {
+    /** A stack of produce or delivery crates by the door: how many, how big. */
+    sizeM: 0.42,
+    heightM: 0.26,
+    colours: ['#7a5a3c', '#5e7a8c', '#3f4d44'],
+    fruit: ['#d9562f', '#f0a92b', '#8bb04a', '#c7362f', '#e8c34a'],
+  },
+  lockers: {
+    /** A bank of parcel lockers on a blank stretch of wall. */
+    columns: 3,
+    rows: 4,
+    cellM: 0.42,
+    depthM: 0.42,
+    body: '#3b4148',
+    door: '#5b636c',
+    screen: '#9fd8e8',
+  },
+  bikes: {
+    /** Bikes leant on the road kit's hoops: one or two each, some with snow on the saddle. */
+    perHoop: 2,
+    wheelR: 0.27,
+    frame: ['#2f3a40', '#8b3b32', '#4b6a5a', '#c8c2b4', '#23262b'],
+  },
+  planters: {
+    /** A pair of clipped evergreens in pots either side of some doors. */
+    potH: 0.5,
+    potR: 0.26,
+    shrubR: 0.34,
+    pot: '#3c3f42',
+    leaf: '#2f5a3c',
+  },
+} as const;
+
+/** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
+export const KERB_SNOW = {
+  /** One ridge every so many metres, broken where the kerb drops. */
+  pieceM: 2.4,
+  widthM: 0.75,
+  heightM: 0.3,
+  /** How far into the road from the kerb face. */
+  outM: 0.32,
+  colour: '#eef2f6',
+  slush: '#8d949b',
+} as const;
+
+/**
+ * The wet pavement: dark glossy patches that catch the lamps and the shop
+ * glow, under each lamp and in front of each lit shop.
+ */
+export const WET_PAVEMENT = {
+  /** Patches per lamp, and their size range, metres. */
+  perLamp: 2,
+  minM: 0.8,
+  maxM: 2.1,
+  roughness: 0.06,
+  colour: '#22262b',
+  opacity: 0.55,
+} as const;
+
+/** Steam off the drains and the café vents: soft rising puffs. */
+export const STREET_STEAM = {
+  /** Every this many metres of kerb in a film area, one drain breathes. */
+  everyM: 26,
+  puffs: 6,
+  riseM: 1.6,
+  lifeS: 3.2,
+  sizeM: 0.9,
+  opacity: 0.16,
+} as const;
+
+/**
+ * String lights over Fairlight Square: warm bulbs on catenaries between the
+ * square's lamp posts and the building fronts, lit from dusk.
+ */
+export const SQUARE_STRINGS = {
+  /** Spans as fractions of the square's rectangle, corner to corner and across. */
+  spans: [
+    { from: [0.08, 0.1], to: [0.92, 0.9] },
+    { from: [0.08, 0.9], to: [0.92, 0.1] },
+    { from: [0.5, 0.04], to: [0.5, 0.96] },
+    { from: [0.2, 0.5], to: [0.8, 0.5] },
+  ],
+  /** Height at the ends and the sag in the middle, metres. */
+  heightM: 4.6,
+  sagM: 0.9,
+  bulbEveryM: 0.75,
+  bulbR: 0.055,
+  colour: '#ffd59a',
+  /** Lit from this hour to this hour (wrapping midnight). */
+  onHour: 16.5,
+  offHour: 1.5,
+} as const;
+
+/**
+ * The Deep End's front on the street across from the square
+ * (`docs/SMALL-DETAILS.md` §16 rows 20 to 24, §9 rows 20 to 22): the
+ * canopy, the blade sign with the three-steps mark, the rope on brass
+ * posts, the two on the door and the queue along the wall.
+ */
+export const DEEP_END_FRONT = {
+  canopy: { widthM: 4.2, depthM: 1.6, heightM: 2.6, bulbs: 12, colour: '#141a24' },
+  blade: { heightM: 2.9, widthM: 0.7, tallM: 2.2, out: 0.5 },
+  neon: '#41e0e8',
+  neonWarm: '#ff5aa8',
+  rope: { posts: 6, pitchM: 0.9, heightM: 0.78, outM: 1.3, colour: '#7a1a2a', brass: '#c8a050' },
+  /** The queue: how many, how far apart, starting from the rope's end. */
+  queue: { count: 9, pitchM: 0.78 },
+  /** Open from this hour; the queue stands from then until closing. */
+  openHour: 21,
+  closeHour: 4,
+} as const;

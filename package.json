@@ -29,6 +29,7 @@
     "voiceover": "tsx tools/voiceover/eleven.ts",
     "voiceover:lips": "tsx tools/voiceover/lips.ts",
     "voiceover:radio": "tsx tools/voiceover/radio.ts",
+    "film3:takes": "tsx tools/film3/takes.ts",
     "assets:ingest": "tsx tools/assets/ingest.ts",
     "assets:status": "tsx tools/assets/status.ts",
     "assets:preview": "tsx tools/assets/preview.ts",

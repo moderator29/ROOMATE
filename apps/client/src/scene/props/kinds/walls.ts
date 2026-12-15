@@ -104,7 +104,9 @@ export function picture(o: InteriorObjectDef): Part[] {
       box(
         colour,
         [x * mw, h / 2 + y * mh, d / 2 + 0.012 + layer * CANVAS_LAYER],
-        [bw * mw, bh * mh, 0.01],
+        // Each band a hair narrower than the one under it, so two full-width
+        // bands never share a side face where they overlap.
+        [bw * mw - layer * CANVAS_LAYER, bh * mh, 0.01],
       ),
     ),
   ];

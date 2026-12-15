@@ -67,7 +67,9 @@ Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-pro
 - [x] **Systems: Wave 1's seventeen bits as data,** each tested in `sim/src/comedy/wave1.test.ts`: fires from the real flat, answers every way, remembered next day.
 - [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
 - [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
-- [ ] **Systems: the solo game's comedy desk** (client-side director over the local flat, same sim engine).
+- [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
+- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).

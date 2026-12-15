@@ -18,11 +18,14 @@ const register = JSON.parse(readFileSync(registerPath, 'utf8')) as {
   assets: { id: string; status: string }[];
 };
 
+/** Approved, or further along the pipeline (APPROVED_STATUSES in the shared register). */
+const CLEARED = ['approved', 'assigned', 'integrated', 'verified'];
+
 describe('mall dressing', () => {
   it.each([...MALL_DRESSING, ...shopDressing()].map((piece) => [piece.asset, piece] as const))(
     '%s is approved and served',
     (asset, piece) => {
-      expect(register.assets.find((entry) => entry.id === asset)?.status).toBe('approved');
+      expect(CLEARED).toContain(register.assets.find((entry) => entry.id === asset)?.status);
       expect(existsSync(`${publicDir}${furnitureModelUrl(asset, piece.level)}`)).toBe(true);
       expect(piece.places.length).toBeGreaterThan(0);
     },

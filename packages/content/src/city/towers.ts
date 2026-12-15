@@ -447,6 +447,22 @@ export const STREET_WALL = {
   attic: { share: 0.4, inset: 1.6, facade: 'curtain' },
   /** A projecting string course every so many storeys, metres out and tall. */
   course: { every: 3, out: 0.12, height: 0.22 },
+  /**
+   * Balconies stacked up the front on this share of the stone and finned
+   * fronts (15 December: identical grids): a slab and a solid front rail,
+   * one or two a storey, so the face has depth and shadow in it. Metres.
+   */
+  balcony: {
+    share: 0.5,
+    on: ['stoneglass', 'fins'],
+    width: 2.8,
+    out: 1.1,
+    slab: 0.18,
+    rail: 1.0,
+    railThick: 0.08,
+    /** A front this wide or wider takes two a storey. */
+    pairFrom: 9,
+  },
 } as const satisfies {
   podium: number;
   storeys: Readonly<Record<string, readonly [number, number]>>;
@@ -458,6 +474,16 @@ export const STREET_WALL = {
   roof: unknown;
   attic: { share: number; inset: number; facade: TowerFacade };
   course: { every: number; out: number; height: number };
+  balcony: {
+    share: number;
+    on: readonly TowerFacade[];
+    width: number;
+    out: number;
+    slab: number;
+    rail: number;
+    railThick: number;
+    pairFrom: number;
+  };
 };
 
 /**

@@ -277,6 +277,50 @@ export function streetWall(layout: DistrictLayout): StreetWall {
         ),
       );
     }
+    /* Balconies stacked up the front: a slab and its solid rail, storey on storey. */
+    const bal = STREET_WALL.balcony;
+    const onFront = (bal.on as readonly TowerFacade[]).includes(facade);
+    if (onFront && dice.next() < bal.share) {
+      const out = frontOf(building.facing);
+      const wide = building.facing === 0 || building.facing === 2;
+      const face = building.depth / 2;
+      const spots =
+        building.width >= bal.pairFrom ? [-building.width / 4, building.width / 4] : [0];
+      for (let at = podium + STREET_WALL.storey; at < shaftTop - 0.5; at += STREET_WALL.storey) {
+        for (const u of spots) {
+          /* Along the front is the out vector turned a quarter. */
+          const cx = building.x + out.z * u + out.x * (face + bal.out / 2);
+          const cz = building.z - out.x * u + out.z * (face + bal.out / 2);
+          const hx = (wide ? bal.width : bal.out) / 2;
+          const hz = (wide ? bal.out : bal.width) / 2;
+          const slab = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
+          boxes.push(
+            box('frame', facade, { ...slab, base: at - bal.slab, top: at }, STREET_WALL.storey, 0),
+          );
+          /* The rail along the slab's outer edge. */
+          const rx = cx + out.x * (bal.out / 2 - bal.railThick / 2);
+          const rz = cz + out.z * (bal.out / 2 - bal.railThick / 2);
+          const rhx = wide ? hx : bal.railThick / 2;
+          const rhz = wide ? bal.railThick / 2 : hz;
+          boxes.push(
+            box(
+              'frame',
+              facade,
+              {
+                minX: rx - rhx,
+                maxX: rx + rhx,
+                minZ: rz - rhz,
+                maxZ: rz + rhz,
+                base: at,
+                top: at + bal.rail,
+              },
+              STREET_WALL.storey,
+              0,
+            ),
+          );
+        }
+      }
+    }
     for (const plant of roofPlant(crown, top + 0.55, `${building.id}:roof`, garden)) {
       boxes.push(box('frame', facade, plant, STREET_WALL.storey, 0));
     }

@@ -94,10 +94,15 @@ first. After the videos, a brief round-up.
 - [x] Street-face windows have frames and sills (district kit).
 - [x] `docs/screens/style-frames/city.mp4`, 56 s at 1280x592 and 30 fps,
       plus the stills.
-- [ ] Next:
-  - Number 14's own facade detail (door canopy, glass that reflects);
-  - snow on the window sills;
-  - the ambient crowd's human-like walkers kept out of the story's frame.
+- [x] City polish round 2 (branch `city-polish-2`):
+  - the hero corner's real windows: stone surrounds and sills, glazing bars, a room behind the glass, warm and dark mixed;
+  - Number 14's front door: canopy, panelled door, fanlight, house number, lamp, steps and potted conifers;
+  - two fitted shopfronts on Number 14, with warm light, pictogram fascias and striped awnings;
+  - cornices and a stone base course; the kiosks' shop windows fitted too;
+  - snow on sills, heads, ledges, cornices, awnings, canopy and steps;
+  - the winter sky, a blue dusk gradient that matches the grade;
+  - the crowd kept off the story's stage;
+  - `city.mp4` re-rendered.
 
 1. [ ] Make the WIP cars green and do their paperwork. The street frame is
        dropped (no city yet).

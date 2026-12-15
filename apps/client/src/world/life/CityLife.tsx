@@ -66,6 +66,23 @@ interface CityLifeProps {
    */
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
+  /**
+   * A stretch of street the crowd is not drawn in, district metres: the
+   * street story's stage, so nobody wanders through a comedy beat. They
+   * still walk there in the simulation; they are only not drawn.
+   */
+  readonly keepOut?: KeepOut;
+}
+
+export interface KeepOut {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
+function outside(keepOut: KeepOut, at: { readonly x: number; readonly z: number }): boolean {
+  return at.x < keepOut.minX || at.x > keepOut.maxX || at.z < keepOut.minZ || at.z > keepOut.maxZ;
 }
 
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
@@ -82,6 +99,7 @@ export function CityLife({
   weather,
   onSky,
   onSample,
+  keepOut,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
@@ -123,7 +141,10 @@ export function CityLife({
     cost.current.total += simMs;
     cost.current.ticks += 1;
     crowd.current = stepped.state;
-    people.current = stepped.snapshot.people;
+    people.current =
+      keepOut === undefined
+        ? stepped.snapshot.people
+        : stepped.snapshot.people.filter((person) => outside(keepOut, person));
 
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);

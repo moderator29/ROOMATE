@@ -28,6 +28,7 @@ import { AgXToneMapping, PCFShadowMap } from 'three';
 import {
   CAMERA,
   CITY_FILM,
+  STREET_SCENE,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
   type CharacterId,
@@ -46,6 +47,7 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
+import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
@@ -457,6 +459,7 @@ export function StreetScene({
         />
         <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
         <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
+        <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
         ) : (
@@ -504,6 +507,7 @@ export function StreetScene({
           day={today}
           weather={weather.id}
           onSky={setSky}
+          {...(winter ? { keepOut: STREET_SCENE.stage } : {})}
         />
         {/*
         The street draws without a shadow map, so without this the raccoon

@@ -13,6 +13,7 @@ import { FarGround } from '../../render/foundation/FarGround.tsx';
 import { useGradeLut, useLook, usePhysicalSky } from '../../render/foundation/hooks.ts';
 import { CitySky } from './CitySky.tsx';
 import { winterGrade } from '../winter/winterLook.ts';
+import { WinterSky } from '../winter/WinterSky.tsx';
 
 interface CityPostProps {
   readonly settings: ComponentProps<typeof PostStack>['settings'];
@@ -34,10 +35,17 @@ export function CityPost({
     [winter, look.grade],
   );
   const lut = useGradeLut(grade);
-  const sky = usePhysicalSky(hour, look.band, settings.post);
+  /* Winter paints its own sky (`WinterSky`): the physical one is a summer blue. */
+  const sky = usePhysicalSky(hour, look.band, settings.post && !winter);
   return (
     <>
-      {sky === undefined ? <CitySky hour={hour} night={night} /> : <FarGround />}
+      {sky !== undefined ? (
+        <FarGround />
+      ) : winter ? (
+        <WinterSky hour={hour} />
+      ) : (
+        <CitySky hour={hour} night={night} />
+      )}
       {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
     </>
   );

@@ -2642,3 +2642,10 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 3. **Snowball duet.** A new duet kind, `snowball`: one throws, the other ducks or takes it in the face, with the "surprised" then "smug" expressions. Small, on Lane C's duet system.
 4. **Season switch on the phone's weather app.** The founder or a tester flips summer, rain and snow live, with the same grade and slush uniforms. Small.
 5. **Film mode as a photo mode.** The film camera's spline keys, set by hand in the game, become a share clip a player records of their own street. Medium.
+
+### From Lane A, city polish round 2 (15 December 2026)
+
+1. **Hero corners for every landmark.** `HERO_CORNER` as a list, one per landmark the player calls home or visits most, so each gets real windows and its own front door. Small per corner once the first exists.
+2. **Windows that switch on as you watch.** The hero rooms follow `paneGlow`'s own evening, so lights come on one by one at dusk on the windows a player is actually looking at. Small.
+3. **A face at the window.** Now and then a raccoon silhouette crosses a lit hero room, or a curtain twitches when the slip gag happens below. Small, and pure comedy.
+4. **Shop interiors from the sim.** The fitted shops' painted interiors come from the shop's real kind (bakery, café), and the café's queue shows through the glass. Medium.

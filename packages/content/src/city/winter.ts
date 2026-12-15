@@ -63,4 +63,25 @@ export const WINTER = {
   /** How far the fog's own colour moves to the cold one, 0 to 1. */
   fogMix: 0.75,
   fogDensityScale: 2.2,
+  /**
+   * The winter sky, a gradient from the fog's own colour at the horizon up
+   * through `mid` to `zenith`, so the far city melts into it and the
+   * cold grade has nothing bright blue to fight. Three keys by the hour;
+   * at dusk a low warm glow sits on one side, where the sun went down.
+   */
+  sky: {
+    day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
+    dusk: { zenith: '#16223f', mid: '#3a4b78', glow: '#c39a93' },
+    night: { zenith: '#060a17', mid: '#141c35', glow: '#2a2c3a' },
+    /** Hours: day holds until `duskFrom`, dusk is deepest at `duskAt`, night from `nightFrom`. */
+    duskFrom: 16,
+    duskAt: 19.3,
+    nightFrom: 21.5,
+    /** The morning, mirrored: night until `dawnFrom`, day from `dayFrom`. */
+    dawnFrom: 5.5,
+    dayFrom: 8.5,
+    /** Where the glow sits, degrees round from north, and how wide, degrees. */
+    glowAzimuthDeg: 250,
+    glowWidthDeg: 70,
+  },
 } as const;

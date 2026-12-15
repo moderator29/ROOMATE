@@ -3521,3 +3521,10 @@ These names are fixed from now on; anything added later is added, not renamed.
   floor point ran past the far wall, and the wall behind the actors was cut.
 - **The fridge door has shelves**: three trays with bottles and cartons, in
   colours the flat already draws with, so they cost no new material.
+
+## 15 December 2026: the hero corner is its own layer over the kit (Lane A, city polish round 2)
+
+- **Real windows, shopfronts, cornices and Number 14's front door are drawn by `HeroCorner`.** It reads the kit's own parts, so every window sits where the kit's flat card was. It is limited to `HERO_CORNER.area`: Number 14, its neighbours on the south side of the Row, and the block behind them at the junction. Why: a real window needs a painted room behind the glass, a surround that stands out from the wall and its own snow, and the kit draws only coloured boxes. One instanced mesh per material keeps the whole corner to a few dozen draw calls.
+- **The district kit's near-cell budget stays at 2000, and nothing is loosened.** The coordinator allowed a higher budget for frames on every face. It was not needed: the hero corner draws its windows in its own layer, outside the kit's cells. The kit's own frame on the street face stays for the buildings outside the hero corner.
+- **Winter paints its own sky (`WinterSky`).** It is a gradient from the fog's colour at the horizon to a deep blue at the zenith, with a low warm glow at dusk. It replaces both the physical sky and the panorama while `&season=winter` is on. Why: both of those are summer skies, and at dusk they read bright blue against the cold grade. A street camera sees only the first few degrees of sky, so the blue arrives within ten degrees of the horizon.
+- **The crowd is not drawn on the street story's stage (`STREET_SCENE.stage`) while the story plays.** The simulation is unchanged: the crowd still walks there, it is only not drawn.

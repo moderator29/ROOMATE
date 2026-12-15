@@ -37,6 +37,7 @@ import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
 import { skyFor, useSkyTexture } from './skyTexture.ts';
+import { useCityReflection } from './cityReflection.ts';
 
 /*
  * Aerial perspective, shared by every tower material: one set of uniforms,
@@ -139,8 +140,21 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
   );
   const name = skyFor(hour);
   const sky = useSkyTexture(name);
+  const city = useCityReflection(sky, night > 0.5);
+  const mirror = city ?? sky;
   const glow = useMemo(
     () => new MeshBasicMaterial({ color: new Color('#ffffff'), vertexColors: true }),
+    [],
+  );
+  const matte = useMemo(
+    () =>
+      withHaze(
+        new MeshStandardMaterial({
+          color: new Color('#ffffff'),
+          roughness: 0.92,
+          vertexColors: true,
+        }),
+      ),
     [],
   );
   const lit = Math.min(1, Math.max(0, night));
@@ -159,12 +173,24 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
    */
   const dim = name === 'dusk' ? 1 - lit * (1 - CITY_SKY.nightShare) : 1;
   for (const material of [...[...geometries.facades.keys()].map(facadeMaterial), metal]) {
-    if (material.envMap !== sky) {
-      material.envMap = sky;
+    if (material.envMap !== mirror) {
+      material.envMap = mirror;
       material.needsUpdate = true;
     }
     material.envMapIntensity = CITY_SKY.reflection[name] * dim;
   }
+  /*
+   * Stone takes less sky fill than glass: the street is already lit from
+   * every side, and a stone facade lit evenly is a flat one. Glass keeps its
+   * full mirror.
+   */
+  for (const facade of geometries.facades.keys()) {
+    const def = TOWER_FACADES[facade];
+    if (def.pier > 0 || def.skin === 'punched') {
+      facadeMaterial(facade).envMapIntensity *= CITY_SKY.stoneFill;
+    }
+  }
+  matte.envMapIntensity = CITY_SKY.stoneFill;
   HAZE.uHaze.value.set(CITY_SKY.haze.colour[name]).multiplyScalar(dim);
   HAZE.uHazeAmount.value = CITY_SKY.haze.amount[name];
 
@@ -173,6 +199,7 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
       for (const geometry of geometries.facades.values()) geometry.dispose();
       geometries.metal.dispose();
       geometries.glow.dispose();
+      geometries.matte.dispose();
     },
     [geometries],
   );
@@ -195,6 +222,12 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
         receiveShadow={shadows}
       />
       <mesh geometry={geometries.glow} material={glow} />
+      <mesh
+        geometry={geometries.matte}
+        material={matte}
+        castShadow={shadows}
+        receiveShadow={shadows}
+      />
     </group>
   );
 }

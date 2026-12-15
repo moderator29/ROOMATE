@@ -66,9 +66,8 @@ test('Downtown from the pavement', async ({ page }, info) => {
   for (const when of HOURS) {
     for (const vantage of CITY_VANTAGES) {
       if (!wanted(when.name, vantage.name)) continue;
-      await page.goto(
-        `/?at=${vantage.at}&debug=1&view=street&face=${vantage.face}&hour=${when.hour}#play`,
-      );
+      const camera = vantage.view === 'street' ? `&view=street&face=${vantage.face}` : '';
+      await page.goto(`/?at=${vantage.at}&debug=1${camera}&hour=${when.hour}#play`);
       await page.waitForSelector('canvas', { timeout: 120_000 });
       await expect
         .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'), {

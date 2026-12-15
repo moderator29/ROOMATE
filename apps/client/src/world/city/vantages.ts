@@ -14,6 +14,8 @@ export interface CityVantage {
   readonly at: string;
   /** Degrees, the street camera's bearing. */
   readonly face: number;
+  /** `street`: the low dev camera behind the raccoon. `game`: the player's own camera. */
+  readonly view: 'street' | 'game';
 }
 
 /** Metres behind the raccoon the street camera stands (`StreetLevelView`). */
@@ -23,8 +25,10 @@ export const VANTAGE_BEHIND = 5.6;
 export const VANTAGE_CLEAR = 2;
 
 export const CITY_VANTAGES: readonly CityVantage[] = [
-  /* West, the whole length of the Row, towers on both sides. */
-  { name: 'row-west', at: 'market-stalls', face: 270 },
-  /* North up the cross street, the skyline at its end. */
-  { name: 'cross-north', at: 'hardware-stall', face: 0 },
+  /* West down the Row from the middle of its carriageway, towers over both pavements. */
+  { name: 'row-west', at: 'street:street-e2:0.62:270', face: 270, view: 'street' },
+  /* North up the middle avenue, the skyline at its end. */
+  { name: 'avenue-north', at: 'street:street-n2:0.62:0', face: 0, view: 'street' },
+  /* The Row as the player sees it, from the game's own camera. */
+  { name: 'game-row', at: 'street:street-e2:0.62:270', face: 270, view: 'game' },
 ];

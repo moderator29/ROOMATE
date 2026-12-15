@@ -13,6 +13,7 @@
  */
 
 import {
+  DOWNTOWN_TOWERS,
   SKYLINE_TOWERS,
   TOWER_RULES,
   TOWER_FACADES,
@@ -21,6 +22,7 @@ import {
   type TowerRule,
 } from '@roomate/content';
 import { createRng, nextRandom, seedFromString, type RngState } from '@roomate/sim';
+import { grown } from './outline.js';
 import type { Bounds, DistrictLayout } from './types.js';
 
 /** One stage of a tower: an upright box, district metres. */
@@ -31,6 +33,8 @@ export interface TowerTier {
   readonly maxZ: number;
   readonly base: number;
   readonly top: number;
+  /** Metres cut off each corner of the plan; absent or 0 for square corners. */
+  readonly chamfer?: number;
 }
 
 export interface CityTower {
@@ -51,8 +55,11 @@ export interface CityTower {
 
 /** One box of a tower, as the renderer draws it. */
 export interface TowerBox extends TowerTier {
-  /** `facade` is painted glass and wall; `frame` is plain metal; `glow` lights after dark. */
-  readonly kind: 'facade' | 'frame' | 'glow';
+  /**
+   * `facade` is painted glass and wall; `frame` is plain metal; `glow` lights
+   * after dark; `garden` is a planted roof.
+   */
+  readonly kind: 'facade' | 'frame' | 'glow' | 'garden';
   readonly facade: TowerFacade;
   readonly tint: string;
   readonly shift: number;
@@ -92,8 +99,6 @@ export class Dice {
   }
 }
 
-const CROWNS: readonly TowerCrown[] = ['plant', 'mast', 'band', 'fins'];
-
 /** Rounds a height to whole storeys, so a setback lands on a slab. */
 function onStorey(height: number, storey: number): number {
   return Math.max(storey, Math.round(height / storey) * storey);
@@ -111,7 +116,9 @@ function tiersOf(
   depth: number,
   height: number,
   storey: number,
+  cut: number,
 ): TowerTier[] {
+  /* `cut` is a share of each stage's narrow side, so the chamfer steps in with the setbacks. */
   const box = (w: number, d: number, base: number, top: number): TowerTier => ({
     minX: centre.x - w / 2,
     maxX: centre.x + w / 2,
@@ -119,6 +126,7 @@ function tiersOf(
     maxZ: centre.z + d / 2,
     base,
     top,
+    chamfer: Math.min(w, d) * cut,
   });
   const shape = dice.next();
   if (shape < 0.3 || height < storey * 14) return [box(width, depth, 0, height)];
@@ -160,7 +168,9 @@ export function districtTowers(layout: DistrictLayout): readonly CityTower[] {
     const facade = dice.weighted(rule.facades.map((f) => ({ weight: f.weight, value: f.facade })));
     const tint = dice.pick(rule.tints);
     const shift = Math.floor(dice.next() * 8);
-    const crown = dice.pick(CROWNS);
+    const crown = dice.weighted(rule.crowns.map((c) => ({ weight: c.weight, value: c.crown })));
+    const cut =
+      dice.next() < rule.chamfer.share ? dice.between(rule.chamfer.min, rule.chamfer.max) : 0;
     const seedShape = dice.next();
     if (!wants) continue;
     if (layout.square !== null && block.id === layout.square.blockId) continue;
@@ -176,14 +186,38 @@ export function districtTowers(layout: DistrictLayout): readonly CityTower[] {
       id: `${block.id}-tower`,
       facade,
       tint,
-      tiers: tiersOf(shape, centre, width, depth, height, rule.storey),
+      tiers: tiersOf(shape, centre, width, depth, height, rule.storey, cut),
       crown,
       shift,
       near: true,
       storey: rule.storey,
     });
   }
-  return towers;
+  return heroed(towers, rule);
+}
+
+/**
+ * The tallest tower of the district becomes its hero (ref 08): the hero
+ * family, one clean chamfered shaft to the top, a lit lantern for a crown.
+ */
+function heroed(towers: readonly CityTower[], rule: TowerRule): readonly CityTower[] {
+  const tallest = towers.reduce<CityTower | null>((best, tower) => {
+    const top = tower.tiers[tower.tiers.length - 1]?.top ?? 0;
+    const bestTop = best?.tiers[best.tiers.length - 1]?.top ?? -1;
+    return top > bestTop ? tower : best;
+  }, null);
+  if (tallest === null) return towers;
+  const ground = tallest.tiers[0];
+  const top = tallest.tiers[tallest.tiers.length - 1];
+  if (ground === undefined || top === undefined) return towers;
+  const side = Math.min(ground.maxX - ground.minX, ground.maxZ - ground.minZ);
+  const hero: CityTower = {
+    ...tallest,
+    facade: rule.hero,
+    crown: 'lantern',
+    tiers: [{ ...ground, top: top.top, chamfer: side * rule.chamfer.max }],
+  };
+  return towers.map((tower) => (tower === tallest ? hero : tower));
 }
 
 function overlaps(a: Bounds, b: Bounds, pad: number): boolean {
@@ -211,12 +245,12 @@ export function skylineRing(
   const dice = new Dice(seed);
   const towers: CityTower[] = [];
   const taken: Bounds[] = [];
-  const families: readonly { weight: number; value: TowerFacade }[] = [
-    { weight: 5, value: 'curtain' },
-    { weight: 3, value: 'stone' },
-    { weight: 3, value: 'residential' },
-    { weight: 3, value: 'fins' },
-  ];
+  const families: readonly { weight: number; value: TowerFacade }[] = ring.facades.map((f) => ({
+    weight: f.weight,
+    value: f.facade,
+  }));
+  const crowns = DOWNTOWN_TOWERS.crowns.map((c) => ({ weight: c.weight, value: c.crown }));
+  const corner = DOWNTOWN_TOWERS.chamfer;
   const tints = ['#ffffff', '#e8eef2', '#f3ebe0', '#dfe5e8', '#efe3d2'] as const;
   for (let tries = 0; towers.length < ring.count && tries < ring.count * 30; tries += 1) {
     const x = bounds.minX - ring.outer + dice.next() * (bounds.maxX - bounds.minX + ring.outer * 2);
@@ -232,8 +266,9 @@ export function skylineRing(
         (ring.maxHeight - ring.minHeight) * (0.3 + 0.7 * reach) * dice.between(0.45, 1);
     const facade = dice.weighted(families);
     const tint = dice.pick(tints);
-    const crown = dice.pick(CROWNS);
+    const crown = dice.weighted(crowns);
     const shift = Math.floor(dice.next() * 8);
+    const cut = dice.next() < corner.share ? dice.between(corner.min, corner.max) : 0;
     if (away < ring.inner || away > ring.outer) continue;
     const foot: Bounds = {
       minX: x - width / 2,
@@ -247,7 +282,12 @@ export function skylineRing(
       id: `skyline-${towers.length}`,
       facade,
       tint,
-      tiers: tiersOf(dice, { x, z }, width, depth, onStorey(height, ring.storey), ring.storey),
+      tiers:
+        facade === 'diagrid'
+          ? tiersOf(dice, { x, z }, width, width, onStorey(height, ring.storey), ring.storey, 0)
+              .slice(0, 1)
+              .map((tier) => ({ ...tier, top: onStorey(height, ring.storey) }))
+          : tiersOf(dice, { x, z }, width, depth, onStorey(height, ring.storey), ring.storey, cut),
       crown,
       shift,
       near: false,
@@ -258,13 +298,18 @@ export function skylineRing(
 }
 
 /**
- * The boxes of a tower: its stages, a coping on each, and its crown. The
- * crown is a plant room, a mast, a lit band or a ring of fins, so the top
- * of every tower is different from the one beside it.
+ * The boxes of a tower: a lit lobby at the pavement for the near ones, its
+ * stages, a coping on each, a garden on a podium roof, and its crown. The
+ * crowns are a spire, a lit lantern, art-deco steps, a lit band, a parapet
+ * of fins, a plant room or a mast, so no two neighbours finish the same.
  */
 export function towerBoxes(tower: CityTower): readonly TowerBox[] {
   const out: TowerBox[] = [];
-  const add = (kind: TowerBox['kind'], tier: TowerTier): void => {
+  const add = (
+    kind: TowerBox['kind'],
+    tier: TowerTier,
+    extra: Partial<Pick<TowerBox, 'facade' | 'storey' | 'floorFrom'>> = {},
+  ): void => {
     out.push({
       ...tier,
       kind,
@@ -273,20 +318,30 @@ export function towerBoxes(tower: CityTower): readonly TowerBox[] {
       shift: tower.shift,
       storey: tower.storey,
       floorFrom: 0,
+      ...extra,
     });
   };
-  for (const tier of tower.tiers) {
-    add('facade', tier);
+  const lobby = tower.near ? DOWNTOWN_TOWERS.lobby : 0;
+  tower.tiers.forEach((tier, index) => {
+    if (index === 0 && lobby > 0 && tier.top <= lobby + tower.storey) {
+      /* A podium too short to stand floors on: all of it is the lit lobby. */
+      add('facade', tier, { facade: 'shopfront', storey: tier.top });
+    } else if (index === 0 && lobby > 0) {
+      /* A double-height lobby, lit day and night, under the first slab. */
+      add('facade', { ...tier, top: lobby }, { facade: 'shopfront', storey: lobby });
+      add('frame', { ...grown(tier, 0.35), base: lobby, top: lobby + 0.7 });
+      add('facade', { ...tier, base: lobby }, { floorFrom: lobby });
+    } else {
+      add('facade', tier);
+    }
     /* The coping: a thin metal lip where each stage stops. */
-    add('frame', {
-      minX: tier.minX - 0.25,
-      maxX: tier.maxX + 0.25,
-      minZ: tier.minZ - 0.25,
-      maxZ: tier.maxZ + 0.25,
-      base: tier.top,
-      top: tier.top + 0.6,
-    });
-  }
+    add('frame', { ...grown(tier, 0.25), base: tier.top, top: tier.top + 0.6 });
+    const next = tower.tiers[index + 1];
+    if (next !== undefined && tier.maxX - tier.minX - (next.maxX - next.minX) > 5) {
+      /* A podium roof is planted: a garden round the foot of the shaft. */
+      add('garden', { ...grown(tier, -0.9), base: tier.top + 0.6, top: tier.top + 1.2 });
+    }
+  });
   const top = tower.tiers[tower.tiers.length - 1];
   if (top === undefined) return out;
   const w = top.maxX - top.minX;
@@ -301,27 +356,25 @@ export function towerBoxes(tower: CityTower): readonly TowerBox[] {
     maxZ: cz + sd / 2,
     base,
     top: base + height,
+    chamfer: (top.chamfer ?? 0) * (Math.min(sw, sd) / Math.max(1, Math.min(w, d))),
   });
+  const band = (tier: TowerTier, low: number, high: number): void =>
+    add('glow', { ...grown(tier, 0.08), base: low, top: high });
   switch (tower.crown) {
     case 'plant':
       add('frame', centred(w * 0.55, d * 0.5, roof, 4.2));
       add('frame', centred(w * 0.2, d * 0.2, roof + 4.2, 2.4));
       break;
-    case 'mast':
+    case 'mast': {
+      const mast = Math.min(40, Math.max(14, top.top * 0.16));
       add('frame', centred(w * 0.4, d * 0.4, roof, 3.6));
-      add('frame', centred(0.7, 0.7, roof + 3.6, Math.min(40, Math.max(14, top.top * 0.16))));
-      add('glow', centred(0.9, 0.9, roof + 3.6 + Math.min(40, Math.max(14, top.top * 0.16)), 0.9));
+      add('frame', centred(0.7, 0.7, roof + 3.6, mast));
+      add('glow', centred(0.9, 0.9, roof + 3.6 + mast, 0.9));
       break;
+    }
     case 'band':
       /* A lit band under the coping: the crown the founder's corner frames carry. */
-      add('glow', {
-        minX: top.minX - 0.08,
-        maxX: top.maxX + 0.08,
-        minZ: top.minZ - 0.08,
-        maxZ: top.maxZ + 0.08,
-        base: top.top - 1.6,
-        top: top.top - 0.5,
-      });
+      band(top, top.top - 1.6, top.top - 0.5);
       add('frame', centred(w * 0.6, d * 0.6, roof, 3.2));
       break;
     case 'fins': {
@@ -332,6 +385,46 @@ export function towerBoxes(tower: CityTower): readonly TowerBox[] {
       add('frame', { ...centred(w, fin, roof, high), minZ: top.maxZ - fin, maxZ: top.maxZ });
       add('frame', { ...centred(fin, d, roof, high), minX: top.minX, maxX: top.minX + fin });
       add('frame', { ...centred(fin, d, roof, high), minX: top.maxX - fin, maxX: top.maxX });
+      break;
+    }
+    case 'spire': {
+      /* Two glass steps, each lit at the top, and a needle with a light on it (ref 12). */
+      const step = tower.storey * 3;
+      const first = centred(w * 0.72, d * 0.72, roof, step);
+      const second = centred(w * 0.46, d * 0.46, roof + step + 0.5, step);
+      add('facade', first);
+      band(first, first.top - 0.9, first.top - 0.2);
+      add('frame', { ...grown(first, 0.2), base: first.top, top: first.top + 0.5 });
+      add('facade', second);
+      band(second, second.top - 0.9, second.top - 0.2);
+      add('frame', { ...grown(second, 0.2), base: second.top, top: second.top + 0.5 });
+      const needle = Math.min(48, Math.max(18, top.top * 0.22));
+      add('frame', centred(1.1, 1.1, second.top + 0.5, needle));
+      add('glow', centred(0.8, 0.8, second.top + 0.5 + needle, 1.2));
+      break;
+    }
+    case 'lantern': {
+      /* A glass lantern over the roof, lit from inside: the tower's lit top (ref 08). */
+      const lantern = centred(w * 0.86, d * 0.86, roof, tower.storey * 2.4);
+      add('facade', lantern);
+      band(lantern, lantern.base + 0.3, lantern.top - 0.3);
+      add('frame', { ...grown(lantern, 0.3), base: lantern.top, top: lantern.top + 0.8 });
+      break;
+    }
+    case 'stepped': {
+      /* Art-deco steps in stone, a lit band under each (ref 12's ornate tops). */
+      let at = roof;
+      for (const [share, high] of [
+        [0.8, 4.2],
+        [0.6, 4.2],
+        [0.38, 6],
+      ] as const) {
+        const stage = centred(w * share, d * share, at, high);
+        add('frame', stage);
+        band(stage, stage.top - 1, stage.top - 0.35);
+        at = stage.top;
+      }
+      add('frame', centred(0.6, 0.6, at, 9));
       break;
     }
   }

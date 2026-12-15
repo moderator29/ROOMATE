@@ -85,6 +85,58 @@ export function facadeMaterialAt(
   return 'glass';
 }
 
+/**
+ * What a point in a curtain-wall cell is: a stone pier, the spandrel band
+ * at the floor, a mullion or transom, a fin, or a panel of glass. Metres
+ * inside the cell, from 0..1 across and up.
+ */
+export function curtainMaterialAt(
+  def: TowerFacadeDef,
+  fx: number,
+  fy: number,
+  storey: number,
+): FacadeMaterial {
+  if (def.fin && (fx < 0.06 || fx > 0.94)) return 'fin';
+  const xm = fx * def.bay;
+  const ym = fy * storey;
+  const half = def.pier / 2;
+  if (def.pier > 0 && (xm < half || xm > def.bay - half)) return 'wall';
+  if (ym < def.spandrel) return 'slab';
+  const m = def.mullion;
+  if (ym < def.spandrel + m || ym > storey - m * 0.5) return 'frame';
+  const edge = Math.min(xm - half, def.bay - half - xm);
+  if (edge < m / 2 + (def.pier > 0 ? m * 0.8 : 0)) return 'frame';
+  /* A wide light between piers is split by a mullion of its own. */
+  if (def.bay - def.pier > 2 && Math.abs(xm - def.bay / 2) < m / 2) return 'frame';
+  return 'glass';
+}
+
+/**
+ * How much of the sky a point on a curtain wall sees, 0..1: glass and
+ * spandrel darken into the corners beside a stone pier and under the slab
+ * above, the way a deep reveal does. Most of a street's light is sky light,
+ * and this is what keeps a pier from reading as a painted stripe.
+ */
+export function curtainOcclusion(
+  def: TowerFacadeDef,
+  fx: number,
+  fy: number,
+  storey: number,
+  what: FacadeMaterial,
+): number {
+  if (what === 'wall' || what === 'fin') return 1;
+  const xm = fx * def.bay;
+  const ym = fy * storey;
+  let seen = 1;
+  if (def.pier > 0) {
+    const fromPier = Math.min(xm - def.pier / 2, def.bay - def.pier / 2 - xm);
+    seen -= 0.45 * Math.exp(-Math.max(0, fromPier) / 0.22);
+  }
+  /* Under the next floor's slab. */
+  seen -= 0.3 * Math.exp(-Math.max(0, storey - ym) / 0.35);
+  return Math.max(0.35, seen);
+}
+
 const RELIEF: Readonly<Record<FacadeMaterial, number>> = {
   wall: 0.55,
   slab: 0.8,
@@ -125,6 +177,9 @@ export function paintFacade(
   const wall = hexToRgb(def.wall);
   const frame = hexToRgb(def.frame);
   const glass = hexToRgb(def.glass);
+  const spandrel = hexToRgb(def.spandrelColour);
+  /* Rooms on a curtain wall span about three metres of panels, not one. */
+  const roomSpan = def.skin === 'curtain' ? Math.max(1, Math.round(3 / def.bay)) : 1;
   const cellW = size / def.bays;
   const cellH = size / def.storeys;
   const pane = glassRect(def, storey);
@@ -144,7 +199,10 @@ export function paintFacade(
     for (let px = 0; px < size; px += 1) {
       const cx = Math.floor(px / cellW);
       const fx = (px - cx * cellW) / cellW;
-      const what = facadeMaterialAt(def, fx, fy, storey);
+      const curtain = def.skin === 'curtain';
+      const what = curtain
+        ? curtainMaterialAt(def, fx, fy, storey)
+        : facadeMaterialAt(def, fx, fy, storey);
       const at = (py * size + px) * 4;
       const grain = (hash(px, py, 7) - 0.5) * 10;
       let r: number;
@@ -154,6 +212,16 @@ export function paintFacade(
       let metal = 0;
       switch (what) {
         case 'glass': {
+          if (curtain) {
+            /* Every panel its own: a shade lighter or darker, a hair rougher or smoother. */
+            const lift = 0.9 + (hash(cx, cy, 13) - 0.5) * 0.18;
+            r = glass[0] * lift;
+            g = glass[1] * lift;
+            b = glass[2] * lift;
+            rough = def.glassRough + hash(cx, cy, 17) * 0.05;
+            metal = def.glassMetal;
+            break;
+          }
           if (def.interior) {
             const shop = inside(cx, fx, fy);
             /* The glass over it: a little of the street mirrored, mostly the shop. */
@@ -197,6 +265,15 @@ export function paintFacade(
           metal = 0.5;
           break;
         case 'slab':
+          if (curtain) {
+            /* The spandrel: back-painted glass, or stone between stone piers. */
+            r = spandrel[0] + grain * 0.4;
+            g = spandrel[1] + grain * 0.4;
+            b = spandrel[2] + grain * 0.4;
+            rough = def.pier > 0 ? def.wallRough : 0.3;
+            metal = def.pier > 0 ? 0 : 0.55;
+            break;
+          }
           r = wall[0] * 1.06 + grain;
           g = wall[1] * 1.06 + grain;
           b = wall[2] * 1.06 + grain;
@@ -211,22 +288,38 @@ export function paintFacade(
       colour[at + 1] = clamp(g);
       colour[at + 2] = clamp(b);
       colour[at + 3] = 255;
-      surface[at] = what === 'glass' ? 255 : 230;
+      surface[at] = curtain
+        ? clamp(curtainOcclusion(def, fx, fy, storey, what) * 255)
+        : what === 'glass'
+          ? 255
+          : 230;
       surface[at + 1] = clamp(rough * 255);
       surface[at + 2] = clamp(metal * 255);
       surface[at + 3] = 255;
-      height[py * size + px] = RELIEF[what];
+      /*
+       * Curtain glass is tilted a hair per panel, so the sky it mirrors
+       * breaks into panels; piers stand proud of everything.
+       */
+      height[py * size + px] =
+        curtain && what === 'glass'
+          ? RELIEF.glass +
+            (hash(cx, cy, 19) - 0.5) * def.tilt * 0.009 * (px - cx * cellW) +
+            (hash(cx, cy, 23) - 0.5) * def.tilt * 0.009 * (py - cy * cellH)
+          : curtain && what === 'wall'
+            ? 1.1
+            : RELIEF[what];
+      const room = Math.floor(cx / roomSpan);
       if (what === 'glass' && def.interior) {
         const shop = inside(cx, fx, fy);
         glow[at] = clamp(shop[0]);
         glow[at + 1] = clamp(shop[1]);
         glow[at + 2] = clamp(shop[2]);
-      } else if (what === 'glass' && hash(cx, cy, 3) < def.lit * floorLit(cy)) {
+      } else if (what === 'glass' && hash(room, cy, 3) < def.lit * floorLit(cy)) {
         const pick =
-          ROOM_LIGHTS[Math.floor(hash(cx, cy, 5) * ROOM_LIGHTS.length)] ?? ROOM_LIGHTS[0];
+          ROOM_LIGHTS[Math.floor(hash(room, cy, 5) * ROOM_LIGHTS.length)] ?? ROOM_LIGHTS[0];
         /* Brighter at the ceiling, where the room's own light is. */
         const fall = 0.55 + 0.45 * fy;
-        const level = 0.3 + hash(cx, cy, 9) ** 2 * 0.7;
+        const level = 0.3 + hash(room, cy, 9) ** 2 * 0.7;
         glow[at] = clamp((pick?.[0] ?? 255) * fall * level);
         glow[at + 1] = clamp((pick?.[1] ?? 214) * fall * level);
         glow[at + 2] = clamp((pick?.[2] ?? 150) * fall * level);

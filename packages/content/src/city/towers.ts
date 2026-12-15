@@ -10,10 +10,11 @@
  */
 
 /** The facade families. Each is one material, so one draw call for all of them. */
-export type TowerFacade = 'curtain' | 'stone' | 'residential' | 'fins' | 'shopfront';
+export type TowerFacade =
+  'curtain' | 'stone' | 'residential' | 'fins' | 'shopfront' | 'stoneglass' | 'diagrid';
 
 /** What stands on the roof. */
-export type TowerCrown = 'plant' | 'mast' | 'band' | 'fins';
+export type TowerCrown = 'plant' | 'mast' | 'band' | 'fins' | 'spire' | 'lantern' | 'stepped';
 
 export interface TowerRule {
   /** Share of street blocks that grow a tower from their core, 0 to 1. */
@@ -31,6 +32,14 @@ export interface TowerRule {
   readonly facades: readonly { readonly facade: TowerFacade; readonly weight: number }[];
   /** Tints multiplied over the facade's own colour, one per tower. */
   readonly tints: readonly string[];
+  /** Share of towers with cut corners, and the cut as a share of the narrow side. */
+  readonly chamfer: { readonly share: number; readonly min: number; readonly max: number };
+  /** Crowns and how often each is rolled: every tower's top differs from its neighbour's. */
+  readonly crowns: readonly { readonly crown: TowerCrown; readonly weight: number }[];
+  /** The tallest tower of the district becomes this family: the hero. */
+  readonly hero: TowerFacade;
+  /** Height of a tower's lit lobby at the pavement, metres. */
+  readonly lobby: number;
 }
 
 /**
@@ -49,13 +58,28 @@ export const DOWNTOWN_TOWERS: TowerRule = {
   storey: 3.5,
   setback: 7,
   minSide: 12,
+  /*
+   * Glass and stone-and-glass only: the founder's towers are curtain walls
+   * and ornate stone with glass (refs 01, 05, 08, 12 of 15 December). The
+   * punched-window families stay on the street wall, below the towers.
+   */
   facades: [
     { facade: 'curtain', weight: 4 },
-    { facade: 'stone', weight: 3 },
-    { facade: 'residential', weight: 3 },
+    { facade: 'stoneglass', weight: 3 },
     { facade: 'fins', weight: 2 },
   ],
   tints: ['#ffffff', '#f2ece2', '#e6eef2', '#efe6da', '#dfe6e4', '#f6efe6'],
+  chamfer: { share: 0.45, min: 0.1, max: 0.2 },
+  crowns: [
+    { crown: 'spire', weight: 3 },
+    { crown: 'lantern', weight: 3 },
+    { crown: 'stepped', weight: 3 },
+    { crown: 'band', weight: 2 },
+    { crown: 'fins', weight: 1 },
+    { crown: 'mast', weight: 1 },
+  ],
+  hero: 'diagrid',
+  lobby: 6,
 };
 
 /**
@@ -87,6 +111,13 @@ export const SKYLINE_TOWERS = {
   maxWidth: 40,
   storey: 3.5,
   seed: 'riverside-skyline-02',
+  /** The ring is glass and stone-and-glass, with a diagrid landmark here and there. */
+  facades: [
+    { facade: 'curtain', weight: 5 },
+    { facade: 'stoneglass', weight: 3 },
+    { facade: 'fins', weight: 2 },
+    { facade: 'diagrid', weight: 0.6 },
+  ],
 } as const;
 
 /**
@@ -120,26 +151,48 @@ export interface TowerFacadeDef {
   readonly lit: number;
   /** A shop's interior seen through the glass, lit day and night: the podium family. */
   readonly interior: boolean;
+  /**
+   * `punched`: windows set in a wall. `curtain`: a skin of glass panels on
+   * mullions, an opaque spandrel band at every floor, each panel tilted a
+   * hair so the sky it mirrors breaks up the way real glass does.
+   */
+  readonly skin: 'punched' | 'curtain';
+  /** Curtain skins: the spandrel band at each floor, metres, and its colour. */
+  readonly spandrel: number;
+  readonly spandrelColour: string;
+  /** Curtain skins: mullion width, metres. */
+  readonly mullion: number;
+  /** Curtain skins: how far each panel's mirror wanders, 0 to 1. */
+  readonly tilt: number;
+  /** Stone piers between the bays, metres wide; 0 for none. */
+  readonly pier: number;
 }
 
 export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
+  /* Ref 05's glass towers: fine modules, a floor line, panels that each catch their own sky. */
   curtain: {
-    bay: 1.6,
+    bay: 1.5,
     bays: 8,
     storeys: 8,
-    glassWide: 0.92,
-    glassTall: 0.78,
-    wall: '#56656f',
-    frame: '#c9d0d4',
-    glass: '#5f8299',
-    glassMetal: 0.85,
-    glassRough: 0.06,
-    wallRough: 0.4,
+    glassWide: 1,
+    glassTall: 1,
+    wall: '#6d7b86',
+    frame: '#c4ccd2',
+    glass: '#7f9cb2',
+    glassMetal: 0.92,
+    glassRough: 0.05,
+    wallRough: 0.35,
     slab: 0,
     balcony: false,
     fin: false,
     lit: 0.3,
     interior: false,
+    skin: 'curtain',
+    spandrel: 0.9,
+    spandrelColour: '#5a6a78',
+    mullion: 0.09,
+    tilt: 0.8,
+    pier: 0,
   },
   stone: {
     bay: 3.2,
@@ -158,6 +211,12 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     fin: false,
     lit: 0.34,
     interior: false,
+    skin: 'punched',
+    spandrel: 0,
+    spandrelColour: '#000000',
+    mullion: 0,
+    tilt: 0,
+    pier: 0,
   },
   residential: {
     bay: 3.4,
@@ -176,24 +235,87 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     fin: false,
     lit: 0.38,
     interior: false,
+    skin: 'punched',
+    spandrel: 0,
+    spandrelColour: '#000000',
+    mullion: 0,
+    tilt: 0,
+    pier: 0,
   },
+  /* Dark glass between bronze fins: ref 01's dusk towers. */
   fins: {
     bay: 1.5,
     bays: 8,
     storeys: 8,
-    glassWide: 0.84,
-    glassTall: 0.84,
+    glassWide: 1,
+    glassTall: 1,
     wall: '#24292d',
     frame: '#9b7b55',
-    glass: '#2c3a44',
-    glassMetal: 0.9,
-    glassRough: 0.05,
+    glass: '#55697a',
+    glassMetal: 0.94,
+    glassRough: 0.04,
     wallRough: 0.5,
     slab: 0,
     balcony: false,
     fin: true,
     lit: 0.26,
     interior: false,
+    skin: 'curtain',
+    spandrel: 1.1,
+    spandrelColour: '#7a5f43',
+    mullion: 0.07,
+    tilt: 0.6,
+    pier: 0,
+  },
+  /* Ref 12's ornate towers: stone piers between deep-set glass, stone spandrels. */
+  stoneglass: {
+    bay: 3,
+    bays: 6,
+    storeys: 8,
+    glassWide: 1,
+    glassTall: 1,
+    wall: '#c4b08c',
+    frame: '#3a3f44',
+    glass: '#8ea8b8',
+    glassMetal: 0.88,
+    glassRough: 0.06,
+    wallRough: 0.8,
+    slab: 0,
+    balcony: false,
+    fin: false,
+    lit: 0.34,
+    interior: false,
+    skin: 'curtain',
+    spandrel: 1.2,
+    spandrelColour: '#c8b898',
+    mullion: 0.08,
+    tilt: 0.5,
+    pier: 0.75,
+  },
+  /* Ref 08's hero: mirror glass, nearly no spandrel; the diagonal grid is geometry. */
+  diagrid: {
+    bay: 1.5,
+    bays: 8,
+    storeys: 8,
+    glassWide: 1,
+    glassTall: 1,
+    wall: '#3c4c5a',
+    frame: '#d8dee2',
+    glass: '#8cb0c8',
+    glassMetal: 0.96,
+    glassRough: 0.03,
+    wallRough: 0.3,
+    slab: 0,
+    balcony: false,
+    fin: false,
+    lit: 0.22,
+    interior: false,
+    skin: 'curtain',
+    spandrel: 0.35,
+    spandrelColour: '#2f3d4a',
+    mullion: 0.06,
+    tilt: 0.9,
+    pier: 0,
   },
   /*
    * The podium: a double-height shopfront, one storey of glass in slim dark
@@ -217,6 +339,12 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     fin: false,
     lit: 1,
     interior: true,
+    skin: 'punched',
+    spandrel: 0,
+    spandrelColour: '#000000',
+    mullion: 0,
+    tilt: 0,
+    pier: 0,
   },
 };
 
@@ -251,11 +379,13 @@ export const CITY_SKY = {
    * cleaned panoramas' own horizon band (`ASSETS.csv`).
    */
   haze: {
-    near: 60,
-    far: 420,
+    near: 90,
+    far: 560,
     colour: { day: '#a3c2dc', golden: '#c9a9b8', dusk: '#6a5a86' },
-    amount: { day: 0.55, golden: 0.5, dusk: 0.35 },
+    amount: { day: 0.42, golden: 0.42, dusk: 0.3 },
   },
+  /** Stone's share of the sky fill glass gets, so sun and shade model it. */
+  stoneFill: 0.4,
   /** How strongly tower glass and metal mirror the sky panorama. */
   reflection: { day: 1, golden: 0.9, dusk: 0.45 },
 } as const;
@@ -276,11 +406,18 @@ export const STREET_WALL = {
     tower: [12, 20],
   },
   storey: 3.4,
+  /** Share of street-wall roofs planted as gardens. */
+  gardens: 0.55,
   /** Which facade families the floors above the shops take, and how often. */
+  /*
+   * Over the shops, the same skins as the towers (15 December: no flat
+   * punched-window boxes in view); residential balconies stay for a few.
+   */
   facades: [
-    { facade: 'stone', weight: 4 },
-    { facade: 'residential', weight: 4 },
-    { facade: 'curtain', weight: 1 },
+    { facade: 'stoneglass', weight: 4 },
+    { facade: 'curtain', weight: 3 },
+    { facade: 'fins', weight: 2 },
+    { facade: 'residential', weight: 1 },
   ],
   /** The building's own colour is mixed this far towards white for the tint. */
   pale: 0.55,
@@ -293,4 +430,5 @@ export const STREET_WALL = {
   facades: readonly { facade: TowerFacade; weight: number }[];
   pale: number;
   canopy: number;
+  gardens: number;
 };

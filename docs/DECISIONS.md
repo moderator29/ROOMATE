@@ -3553,3 +3553,16 @@ The user said the voice-over voices will be reused in story mode and future work
 - **Shared rules.** Both open and close on the founder's motto. Both use face close-ups, at least 20 voiced lines each with the ElevenLabs voices (Lane C), and 4 to 6 scenarios each from the comedy library.
 - **Rendering.** Both films are rendered frame-stepped by frame range, so a render can be split across cloud sessions; there are only 4 CPUs here.
 - **Spending.** Money is spent only through the sim's real economy.
+
+## 15 December 2026, evening: nothing is cut; every area in the films is upgraded
+
+This replaces the earlier "cut what is in the old look" rule for the films. The user's words: "don't remove … update it to the quality high gen". Every area the films need is upgraded in the game itself to ART-DIRECTION, with every source we have (Sketchfab CC0 and CC-BY, Poly Haven CC0, the Pixabay textures, procedural work, and Meshy only where the free sources fail, logged first).
+
+- **The car.** A real interior: dash, wheel, seats, windows and mirrors. We see the raccoons get in, and shots from inside while driving show the driver's face and eyes.
+- **The airport.** The kerb, check-in, security, the gate and the jet bridge, all furnished and populated.
+- **The airplane.** A plane exterior at the stand and a furnished cabin (rows, overhead bins, windows, aisle), with boarding.
+- **The rest.** The club interior and the mall are top notch.
+- **Film length.** Each film is between 2:20 and 3:20.
+- **Film 1's opening.** Film 1 opens longer, with a TV-style line-up that introduces the raccoons one by one, like players walking out before a football match.
+- **Expressions and animation.** These get another pass.
+- **The team.** A fourth lane (vehicles and aircraft) joins.

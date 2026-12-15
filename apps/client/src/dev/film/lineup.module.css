@@ -1,0 +1,116 @@
+/* The line-up's broadcast graphics: the corner bug and the lower third. */
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-night-deep);
+}
+
+.graphics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-display);
+}
+
+.bug {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-night-deep) 72%, transparent);
+  border: 1px solid var(--c-night-edge);
+  color: var(--c-cream);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--c-danger);
+  color: var(--c-cream);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-cream);
+}
+
+.bugText {
+  text-transform: uppercase;
+}
+
+.third,
+.thirdSmall {
+  position: absolute;
+  left: max(40px, env(safe-area-inset-left));
+  bottom: 44px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  max-width: 56%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-night) 88%, transparent);
+  border: 1px solid var(--c-night-edge);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 40%);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  background: var(--c-cream);
+  color: var(--c-night);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.thirdSmall .number {
+  display: none;
+}
+
+.who {
+  padding: 12px 20px 12px 18px;
+}
+
+.name {
+  margin: 0;
+  color: var(--c-cream);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.thirdSmall .name {
+  font-size: 22px;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: var(--c-cream-soft);
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.said {
+  margin: 8px 0 0;
+  color: var(--c-earned);
+  font-size: 18px;
+  font-weight: 700;
+}

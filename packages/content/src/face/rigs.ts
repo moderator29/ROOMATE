@@ -52,6 +52,8 @@ export interface FaceRig {
   readonly mouth: { readonly y: number; readonly halfWidth: number; readonly muzzle: number };
   /** The design's own face: the dials this raccoon has when he feels nothing. */
   readonly neutral: Partial<FaceDials>;
+  /** Lashes flicked out from the upper lid: part of the Boss Lady's read. */
+  readonly lashes?: boolean;
 }
 
 export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
@@ -214,6 +216,20 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.485, rx: 0.045, ry: 0.022 },
     mouth: { y: 0.406, halfWidth: 0.07, muzzle: 0xcec5be },
     neutral: { lid: 1.05, mouthCurve: 0.05, browTilt: 0.3 },
+  },
+  /*
+   * The Boss Lady wears the Student's body (`tools/characters/make-bosslady.ts`),
+   * so her face sits where his does; lashes, a firmer set brow and a pursed
+   * mouth make it hers.
+   */
+  bosslady: {
+    eye: { x: 0.125, y: 0.567, rx: 0.06, ry: 0.05, style: 'open', iris: 0x3b2a33, lid: 0x1e1a1b },
+    lens: null,
+    brow: { x: 0.13, y: 0.69, colour: 0x2c2224 },
+    nose: { y: 0.485, rx: 0.045, ry: 0.022 },
+    mouth: { y: 0.406, halfWidth: 0.065, muzzle: 0xd8c9c1 },
+    neutral: { lid: 0.92, mouthCurve: 0.1, browTilt: -0.15 },
+    lashes: true,
   },
   techbro: {
     eye: { x: 0.13, y: 0.63, rx: 0.045, ry: 0.035, style: 'hidden', iris: 0x3a2418, lid: 0x292321 },

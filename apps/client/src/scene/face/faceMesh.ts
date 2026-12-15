@@ -127,7 +127,12 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     c: new Vector4(0, 0, 0, 1),
     d: new Vector4(),
     e: new Vector4(),
-    style: new Vector4(STYLE_CODE[eye.style], FACE_DRAW.lensShow, 1, nose.rx),
+    style: new Vector4(
+      STYLE_CODE[eye.style],
+      FACE_DRAW.lensShow,
+      rig.lashes === true ? 2 : 1,
+      nose.rx,
+    ),
   };
   const uniforms: FaceUniforms = {
     roomateFaceEye: { value: new Vector4(eye.x, eye.y, eye.rx, eye.ry) },

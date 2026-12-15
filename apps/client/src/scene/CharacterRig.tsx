@@ -61,6 +61,7 @@ import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/con
 import {
   AUTHORED_CLIP_DEFS,
   CLIP_PACE,
+  CHARACTER_TRIMMINGS,
   EXPRESSION_POSTURE,
   NOD,
   POSTURE_SECONDS,
@@ -70,6 +71,7 @@ import {
 } from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
+import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
@@ -674,6 +676,7 @@ const STILL_POSTURE: MoodPosture = {
   armsIn: 0,
   elbows: 0,
   knees: 0,
+  footUp: 0,
 };
 const POSTURE_KEYS = Object.keys(STILL_POSTURE) as readonly (keyof MoodPosture)[];
 
@@ -847,12 +850,17 @@ export function CharacterRig({
   const sitHip = useRef<number | null>(null);
   /** The origin height that put him on this seat, kept while he gets up. */
   const seatedY = useRef<number | null>(null);
+  /** The pieces of his own look the model does not carry (`CHARACTER_TRIMMINGS`). */
+  const trimmings = CHARACTER_TRIMMINGS[characterId];
+  /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
+  const handsBusy = useRef(false);
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const here = motion.current;
     const wanted = here.rest ?? null;
+    handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
     // The anchor is held after the raccoon lets go of it, so getting up is
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.
@@ -1054,6 +1062,9 @@ export function CharacterRig({
         */}
         {worn === undefined || !mounted ? null : (
           <WornItems outfit={worn} characterId={characterId} root={buildGroup.current} />
+        )}
+        {trimmings === undefined || !mounted ? null : (
+          <Trimmings pieces={trimmings} root={buildGroup.current} handsBusy={handsBusy} />
         )}
         {carrying === undefined || carrying.length === 0 || !mounted ? null : (
           <CarriedThing root={buildGroup.current} lines={carrying} />

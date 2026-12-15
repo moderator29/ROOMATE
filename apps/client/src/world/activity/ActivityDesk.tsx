@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, Clock, LogOut, Plane, Sparkles, Users } from 'lucide-react';
+import { Activity, Clock, LogOut, Plane, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   ACTIVITY_COPY,
   activityById,

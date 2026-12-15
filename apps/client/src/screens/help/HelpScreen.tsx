@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CloudOff, LifeBuoy, LogIn } from 'lucide-react';
+import { CloudOff, LifeBuoy, LogIn } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { Badge, Button, EmptyState, Screen, SegmentedControl, Skeleton } from '../../ui/index.ts';
 import { startSession, useSession } from '../../auth/index.ts';

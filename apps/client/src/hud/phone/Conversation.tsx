@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, CheckCheck, Clock3, SendHorizontal } from 'lucide-react';
+import { AlertCircle, Check, CheckCheck, Clock3, SendHorizontal } from '../../ui/icons/index.ts';
 import { PHONE_CHAT, t } from '@roomate/content';
 import {
   contactKind,

@@ -18,7 +18,7 @@
  */
 
 import { useState } from 'react';
-import { Car } from 'lucide-react';
+import { Car } from '../../ui/icons/index.ts';
 import { GARAGE, formatCoinsFull, formatNumber, tt, type VehicleKindId } from '@roomate/content';
 import {
   emptyInventory,

@@ -15,11 +15,13 @@
   inset: 0;
   z-index: 40;
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: fade var(--motion-enter) var(--ease-enter);
 }
 
+/* Motion from IDENTITY.md §4, flow "game to phone": the world dims as the
+   device slides in from its edge; leaving is shorter and accelerates away. */
 .scrimOut {
-  animation: fade var(--dur-fast) var(--ease) reverse forwards;
+  animation: fade var(--motion-exit) var(--ease-exit) reverse forwards;
 }
 
 /*
@@ -65,7 +67,7 @@
   background: var(--phone-bg);
   box-shadow: var(--shadow-lift);
   outline: none;
-  animation: phoneIn var(--dur-base) var(--ease-back);
+  animation: phoneIn var(--motion-enter) var(--ease-enter);
 }
 
 /* Left-handed: the stick is on the right, so the phone comes in on the left. */
@@ -75,7 +77,7 @@
 }
 
 .leaving {
-  animation: phoneOut var(--dur-fast) var(--ease) forwards;
+  animation: phoneOut var(--motion-exit) var(--ease-exit) forwards;
 }
 
 /* --- the device's own status row ---------------------------------------- */
@@ -129,7 +131,7 @@
 }
 
 .close {
-  min-width: var(--touch-min);
+  composes: iconKey from '../../ui/family.module.css';
   justify-content: center;
 }
 
@@ -179,6 +181,7 @@
  * the player has to guess at).
  */
 .tile {
+  composes: row from '../../ui/family.module.css';
   position: relative;
   display: grid;
   justify-items: center;
@@ -352,11 +355,11 @@
 }
 
 .walletRow {
+  composes: row from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  min-height: var(--touch-min);
   margin-top: var(--s-2);
   padding: var(--s-2) var(--s-3);
   border: 1px solid var(--phone-line);
@@ -397,7 +400,7 @@
 
 @keyframes phoneIn {
   from {
-    transform: translateX(12%) scale(0.97);
+    transform: translateX(18%) scale(0.98);
     opacity: 0;
   }
 

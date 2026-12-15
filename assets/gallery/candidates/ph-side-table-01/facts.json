@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.55, 0.551, 0.45],
   "min": [-0.275, -0.002, -0.225],
-  "max": [0.275, 0.548, 0.225]
+  "max": [0.275, 0.548, 0.225],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/side_table_01/side_table_01_1k.gltf",
+    "https://api.polyhaven.com/files/side_table_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts side_table_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/side_table_01.gltf ph-side-table-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

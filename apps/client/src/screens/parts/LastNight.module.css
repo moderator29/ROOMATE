@@ -4,31 +4,14 @@
  */
 
 .card {
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-3);
   text-align: left;
-  border: var(--outline-w) solid var(--grade-tone);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .card:hover {
-    background: var(--c-night-line);
-  }
-}
-
-.card:active {
-  transform: translateY(2px);
 }
 
 .grade {

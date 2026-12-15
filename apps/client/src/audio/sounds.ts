@@ -195,6 +195,73 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   monitorBeep: { file: 'monitor-beep', channel: 'ambience' },
   callChime: { file: 'call-chime', channel: 'ambience' },
 
+  /*
+   * --- Lane 29's library (`docs/design/SOUND-CATALOGUE.md`), built by
+   * `tools/audio/import-library.ts`. Barefoot pads by surface: three takes
+   * each, cut from real walks.
+   */
+  padBoard: { file: takes('pad-board'), channel: 'sfx' },
+  padRug: { file: takes('pad-rug'), channel: 'sfx' },
+  padTile: { file: takes('pad-tile'), channel: 'sfx' },
+  padStone: { file: takes('pad-stone'), channel: 'sfx' },
+  padGrass: { file: takes('pad-grass'), channel: 'sfx' },
+  // Crossings.
+  glassDoorOpen: { file: 'glass-door-open', channel: 'sfx' },
+  glassDoorClose: { file: 'glass-door-close', channel: 'sfx' },
+  frontDoorKnob: { file: 'front-door-knob', channel: 'sfx' },
+  doorUnlock: { file: 'door-unlock', channel: 'sfx' },
+  garageDoor: { file: 'garage-door', channel: 'sfx' },
+  liftDoorOpen: { file: 'lift-door-open', channel: 'sfx' },
+  liftDoorClose: { file: 'lift-door-close', channel: 'sfx' },
+  // Appliances.
+  fanLoop: { file: 'fan-loop', channel: 'ambience', loop: true },
+  fanOn: { file: 'fan-on', channel: 'sfx' },
+  fanOff: { file: 'fan-off', channel: 'sfx' },
+  acOn: { file: 'ac-on', channel: 'sfx' },
+  acOff: { file: 'ac-off', channel: 'sfx' },
+  // Weather.
+  thunder: { file: 'thunder', channel: 'ambience' },
+  thunderIndoor: { file: 'thunder-indoor', channel: 'ambience' },
+  // Night beds per district.
+  toneRowNight: { file: 'tone-row-night', channel: 'ambience', loop: true },
+  toneSquareNight: { file: 'tone-square-night', channel: 'ambience', loop: true },
+  toneLarkhillNight: { file: 'tone-larkhill-night', channel: 'ambience', loop: true },
+  toneOldLanesNight: { file: 'tone-old-lanes-night', channel: 'ambience', loop: true },
+  toneHillcrestNight: { file: 'tone-hillcrest-night', channel: 'ambience', loop: true },
+  toneTowerQuayNight: { file: 'tone-tower-quay-night', channel: 'ambience', loop: true },
+  toneLampsideNight: { file: 'tone-lampside-night', channel: 'ambience', loop: true },
+  toneGreenNight: { file: 'tone-green-night', channel: 'ambience', loop: true },
+  // Brand venues by category, and vehicle engine sets.
+  toneRestaurantKitchen: { file: 'tone-restaurant-kitchen', channel: 'ambience', loop: true },
+  griddleSizzle: { file: 'griddle-sizzle', channel: 'ambience', loop: true },
+  wokFlame: { file: 'wok-flame', channel: 'ambience', loop: true },
+  fryerBasket: { file: 'fryer-basket', channel: 'sfx' },
+  espressoMachine: { file: 'espresso-machine', channel: 'ambience', loop: true },
+  toneCafe: { file: 'tone-cafe', channel: 'ambience', loop: true },
+  toneSupermarket: { file: 'tone-supermarket', channel: 'ambience', loop: true },
+  tonePharmacy: { file: 'tone-pharmacy', channel: 'ambience', loop: true },
+  toneBakery: { file: 'tone-bakery', channel: 'ambience', loop: true },
+  carIdle: { file: 'car-idle', channel: 'sfx', loop: true },
+  carDrive: { file: 'car-drive', channel: 'sfx', loop: true },
+  carPullAway: { file: 'car-pull-away', channel: 'sfx' },
+  bikeIdle: { file: 'bike-idle', channel: 'sfx', loop: true },
+  bikeDrive: { file: 'bike-drive', channel: 'sfx', loop: true },
+  bikePullAway: { file: 'bike-pull-away', channel: 'sfx' },
+  bikePass: { file: 'bike-pass', channel: 'sfx' },
+  busIdle: { file: 'bus-idle', channel: 'sfx', loop: true },
+  busPullAway: { file: 'bus-pull-away', channel: 'sfx' },
+  busPass: { file: 'bus-pass', channel: 'sfx' },
+  // Story mode's district cues (D-S2).
+  storyCueMarketRow: { file: 'story-cue-market-row', channel: 'music', loop: true },
+  storyCueLarkhill: { file: 'story-cue-larkhill', channel: 'music', loop: true },
+  storyCueOldLanes: { file: 'story-cue-old-lanes', channel: 'music', loop: true },
+  storyCueHillcrest: { file: 'story-cue-hillcrest', channel: 'music', loop: true },
+  storyCueTowerQuay: { file: 'story-cue-tower-quay', channel: 'music', loop: true },
+  storyCueLampside: { file: 'story-cue-lampside', channel: 'music', loop: true },
+  storyCueTheGreen: { file: 'story-cue-the-green', channel: 'music', loop: true },
+  // Fairlight Square.
+  toneGarden: { file: 'tone-garden', channel: 'ambience', loop: true },
+  toneFountain: { file: 'tone-fountain', channel: 'ambience', loop: true },
   // --- The night's own layers, and the clubs' stems: ours, synthesised.
   engineSmall: { file: 'engine-small', channel: 'sfx', loop: true },
   engineCar: { file: 'engine-car', channel: 'sfx', loop: true },
@@ -220,6 +287,17 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   toneNightCity: { file: 'tone-night-city', channel: 'ambience', loop: true },
   windLight: { file: 'wind-light', channel: 'ambience', loop: true },
   windStrong: { file: 'wind-strong', channel: 'ambience', loop: true },
+  // The rest of the city, and getting into a car.
+  toneWaves: { file: 'tone-waves', channel: 'ambience', loop: true },
+  toneLapping: { file: 'tone-lapping', channel: 'ambience', loop: true },
+  gulls: { file: 'gulls', channel: 'ambience' },
+  toneRunway: { file: 'tone-runway', channel: 'ambience', loop: true },
+  toneRingRoad: { file: 'tone-ring-road', channel: 'ambience', loop: true },
+  toneDrips: { file: 'tone-drips', channel: 'ambience', loop: true },
+  carDoorOpen: { file: 'car-door-open', channel: 'sfx' },
+  carStart: { file: 'car-start', channel: 'sfx' },
+  carStop: { file: 'car-stop', channel: 'sfx' },
+  // Crowd walla by density.
   wallaOutSparse: { file: 'walla-out-sparse', channel: 'ambience', loop: true },
   wallaOutBusy: { file: 'walla-out-busy', channel: 'ambience', loop: true },
   wallaOutPacked: { file: 'walla-out-packed', channel: 'ambience', loop: true },

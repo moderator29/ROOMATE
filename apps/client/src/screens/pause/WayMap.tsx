@@ -12,7 +12,7 @@
  * the player.
  */
 
-import { ChevronRight } from '../../shell/icons.ts';
+import { ChevronRight } from '../../ui/icons/index.ts';
 import { feedback } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';
 import { WAY_GLYPHS } from './wayIcons.tsx';

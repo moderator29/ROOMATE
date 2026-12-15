@@ -12,7 +12,7 @@
  */
 
 import { useEffect } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '../ui/icons/index.ts';
 import { matchesControl, t } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import { tap } from '../ui/index.ts';

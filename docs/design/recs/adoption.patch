@@ -1,0 +1,100 @@
+diff --git a/apps/client/src/scene/HouseScene.tsx b/apps/client/src/scene/HouseScene.tsx
+index 87729793..8be84bb1 100644
+--- a/apps/client/src/scene/HouseScene.tsx
++++ b/apps/client/src/scene/HouseScene.tsx
+@@ -27,6 +27,9 @@ import {
+   type InteriorDef,
+   type InteriorObjectDef,
+ } from '@roomate/content';
++import { BLUE_HOUR } from '@roomate/content';
++import { blueHourAt } from '@roomate/sim';
++import { InteriorModules } from '../world/recs/InteriorModules.tsx';
+ import { Apartment } from './Apartment.tsx';
+ import { CameraRig } from './CameraRig.tsx';
+ import { cameraOffset } from './cameraFraming.ts';
+@@ -224,6 +227,7 @@ export function HouseScene({
+       <Suspense fallback={null}>
+         <Surround interior={interior} />
+         <Apartment apartment={interior} rooms={rooms} extras={extras} />
++        <InteriorModules interiorId={interior.id} night={blueHourAt(hour, BLUE_HOUR).lamps} />
+         <SceneLife steamAt={steamAt} motesAt={motesAt} />
+         {children}
+       </Suspense>
+diff --git a/packages/content/src/apartment/flat-3b.ts b/packages/content/src/apartment/flat-3b.ts
+index 018febb6..b858429d 100644
+--- a/packages/content/src/apartment/flat-3b.ts
++++ b/packages/content/src/apartment/flat-3b.ts
+@@ -64,7 +64,15 @@ export const FLAT_3B: ApartmentDef = {
+   walls: [
+     // Exterior. North (z=0) and west (x=0) are full height; the camera looks
+     // north-west, so these are the two the player sees behind the room.
+-    { id: 'wall-north', from: [0, 0], to: [12, 0], kind: 'exterior', thickness: 0.2 },
++    {
++      id: 'wall-north',
++      from: [0, 0],
++      to: [12, 0],
++      kind: 'exterior',
++      thickness: 0.2,
++      /* The living room's glass threshold (`recs/placed.ts`): 3 m of glass, centred 5.5 m along. */
++      openings: [{ at: 5.5, width: 3 }],
++    },
+     {
+       id: 'wall-west',
+       from: [0, 0],
+diff --git a/packages/content/src/recs/placed.ts b/packages/content/src/recs/placed.ts
+index bf350733..a117c82e 100644
+--- a/packages/content/src/recs/placed.ts
++++ b/packages/content/src/recs/placed.ts
+@@ -7,9 +7,18 @@
+  * wires the three lines that read this table.
+  */
+ 
+-import type { ThresholdDef } from './threshold.js';
++import { thresholdOnWall, type ThresholdDef } from './threshold.js';
+ 
+-export const PLACED_THRESHOLDS: Readonly<Record<string, readonly ThresholdDef[]>> = {};
++export const PLACED_THRESHOLDS: Readonly<Record<string, readonly ThresholdDef[]>> = {
++  /* Flat 3B: the living room's north wall opens onto a balcony. Outside is -z. */
++  'flat-3b': [
++    thresholdOnWall('flat-3b-glass', [4, 0], [7, 0], 1, {
++      panes: 3,
++      open: [1],
++      terrace: { depth: 1.8, surface: 'deck', edge: 'glass-rail', edgeHeight: 1.1, planters: 'temperate' },
++    }),
++  ],
++};
+ 
+ /** The glass thresholds in an interior. None, for an interior that has none. */
+ export function thresholdsIn(interiorId: string): readonly ThresholdDef[] {
+diff --git a/packages/sim/src/world/obstacles.ts b/packages/sim/src/world/obstacles.ts
+index 62847cb7..3cd41650 100644
+--- a/packages/sim/src/world/obstacles.ts
++++ b/packages/sim/src/world/obstacles.ts
+@@ -6,11 +6,13 @@
+ 
+ import {
+   MOVEMENT,
++  thresholdsIn,
+   blocksWalking,
+   standSpots,
+   type InteriorDef,
+   type WallDef,
+ } from '@roomate/content';
++import { withThresholds } from '../recs/threshold.js';
+ import { boxBounds, type Bounds, type Obstacles } from './collision.js';
+ 
+ /** A wall becomes a thin box along its run. Collision uses the full footprint. */
+@@ -66,8 +68,9 @@ export function buildObstacles(apartment: InteriorDef): Obstacles {
+     boxes.push(boxBounds(object));
+   }
+ 
+-  return {
+-    boxes,
+-    arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth },
+-  };
++  /* Glass thresholds placed in this interior: closed panes block, and the terrace joins the floor. */
++  return withThresholds(
++    { boxes, arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth } },
++    thresholdsIn(apartment.id),
++  );
+ }

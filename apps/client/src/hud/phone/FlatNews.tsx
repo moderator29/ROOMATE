@@ -7,7 +7,7 @@
  * hour a flatmate would have sent it, not the moment the phone was opened.
  */
 
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare } from '../../ui/icons/index.ts';
 import { getCharacter, t } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { EmptyState } from '../../ui/index.ts';

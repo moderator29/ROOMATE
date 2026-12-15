@@ -39,13 +39,7 @@
       "intendedUse": "Naked street bike for Gravelle or Sabrecut",
       "replaces": "The instanced two-wheeler in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. An original dark streetfighter: exposed engine, girder-style front, chunky tyres, a blue exhaust. 31k faces. Low and long, with a silhouette of its own. Needs brighter paint to read at street distance.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-low-poly-bike-free-9e7b28/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bike-free-9e7b28/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bike-free-9e7b28/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bike-free-9e7b28/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-low-poly-bike-free-9e7b28/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Original silhouette. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -89,13 +83,7 @@
       "intendedUse": "Superbike for Sabrecut: the open slot",
       "replaces": "The instanced two-wheeler in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. The strongest superbike found so far: a full race fairing with a screen, twin-spar frame, upside-down gold fork, radial discs, a proper swingarm and fat tyres, at 13k faces, which is already inside the near budget (8,000 would need a light cut; hero has room to add detail). It is a generic race bike rather than one maker's. The fairing carries the word MOTOBIKE and a small script: both must be painted out, and it would be repainted in Sabrecut red with winglets added.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-moto-gp-bike-2afc97/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-moto-gp-bike-2afc97/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-moto-gp-bike-2afc97/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-moto-gp-bike-2afc97/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-moto-gp-bike-2afc97/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Recommended for the open superbike slot. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -139,13 +127,7 @@
       "intendedUse": "Superbike, if the livery is removed",
       "replaces": null,
       "qualityNotes": "58k faces, well built, but it wears a race livery in red, green and white that reads as a real racing team's. It would need a full repaint before it could be considered, and the fairing shape checked.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-motorcycle-239e4c/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-239e4c/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-239e4c/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-239e4c/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-motorcycle-239e4c/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -189,13 +171,7 @@
       "intendedUse": "A concept motorcycle",
       "replaces": null,
       "qualityNotes": "Creator calls it an original concept. 40k faces, 42 materials, untextured white in the viewer, hub-less look with a knobbly rear tyre. Interesting shape; needs every material made.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-motorbike-concept-04d8e0/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-motorbike-concept-04d8e0/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-motorbike-concept-04d8e0/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-motorbike-concept-04d8e0/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-motorbike-concept-04d8e0/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -239,13 +215,7 @@
       "intendedUse": "None at present",
       "replaces": null,
       "qualityNotes": "A blocky neon concept with disc wheels made of spokes. 70k faces. Reads as a toy; below the bar.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-concept-motorcycle-electric-bike-5ee94e/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-concept-motorcycle-electric-bike-5ee94e/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-concept-motorcycle-electric-bike-5ee94e/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-concept-motorcycle-electric-bike-5ee94e/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-concept-motorcycle-electric-bike-5ee94e/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -289,13 +259,7 @@
       "intendedUse": "None at present",
       "replaces": null,
       "qualityNotes": "A chopper made by following a course, untextured. 22k faces. Below the bar.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-moto-fe824b/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-moto-fe824b/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-moto-fe824b/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-moto-fe824b/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-moto-fe824b/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -339,13 +303,7 @@
       "intendedUse": "None",
       "replaces": null,
       "qualityNotes": "The creator says it is a model of another artist's concept painting. A derivative of someone else's design; the model's licence cannot give away the concept.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-ronin-colored-draft-3-3-finally-2f51e1/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-ronin-colored-draft-3-3-finally-2f51e1/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-ronin-colored-draft-3-3-finally-2f51e1/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-ronin-colored-draft-3-3-finally-2f51e1/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-ronin-colored-draft-3-3-finally-2f51e1/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "rejected",
       "note": "Rejected: derived from another artist's concept. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -389,13 +347,7 @@
       "intendedUse": "None",
       "replaces": null,
       "qualityNotes": "The creator says it recreates a motorcycle from a television programme. Another production's design.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-superbike-v1-6e51e7/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-6e51e7/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-6e51e7/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-6e51e7/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-superbike-v1-6e51e7/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "rejected",
       "note": "Rejected: another production's design. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -439,13 +391,7 @@
       "intendedUse": "A classic standard motorcycle",
       "replaces": null,
       "qualityNotes": "95k faces, one material, untextured white. A sound classic shape with spoked wheels and an exposed engine, but it is a real-looking standard and has no materials.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-racing-bike-sports-edition-ayn-fc7dc7/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-racing-bike-sports-edition-ayn-fc7dc7/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-racing-bike-sports-edition-ayn-fc7dc7/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-racing-bike-sports-edition-ayn-fc7dc7/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-racing-bike-sports-edition-ayn-fc7dc7/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -489,13 +435,7 @@
       "intendedUse": "None",
       "replaces": null,
       "qualityNotes": "A one-wheeled fantasy machine. Wrong kind of vehicle.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-stylized-bike-7a51e1/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-bike-7a51e1/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-bike-7a51e1/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-bike-7a51e1/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-bike-7a51e1/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "rejected",
       "note": "Rejected: wrong vehicle type. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -539,13 +479,7 @@
       "intendedUse": "A chopper for Longstroke at mid tier",
       "replaces": null,
       "qualityNotes": "34k faces. A simple stylised chopper with a yellow tank and red rims. Clean but plain; the engine is an untextured block.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-stylized-muscle-bike-fbx-a611dd/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-muscle-bike-fbx-a611dd/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-muscle-bike-fbx-a611dd/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-muscle-bike-fbx-a611dd/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-stylized-muscle-bike-fbx-a611dd/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -589,13 +523,7 @@
       "intendedUse": "A characterful scooter for Nippa or Gravelle",
       "replaces": "The instanced two-wheeler in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. An original, stylised scooter with riveted panels, a bold round lamp and a boxy tail, 14.6k faces with five textures. Nothing like the classic Italian outline. The worn-metal finish would be repainted in two colours.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-scooter-3ddecember-day2-b1e525/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-3ddecember-day2-b1e525/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-3ddecember-day2-b1e525/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-3ddecember-day2-b1e525/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-3ddecember-day2-b1e525/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Original silhouette. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -639,13 +567,7 @@
       "intendedUse": "A three-wheeled delivery scooter",
       "replaces": null,
       "qualityNotes": "Lovely stylised three-wheeler with a canopy and a cargo bed, 65k faces. The creator says it is built from another artist's 2D concept, so the design is not the modeller's to license. It would need the concept artist's permission.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-scooter-0298d4/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-0298d4/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-0298d4/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-0298d4/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-scooter-0298d4/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Design belongs to a concept artist: needs permission. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -689,13 +611,7 @@
       "intendedUse": "None",
       "replaces": null,
       "qualityNotes": "The creator says it is based on a real maker's folding scooter. Real design.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-draft-9d5f0c/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-draft-9d5f0c/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-draft-9d5f0c/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-draft-9d5f0c/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-draft-9d5f0c/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "rejected",
       "note": "Rejected: a real scooter. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -739,13 +655,7 @@
       "intendedUse": "Scooter for Nippa: the open slot",
       "replaces": "The instanced two-wheeler in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. The best fit found for the open scooter slot: a chunky little step-through with fat tyres, a wide flat floor, a looped guard rail, a small saddle and bright grips, in green and yellow. 20k faces. Stylised in a way that sits beside the raccoons, and its outline is its own. The creator says it draws on several small scooters; no single one is copied as far as the previews show.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-draft-2-ee2479/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-draft-2-ee2479/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-draft-2-ee2479/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-draft-2-ee2479/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-draft-2-ee2479/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Recommended for the open scooter slot. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -789,13 +699,7 @@
       "intendedUse": "A stylised retro scooter",
       "replaces": null,
       "qualityNotes": "A neat 4.6k-face stylised scooter, but it follows the same classic Italian outline that was turned down in batch 01.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-3december-2021-day-2-scooter-db9f2f/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-3december-2021-day-2-scooter-db9f2f/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-3december-2021-day-2-scooter-db9f2f/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-3december-2021-day-2-scooter-db9f2f/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-3december-2021-day-2-scooter-db9f2f/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Same likeness question as the scooter rejected in batch 01. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -839,13 +743,7 @@
       "intendedUse": "A streamlined maxi-scooter for Hushride or Longstroke",
       "replaces": "The instanced two-wheeler in apps/client/src/world/transit/fleet.ts",
       "qualityNotes": "Looked at four angles. An original art-deco streamliner: long finned tail, cream and dark green with gold lines, a wide lit nose. 18k faces, 38 textures. A silhouette nobody could mistake for a real scooter. Low and long, so the rider's seat and floor must be checked against the raccoon.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-diesel-punk-scooter-5f21b2/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-diesel-punk-scooter-5f21b2/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-diesel-punk-scooter-5f21b2/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-diesel-punk-scooter-5f21b2/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-diesel-punk-scooter-5f21b2/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "shortlisted",
       "note": "Most original design in the batch. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -889,13 +787,7 @@
       "intendedUse": "None",
       "replaces": null,
       "qualityNotes": "The creator says the mesh was generated by an AI tool, and it reproduces a real 1980s scooter type. Unclear authorship and a real design.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-japanese-vintage-scooter-f307b2/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-japanese-vintage-scooter-f307b2/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-japanese-vintage-scooter-f307b2/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-japanese-vintage-scooter-f307b2/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-japanese-vintage-scooter-f307b2/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "rejected",
       "note": "Rejected: AI-generated copy of a real type. Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",
@@ -939,13 +831,7 @@
       "intendedUse": "None at present",
       "replaces": null,
       "qualityNotes": "A glossy science-fiction pod with no visible wheels. Not our world.",
-      "previews": [
-        "assets/gallery/candidates/veh-sf-space-scooter-concept-ede261/angle-1.jpg",
-        "assets/gallery/candidates/veh-sf-space-scooter-concept-ede261/angle-2.jpg",
-        "assets/gallery/candidates/veh-sf-space-scooter-concept-ede261/angle-3.jpg",
-        "assets/gallery/candidates/veh-sf-space-scooter-concept-ede261/angle-4.jpg",
-        "assets/gallery/candidates/veh-sf-space-scooter-concept-ede261/preview-source.jpg"
-      ],
+      "previews": [],
       "candidateFile": null,
       "status": "discovered",
       "note": "Licence read from the model page through the Sketchfab API on 14 December 2026. Download needs a signed-in Sketchfab account, so the file was not fetched.",

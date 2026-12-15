@@ -1,0 +1,302 @@
+/*
+ * The review pages for Lane 32's recommendations (`?recs=`). Design system
+ * v2: neutral base, hairlines, side sheets, nothing across the middle.
+ */
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(288px, 340px);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* ------------------------------------------------------------------ plan */
+
+.plan {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-plan-water);
+}
+
+.planGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--c-night-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-night-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at 45% 50%, var(--c-ink) 35%, transparent 90%);
+}
+
+.zoom {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+}
+
+.zoomKey {
+  composes: reachChip from '../../ui/surface.module.css';
+  min-height: var(--chip);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-m);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.zoomKey:active {
+  transform: scale(0.95);
+}
+
+.zoomKey:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.zoomKeyOn {
+  background: var(--c-cream);
+  color: var(--c-ink);
+}
+
+.spot {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  transform: translate(-50%, -50%);
+  transition: opacity var(--dur-base) var(--ease);
+  animation: spotIn var(--dur-slow) var(--ease) both;
+}
+
+.spotArea::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--key) / 2);
+  left: 50%;
+  width: 132px;
+  height: 132px;
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-cream) 5%, transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.spotAreaPlanned::before {
+  border-style: dashed;
+  border-color: var(--c-night-line);
+  background: transparent;
+}
+
+.planCaption {
+  position: absolute;
+  left: var(--s-3);
+  bottom: var(--s-2);
+  margin: 0;
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.spotQuiet {
+  opacity: 0.3;
+}
+
+.spotName {
+  padding: 0 var(--s-1);
+  white-space: nowrap;
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 1px 2px var(--c-scrim-deep);
+}
+
+@keyframes spotIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%);
+  }
+}
+
+/* ----------------------------------------------------------------- sheet */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  padding: var(--s-3);
+  padding-top: calc(var(--s-3) + var(--safe-top));
+  border-left: var(--outline-w) solid var(--c-night-line);
+  background: var(--c-night);
+  box-shadow: var(--shadow-lift);
+  animation: sheetIn var(--dur-slow) var(--ease) both;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--key);
+}
+
+.sheetTitle {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheetCount {
+  composes: tag from '../../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  min-width: var(--chip);
+  height: var(--chip);
+  padding: 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  display: grid;
+  align-content: start;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0 var(--s-1) var(--s-2) 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1;
+}
+
+.placeRow {
+  composes: row from '../../ui/surface.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--s-2);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .placeRow:hover {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.placeRow:active {
+  transform: scale(0.98);
+  background: var(--c-night-deep);
+}
+
+.placeRow:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.placeName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeLine {
+  grid-column: 1 / -1;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 0;
+  animation: sheetIn var(--dur-base) var(--ease) both;
+}
+
+.detailLine {
+  margin: 0;
+  color: var(--c-cream-soft);
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+
+.detailTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.activity {
+  composes: tag from '../../ui/surface.module.css';
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--chip);
+  padding: 0 var(--s-2);
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+@media (max-height: 560px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 312px);
+  }
+
+  .sheet {
+    padding: var(--s-2) var(--s-3);
+  }
+}

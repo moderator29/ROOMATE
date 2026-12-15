@@ -1,5 +1,5 @@
 {
-  "bytes": 2119480,
+  "bytes": 575800,
   "triangles": 8929,
   "vertices": 5882,
   "meshes": 4,
@@ -8,32 +8,32 @@
   "textures": [
     {
       "name": "potted_plant_04_nor_gl",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 817786
+      "bytes": 175640
     },
     {
       "name": "potted_plant_04_diff",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 577545
+      "bytes": 97622
     },
     {
       "name": "potted_plant_04_rough",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 478413
+      "bytes": 56632
     }
   ],
-  "textureBytes": 1873744,
+  "textureBytes": 329894,
   "sizeMetres": [0.168, 0.268, 0.185],
   "min": [-0.084, 0, -0.084],
   "max": [0.084, 0.268, 0.101],
   "rigged": false,
   "animations": [],
-  "extensionsUsed": [],
+  "extensionsUsed": ["EXT_texture_webp"],
   "generator": "glTF-Transform v4.5.1"
 }

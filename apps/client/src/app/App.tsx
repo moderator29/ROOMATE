@@ -25,6 +25,11 @@ const RoomPreview = lazy(async () => {
   return { default: module.RoomPreview };
 });
 
+const RecsPreview = lazy(async () => {
+  const module = await import('../dev/RecsPreview.tsx');
+  return { default: module.RecsPreview };
+});
+
 const WearGrid = lazy(async () => {
   const module = await import('../dev/WearGrid.tsx');
   return { default: module.WearGrid };
@@ -51,6 +56,14 @@ export function App(): React.JSX.Element {
           from={query.get('from') ?? 'front'}
           only={query.get('only') ?? ''}
         />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('recs')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <RecsPreview query={query} />
       </Suspense>
     );
   }

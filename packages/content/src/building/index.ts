@@ -21,6 +21,10 @@ import {
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
+  OVERNIGHT_FLOOR_9,
+  OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+  OVERNIGHT_ROOM_904,
   NEIGHBOUR_3A,
   NEIGHBOUR_3C,
   NEIGHBOUR_5C,
@@ -40,8 +44,18 @@ import { GLASSWHARF_PLAZA } from '../commerce/glasswharf.js';
 import { KEYTURN_SHOWROOM, SHORT_LEASE_SHOWROOM } from '../commerce/dealerships.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
+import { PORTAL_TIMING, flights, liftRide } from './timing.js';
+import {
+  OVERNIGHT_FLOOR_9_INTERIOR,
+  OVERNIGHT_LOBBY_INTERIOR,
+  OVERNIGHT_PORTALS,
+  OVERNIGHT_ROOF_INTERIOR,
+  OVERNIGHT_ROOM_904_INTERIOR,
+} from '../leisure/index.js';
+import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
 
 export * from './types.js';
+export * from './timing.js';
 export * from './lift.js';
 export * from './neighbours.js';
 export * from './block.js';
@@ -62,6 +76,11 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
+  /* The Overnight, the city hotel: `docs/design/LEISURE.md`. Lane 27. */
+  [OVERNIGHT_LOBBY]: OVERNIGHT_LOBBY_INTERIOR,
+  [OVERNIGHT_FLOOR_9]: OVERNIGHT_FLOOR_9_INTERIOR,
+  [OVERNIGHT_ROOM_904]: OVERNIGHT_ROOM_904_INTERIOR,
+  [OVERNIGHT_ROOF]: OVERNIGHT_ROOF_INTERIOR,
   /* Riverside International, reached by cab. */
   [AIRPORT]: RIVERSIDE_INTL,
   /* Glasswharf (Lane 11): the plaza, its food court and the motor row. */
@@ -69,6 +88,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [FORKYARD_PLACE]: FORKYARD,
   [KEYTURN_PLACE]: KEYTURN_SHOWROOM.interior,
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_INTERIORS,
 };
 
 /**
@@ -88,30 +109,10 @@ export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;
 }
 
-/**
- * How long a crossing takes, in seconds. These are the tuning numbers
- * CLAUDE.md §8 keeps out of system code: the transition reads them, nothing
- * else decides them.
- */
-export const PORTAL_TIMING = {
-  /** A door is a step through. Long enough to hide the swap, no longer. */
-  door: 0.55,
-  /** The street door, which also swaps a whole district in. */
-  street: 1.1,
-  /** Per flight of stairs. Quick and noisy, as a stair should be. */
-  stairPerFlight: 0.42,
-  /** The lift's own delay before it moves at all: the doors, the wait. */
-  liftWait: 0.9,
-  /** Plus this per floor it travels. The lift is never the fast option. */
-  liftPerFloor: 0.3,
-} as const;
-
 /** How close the raccoon has to stand before a portal offers itself, in metres. */
 export const PORTAL_REACH = 2.1;
 
-const flights = (n: number): number => Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
-const lift = (n: number): number =>
-  Number((PORTAL_TIMING.liftWait + PORTAL_TIMING.liftPerFloor * n).toFixed(2));
+const lift = liftRide;
 
 /**
  * Every way out of every place that has one.
@@ -406,6 +407,10 @@ export const PORTALS: readonly PortalDef[] = [
     note: 'Two floors down',
     seconds: flights(2),
   },
+  // ---- The Overnight, the city hotel ----
+  ...OVERNIGHT_PORTALS,
+  /* The showcase homes' doors, Lane 26. */
+  ...HOME_PORTALS,
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */

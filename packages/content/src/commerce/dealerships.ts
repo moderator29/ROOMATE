@@ -58,6 +58,8 @@ export interface Showroom {
 }
 
 const SEAT_Y = 0.44;
+/** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
+const SOFA_SEAT_Y = 0.66;
 
 function piece(
   room: string,
@@ -102,10 +104,11 @@ function walls(prefix: string): readonly WallDef[] {
 
 /** What every showroom has whatever it sells: desks, lounge, service, handover. */
 function fittings(prefix: string, room: string): InteriorObjectDef[] {
-  const sofaSeats: RestAnchor[] = [-0.6, 0.6].map((dx) => ({
+  /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
+  const sofaSeats: RestAnchor[] = [-0.48, 0.48].map((dx) => ({
     x: 15.6 + dx,
-    z: 13.1,
-    surfaceY: SEAT_Y,
+    z: 13.54,
+    surfaceY: SOFA_SEAT_Y,
     facing: 180,
     pose: 'sit' as const,
   }));
@@ -115,14 +118,14 @@ function fittings(prefix: string, room: string): InteriorObjectDef[] {
   return [
     /* The brand wall: the mark and the name, lit. Drawn by the commerce layer. */
     piece(room, `${prefix}-wall`, 'brand-fitting', 9, 0.3, [10, 0.4, 3.2], 0, { solid: false }),
-    /* Two sales desks facing the floor, each with a customer chair. */
+    /* Two sales desks facing the floor, each with a customer chair turned to it. */
     piece(room, `${prefix}-desk-1`, 'desk', 14.2, 8.3, [1.6, 0.8, 0.76], 180),
     piece(room, `${prefix}-desk-2`, 'desk', 18.4, 8.3, [1.6, 0.8, 0.76], 180),
-    piece(room, `${prefix}-desk-chair-1`, 'chair', 14.2, 9.3, [0.5, 0.5, 0.9], 0, {
+    piece(room, `${prefix}-desk-chair-1`, 'chair', 14.2, 9.3, [0.5, 0.5, 0.9], 180, {
       solid: false,
       restAt: deskSeat(14.2),
     }),
-    piece(room, `${prefix}-desk-chair-2`, 'chair', 18.4, 9.3, [0.5, 0.5, 0.9], 0, {
+    piece(room, `${prefix}-desk-chair-2`, 'chair', 18.4, 9.3, [0.5, 0.5, 0.9], 180, {
       solid: false,
       restAt: deskSeat(18.4),
     }),

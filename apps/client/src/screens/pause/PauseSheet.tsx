@@ -37,7 +37,7 @@ import {
   LifeBuoy,
   Play,
   Settings,
-} from '../../shell/icons.ts';
+} from '../../ui/icons/index.ts';
 import { t, tp } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';

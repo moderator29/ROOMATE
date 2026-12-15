@@ -1,0 +1,40 @@
+diff --git a/apps/client/src/map/ui/PlacePanel.tsx b/apps/client/src/map/ui/PlacePanel.tsx
+index b0f67058..0779b45c 100644
+--- a/apps/client/src/map/ui/PlacePanel.tsx
++++ b/apps/client/src/map/ui/PlacePanel.tsx
+@@ -35,6 +35,8 @@ import { cx, vars } from '../../ui/index.ts';
+ import { frameAt } from '../camera.ts';
+ import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
+ import { REGISTRY } from '../registry.ts';
++import { standingFor, useUnlockState } from '../standing.ts';
++import { StandingNote } from '../../screens/map/standing/index.ts';
+ import { MapButton, MapIconButton } from './controls.tsx';
+ import { MapDrawing } from './MapDrawing.tsx';
+ import { MarkGlyph, accentOf } from './marks.tsx';
+@@ -94,7 +96,8 @@ export function PlacePanel({
+   const previewSpan = area
+     ? Math.max(REGISTRY.places.get(record.place)?.size.width ?? 200, 160) * 1.3
+     : 60;
+-  const canGo = !area && !here && record.stage === 'open';
++  const standing = standingFor(record, useUnlockState());
++  const canGo = !area && !here && standing.offersJourney;
+   const found = useDiscoveries((state) => state.record);
+   const seen = wasRewarded(found, record.place);
+   const pays = record.source === 'place' && !seen ? discoveryRewardOf(record.place) : 0;
+@@ -240,6 +243,7 @@ export function PlacePanel({
+       </div>
+ 
+       <div className={styles.panelActions}>
++        {here ? null : <StandingNote view={standing} />}
+         {area ? (
+           <MapButton onClick={onOpenArea} testId="panel-open-area">
+             {t('nav.open.area')}
+@@ -251,7 +255,7 @@ export function PlacePanel({
+             icon={<Navigation size={18} strokeWidth={2.4} />}
+             testId="panel-go"
+           >
+-            {here ? t('map.here') : record.stage === 'open' ? t('map.go') : opening.text}
++            {here ? t('map.here') : standing.offersJourney ? t('map.go') : standing.label}
+           </MapButton>
+         )}
+       </div>

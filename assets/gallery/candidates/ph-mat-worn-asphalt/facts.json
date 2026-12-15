@@ -1,0 +1,15 @@
+{
+  "id": "ph-mat-worn-asphalt",
+  "file": "assets/gallery/candidates/ph-mat-worn-asphalt/ph-mat-worn-asphalt.glb",
+  "bytes": 1112404,
+  "kind": "material",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "source": "worn_asphalt",
+  "creator": "Amal Kumar",
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/worn_asphalt"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts worn_asphalt ph-mat-worn-asphalt",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
+}

@@ -1,5 +1,5 @@
 import { CloudSavePanel } from './parts/CloudSavePanel.tsx';
-import { Check, Lock } from '../shell/icons.ts';
+import { Check, Lock } from '../ui/icons/index.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Badge, Button, Meter, Panel, cx, vars } from '../ui/index.ts';

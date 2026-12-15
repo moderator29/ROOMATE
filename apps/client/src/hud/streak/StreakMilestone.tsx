@@ -5,7 +5,7 @@
  * the reward is already in the wallet when this appears, never before.
  */
 
-import { Flame } from 'lucide-react';
+import { Flame } from '../../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useDailyStreak } from '../../state/dailyStreak.ts';

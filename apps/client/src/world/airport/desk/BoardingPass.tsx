@@ -7,7 +7,7 @@
  * the simulation's own ticket and `groupCalledAt`.
  */
 
-import { Plane } from 'lucide-react';
+import { Plane } from '../../../ui/icons/index.ts';
 import { AIRPORT_FLIGHT_COPY, clockLabel } from '@roomate/content';
 import { groupCalledAt, type Ticket } from '@roomate/sim';
 import { Badge } from '../../../ui/index.ts';

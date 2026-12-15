@@ -372,31 +372,6 @@ export const STREET_LAMP = {
 } as const;
 
 /**
- * How far one street tree is allowed to differ from the next.
- *
- * Every crown in the district was the same twenty-faced blob at the same
- * bearing, upright, and the same width as it was deep — so a pavement of
- * them photographed as one tree stamped out thirty times, which is the
- * repetition `docs/GRAPHICS.md` §9 names. These are small numbers on
- * purpose: a tree is still the same tree in the same palette, it has just
- * grown its own way, and the variation is a hash of the tree's own id so
- * every device grows the same street.
- *
- * Nothing here is a new shape or a new colour. It is `docs/GRAPHICS.md`
- * §0: the art direction executed.
- */
-export const STREET_TREE = {
-  /** How much wider or narrower than its height a crown may come out. */
-  spread: 0.22,
-  /** And how much taller or shorter. */
-  reach: 0.16,
-  /** How far it may lean off upright, in radians: about seven degrees. */
-  lean: 0.12,
-  /** How far its leaf colour may move either side of the one it was given. */
-  shade: 0.1,
-} as const;
-
-/**
  * How much pavement a parked car takes out of the crowd's way.
  *
  * `packages/world`'s `crowdGroundFor` hands the simulation a list of boxes

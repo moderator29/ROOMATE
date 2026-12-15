@@ -3,10 +3,8 @@
  *
  * Cloud C's identity system (Lane 25) puts every icon the client draws in
  * `ui/icons`, built on one grid and stroke, and its guard fails a screen that
- * imports `lucide-react` itself. That module is not on this branch yet, so
- * the map imports its glyphs here and nowhere else: when `ui/icons` lands,
- * the line below becomes `from '../../ui/icons/index.ts'` and no screen
- * changes. Every name here is already on Cloud C's list.
+ * imports `lucide-react` itself. The map imports its glyphs here and
+ * nowhere else, and this door opens onto the family.
  */
 
 export {
@@ -45,4 +43,4 @@ export {
   TramFront,
   Trees,
   X,
-} from 'lucide-react';
+} from '../../ui/icons/index.ts';

@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Flame } from 'lucide-react';
+import { Flame } from '../../ui/icons/index.ts';
 import { DAILY_STREAK, t } from '@roomate/content';
 import { shownCount, streakAtRisk } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';

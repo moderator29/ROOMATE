@@ -40,13 +40,10 @@
  * margins keep the chip the size it looks.
  */
 .add {
+  composes: iconKey from './family.module.css';
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
   margin: 0 -6px;
-  background: none;
-  border: none;
 }
 
 .plus {
@@ -79,7 +76,11 @@
   box-shadow: none;
 }
 
-/* The dark halo outside the ring keeps it readable on pale screens too. */
+/*
+ * Cream, not the usual gold: this disc is already gold, and a gold ring on a
+ * gold button is no ring at all. The dark halo outside it keeps the cream
+ * readable on the pale screens the chip also sits on.
+ */
 .add:focus-visible .plus {
   outline: 3px solid var(--c-cream);
   outline-offset: 2px;

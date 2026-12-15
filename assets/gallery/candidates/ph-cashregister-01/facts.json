@@ -47,5 +47,11 @@
   "skins": 0,
   "size": [0.6, 0.621, 0.624],
   "min": [-0.225, 0.002, -0.173],
-  "max": [0.375, 0.624, 0.451]
+  "max": [0.375, 0.624, 0.451],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CashRegister_01/CashRegister_01_1k.gltf",
+    "https://api.polyhaven.com/files/CashRegister_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts CashRegister_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/CashRegister_01.gltf ph-cashregister-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

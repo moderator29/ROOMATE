@@ -38,6 +38,7 @@ const CLIENT = join(REPO, 'apps/client/src');
 const TOKEN_FILES = new Set([
   'apps/client/src/styles/tokens.css',
   'apps/client/src/styles/themes.css',
+  'apps/client/src/styles/identity.css',
   'apps/client/src/styles/accessibility.css',
 ]);
 

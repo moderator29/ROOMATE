@@ -15,7 +15,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Lock, Minus, Plus, ShoppingBasket } from 'lucide-react';
+import { Lock, Minus, Plus, ShoppingBasket } from '../../ui/icons/index.ts';
 import {
   AT_WORK_COPY,
   VENUES,

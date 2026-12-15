@@ -463,7 +463,7 @@ export const ROOM_FRAME = {
   /** How far it may slide from the near edge, as a share of the floor in front of the aim. */
   nearHold: 0.85,
   /** The closest a room shot comes in, as a share of the stop's distance. */
-  fitMin: 0.62,
+  fitMin: 0.45,
   /** Room to spare round a room fitted to the frame, metres each side. */
   fitSpare: 0.4,
   /** How long the camera takes to come in to a small room or back out. */
@@ -736,9 +736,9 @@ export const CAMERA_READABILITY = {
    * wins. That is the crowd lane's number, not this one.
    *
    * 14 December: the founder said the characters look too big. Every
-   * person is now `CHARACTER_SIZE.everyone` of the 1.6 m ruler, 1.408 m,
+   * person is now `CHARACTER_SIZE.everyone` of the 1.6 m ruler, 1.312 m,
    * and the world stays on the ruler (`size.ts`). The resting framing is
-   * unchanged, so he fills 28.4% of a landscape phone instead of 32.3%.
+   * unchanged, so he fills 28.4% of a landscape phone instead of 32.3% (26.5% at 0.82).
    *
    * The 28% resting floor that used to sit under this was retired the same
    * night (BUILD-FLOW ruling 3, IDEAS R-26): out of doors the game now rests
@@ -762,7 +762,7 @@ export const CAMERA_READABILITY = {
  * The old diorama cues — a fixed 45-degree bearing, a 35-degree lens and a
  * 27-degree pitch — were what every study named as the life-sim giveaway.
  *
- * At these numbers a 1.408 m raccoon is 19.8% of the screen height at every
+ * At these numbers a 1.312 m raccoon is about 18.5% of the screen height at every
  * playing size (the share does not depend on the window, only on distance,
  * pitch and lens). `cameraLadder.test.ts` holds it between 17 and 23%.
  * Indoors keeps the house camera: the flat's walls are cut for one bearing.

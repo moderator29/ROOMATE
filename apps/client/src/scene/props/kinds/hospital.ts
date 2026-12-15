@@ -21,6 +21,7 @@
  */
 
 import {
+  CUTAWAY,
   INTERIOR_KIT,
   MEND_COLOURS,
   PALETTE,
@@ -335,7 +336,12 @@ export function wardCurtain(o: InteriorObjectDef): Part[] {
   const { width: w } = o;
   const top = INTERIOR_KIT.ceiling - (o.elevation ?? 0);
   const meshBand = 0.32;
-  const hem = 0.32;
+  /*
+   * The hem hangs clear of the cutaway's kept floor band: a curtain between
+   * the camera and a patient goes whole, rather than leaving its bottom
+   * strip standing on the floor like loose pieces.
+   */
+  const hem = CUTAWAY.floorKeep + 0.05;
   const fabricTop = top - 0.06 - meshBand;
   const parts: Part[] = [
     box(PROPS.steel, [0, top - 0.02, 0], [w, 0.04, 0.05]),

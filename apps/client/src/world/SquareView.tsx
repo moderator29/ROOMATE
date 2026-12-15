@@ -92,7 +92,13 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
       square === null ? null : { x: square.x + square.width / 2, z: square.z + square.depth / 2 },
     [square],
   );
-  const objects = useMemo(() => (square === null ? [] : squareObjects(square)), [square]);
+  /* The square's trees are the planting library's (Lane 28), drawn with
+     the rest of the Row's planting; the furniture stays here. */
+  const objects = useMemo(
+    () =>
+      square === null ? [] : squareObjects(square).filter((object) => object.kind !== 'park-tree'),
+    [square],
+  );
   const structure = useMemo<PlacedPart[]>(
     () => (centre === null ? [] : placeParts(groundParts(centre), new Matrix4())),
     [centre],

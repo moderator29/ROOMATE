@@ -23,7 +23,7 @@ Written from the code on `claude/cloud-d-assets-vehicles` at `5b89d100`. Lane 19
 
 ## 2. Measured against the directive
 
-Looked at `docs/screens/vehicles/hatchback-quarter.jpg` and `gallery-motorcycle.png` beside `ref-stylised-city-street-car.jpg`, `ref-cruiser-bike-grand-tourer.jpg`, `ref-concept-hatch-ebike.jpg`, `ref-rainy-downtown-taxi-sportscar.jpg` and `ref-plaza-car.jpg`.
+Looked at `docs/screens/vehicles/hatchback-quarter.png` and `gallery-motorcycle.png` beside `ref-stylised-city-street-car.jpg`, `ref-cruiser-bike-grand-tourer.jpg`, `ref-concept-hatch-ebike.jpg`, `ref-rainy-downtown-taxi-sportscar.jpg` and `ref-plaza-car.jpg`.
 
 | His words                                                                                                               | What the game has                                                                                                                                | Gap                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |

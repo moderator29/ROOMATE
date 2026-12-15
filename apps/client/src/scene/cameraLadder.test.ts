@@ -113,6 +113,11 @@ describe('the zoom ladder', () => {
    * room again, and over 34% the player cannot see enough of the room to
    * walk him round it.
    *
+   * 14 December, late night: he said it again, "reduce the size of the
+   * characters … it's too big". Every person went to 0.82 of the ruler
+   * (`size.ts`, the city's median townsperson), and the band came down to a
+   * quarter, give or take: 22% to 30%. Still the subject, no longer the room.
+   *
    * How much of the frame he fills depends only on the distance and the
    * pitch — see `characterFraction` — so one band holds at every playing
    * size, and that is asserted rather than assumed below.
@@ -121,8 +126,8 @@ describe('the zoom ladder', () => {
     for (const { name, width, height } of PLAYING) {
       const framing = framingAt(ladderIndexOf('room'), width / height);
       const fraction = characterFraction(framing.distance, framing.pitch);
-      expect(fraction, name).toBeGreaterThan(0.28);
-      expect(fraction, name).toBeLessThan(0.34);
+      expect(fraction, name).toBeGreaterThan(0.22);
+      expect(fraction, name).toBeLessThan(0.3);
       // And the same number the other way round, in pixels of real screen.
       expect(characterPixels(height, framing.distance, framing.pitch) / height, name).toBeCloseTo(
         fraction,

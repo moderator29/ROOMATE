@@ -1,0 +1,43 @@
+{
+  "id": "ph-rockingchair-01",
+  "file": "assets/gallery/candidates/ph-rockingchair-01/ph-rockingchair-01.glb",
+  "bytes": 578640,
+  "triangles": 11866,
+  "vertices": 10017,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "Rockingchair_01_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 74268
+    },
+    {
+      "name": "Rockingchair_01_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58772
+    },
+    {
+      "name": "Rockingchair_01_metallic-Rockingchair_01_roughness",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51910
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.708, 0.995, 0.833],
+  "min": [-0.354, 0.102, -0.354],
+  "max": [0.354, 1.097, 0.479],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Rockingchair_01/Rockingchair_01_1k.gltf",
+    "https://api.polyhaven.com/files/Rockingchair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts Rockingchair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/Rockingchair_01.gltf ph-rockingchair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

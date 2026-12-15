@@ -7,7 +7,7 @@
  * the difference between a list of things you have not done and a road.
  */
 
-import { Check, Flag, MapPin } from '../../shell/icons.ts';
+import { Check, Flag, MapPin } from '../../ui/icons/index.ts';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { MILEPOSTS, formatNumber, t } from '@roomate/content';
 import { road, type RoadStop } from '@roomate/sim';

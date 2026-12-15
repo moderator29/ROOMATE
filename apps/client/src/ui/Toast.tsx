@@ -1,6 +1,6 @@
 import { t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
 import { vars } from './style.ts';

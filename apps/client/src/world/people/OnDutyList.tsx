@@ -7,7 +7,7 @@
  * read, not chosen, so nothing here is a button.
  */
 
-import { UserRound } from 'lucide-react';
+import { UserRound } from '../../ui/icons/index.ts';
 import { AT_WORK_COPY } from '@roomate/content';
 import type { OnDuty } from '@roomate/sim';
 import styles from './onDuty.module.css';

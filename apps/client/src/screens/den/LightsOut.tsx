@@ -28,7 +28,7 @@ import {
   Tag,
   TrendingDown,
   Users,
-} from '../../shell/icons.ts';
+} from '../../ui/icons/index.ts';
 import {
   LIGHTS_OUT_NOTE,
   LIGHTS_OUT_TITLE,

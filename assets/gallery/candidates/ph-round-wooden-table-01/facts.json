@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.399, 1.005, 1.399],
   "min": [-0.7, -0.001, -0.7],
-  "max": [0.7, 1.004, 0.7]
+  "max": [0.7, 1.004, 0.7],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/round_wooden_table_01/round_wooden_table_01_1k.gltf",
+    "https://api.polyhaven.com/files/round_wooden_table_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts round_wooden_table_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/round_wooden_table_01.gltf ph-round-wooden-table-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

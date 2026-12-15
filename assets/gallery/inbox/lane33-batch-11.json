@@ -1,0 +1,263 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-hdri-urban-courtyard-02",
+      "name": "Urban Courtyard 02 (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/urban_courtyard_02",
+        "creator": "Sergej Majboroda",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1696269
+      },
+      "intendedUse": "Overcast daylight for streets and estates: soft, shadowless, flattering to faces and fur",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Flat white overcast sky over a courtyard between apartment blocks. Exactly the even grey light an overcast setting needs. Real buildings are visible: light and reflections only. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-urban-courtyard-02/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-vignaioli-night",
+      "name": "Vignaioli Night (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/vignaioli_night",
+        "creator": "Greg Zaal, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1702679
+      },
+      "intendedUse": "Wet night: lamp-lit square with a reflecting pavement, the \"signs reflected in a wet road\" look of quality gap 1",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "A lamp-lit square at night just after rain, warm sodium light on wet stone under a deep blue sky. The closest thing to a rain sky on Poly Haven, which has no falling-rain HDRI. A real town is visible: light and reflections only. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-vignaioli-night/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-suburban-garden",
+      "name": "Suburban Garden (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/suburban_garden",
+        "creator": "Dimitrios Savva, Jarod Guest",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1622533
+      },
+      "intendedUse": "Clear midday for the residential showcase, gardens and pools",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "High sun in a clean blue sky over a lawn with hedges; neutral horizon, no tall buildings. The best plain \"nice day\" sky for homes. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-suburban-garden/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-preller-drive",
+      "name": "Preller Drive (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/preller_drive",
+        "creator": "Greg Zaal",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1851723
+      },
+      "intendedUse": "Suburban night: starry sky, distant lamps, a glow on the horizon",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Deep blue starlit night over open grass with a few street lamps far off. Quiet and dark: a residential night, where rooftop-night is a town-centre night. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-preller-drive/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-urban-street-01",
+      "name": "Urban Street 01 (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/urban_street_01",
+        "creator": "Andreas Mischok",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1840705
+      },
+      "intendedUse": "Overcast street under trees",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Overcast street roofed by plane trees, with parked cars and yellow road lines. The canopy tints everything green and the cars would show in every reflection. Not shortlisted. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-urban-street-01/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    },
+    {
+      "id": "ph-hdri-street-lamp",
+      "name": "Street Lamp (HDRI sky)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Lighting environments",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/street_lamp",
+        "creator": "Greg Zaal",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["hdr", "exr"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "one equirectangular HDR image, 1K to 16K; 1K is enough for image-based light",
+        "textureFiles": [],
+        "scale": "not applicable",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1779341
+      },
+      "intendedUse": "Sodium-lit suburban night",
+      "replaces": "The gradient environment in apps/client/src/scene/lighting/ (quality gap 1: no image-based light)",
+      "qualityNotes": "Night under one orange sodium lamp; the whole scene goes yellow. Too strong a cast for general use. Not shortlisted. Only the tone-mapped panorama is in the repository; the 1K .hdr is about 1.5 MB at the source.",
+      "previews": ["assets/gallery/candidates/ph-hdri-street-lamp/preview/panorama.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Preview is Poly Haven's own tone-mapped JPG of the HDRI, part of the CC0 asset."
+    }
+  ]
+}

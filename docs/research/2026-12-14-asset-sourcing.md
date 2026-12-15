@@ -72,6 +72,13 @@ in its `qualityNotes`.
 - **No free modern house was downloadable here.** The CC0 buildings (KayKit) are the
   same toy blocks the quality-gap review calls the problem. Modern villas and duplexes
   exist on Sketchfab under CC BY, behind a login, at 14,000 to 190,000 triangles.
+- **No free vehicle clears the bar without an account.** The only no-account cars are
+  KayKit's five toy cars. No superbike, scooter or bicycle exists on Poly Haven or in
+  the KayKit packs. Quaternius has Cars and Public Transport packs that a person can
+  download.
+- **Poly Haven's bedroom and dining furniture is antique.** Beds, wardrobes, nightstands
+  and dining chairs are carved period pieces. A modern bedroom cannot be furnished from
+  CC0 sources reachable here.
 - **No tree could be fetched.** Poly Haven's are film assets. The stylised Quaternius
   sets are the right kind and could not be downloaded from this machine.
 - **Stylised or realistic is a decision, not a detail.** Poly Haven is photoreal;
@@ -83,14 +90,78 @@ in its `qualityNotes`.
   wet-floor sign, the manhole cover, the utility box, the wall clock). Each is flagged;
   none may be used until repainted.
 
-## 5. The tools
+## 5. The replacement map
 
-| Script                                    | What it does                                                                            |
-| ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| `tools/assets/fetch-polyhaven.ts`         | Downloads one Poly Haven model through the API and checks every md5                     |
-| `tools/assets/pack-candidate.ts`          | Packs a glTF as a preview GLB (1K WebP textures) and writes facts counted from the file |
-| `tools/assets/pack-polyhaven-material.ts` | Packs a Poly Haven texture set as a review ball on a slab at real tiling                |
-| `tools/assets/render-previews.ts`         | Renders three-quarter, front, side, top and a close crop at 800 px, and a contact sheet |
+Each placeholder in the game, what replaces it, and where that stands. "Approved, on
+conditions" is the main coordinator's ruling of 14 December: every Poly Haven and
+ambientCG base goes through the ROOMATE material pass and Lane 23's intake first.
+Nothing below is in the game yet.
 
-`render-previews.ts` is a stopgap: Lane 34's `pnpm assets:preview` replaces it when it
-lands, so there is one preview script.
+| Placeholder today                                   | Where                                 | Replacement                                                                                                                                                               | Status                                                                                   |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Flat-colour road                                    | `StreetScene.tsx`, `DistrictView.tsx` | `ph-mat-clean-asphalt`, `ph-mat-worn-asphalt`, `acg-asphalt033`, `acg-road012a`, `ph-mat-asphalt-pit-lane`                                                                | Approved for Lane 21, on conditions                                                      |
+| Flat-colour pavement                                | same                                  | `ph-mat-concrete-pavement`, `ph-mat-concrete-pavement-02`, `ph-mat-pavement-03`, `ph-mat-hexagonal-concrete-paving`, `ph-mat-granite-tile`, `acg-pavingstones128/150/152` | Approved for Lane 21, on conditions                                                      |
+| No drains or covers                                 | roads                                 | `acg-grate001`                                                                                                                                                            | Approved for Lane 21. The manhole cover model has English text: build a pictogram cover  |
+| Gradient sky, no image light                        | `scene/lighting/`                     | `ph-hdri-wide-street-01` (day), `-the-sky-is-on-fire` (dusk), `-rooftop-night`, plus overcast, wet night, clear day and suburban night in batch 11                        | First three approved, on conditions; batch 11 shortlisted                                |
+| Flat-colour walls                                   | `building/block.ts`                   | `ph-mat-painted-plaster-wall`, `ph-mat-synthetic-wood`, `acg-planks040`, `acg-facade021a` (lit windows)                                                                   | Approved, on conditions                                                                  |
+| Toy-block buildings                                 | `building/block.ts`                   | None free. Lane 10's kit, with the surfaces above                                                                                                                         | Build                                                                                    |
+| Box cars                                            | `world/transit/`                      | Lane 30's programme. No free no-account car, superbike or scooter clears the bar                                                                                          | With Lane 30; waits on the founder's account answer                                      |
+| Flat floors in homes                                | Flat 3B, interior kit                 | `ph-mat-laminate-floor-02`, `ph-mat-marble-01`, `ph-mat-concrete-floor-worn-001`                                                                                          | Approved, on conditions                                                                  |
+| Primitive armchair                                  | `props/kinds/living.ts`, `lounge.ts`  | `ph-modern-arm-chair-01`, `ph-mid-century-lounge-chair`                                                                                                                   | Approved, on conditions                                                                  |
+| Box coffee and side tables                          | `living.ts`                           | `ph-modern-coffee-table-01` (Lane 34's entry), `ph-coffee-table-round-01`, `ph-side-table-01`; `ph-modern-coffee-table-02`                                                | First three approved, on conditions; the last shortlisted                                |
+| Wood TV unit, box shelves                           | `living.ts`, `rooms.ts`               | `ph-modern-wooden-cabinet`, `ph-steel-frame-shelves-01`; `-03`, `ph-drawer-cabinet`, `ph-wooden-display-shelves-01`                                                       | First two approved, on conditions; the rest shortlisted                                  |
+| Floor lamp only, no ceiling light                   | Flat 3B                               | `ph-modern-ceiling-lamp-01`, `ph-ceiling-fan`, `ph-desk-lamp-arm-01` (cut to 5,799)                                                                                       | Approved, on conditions                                                                  |
+| Primitive potted plants                             | Flat 3B, lobbies                      | `ph-potted-plant-04` (Lane 34's entry); `ph-potted-plant-02` at 7,600                                                                                                     | First approved; second accepted in principle under 8,000                                 |
+| Box sofa, bed, wardrobe, kitchen, bathroom          | `living.ts`, `rooms.ts`, `kitchen.ts` | None free without an account                                                                                                                                              | Build: `docs/design/briefs/interior-kit.md`                                              |
+| Primitive cooker                                    | `kitchen.ts`                          | `ph-electric-stove`                                                                                                                                                       | Shortlisted                                                                              |
+| Bare surfaces in homes                              | every room                            | Batch 9 set dressing: vases, clock, frame, croissant, apple, pot, duck, ukulele, watering can, broom                                                                      | Shortlisted                                                                              |
+| Box cafe tables and chairs                          | `props/kinds/cafe.ts`                 | `ph-outdoor-table-chair-set-01`                                                                                                                                           | Approved, on conditions                                                                  |
+| Flat shop sign panels                               | shopfronts                            | `ph-standing-chalkboard-01` (blank; the game draws the menu)                                                                                                              | Approved, on conditions                                                                  |
+| Park tables                                         | `props/kinds/park.ts`                 | `ph-wooden-picnic-table`                                                                                                                                                  | Approved, on conditions                                                                  |
+| Box benches                                         | `park.ts`, street                     | `ph-modular-street-seating`                                                                                                                                               | Approved, on conditions                                                                  |
+| Primitive lamp posts                                | street                                | `ph-street-lamp-01` and `-02` cut to about 1,250 (heritage quarters only); the modern lamp is a build                                                                     | Approved for Lane 21, decimated; modern lamp in `docs/design/briefs/street-furniture.md` |
+| No bins, bollards or bus shelter                    | street                                | None free                                                                                                                                                                 | Build: `street-furniture.md`                                                             |
+| Blank roofs and balconies                           | buildings                             | `ph-exterior-aircon-unit` (the clean unit)                                                                                                                                | Approved, on conditions                                                                  |
+| Ball-on-a-stick trees                               | `DistrictView.tsx`                    | None free at game weight                                                                                                                                                  | Build with EZ-Tree: `docs/design/briefs/rail.md` section 5                               |
+| No mall planting                                    | Lane 20                               | `ph-calathea-orbifolia-01`, `ph-fern-02`, `ph-pachira-aquatica-01` (11,649); `ph-anthurium-botany-01` at 7,699                                                            | First three approved, on conditions; the last accepted in principle                      |
+| No wet-floor sign                                   | Lane 20                               | `ph-wetfloorsign-01`, repainted to the pictogram alone                                                                                                                    | Approved, on that condition                                                              |
+| No mall signs, counter, queue posts, food-court set | Lane 20                               | None free                                                                                                                                                                 | Build: `docs/design/briefs/mall.md`                                                      |
+| No platform surfaces                                | Lane 14                               | `ph-mat-concrete-tiles-02`, `ph-mat-terrazzo-tiles`, `acg-terrazzo013`, `acg-terrazzo018`                                                                                 | Shortlisted                                                                              |
+| No train, ticket machine or station bench           | Lane 14                               | None free                                                                                                                                                                 | Build: `docs/design/briefs/rail.md`                                                      |
+
+## 6. The decimation trial
+
+Asked by the main coordinator: can the heavy plants be used at all? Sheets:
+`docs/screens/lane33-assets/decimation-trial.webp` (even cuts),
+`decimation-under-8k.webp` (a budget per mesh, with close crops), and one sheet per
+candidate in `docs/screens/lane33-assets/lod/`.
+
+| Candidate                               | As downloaded | Result | Verdict                                                                                                                                                                                                |
+| --------------------------------------- | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ph-potted-plant-02`                    | 69,806        | 7,600  | Passes. 54,000 of its triangles were soil; the leaves were already alpha cards and keep 5,600                                                                                                          |
+| `ph-anthurium-botany-01` (seven plants) | 67,152        | 7,699  | Passes. About 1,100 to 1,500 a plant                                                                                                                                                                   |
+| `ph-pachira-aquatica-01` (four plants)  | 76,914        | 11,649 | Passes at about 2,900 a plant                                                                                                                                                                          |
+| `ph-potted-plant-01`                    | 176,226       | 7,878  | Fails close up: its hundreds of small leaves turn to shards. It holds at 19,863. Under 8,000 it needs its leaf clusters re-authored as cards by hand, which this machine cannot do (no modelling tool) |
+| `ph-street-lamp-01`                     | 30,610        | 2,543  | Passes: silhouette and lantern intact                                                                                                                                                                  |
+| `ph-street-lamp-02`                     | 20,338        | 2,533  | Passes                                                                                                                                                                                                 |
+
+What it taught: in these scans the weight is rarely where it looks. Soil, pots and
+stems carried most of it. A budget per mesh (`simplify-trial.ts --per-mesh`) keeps the
+leaves and takes the triangles from everything else.
+
+## 7. The tools
+
+| Script                                                                                      | What it does                                                                            |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tools/assets/fetch-polyhaven.ts`                                                           | Downloads one Poly Haven model through the API and checks every md5                     |
+| `tools/assets/pack-candidate.ts`                                                            | Packs a glTF as a preview GLB (1K WebP textures) and writes facts counted from the file |
+| `tools/assets/pack-polyhaven-material.ts`, `pack-ambientcg-material.ts`, `material-ball.ts` | Pack a tiling surface as a review ball on a slab at real tiling                         |
+| `tools/assets/fbx-to-glb.ts`                                                                | Converts an FBX-only pack with three.js in headless Chromium; no new dependency         |
+| `tools/assets/simplify-trial.ts`                                                            | The decimation trial, evenly or with a budget per mesh                                  |
+| `tools/assets/close-crop.ts`                                                                | Adds the close crop to previews made by `pnpm assets:preview --size 1600`               |
+
+Previews are made by Lane 34's `pnpm assets:preview`; Lane 33's own renderer is gone.
+Packed files are no longer committed: each `facts.json` carries the source download
+URLs and the command that rebuilds the file.
+
+The build briefs for what no free source covers are in `docs/design/briefs/`.

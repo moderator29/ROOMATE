@@ -1,0 +1,330 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-mat-terrazzo-tiles",
+      "name": "Terrazzo Tiles (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Public spaces",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/terrazzo_tiles",
+        "creator": "Amal Kumar",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 16384 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 2.0 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 471712
+      },
+      "intendedUse": "For Lane 14 (rail). Platform and concourse floor",
+      "replaces": null,
+      "qualityNotes": "Warm peach terrazzo in large tiles with fine chips and thin joints. Clean, civic, and hides wear. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-terrazzo-tiles/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "ph-mat-concrete-tiles-02",
+      "name": "Concrete Tiles 02 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Public spaces",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/concrete_tiles_02",
+        "creator": "Charlotte Baglioni",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "exr", "blend", "gltf"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set: base colour, normal, AO/roughness/metal, displacement; 1K WebP packed in the preview file, up to 8192 px at the source",
+        "textureFiles": [],
+        "scale": "one tile covers 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 241128
+      },
+      "intendedUse": "For Lane 14 (rail). Platform paving and station forecourt",
+      "replaces": null,
+      "qualityNotes": "Mid-grey concrete flags in a stretcher pattern with clean joints. The plain modern platform surface. Scan grime: low. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab at real tiling. Scan surfaces carry their dirt in the colour map: the material pass decides how much stays. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/close.webp",
+        "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/front.webp",
+        "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/side.webp",
+        "assets/gallery/candidates/ph-mat-concrete-tiles-02/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "Material candidate; previews rendered by tools/assets/render-previews.ts."
+    },
+    {
+      "id": "acg-terrazzo013",
+      "name": "Terrazzo 013 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Public spaces",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Terrazzo013",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (Color, Displacement, NormalDX, NormalGL, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 2 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5022480
+      },
+      "intendedUse": "For Lane 14 (rail). Station concourse and ticket hall floor; also the mall",
+      "replaces": null,
+      "qualityNotes": "White terrazzo with fine black and grey chips. Procedural, so no dirt, and it tiles without a seam. Scan grime: none. No AO or metal map; none is needed. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-terrazzo013/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-terrazzo013/preview/close.webp",
+        "assets/gallery/candidates/acg-terrazzo013/preview/front.webp",
+        "assets/gallery/candidates/acg-terrazzo013/preview/side.webp",
+        "assets/gallery/candidates/acg-terrazzo013/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "CC0; fetched and packed without an account."
+    },
+    {
+      "id": "acg-terrazzo018",
+      "name": "Terrazzo 018 (surface material)",
+      "category": "Streets and infrastructure",
+      "subcategory": "Public spaces",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Terrazzo018",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://docs.ambientcg.com/license/"
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (Color, Displacement, NormalDX, NormalGL, Roughness); 1K packed for review, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 2 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5552768
+      },
+      "intendedUse": "For Lane 14 (rail). A feature floor: one station or one mall court with its own identity",
+      "replaces": null,
+      "qualityNotes": "White terrazzo with large coral, mustard and charcoal chips. Playful, close to the game's own palette, and the one surface found that already looks like ROOMATE. Scan grime: none. Needs the ROOMATE material pass before use (simplified roughness, palette moved onto the world palette, soft edges).  Previewed as a review ball on a 3 m slab. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": [
+        "assets/gallery/candidates/acg-terrazzo018/preview/three-quarter.webp",
+        "assets/gallery/candidates/acg-terrazzo018/preview/close.webp",
+        "assets/gallery/candidates/acg-terrazzo018/preview/front.webp",
+        "assets/gallery/candidates/acg-terrazzo018/preview/side.webp",
+        "assets/gallery/candidates/acg-terrazzo018/preview/top.webp"
+      ],
+      "candidateFile": null,
+      "status": "shortlisted",
+      "note": "CC0; fetched and packed without an account."
+    },
+    {
+      "id": "cc0tree-pine-tree",
+      "name": "Pine tree",
+      "category": "Nature and destinations",
+      "subcategory": "Trees",
+      "source": {
+        "site": "CC0Tree (GitHub)",
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/Assets/SM_Pine_Tree.fbx",
+        "creator": "Skywolf Game Studios",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/LICENSE"
+      },
+      "technical": {
+        "formats": ["fbx"],
+        "triangles": 374,
+        "vertices": 1122,
+        "materials": 1,
+        "textures": "none in the public release: the FBX names a gradient texture the repository does not ship",
+        "textureFiles": [],
+        "scale": "centimetres: the file measures 487.155 x 600 x 556.458 units",
+        "sizeMetres": [4.872, 6, 5.565],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 14 (rail). Game-weight tree (checked and found wanting)",
+      "replaces": null,
+      "qualityNotes": "374 triangles: a stack of four flat-topped cones. Lighter than anything else found, and exactly the toy tree the quality-gap review wants replaced. Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": ["assets/gallery/candidates/cc0tree-pine-tree/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."
+    },
+    {
+      "id": "cc0tree-tree-rounded",
+      "name": "Rounded tree",
+      "category": "Nature and destinations",
+      "subcategory": "Trees",
+      "source": {
+        "site": "CC0Tree (GitHub)",
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/Assets/SM_Tree_Rounded.fbx",
+        "creator": "Skywolf Game Studios",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/LICENSE"
+      },
+      "technical": {
+        "formats": ["fbx"],
+        "triangles": 272,
+        "vertices": 816,
+        "materials": 1,
+        "textures": "none in the public release: the FBX names a gradient texture the repository does not ship",
+        "textureFiles": [],
+        "scale": "centimetres: the file measures 302.456 x 450 x 302.456 units",
+        "sizeMetres": [3.025, 4.5, 3.025],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "For Lane 14 (rail). Game-weight deciduous tree (checked and found wanting)",
+      "replaces": null,
+      "qualityNotes": "272 triangles: a faceted ball on a stick. It is the placeholder the game already has. Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": ["assets/gallery/candidates/cc0tree-tree-rounded/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."
+    },
+    {
+      "id": "cc0tree-trash-can",
+      "name": "Trash can",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "CC0Tree (GitHub)",
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/Assets/SM_TrashCan.fbx",
+        "creator": "Skywolf Game Studios",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/SkywolfGameStudios/CC0Tree/blob/main/LICENSE"
+      },
+      "technical": {
+        "formats": ["fbx"],
+        "triangles": 234,
+        "vertices": 702,
+        "materials": 1,
+        "textures": "none in the public release: the FBX names a gradient texture the repository does not ship",
+        "textureFiles": [],
+        "scale": "centimetres: the file measures 47.17 x 70 x 57.37 units",
+        "sizeMetres": [0.472, 0.7, 0.574],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street litter bin (checked and found wanting)",
+      "replaces": null,
+      "qualityNotes": "234 triangles: a pedal bin as a tapered box. Below the bar; the bin is a build (see the briefs). Converted from FBX with tools/assets/fbx-to-glb.ts; it renders white because its texture is not in the repository. The packed file is not committed (repository size rule): rebuild it from the source URLs in facts.json.",
+      "previews": ["assets/gallery/candidates/cc0tree-trash-can/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "A dead end recorded so nobody repeats it: free, CC0, no account, and far below the bar."
+    }
+  ]
+}

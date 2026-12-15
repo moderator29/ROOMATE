@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [1.009, 1.169, 1.19],
   "min": [-0.504, 0, -0.661],
-  "max": [0.504, 1.169, 0.529]
+  "max": [0.504, 1.169, 0.529],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+    "https://api.polyhaven.com/files/mid_century_lounge_chair"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts mid_century_lounge_chair <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/mid_century_lounge_chair.gltf ph-mid-century-lounge-chair",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

@@ -86,7 +86,7 @@
 .count {
   flex: none;
   font-size: var(--t-small);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   font-variant-numeric: tabular-nums;
 }
 
@@ -102,43 +102,15 @@
 /* --- the way out of watching: silent, as every control is ------------- */
 
 .skip {
+  composes: skip from '../ui/family.module.css';
   position: relative;
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  min-height: 36px;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--hud-edge);
-  border-radius: var(--hud-radius);
-  background: transparent;
-  color: var(--c-cream);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
 }
 
 .skip::after {
   content: '';
   position: absolute;
   inset: -4px;
-}
-
-.skip:hover {
-  background: color-mix(in srgb, var(--c-cream) 12%, transparent);
-}
-
-.skip:active {
-  transform: translateY(1px);
-}
-
-.skip:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 /*

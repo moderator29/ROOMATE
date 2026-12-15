@@ -36,9 +36,15 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
+import {
+  HOME_LANDMARK,
+  MARKET_ROW_LAYOUT,
+  MARKET_ROW_OBSTACLES,
+  MARKET_ROW_PLANTING,
+} from './marketRow.ts';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
+import { Planting } from './landscape/Planting.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -62,11 +68,15 @@ import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
 import type { DrawnVehicle } from './vehicle/drawn.ts';
+import { HeroVehicles, fleetOnly, splitOwned } from './vehicles/index.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
+import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { SquareTone } from '../audio/SquareTone.tsx';
+import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
@@ -195,9 +205,12 @@ export function StreetScene({
     [kerb, riding],
   );
   const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
+  /* Owned vehicles with a model in the collection are drawn as that model
+     by `HeroVehicles`; the rest stay in the fleet's instanced meshes. */
+  const owned = useMemo(() => splitOwned(mine), [mine]);
   const parked = useMemo(
-    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...mine],
-    [mine],
+    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...owned.fleet],
+    [mine, owned],
   );
   /*
    * The day's sky, rolled from the district's seed so that the light and the
@@ -252,6 +265,9 @@ export function StreetScene({
    */
   const crossing = usePlace((st) => st.crossing);
   const driven = useRef<DrawnVehicle | null>(null);
+  /* What the fleet is told is being driven: nothing, when a model draws it. */
+  const fleetDriven = useMemo(() => fleetOnly(driven), []);
+  const braking = useDriving((s) => s.braking);
   const ride = useRef<Ride | null>(null);
   const stopped = useRef(true);
   const setNearby = useDriving((s) => s.setNearby);
@@ -382,6 +398,7 @@ export function StreetScene({
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
+      ...overnightFrontInstances(MARKET_ROW_LAYOUT),
     ],
     [],
   );
@@ -430,8 +447,9 @@ export function StreetScene({
           extra={kit}
           wetness={wetness}
         />
+        <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />
         <Traffic
-          drivenRef={driven}
+          drivenRef={fleetDriven}
           lanes={lanes}
           seed={MARKET_ROW_LAYOUT.def.seed}
           hours={sky.hour}
@@ -440,6 +458,7 @@ export function StreetScene({
           walkersRef={walkers}
           viewerRef={viewer}
         />
+        <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.
@@ -471,6 +490,8 @@ export function StreetScene({
         tarmac are two samples the flat already carries.
       */}
         <Footsteps motion={motionRef} surface={underfoot} />
+        {/* Fairlight Square's garden, night and fountain, by distance. */}
+        <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         <LocalPlayer
@@ -501,6 +522,8 @@ export function StreetScene({
             stoppedRef={stopped}
           />
         )}
+        {/* The engine of the car he drives: idle, driving, pulling away. */}
+        {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
         {settings.post ? <PostStack settings={settings} /> : null}

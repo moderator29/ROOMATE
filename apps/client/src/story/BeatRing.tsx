@@ -10,7 +10,7 @@
  * (Lane 25), this is the one file that changes for both chips.
  */
 
-import { Check, RotateCw } from 'lucide-react';
+import { Check, RotateCw } from '../ui/icons/index.ts';
 import { cx, vars } from '../ui/index.ts';
 import styles from './beat.module.css';
 

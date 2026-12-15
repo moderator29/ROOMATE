@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.642, 0.88, 0.628],
   "min": [-0.321, 0, -0.336],
-  "max": [0.321, 0.88, 0.292]
+  "max": [0.321, 0.88, 0.292],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf",
+    "https://api.polyhaven.com/files/plastic_monobloc_chair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts plastic_monobloc_chair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/plastic_monobloc_chair_01.gltf ph-plastic-monobloc-chair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

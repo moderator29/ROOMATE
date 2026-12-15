@@ -137,31 +137,12 @@
 }
 
 .reveal {
+  composes: iconKey from '../ui/family.module.css';
   composes: row from '../ui/surface.module.css';
   flex: none;
-  width: var(--touch-min);
-  min-height: var(--touch-min);
   margin-left: var(--s-2);
   display: grid;
   place-items: center;
-  color: var(--c-cream-soft);
-  transition:
-    color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-.reveal:hover {
-  color: var(--c-cream);
-  background: var(--c-night-lift);
-}
-
-.reveal:active {
-  box-shadow: var(--shadow-press);
-}
-
-.reveal:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .message {
@@ -226,32 +207,14 @@
 }
 
 .link {
+  composes: control ghost from '../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
-  min-height: var(--touch-min);
   padding: 0 var(--s-1);
-  font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-gold);
-  background: none;
-  border: none;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.link:hover {
-  color: var(--c-gold-light);
-}
-
-.link:active {
-  color: var(--c-gold-deep);
-}
-
-.link:focus-visible {
-  outline: none;
-  border-radius: var(--radius-s);
-  box-shadow: var(--focus-ring);
 }
 
 /*

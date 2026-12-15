@@ -7,7 +7,7 @@
  * would be a lie about who is talking.
  */
 
-import { StickyNote } from 'lucide-react';
+import { StickyNote } from '../../ui/icons/index.ts';
 import { KEEPERS, type CharacterId, type Speaker } from '@roomate/content';
 import { RaccoonMark } from '../../ui/index.ts';
 import { KeeperFace } from '../../world/venue/KeeperFace.tsx';

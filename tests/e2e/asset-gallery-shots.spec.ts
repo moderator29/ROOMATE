@@ -34,7 +34,7 @@ async function modelsReady(page: Page, count: number): Promise<void> {
 
 /** A close crop of one part, at the device's own pixel density. */
 async function crop(page: Page, part: Locator, name: string): Promise<void> {
-  await part.first().screenshot({ path: `${OUT}/${name}.png` });
+  await part.first().screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 72 });
   await page.waitForTimeout(50);
 }
 
@@ -54,7 +54,11 @@ test.describe('asset gallery', () => {
     await expect(page.getByTestId('asset-grid')).toBeVisible();
     await expect(page.getByTestId(`card-${FIRST}`)).toBeVisible();
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `${OUT}/list-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/list-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
 
     await page.getByRole('button', { name: 'Unfold Furniture and household objects' }).click();
     await page.getByRole('button', { name: /^Sofas/ }).click();
@@ -62,7 +66,11 @@ test.describe('asset gallery', () => {
     await expect(page.getByTestId(`card-${SECOND}`)).toBeVisible();
     await expect(page.getByTestId('card-veh-sf-futuristic-suv-b312a1')).toHaveCount(0);
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/list-filtered-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/list-filtered-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     await crop(page, page.getByTestId(`card-${FIRST}`), `crop-card-${testInfo.project.name}`);
     await crop(
       page,
@@ -72,7 +80,11 @@ test.describe('asset gallery', () => {
 
     await page.getByRole('searchbox').fill('nothing is called this');
     await expect(page.getByText('No candidates here yet')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/state-empty-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/state-empty-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     expect(errors).toEqual([]);
   });
 
@@ -84,7 +96,11 @@ test.describe('asset gallery', () => {
     });
     await page.goto('/assets.html');
     await expect(page.getByRole('heading', { name: 'The register did not load' })).toBeVisible();
-    await page.screenshot({ path: `${OUT}/state-failed-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/state-failed-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     fail = false;
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByTestId('asset-grid')).toBeVisible();
@@ -95,21 +111,33 @@ test.describe('asset gallery', () => {
     await page.goto(`/assets.html#asset=${FIRST}`);
     await expect(page.getByTestId('inspector')).toBeVisible();
     await modelsReady(page, 1);
-    await page.screenshot({ path: `${OUT}/inspect-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
 
     await page.getByTestId('toggle-scale').click();
     await page.getByTestId('view-side').click();
     // A mouse left on the key would photograph its hover state, not its chosen one.
     await page.mouse.move(2, 2);
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${OUT}/inspect-scale-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-scale-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
 
     await page.getByTestId('toggle-scale').click();
     await page.getByTestId('toggle-wireframe').click();
     await page.getByTestId('view-three-quarter').click();
     await page.mouse.move(2, 2);
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${OUT}/inspect-wireframe-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-wireframe-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     await crop(
       page,
       page.locator('[data-viewer-state="ready"]'),
@@ -118,7 +146,11 @@ test.describe('asset gallery', () => {
 
     await page.getByText('Move it along').scrollIntoViewIfNeeded();
     await page.getByText('Reject', { exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `${OUT}/inspect-decision-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-decision-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     expect(errors).toEqual([]);
   });
 
@@ -133,10 +165,39 @@ test.describe('asset gallery', () => {
     await page.getByRole('button', { name: 'Next picture' }).click();
     await page.mouse.move(2, 2);
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/inspect-no-file-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-no-file-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
 
     await page.getByText('Conditions', { exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `${OUT}/inspect-conditional-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-conditional-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test('the material pass, beside the model as scanned', async ({ page }, testInfo) => {
+    const errors = watch(page);
+    await page.goto(`/assets.html#asset=${FIRST}`);
+    await modelsReady(page, 1);
+    await page.getByTestId('toggle-split').click();
+    await modelsReady(page, 2);
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(1500);
+    await page.screenshot({
+      path: `${OUT}/inspect-material-pass-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
+    await crop(
+      page,
+      page.getByTestId('split-stage'),
+      `crop-material-pass-${testInfo.project.name}`,
+    );
     expect(errors).toEqual([]);
   });
 
@@ -145,7 +206,11 @@ test.describe('asset gallery', () => {
     await page.goto('/assets.html#view=decisions');
     await expect(page.getByTestId('decisions')).toBeVisible();
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `${OUT}/decisions-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/decisions-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     await crop(
       page,
       page.getByTestId('decisions').locator('li').first(),
@@ -159,10 +224,18 @@ test.describe('asset gallery', () => {
     await page.goto('/assets.html#view=founder');
     await expect(page.getByTestId('founder-view')).toBeVisible();
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `${OUT}/founder-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/founder-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     await page.getByRole('heading', { name: /Paid, with price/ }).scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `${OUT}/founder-paid-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/founder-paid-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     expect(errors).toEqual([]);
   });
 
@@ -177,7 +250,11 @@ test.describe('asset gallery', () => {
     await expect(page.getByTestId('fetch-hint')).toContainText(`pnpm assets:fetch ${SECOND}`);
     await expect(page.getByTestId('no-file')).toHaveText('File not in the local cache');
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `${OUT}/inspect-not-cached-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/inspect-not-cached-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
   });
 
   test('the register is read behind a loading state', async ({ page }, testInfo) => {
@@ -192,7 +269,11 @@ test.describe('asset gallery', () => {
     await page.goto('/assets.html');
     await expect(page.getByText('Reading the register')).toBeVisible();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/state-loading-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/state-loading-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     release();
     await expect(page.getByTestId('asset-grid')).toBeVisible();
   });
@@ -202,7 +283,11 @@ test.describe('asset gallery', () => {
     await page.goto(`/assets.html#compare=${FIRST},${SECOND}&view=compare`);
     await expect(page.getByTestId('compare')).toBeVisible();
     await modelsReady(page, 2);
-    await page.screenshot({ path: `${OUT}/compare-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/compare-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
 
     // Turn the first; the second must follow.
     const canvas = page.locator('[data-viewer-state="ready"] canvas').first();
@@ -213,7 +298,11 @@ test.describe('asset gallery', () => {
     await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2 - 10, { steps: 6 });
     await page.mouse.up();
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${OUT}/compare-turned-${testInfo.project.name}.png` });
+    await page.screenshot({
+      path: `${OUT}/compare-turned-${testInfo.project.name}.jpg`,
+      type: 'jpeg',
+      quality: 72,
+    });
     expect(errors).toEqual([]);
   });
 });

@@ -20,8 +20,12 @@
  */
 
 export const CHARACTER_SIZE = {
-  /** Everyone, against the 1.6 m ruler the world was drawn for. */
-  everyone: 0.88,
+  /**
+   * Everyone, against the 1.6 m ruler the world was drawn for. 0.88 on
+   * 14 December; 0.82 the same night, when he said they were still too big.
+   * That is 1.31 m, the median townsperson the street was already sized to.
+   */
+  everyone: 0.82,
   /** What an adult's own height may be, times `everyone`. */
   adult: { min: 0.9, max: 1.05 },
   /** A young person's height, times `everyone`, and the band round it. */

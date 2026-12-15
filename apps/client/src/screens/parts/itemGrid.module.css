@@ -340,6 +340,7 @@
  * screens still read as one grid.
  */
 .tileOpen {
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -347,9 +348,6 @@
   flex: 1 1 auto;
   gap: 2px var(--s-3);
   padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
   text-align: left;
   cursor: pointer;
   border-radius: var(--radius-m);

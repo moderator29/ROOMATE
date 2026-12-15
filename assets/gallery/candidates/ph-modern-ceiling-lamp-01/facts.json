@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.432, 0.952, 0.432],
   "min": [-0.216, 0.221, -0.214],
-  "max": [0.216, 1.173, 0.217]
+  "max": [0.216, 1.173, 0.217],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+    "https://api.polyhaven.com/files/modern_ceiling_lamp_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts modern_ceiling_lamp_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/modern_ceiling_lamp_01.gltf ph-modern-ceiling-lamp-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

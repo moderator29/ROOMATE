@@ -42,6 +42,8 @@ import { lanesOfDistrict } from '../transit/lanes.ts';
 import { parkedVehiclesOf } from '../transit/parked.ts';
 import { Traffic } from '../transit/Traffic.tsx';
 import { SquareView } from '../SquareView.tsx';
+import { Planting } from '../landscape/Planting.tsx';
+import { MARKET_ROW_PLANTING } from '../marketRow.ts';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */
@@ -258,6 +260,7 @@ export function DistrictPreview(): React.JSX.Element {
           hour={hour}
           onPlan={onPlan}
         />
+        <Planting plants={MARKET_ROW_PLANTING.plants} weather={sky} />
         <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
         <SquareView layout={layout} viewerRef={viewerRef} />
         <Traffic

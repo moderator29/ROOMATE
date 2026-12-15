@@ -50,10 +50,10 @@
 .kicker {
   margin: 0;
   padding: 2px var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-s);
-  background: var(--c-cream);
-  color: var(--c-ink);
+  background: var(--id-glass);
+  color: var(--id-text);
   font-family: var(--font-display);
   font-size: var(--t-small);
   letter-spacing: 0.02em;
@@ -74,26 +74,15 @@
 }
 
 .chip {
+  composes: chip chipPressable from '../ui/family.module.css';
   display: flex;
   gap: var(--s-2);
   align-items: center;
   position: relative;
-  min-height: var(--key);
   width: 100%;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-key);
-  background: var(--c-cream);
-  color: var(--c-ink);
-  font-family: var(--font-display);
   font-size: var(--t-small);
   text-align: left;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    opacity var(--dur-fast) var(--ease);
 }
 
 .mark {
@@ -104,8 +93,8 @@
   height: 24px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
+  background: var(--id-ink-3);
+  color: var(--id-text);
 }
 
 .label {
@@ -113,33 +102,15 @@
 }
 
 .why {
-  color: var(--c-ink-soft);
+  color: var(--id-text-faint);
   font-family: var(--font-text);
   font-weight: 600;
 }
 
 /* Hover is a bonus on a desktop; the press is what a thumb gets. */
-@media (hover: hover) {
-  .chip:hover:not(:disabled) {
-    background: var(--c-gold-light);
-  }
-}
 
-.chip:active:not(:disabled) {
-  transform: scale(0.96);
-  background: var(--c-gold-light);
-}
-
-.chip:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: 2px;
-}
-
-.shut,
-.chip:disabled {
-  opacity: 0.55;
-  cursor: default;
-  box-shadow: none;
+.shut {
+  composes: shut from '../ui/family.module.css';
 }
 
 /*
@@ -178,19 +149,6 @@
   color: var(--hud-ink);
 }
 
-@media (hover: hover) {
-  .chip:hover:not(:disabled) {
-    border-color: var(--theme-accent);
-    background: var(--hud-glass-press);
-  }
-}
-
-.chip:active:not(:disabled) {
-  border-color: var(--theme-accent);
-  background: var(--hud-glass-press);
-  color: var(--hud-ink);
-}
-
 /*
  * A phone held sideways (D-001): the stack was four 44 pixel rows and a
  * kicker, two hundred pixels of cream standing in the middle of a room 390
@@ -221,6 +179,7 @@
   }
 
   .shut {
+    composes: shut from '../ui/family.module.css';
     justify-content: center;
     width: var(--key);
     padding: 0;

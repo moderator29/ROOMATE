@@ -156,6 +156,7 @@ the directive's "every interaction should have purpose".
     board frame named for that category in `docs/research/QUALITY-BOARD.md`.
   - **The cost:** it saves the cost JSON (draw calls, triangles, texture memory) for
     each frame.
+
 - **System:** test tooling. **Owner:** Lane 6, with Lane 23 for the cost read-out.
 - **Depends on:** the registry (R-04, built).
 - **Effort:** M.
@@ -2228,6 +2229,22 @@ wording below.
 4. **A parked car that pulls out.** Now and then a kerbside car indicates, waits for a gap and joins the traffic, and a moving one takes its place: the street stops looking like a car park. Medium; the parked list and the lanes already meet in `Traffic.tsx`.
 5. **Paint by the light.** A per-kind paint "flake" value (metallic, pearl, solid) in the design sheet, read by the clearcoat shader, so a premium coupe and a city hatch do not shine the same. Small; one more channel in the batch colour.
 
+## Lane 25 — identity, iconography and motion (14 December, late night)
+
+1. **A shared-element hand-over for places.** When the player taps a place on the map, its card grows into the destination screen's header instead of a page slide, so the eye follows one object across the change. Medium: a small FLIP helper on top of the motion tokens.
+2. **Press haptics tuned per family member.** Primary gets a firmer tick than secondary, the skip a soft double; still no sound. Small: a table in `ui/haptics.ts`.
+3. **An in-game identity sheet at `#gallery`** that renders every icon at every step and every control in every state, day and night, so Lane 5 and the founder can review the whole family on one phone screen. Small: the gallery route already exists.
+4. **Hour-tinted veil.** The flow veil and loading identity pick up the hour (a dawn warmth, a night blue) so a hand-over at night feels like the world dimming, not a black card. Small: one more token per `data-hour`.
+5. **Icon audit by meaning.** Several glyphs mean the same thing in different screens (three clocks, two homes, two links); fold each meaning to one glyph. Small: a list in IDENTITY.md and a guard on the icon list.
+
+### 14 December — Lane 29, sound library
+
+- **A listening page in the dev tools.** `?debug=1` lists every catalogue entry with a play button, its level, source and licence, so the founder can audition the set on his phone. Small; reads `SOUND_CATALOGUE`.
+- **Rain on what you stand under.** Under an awning, a bus shelter or the square's bandstand, the rain bed switches to drumming on a roof. Small with Lane 21's cover volumes; one CC0 loop.
+- **Raccoon vocal barks.** Three or four non-word chitters per character (pleased, annoyed, startled) under emotes and story lines. Medium; CC0 animal vocals pitched per character, no words.
+- **Night birds by district.** An owl over the square, a fox in Larkhill, gulls going quiet on the waterfront at dusk, each a night scatter in its district's timetable. Small once each night bed lands.
+- **A day-one walla recording session.** One clean CC0 crowd murmur per density (light, busy, packed) checked for no intelligible words, so every crowded place shares a cleared base. Small; unblocks Lane 17's density hook.
+
 ### 14 December — Lane 16, the sound engine
 
 - **A sound debug layer in the debug overlay.** Draw each emitter as a dot in
@@ -2324,6 +2341,40 @@ wording below.
 - **Pigeons that scatter.** A seeded flock on each plaza that lifts when anybody walks through it: cheap, instantly reads as a real city, and gives the player something to run at. Small to medium.
 - **Doors that people use.** The 0.4 s turn-and-fade at shop doors, with a bag on the way out, makes shops look trading from the street. Medium.
 
+### 14 December — Lane 27, leisure
+
+1. **A sunset swim hour.** Between 19:00 and 20:00 the roof's lights come up under the water, the bar plays one song louder, and a swim then restores more sanity than at noon. Gives the roof a reason to visit at a time. Small.
+2. **Key card in Papers.** The live stay as a plum card in the phone's Papers (room, floor, checkout time), tapping it shows the route. Small, with Lane 4.
+3. **The towel trick.** Leave a towel on a lounger and it is yours until you leave the roof; other guests walk past it. Comedy and a tiny territory game. Small.
+4. **Hotel as a roommate escape.** When the flat's mood is bad, the phone suggests a night at the Overnight with the price shown; coming home the next day, the roommates react. Medium, with Lane 8.
+5. **Lift with a view.** The roof lift house gets a glass back, so the last two floors of the ride show the skyline before the doors open. Small, once the moving car lands.
+
+### Lane 26 (homes by price tier), 14 December late night
+
+1. **Material swap per home in the kit** (Lane 7, small): apply `materialSwap(interior.id)` where `Scenery` paints, so one prop set gives every home its own materials. Biggest single visual gain for every home after Flat 3B.
+2. **A viewing camera for homes** (Lane 3, medium): on arrival, a slow three-second glide across the room before the follow camera takes over, so a home is shown like a listing.
+3. **Window light that follows the hour** (Lane 7 or Lane 2, small): the glazed wall's floor pool moves and warms with the sun, so the studio's balcony glass reads as glass.
+4. **Home tours in the Go sheet** (Lane 15, small): homes grouped by tier with the weekly figure, so the ladder is visible before the Homes app exists.
+5. **Lived-in drift** (Lane 32, W-10, medium): mugs and the laptop move between the table, the sofa arm and the balcony through the week, read from the sim clock.
+
+### 14 December — Lane 28, landscape and planting
+
+- **Trees that answer the player.** Walking through a hedge gap or under a low branch
+  rustles it (a short shiver uniform on the nearest plants) and a leaf or two drops. Small:
+  one uniform and a nearest-plant lookup; the sound is a world event, not a control.
+- **Gardens that show who lives there.** Each home's planting reads from its owner's
+  personality: the Boss's clipped and symmetrical, the Freeloader's overgrown with a
+  dead pot by the door. Medium: a "tidiness" input to the rules, drawn from the homes table.
+- **A gardening job.** The grounds worker trims a hedge module by module on a route
+  (the hedge visibly grows and is cut back in sim days), and the player can take the shift.
+  Medium, with Lane 22's people at work.
+- **Seasons in the street.** Autumn colour and falling leaves in Riverside, blossom week for
+  the cherries, snow lying on conifer whorls in Whitepine. Medium: a season tint per species
+  and a crown-density uniform.
+- **Lamp-lit trees.** At night, trees inside a street lamp's pool take a warm uplight on the
+  crown's underside, as `ref-curved-villas-street-dusk.jpg` does. Small: the lamp positions
+  as a uniform array in the plant material.
+
 - **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
   queue outside sways and a few heads turn to the door. Small: the rig already
   knows the bar; one event out of the engine.
@@ -2333,6 +2384,83 @@ wording below.
 - **Night has weather too.** A wet night on Lampside: the night bed plus tyre
   hiss, rain on the club awnings, the queue under umbrellas going quieter.
   Medium; needs Lane 2's cover volumes.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.
+
+### 14 December — Lane 34, the Asset Gallery
+
+- **Proposal, not built: a player-facing "collection" view.** The gallery's viewer (orbit,
+  zoom, saved angles, a raccoon for scale) is the same thing a player wants when deciding on a
+  sofa or a car: turn it, see it beside a raccoon, read three facts, buy. Reuse `ModelViewer`
+  as the 360° stage for the furniture shop, the dealership showroom (Lane 25's card) and a
+  "things I own" page in the phone. It would read `packages/content` items, never the
+  register. Medium; needs the main coordinator's yes, and Lane 25 and Lane 5 own the surfaces.
+- **A decision session page.** Everything Shortlisted or conditionally approved on one page,
+  grouped by the slot it fills, four angles each, with the approve and reject commands. Turns
+  a review into ten minutes. Small to medium; queued as Lane 34 item 3.
+- **Slots, not just assets.** Group by `replaces` and show the current placeholder beside its
+  candidates, so the gallery answers "what is still a box?" as well as "what did we find?".
+  Medium; queued as item 4.
+- **The founder's shopping list, generated.** Paid and account-only candidates as one
+  document with price and licence, rebuilt from the register, never typed. Small; item 5.
+- **Before and after the intake.** The production file beside the source in compare, with
+  bytes and triangles, so a simplification that hurt the silhouette is seen before a lane
+  builds on it. Small once Lane 23's script lands; item 8.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.
+
+### 14 December — Lane 30, the vehicle collection
+
+- **A vehicle sized for a raccoon.** The raccoon stands as tall as a scooter is long, so a
+  correctly scaled scooter looks like a toy under him (`docs/screens/lane30-vehicles/
+game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed with
+  Lane 3's world scale, checked by a test that seats the rig on every model. Small; it
+  changes how every two-wheeler reads.
+- **"Get on", not "Get in", for two wheels.** The prompt says "Get in" with a car icon
+  for a scooter. One word and one icon by `form`. Small, Lane 12's prompt.
+- **A turntable on the forecourt card.** The card shows a still PNG per kind. The same
+  `buildVehicle` the street uses can turn slowly in the card, in the paint the player is
+  about to pay for. Medium, with Lane 25.
+- **Headlamps that light the road at night.** The lamp anchors are in the contract; a
+  cheap projected pool of light under each owned vehicle at night would do more for the
+  night look than any mesh. Medium, with Lane 2.
+- **The HUD's coin chip should read the same purse the forecourt charges.** In the proof
+  the forecourt took the price from the saved purse while the street's chip showed 250.
+  One balance on every screen. Small, but it is the money rule.
 
 ## Lane 10, the vertical kit (14 December 2026, late night)
 
@@ -2357,6 +2485,14 @@ wording below.
 - **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
   and a small fee in Economy; the seat feeds the in-flight scene. Small once the
   seat map lands.
+
+### Lane 26 (homes by price tier), 14 December late night
+
+1. **Material swap per home in the kit** (Lane 7, small): apply `materialSwap(interior.id)` where `Scenery` paints, so one prop set gives every home its own materials. Biggest single visual gain for every home after Flat 3B.
+2. **A viewing camera for homes** (Lane 3, medium): on arrival, a slow three-second glide across the room before the follow camera takes over, so a home is shown like a listing.
+3. **Window light that follows the hour** (Lane 7 or Lane 2, small): the glazed wall's floor pool moves and warms with the sun, so the studio's balcony glass reads as glass.
+4. **Home tours in the Go sheet** (Lane 15, small): homes grouped by tier with the weekly figure, so the ladder is visible before the Homes app exists.
+5. **Lived-in drift** (Lane 32, W-10, medium): mugs and the laptop move between the table, the sofa arm and the balcony through the week, read from the sim clock.
 
 ### 14 December — Lane 34, the Asset Gallery
 

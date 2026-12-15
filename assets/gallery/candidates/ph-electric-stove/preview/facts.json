@@ -1,0 +1,39 @@
+{
+  "bytes": 649952,
+  "triangles": 13914,
+  "vertices": 11989,
+  "meshes": 19,
+  "nodes": 19,
+  "materials": ["electric_stove", "electric_stove_glass"],
+  "textures": [
+    {
+      "name": "electric_stove_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39658
+    },
+    {
+      "name": "electric_stove_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48538
+    },
+    {
+      "name": "electric_stove_metal-electric_stove_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 87772
+    }
+  ],
+  "textureBytes": 175968,
+  "sizeMetres": [0.502, 0.859, 0.648],
+  "min": [-0.251, 0, -0.3],
+  "max": [0.251, 0.859, 0.348],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

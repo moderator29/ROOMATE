@@ -37,6 +37,7 @@ import { box, decal, placeParts, type Part, type PlacedPart } from './props/shap
 import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
 import { useCameraLevel } from './cameraView.ts';
+import { AutoDoors } from './AutoDoors.tsx';
 
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
@@ -691,6 +692,8 @@ export function Apartment({
     [walls, bounds, style, focusRoom],
   );
   const cutIds = useMemo(() => new Set(cutWalls.map((wall) => wall.id)), [cutWalls]);
+  /* A door in a wall cut to a lip would stand in the camera's way: only whole walls get leaves. */
+  const doorWalls = useMemo(() => walls.filter((wall) => !cutIds.has(wall.id)), [walls, cutIds]);
 
   /** The windows cut through a wall, so the street shows through them. */
   const holes = useMemo(
@@ -802,6 +805,14 @@ export function Apartment({
       <Scenery objects={props} structure={structure} swap={swap} />
       {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
       <KitLife objects={objects} />
+      {focusRef === undefined ? null : (
+        <AutoDoors
+          walls={doorWalls}
+          objects={apartment.objects}
+          doorHead={heights.doorHead}
+          focusRef={focusRef}
+        />
+      )}
     </>
   );
 }

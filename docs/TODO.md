@@ -154,7 +154,12 @@ Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md
 - [x] (a) Two lines per reference, before shots, ranked options, the plan.
 - [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
 - [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
-- [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
+- [x] Avenue trees: new `canopy` form (`avenue-lime`, `avenue-oak`) with a forked trunk and clumped, shaded crowns. Fewer, larger trees, and no blossom on the lane.
+- [x] Mottled, matte grass on verges and the field. Leafier shared hedge module. Residential look via `RenderFoundation`, with lamp pools as spotlights and a night sky in the fog colour.
+- [ ] Tree crowns still do not meet over the road: try wider crowns or a lower clear stem on the verge trees, then check against ref-leafy-suburb-street.
+- [ ] A grass blade or clump layer on the verges (only noise variation so far).
+- [ ] The horizon past the tree belt: the drone view still shows open field and the day HDRI's blurred buildings.
+- [ ] The physical sky (`sky=physical`) stays black in software shots even with `still=1`: check it on a GPU.
 - [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
 - [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
 - [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.

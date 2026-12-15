@@ -3294,6 +3294,12 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
 - **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.
 
+## 15 December 2026, HOMES: avenue trees, and the residential day sky
+
+- **A `canopy` plant form** (`avenue-lime`, `avenue-oak`) for mature street trees: a flared trunk forking into heavy limbs, each with its own clump of leaf cards over a darker core, lit from above. Why: the leafy suburb reference's broad crowns. The thin `broadleaf` read as cartoon. Existing species are unchanged.
+- **The residential look's day HDRI is `wide-street`, not `suburban-garden`.** The garden sky's green bounce turned the cream cladding mint. This is a one-line change in SYSTEMS' `look.ts`.
+- **The shared hedge module is leafier**: more and larger cards, shaded from top to root, and the core set deeper inside.
+
 ## CITY (Agent 4), 15 December 2026: physical sky, long shadows, real stone
 
 - **The street takes the foundation's physical sky and `FarGround`** where the post stack runs (`city/CityPost.tsx`). The panorama stays the backdrop until the sky's tables are built (`PhysicalSky.ready`; `usePhysicalSky` now hands the sky over only then, so no scene shows a black sky in the meantime). It is always the reflection bake's backdrop, because glass that mirrors a black sky reads as a hole.

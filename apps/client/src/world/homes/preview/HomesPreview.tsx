@@ -8,29 +8,30 @@
  * Query: `lane` (linden-rise, fern-close), `view` (street, chase, shoulder, home, block,
  * above, drone, lane-end, or any home's design id such as number-4), `hour` (0 to
  * 24), `tier` (low, mid, high), `life=off` for no people or cars, and
+ * `sky=physical`, `still=1` (a frame every half second, for software shots), and
  * `at` / `look` (x along the lane, height, offset from its middle line).
  */
 
-import { Suspense, useMemo, useRef } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { AgXToneMapping, PCFShadowMap } from 'three';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { PCFShadowMap } from 'three';
 import {
-  CITY_LIGHT,
   GRAPHICS_TIERS,
   LAMPS,
   FERN_CLOSE,
   LINDEN_RISE,
   getWeather,
   type GraphicsTier,
+  type TierSettings,
 } from '@roomate/content';
 import { laneCentre, laneEdges, leafyLane } from '@roomate/world';
 import { lampGlow } from '@roomate/sim';
-import { OutdoorLight } from '../../OutdoorLight.tsx';
-import { SkyLight } from '../../../render/SkyLight.tsx';
 import { PostStack } from '../../../render/PostStack.tsx';
+import { RenderFoundation } from '../../../render/foundation/RenderFoundation.tsx';
+import { useGradeLut, useLook, usePhysicalSky } from '../../../render/foundation/hooks.ts';
+import { FarGround } from '../../../render/foundation/FarGround.tsx';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import { LeafyLaneView } from '../LeafyLaneView.tsx';
-import { LeafySky } from '../LeafySky.tsx';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 import '../../preview/preview.css';
 
@@ -120,6 +121,55 @@ function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.El
   );
 }
 
+/**
+ * The residential look: its HDRI lights the lane, the hour's sun casts the
+ * shade, the grade colours it. Behind the lane by day is the day HDRI; after
+ * dark, the night's own fog colour, so no lit plaza from the night image
+ * hangs over the roofs. `sky=physical` draws the physical sky instead (it
+ * needs a GPU's idle time to build; a software shot can leave it dark).
+ */
+function Look({
+  settings,
+  hour,
+  focusRef,
+  physical,
+  night,
+}: {
+  readonly settings: TierSettings;
+  readonly hour: number;
+  readonly focusRef: { readonly current: readonly [number, number, number] };
+  readonly physical: boolean;
+  readonly night: number;
+}): React.JSX.Element {
+  const look = useLook('residential', hour);
+  const lut = useGradeLut(look.grade);
+  const sky = usePhysicalSky(hour, look.band, physical && settings.post);
+  const dark = night > 0.5;
+  return (
+    <>
+      <RenderFoundation
+        district="residential"
+        hour={hour}
+        focusRef={focusRef}
+        parts={{ backdrop: sky === undefined && !dark }}
+      />
+      {sky === undefined && dark ? <color attach="background" args={[look.fog]} /> : null}
+      {sky === undefined ? null : <FarGround level={-0.05} />}
+      {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
+    </>
+  );
+}
+
+/** `still=1`: a frame every half second, so a software renderer has idle time to build the sky. */
+function Slow(): null {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const timer = window.setInterval(() => invalidate(), 500);
+    return () => window.clearInterval(timer);
+  }, [invalidate]);
+  return null;
+}
+
 export function HomesPreview(): React.JSX.Element {
   const asked = query('view');
   const view: ViewId = asked !== null && asked in VIEWS ? (asked as ViewId) : 'street';
@@ -131,6 +181,7 @@ export function HomesPreview(): React.JSX.Element {
   const settings =
     query('post') === 'off' ? { ...GRAPHICS_TIERS[tier], post: false } : GRAPHICS_TIERS[tier];
   const life = query('life') !== 'off';
+  const still = query('still') === '1';
   const night = lampGlow(hour, getWeather('bright'), LAMPS.onHour, LAMPS.offHour);
   const frame = framing(homeFrame(asked) ?? VIEWS[view]);
 
@@ -142,19 +193,15 @@ export function HomesPreview(): React.JSX.Element {
     }),
     [frame],
   );
-  const viewerRef = useRef(focus);
-  const city = useMemo(() => ({ settings, viewerRef }), [settings]);
+  const focusRef = useRef<readonly [number, number, number]>([focus.x, 0, focus.z]);
 
   return (
     <div className="preview">
       <Canvas
         shadows={{ enabled: settings.shadows, type: PCFShadowMap }}
         dpr={[1, 2]}
-        gl={{
-          antialias: !settings.post,
-          toneMapping: AgXToneMapping,
-          toneMappingExposure: CITY_LIGHT.exposure,
-        }}
+        frameloop={still ? 'demand' : 'always'}
+        gl={{ antialias: !settings.post }}
         camera={{
           fov: frame.fov,
           near: 0.3,
@@ -163,14 +210,18 @@ export function HomesPreview(): React.JSX.Element {
         }}
         onCreated={({ camera }) => camera.lookAt(frame.look[0], frame.look[1], frame.look[2])}
       >
-        <OutdoorLight hours={hour} weather="bright" city={city} night={night} />
-        <SkyLight night={night} />
-        <LeafySky hour={hour} night={night} />
+        <Look
+          settings={settings}
+          hour={hour}
+          focusRef={focusRef}
+          physical={query('sky') === 'physical'}
+          night={night}
+        />
         <Suspense fallback={null}>
           <LeafyLaneView def={LANE} night={night} hour={hour} focus={focus} life={life} />
         </Suspense>
-        {settings.post ? <PostStack settings={settings} /> : null}
         {view === 'chase' || view === 'shoulder' ? <Player view={view} /> : null}
+        {still ? <Slow /> : null}
         <Measure onSample={(cost) => (window.__homesCost = cost)} />
       </Canvas>
     </div>

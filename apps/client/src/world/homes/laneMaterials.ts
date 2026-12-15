@@ -109,6 +109,56 @@ function wearMap(length: number, seed: string): CanvasTexture {
   return texture;
 }
 
+/*
+ * Grass is never one green: two scales of value noise over world position
+ * move it between lush, yellowed and worn, the way a mown verge is patched
+ * by shade, feet and dry spells. The tile repeat disappears under it.
+ */
+const MOTTLE_DECLARE = /* glsl */ `
+varying vec2 vMottle;
+`;
+const MOTTLE_NOISE = /* glsl */ `
+varying vec2 vMottle;
+float mottleHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float mottleNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mottleHash(i), mottleHash(i + vec2(1.0, 0.0)), u.x),
+    mix(mottleHash(i + vec2(0.0, 1.0)), mottleHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+`;
+const MOTTLE_APPLY = /* glsl */ `
+#include <map_fragment>
+float broad = mottleNoise(vMottle * 0.11);
+float fine = mottleNoise(vMottle * 0.9 + 17.0);
+float dry = smoothstep(0.62, 0.9, mottleNoise(vMottle * 0.23 + 41.0));
+vec3 lush = vec3(0.78, 0.94, 0.7);
+vec3 pale = vec3(1.0, 0.98, 0.78);
+diffuseColor.rgb *= mix(lush, pale, broad * 0.75 + fine * 0.25);
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.05, 0.72), dry * 0.55);
+diffuseColor.rgb *= 0.88 + fine * 0.2;
+`;
+
+function mottled(material: MeshStandardMaterial, key: string): MeshStandardMaterial {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${MOTTLE_DECLARE}`)
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvMottle = (modelMatrix * vec4(transformed, 1.0)).xz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${MOTTLE_NOISE}`)
+      .replace('#include <map_fragment>', MOTTLE_APPLY);
+  };
+  material.customProgramCacheKey = () => key;
+  return material;
+}
+
 /** The lane's materials, made once per page; the maps stream in behind them. */
 export function laneMaterials(length: number, seed: string): LaneMaterials {
   if (made !== null) return made;
@@ -116,8 +166,11 @@ export function laneMaterials(length: number, seed: string): LaneMaterials {
     road: new MeshStandardMaterial({ color: '#7d7f83', roughness: 0.92 }),
     kerb: new MeshStandardMaterial({ color: '#d2d0ca', roughness: 0.85 }),
     paving: new MeshStandardMaterial({ color: '#c3c0b9', roughness: 0.9 }),
-    grass: new MeshStandardMaterial({ color: '#d9e6c8', roughness: 1 }),
-    field: new MeshStandardMaterial({ color: '#c9d8b6', roughness: 1, envMapIntensity: 0.6 }),
+    grass: mottled(new MeshStandardMaterial({ color: '#b8cca2', roughness: 1 }), 'lane-grass'),
+    field: mottled(
+      new MeshStandardMaterial({ color: '#c9d8b6', roughness: 1, envMapIntensity: 0.6 }),
+      'lane-field',
+    ),
     wear: new MeshStandardMaterial({
       map: wearMap(length, seed),
       transparent: true,
@@ -172,7 +225,11 @@ export function streamLaneMaps(renderer: WebGLRenderer, materials: LaneMaterials
     dress(materials.road, roadFiles, road.metres, 0.8).then(weathered),
     dress(materials.paving, pavingFiles, paving.metres, 0.7),
     dress(materials.kerb, kerbFiles, 0.6, 0.5),
-    dress(materials.grass, grassFiles, GRASS.metres, 0.9).then(() => {
+    dress(materials.grass, grassFiles, GRASS.metres, 0.45).then(() => {
+      /* Grass is matte: the scan's roughness let lone blades glint white under lamps and sun. */
+      materials.grass.roughnessMap = null;
+      materials.grass.envMapIntensity = 0.7;
+      materials.grass.needsUpdate = true;
       const far = materials.grass.map?.clone();
       if (far === undefined) return;
       far.repeat.set(1 / FIELD_METRES, 1 / FIELD_METRES);

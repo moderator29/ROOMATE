@@ -76,7 +76,7 @@ export function crownOf(record: PlantRecord): { readonly at: Point; readonly rad
 /** Trees have crowns that can meet a wall above head height; shrubs do not. */
 export function hasCrown(record: PlantRecord): boolean {
   const form = speciesOf(record.species).form;
-  return form === 'broadleaf' || form === 'conifer' || form === 'palm';
+  return form === 'broadleaf' || form === 'canopy' || form === 'conifer' || form === 'palm';
 }
 
 /**

@@ -108,7 +108,11 @@ export function grow(
   const def = speciesOf(species);
   const size = roll(`${id}:size`);
   const vary = 1 + (roll(`${id}:vary`) - 0.5) * 2 * PLANTING_RULES.sizeVariation * 0.4;
-  const tree = def.form === 'broadleaf' || def.form === 'conifer' || def.form === 'palm';
+  const tree =
+    def.form === 'broadleaf' ||
+    def.form === 'canopy' ||
+    def.form === 'conifer' ||
+    def.form === 'palm';
   return {
     id,
     species,

@@ -53,7 +53,12 @@ export interface LeafyLaneDef {
     /** Kept this far either side of a driveway or a path. */
     readonly clearOfAccess: number;
   };
-  readonly lamps: { readonly spacing: number; readonly height: number };
+  readonly lamps: {
+    readonly spacing: number;
+    readonly height: number;
+    /** Each lamp's pool after dark: candela at full night, the cone's half angle (radians), reach (metres). */
+    readonly pool: { readonly candela: number; readonly angle: number; readonly reach: number };
+  };
   /** A few timber poles with wires, down one side. */
   readonly poles: { readonly spacing: number; readonly height: number; readonly sag: number };
   /** Share of houses with a car on the drive, and cars at the kerb. */
@@ -108,13 +113,13 @@ export const LINDEN_RISE: LeafyLaneDef = {
   ],
   lotGap: 1.2,
   trees: {
-    species: ['street-plane', 'field-maple', 'street-plane', 'flowering-cherry'],
-    spacing: 10.5,
-    jitter: 1.4,
-    scale: [1.05, 1.3],
+    species: ['avenue-lime', 'avenue-oak', 'avenue-lime'],
+    spacing: 15,
+    jitter: 1.6,
+    scale: [0.95, 1.15],
     clearOfAccess: 1.6,
   },
-  lamps: { spacing: 32, height: 5.2 },
+  lamps: { spacing: 32, height: 5.2, pool: { candela: 220, angle: 1, reach: 16 } },
   poles: { spacing: 38, height: 8.4, sag: 0.6 },
   cars: { onDrive: 0.7, atKerb: 3 },
   carColours: ['#2b2f35', '#c9ccd0', '#6b7480', '#7a2e2a', '#e9e9e6', '#33465a', '#4c4c48'],

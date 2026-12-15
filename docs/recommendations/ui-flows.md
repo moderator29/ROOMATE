@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-224 items: 178 film, 46 later. Done 1, in progress 0, assigned 13, open 209, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+226 items: 180 film, 46 later. Done 1, in progress 0, assigned 13, open 211, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -327,3 +327,12 @@ The three most player-visible items come first, each with file and line. A phone
 | UI-222 | A reach test for every control.              | S    | M      | UI   | film  | open   | A Playwright check at 844x390 and 780x360 that the centre of every control a player presses often lies inside two arcs from the bottom corners (about 60 % of the height). Status items and settings are listed as allowed exceptions. | new      |
 | UI-223 | Sheets put their main button out of reach.   | S    | M      | UI   | film  | open   | In the desk, booking and phone sheets the gold button sits where the content ends, often high in the sheet. Pin the one main action to the sheet's bottom edge, on the side of the thumb.                                              | new      |
 | UI-224 | Left-handed and two-thumb layouts both work. | S    | M      | UI   | later | open   | A stick-on-the-right setting exists (`html[data-stick='right']`, phone.module.css:74). Mirror the action buttons, the phone key and the phone sheet with it, and include it in the reach test.                                         | new      |
+
+## Wave 86 (16 December): installing the game
+
+Installing the game, as a player meets it, with file and line. The manifest and service worker are in place (`apps/client/public/manifest.webmanifest`, `public/sw.js`), and an installed copy opens full screen in landscape (`"orientation": "landscape"`), which is the best way to play. (1) Nothing invites the player to install: no code in `apps/client/src` handles `beforeinstallprompt`, and iPhone players get no "Add to Home Screen" hint (UI-225). (2) The install splash and the browser bar use the old dark purple: `background_color` and `theme_color` are `#171233` in the manifest, and `index.html:9` and 48 use the same colour. The interface has moved to the new warm look (UI-226).
+
+| Id     | Item                                   | Size | Impact | Lane  | Round | Status | How to build                                                                                                                                                                                                                                                         | Replaces |
+| ------ | -------------------------------------- | ---- | ------ | ----- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-225 | Nothing invites the player to install. | S    | H      | UI    | film  | open   | After the first good session, show one card in the Den: an Install button where the browser offers `beforeinstallprompt`, and a two-step picture of "Share, then Add to Home Screen" on iPhone. Never show it in the first five minutes, and never twice after a no. | new      |
+| UI-226 | The install splash is the old purple.  | S    | M      | UI, H | film  | open   | Set the manifest's `background_color` and `theme_color`, and `index.html`'s theme colour and boot background, from the new interface's page colour in the tokens. One colour, written once.                                                                          | new      |

@@ -11,25 +11,20 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { AUTHORED_CLIPS, FACE_RIGS, type AuthoredClip, type CharacterId } from '@roomate/content';
+import { Stepper } from './Stepper.tsx';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { CHARACTER_HEIGHT_M } from '../scene/normaliseCharacter.ts';
 import { StudioLights } from '../scene/studio/StudioLights.tsx';
 
 interface Cell {
   readonly characterId: CharacterId;
-  readonly clip: AuthoredClip;
+  /** Null stands him in his own idle. */
+  readonly clip: AuthoredClip | null;
   readonly label: string;
 }
 
 const SPACING = 1.05;
 const ROW_GAP = 1.5;
-const STEP = 1 / 30;
-
-declare global {
-  interface Window {
-    roomateStep?: (seconds: number) => void;
-  }
-}
 
 function Body({
   cell,
@@ -74,26 +69,6 @@ function Framing({
   return null;
 }
 
-/** Hands the page's clock to `window.roomateStep`. */
-function Stepper(): null {
-  const advance = useThree((state) => state.advance);
-  useEffect(() => {
-    let now = 0;
-    window.roomateStep = (seconds: number): void => {
-      const frames = Math.max(1, Math.round(seconds / STEP));
-      for (let i = 0; i < frames; i += 1) {
-        now += STEP;
-        advance(now, true);
-      }
-    };
-    advance(0, true);
-    return () => {
-      delete window.roomateStep;
-    };
-  }, [advance]);
-  return null;
-}
-
 export function ClipSheet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const who = query.get('clips') ?? 'billpayer';
   const stepped = query.has('step');
@@ -108,7 +83,10 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
     const only = query.get('only');
     const list =
       only === null ? AUTHORED_CLIPS : AUTHORED_CLIPS.filter((c) => only.split(',').includes(c));
-    return list.map((clip) => ({ characterId: id, clip, label: clip }));
+    const cells = list.map((clip) => ({ characterId: id, clip, label: clip }));
+    return only?.split(',').includes('idle') === true
+      ? [{ characterId: id, clip: null, label: 'idle' }, ...cells]
+      : cells;
   }, [who, query]);
   const cols = Number(query.get('cols') ?? '') || Math.min(cells.length, 6);
   const rows = Math.ceil(cells.length / cols);
@@ -117,7 +95,7 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
       <Canvas
         camera={{ fov: 26, near: 0.1, far: 80 }}
         dpr={[1, 2]}
-        shadows
+        shadows="percentage"
         frameloop={stepped ? 'never' : 'always'}
       >
         <color attach="background" args={['#efe6da']} />

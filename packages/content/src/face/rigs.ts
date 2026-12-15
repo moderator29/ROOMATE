@@ -229,7 +229,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
 export const FACE_DRAW = {
   /** Brow stroke length and thickness against the eye's width. */
   browLength: 2.3,
-  browThickness: 0.85,
+  browThickness: 1.0,
   /** How far a full raise lifts the brows, and a full tilt turns them, in eye heights. */
   browLift: 1.35,
   browTilt: 1.15,
@@ -237,10 +237,10 @@ export const FACE_DRAW = {
   lidTilt: 0.85,
   squintLift: 1.6,
   /** Mouth line thickness and the depth of a full smile, in mouth half-widths. Pushed for a phone held sideways. */
-  mouthLine: 0.13,
-  mouthBend: 0.46,
+  mouthLine: 0.16,
+  mouthBend: 0.55,
   /** A wide-open jaw against the half-width. */
-  mouthDrop: 1.15,
+  mouthDrop: 1.35,
   /** How much of the eye a dark lens lets through, 0 to 1. */
   lensShow: 0.5,
   /** The patch of muzzle laid over the painted mouth, in half-widths. */

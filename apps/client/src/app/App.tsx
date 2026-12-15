@@ -45,6 +45,11 @@ const ClipSheet = lazy(async () => {
   return { default: module.ClipSheet };
 });
 
+const Showcase = lazy(async () => {
+  const module = await import('../dev/Showcase.tsx');
+  return { default: module.Showcase };
+});
+
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -74,6 +79,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <FaceSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('showcase')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <Showcase query={query} />
       </Suspense>
     );
   }

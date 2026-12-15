@@ -29,6 +29,7 @@ import {
   BODY_FEEL,
   CUTAWAY,
   DEFAULT_BUILD,
+  FACE_RIGS,
   MOVEMENT,
   NEAR_FADE,
   PALETTE,
@@ -61,6 +62,8 @@ import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
@@ -141,6 +144,8 @@ export interface Motion {
    * wins, as it does for `action`. Null for none.
    */
   clip?: CharacterClip | null;
+  /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
+  sauce?: number;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -221,6 +226,9 @@ function GlbRig({
   /** This raccoon's own materials, and how solid he is drawn, 0 to 1. */
   const fading = useRef<readonly MeshStandardMaterial[]>([]);
   const solid = useRef(1);
+  /** His face's uniforms and what drives them; null for a model with no face rig. */
+  const face = useRef<FaceSlots | null>(null);
+  const faceDriver = useRef<FaceDriver | null>(null);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -306,8 +314,14 @@ function GlbRig({
      */
     const own = ownMaterials(scene);
     fading.current = own;
+    /* His face, in his own material: see `face/faceShader.ts`. */
+    const rig = FACE_RIGS[characterId];
+    face.current = rig === undefined ? null : installFace(scene, rig, characterId);
+    faceDriver.current =
+      rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
     return () => {
       fading.current = [];
+      face.current = null;
       for (const material of own) material.dispose();
     };
   }, [scene, renderer, characterId]);
@@ -402,6 +416,15 @@ function GlbRig({
     }
 
     const speed = motion.current.speed;
+    if (face.current !== null && faceDriver.current !== null) {
+      faceDriver.current.update(
+        delta,
+        motion.current.expression ?? null,
+        face.current,
+        null,
+        motion.current.sauce ?? 0,
+      );
+    }
 
     /*
      * Standing still, the generated idle clip walks the body round until the

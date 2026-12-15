@@ -1,0 +1,256 @@
+/**
+ * Where each raccoon's face is, measured off his own model.
+ *
+ * The nineteen models are generated, one mesh and one painted texture each,
+ * with the eyes, nose and mouth painted on. The face system draws its eyes,
+ * brows and mouth over the painted ones in the model's own bind space (the
+ * mesh's `position` attribute before skinning, x across, y up, the face
+ * towards +z), so these numbers are read off the bind-pose mesh rendered
+ * flat from the front with its texture (`tools/faces/measure.py`) and are
+ * in the same units: the model's longest side is 2.
+ *
+ * Everything is symmetric: `x` is the distance of the right-hand feature
+ * from the middle of the face. Colours are the texture's own, sampled
+ * beside each feature, so a drawn lid is the fur it closes over and the
+ * muzzle laid over a painted mouth is the muzzle round it.
+ *
+ * `style` says what the design shows of the eyes:
+ * - `open`: eyes on the fur, or behind clear glasses; drawn in full.
+ * - `tinted`: eyes behind dark lenses, as the approved T-poses draw them;
+ *   drawn in full and seen through the lens tint.
+ * - `hidden`: mirrored shades; the eyes are never seen, and the brows and
+ *   mouth carry the face, as on the approved Boss.
+ */
+
+import type { CharacterId } from '../characters.js';
+import type { FaceDials } from './expressions.js';
+
+export type EyeStyle = 'open' | 'tinted' | 'hidden';
+
+export interface FaceRig {
+  readonly eye: {
+    readonly x: number;
+    readonly y: number;
+    readonly rx: number;
+    readonly ry: number;
+    readonly style: EyeStyle;
+    readonly iris: number;
+    /** What a closing lid is drawn in: the mask fur, or the lens. */
+    readonly lid: number;
+  };
+  /** The lens a tinted eye is seen through; null for none. */
+  readonly lens: {
+    readonly x: number;
+    readonly y: number;
+    readonly rx: number;
+    readonly ry: number;
+    readonly colour: number;
+  } | null;
+  readonly brow: { readonly x: number; readonly y: number; readonly colour: number };
+  readonly nose: { readonly y: number; readonly rx: number; readonly ry: number };
+  /** The painted mouth's middle and half its width, and the muzzle round it. */
+  readonly mouth: { readonly y: number; readonly halfWidth: number; readonly muzzle: number };
+  /** The design's own face: the dials this raccoon has when he feels nothing. */
+  readonly neutral: Partial<FaceDials>;
+}
+
+export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
+  banker: {
+    eye: { x: 0.12, y: 0.655, rx: 0.05, ry: 0.04, style: 'tinted', iris: 0x3a2418, lid: 0x2b2724 },
+    lens: { x: 0.145, y: 0.66, rx: 0.12, ry: 0.06, colour: 0x2b2724 },
+    brow: { x: 0.135, y: 0.74, colour: 0x5d5a5a },
+    nose: { y: 0.575, rx: 0.05, ry: 0.03 },
+    mouth: { y: 0.512, halfWidth: 0.08, muzzle: 0xf2ece5 },
+    neutral: { lid: 0.8, mouthCurve: -0.1 },
+  },
+  billpayer: {
+    eye: {
+      x: 0.12,
+      y: 0.552,
+      rx: 0.055,
+      ry: 0.038,
+      style: 'tinted',
+      iris: 0x3a2418,
+      lid: 0x191814,
+    },
+    lens: { x: 0.145, y: 0.53, rx: 0.125, ry: 0.07, colour: 0x191814 },
+    brow: { x: 0.14, y: 0.63, colour: 0x4b4649 },
+    nose: { y: 0.445, rx: 0.06, ry: 0.03 },
+    mouth: { y: 0.38, halfWidth: 0.07, muzzle: 0xf3f3ea },
+    neutral: { lid: 0.55, mouthCurve: -0.45, browTilt: 0.2 },
+  },
+  boss: {
+    eye: { x: 0.15, y: 0.54, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x302520 },
+    lens: { x: 0.16, y: 0.54, rx: 0.14, ry: 0.09, colour: 0x302520 },
+    brow: { x: 0.16, y: 0.645, colour: 0x2a211e },
+    nose: { y: 0.44, rx: 0.068, ry: 0.025 },
+    mouth: { y: 0.38, halfWidth: 0.12, muzzle: 0xb08c77 },
+    neutral: { mouthCurve: 0.6, mouthSkew: 0.15 },
+  },
+  caretaker: {
+    eye: { x: 0.14, y: 0.48, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x020000 },
+    lens: { x: 0.14, y: 0.48, rx: 0.12, ry: 0.08, colour: 0x020000 },
+    brow: { x: 0.14, y: 0.575, colour: 0x331405 },
+    nose: { y: 0.378, rx: 0.06, ry: 0.03 },
+    mouth: { y: 0.315, halfWidth: 0.1, muzzle: 0xf1bc89 },
+    neutral: { mouthCurve: 0.55 },
+  },
+  cook: {
+    eye: { x: 0.15, y: 0.36, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x020203 },
+    lens: { x: 0.15, y: 0.36, rx: 0.13, ry: 0.07, colour: 0x020203 },
+    brow: { x: 0.15, y: 0.45, colour: 0x171717 },
+    nose: { y: 0.248, rx: 0.055, ry: 0.032 },
+    mouth: { y: 0.193, halfWidth: 0.1, muzzle: 0xe7dbd3 },
+    neutral: { mouthCurve: 0.3 },
+  },
+  cryptodegen: {
+    eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x272224 },
+    lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224 },
+    brow: { x: 0.16, y: 0.72, colour: 0x383539 },
+    nose: { y: 0.576, rx: 0.048, ry: 0.026 },
+    mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1 },
+    neutral: { mouthCurve: 0.95, mouthOpen: 0.75, teeth: 1, mouthWidth: 1.05 },
+  },
+  freeloader: {
+    eye: {
+      x: 0.112,
+      y: 0.607,
+      rx: 0.05,
+      ry: 0.032,
+      style: 'tinted',
+      iris: 0x3a2418,
+      lid: 0x291e11,
+    },
+    lens: { x: 0.15, y: 0.61, rx: 0.13, ry: 0.055, colour: 0x291e11 },
+    brow: { x: 0.14, y: 0.69, colour: 0x251a0f },
+    nose: { y: 0.543, rx: 0.05, ry: 0.03 },
+    mouth: { y: 0.465, halfWidth: 0.1, muzzle: 0xe6cca7 },
+    neutral: { lid: 0.5, mouthCurve: 0.35, browTilt: 0.15 },
+  },
+  gymbro: {
+    eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'hidden', iris: 0x3a2418, lid: 0x49261c },
+    lens: { x: 0.15, y: 0.595, rx: 0.12, ry: 0.055, colour: 0x49261c },
+    brow: { x: 0.15, y: 0.665, colour: 0x632518 },
+    nose: { y: 0.545, rx: 0.047, ry: 0.025 },
+    mouth: { y: 0.488, halfWidth: 0.09, muzzle: 0xf6c2a9 },
+    neutral: { mouthCurve: 0.4 },
+  },
+  influencer: {
+    eye: { x: 0.15, y: 0.535, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x1c1c1c },
+    lens: { x: 0.16, y: 0.535, rx: 0.14, ry: 0.085, colour: 0x1c1c1c },
+    brow: { x: 0.16, y: 0.635, colour: 0x492e33 },
+    nose: { y: 0.432, rx: 0.042, ry: 0.028 },
+    mouth: { y: 0.385, halfWidth: 0.05, muzzle: 0xe8e0d2 },
+    neutral: { mouthCurve: 0.15, mouthSkew: 0.2 },
+  },
+  landlord: {
+    eye: { x: 0.09, y: 0.623, rx: 0.045, ry: 0.027, style: 'open', iris: 0x3a3a48, lid: 0x3d3332 },
+    lens: null,
+    brow: { x: 0.11, y: 0.695, colour: 0x2e2625 },
+    nose: { y: 0.563, rx: 0.046, ry: 0.028 },
+    mouth: { y: 0.48, halfWidth: 0.09, muzzle: 0xc4b1a3 },
+    neutral: { lid: 0.55, mouthCurve: -0.6, browTilt: -0.2 },
+  },
+  meterreader: {
+    eye: { x: 0.105, y: 0.657, rx: 0.05, ry: 0.04, style: 'open', iris: 0x2a1c16, lid: 0x3b3133 },
+    lens: null,
+    brow: { x: 0.12, y: 0.725, colour: 0x574544 },
+    nose: { y: 0.593, rx: 0.045, ry: 0.022 },
+    mouth: { y: 0.508, halfWidth: 0.08, muzzle: 0xe5d2cb },
+    neutral: { lid: 1, mouthCurve: 0 },
+  },
+  musician: {
+    eye: { x: 0.15, y: 0.565, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x000000 },
+    lens: { x: 0.16, y: 0.565, rx: 0.13, ry: 0.06, colour: 0x000000 },
+    brow: { x: 0.16, y: 0.645, colour: 0x2b1614 },
+    nose: { y: 0.469, rx: 0.055, ry: 0.033 },
+    mouth: { y: 0.405, halfWidth: 0.1, muzzle: 0xc8957a },
+    neutral: { mouthCurve: 0.4 },
+  },
+  nightowl: {
+    eye: { x: 0.1, y: 0.565, rx: 0.055, ry: 0.03, style: 'tinted', iris: 0x3a2418, lid: 0x302620 },
+    lens: { x: 0.15, y: 0.555, rx: 0.13, ry: 0.07, colour: 0x302620 },
+    brow: { x: 0.14, y: 0.665, colour: 0x241d19 },
+    nose: { y: 0.503, rx: 0.048, ry: 0.03 },
+    mouth: { y: 0.443, halfWidth: 0.11, muzzle: 0xfbdccc },
+    neutral: { lid: 0.45, mouthCurve: 0.3 },
+  },
+  nurse: {
+    eye: { x: 0.115, y: 0.612, rx: 0.058, ry: 0.042, style: 'open', iris: 0x5a4030, lid: 0x4a3a33 },
+    lens: null,
+    brow: { x: 0.12, y: 0.7, colour: 0x7c6255 },
+    nose: { y: 0.541, rx: 0.046, ry: 0.028 },
+    mouth: { y: 0.47, halfWidth: 0.07, muzzle: 0xefcbb8 },
+    neutral: { lid: 0.9, mouthCurve: 0.1 },
+  },
+  rider: {
+    eye: { x: 0.107, y: 0.614, rx: 0.05, ry: 0.037, style: 'open', iris: 0x2a1810, lid: 0x2b1d17 },
+    lens: null,
+    brow: { x: 0.12, y: 0.69, colour: 0x8d451f },
+    nose: { y: 0.527, rx: 0.05, ry: 0.03 },
+    mouth: { y: 0.46, halfWidth: 0.08, muzzle: 0xfad9c1 },
+    neutral: { lid: 1, mouthCurve: 0.2 },
+  },
+  server: {
+    eye: { x: 0.15, y: 0.56, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x2e2720 },
+    lens: { x: 0.16, y: 0.56, rx: 0.14, ry: 0.09, colour: 0x2e2720 },
+    brow: { x: 0.16, y: 0.65, colour: 0x2b2625 },
+    nose: { y: 0.425, rx: 0.055, ry: 0.035 },
+    mouth: { y: 0.35, halfWidth: 0.11, muzzle: 0xefe7de },
+    neutral: { mouthCurve: 0.45 },
+  },
+  shopkeeper: {
+    eye: { x: 0.15, y: 0.545, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x261e17 },
+    lens: { x: 0.16, y: 0.545, rx: 0.14, ry: 0.095, colour: 0x261e17 },
+    brow: { x: 0.16, y: 0.65, colour: 0x201b1a },
+    nose: { y: 0.444, rx: 0.055, ry: 0.022 },
+    mouth: { y: 0.378, halfWidth: 0.11, muzzle: 0xe7dedf },
+    neutral: { mouthCurve: 0.45 },
+  },
+  student: {
+    eye: { x: 0.125, y: 0.567, rx: 0.06, ry: 0.05, style: 'open', iris: 0x2c2a30, lid: 0x1e1a1b },
+    lens: null,
+    brow: { x: 0.13, y: 0.69, colour: 0x474042 },
+    nose: { y: 0.485, rx: 0.045, ry: 0.022 },
+    mouth: { y: 0.406, halfWidth: 0.07, muzzle: 0xcec5be },
+    neutral: { lid: 1.05, mouthCurve: 0.05, browTilt: 0.3 },
+  },
+  techbro: {
+    eye: { x: 0.13, y: 0.63, rx: 0.045, ry: 0.035, style: 'hidden', iris: 0x3a2418, lid: 0x292321 },
+    lens: { x: 0.15, y: 0.65, rx: 0.13, ry: 0.07, colour: 0x292321 },
+    brow: { x: 0.15, y: 0.745, colour: 0x201c1c },
+    nose: { y: 0.555, rx: 0.045, ry: 0.032 },
+    mouth: { y: 0.493, halfWidth: 0.08, muzzle: 0xf3ede5 },
+    neutral: { mouthCurve: 0.1 },
+  },
+};
+
+/** Drawing sizes shared by every face, in the same bind units. */
+export const FACE_DRAW = {
+  /** Brow stroke length and thickness against the eye's width. */
+  browLength: 2.3,
+  browThickness: 0.85,
+  /** How far a full raise lifts the brows, and a full tilt turns them, in eye heights. */
+  browLift: 1.35,
+  browTilt: 1.15,
+  /** How far a full lid slant drops a corner, and a full squint lifts the lower lid, in eye heights. */
+  lidTilt: 0.85,
+  squintLift: 1.6,
+  /** Mouth line thickness and the depth of a full smile, in mouth half-widths. Pushed for a phone held sideways. */
+  mouthLine: 0.13,
+  mouthBend: 0.46,
+  /** A wide-open jaw against the half-width. */
+  mouthDrop: 1.15,
+  /** How much of the eye a dark lens lets through, 0 to 1. */
+  lensShow: 0.5,
+  /** The patch of muzzle laid over the painted mouth, in half-widths. */
+  eraseWide: 1.5,
+  eraseTall: 0.75,
+  /** Cheek colour at full blush. */
+  blush: 0xff6f7d,
+  mouthInside: 0x5a1820,
+  tongue: 0xe2707c,
+  teeth: 0xf4f1ea,
+  sauce: 0xa8321c,
+  sweat: 0xbfe6ff,
+} as const;

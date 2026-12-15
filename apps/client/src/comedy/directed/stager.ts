@@ -33,6 +33,8 @@ export interface ActorState {
   /** The gesture of this beat, and the second it started, which keys it. */
   readonly gesture: { readonly kind: GestureKind; readonly from: number } | null;
   readonly rest: string | null;
+  readonly restPose: 'sit' | 'lie';
+  readonly seat: number;
   readonly carry: readonly string[];
   readonly sauce: number;
 }
@@ -188,6 +190,8 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
     expression: beat.expression ?? null,
     gesture: beat.gesture === undefined ? null : { kind: beat.gesture, from: beat.from },
     rest: beat.rest ?? null,
+    restPose: beat.restPose ?? 'sit',
+    seat: beat.seat ?? 0,
     carry: beat.carry ?? [],
     sauce: beat.sauce ?? 0,
   };
@@ -266,6 +270,22 @@ function easeInOut(k: number): number {
 export interface Keyed {
   readonly t: number;
   readonly values: readonly number[];
+}
+
+/**
+ * The keys of the shot running at `t`: from the last cut at or before it up
+ * to the next cut, so the camera glides within a shot and jumps between two.
+ */
+export function shotRun<K extends { readonly t: number; readonly cut?: boolean }>(
+  keys: readonly K[],
+  t: number,
+): readonly K[] {
+  let start = 0;
+  keys.forEach((key, i) => {
+    if (i > 0 && key.cut === true && key.t <= t) start = i;
+  });
+  const next = keys.findIndex((key, i) => i > start && key.cut === true);
+  return keys.slice(start, next < 0 ? keys.length : next);
 }
 
 /**

@@ -42,6 +42,7 @@ import {
   glide,
   linesAt,
   positionAt,
+  shotRun,
   speakingAt,
   stateAt,
   type Locate,
@@ -67,7 +68,7 @@ export const sceneClock: SceneClock = {
 };
 
 /** Which way a raccoon faces to look into the camera, radians: the Director's azimuth. */
-const cameraFacing = { current: 0 };
+export const directorAzimuth = { current: 0 };
 
 /** The scene's sound: every cue and line of babble as the clock passes it. */
 function Sound({
@@ -82,18 +83,32 @@ function Sound({
   return null;
 }
 
-/** The clock moves first each frame, and the camera with it. */
-function Director({ scene }: { readonly scene: DirectedScene }): null {
-  const keys = useMemo(
-    () =>
-      scene.camera.map((key) => ({
-        t: key.t,
-        values: [...key.target, key.azimuth, key.pitch, key.distance],
-      })),
-    [scene.camera],
-  );
+/**
+ * The clock moves first each frame, and the camera with it. A `driven` stage
+ * has its clock set by whoever mounts it (a film's own clock), so it only
+ * moves the camera.
+ */
+function Director({
+  scene,
+  locate,
+  driven,
+}: {
+  readonly scene: DirectedScene;
+  readonly locate: Locate;
+  readonly driven: boolean;
+}): null {
   useFrame(({ camera }, delta) => {
-    sceneClock.time += delta;
+    if (!driven) sceneClock.time += delta;
+    // A follow key's target rides the raccoon it follows, read at this moment,
+    // so the glide between two follow keys keeps him in frame.
+    const keys = shotRun(scene.camera, sceneClock.time).map((key) => {
+      const at = key.follow === undefined ? undefined : locate(key.follow);
+      const target =
+        at === undefined
+          ? key.target
+          : ([at[0] + key.target[0], key.target[1], at[1] + key.target[2]] as const);
+      return { t: key.t, values: [...target, key.azimuth, key.pitch, key.distance] };
+    });
     const [tx = 0, ty = 0, tz = 0, azimuth = 0, pitch = 45, distance = 8] = glide(
       keys,
       sceneClock.time,
@@ -105,7 +120,7 @@ function Director({ scene }: { readonly scene: DirectedScene }): null {
       tz + Math.cos(azimuth * DEG) * flat,
     );
     camera.lookAt(tx, ty, tz);
-    cameraFacing.current = azimuth * DEG;
+    directorAzimuth.current = azimuth * DEG;
   });
   return null;
 }
@@ -147,7 +162,7 @@ function Actor({
     // On his own line a raccoon cheats out, so the camera gets the face.
     m.facing = cheatOut(
       state.facing,
-      cameraFacing.current,
+      directorAzimuth.current,
       speakingAt(lines, id, sceneClock.time),
       state.speed,
     );
@@ -162,7 +177,7 @@ function Actor({
         ? null
         : { kind: state.gesture.kind, startedMinute: state.gesture.from, seconds: 1.6 };
     const seat = state.rest === null ? undefined : objects.find((one) => one.id === state.rest);
-    m.rest = seat === undefined ? null : (restFrameFor(seat, 'sit', 0) ?? null);
+    m.rest = seat === undefined ? null : (restFrameFor(seat, state.restPose, state.seat) ?? null);
     const key = state.carry.join(',');
     if (key !== carried.current) {
       carried.current = key;
@@ -392,6 +407,11 @@ function easeOut(k: number): number {
 
 export interface DirectedStageProps {
   readonly scene: DirectedScene;
+  /**
+   * The clock is set from outside each frame (a film's clock), rather than
+   * run by the stage; mount the setter before the stage.
+   */
+  readonly driven?: boolean;
   /** Everything in the home, for a raccoon who sits on something (`Blocking.rest`). */
   readonly objects: readonly InteriorObjectDef[];
   /** What the feet land on, for the footsteps. Wood unless the home says otherwise. */
@@ -403,10 +423,11 @@ export function DirectedStage({
   scene,
   objects,
   floor = 'wood',
+  driven = false,
 }: DirectedStageProps): React.JSX.Element {
   useEffect(() => {
-    sceneClock.time = 0;
-  }, [scene]);
+    if (!driven) sceneClock.time = 0;
+  }, [scene, driven]);
   const locate = useMemo<Locate>(() => {
     const byId = new Map(scene.cast.map((member) => [member.id, member.blocking]));
     return (id): PlanPoint | undefined => {
@@ -423,7 +444,7 @@ export function DirectedStage({
   );
   return (
     <>
-      <Director scene={scene} />
+      <Director scene={scene} locate={locate} driven={driven} />
       <Sound scene={scene} floor={floor} />
       <Doors scene={scene} />
       <Suspense fallback={null}>

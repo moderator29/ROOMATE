@@ -55,12 +55,11 @@ import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
 import { marketStallInstances } from './MarketStalls.tsx';
-import { OutdoorLight } from './OutdoorLight.tsx';
 import { installHeightFog } from '../render/heightFog.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
-import { SkyLight } from '../render/SkyLight.tsx';
+import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
-import { PostStack } from '../render/PostStack.tsx';
+import { CityPost } from './city/CityPost.tsx';
 import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
 import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
@@ -229,7 +228,6 @@ export function StreetScene({
       perfStats.tier = 'none';
     };
   }, [tier]);
-  const city = useMemo(() => ({ settings, viewerRef: viewer }), [settings]);
   /*
    * How wet the ground is: a little by day, damp after dark — the night
    * reference is a street after rain — and soaked when it is raining. One
@@ -422,8 +420,13 @@ export function StreetScene({
           position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
         }}
       >
-        <OutdoorLight hours={sky.hour} weather={weather.id} city={city} night={sky.night} />
-        <SkyLight night={sky.night} />
+        {/*
+         * The render foundation's downtown look: the hour's HDRI as the sky
+         * light, a fitted soft sun shadow round the player, tinted height
+         * fog. It replaces the old hemisphere and ambient fill, which lit
+         * every face the same and left the street without shade.
+         */}
+        <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <CityTowers
@@ -532,7 +535,7 @@ export function StreetScene({
         {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
-        {settings.post ? <PostStack settings={settings} /> : null}
+        {settings.post ? <CityPost settings={settings} hour={sky.hour} /> : null}
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

@@ -3404,3 +3404,22 @@ A character lane is added for this. The team stays at three agents:
 - CHARACTERS: expressions, new clips and interactions.
 
 The interface waits for the frames to be approved.
+
+## 15 December 2026, about 13:20: interactions and humour first; a small Meshy allowance; BlenderKit coming
+
+**The user's chat:** "first important level richness is the character
+interactions funny humours … I would get blender kit now … use Meshy briefly
+don't waste".
+
+**Decision.**
+
+- Every lane ranks the character interactions and the comedy first; the
+  environments serve them.
+- Meshy is allowed briefly, from the remaining balance (98 credits):
+  - CHARACTERS up to 60 and LOOK up to 40;
+  - only for what no free source gives;
+  - each call logged in `tools/meshy/runs.json` before it is made.
+- BlenderKit is to be subscribed by the user, for apartment furniture and
+  décor. Its key goes through the secure credential form, never chat.
+  Blender may be installed in the container to convert `.blend` files (a
+  tool, not a dependency of the game).

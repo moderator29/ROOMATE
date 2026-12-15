@@ -13,18 +13,20 @@ import {
   lathe,
   place,
   puck,
+  recomputeNormals,
   slab,
   sweep,
   type Part,
   type Vec3,
 } from '../mesh.ts';
 import { bookRow } from './forms.ts';
+import { bend } from './shapes.ts';
 import { cable } from './flat-living-small.ts';
 import { mug } from './flat-kitchen.ts';
 import { recipe, REG } from './recipe.ts';
 import type { KitRecipe } from './types.ts';
 
-const street =
+export const street =
   (family: string) =>
   (
     name: string,
@@ -53,7 +55,7 @@ const market = street('market');
 const square = street('square');
 
 /** A soft mound of snow lying on a top of `size`, at `at` (its underside). */
-function snowCap(size: readonly [number, number], depth: number, at: Vec3): Part {
+export function snowCap(size: readonly [number, number], depth: number, at: Vec3): Part {
   return place(
     cushion([size[0], depth, size[1]], Math.min(depth * 0.5, size[0] / 3), 0.35, 'p:snow', 2),
     [at[0], at[1] + depth / 2, at[2]],
@@ -111,52 +113,126 @@ const binsOut = corner(
 const gritBin = corner(
   'grit-bin',
   'street',
-  'Grit bin, lid open',
+  'Grit bin, lid propped open',
   'furniture',
   'floor',
   ['film', 'snow'],
   'On the corner, by the crossing',
   () => {
-    const [w, h, d] = [0.8, 0.62, 0.55];
-    return [
-      place(slab([w, h, d], 0.05, 'p:ochre', 2), [0, h / 2, 0]),
-      place(slab([w - 0.08, 0.04, d - 0.08], 0.015, 'p:stone', 1), [0, h - 0.02, 0]),
-      ...[0, 1, 2, 3, 4].map((i) =>
-        place(puck(0.05 + (i % 2) * 0.02, 0.03, 0.02, 'p:stone', 10), [
-          -0.2 + i * 0.1,
-          h,
-          (i % 3) * 0.06 - 0.06,
+    const [w, h, d] = [0.8, 0.6, 0.56];
+    const yellow = 'p:weathered-yellow';
+    // A moulded body, narrower at the foot, with a rolled rim and two stiffening ribs.
+    const body = bend(slab([w, h, d], 0.07, yellow, 3), (x, y, z) => {
+      const taper = 0.86 + 0.14 * (y / h + 0.5);
+      return [x * taper, y, z * taper];
+    });
+    const out: Part[] = [
+      place(body, [0, h / 2 + 0.04, 0]),
+      ...[-1, 1].flatMap((side) => [
+        place(slab([w + 0.03, 0.045, 0.05], 0.02, yellow, 2), [
+          0,
+          h + 0.02,
+          side * (d / 2 - 0.005),
         ]),
-      ),
+        place(slab([0.05, 0.045, d - 0.02], 0.02, yellow, 2), [
+          side * (w / 2 - 0.005),
+          h + 0.02,
+          0,
+        ]),
+        // Ribs moulded into the front, and a skid under each end.
+        place(
+          bend(slab([0.07, h - 0.14, 0.03], 0.012, yellow, 2), (x, y, z) => [x, y, z - y * 0.1]),
+          [side * 0.2, h / 2 + 0.06, d / 2 - 0.035],
+        ),
+        place(slab([0.08, 0.05, d * 0.86], 0.015, 'p:rubber', 1), [
+          side * (w / 2 - 0.12),
+          0.025,
+          0,
+        ]),
+      ]),
+      // Grit heaped inside, a little spilled over the rim.
+      place(slab([w - 0.1, 0.02, d - 0.1], 0.008, 'p:sand', 1), [0, h - 0.03, 0]),
+    ];
+    const heap = lathe(
+      Array.from({ length: 7 }, (_, i) => {
+        const t = i / 6;
+        return [0.3 * (1 - t) ** 0.7, 0.09 * Math.sin((t * Math.PI) / 2)] as [number, number];
+      }),
+      20,
+      'p:sand',
+    );
+    const hp = heap.position;
+    for (let i = 0; i < hp.length; i += 3) {
+      const lump = 1 + 0.08 * Math.sin((hp[i] ?? 0) * 41) * Math.cos((hp[i + 2] ?? 0) * 37);
+      hp[i + 1] = (hp[i + 1] ?? 0) * lump;
+    }
+    recomputeNormals(heap);
+    out.push(place(heap, [0.05, h - 0.025, 0.02], [0, 0, 0], [1, 1, 0.8]));
+    for (let i = 0; i < 9; i += 1)
+      out.push(
+        place(puck(0.012 + (i % 3) * 0.004, 0.01, 0.004, 'p:stone', 6), [
+          -0.25 + ((i * 37) % 50) / 100,
+          h + 0.045 + (i % 2) * 0.01,
+          -0.18 + ((i * 23) % 36) / 100,
+        ]),
+      );
+    // The lid: sloped, hinged at the back on two hinges, propped part open.
+    const lid: Part[] = [
       place(
-        place(slab([w + 0.04, 0.05, d + 0.04], 0.03, 'p:ochre', 2), [0, 0, d / 2 + 0.02]),
-        [0, h + 0.02, -d / 2 - 0.02],
-        [-105, 0, 0],
+        bend(slab([w + 0.07, 0.04, d + 0.06], 0.02, yellow, 3), (x, y, z) => [x, y + z * 0.12, z]),
+        [0, 0, (d + 0.06) / 2],
+      ),
+      place(slab([w + 0.07, 0.06, 0.025], 0.01, yellow, 2), [0, -0.03, d + 0.05]),
+      place(slab([0.22, 0.025, 0.04], 0.01, 'p:dark-steel', 1), [0, -0.005, d + 0.075]),
+    ];
+    for (const part of lid) out.push(place(part, [0, h + 0.06, -d / 2 - 0.02], [-34, 0, 0]));
+    for (const x of [-0.25, 0.25])
+      out.push(
+        place(
+          puck(0.022, 0.08, 0.006, 'p:dark-steel', 12),
+          [x, h + 0.055, -d / 2 - 0.03],
+          [0, 0, 90],
+        ),
+      );
+    // A stay holding the lid, and a scoop left in the grit.
+    out.push(
+      sweep(
+        [
+          [w / 2 - 0.06, h + 0.04, -0.1],
+          [w / 2 - 0.06, h + 0.3, 0.06],
+        ],
+        0.007,
+        'p:dark-steel',
+        6,
       ),
       place(
         lathe(
           [
-            [0.035, 0],
-            [0.12, 0.01],
-            [0.12, 0.03],
-            [0.03, 0.05],
+            [0.02, 0],
+            [0.09, 0.006],
+            [0.095, 0.045],
+            [0.088, 0.045],
+            [0.08, 0.012],
+            [0.02, 0.008],
           ],
-          3,
+          16,
           'p:matte-black',
+          { arc: Math.PI },
         ),
-        [0.2, h + 0.01, 0.05],
-        [0, 30, 0],
+        [-0.18, h + 0.04, 0.06],
+        [-20, 40, 0],
       ),
       sweep(
         [
-          [0.25, h + 0.04, 0.08],
-          [0.45, h + 0.28, 0.25],
+          [-0.18, h + 0.07, 0.06],
+          [-0.05, h + 0.25, 0.2],
         ],
-        0.014,
+        0.012,
         'p:wood-light',
         8,
       ),
-    ];
+    );
+    return out;
   },
 );
 
@@ -414,51 +490,103 @@ const scooter = corner(
 const satellite = corner(
   'satellite-dish',
   'street',
-  'Satellite dish on a wall bracket',
+  'Offset satellite dish on a wall bracket',
   'prop-small',
   'wall',
   [],
   "On a neighbour's wall",
-  () => [
-    place(slab([0.12, 0.2, 0.02], 0.006, 'p:powder-grey', 2), [0, 0.1, 0.01]),
-    sweep(
+  () => {
+    // An oval offset dish facing out and a little up, the feed arm from its lower rim.
+    const tilt = 75;
+    const centre: Vec3 = [0, 0.36, 0.34];
+    const dish = lathe(
       [
-        [0, 0.12, 0.02],
-        [0, 0.12, 0.28],
+        [0, 0],
+        [0.1, 0.006],
+        [0.2, 0.026],
+        [0.28, 0.052],
+        [0.3, 0.06],
+        [0.296, 0.068],
+        [0.27, 0.058],
+        [0.19, 0.032],
+        [0.09, 0.014],
+        [0, 0.01],
       ],
-      0.016,
-      'p:powder-grey',
-      10,
-    ),
-    place(
-      lathe(
+      36,
+      'p:plastic-white',
+      { sharp: [4, 5] },
+    );
+    const out: Part[] = [
+      place(dish, centre, [tilt, 0, 0], [1, 1, 1.12]),
+      // Wall plate, arm out from the wall, a short mast and the clamp behind the dish.
+      place(slab([0.1, 0.16, 0.012], 0.004, 'p:powder-grey', 1), [0, 0.2, 0.006]),
+      ...[-1, 1].flatMap((side) => [
+        place(puck(0.008, 0.006, 0.002, 'p:dark-steel', 8), [0.03 * side, 0.26, 0.012], [90, 0, 0]),
+        place(puck(0.008, 0.006, 0.002, 'p:dark-steel', 8), [0.03 * side, 0.14, 0.012], [90, 0, 0]),
+      ]),
+      sweep(
         [
-          [0, 0],
-          [0.12, 0.012],
-          [0.25, 0.05],
-          [0.3, 0.075],
-          [0.295, 0.08],
-          [0.245, 0.058],
-          [0.118, 0.02],
-          [0, 0.008],
+          [0, 0.2, 0.01],
+          [0, 0.2, 0.26],
         ],
-        32,
-        'p:plastic-white',
+        0.019,
+        'p:powder-grey',
+        12,
+        true,
       ),
-      [0, 0.18, 0.3],
-      [70, 0, 0],
-    ),
-    sweep(
-      [
-        [0, -0.08, 0.36],
-        [0, 0.24, 0.56],
-      ],
-      0.008,
-      'p:powder-grey',
-      8,
-    ),
-    place(slab([0.05, 0.05, 0.08], 0.01, 'p:plastic-grey', 1), [0, 0.26, 0.58], [70, 0, 0]),
-  ],
+      sweep(
+        [
+          [0, 0.12, 0.27],
+          [0, 0.46, 0.27],
+        ],
+        0.02,
+        'p:powder-grey',
+        12,
+        true,
+      ),
+      place(slab([0.07, 0.12, 0.06], 0.01, 'p:plastic-grey', 1), [0, 0.36, 0.3], [tilt - 90, 0, 0]),
+      // Feed arm up to the receiver at the dish's focus, which looks back into the dish.
+      sweep(
+        [
+          [0, 0.1, 0.42],
+          [0, 0.16, 0.6],
+          [0, 0.2, 0.72],
+        ],
+        0.011,
+        'p:plastic-grey',
+        8,
+        true,
+      ),
+      place(puck(0.026, 0.09, 0.008, 'p:plastic-white', 16), [0, 0.2, 0.76], [-70, 0, 0]),
+      place(
+        lathe(
+          [
+            [0.012, 0],
+            [0.032, 0.035],
+            [0.032, 0.04],
+            [0, 0.04],
+          ],
+          16,
+          'p:plastic-grey',
+        ),
+        [0, 0.23, 0.68],
+        [-70, 0, 0],
+      ),
+      cable(
+        [
+          [0, 0.19, 0.74],
+          [0, 0.13, 0.62],
+          [0, 0.1, 0.4],
+          [0, 0.16, 0.26],
+          [0.02, 0.15, 0.02],
+          [0.02, -0.1, 0.02],
+        ],
+        'p:matte-black',
+        0.004,
+      ),
+    ];
+    return out;
+  },
 );
 
 const doorbellCam = corner(
@@ -491,7 +619,7 @@ const doorbellCam = corner(
 );
 
 /** A bistro chair, folded flat against something. */
-function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
+export function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
   const parts: Part[] = [];
   for (const s of [-1, 1])
     parts.push(
@@ -510,7 +638,7 @@ function foldedChair(at: Vec3, turn: number, lean: number): Part[] {
   return parts.map((part) => place(part, at, [lean, turn, 0]));
 }
 
-function bistroTable(at: Vec3): Part[] {
+export function bistroTable(at: Vec3): Part[] {
   return [
     place(
       lathe(
@@ -554,7 +682,7 @@ function bistroTable(at: Vec3): Part[] {
   ];
 }
 
-function patioHeater(at: Vec3): Part[] {
+export function patioHeater(at: Vec3): Part[] {
   return [
     lathe(
       [
@@ -754,7 +882,7 @@ const thermos = market(
 );
 
 /** A slatted wooden crate, 0.5 x 0.3 x 0.35. */
-function crate(at: Vec3, turn: number): Part[] {
+export function crate(at: Vec3, turn: number): Part[] {
   const [w, h, d] = [0.5, 0.3, 0.35];
   const out: Part[] = [];
   for (const z of [-1, 1])
@@ -848,52 +976,42 @@ const doorstepCrates = market(
 const cctv = market(
   'cctv-dome',
   'market',
-  'Camera dome on a corner',
+  'Small camera dome on a wall arm',
   'prop-small',
   'wall',
   [],
   'High on a building corner (no logo)',
   () => [
-    place(slab([0.1, 0.14, 0.02], 0.008, 'p:plastic-white', 2), [0, 0, 0.01]),
+    // A small wall plate, a short arm with an elbow, and a dark smoked dome under a cap.
+    place(slab([0.05, 0.07, 0.012], 0.004, 'p:graphite', 1), [0, 0, 0.006]),
     sweep(
-      [
-        [0, 0, 0.02],
-        [0, 0, 0.12],
-      ],
-      0.018,
-      'p:plastic-white',
-      12,
+      filleted(
+        [
+          [0, 0, 0.01],
+          [0, 0, 0.07],
+          [0, -0.025, 0.085],
+        ],
+        0.012,
+      ),
+      0.009,
+      'p:graphite',
+      10,
+      true,
     ),
+    place(puck(0.042, 0.018, 0.006, 'p:graphite', 24), [0, -0.045, 0.1]),
     place(
       lathe(
         [
-          [0, 0],
-          [0.07, 0],
-          [0.072, 0.015],
-          [0, 0.015],
+          [0.038, 0],
+          [0.036, -0.016],
+          [0.026, -0.03],
+          [0, -0.036],
         ],
         24,
-        'p:plastic-white',
+        'p:gloss-black',
       ),
-      [0, 0.0, 0.18],
-      [180, 0, 0],
+      [0, -0.045, 0.1],
     ),
-    place(
-      lathe(
-        [
-          [0, 0],
-          [0.066, 0],
-          [0.06, 0.03],
-          [0.04, 0.05],
-          [0, 0.058],
-        ],
-        24,
-        'glass',
-      ),
-      [0, -0.015, 0.18],
-      [180, 0, 0],
-    ),
-    place(puck(0.022, 0.03, 0.006, 'p:gloss-black', 16), [0, -0.04, 0.18]),
   ],
 );
 

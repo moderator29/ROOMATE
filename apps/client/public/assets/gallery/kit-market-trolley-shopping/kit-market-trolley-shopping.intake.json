@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-trolley-shopping",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-market-trolley-shopping/kit-market-trolley-shopping.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-trolley-shopping/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Two-wheeled shopping trolley, checked fabric",
+    "credit": null
+  },
+  "sourceTriangles": 1788,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1788,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 83396,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 77140,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 196,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 14984,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.lod2.glb"
+    }
+  ],
+  "totalBytes": 175520,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

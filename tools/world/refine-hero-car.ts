@@ -260,6 +260,90 @@ function appendTriangles(
   }
 }
 
+/** One corner of a triangle: where it is, which way it faces, what it shows. */
+interface Corner {
+  readonly p: Vec3;
+  readonly n: Vec3;
+  readonly t: readonly [number, number];
+}
+
+function midway(a: Corner, b: Corner): Corner {
+  const n: Vec3 = [(a.n[0] + b.n[0]) / 2, (a.n[1] + b.n[1]) / 2, (a.n[2] + b.n[2]) / 2];
+  const length = Math.hypot(n[0], n[1], n[2]) || 1;
+  return {
+    p: [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2, (a.p[2] + b.p[2]) / 2],
+    n: [n[0] / length, n[1] / length, n[2] / length],
+    t: [(a.t[0] + b.t[0]) / 2, (a.t[1] + b.t[1]) / 2],
+  };
+}
+
+/** Halvings a triangle across a shut line may take: its jag is under 1/16 of its size. */
+const CUT_DEPTH = 4;
+
+/**
+ * A triangle given to the part its corners are in. One that straddles a
+ * shut line is cut in four and each quarter asked again, down to a few
+ * millimetres, so an opened door takes a clean edge with it rather than
+ * the long sill triangle whose middle happened to be inside its outline
+ * (which swung out as a spike and left a hole in the body behind it).
+ */
+function splitAcross(
+  corners: readonly [Corner, Corner, Corner],
+  depth: number,
+  soupOf: (group: Group) => Soup,
+): void {
+  const groups = corners.map((c) => groupOf(c.p[0], c.p[1], c.p[2]));
+  const [a, b, c] = corners;
+  const cx = (a.p[0] + b.p[0] + c.p[0]) / 3;
+  const cy = (a.p[1] + b.p[1] + c.p[1]) / 3;
+  const cz = (a.p[2] + b.p[2] + c.p[2]) / 3;
+  const middle = groupOf(cx, cy, cz);
+  const agreed = groups.every((g) => g === middle);
+  if (agreed || depth <= 0) {
+    const soup = soupOf(middle);
+    for (const corner of corners) {
+      soup.position.push(...corner.p);
+      soup.normal.push(...corner.n);
+      soup.uv.push(...corner.t);
+    }
+    return;
+  }
+  const ab = midway(a, b);
+  const bc = midway(b, c);
+  const ca = midway(c, a);
+  splitAcross([a, ab, ca], depth - 1, soupOf);
+  splitAcross([ab, b, bc], depth - 1, soupOf);
+  splitAcross([ca, bc, c], depth - 1, soupOf);
+  splitAcross([ab, bc, ca], depth - 1, soupOf);
+}
+
+/** Every triangle of a primitive, shared out between the body and the doors. */
+function appendSplit(
+  prim: Primitive,
+  keep: (x: number, y: number, z: number, u: number, v: number) => boolean,
+  soupOf: (group: Group) => Soup,
+): void {
+  const p = positionsOf(prim);
+  const n = (prim.getAttribute('NORMAL')?.getArray() ?? null) as Float32Array | null;
+  const t = (prim.getAttribute('TEXCOORD_0')?.getArray() ?? null) as Float32Array | null;
+  const index = prim.getIndices()?.getArray() ?? null;
+  const count = index === null ? p.length / 3 : index.length;
+  const corner = (i: number): Corner => ({
+    p: [p[i * 3] ?? 0, p[i * 3 + 1] ?? 0, p[i * 3 + 2] ?? 0],
+    n: [n?.[i * 3] ?? 0, n?.[i * 3 + 1] ?? 1, n?.[i * 3 + 2] ?? 0],
+    t: [t?.[i * 2] ?? 0, t?.[i * 2 + 1] ?? 0],
+  });
+  for (let f = 0; f < count; f += 3) {
+    const v = [0, 1, 2].map((k) => (index === null ? f + k : (index[f + k] ?? 0)));
+    const corners = [corner(v[0] ?? 0), corner(v[1] ?? 0), corner(v[2] ?? 0)] as const;
+    const mean = (k: 0 | 1 | 2): number => corners.reduce((sum, c) => sum + c.p[k], 0) / 3;
+    const u = corners.reduce((sum, c) => sum + c.t[0], 0) / 3;
+    const w = corners.reduce((sum, c) => sum + c.t[1], 0) / 3;
+    if (!keep(mean(0), mean(1), mean(2), u, w)) continue;
+    splitAcross(corners, CUT_DEPTH, soupOf);
+  }
+}
+
 /** The out file's material for a slot, carrying the source's texture where it has one. */
 function materialFor(doc: Document, slot: Slot, from: Material | null): Material {
   const made = doc.createMaterial(slot);
@@ -328,10 +412,10 @@ async function main(): Promise<void> {
       appendTriangles(piece.prim, () => soupFor('wheel', 'tyre'));
       continue;
     }
-    appendTriangles(piece.prim, (x, y, z, u, v) =>
-      piece.slot === 'trim' && isGrilleBadge(x, y, z, u, v)
-        ? null
-        : soupFor(groupOf(x, y, z), piece.slot),
+    appendSplit(
+      piece.prim,
+      (x, y, z, u, v) => !(piece.slot === 'trim' && isGrilleBadge(x, y, z, u, v)),
+      (group) => soupFor(group, piece.slot),
     );
   }
 

@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-public-clock",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-public-clock/kit-square-public-clock.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-public-clock/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Square clock on a post",
+    "credit": null
+  },
+  "sourceTriangles": 1708,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1708,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 32544,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1708,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 24592,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 497,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 14104,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.lod2.glb"
+    }
+  ],
+  "totalBytes": 71240,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

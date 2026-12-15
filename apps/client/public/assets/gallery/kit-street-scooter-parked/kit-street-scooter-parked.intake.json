@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-scooter-parked",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-street-scooter-parked/kit-street-scooter-parked.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-scooter-parked/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "E-scooter parked badly, unbranded",
+    "credit": null
+  },
+  "sourceTriangles": 1828,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1828,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 15888,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 10008,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 6012,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.lod2.glb"
+    }
+  ],
+  "totalBytes": 31908,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -22,6 +22,7 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
+  MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
   Vector3,
@@ -48,6 +49,7 @@ import {
   wheelMaterial,
 } from './materials.ts';
 import { loadStreetCars, ModelLayer } from './modelLayer.ts';
+import { driverSilhouette } from './geometry/driver.ts';
 
 /** Most wheels any kind has. */
 const WHEELS_PER_SLOT = 4;
@@ -125,6 +127,8 @@ const lampState = new Vector4();
 const shadowScale = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
+const driverLocal = new Matrix4();
+const driverMatrix = new Matrix4();
 
 export interface FleetViewer {
   readonly x: number;
@@ -138,6 +142,8 @@ export class VehicleFleet {
   private readonly lamps: Batch;
   private readonly wheels: Batch;
   private readonly shadows: InstancedMesh;
+  /** A head and shoulders behind the glass of every car on the move. */
+  private readonly drivers: InstancedMesh;
   private readonly kinds = new Map<VehicleKindId, KindIds>();
   private readonly waiting = new Set<VehicleKindId>();
   private readonly wheelIds: Readonly<Record<'near' | 'far' | 'spoked', number>>;
@@ -159,7 +165,10 @@ export class VehicleFleet {
     const lamps = lampMaterial();
     const wheel = wheelMaterial();
     const shadow = shadowMaterial();
-    this.materials = [body, glass, lamps, wheel, shadow];
+    const driver = new MeshStandardMaterial({ color: '#23272c', roughness: 1 });
+    this.materials = [body, glass, lamps, wheel, shadow, driver];
+    this.drivers = new InstancedMesh(driverSilhouette(), driver, capacity);
+    this.drivers.frustumCulled = false;
     this.body = new Batch(capacity, body, emptyGeometry('paint', true), true);
     this.glass = new Batch(capacity, glass, emptyGeometry(null, false), false);
     this.lamps = new Batch(capacity, lamps, emptyGeometry('lamp', true), true);
@@ -189,6 +198,7 @@ export class VehicleFleet {
       this.hide(slot);
     }
     this.object.add(
+      this.drivers,
       this.shadows,
       this.body.mesh,
       this.wheels.mesh,
@@ -269,6 +279,30 @@ export class VehicleFleet {
     shadowMatrix.makeScale(0, 0, 0);
     this.shadows.setMatrixAt(slot, shadowMatrix);
     this.shadows.instanceMatrix.needsUpdate = true;
+    this.drivers.setMatrixAt(slot, shadowMatrix);
+    this.drivers.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * Somebody at the wheel: every vehicle with its lamps in use is being
+   * driven, and nothing in this city drives itself (wave 54). A parked car,
+   * written with its lamps left out, sits empty.
+   */
+  private writeDriver(slot: number, vehicle: DrawnVehicle): void {
+    const kind = vehicleKind(vehicle.kindId);
+    if (vehicle.lamps === undefined || kind.wheels !== 4) {
+      driverMatrix.makeScale(0, 0, 0);
+    } else {
+      const upFront = kind.id === 'city-bus' || kind.id === 'coach';
+      driverLocal.makeTranslation(
+        kind.width * 0.22,
+        kind.height + kind.cabinHeight * 0.45,
+        upFront ? kind.length * 0.4 : kind.length * 0.02,
+      );
+      driverMatrix.multiplyMatrices(vehicleMatrix, driverLocal);
+    }
+    this.drivers.setMatrixAt(slot, driverMatrix);
+    this.drivers.instanceMatrix.needsUpdate = true;
   }
 
   /** Hide the code-built parts of a slot only. */
@@ -326,6 +360,8 @@ export class VehicleFleet {
         this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
+        this.writeDriver(slot, vehicle);
+        this.writeDriver(slot, vehicle);
         continue;
       }
       this.models?.hide(slot);
@@ -341,6 +377,7 @@ export class VehicleFleet {
       }
       this.writeWheels(ids.wheels, kind, vehicle, lod);
       this.writeShadow(slot, kind);
+      this.writeDriver(slot, vehicle);
     }
     this.models?.setLampGlow(glow);
   }
@@ -411,6 +448,8 @@ export class VehicleFleet {
     this.lamps.mesh.dispose();
     this.wheels.mesh.dispose();
     this.shadows.dispose();
+    this.drivers.geometry.dispose();
+    this.drivers.dispose();
     for (const material of this.materials) material.dispose();
   }
 }

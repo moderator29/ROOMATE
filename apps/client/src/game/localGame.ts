@@ -13,7 +13,9 @@ import {
   type ChoiceKind,
   APPROACH,
   ECONOMY,
+  FACE_CUES,
   FLAT_3B,
+  type Expression,
   HOME_UNIT,
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
@@ -56,7 +58,9 @@ import {
   type Answered,
   buildObstacles,
   addMess,
+  caughtOut,
   createAgents,
+  cueExpression,
   greetablesInRange,
   stepAgents,
   type AgentsState,
@@ -489,6 +493,20 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   };
 
   const roommates = startingRoommates(options.playerId, cast);
+  /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
+  const startled = new Map<CharacterId, { count: number; at: number }>();
+  function faceCue(id: CharacterId, grievances: number): Expression | null {
+    const now = performance.now() / 1000;
+    const seen = startled.get(id);
+    if (seen === undefined) startled.set(id, { count: grievances, at: -Infinity });
+    else if (grievances > seen.count) startled.set(id, { count: grievances, at: now });
+    else seen.count = grievances;
+    const at = startled.get(id)?.at ?? -Infinity;
+    return cueExpression({
+      startled: now - at < FACE_CUES.surprisedSeconds,
+      caught: caughtOut(state.agents.agents, state.agents.messes, id, [{ x: state.x, z: state.z }]),
+    });
+  }
   /**
    * The house seed, for the idle life. Same seed and same minute gives the
    * same raccoon the same scratch on every machine, which is what keeps the
@@ -990,6 +1008,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           objectId: agent.activity === 'using' ? agent.targetObjectId : null,
           verb: agent.activity === 'using' ? agent.verb : null,
           goal: agent.goal,
+          expression: faceCue(agent.id, agent.grievances.length),
         };
       }),
       emote: state.emote,

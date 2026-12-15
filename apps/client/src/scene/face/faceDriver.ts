@@ -39,6 +39,12 @@ function nextSeed(seed: number): number {
 
 export class FaceDriver {
   private readonly neutral: FaceDials;
+  /** His own take on the shared expressions (`FaceRig.expressions`). */
+  private readonly own: FaceRig['expressions'];
+  /** Dark lenses: a punchline makes him peer over them. */
+  private readonly shaded: boolean;
+  /** Seconds since the newest peer began, or -1 for none. */
+  private peerSince = -1;
   private readonly now: Record<FaceDialKey, number>;
   private seed: number;
   private seconds = 0;
@@ -65,6 +71,8 @@ export class FaceDriver {
 
   constructor(rig: FaceRig, seed: number) {
     this.neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
+    this.own = rig.expressions;
+    this.shaded = rig.eye.style !== 'open' && rig.lens !== null;
     this.now = { ...this.neutral };
     this.seed = seed >>> 0 || 1;
     this.blinkAt = this.roll(FACE_FEEL.blink.minGapSeconds * 0.3, FACE_FEEL.blink.maxGapSeconds);
@@ -80,6 +88,11 @@ export class FaceDriver {
   /** The dials as they are drawn this frame, before blink and glance. */
   dials(): Readonly<Record<FaceDialKey, number>> {
     return this.now;
+  }
+
+  /** How far he is peering over his shades this frame, 0 to 1: the head dips with it. */
+  peer(): number {
+    return this.peerSince < 0 ? 0 : peerEnvelope(this.peerSince);
   }
 
   /** The expression being eased towards, and seconds since it was asked for. */
@@ -177,7 +190,7 @@ export class FaceDriver {
       }
     }
     this.since += dt;
-    const target = dialsFor(wanted, this.neutral);
+    const target = dialsFor(wanted, this.neutral, this.own);
     for (const key of KEYS) {
       const tau = FACE_FEEL.blendSeconds * (LEADING.has(key) ? 0.7 : 1.15);
       const k = 1 - Math.exp(-dt / tau);
@@ -226,10 +239,17 @@ export class FaceDriver {
     } else if (act.burst !== this.burstSeen) {
       this.burstSeen = act.burst;
       this.burstSince = 0;
+      /* Behind dark lenses the punchline is a look over the top of them. */
+      if (this.shaded) this.peerSince = 0;
     } else if (this.burstSince >= 0) {
       this.burstSince += dt;
       if (this.burstSince > FACE_FEEL.burst.settleSeconds) this.burstSince = -1;
     }
+    if (this.peerSince >= 0) {
+      this.peerSince += dt;
+      if (this.peerSince > FACE_FEEL.peer.seconds) this.peerSince = -1;
+    }
+    const peer = this.peer();
 
     /* The voice: the mouth chases the loudness, up fast and down a touch slower. */
     const loud = Math.min(1, Math.max(0, act.talk));
@@ -251,7 +271,10 @@ export class FaceDriver {
       n.pupil,
       eyeX,
       eyeY - (wanted === 'sad' || wanted === 'guilty' ? 0.4 : 0),
-      n.browRaise + Math.sin(phase * 1.3) * micro.brow + shut * 0.08,
+      n.browRaise +
+        Math.sin(phase * 1.3) * micro.brow +
+        shut * 0.08 +
+        peer * FACE_FEEL.peer.browRaise,
     );
     slots.c.set(
       n.browTilt,
@@ -261,6 +284,7 @@ export class FaceDriver {
     );
     slots.d.set(n.mouthSkew, n.mouthWobble, n.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
+    slots.f.x = peer;
   }
 }
 
@@ -286,6 +310,15 @@ function burstEnvelope(seconds: number): number {
     1 -
     easeInOut((seconds - peakSeconds - holdSeconds) / (settleSeconds - peakSeconds - holdSeconds))
   );
+}
+
+/** Up over the frame quickly, held, then down a touch slower. */
+function peerEnvelope(seconds: number): number {
+  const { seconds: total, riseSeconds, fallSeconds } = FACE_FEEL.peer;
+  if (seconds < 0 || seconds >= total) return 0;
+  if (seconds < riseSeconds) return easeInOut(seconds / riseSeconds);
+  if (seconds < total - fallSeconds) return 1;
+  return 1 - easeInOut((seconds - (total - fallSeconds)) / fallSeconds);
 }
 
 function clampUnit(value: number): number {

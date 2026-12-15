@@ -19,7 +19,15 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { IDLE_ARM_RELAX, LOOK_AT, MOTION_LIFE, SIT_POSE, type MoodPosture } from '@roomate/content';
+import {
+  FACE_FEEL,
+  IDLE_ARM_RELAX,
+  LOOK_AT,
+  MOTION_LIFE,
+  SIT_POSE,
+  SLEEP_BREATH,
+  type MoodPosture,
+} from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -112,6 +120,8 @@ export interface LifeInput {
   readonly posture?: MoodPosture | null;
   /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
   readonly idle?: number;
+  /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
+  readonly peer?: number;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -300,6 +310,20 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     /* The recoil lifts the right knee; the shin hangs from it, toes clear of the floor. */
     turnInWorld(rig.thigh[1], side, -posture.footUp * rad);
     turnInWorld(rig.shin[1], side, 1.4 * posture.footUp * rad);
+    /* Sleep's breath: slow and deep, the head nodding with it, where shut lids cannot be seen. */
+    if (posture.breath > 0.001) {
+      const slow = Math.sin((t / SLEEP_BREATH.seconds) * Math.PI * 2);
+      turnInWorld(rig.chest, side, -slow * SLEEP_BREATH.chestDegrees * posture.breath * rad);
+      turnInWorld(rig.head, side, slow * SLEEP_BREATH.headDegrees * posture.breath * rad);
+    }
+  }
+
+  /* Peering over the shades: the chin dips and the head comes forward a touch. */
+  const peer = input.peer ?? 0;
+  if (peer > 0.001) {
+    const dip = FACE_FEEL.peer.headDegrees * peer * (Math.PI / 180);
+    turnInWorld(rig.head, side, dip * rig.lookScale);
+    turnInWorld(rig.chest, side, dip * (1 - rig.lookScale) * 0.6);
   }
 
   /* Somebody talking talks with their hands. */

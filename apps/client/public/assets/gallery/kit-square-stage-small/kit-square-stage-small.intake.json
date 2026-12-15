@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-stage-small",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-stage-small/kit-square-stage-small.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-stage-small/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Small festival stage with a mic stand",
+    "credit": null
+  },
+  "sourceTriangles": 3920,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3920,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 91960,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 80052,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 500,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27056,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.lod2.glb"
+    }
+  ],
+  "totalBytes": 199068,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

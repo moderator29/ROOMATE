@@ -1,4 +1,4 @@
-# Camera dome on a corner
+# Small camera dome on a wall arm
 
 Kit id `kit/market/cctv-dome`, Lane G (the prop kit), 2026-12-15. Real scale in metres, pivot at the floor centre, the kit's palette.
 

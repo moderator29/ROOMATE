@@ -1,4 +1,4 @@
-# Satellite dish on a wall bracket
+# Offset satellite dish on a wall bracket
 
 Kit id `kit/street/satellite-dish`, Lane G (the prop kit), 2026-12-15. Real scale in metres, pivot at the floor centre, the kit's palette.
 

@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-cafe-terrace",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-street-cafe-terrace/kit-street-cafe-terrace.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-cafe-terrace/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Café terrace: two tables, folded chairs, a heater",
+    "credit": null
+  },
+  "sourceTriangles": 4104,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4104,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 115048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1876,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 100076,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 33888,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.lod2.glb"
+    }
+  ],
+  "totalBytes": 249012,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

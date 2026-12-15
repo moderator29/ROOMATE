@@ -5,7 +5,9 @@
  * drawn once per cell, scissored, with a camera on that raccoon's head, so
  * no head overlaps another whatever the build. `&far` pulls every camera
  * back to the film's distance. With `&step` the clock is `window.roomateStep`
- * (`Stepper.tsx`), so every face has settled when the sheet is shot. The contact sheets in
+ * (`Stepper.tsx`), so every face has settled when the sheet is shot. `&peer=<seconds>`
+ * adds a last cell that lands a punchline at that time: a raccoon in shades
+ * peers over them for half a second. The contact sheets in
  * `docs/screens/style-frames/faces/` are photographs of this page.
  */
 
@@ -14,6 +16,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera, Vector3, type Group, type Object3D } from 'three';
 import { EXPRESSIONS, FACE_RIGS, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
+import { LOOK_HEIGHT_M } from '../scene/motion.ts';
 import { StudioLights } from '../scene/studio/StudioLights.tsx';
 import { Stepper } from './Stepper.tsx';
 
@@ -21,6 +24,8 @@ interface Cell {
   readonly characterId: CharacterId;
   readonly expression: Expression;
   readonly label: string;
+  /** Seconds in when a punchline lands on this cell, or undefined for none. */
+  readonly punchAt?: number;
 }
 
 /** Metres between raccoons: far enough that a head shot never takes in a neighbour. */
@@ -45,6 +50,14 @@ function Raccoon({
     speed: 0,
     action: null,
     expression: cell.expression,
+    burst: 0,
+    /* Eyes front: the life layer would otherwise glance about, and a sheet is for faces. */
+    lookAt: { x, y: LOOK_HEIGHT_M, z: z + 6 },
+  });
+  const clock = useRef(0);
+  useFrame((_, delta) => {
+    clock.current += delta;
+    if (cell.punchAt !== undefined && clock.current >= cell.punchAt) motion.current.burst = 1;
   });
   return (
     <group ref={holder}>
@@ -143,7 +156,15 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
     const only = query.get('only');
     const list =
       only === null ? EXPRESSIONS : EXPRESSIONS.filter((e) => only.split(',').includes(e));
-    return list.map((expression) => ({ characterId: id, expression, label: expression }));
+    const shown: Cell[] = list.map((expression) => ({
+      characterId: id,
+      expression,
+      label: expression,
+    }));
+    const punchAt = Number(query.get('peer'));
+    return punchAt > 0
+      ? [...shown, { characterId: id, expression: 'smug', label: 'punchline', punchAt }]
+      : shown;
   }, [who, asked, query]);
   const cols = Number(query.get('cols') ?? '') || Math.min(cells.length, 6);
   const rows = Math.ceil(cells.length / cols);

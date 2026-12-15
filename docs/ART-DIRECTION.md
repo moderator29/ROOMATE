@@ -48,11 +48,30 @@ The look: **polished stylised realism.**
    high-five, hug, prank) and with their surroundings, rather than standing
    still.
 
+## The founder's review (12:00): what needs improvement
+
+- **Textures and detail:** more visual richness on furniture, objects,
+  roads and buildings.
+- **Lighting:** natural light, real shadows, atmosphere.
+- **Characters:** distinctive, expressive, beautifully modelled.
+- **Animation:** convincing walking, running, sitting, arguing, eating and
+  interacting.
+- **Consistency** across every environment.
+
+## Comedy is the soul
+
+Read `docs/founder/COMEDY-LIBRARY.md`.
+
+- Comedy shows on screen: in faces, bodies, timing and reactions.
+- Personalities react differently to the same event.
+- Funny moments should be worth clipping and sharing.
+
 ## Scope
 
 - ROOMATE does not reproduce the reference's full scale.
-- The focus is **the shared apartment first**, with the street and
-  neighbourhood around it.
+- **The gate (his recommendation):** one complete Flat 3B scene at this
+  standard, with three raccoons interacting in a comedy beat. Only after he
+  approves it do we expand. No massive city yet.
 - The same polish reaches a smaller, focused experience.
 
 ## Consistency: the founder's biggest concern

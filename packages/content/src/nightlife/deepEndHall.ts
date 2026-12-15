@@ -18,6 +18,7 @@
 
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
+import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
 
 export const DEEP_END_HALL = {
   /** The room. */
@@ -174,3 +175,138 @@ export const DEEP_END_FILM = {
   /** The bar, from its end. */
   bar: { pos: [-11.8, 1.6, -4.4], look: [-3, 1.1, -6.8] },
 } as const;
+
+/* ------------------------------------------------------------ as a place */
+
+/** The hall's frame against the plan's: the plan's corner is the hall's (-halfLength, -halfWidth). */
+export const DEEP_END_OFFSET = { x: DEEP_END_HALL.halfLength, z: DEEP_END_HALL.halfWidth } as const;
+
+const PLAN_W = DEEP_END_HALL.halfLength * 2;
+const PLAN_D = DEEP_END_HALL.halfWidth * 2;
+const OX = DEEP_END_OFFSET.x;
+const OZ = DEEP_END_OFFSET.z;
+
+/** The way back out to the square: the door in the west wall. */
+export const DEEP_END_DOOR_ID = 'deep-end-door-square';
+
+/**
+ * What a raccoon cannot walk through, in plan metres. The room is drawn by
+ * the client's own hall (`DeepEndHall`), not the interior kit, so these are
+ * the furniture's footprints only: the pool (its coping is the edge you
+ * dance on), the bar and its stools, the booths, the dive tower with its
+ * speakers, and the rope.
+ */
+function block(
+  id: string,
+  kind: InteriorObjectDef['kind'],
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  height: number,
+): InteriorObjectDef {
+  return {
+    id: `deep-end-${id}`,
+    kind,
+    room: 'deep-end-hall',
+    x: OX + (x0 + x1) / 2,
+    z: OZ + (z0 + z1) / 2,
+    width: x1 - x0,
+    depth: z1 - z0,
+    height,
+    rotation: 0,
+    solid: true,
+  };
+}
+
+const P = DEEP_END_HALL.pool;
+const BAR = DEEP_END_HALL.bar;
+const TOWER = DEEP_END_HALL.tower;
+
+export const DEEP_END_INTERIOR: InteriorDef = {
+  id: 'the-deep-end',
+  name: 'The Deep End',
+  width: PLAN_W,
+  depth: PLAN_D,
+  cellSize: 0.25,
+  rooms: [
+    {
+      id: 'deep-end-hall',
+      name: 'The baths',
+      x: [0, PLAN_W],
+      z: [0, PLAN_D],
+      floor: 'tile',
+      warmth: 'warm',
+    },
+  ],
+  walls: [
+    { id: 'deep-end-north', from: [0, 0], to: [PLAN_W, 0], kind: 'exterior', thickness: 0.3 },
+    {
+      id: 'deep-end-south',
+      from: [0, PLAN_D],
+      to: [PLAN_W, PLAN_D],
+      kind: 'exterior',
+      thickness: 0.3,
+    },
+    {
+      id: 'deep-end-east',
+      from: [PLAN_W, 0],
+      to: [PLAN_W, PLAN_D],
+      kind: 'exterior',
+      thickness: 0.3,
+    },
+    {
+      id: 'deep-end-west',
+      from: [0, 0],
+      to: [0, PLAN_D],
+      kind: 'exterior',
+      thickness: 0.3,
+      openings: [{ at: OZ, width: DEEP_END_HALL.door.width }],
+    },
+  ],
+  objects: [
+    block(
+      'pool',
+      'rope-barrier',
+      P.x0 - P.coping,
+      P.x1 + P.coping,
+      P.z0 - P.coping,
+      P.z1 + P.coping,
+      0.1,
+    ),
+    block(
+      'bar',
+      'bar-counter',
+      BAR.x0,
+      BAR.x1,
+      BAR.backZ - 0.25,
+      BAR.z + BAR.depth / 2 + 0.75,
+      BAR.height,
+    ),
+    block(
+      'booths',
+      'banquette',
+      DEEP_END_HALL.booths.x0,
+      DEEP_END_HALL.booths.x0 + DEEP_END_HALL.booths.count * DEEP_END_HALL.booths.pitch,
+      DEEP_END_HALL.halfWidth - DEEP_END_HALL.booths.depth,
+      DEEP_END_HALL.halfWidth,
+      1.6,
+    ),
+    block('tower', 'dj-booth', TOWER.x - 1.6, TOWER.x + 2.2, -3.1, 3.1, TOWER.platformY),
+    block('rope', 'rope-barrier', 2.5, 4.7, 5.25, 5.55, 0.95),
+    {
+      id: DEEP_END_DOOR_ID,
+      kind: 'door',
+      room: 'deep-end-hall',
+      x: 0.16,
+      z: OZ,
+      width: 0.12,
+      depth: DEEP_END_HALL.door.width,
+      height: 2.6,
+      rotation: 0,
+      solid: false,
+      interactAt: { x: 1.1, z: OZ, facing: 270 },
+    },
+  ],
+  spawnPoints: [{ x: 1.4, z: OZ }],
+};

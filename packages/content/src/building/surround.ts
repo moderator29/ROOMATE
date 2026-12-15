@@ -67,6 +67,14 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
   'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
+  /*
+   * The Deep End, the club in the old baths on Fairlight Square: the hall
+   * is a closed room with only high arched windows, and it draws its own
+   * walls and vault (`world/nightlife/deepEnd/`), so it borrows no street.
+   * Its lot is a generated building (`DEEP_END_LOT`), so the square's own
+   * pavilion lends the colours.
+   */
+  'the-deep-end': { storey: 0, landmark: 'the-long-night', street: 'south', ownGrounds: true },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_SETTINGS,
   ...LANDLORD_SETTINGS,

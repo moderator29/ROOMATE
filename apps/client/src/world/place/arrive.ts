@@ -23,7 +23,7 @@ import {
   type Landing,
   type Mouth,
 } from '@roomate/world';
-import { MARKET_ROW_LAYOUT, streetDoorstep } from '../marketRow.ts';
+import { buildingOnRow, streetDoorstep } from '../marketRow.ts';
 
 /** Built once. The world is data and it never changes while the tab is open. */
 export const WORLD = worldGraphFrom(SEED_PLACES);
@@ -44,10 +44,7 @@ function doorstepFor(portal: PortalDef): Landing | null {
   const back = counterpartOf(portal);
   if (back === null) return null;
   if (interiorAt(back.from) !== null) return null;
-  const building = MARKET_ROW_LAYOUT.buildings.find(
-    (candidate) => candidate.landmarkId === back.objectId,
-  );
-  if (building === undefined) return null;
+  if (buildingOnRow(back.objectId) === null) return null;
   return streetDoorstep(back.objectId);
 }
 

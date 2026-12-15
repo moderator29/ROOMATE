@@ -19,6 +19,7 @@ import {
   streetWall,
   towerBoxes,
   towerObstacles,
+  type BuildingRecord,
   type Bounds,
   type CityTower,
   type TowerBox,
@@ -134,6 +135,19 @@ export const HOME_ON_STREET =
   MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === HOME_LANDMARK) ?? null;
 
 /**
+ * A building on the Row named by a street portal: by its landmark id, or by
+ * the generator's own building id for a place that claims a plain lot (the
+ * Deep End, `DEEP_END_LOT`) rather than spending district data on a landmark.
+ */
+export function buildingOnRow(id: string): BuildingRecord | null {
+  return (
+    MARKET_ROW_LAYOUT.buildings.find(
+      (building) => building.landmarkId === id || building.id === id,
+    ) ?? null
+  );
+}
+
+/**
  * The doorstep of a building on the Row: a pace out from the entrance the
  * generator gave it, facing away from it. Number 14 unless another is named.
  *
@@ -153,10 +167,7 @@ export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
   facing: number;
 } {
   const home =
-    landmarkId === HOME_LANDMARK
-      ? HOME_ON_STREET
-      : (MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === landmarkId) ??
-        HOME_ON_STREET);
+    landmarkId === HOME_LANDMARK ? HOME_ON_STREET : (buildingOnRow(landmarkId) ?? HOME_ON_STREET);
   if (home === null) {
     const arena = MARKET_ROW_LAYOUT.obstacles.arena;
     return { x: (arena.minX + arena.maxX) / 2, z: (arena.minZ + arena.maxZ) / 2, facing: 0 };

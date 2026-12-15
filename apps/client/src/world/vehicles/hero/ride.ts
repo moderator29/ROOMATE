@@ -131,11 +131,7 @@ export function rideAt(seconds: number, crew: readonly Passenger[]): RideFrame {
       z: wait.z,
       facing: wait.facing,
       rest: inside ? seatRest(p.seat) : null,
-      clip: seated
-        ? seatedClip(p.seat)
-        : inside && p.seat === 'driver'
-          ? 'car-enter'
-          : null,
+      clip: seated ? seatedClip(p.seat) : inside && p.seat === 'driver' ? 'car-enter' : null,
       expression: seated && driving > 0 && p.seat === 'driver' ? 'happy' : null,
     };
   });

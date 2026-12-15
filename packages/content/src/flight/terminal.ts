@@ -258,6 +258,8 @@ export const AIRPORT_GATES = [
   { gate: '2', deskId: AIRPORT_GATE_DESK_ID, agent: 'Marlo' },
 ] as const;
 export const AIRPORT_PASS_GATE_ID = 'air-pass-gates';
+/** The one flight board that shows arrivals; every other shows departures. */
+export const AIRPORT_ARRIVALS_BOARD_ID = 'air-board-arrivals';
 export const AIRPORT_DOOR_ID = 'air-doors';
 /**
  * The terminal's rail door, for Lane 14: the Glide's bridge from the
@@ -362,6 +364,19 @@ const LANDSIDE: readonly Piece[] = [
     room: 'air-landside',
     x: 0.2,
     z: 24,
+    width: 4.6,
+    depth: 0.14,
+    height: 1.5,
+    rotation: 90,
+    elevation: 1.05,
+  },
+  /* Its twin beside it: who is landing, and which belt their bags come out on. */
+  {
+    id: AIRPORT_ARRIVALS_BOARD_ID,
+    kind: 'departures-board',
+    room: 'air-landside',
+    x: 0.2,
+    z: 29,
     width: 4.6,
     depth: 0.14,
     height: 1.5,

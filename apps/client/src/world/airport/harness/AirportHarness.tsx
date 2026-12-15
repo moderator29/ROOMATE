@@ -17,7 +17,7 @@ import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_INTL } from '@roomate/conte
 import { Apartment } from '../../../scene/Apartment.tsx';
 import { AirportShell } from '../AirportShell.tsx';
 import { AirportWorld } from '../AirportWorld.tsx';
-import { DeparturesBoards } from '../DeparturesBoards.tsx';
+import { FlightBoards } from '../FlightBoards.tsx';
 import { DeskStates, type DeskState } from './DeskStates.tsx';
 
 type Vec = readonly [number, number, number];
@@ -33,6 +33,10 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   service: { position: [16, 2.2, -42], target: [34, 2.6, -12], fov: 55 },
   /* A low drone over the east pier's turnarounds. */
   drone: { position: [40, 38, -95], target: [150, 0, -10], fov: 50 },
+  /* The departures and arrivals boards on the hall's west wall. */
+  boards: { position: [7.5, 2.0, 26.5], target: [0.2, 1.85, 26.5], fov: 62 },
+  /* Gate 2's seats: the gate screen, the desk and the aircraft on the bridge beyond. */
+  gate: { position: [39.5, 1.7, 23.5], target: [40.5, 2.4, 12], fov: 60 },
   /* Standing at gate 2's window, looking out. */
   window: { position: [40, 1.6, 19], target: [33, 3.5, 0], fov: 55 },
   /* Over the shoulder in the departures hall. */
@@ -93,7 +97,7 @@ export function AirportHarness(): React.JSX.Element {
         />
         <Apartment apartment={RIVERSIDE_INTL} />
         <AirportShell hour={hour} />
-        <DeparturesBoards now={Math.floor(startMinute)} />
+        <FlightBoards minute={minute} />
         <AirportWorld minute={minute} night={0} />
         <OrbitControls target={[...view.target]} makeDefault />
       </Canvas>

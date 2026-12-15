@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-sofa-curved-boucle",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-sofa-curved-boucle/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Curved modular sofa, oatmeal boucle",
+    "credit": null
+  },
+  "sourceTriangles": 6048,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4848,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 158216,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 130940,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 39752,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.lod2.glb"
+    }
+  ],
+  "totalBytes": 328908,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

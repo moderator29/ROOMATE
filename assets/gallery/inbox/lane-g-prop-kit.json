@@ -5922,11 +5922,11 @@
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.781, 0.8, 0.543],
+        "sizeMetres": [0.788, 0.72, 0.548],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 599668
+        "downloadBytes": 518764
       },
       "qualityNotes": "Sourced: \"Minimalist Upholstered Chair\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
     },
@@ -6324,7 +6324,7 @@
     },
     {
       "id": "kit-luxe-planter-tall",
-      "name": "Tall planter, ribbed concrete",
+      "name": "Tall planter, ribbed stone",
       "category": "Furniture and household objects",
       "subcategory": "Hall and balcony",
       "intendedUse": "Pairs by the terrace doors; plant it with a palm",
@@ -6338,7 +6338,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-planter-tall/kit-luxe-planter-tall.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, prop, floor); 2208 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, prop, floor); 3432 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall/LICENCE.md",
@@ -6357,19 +6357,68 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 2208,
+        "triangles": 3432,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.542, 0.74, 0.536],
+        "sizeMetres": [0.543, 0.74, 0.544],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 63192
+        "downloadBytes": 92808
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-luxe-planter-tall-fern",
+      "name": "Tall ribbed planter with a fern",
+      "category": "Furniture and household objects",
+      "subcategory": "Living room",
+      "intendedUse": "The planted option: by a sofa, a bath or the terrace doors",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-planter-tall-fern/kit-luxe-planter-tall-fern.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (flat, prop, floor); 4216 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4216,
+        "vertices": null,
+        "materials": 2,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.808, 1.12, 0.898],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 277892
+      },
+      "qualityNotes": "Sourced: \"Fern 02\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
     {
       "id": "kit-luxe-rattan-armchair",
@@ -6654,14 +6703,14 @@
         "triangles": 6048,
         "vertices": null,
         "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: boucle",
+        "textures": "a 128 px palette atlas and 512 px WebP sets: nubby",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
         "sizeMetres": [2.949, 0.835, 1.221],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 501500
+        "downloadBytes": 368200
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },

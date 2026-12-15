@@ -3869,14 +3869,14 @@
         "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's review: kit-bath-toothpaste-squeezed",
+        "why": "Main's review of flat-redo-2, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3912,10 +3912,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's review: kit-bath-toothpaste-squeezed"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.glb",
+        "apps/client/public/assets/gallery/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12489,14 +12500,14 @@
         "assets/gallery/candidates/kit-luxe-dressing-island/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-dressing-island/kit-luxe-dressing-island.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's review: kit-luxe-dressing-island",
+        "why": "Main's review of flat-redo-2, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12520,10 +12531,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's review: kit-luxe-dressing-island"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.glb",
+        "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12656,14 +12678,14 @@
         "assets/gallery/candidates/kit-luxe-floor-marble-tiles/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's review: kit-luxe-floor-marble-tiles",
+        "why": "Main's review of flat-redo-2, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12687,10 +12709,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's review: kit-luxe-floor-marble-tiles"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb",
+        "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -12906,14 +12939,14 @@
         "assets/gallery/candidates/kit-luxe-fluted-panel-white/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Redone after main's review: kit-luxe-fluted-panel-white",
+        "why": "Main's review of flat-redo-2, 15 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12937,10 +12970,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's review: kit-luxe-fluted-panel-white"
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2, 15 December 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.glb",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13139,11 +13183,11 @@
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.781, 0.8, 0.543],
+        "sizeMetres": [0.788, 0.72, 0.548],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 599668
+        "downloadBytes": 518764
       },
       "intendedUse": "At the vanity desk or a reading corner",
       "replaces": null,
@@ -13156,14 +13200,14 @@
         "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 13412 triangles before the intake's LODs.",
+        "why": "Main's review of flat-redo-2: accepted for now with legs about 30% shorter and a deeper sage (done); keep looking for a rounder one",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -13175,10 +13219,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 13412 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2: accepted for now with legs about 30% shorter and a deeper sage (done); keep looking for a rounder one"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
+        "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -13848,7 +13903,7 @@
     },
     {
       "id": "kit-luxe-planter-tall",
-      "name": "Tall planter, ribbed concrete",
+      "name": "Tall planter, ribbed stone",
       "category": "Furniture and household objects",
       "subcategory": "Hall and balcony",
       "source": {
@@ -13869,17 +13924,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 2208,
+        "triangles": 3432,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.542, 0.74, 0.536],
+        "sizeMetres": [0.543, 0.74, 0.544],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 63192
+        "downloadBytes": 92808
       },
       "intendedUse": "Pairs by the terrace doors; plant it with a palm",
       "replaces": null,
@@ -13896,7 +13951,7 @@
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Redone after main's review: kit-luxe-planter-tall",
+        "why": "Redone: clean scalloped extrude on a recessed base, smooth collar and rim, matte stone, soil top; planted option kit-luxe-planter-tall-fern",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -13923,6 +13978,90 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Redone after main's review: kit-luxe-planter-tall"
+        },
+        {
+          "status": "needs-improvement",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2: jagged stepped base and noisy surface; wants a clean extrude, even ribs, smooth matte, soil top, plant option"
+        },
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Redone: clean scalloped extrude on a recessed base, smooth collar and rim, matte stone, soil top; planted option kit-luxe-planter-tall-fern"
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "lane-g",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "kit-luxe-planter-tall-fern",
+      "name": "Tall ribbed planter with a fern",
+      "category": "Furniture and household objects",
+      "subcategory": "Living room",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4216,
+        "vertices": null,
+        "materials": 2,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.808, 1.12, 0.898],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 277892
+      },
+      "intendedUse": "The planted option: by a sofa, a bath or the terrace doors",
+      "replaces": null,
+      "qualityNotes": "Sourced: \"Fern 02\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-planter-tall-fern/kit-luxe-planter-tall-fern.glb",
+      "status": "shortlisted",
+      "decision": {
+        "by": "lane-g",
+        "on": "2026-12-15",
+        "why": "Lane G prop kit (flat, prop, floor); 4216 triangles before the intake's LODs.",
+        "licenceVerifiedBy": "lane-g",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "shortlisted",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Lane G prop kit (flat, prop, floor); 4216 triangles before the intake's LODs."
         }
       ],
       "notes": [],
@@ -14455,14 +14594,14 @@
         "triangles": 6048,
         "vertices": null,
         "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: boucle",
+        "textures": "a 128 px palette atlas and 512 px WebP sets: nubby",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
         "sizeMetres": [2.949, 0.835, 1.221],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 501500
+        "downloadBytes": 368200
       },
       "intendedUse": "The lounge centrepiece, round the coffee table and facing the media wall",
       "replaces": null,
@@ -14475,14 +14614,14 @@
         "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 6048 triangles before the intake's LODs.",
+        "why": "Main's review of flat-redo-2: form right; take in with a nubby boucle (done)",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14494,10 +14633,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 6048 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Main's review of flat-redo-2: form right; take in with a nubby boucle (done)"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
+        "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.intake.json",
+        "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.lod1.glb",
+        "apps/client/public/assets/gallery/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },

@@ -1466,7 +1466,7 @@ const sofaCurved = living(
   'floor',
   'The lounge centrepiece, round the coffee table and facing the media wall',
   () => {
-    const fabric = 's:boucle:oatmeal';
+    const fabric = 's:nubby:oatmeal';
     const [w, radius, modules] = [0.6, 2.0, 4];
     const step = w / radius;
     const module = (): Part[] => [
@@ -1548,44 +1548,52 @@ const pergola = terrace(
   },
 );
 
+/**
+ * The tall ribbed planter: even scalloped ribs pushed straight up in matte
+ * cast stone, on a recessed base (a shadow line, no stepped edge), with a
+ * smooth collar under a rounded rim, and a soil top 3 cm down.
+ */
+export function ribbedPlanter(): Part[] {
+  const [base, height, ribs] = [0.02, 0.72, 22];
+  const outline: [number, number][] = Array.from({ length: ribs * 6 }, (_, i) => {
+    const a = (i / (ribs * 6)) * Math.PI * 2;
+    const r = 0.245 + 0.013 * (1 + Math.cos(a * ribs));
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  const collar = 0.05;
+  const body = place(prism(outline, height - base - collar, 'p:stone', 0.002), [0, base, 0]);
+  // Smooth across each rib so the scallops shade round under any light.
+  recomputeNormals(body);
+  return [
+    puck(0.235, base + 0.004, 0.003, 'p:stone', 48),
+    body,
+    place(
+      lathe(
+        [
+          [0.258, -collar],
+          [0.272, -collar + 0.006],
+          [0.272, 0.014],
+          [0.268, 0.02],
+          [0.24, 0.02],
+          [0.234, 0.014],
+          [0.234, -0.04],
+        ],
+        66,
+        'p:stone',
+      ),
+      [0, height, 0],
+    ),
+    place(puck(0.236, 0.012, 0.003, 'p:soil', 40), [0, height - 0.03, 0]),
+  ];
+}
+
 const planter = terrace(
   'planter-tall',
-  'Tall planter, ribbed concrete',
+  'Tall planter, ribbed stone',
   'prop',
   'floor',
   'Pairs by the terrace doors; plant it with a palm',
-  () => {
-    // Clean vertical ribs: a scalloped outline pushed straight up, in matte cast stone.
-    const ribs = 22;
-    const outline: [number, number][] = Array.from({ length: ribs * 6 }, (_, i) => {
-      const a = (i / (ribs * 6)) * Math.PI * 2;
-      const r = 0.245 + 0.013 * (1 + Math.cos(a * ribs));
-      return [Math.cos(a) * r, Math.sin(a) * r];
-    });
-    const body = prism(outline, 0.72, 'p:stone', 0.003);
-    // Smooth across each rib so the scallops shade round under any light.
-    recomputeNormals(body);
-    return [
-      body,
-      place(
-        lathe(
-          [
-            [0.262, 0],
-            [0.262, 0.012],
-            [0.256, 0.02],
-            [0.236, 0.02],
-            [0.232, 0.012],
-            [0.232, -0.03],
-            [0, -0.03],
-          ],
-          48,
-          'p:stone',
-        ),
-        [0, 0.72, 0],
-      ),
-      place(puck(0.232, 0.01, 0.002, 'p:soil', 32), [0, 0.68, 0]),
-    ];
-  },
+  ribbedPlanter,
 );
 
 export const FLAT_LUXE: readonly KitRecipe[] = [

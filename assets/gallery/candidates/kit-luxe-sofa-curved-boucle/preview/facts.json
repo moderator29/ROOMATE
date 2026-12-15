@@ -1,10 +1,10 @@
 {
-  "bytes": 501500,
+  "bytes": 368200,
   "triangles": 6048,
   "vertices": 4464,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette", "boucle-oatmeal"],
+  "materials": ["kit-palette", "nubby-oatmeal"],
   "textures": [
     {
       "name": "kit-palette-orm",
@@ -20,29 +20,23 @@
       "height": 128,
       "bytes": 854
     },
+    { "name": "nubby-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 20296 },
     {
-      "name": "boucle-orm",
+      "name": "nubby-colour",
       "mimeType": "image/webp",
       "width": 512,
       "height": 512,
-      "bytes": 125246
+      "bytes": 37454
     },
     {
-      "name": "boucle-colour",
+      "name": "nubby-normal",
       "mimeType": "image/webp",
       "width": 512,
       "height": 512,
-      "bytes": 86538
-    },
-    {
-      "name": "boucle-normal",
-      "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 106266
+      "bytes": 127014
     }
   ],
-  "textureBytes": 319558,
+  "textureBytes": 186272,
   "sizeMetres": [2.948, 0.835, 1.22],
   "min": [-1.474, 0, -0.61],
   "max": [1.474, 0.835, 0.61],

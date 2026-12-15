@@ -62,8 +62,8 @@ function surfacesOf(prop: KitRecipe): SurfaceId[] {
 
 function surfaceLines(surfaces: readonly SurfaceId[]): string[] {
   return surfaces.map((id) =>
-    id === 'brushed'
-      ? '- Brushed metal: drawn in code by EBEN STUDIO for ROOMATE (`tools/props/surfaces.ts`).'
+    id === 'brushed' || id === 'nubby'
+      ? `- ${id === 'brushed' ? 'Brushed metal' : 'Nubby boucle'}: drawn in code by EBEN STUDIO for ROOMATE (\`tools/props/surfaces.ts\`).`
       : `- "${SURFACES[id].slug}" by ${SURFACES[id].author}: ${surfacePage(id)}, CC0 1.0 (${surfaceLicence(id)}), read on the texture's own page on ${today()} by ${LANE}.`,
   );
 }

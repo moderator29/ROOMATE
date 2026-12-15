@@ -1,4 +1,4 @@
-# Tall planter, ribbed concrete
+# Tall planter, ribbed stone
 
 Kit id `kit/luxe/planter-tall`, Lane G (the prop kit), 2026-12-15. Real scale in metres, pivot at the floor centre, the kit's palette.
 

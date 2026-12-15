@@ -8,6 +8,7 @@
 
 import { bowl } from './forms.ts';
 import { mug } from './flat-kitchen.ts';
+import { ribbedPlanter } from './flat-luxe.ts';
 import { lathe, place, puck, type Part } from '../mesh.ts';
 import { REG } from './recipe.ts';
 import type { KitExisting, KitSourced, SourcePiece } from './types.ts';
@@ -417,8 +418,10 @@ export const FLAT_SOURCED: readonly (KitSourced | KitExisting)[] = [
         {
           from: 'sketchfab',
           uid: '5a45cfb8abb04d7cbcf147c6eb76f23d',
-          height: 0.8,
-          tint: { Velvet: 'sage', 'Material.008': 'brass' },
+          height: 0.72,
+          tint: { Velvet: 'deep-sage', 'Material.008': 'brass' },
+          // The scan's legs read as long sticks: about 30% shorter.
+          legs: { fraction: 0.36, scale: 0.7 },
         },
       ],
     ),
@@ -476,4 +479,15 @@ export const FLAT_SOURCED: readonly (KitSourced | KitExisting)[] = [
     // Scan textures at 1024 px overrun the download budget.
     textureSize: 512,
   },
+  sourced(
+    'kit/luxe/planter-tall-fern',
+    'Tall ribbed planter with a fern',
+    REG.living,
+    'prop',
+    'floor',
+    ['luxe', 'living', 'plant', 'terrace'],
+    'The planted option: by a sofa, a bath or the terrace doors',
+    [{ from: 'polyhaven', slug: 'fern_02', part: 'fern_02_a', height: 0.42, at: [0, 0.7, 0] }],
+    ribbedPlanter,
+  ),
 ];

@@ -13,6 +13,7 @@ import {
   unitContract,
 } from './index.js';
 import { brandById } from '../brands/index.js';
+import { mallTenantById } from './tenants.js';
 import { MALL_STOREY } from './tuning.js';
 
 describe('Quay Galleria layout', () => {
@@ -79,7 +80,7 @@ describe('Glasswharf tenants', () => {
   it('lets every unit to a brand that exists and fits the slot, or shutters it', () => {
     for (const unit of MALL_UNITS) {
       if (unit.brandId === null) continue;
-      const brand = brandById(unit.brandId);
+      const brand = mallTenantById(unit.brandId);
       expect(brand, unit.id).toBeDefined();
       if (unit.category === 'food-court') expect(forkyard?.tenants).toContain(unit.brandId);
       else expect(brand?.category, unit.id).toBe(unit.category);

@@ -114,11 +114,30 @@ export interface KitQuadPart {
   readonly room?: RoomView;
 }
 
+/**
+ * A triangular prism: a gable end. The triangle stands in the part's own XY
+ * plane, its base `width` wide along X and its apex `height` above the base,
+ * and runs `depth` along Z. `y` is the base; the part is turned by `rotationY`.
+ */
+export interface KitPrismPart {
+  readonly family: KitFamily;
+  readonly tint: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+  readonly rotationY: number;
+}
+
 export interface KitParts {
   readonly boxes: readonly KitBoxPart[];
   readonly cylinders: readonly KitCylinderPart[];
   readonly blobs: readonly KitBlobPart[];
   readonly quads: readonly KitQuadPart[];
+  /** Gable ends. Only pitched roofs have them, so most buildings leave it out. */
+  readonly prisms?: readonly KitPrismPart[];
 }
 
 /** A door from the street. Stand at (x, z) facing `rotationY` and you face the door. */

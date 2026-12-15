@@ -57,8 +57,9 @@ export const PROPS = {
   leaf: '#4f9a4a',
   leafDeep: '#3d7a3a',
   /** Rug and soft furnishings. */
-  rug: '#d9c7a3',
-  rugStripe: '#8fb57f',
+  /* Tone on tone, oatmeal wool: no green outline (VISUAL-REBOOT §2.4). */
+  rug: '#d8cfc0',
+  rugStripe: '#c6baa6',
   cushion: '#cf5a44',
   /**
    * The shaded red of a sofa's frame, under and behind the cushions. The one
@@ -753,33 +754,34 @@ export const CAMERA_READABILITY = {
 /**
  * The street camera: low, behind the raccoon, looking down the street.
  *
- * BUILD-FLOW ruling 3 (14 December): the default follow camera holds the
- * player at about a fifth of the screen height on a phone in landscape,
- * with street and buildings above him, and the approved models are never
- * squashed to get there. Lane 9's study of the six references (IDEAS R-26)
- * gave the ranges: a vertical field of view of 45 to 50 degrees, a pitch of
- * 10 to 15, a distance of 8 to 10 m, and a bearing that follows the player.
- * The old diorama cues — a fixed 45-degree bearing, a 35-degree lens and a
- * 27-degree pitch — were what every study named as the life-sim giveaway.
+ * VISUAL-REBOOT §2.1 (15 December, binding): a third-person chase camera
+ * behind and a little above the raccoon, about 1.6 to 2.4 m up and 3.5 to
+ * 5 m back, a 50 to 60 degree vertical lens, with the horizon in frame. The
+ * player drags to orbit (`CAMERA_ORBIT`) and pinches between an
+ * over-the-shoulder close view and a raised one. The high isometric view is
+ * the map's alone.
  *
- * At these numbers a 1.312 m raccoon is about 18.5% of the screen height at every
- * playing size (the share does not depend on the window, only on distance,
- * pitch and lens). `cameraLadder.test.ts` holds it between 17 and 23%.
- * Indoors keeps the house camera: the flat's walls are cut for one bearing.
+ * At these numbers the lens sits about 2 m up and 4.5 m back. A 1.312 m
+ * raccoon is about 27% of the screen height at every playing size (the
+ * share depends only on distance, pitch and lens). `cameraLadder.test.ts`
+ * holds the ranges.
+ *
+ * Superseded: BUILD-FLOW ruling 3's 8 to 10 m street camera at 45 to 50
+ * degrees, which put him at a fifth of the screen.
  */
 export const CAMERA_STREET = {
   /** Vertical field of view, in degrees. */
-  fov: 47,
+  fov: 55,
   /** Degrees below the horizon. */
-  pitch: 12,
-  /** How far back the camera sits, in metres. */
-  distance: 8,
+  pitch: 13,
+  /** How far back the camera sits, along the arm, in metres. */
+  distance: 4.6,
   /**
    * How far above the usual aim point (the raccoon's middle) the camera
    * looks, in metres. Looking at his shoulders rather than his belly puts
    * him in the lower half of the frame and the street ahead above him.
    */
-  aimLift: 0.7,
+  aimLift: 0.45,
   /**
    * How quickly the bearing swings round behind him, in milliseconds. Lazy
    * on purpose: a turn on the spot does not whip the street round.
@@ -793,6 +795,64 @@ export const CAMERA_STREET = {
    * followed.
    */
   followWithinDegrees: 110,
+} as const;
+
+/**
+ * The indoor camera (VISUAL-REBOOT §2.1): no more roofless dollhouse. A low
+ * three-quarter camera inside the room, 30 to 40 degrees down, under the
+ * ceiling so the ceiling, the downlights and the pendants are in frame.
+ * The walls nearest it fade to a dither (`scene/camera/wallFade.ts`); none
+ * is cut to a stub. The high view stays for the map stops (building and up).
+ */
+export const CAMERA_INDOOR = {
+  /** Degrees below the horizon. */
+  pitch: 34,
+  /** Vertical field of view, in degrees: wide, so a room reads from inside it. */
+  fov: 58,
+  /** The point on him the camera aims at, above the floor, in metres. */
+  aimHeight: 0.85,
+  /** How far under the ceiling the lens stays, in metres. */
+  ceilingClearance: 0.3,
+  /** The arm's length at the room stop and at the close stop, in metres, before the ceiling limits it. */
+  roomArm: 4.2,
+  closeArm: 2.6,
+  /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
+  minArm: 1.2,
+  /** How far inside the flat's outer walls the lens is kept, in metres. */
+  wallMargin: 0.25,
+  /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */
+  armInMs: 90,
+  armOutMs: 450,
+  /**
+   * The near-wall fade. A wall starts to fade `fadeMargin` metres in front
+   * of him (toward the camera) and is at its most faded `fadeSoftness`
+   * metres further on. At most `fadeMost` of it is screened away: the wall
+   * is still there to read, it does not vanish.
+   */
+  fadeMargin: 0.6,
+  fadeSoftness: 1.4,
+  fadeMost: 0.82,
+  /** How long the fade takes to come in and go, in milliseconds, so moving between stops never pops. */
+  fadeEaseMs: 260,
+} as const;
+
+/**
+ * Drag to orbit (VISUAL-REBOOT §2.1). One finger, or the mouse, dragged
+ * across the world turns the camera round him. Pinch still zooms.
+ */
+export const CAMERA_ORBIT = {
+  /** Degrees of turn per pixel dragged. */
+  degreesPerPixel: 0.32,
+  /** Degrees of tilt per pixel dragged up or down, and how far either way the tilt may go. */
+  tiltPerPixel: 0.12,
+  tiltRange: 14,
+  /** Indoors the turn is held within this many degrees of the room's bearing, so the lens stays in the room. */
+  indoorRange: 70,
+  /** A drag shorter than this many pixels is a tap, not a turn. */
+  slopPixels: 6,
+  /** After he has been walking this long, in milliseconds, the turn eases back behind him. */
+  returnAfterMs: 1600,
+  returnMs: 1200,
 } as const;
 
 /**
@@ -1200,15 +1260,17 @@ export const NEAR_FADE = {
 } as const;
 
 /**
- * A wall cut down for the camera, drawn as an architect's section: a dark cap
- * where the cut runs and a body a step darker than the plaster, so it reads
- * as the wall cut through, never as a loose pale beam on the floor
- * (coordinator's ruling, 15 December).
+ * A wall cut down for the camera, drawn as an architect's section. The lip
+ * keeps the wall's own plaster and skirting, and the cut face on top is a
+ * warm mid-tone a few steps under the plaster: seen from above it reads as
+ * the wall cut through, never as a loose black plank (coordinator, 15 December).
+ * A door leaf in a cut wall is cut on the same plane, so the line runs on.
  */
 export const CUT_SECTION = {
-  body: '#a79d90',
-  cap: '#2c2e31',
-  /** The cap's thickness, standing on the lip. */
+  /** Height every cut wall and every leaf in one is cut down to, in metres. */
+  height: 0.16,
+  cap: '#8a8075',
+  /** The cut face's thickness, standing on the lip. */
   capHeight: 0.014,
 } as const;
 

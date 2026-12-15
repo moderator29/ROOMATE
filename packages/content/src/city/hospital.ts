@@ -565,7 +565,7 @@ export const MEND_VISITORS: readonly VisitorDef[] = [
   { id: 'patient-bed-2', model: 'banker', seats: ['mend-bed-2'] },
   { id: 'patient-bed-3', model: 'cook', seats: ['mend-bed-3'] },
   { id: 'patient-exam', model: 'meterreader', seats: ['mend-exam-bed'] },
-  { id: 'patient-wheelchair', model: 'landlord', seats: ['mend-wheelchair'] },
+  { id: 'patient-wheelchair', model: 'techbro', seats: ['mend-wheelchair'] },
   ...(
     [
       ['patient-1', 'student'],

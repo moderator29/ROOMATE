@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BRANDS, MALL_UNITS, brandById } from '@roomate/content';
+import { BRANDS, MALL_UNITS, brandById, mallTenantById } from '@roomate/content';
 import { openWallet } from '../economy/wallet.js';
 import { emptyInventory } from '../items/owned.js';
 import { NOT_SOLD_HERE, brandShelfPrice, buyInUnit, unitLines } from './browse.js';
@@ -17,7 +17,7 @@ describe('browsing a unit', () => {
   it('gives every let shop unit something to buy, priced in whole Coins', () => {
     for (const unit of MALL_UNITS) {
       if (unit.brandId === null) continue;
-      const brand = brandById(unit.brandId);
+      const brand = mallTenantById(unit.brandId);
       if (brand === undefined) throw new Error(unit.id);
       const lines = unitLines(brand);
       if (brand.menu === undefined && brand.shelves === undefined) continue;

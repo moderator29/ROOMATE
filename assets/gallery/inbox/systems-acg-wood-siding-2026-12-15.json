@@ -1,0 +1,177 @@
+{
+  "lane": "systems",
+  "assets": [
+    {
+      "id": "acg-woodsiding008",
+      "name": "Wood Siding 008 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding008",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6941998
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 8, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding008/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-woodsiding005",
+      "name": "Wood Siding 005 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding005",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6602378
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 5, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding005/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-woodsiding009",
+      "name": "Wood Siding 009 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding009",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4257092
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 9, house, plank, planks, siding, wall, wood. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding009/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-woodsiding013",
+      "name": "Wood Siding 013 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding013",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.4 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7049367
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 13, shingles, siding, weathered, wood. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding013/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    }
+  ]
+}

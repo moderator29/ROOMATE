@@ -32,18 +32,19 @@ import {
 } from '@roomate/content';
 import { playSound, type SoundId } from '../audio/index.ts';
 import { useGameStore } from './store.ts';
-import { forgetDoors, setDoorOpen } from './doorSwing.ts';
-import { inwardSide } from '../scene/autoDoors.ts';
+import { approachOpen, forgetDoors, setDoorOpen } from './doorSwing.ts';
+import { doorObjectAngle } from '../scene/autoDoors.ts';
 
 /** The child group a prop hinges on, as the prop registry names it. */
 const DOOR_NODE = 'door';
 
 /**
- * How far a door with no container entry swings, in radians. Which way is
- * `inwardSide`: into the room it is opened from, the way the self-opening
- * doors go (the founder's ruling, 15 December).
+ * How far a hinged leaf that is neither a container nor a door object (a
+ * washing machine's porthole) swings, in radians. Door objects swing by
+ * `doorObjectAngle`, the same angle walking up to them uses: into the room
+ * they are opened from (the founder's ruling, 15 December).
  */
-const PLAIN_SWING = Math.PI / 2.2;
+const PLAIN_SWING = -Math.PI / 2.2;
 
 /**
  * Verbs that mean a door is standing open while they run.
@@ -77,8 +78,8 @@ interface PropAnimatorProps {
 
 export function PropAnimator({ objects }: PropAnimatorProps): null {
   const scene = useThree((state) => state.scene);
-  const sides = useMemo(
-    () => new Map(objects.filter((o) => o.kind === 'door').map((o) => [o.id, inwardSide(o)])),
+  const doors = useMemo(
+    () => new Map(objects.filter((o) => o.kind === 'door').map((o) => [o.id, o])),
     [objects],
   );
   const swings = useRef(new Map<string, Swing>());
@@ -97,7 +98,10 @@ export function PropAnimator({ objects }: PropAnimatorProps): null {
       }
     }
     for (const objectId of held) {
-      if (!swings.current.has(objectId)) swings.current.set(objectId, { open: 0, linger: 0 });
+      /* A door walking up to it already opened carries on from there. */
+      if (!swings.current.has(objectId)) {
+        swings.current.set(objectId, { open: approachOpen(objectId), linger: 0 });
+      }
     }
 
     for (const [objectId, swing] of swings.current) {
@@ -119,11 +123,14 @@ export function PropAnimator({ objects }: PropAnimatorProps): null {
 
       setDoorOpen(objectId, swing.open);
       const container = containerFor(objectId);
+      const object = doors.get(objectId);
       const angle = container
-        ? (container.swingDegrees * Math.PI) / 180
-        : PLAIN_SWING * (sides.get(objectId) ?? -1);
+        ? swing.open * ((container.swingDegrees * Math.PI) / 180)
+        : object !== undefined
+          ? doorObjectAngle(object, swing.open)
+          : swing.open * PLAIN_SWING;
       const door = doorOf(scene, objectId);
-      if (door) door.rotation.y = swing.open * angle;
+      if (door) door.rotation.y = angle;
 
       // Shut and settled: stop paying for it until somebody opens it again.
       if (target === 0 && swing.open === 0) swings.current.delete(objectId);

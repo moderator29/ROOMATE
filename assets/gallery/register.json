@@ -74,6 +74,378 @@
       "addedOn": "2026-12-14"
     },
     {
+      "id": "acg-concrete034",
+      "name": "Concrete 034 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Concrete034",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.1 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3657575
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Concrete; tags: 34, concrete, grey, light, plaster, smooth. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-concrete034/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Smooth microcement for kitchens, ceilings and the loft look."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-fabric084",
+      "name": "Fabric 084 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric084",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9333044
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 084, 84, blue, fabric, fabric084, fur, microfiber, soft. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric084/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Saturated blue; off the cream and sage palette.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Saturated blue; off the cream and sage palette."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-fabric085",
+      "name": "Fabric 085 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric085",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9642154
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 085, 85, fabric, fabric085, orange, red, wool. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric085/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Orange chunky knit; off palette.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Orange chunky knit; off palette."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-fabric086",
+      "name": "Fabric 086 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric086",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7733757
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 086, 86, fabric, fabric086. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric086/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Cream boucle-like weave for sofas and armchairs, ref 16."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-fabric087",
+      "name": "Fabric 087 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric087",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, opacity); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 10132372
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 087, 87, fabric, fabric087. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric087/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Reads as tile grid, not fabric.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Reads as tile grid, not fabric."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
       "id": "acg-facade021a",
       "name": "Facade 021 A (surface material)",
       "category": "Residential architecture",
@@ -212,7 +584,13 @@
           "why": "APPROVED conditionally: batch 1 material."
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "by": "homes",
+          "on": "2026-12-15",
+          "text": "Cut to 1K WebP (colour, normal, roughness) at apps/client/public/assets/textures/surfaces/grass/ for the Leafy Modern lane harness (/homes.html) only, tiled every 2.4 m. Not in the game until the coordinator approves; production files left empty until then."
+        }
+      ],
       "productionFiles": [],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
@@ -294,6 +672,312 @@
       "productionFiles": [],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
+    },
+    {
+      "id": "acg-marble012",
+      "name": "Marble 012 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Marble012",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4672904
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Marble; tags: 012, 12, bathroom, elegant, glossy, gray, grey, kitchen. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-marble012/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "White marble for bathroom and coffee table tops."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-marble016",
+      "name": "Marble 016 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Marble016",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4352207
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Marble; tags: 16, black, marble, reflective, shiny. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-marble016/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Dark veined stone for the dark kitchen counters in ref 16."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-onyx015",
+      "name": "Onyx 015 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Onyx015",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3733264
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Onyx; tags: 15, marble, onyx, polished, smooth, stone, white. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-onyx015/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Too busy; marble012 covers the light stone need.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Too busy; marble012 covers the light stone need."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-paintedplaster017",
+      "name": "Painted Plaster 017 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PaintedPlaster017",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4721132
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Painted Plaster; tags: 17, paint, painted, plaster, white. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-paintedplaster017/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Painted plaster for feature and bedroom walls."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
     },
     {
       "id": "acg-pavingstones128",
@@ -602,6 +1286,78 @@
       "addedOn": "2026-12-14"
     },
     {
+      "id": "acg-planks037a",
+      "name": "Planks 037 A (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Planks037A",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5823702
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Planks; tags: 37, floor, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-planks037a/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Rustic weathered planks; wrong for a modern flat.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Rustic weathered planks; wrong for a modern flat."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
       "id": "acg-planks040",
       "name": "Planks 040 (surface material)",
       "category": "Residential architecture",
@@ -672,6 +1428,156 @@
       "productionFiles": [],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
+    },
+    {
+      "id": "acg-plaster001",
+      "name": "Plaster 001 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Plaster001",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7414156
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Plaster; tags: 001, 1, clean, matte, modern, outdoor, plaster, rough. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-plaster001/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Clean warm plaster for main walls."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-plaster007",
+      "name": "Plaster 007 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Plaster007",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 8071422
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Plaster; tags: 7, broken, old, paint, plaster, wall, white. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-plaster007/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Stained, dirty plaster; reads unfinished.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Stained, dirty plaster; reads unfinished."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
     },
     {
       "id": "acg-road012a",
@@ -900,6 +1806,606 @@
       "productionFiles": [],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
+    },
+    {
+      "id": "acg-travertine009",
+      "name": "Travertine 009 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Travertine009",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.2 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3292870
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Travertine; tags: 9, beige, light, marble, stone, travertine, white. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-travertine009/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Warm stone for large-format floors and bathrooms."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodfloor051",
+      "name": "Wood Floor 051 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor051",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5104319
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 051, 51, brown, clean, floor, indoor, light, modern. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor051/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Light wide oak, the ref 16 living floor; tint a touch paler at bake."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodfloor064",
+      "name": "Wood Floor 064 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor064",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4002335
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 64, dark, floor, parquet, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor064/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Warmer oak for bedrooms, matches the ref 16 bedroom floor."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodfloor070",
+      "name": "Wood Floor 070 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor070",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4349181
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 070, 70, beige, brown, clean, floor, hardwood, modern. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor070/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Basket-weave parquet reads dated; not the ref 16 look.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Basket-weave parquet reads dated; not the ref 16 look."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodsiding005",
+      "name": "Wood Siding 005 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding005",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6602378
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 5, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding005/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Reddish siding; clashes with the warm oak palette.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Reddish siding; clashes with the warm oak palette."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodsiding008",
+      "name": "Wood Siding 008 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding008",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6941998
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 8, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding008/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "assigned",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Slatted timber with dark reveals, the ref 16 slat wall and bar front."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodsiding009",
+      "name": "Wood Siding 009 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding009",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4257092
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 9, house, plank, planks, siding, wall, wood. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding009/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Painted exterior siding; not an interior finish.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Painted exterior siding; not an interior finish."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "acg-woodsiding013",
+      "name": "Wood Siding 013 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodSiding013",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.4 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7049367
+      },
+      "intendedUse": "Slatted oak feature walls (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Siding; tags: 13, shingles, siding, weathered, wood. Found by search \"wood siding\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodsiding013/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "rejected",
+      "decision": {
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Weathered shingles; exterior and rustic.",
+        "licenceVerifiedBy": "systems",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "systems",
+          "on": "2026-12-15",
+          "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Weathered shingles; exterior and rustic."
+        }
+      ],
+      "notes": [],
+      "productionFiles": [],
+      "addedBy": "systems",
+      "addedOn": "2026-12-15"
     },
     {
       "id": "cc0tree-pine-tree",

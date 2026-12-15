@@ -281,7 +281,10 @@ export interface BayDef {
   readonly opens?: string;
   /** For a door: a canopy over it. */
   readonly canopy?: boolean;
-  /** For fins: the battens' finish (timber by default, bronze for a louvre screen). */
+  /**
+   * For fins: the battens' finish (timber by default, bronze for a louvre
+   * screen). For a door: the leaf's finish, an accent (black by default).
+   */
   readonly finish?: FinishId;
 }
 
@@ -334,8 +337,12 @@ export interface RooftopItem {
   readonly count?: number;
 }
 
-/** Roof types. All flat: a pitched roof is the life-sim signal image 2 left behind. */
-export type RoofType = 'parapet' | 'overhang' | 'terrace' | 'deck' | 'vault';
+/**
+ * Roof types. Flat by default, as image 2 is; `gable` is the pitched cousin
+ * the Leafy Modern street mixes in (DECISIONS, 15 December 02:00): the same
+ * cladding carried up into the gable, a thin dark metal roof over it.
+ */
+export type RoofType = 'parapet' | 'overhang' | 'terrace' | 'deck' | 'vault' | 'gable';
 
 /**
  * A vaulted metal roof (the airport terminal): an arc across the volume's
@@ -387,6 +394,14 @@ export interface RoofDef {
   readonly items?: readonly RooftopItem[];
   /** For a vault roof. */
   readonly vault?: VaultDef;
+  /**
+   * For a gable roof: its pitch in degrees, which way the ridge runs (`x`
+   * along the street, so the slopes face front and back), and the roofing.
+   * `overhang` is the eaves' reach past the walls.
+   */
+  readonly pitch?: number;
+  readonly ridge?: 'x' | 'z';
+  readonly cover?: FinishId;
   /** A deep frame round the front face: the villa's signature. */
   readonly frame?: FrameDef;
 }

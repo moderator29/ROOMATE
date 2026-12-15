@@ -20,6 +20,7 @@ import {
   type DistrictPlot,
 } from './riverside-layout.js';
 import { HOME_PLACES } from '../homes/places.js';
+import { LANDLORD_PLACES } from '../landlord/places.js';
 
 export interface SeedArrival {
   readonly x: number;
@@ -833,4 +834,5 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_PLACES,
+  ...LANDLORD_PLACES,
 ];

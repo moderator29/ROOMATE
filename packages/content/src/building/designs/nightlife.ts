@@ -71,6 +71,24 @@ function nightBlock(
         slabEdge: band,
       },
     ],
+    /*
+     * Four floors of flats over the venues: the upstairs door opens onto a
+     * stair and a one-car lift to every floor (HOMES audit, 15 December).
+     */
+    vertical: {
+      stairs: [{ id: 'stair', volume: 'block', x: -3.8, z: -6.9, faces: 'front' }],
+      lifts: [
+        {
+          id: 'lift',
+          volume: 'block',
+          x: 1,
+          z: -4,
+          faces: 'front',
+          cars: 1,
+          finish: 'metal-black',
+        },
+      ],
+    },
     lot: {
       width: 24,
       depth: 18,

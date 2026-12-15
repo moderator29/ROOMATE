@@ -567,6 +567,11 @@ export interface WallFinish {
    */
   readonly plain?: boolean;
   /** A bumper rail standing proud of the wall, at this height. */
+  /**
+   * The real surface the plaster is drawn in (`INTERIOR_TEXTURES`): a
+   * plaster with tooth, or vertical oak slats on a feature wall.
+   */
+  readonly texture?: 'plaster' | 'oak-slats';
   readonly bumper?: { readonly at: number; readonly colour: string };
   /** A thin coloured stripe along the wall: wayfinding, at this height. */
   readonly stripe?: { readonly at: number; readonly height: number; readonly colour: string };

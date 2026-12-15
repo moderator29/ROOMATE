@@ -1,4 +1,5 @@
 import type { BrandCategory } from '../brands/types.js';
+import type { MallFitId } from './tenants.js';
 
 /**
  * The shape of the mall: levels, the atrium void, galleries, bridges,
@@ -79,8 +80,10 @@ export interface ShopUnitSlot {
   readonly x1: number;
   /** The kind of tenant the slot is laid out for, in the brand bible's own words. */
   readonly category: BrandCategory;
-  /** The tenant from Lane 11's bible, or null while the unit is shuttered. */
+  /** The tenant from Lane 11's bible or the mall's own (`tenants.ts`), or null while shuttered. */
   readonly brandId: string | null;
+  /** How the unit is fitted out, where that is not simply its tenant's category. */
+  readonly fit?: MallFitId;
 }
 
 /** A way in from the plaza. */

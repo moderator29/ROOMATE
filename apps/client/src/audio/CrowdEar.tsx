@@ -15,6 +15,8 @@ import { setNearbyPeople } from './engine/engine.ts';
 interface Placed {
   readonly x: number;
   readonly z: number;
+  /** The floor they stand on, where a place has storeys. */
+  readonly floorY?: number;
 }
 
 export function CrowdEar({
@@ -37,13 +39,15 @@ export function CrowdEar({
     since.current += delta;
     if (since.current < 1 / CROWD_HEARING.countHz) return;
     since.current = 0;
-    const { x, z } = viewerRef.current;
+    const { x, z, floorY } = viewerRef.current;
     const reach = CROWD_HEARING.radius * CROWD_HEARING.radius;
     let count = 0;
     for (const person of peopleRef.current) {
       const dx = person.x - x;
       const dz = person.z - z;
-      if (dx * dx + dz * dz <= reach) count += 1;
+      /* Across a storey the walla still carries, through the void: the gap counts as distance. */
+      const dy = floorY === undefined ? 0 : (person.floorY ?? 0) - floorY;
+      if (dx * dx + dy * dy + dz * dz <= reach) count += 1;
     }
     setNearbyPeople(count);
   });

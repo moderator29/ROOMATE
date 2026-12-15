@@ -1,0 +1,177 @@
+{
+  "lane": "systems",
+  "assets": [
+    {
+      "id": "acg-woodfloor051",
+      "name": "Wood Floor 051 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor051",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.8 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5104319
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 051, 51, brown, clean, floor, indoor, light, modern. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor051/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-woodfloor064",
+      "name": "Wood Floor 064 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor064",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4002335
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 64, dark, floor, parquet, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor064/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-woodfloor070",
+      "name": "Wood Floor 070 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/WoodFloor070",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4349181
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Wood Floor; tags: 070, 70, beige, brown, clean, floor, hardwood, modern. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-woodfloor070/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-planks037a",
+      "name": "Planks 037 A (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Planks037A",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion, metalness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 5823702
+      },
+      "intendedUse": "Wide-oak floors for Flat 3B and every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Planks; tags: 37, floor, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-planks037a/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    }
+  ]
+}

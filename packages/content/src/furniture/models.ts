@@ -18,6 +18,14 @@
  * `part` names one node of a file that holds a set of variants side by side
  * (Poly Haven ships its plants and vases that way); without it the whole
  * scene is drawn.
+ * `stands` is the height the model stands, in metres, when the object's
+ * height is a working surface rather than the top of the piece: a bed's
+ * height is where you lie, and its headboard rises above it.
+ * `unit` is the width of one module of a fitted run, in metres: a kitchen
+ * run is drawn as that many modules side by side along its long side,
+ * never as one unit stretched. A run laid along z in the content stands
+ * against an east wall (Flat 3B's kitchen, the grocer's till), so its
+ * fronts face minus x.
  */
 
 import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
@@ -28,6 +36,8 @@ export interface FurnitureModel {
   readonly fit: 'box' | 'height';
   readonly turn: number;
   readonly part?: string;
+  readonly stands?: number;
+  readonly unit?: number;
 }
 
 const model = (
@@ -37,13 +47,31 @@ const model = (
   part?: string,
 ): FurnitureModel => (part === undefined ? { asset, fit, turn } : { asset, fit, turn, part });
 
+/** How a fitted run is laid out: how many modules, and whether it runs along z. */
+export function runOf(
+  object: Pick<InteriorObjectDef, 'width' | 'depth'>,
+  unit: number,
+): {
+  readonly count: number;
+  readonly alongZ: boolean;
+  readonly long: number;
+  readonly short: number;
+} {
+  const alongZ = object.depth > object.width;
+  const long = alongZ ? object.depth : object.width;
+  const short = alongZ ? object.width : object.depth;
+  return { count: Math.max(1, Math.round(long / unit)), alongZ, long, short };
+}
+
 export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureModel>>> = {
   /* Our own (Meshy, `tools/meshy/make-furniture.ts`): no CC0 piece was modern enough. */
-  sofa: model('rm-sofa-low-linen'),
+  /* Ref 16 (the founder's target interiors, 15 December): cream boucle,
+     tan leather, a round black table, dark cabinetry, a ring pendant. */
+  sofa: model('rm-sofa-boucle-cream'),
   table: model('rm-dining-table-oak'),
-  chair: model('rm-dining-chair-oak'),
-  armchair: model('ph-mid-century-lounge-chair'),
-  'coffee-table': model('ph-modern-coffee-table-01'),
+  chair: model('rm-dining-chair-leather'),
+  armchair: model('rm-armchair-boucle'),
+  'coffee-table': model('rm-coffee-table-round'),
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
   'tv-stand': model('ph-modern-wooden-cabinet'),
@@ -52,12 +80,21 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   plant: model('ph-potted-plant-04', 'height'),
   'potted-tree': model('ph-calathea-orbifolia-01', 'height', 0, 'calathea_orbifolia_01_a'),
   'ceiling-fan': model('ph-ceiling-fan', 'height'),
-  'pendant-lamp': model('ph-modern-ceiling-lamp-01', 'height'),
+  'pendant-lamp': model('rm-pendant-ring', 'height'),
   'table-lamp': model('ph-desk-lamp-arm-01', 'height'),
   'picnic-table': model('ph-wooden-picnic-table'),
   'menu-board': model('ph-standing-chalkboard-01'),
   'park-lamp': model('ph-street-lamp-01', 'height'),
+  /* Our own (Meshy, the home set): no CC0 bed, wardrobe or appliance fits. */
+  bed: { ...model('rm-bed-upholstered-grey'), stands: 1 },
+  wardrobe: model('rm-wardrobe-oak'),
+  fridge: model('rm-fridge-steel'),
+  cooker: model('rm-cooker-steel'),
+  counter: { ...model('rm-kitchen-unit-dark'), unit: 0.6 },
 };
+
+/** A single bed: the oak frame, so the two bedrooms are not twins. */
+const SINGLE_BED: FurnitureModel = { ...model('rm-bed-double-oak'), stands: 0.97 };
 
 /** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
 const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
@@ -73,12 +110,19 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
   }
+  if (object.kind === 'bed' && object.width <= 1.25) return SINGLE_BED;
+  /* An island keeps its built waterfall ends and seating overhang. */
+  if (object.kind === 'counter' && object.look === 'island') return undefined;
   return FURNITURE_MODELS[object.kind];
 }
 
 /** Every model the catalogue can ask for. */
 export const FURNITURE_ASSETS: readonly string[] = [
-  ...new Set([...Object.values(FURNITURE_MODELS).map((m) => m.asset), FLOOR_LAMP.asset]),
+  ...new Set([
+    ...Object.values(FURNITURE_MODELS).map((m) => m.asset),
+    FLOOR_LAMP.asset,
+    SINGLE_BED.asset,
+  ]),
 ];
 
 /** The served path of a furniture model at a level of detail. */

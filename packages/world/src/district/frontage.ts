@@ -124,6 +124,10 @@ export function streetWall(layout: DistrictLayout): StreetWall {
     });
     boxes.push(box('frame', facade, lip(top, 0.55, 0.18), STREET_WALL.storey, 0));
     boxes.push(box('frame', facade, lip(podium - 0.05, 0.3, 0.08), STREET_WALL.storey, 0));
+    /* Some roofs are planted: a roof garden behind the parapet. */
+    if (dice.next() < STREET_WALL.gardens) {
+      boxes.push(box('garden', facade, lip(top + 0.55, 0.5, -1), STREET_WALL.storey, 0));
+    }
 
     /* The glass canopy over the shop, out over the pavement. */
     const front = frontOf(building.facing);
@@ -147,6 +151,25 @@ export function streetWall(layout: DistrictLayout): StreetWall {
           maxZ: cz + halfAcrossZ,
           base: canopyY,
           top: canopyY + 0.12,
+        },
+        STREET_WALL.storey,
+        0,
+      ),
+    );
+
+    /* After dark: a light line under the coping and a warm strip under the canopy. */
+    boxes.push(box('glow', facade, lip(top - 0.75, 0.16, 0.06), STREET_WALL.storey, 0));
+    boxes.push(
+      box(
+        'glow',
+        facade,
+        {
+          minX: cx - halfAcrossX * 0.96,
+          maxX: cx + halfAcrossX * 0.96,
+          minZ: cz - halfAcrossZ * 0.96,
+          maxZ: cz + halfAcrossZ * 0.96,
+          base: canopyY - 0.04,
+          top: canopyY,
         },
         STREET_WALL.storey,
         0,

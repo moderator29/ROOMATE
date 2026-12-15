@@ -1,0 +1,79 @@
+{
+  "name": "rm-chair-rattan",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-chair-rattan/rm-chair-rattan.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-chair-rattan",
+    "credit": null
+  },
+  "sourceTriangles": 2955,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2955,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 260868,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-chair-rattan/rm-chair-rattan.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1939,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 86612,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-chair-rattan/rm-chair-rattan.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 483,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 31000,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-chair-rattan/rm-chair-rattan.lod2.glb"
+    }
+  ],
+  "totalBytes": 378480,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -18,6 +18,7 @@ import type {
   KitBoxPart,
   KitCylinderPart,
   KitParts,
+  KitPrismPart,
   KitQuadPart,
 } from '@roomate/world';
 
@@ -270,6 +271,66 @@ export function writeQuad(out: FamilyBuffers, part: KitQuadPart): void {
   out.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
 }
 
+/** A gable end: two triangles and the two sloping faces between them. */
+export function writePrism(out: FamilyBuffers, part: KitPrismPart): void {
+  const colour = rgba(part.tint, 1);
+  const w = part.width / 2;
+  const h = part.height;
+  const d = part.depth / 2;
+  const slope = Math.hypot(h, w) || 1;
+  /* Each face: its corners in the part's own frame, and its outward normal. */
+  const faces: readonly (readonly [readonly (readonly number[])[], readonly number[]])[] = [
+    [
+      [
+        [-w, 0, d],
+        [w, 0, d],
+        [0, h, d],
+      ],
+      [0, 0, 1],
+    ],
+    [
+      [
+        [w, 0, -d],
+        [-w, 0, -d],
+        [0, h, -d],
+      ],
+      [0, 0, -1],
+    ],
+    [
+      [
+        [w, 0, d],
+        [w, 0, -d],
+        [0, h, -d],
+        [0, h, d],
+      ],
+      [h / slope, w / slope, 0],
+    ],
+    [
+      [
+        [-w, 0, -d],
+        [-w, 0, d],
+        [0, h, d],
+        [0, h, -d],
+      ],
+      [-h / slope, w / slope, 0],
+    ],
+  ];
+  for (const [corners, n] of faces) {
+    const base = out.vertices;
+    const normal = pose(n[0] ?? 0, n[1] ?? 0, n[2] ?? 0, part.rotationY, 0);
+    for (const corner of corners) {
+      const [wx, wy, wz] = pose(corner[0] ?? 0, corner[1] ?? 0, corner[2] ?? 0, part.rotationY, 0);
+      const p = [part.x + wx, part.y + wy, part.z + wz];
+      out.position.push(...p);
+      out.normal.push(...normal);
+      out.uv.push(...planarUv(p, normal));
+      out.colour.push(...colour);
+    }
+    out.index.push(base, base + 1, base + 2);
+    if (corners.length === 4) out.index.push(base, base + 2, base + 3);
+  }
+}
+
 /** Every part of a building, sorted into its families. */
 export function bakeParts(parts: KitParts): Map<KitFamily, FamilyBuffers> {
   const out = new Map<KitFamily, FamilyBuffers>();
@@ -285,6 +346,7 @@ export function bakeParts(parts: KitParts): Map<KitFamily, FamilyBuffers> {
   for (const part of parts.cylinders) writeCylinder(buffers(part.family), part);
   for (const part of parts.blobs) writeBlob(buffers(part.family), part);
   for (const part of parts.quads) writeQuad(buffers(part.family), part);
+  for (const part of parts.prisms ?? []) writePrism(buffers(part.family), part);
   return out;
 }
 

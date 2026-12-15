@@ -88,7 +88,7 @@ export function mallMaterials(): MallMaterials {
     floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
     inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
     unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
-    plaster: standard({ color: new Color('#f2efe9'), roughness: 0.85 }),
+    plaster: standard({ color: new Color('#e4d9c7'), roughness: 0.85 }),
     stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),
     darkMetal: standard({ color: new Color('#2a2c30'), roughness: 0.38, metalness: 0.6 }),
     steel: standard({ map: brushed, color: new Color('#eef0f2'), roughness: 0.3, metalness: 0.75 }),

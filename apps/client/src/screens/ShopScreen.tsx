@@ -8,6 +8,7 @@ import {
   SHOP_CATEGORY_LABEL,
   SHOP_CATEGORY_LINE,
   SHOP_ITEMS,
+  forSale,
   getShopItem,
   t,
   showsOn,
@@ -113,7 +114,9 @@ function LocalShop(): React.JSX.Element {
   const [filter, setFilter] = useState<Filter>('all');
   const [till, setTill] = useState<Till | null>(null);
 
-  const shown = SHOP_ITEMS.filter((item) => filter === 'all' || item.category === filter);
+  const shown = SHOP_ITEMS.filter(
+    (item) => forSale(item.id) && (filter === 'all' || item.category === filter),
+  );
 
   /*
    * One purchase path, and the screen does none of the maths.

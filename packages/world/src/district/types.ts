@@ -6,6 +6,8 @@
  * generator that reads it is seeded and pure. No three.js, no React, no I/O.
  */
 
+import type { TowerRuleId } from '@roomate/content';
+
 /** The silhouette family a building belongs to. Not a model: a shape rule. */
 export type BuildingArchetype = 'shophouse' | 'tenement' | 'tower' | 'kiosk' | 'hall' | 'yard';
 
@@ -168,6 +170,8 @@ export interface DistrictDef {
   /** One block of the grid given over to a public square, if the district has one. */
   readonly square?: SquareDef;
   readonly dressing: DressingDensity;
+  /** Towers out of the blocks' cores, if this district is downtown. */
+  readonly towers?: TowerRuleId;
 }
 
 export interface Rect {

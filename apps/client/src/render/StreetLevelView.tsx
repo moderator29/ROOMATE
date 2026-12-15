@@ -17,7 +17,12 @@ import { debugEnabled } from '../perf/stats.ts';
 const BEHIND = 5.6;
 const HEIGHT = 1.9;
 const AHEAD = 10;
-const LOOK_HEIGHT = 1.1;
+/*
+ * Aimed a little above the horizon, as the founder's own frames are: from
+ * a pavement the city is above you, and a camera aimed at the kerb crops
+ * every tower at its second storey (CITY, 15 December).
+ */
+const LOOK_HEIGHT = 3.4;
 
 /** Whether the page asked for the street-level view. */
 export function streetLevelAsked(): boolean {

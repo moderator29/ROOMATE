@@ -1,0 +1,89 @@
+/**
+ * Downtown from the pavement, at the founder's own vantage.
+ *
+ * His reference frames are a low camera behind a character on the kerb,
+ * looking along the street at towers (`docs/design/CITY-LEVEL.md`). This
+ * stands the raccoon on the Row with `?at=`, puts the camera there with the
+ * dev-only `?debug=1&view=street&face=`, holds the clock with `&hour=`, and
+ * photographs each bearing by day, at golden hour and at night. Nothing is
+ * staged: the towers, signs, crowd and traffic are the game's own.
+ *
+ * `CITY_SHOTS` narrows a run: `CITY_SHOTS=day` or `CITY_SHOTS=day:90`.
+ * No frame rate is claimed: this machine renders in software.
+ */
+
+import { mkdir } from 'node:fs/promises';
+import { test, expect } from '@playwright/test';
+
+const OUT = 'docs/screens/city';
+
+const PROFILE = JSON.stringify({
+  name: 'Maple',
+  characterId: 'boss',
+  personality: 'chill',
+  created: true,
+  coinsMinor: 400_000,
+  level: 1,
+  xp: 0,
+  settings: { masterVolume: 0, soundVolume: 0, musicVolume: 0, muted: true, reducedMotion: false },
+  welcome: { done: [], skipped: true },
+  coached: true,
+  owned: {},
+});
+
+const HOURS = [
+  { name: 'day', hour: 11 },
+  { name: 'golden', hour: 18.4 },
+  { name: 'night', hour: 21.5 },
+] as const;
+
+/** Bearings along the Row from the corner shop, in degrees. */
+const FACES = [90, 270] as const;
+
+function wanted(hour: string, face: number): boolean {
+  const ask = process.env['CITY_SHOTS'];
+  if (ask === undefined || ask === '') return true;
+  const [h, f] = ask.split(':');
+  return h === hour && (f === undefined || Number(f) === face);
+}
+
+test('Downtown from the pavement', async ({ page }, info) => {
+  test.setTimeout(900_000);
+  const size = `${info.project.use.viewport?.width ?? 0}x${info.project.use.viewport?.height ?? 0}`;
+  await mkdir(OUT, { recursive: true });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    /* The game server is not part of a street photograph: run alone, the
+       client's reconnect is refused, and that is the only error let pass. */
+    const text = message.text();
+    if (message.type() === 'error' && !text.includes('ERR_CONNECTION_REFUSED')) errors.push(text);
+  });
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
+  );
+  let shots = 0;
+  for (const when of HOURS) {
+    for (const face of FACES) {
+      if (!wanted(when.name, face)) continue;
+      await page.goto(`/?at=corner-shop&debug=1&view=street&face=${face}&hour=${when.hour}#play`);
+      await page.waitForSelector('canvas', { timeout: 120_000 });
+      await expect
+        .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'), {
+          timeout: 60_000,
+        })
+        .toBe('mainland/riverside/market-row');
+      /* The sky, the signs and the crowd stream in. */
+      await page.waitForTimeout(9000);
+      await page.screenshot({
+        path: `${OUT}/${when.name}-${face}-${size}.jpg`,
+        type: 'jpeg',
+        quality: 72,
+        scale: 'css',
+      });
+      shots += 1;
+    }
+  }
+  expect(shots).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});

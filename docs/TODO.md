@@ -29,6 +29,27 @@ Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, 
 
 ---
 
+## CITY — downtown at the founder's level (Agent 4, 15 December 2026; branch `city`)
+
+Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
+
+- [x] Study every reference he sent (quality-bar videos, high-gen, next-gen, the four city frames) and write two lines per image.
+- [x] Towers out of the block cores behind the shops, set back so the frontage is the podium: `packages/world/src/district/towers.ts`, tuning in `packages/content/src/city/towers.ts`.
+- [x] Skyline ring of skyscrapers (40 to 235 m) replacing the haze boxes.
+- [x] Facades painted in code: curtain glass, stone, residential with balconies, dark glass with fins; colour, roughness and metal, relief normal, lit rooms (`apps/client/src/world/city/facadeMaps.ts`).
+- [x] Crowns: plant rooms, masts, lit bands, fin parapets.
+- [x] Signage from the brand bible: shop fascias and tower-crown names, one draw (`city/CitySigns.tsx`).
+- [ ] Screenshots of Market Row by day at 844x390 beside the refs; fix what does not match.
+- [ ] Car bonnet streaks: find the cause in a close shot and fix it.
+- [ ] Real paving and asphalt on the Row from the approved Poly Haven and ambientCG sets.
+- [ ] Palms in planters on the kerb.
+- [ ] HDRI sky by day and a golden hour as the backdrop.
+- [ ] Night: lit rooms, crown bands, facade wash lights, wet road reflections.
+- [ ] Podium shopfronts: double-height glass, lit interiors, dark frames.
+- [ ] Better cars: real CC0 models or Meshy, within budget.
+- [ ] The mall exterior and its atrium entrance.
+- [ ] The other districts on the same generator.
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.

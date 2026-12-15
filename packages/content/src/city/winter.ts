@@ -20,9 +20,11 @@ export const WINTER = {
   /** The drift the wind gives the whole fall, metres a second (x, z). */
   drift: [0.35, 0.12] as const,
   /** Flake size on screen at one metre, pixels, before the pixel ratio. */
-  flakePx: 38,
+  flakePx: 30,
   /** The largest a flake may draw, pixels before the pixel ratio, so none reads as a blob. */
-  flakeMaxPx: 7,
+  flakeMaxPx: 4.5,
+  /** Flakes fade in between these distances from the lens, metres, so none sits on a face. */
+  flakeNearM: [2.5, 7],
   /** How white a flake is against the light, 0 to 1. */
   flakeOpacity: 0.85,
 

@@ -79,28 +79,28 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 196   | 155  | 41    | 0    | 2           | 41       | 153  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 0    | 2           | 71       | 165  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 55    | 55   | 0     | 0    | 0           | 0        | 53   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 55    | 52   | 3     | 5    | 3           | 17       | 30   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 69    | 60   | 9     | 0    | 0           | 0        | 69   | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
-| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 30    | 22   | 8     | 0    | 0           | 0        | 30   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 62    | 39   | 23    | 0    | 0           | 0        | 62   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
-| [market.md](market.md)                   | Market Row                                               | 38    | 31   | 7     | 0    | 0           | 0        | 38   | 0      |
-| [home-streets.md](home-streets.md)       | The three home-view streets                              | 6     | 6    | 0     | 0    | 0           | 0        | 5    | 1      |
+| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
+| [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 82    | 65   | 17    | 0    | 1           | 0        | 81   | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 46    | 40   | 6     | 0    | 0           | 0        | 46   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 51    | 40   | 11    | 5    | 0           | 0        | 46   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
-| [club.md](club.md)                       | The Deep End and the night out                           | 39    | 34   | 5     | 1    | 0           | 0        | 38   | 0      |
+| [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 44    | 34   | 10    | 10   | 0           | 0        | 34   | 0      |
-| [districts.md](districts.md)             | The hospital and the other districts                     | 5     | 0    | 5     | 0    | 0           | 0        | 5    | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 80    | 67   | 13    | 0    | 0           | 0        | 80   | 0      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 125   | 102  | 23    | 0    | 0           | 1        | 124  | 0      |
 | [sound.md](sound.md)                     | Sound                                                    | 13    | 11   | 2     | 2    | 0           | 0        | 11   | 0      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 8     | 0    | 8     | 0    | 0           | 0        | 8    | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 28    | 13   | 15    | 1    | 0           | 0        | 27   | 0      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |

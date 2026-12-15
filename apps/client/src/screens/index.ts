@@ -22,7 +22,6 @@ export { StatsScreen } from './StatsScreen.tsx';
 export { PlaceScreen } from './PlaceScreen.tsx';
 export { WardrobeScreen } from './WardrobeScreen.tsx';
 export { SubHeader, type SubHeaderProps } from './SubHeader.tsx';
-export { TitleScreen, type TitleScreenProps } from './TitleScreen.tsx';
 export { WelcomeScreen } from './WelcomeScreen.tsx';
 export { FLAT_TABS, SHELL_TABS } from './navigation.tsx';
 export { useBootProgress, type BootProgress, type BootProgressOptions } from './useBootProgress.ts';

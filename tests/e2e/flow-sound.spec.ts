@@ -22,6 +22,7 @@
 
 import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const OUT = 'docs/screens/flow-sound';
 
@@ -80,6 +81,7 @@ async function openUnlocked(page: Page, hash: string): Promise<string[]> {
   `);
   await page.goto('/?debug=1&larder=cooker#title');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await expect.poll(async () => (await probe(page)).unlocked, { timeout: 20_000 }).toBe(true);

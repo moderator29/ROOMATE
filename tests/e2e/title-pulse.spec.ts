@@ -1,21 +1,17 @@
 /**
- * The title, for a player who has already been in the flat.
+ * The front door, for a player who has already been in the flat.
  *
- * Once a flat has been stepped, the title carries one more line: the flat's
- * pulse, how many are in and what time it is there. The sideways layout was
- * written to put that line under the raccoon, in the right half, but the
- * wrapper that was meant to be placed there is `display: contents`, which
- * makes no box and so takes no grid placement. The pulse fell into the left
- * column as a fifth row, and at 844x390 the wordmark went off the top of the
- * screen and Settings and Leaderboard off the bottom.
- *
- * `shell-fit.spec.ts` measures the title only as a first-time player sees
- * it, with no flat behind it and so no pulse. This measures the other case:
- * walk into the flat, come back out to the title, and every control and the
- * wordmark are inside the glass with the screen not scrolling.
+ * Once a flat has been stepped and saved, the front door carries more: the
+ * Continue line with the day and the hour, and the household's two glance
+ * cards. On a 390 px tall phone that is the most the screen ever holds.
+ * This walks into the flat, comes back out to the front door, and checks
+ * the wordmark, every key and both cards are inside the glass with nothing
+ * scrolling.
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -51,11 +47,11 @@ async function box(page: Page, selector: string): Promise<Box> {
   };
 }
 
-test.describe('the title with the flat behind it', () => {
+test.describe('the front door with the flat behind it', () => {
   test.setTimeout(240_000);
 
   for (const size of SIZES) {
-    test(`fits ${String(size.width)}x${String(size.height)} with the pulse on it`, async ({
+    test(`fits ${String(size.width)}x${String(size.height)} with the glance on it`, async ({
       page,
     }, testInfo) => {
       test.skip(testInfo.project.name !== 'phone', 'Sizes are set by the spec itself.');
@@ -69,9 +65,9 @@ test.describe('the title with the flat behind it', () => {
       await page.evaluate(() => {
         window.location.hash = '#title';
       });
-      await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByTestId('flat-pulse')).toBeVisible({ timeout: 30_000 });
-      /* The entrances drop in from above; let them land before measuring. */
+      await throughTheDoor(page);
+      await expect(page.getByTestId('front-line')).toContainText('Scrapper is home');
+      /* The wordmark travels and the keys rise in; let them land before measuring. */
       await page.waitForTimeout(1_500);
 
       const screen = await page.getByTestId('title-screen').evaluate((el) => ({
@@ -86,16 +82,18 @@ test.describe('the title with the flat behind it', () => {
         expect(b.left, `${selector} left`).toBeGreaterThanOrEqual(-1);
         expect(b.right, `${selector} right`).toBeLessThanOrEqual(size.width + 1);
       };
-      await inside('[data-testid="title-screen"] svg[role="img"]');
-      await inside('[data-testid="flat-pulse"]');
+      await inside('[data-testid="front-mark"] svg');
       await inside('[data-testid="play-button"]');
       await inside('[data-testid="create-button"]');
-      await inside('[data-testid="title-screen"] button:has-text("Settings")');
-      await inside('[data-testid="title-screen"] button:has-text("Leaderboard")');
+      await inside('[data-testid="front-map"]');
+      await inside('[data-testid="front-settings"]');
+      await inside('[data-testid="front-ranks"]');
+      await inside('[data-testid="front-glance"]');
 
-      await page.screenshot({
-        path: `docs/screens/title/title-pulse-${String(size.width)}x${String(size.height)}.png`,
-      });
+      await jpegShot(
+        page,
+        `docs/screens/welcome-v2/after/front-door-flat-${String(size.width)}x${String(size.height)}.jpg`,
+      );
     });
   }
 });

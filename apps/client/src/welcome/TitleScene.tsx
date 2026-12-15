@@ -1,0 +1,167 @@
+/**
+ * The live world behind the front door (WELCOME-V2.md §2.2): the seafront at
+ * golden hour from Lane 39 (sky, sea, the shore, the crossing and the tram,
+ * the cast on the pavement) with the city standing on the headland across
+ * the bay. The camera sways slowly. It renders behind every beat of the
+ * front door and never reloads between them.
+ *
+ * Budget: pixel ratio capped at 1.5, one shadow-casting sun, the city is one
+ * instanced mesh. It stops drawing while the tab is hidden.
+ */
+
+import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Color, NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
+import { FRONT_DOOR, SEAFRONT_COLOURS as C, type CharacterId } from '@roomate/content';
+import { Skyline } from '../world/Skyline.tsx';
+import { Cast } from './scene/Cast.tsx';
+import { Railway } from './scene/Railway.tsx';
+import { SHORE_Z, Shore } from './scene/Shore.tsx';
+import { StandInSea, StandInSky, SUN_DIRECTION } from './scene/SkySea.tsx';
+
+/** Where the camera stands and what it looks at: down the road to the sea. */
+const EYE = new Vector3(1.4, 1.75, 14.5);
+const AIM = new Vector3(0.9, 1.45, -10);
+
+/** The city across the bay: a small ring of towers on a headland. */
+const CITY_AT: readonly [number, number, number] = [185, 0, -300];
+const CITY_SCALE = 0.42;
+const CITY_BOUNDS = { minX: -14, maxX: 14, minZ: -14, maxZ: 14 } as const;
+const CITY_HAZE = new Color(C.seaHorizon);
+/** Golden hour: a few panes already lit. */
+const CITY_NIGHT = 0.25;
+
+function Drift(): null {
+  const camera = useThree((s) => s.camera);
+  useFrame((state) => {
+    const phase = (state.clock.elapsedTime / FRONT_DOOR.driftSeconds) * Math.PI * 2;
+    camera.position.set(
+      EYE.x + Math.sin(phase) * FRONT_DOOR.driftMetres,
+      EYE.y + Math.sin(phase * 2) * 0.06,
+      EYE.z,
+    );
+    camera.lookAt(AIM);
+  });
+  return null;
+}
+
+function Light(): React.JSX.Element {
+  const sun = useMemo(() => SUN_DIRECTION.clone().multiplyScalar(60), []);
+  return (
+    <>
+      <hemisphereLight args={[C.skyLight, C.groundBounce, 0.95]} />
+      {/* The low sun behind the cast, over the sea: the rim and the long shadows. */}
+      <directionalLight
+        position={[sun.x, Math.max(sun.y, 6), sun.z]}
+        color={C.sunLight}
+        intensity={2.4}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-6}
+      />
+      {/* The warm bounce off the town behind the camera, so faces read. */}
+      <directionalLight position={[6, 7, 22]} color={C.sunGlow} intensity={0.9} />
+    </>
+  );
+}
+
+function City(): React.JSX.Element {
+  return (
+    <group position={[CITY_AT[0], CITY_AT[1], CITY_AT[2]]}>
+      <mesh position={[0, -0.6, 0]} receiveShadow>
+        <cylinderGeometry args={[118, 126, 1.4, 40]} />
+        <meshStandardMaterial color={C.island} roughness={0.95} />
+      </mesh>
+      <group scale={CITY_SCALE}>
+        <Skyline bounds={CITY_BOUNDS} haze={CITY_HAZE} night={CITY_NIGHT} />
+      </group>
+    </group>
+  );
+}
+
+/** Draws only while the tab is shown (CLAUDE.md §3). */
+function useShown(): boolean {
+  const [shown, setShown] = useState(() => document.visibilityState !== 'hidden');
+  useEffect(() => {
+    const update = (): void => {
+      setShown(document.visibilityState !== 'hidden');
+    };
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+  return shown;
+}
+
+/** True when the browser can give us WebGL 2 at all. */
+function canDraw(): boolean {
+  try {
+    return document.createElement('canvas').getContext('webgl2') !== null;
+  } catch {
+    return false;
+  }
+}
+
+interface GuardProps {
+  readonly fallback: ReactNode;
+  readonly children: ReactNode;
+}
+
+/** A scene that throws leaves the still and the menu standing (FLOW.md §2.8). */
+class SceneGuard extends Component<GuardProps, { failed: boolean }> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  override render(): ReactNode {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export interface TitleSceneProps {
+  readonly player: CharacterId;
+  /** Shown instead of the scene when it cannot draw. */
+  readonly fallback: ReactNode;
+  /** Told once the first frame with the cast is on screen. */
+  readonly onReady?: () => void;
+}
+
+export function TitleScene({ player, fallback, onReady }: TitleSceneProps): React.JSX.Element {
+  const shown = useShown();
+  const drawable = useMemo(canDraw, []);
+  if (!drawable) return <>{fallback}</>;
+  return (
+    <SceneGuard fallback={fallback}>
+      <Canvas
+        frameloop={shown ? 'always' : 'never'}
+        shadows={{ type: PCFShadowMap }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: NeutralToneMapping,
+        }}
+        camera={{ fov: 38, near: 0.1, far: 1900, position: [EYE.x, EYE.y, EYE.z] }}
+        onCreated={() => onReady?.()}
+      >
+        <Drift />
+        <Light />
+        <StandInSky />
+        <StandInSea shoreZ={SHORE_Z} />
+        <Shore />
+        <Railway />
+        <City />
+        <Suspense fallback={null}>
+          <Cast player={player} />
+        </Suspense>
+      </Canvas>
+    </SceneGuard>
+  );
+}

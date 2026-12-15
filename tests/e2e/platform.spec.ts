@@ -23,6 +23,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const OUT = 'docs/screens/platform';
 
@@ -280,6 +281,7 @@ test.describe('sound', () => {
     // `click` rather than `tap`: the tablet and desktop profiles have no
     // touch, and a click is the same gesture as far as the audio context is
     // concerned.
+    await throughTheDoor(page);
     await page.getByTestId('play-button').click();
     await expect
       .poll(async () => page.evaluate('window.__roomateAudioUnlocked()'), { timeout: 10_000 })

@@ -387,7 +387,16 @@ function DroppedCone({ at }: { readonly at: Placed }): React.JSX.Element {
   );
 }
 
-export function BeachDetails({ layout }: { readonly layout: BeachLayout }): React.JSX.Element {
+/** The small things only the near frame reads: a phone's low tier leaves them off. */
+const SMALL = new Set(['bucket', 'spade', 'sunscreen', 'book']);
+
+export function BeachDetails({
+  layout,
+  smallThings,
+}: {
+  readonly layout: BeachLayout;
+  readonly smallThings: boolean;
+}): React.JSX.Element {
   const d = useMemo(() => beachDetails(layout), [layout]);
   const sets = useMemo<readonly DetailSet[]>(() => {
     const sand = new MeshStandardMaterial({ color: '#d8c19a', roughness: 0.95 });
@@ -511,9 +520,11 @@ export function BeachDetails({ layout }: { readonly layout: BeachLayout }): Reac
   );
   return (
     <group name="coast-beach-details">
-      {sets.map((set) => (
-        <Instanced key={set.key} set={set} />
-      ))}
+      {sets
+        .filter((set) => smallThings || !SMALL.has(set.key))
+        .map((set) => (
+          <Instanced key={set.key} set={set} />
+        ))}
       <Bunting strings={d.bunting} material={pennant} />
       <BeachBall from={d.ball.from} to={d.ball.to} />
       <IceCreamCart at={d.iceCream} />

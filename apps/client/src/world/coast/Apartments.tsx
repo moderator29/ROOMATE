@@ -95,11 +95,16 @@ function opening(
   b.glass.quad(at(0.03), width, height, turn);
   const t = 0.06;
   const across = side === 0;
+  /* A frame bar is a flat strip a hair proud of the glass: as boxes, five
+     to a window across the whole seafront, they were 112k triangles. */
   const frame = (dx: number, dy: number, w: number, h: number): void => {
-    const p = at(0.045);
-    b.frames.box(
+    const p = at(0.06);
+    b.frames.quad(
       [p[0] + (across ? dx : 0), p[1] + dy, p[2] + (across ? 0 : dx)],
-      across ? [w, h, 0.05] : [0.05, h, w],
+      w,
+      h,
+      turn,
+      undefined,
       WHITE,
     );
   };
@@ -284,12 +289,24 @@ function block(
   }
 }
 
+/** The blocks are batched in strips this long, so the camera culls the ones behind it. */
+const STRIP = 90;
+
 interface Built {
-  readonly geometries: Record<keyof Batches, BufferGeometry | null>;
+  /** One set of batches per strip of seafront. */
+  readonly strips: readonly Record<keyof Batches, BufferGeometry | null>[];
 }
 
 function build(): Built {
-  const b = batches();
+  const byStrip = new Map<number, Batches>();
+  const stripOf = (x: number): Batches => {
+    const key = Math.floor(x / STRIP);
+    const found = byStrip.get(key);
+    if (found !== undefined) return found;
+    const made = batches();
+    byStrip.set(key, made);
+    return made;
+  };
   const clear = L.crossing.centreX;
   let i = 0;
   for (const [front, offset] of [
@@ -306,13 +323,17 @@ function build(): Built {
       i++;
       if (x1 > clear - B.roadClear && x0 < clear + B.roadClear) continue;
       const storeys = hash2(i, 6.1) > 0.5 ? B.storeys[1] : B.storeys[0];
-      block(b, x0, x1, front + hash2(i, 8.2) * 2, storeys, i);
+      block(stripOf((x0 + x1) / 2), x0, x1, front + hash2(i, 8.2) * 2, storeys, i);
     }
   }
-  const geometries = Object.fromEntries(
-    Object.entries(b).map(([k, v]) => [k, (v as Batch).build()]),
-  ) as Record<keyof Batches, BufferGeometry | null>;
-  return { geometries };
+  const strips = [...byStrip.values()].map(
+    (b) =>
+      Object.fromEntries(Object.entries(b).map(([k, v]) => [k, (v as Batch).build()])) as Record<
+        keyof Batches,
+        BufferGeometry | null
+      >,
+  );
+  return { strips };
 }
 
 function materials(night: boolean): Record<keyof Batches, Material> {
@@ -356,12 +377,22 @@ function materials(night: boolean): Record<keyof Batches, Material> {
   };
 }
 
-export function Apartments({ night }: { readonly night: boolean }): React.JSX.Element {
+/** What a lean tier leaves off the blocks: the window frames, the roof plant and the air-con boxes. */
+const FINE = new Set<keyof Batches>(['frames', 'metal', 'aircon']);
+
+export function Apartments({
+  night,
+  lean = false,
+}: {
+  readonly night: boolean;
+  /** A phone's tier: the blocks without their fine detail (`COAST_DETAIL`). */
+  readonly lean?: boolean;
+}): React.JSX.Element {
   const built = useMemo(build, []);
   const m = useMemo(() => materials(night), [night]);
   useEffect(
     () => () => {
-      for (const g of Object.values(built.geometries)) g?.dispose();
+      for (const strip of built.strips) for (const g of Object.values(strip)) g?.dispose();
     },
     [built],
   );
@@ -371,22 +402,25 @@ export function Apartments({ night }: { readonly night: boolean }): React.JSX.El
     },
     [m],
   );
-  const solid = new Set<keyof Batches>(['walls', 'accents', 'concrete', 'metal', 'frames']);
+  /* Frames and metal are thin: their shadows are a few pixels and cost the whole shadow pass. */
+  const solid = new Set<keyof Batches>(['walls', 'accents', 'concrete']);
   return (
     <group name="coast-apartments">
-      {(Object.keys(built.geometries) as (keyof Batches)[]).map((key) => {
-        const g = built.geometries[key];
-        if (g === null) return null;
-        return (
-          <mesh
-            key={key}
-            geometry={g}
-            material={m[key]}
-            castShadow={solid.has(key)}
-            receiveShadow
-          />
-        );
-      })}
+      {built.strips.flatMap((strip, n) =>
+        (Object.keys(strip) as (keyof Batches)[]).map((key) => {
+          const g = strip[key];
+          if (g === null || (lean && FINE.has(key))) return null;
+          return (
+            <mesh
+              key={`${key}-${String(n)}`}
+              geometry={g}
+              material={m[key]}
+              castShadow={solid.has(key)}
+              receiveShadow
+            />
+          );
+        }),
+      )}
     </group>
   );
 }

@@ -68,13 +68,16 @@ export const COAST_BEACH_PEOPLE = {
 } as const;
 
 /**
- * Where a flight's passengers come out at Gull Point: on the halt, half way
- * along and half way across, looking at the sea (`apps/client/src/state/trip.ts`).
+ * Where a flight's passengers come out at Gull Point: on the halt, toward its
+ * west end and clear of the benches, looking west down the platform with the line
+ * and the sea on his right (`apps/client/src/state/trip.ts`). Facing the sea
+ * put the chase camera behind the halt's back rail and benches.
  */
 export const COAST_ARRIVAL = {
-  x: COAST_LAYOUT.haltCentreX,
-  z: (COAST_LAYOUT.platform.edgeZ + COAST_LAYOUT.platform.backZ) / 2,
-  facing: Math.PI,
+  /* Ten metres west of the line map board, so it is never between him and the lens. */
+  x: COAST_LAYOUT.haltCentreX - 10,
+  z: COAST_LAYOUT.platform.edgeZ + 1.6,
+  facing: -Math.PI / 2,
 } as const;
 
 /** The words of the holiday: the landing, the arrival title and the way home. */
@@ -85,3 +88,60 @@ export const COAST_TRIP_COPY = {
   flyHomeNote: 'Tram to the airport',
   home: { place: 'Number 14', line: 'Home. The sunburn stays.' },
 } as const;
+
+/** What Gull Point draws at each graphics tier: the phone budget (coordinator, 15 December). */
+export interface CoastDetail {
+  /** Share of the hills' tree crowns drawn, and their subdivision. */
+  readonly crownShare: number;
+  readonly crownDetail: 0 | 1;
+  /** Metres between the hills' grid lines. */
+  readonly hillStep: number;
+  /** A coarser grid under the sand. */
+  readonly coarseSand: boolean;
+  /** Share of the beach's sunbathers, swimmers and talkers drawn (the queue and the ball game always are). */
+  readonly peopleShare: number;
+  /** Whether the apartment blocks leave off their frames, roof plant and air-con. */
+  readonly leanBlocks: boolean;
+  /** Whether the rail clips are drawn (near the halt only, at any tier). */
+  readonly railClips: boolean;
+  /** The sea's mesh tier. */
+  readonly sea: 'low' | 'mid' | 'high';
+  /** Whether the small things on the sand (buckets, spades, bottles) are drawn. */
+  readonly smallThings: boolean;
+}
+
+export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>> = {
+  high: {
+    crownShare: 0.12,
+    crownDetail: 0,
+    hillStep: 9,
+    coarseSand: false,
+    peopleShare: 0.4,
+    leanBlocks: false,
+    railClips: true,
+    sea: 'mid',
+    smallThings: true,
+  },
+  mid: {
+    crownShare: 0.1,
+    crownDetail: 0,
+    hillStep: 12,
+    coarseSand: true,
+    peopleShare: 0.3,
+    leanBlocks: true,
+    railClips: true,
+    sea: 'low',
+    smallThings: true,
+  },
+  low: {
+    crownShare: 0.05,
+    crownDetail: 0,
+    hillStep: 14,
+    coarseSand: true,
+    peopleShare: 0.12,
+    leanBlocks: true,
+    railClips: false,
+    sea: 'low',
+    smallThings: false,
+  },
+};

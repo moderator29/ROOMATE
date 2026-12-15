@@ -57,15 +57,15 @@ interface Built {
   readonly crownColours: Color[];
 }
 
-function build(specs: readonly LandformSpec[]): Built {
+function build(specs: readonly LandformSpec[], share: number, groundStep: number): Built {
   const parts: BufferGeometry[] = [];
   const crowns: Matrix4[] = [];
   const crownColours: Color[] = [];
   const q = new Quaternion();
   const up = new Vector3(0, 1, 0);
   for (const spec of specs) {
-    const segX = Math.min(160, Math.max(24, Math.round(spec.rx / 6)));
-    const segZ = Math.min(160, Math.max(24, Math.round(spec.rz / 6)));
+    const segX = Math.min(160, Math.max(24, Math.round(spec.rx / groundStep)));
+    const segZ = Math.min(160, Math.max(24, Math.round(spec.rz / groundStep)));
     const plane = new PlaneGeometry(spec.rx * 2.4, spec.rz * 2.4, segX, segZ);
     plane.rotateX(-Math.PI / 2);
     const pos = plane.getAttribute('position');
@@ -99,7 +99,7 @@ function build(specs: readonly LandformSpec[]): Built {
 
     /* Crowns where it is green, gentle and above the spray. */
     const rand = seeded(Math.round(spec.seed * 1000) + 7);
-    const wanted = Math.round(((spec.rx * spec.rz) / 28) * spec.forest);
+    const wanted = Math.round(((spec.rx * spec.rz) / 28) * spec.forest * share);
     let tries = wanted * 3;
     let placed = 0;
     while (placed < Math.min(wanted, 5000) && tries-- > 0) {
@@ -137,16 +137,37 @@ function build(specs: readonly LandformSpec[]): Built {
   return { ground, crowns, crownColours };
 }
 
+/**
+ * How the far woods are drawn: `share` of the crowns a slope would carry,
+ * and the round crowns' subdivision. A district whose hills are only ever
+ * seen across water (the coast) draws fewer, plainer crowns; the default is
+ * every crown, subdivided once, as before.
+ */
+export interface CrownDraw {
+  readonly share: number;
+  readonly detail: 0 | 1;
+  /** Metres between the ground's grid lines, over the default six. */
+  readonly groundStep?: number;
+}
+
+const ALL_CROWNS: CrownDraw = { share: 1, detail: 1 };
+
 export function Landforms({
   specs,
+  crowns = ALL_CROWNS,
 }: {
   readonly specs: readonly LandformSpec[];
+  readonly crowns?: CrownDraw;
 }): React.JSX.Element {
-  const built = useMemo(() => build(specs), [specs]);
+  const groundStep = crowns.groundStep ?? 6;
+  const built = useMemo(
+    () => build(specs, crowns.share, groundStep),
+    [specs, crowns.share, groundStep],
+  );
   const conifer = specs.some((s) => s.conifer);
   const crownGeometry = useMemo(
-    () => (conifer ? new ConeGeometry(0.5, 1, 7) : new IcosahedronGeometry(0.55, 1)),
-    [conifer],
+    () => (conifer ? new ConeGeometry(0.5, 1, 7) : new IcosahedronGeometry(0.55, crowns.detail)),
+    [conifer, crowns.detail],
   );
   const groundMaterial = useMemo(
     () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 }),

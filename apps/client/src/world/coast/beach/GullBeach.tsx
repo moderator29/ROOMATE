@@ -9,11 +9,12 @@
  */
 
 import { useMemo, useRef } from 'react';
-import { COAST_BEACH } from '@roomate/content';
+import { COAST_BEACH, type CoastDetail } from '@roomate/content';
 import type { CoastTramPose, CrowdPerson } from '@roomate/sim';
 import { Beach } from '../../sea/Beach.tsx';
 import { Ocean } from '../../sea/Ocean.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
+import { MergeLocal } from '../MergeLocal.tsx';
 import { BeachBar } from './BeachBar.tsx';
 import { BeachDetails } from './BeachDetails.tsx';
 import { BeachFurniture } from './BeachFurniture.tsx';
@@ -24,6 +25,8 @@ import { BEACH_SHORE, SEA_LEVEL, beachLayout } from './beachLayout.ts';
 import { beachPeople } from './beachPeople.ts';
 
 interface GullBeachProps {
+  /** What this tier draws (`COAST_DETAIL`). */
+  readonly detail: CoastDetail;
   readonly hours: number;
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
@@ -31,29 +34,37 @@ interface GullBeachProps {
 }
 
 export function GullBeach({
+  detail,
   hours,
   viewerRef,
   rolesRef,
   posesRef,
 }: GullBeachProps): React.JSX.Element {
   const layout = useMemo(beachLayout, []);
-  const people = useMemo(() => beachPeople(layout), [layout]);
+  const people = useMemo(
+    () => beachPeople(layout, detail.peopleShare),
+    [layout, detail.peopleShare],
+  );
   const peopleRef = useRef<readonly CrowdPerson[]>(people);
+  peopleRef.current = people;
   return (
     <group name="coast-beach">
-      <Ocean hours={hours} shore={BEACH_SHORE} level={SEA_LEVEL} tier="mid" />
+      <Ocean hours={hours} shore={BEACH_SHORE} level={SEA_LEVEL} tier={detail.sea} />
       <Beach
         hours={hours}
         shore={BEACH_SHORE}
         level={SEA_LEVEL}
         length={COAST_BEACH.length}
         landward={COAST_BEACH.landward}
+        coarse={detail.coarseSand}
       />
-      <BeachSteps />
+      <MergeLocal>
+        <BeachSteps />
+        <BeachBar />
+        <LifeguardTower />
+      </MergeLocal>
       <BeachFurniture layout={layout} />
-      <BeachBar />
-      <BeachDetails layout={layout} />
-      <LifeguardTower />
+      <BeachDetails layout={layout} smallThings={detail.smallThings} />
       <Crowd
         peopleRef={peopleRef}
         capacity={people.length}

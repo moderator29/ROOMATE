@@ -99,14 +99,12 @@ export function coastObstacles(): Obstacles {
 }
 
 /**
- * What the lens keeps out of at Gull Point. Off the plane he faces the sea,
- * so the camera stands behind him over the halt's back rail, its benches
- * and the line map board; inside them the frame is a fence. Given these it
- * comes in to where it can still see him. The beach bar's kiosk likewise.
+ * What the lens keeps out of at Gull Point: the beach bar's kiosk, which
+ * stands on the sand at head height. Given it, the camera takes the quarter
+ * that still sees him rather than a frame of slatted wall.
  */
 export function coastCameraBlockers(): CameraBlocker[] {
   return [
-    { minX: P.fromX, maxX: P.toX, minZ: P.backZ - 0.8, maxZ: P.backZ + 0.4, top: P.height + 2.6 },
     {
       minX: B.bar.x - B.bar.width / 2,
       maxX: B.bar.x + B.bar.width / 2,

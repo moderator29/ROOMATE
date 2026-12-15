@@ -46,7 +46,7 @@ export function CoastTripHud({
       {halt ? (
         <button
           type="button"
-          className={promptStyles.prompt}
+          className={`${promptStyles.prompt} ${styles.flyHome}`}
           data-testid="coast-fly-home"
           onClick={() => {
             tap();

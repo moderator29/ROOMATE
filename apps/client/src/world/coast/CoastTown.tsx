@@ -27,6 +27,7 @@ import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { CoastPlace } from './CoastPlace.tsx';
 import { GullBeach } from './beach/GullBeach.tsx';
 import { coastPeople } from './coastPeople.ts';
+import { useCoastDetail } from './coastTier.ts';
 
 const DAY = 1440;
 const L = COAST_LAYOUT;
@@ -38,6 +39,7 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
   const minuteRef = useRef(DAY + minuteOfDay);
   const crossingRef = useRef<CrossingState>(coastCrossingState(DAY + minuteOfDay));
   const posesRef = useRef<CoastTramPose[]>([]);
+  const detail = useCoastDetail();
   const people = useMemo(() => coastPeople(), []);
   const deckRef = useRef(people.deck);
   const groundRef = useRef(people.ground);
@@ -73,12 +75,19 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
       <SeaEnvironment hours={hours} />
       <DistrictLight hours={hours} />
       <CoastPlace
+        detail={detail}
         night={night}
         minuteRef={minuteRef}
         crossingRef={crossingRef}
         posesRef={posesRef}
       />
-      <GullBeach hours={hours} viewerRef={viewerRef} rolesRef={rolesRef} posesRef={posesRef} />
+      <GullBeach
+        detail={detail}
+        hours={hours}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
+        posesRef={posesRef}
+      />
       <Crowd peopleRef={groundRef} capacity={16} viewerRef={viewerRef} rolesRef={rolesRef} />
       <group position-y={L.platform.height}>
         <Crowd peopleRef={deckRef} capacity={32} viewerRef={viewerRef} rolesRef={rolesRef} />

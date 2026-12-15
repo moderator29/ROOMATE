@@ -891,17 +891,31 @@
       "stages": {
         "mesh": {
           "taskId": "01a27764-ab0c-7613-99c7-4826133eff7e",
-          "status": "PENDING",
+          "status": "SUCCEEDED",
           "createdAt": "2026-12-15T01:50:19.932Z",
           "creditsSpent": 15
         }
       }
     },
     "rm-kitchen-unit-oak": {
-      "stages": {}
+      "stages": {
+        "mesh": {
+          "taskId": "01a27765-9a8a-7505-97a8-9d42c6e79c16",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T01:51:22.166Z",
+          "creditsSpent": 15
+        }
+      }
     },
     "rm-cooker-steel": {
-      "stages": {}
+      "stages": {
+        "mesh": {
+          "taskId": "01a27767-06c0-7549-8d52-ae9bb479e0ee",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T01:52:54.370Z",
+          "creditsSpent": 15
+        }
+      }
     }
   },
   "spendLog": [
@@ -1758,6 +1772,20 @@
       "credits": 15,
       "committedAt": "2026-12-15T01:50:15.754Z",
       "taskId": "01a27764-ab0c-7613-99c7-4826133eff7e"
+    },
+    {
+      "characterId": "rm-kitchen-unit-oak",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T01:51:17.044Z",
+      "taskId": "01a27765-9a8a-7505-97a8-9d42c6e79c16"
+    },
+    {
+      "characterId": "rm-cooker-steel",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T01:52:50.314Z",
+      "taskId": "01a27767-06c0-7549-8d52-ae9bb479e0ee"
     }
   ]
 }

@@ -253,9 +253,9 @@ export const GLASSHOUSE: InteriorDef = {
       interactAt: { x: 2.1, z: 4.95, facing: 90 },
       restAt: [
         // Two cushions across the long sofa, where `KIND_POINTS.sofa` spaces them.
-        { x: 3.145, z: 4.49, surfaceY: 0.64, facing: 180, pose: 'sit' },
-        { x: 4.255, z: 4.49, surfaceY: 0.64, facing: 180, pose: 'sit' },
-        { x: 2.7, z: 4.49, surfaceY: 0.64, facing: 90, pose: 'lie' },
+        { x: 3.145, z: 4.49, surfaceY: 0.51, facing: 180, pose: 'sit' },
+        { x: 4.255, z: 4.49, surfaceY: 0.51, facing: 180, pose: 'sit' },
+        { x: 2.7, z: 4.49, surfaceY: 0.51, facing: 90, pose: 'lie' },
       ],
     },
     {
@@ -272,8 +272,8 @@ export const GLASSHOUSE: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 4.6, z: 2.2, facing: 90 },
       restAt: [
-        { x: 5.89, z: 2.8, surfaceY: 0.64, facing: 270, pose: 'sit' },
-        { x: 5.89, z: 3.6, surfaceY: 0.64, facing: 270, pose: 'sit' },
+        { x: 5.89, z: 2.8, surfaceY: 0.51, facing: 270, pose: 'sit' },
+        { x: 5.89, z: 3.6, surfaceY: 0.51, facing: 270, pose: 'sit' },
       ],
     },
     {

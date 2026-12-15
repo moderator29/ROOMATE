@@ -1,0 +1,24 @@
+/**
+ * The comedy engine's data (`docs/design/COMEDY.md`): bits, the five-way
+ * choice, reactions per personality, and the dials. The engine is
+ * `packages/sim/src/comedy/`; the stage-direction contract is
+ * `docs/design/COMEDY-BEATS.md`.
+ */
+
+import type { BitDef } from './types.js';
+import { WAVE_1 } from './wave1.js';
+import { FITTING_BITS } from './fittings.js';
+
+export * from './types.js';
+export * from './tuning.js';
+export * from './reactions.js';
+export { WAVE_1 } from './wave1.js';
+export { FITTING_BITS } from './fittings.js';
+export * from './hold.js';
+
+/** Every bit the game ships. Waves are appended as they are built. */
+export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
+
+export function bitById(id: string): BitDef | undefined {
+  return COMEDY_BITS.find((bit) => bit.id === id);
+}

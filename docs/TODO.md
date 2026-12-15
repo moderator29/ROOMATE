@@ -6,14 +6,70 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
+
+Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, Quaternius, ambientCG), each in ASSETS.csv.
+
+- [~] **Intake and replace.** The 74 approved Poly Haven assets go through `pnpm assets:intake`
+  (`--no-ktx2`: UASTC normals broke the 800 KB prop cap). Catalogue
+  `packages/content/src/furniture/models.ts`, renderer `scene/props/FurnitureModel.tsx`.
+  Each interior shot before and after at four sizes: Flat 3B, the showcase homes,
+  The Overnight, the Mend and the mall units.
+- [x] **Our own Meshy set** (`tools/meshy/make-furniture.ts`, 60 credits, logged first in `runs.json`): low linen sofa,
+      oak dining table, oak dining chair, linen floor lamp, intaken as `rm-*` (ROOMATE-owned, in ASSETS.csv).
+      Lamps split by placement: on the floor and over 1.1 m is the floor lamp, otherwise the arm desk lamp.
+      Sofa seats lowered to 0.52 m (0.51 on the wide ones) to match the new sofa.
+- [ ] `assets:status integrated` on the wired gallery assets needs the coordinator to set `assigned` first.
+- [ ] Previews for approval: ph-dining-chair-02, ph-round-wooden-table-01, ph-metal-office-desk (three-quarter in `assets/gallery/candidates/<id>/preview/`).
+- [x] Cut walls read as a section: a dark cap on a darker body (`CUT_SECTION`), no loose pale beams.
+- [ ] Beds, wardrobes and fridges have no Poly Haven model: shortlist KayKit or Quaternius with previews.
+- [~] **Doors** in every room of every home and building: they open when anyone walks up,
+  close behind them, swing smoothly with a soft sound. `scene/AutoDoors.tsx`, tuning
+  `AUTO_DOOR`; e2e `tests/e2e/auto-doors.spec.ts`. Walnut leaves against pale walls; walls the
+  cutaway lowers keep a lowered leaf (`cutLeafHeight`); front-door objects open on approach too
+  (inward; PropAnimator still owns the scripted open). Still to do: check the room-to-room
+  openings in Number 14 and Overnight floor 9 at four sizes, crowds and staff as openers.
+- [ ] **The dog** from Quaternius Ultimate Animated Animals (the coordinator is fetching it). Not code-built.
+- [ ] **The city moved to the CITY agent** (15 December): skyscrapers, podium shops, the mall
+      exterior, roads, pavements, signage, night neon and cars. Its brief and references are with CITY.
+- [ ] Then: A (size, foreground fade, the 22–30% band, the room lit by the hour); B (lighting on PostStack and the lights, small edits, shared with CITY); comedy staging.
+
+---
+
+## CITY — downtown at the founder's level (Agent 4, 15 December 2026; branch `city`)
+
+Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
+
+- [x] Study every reference he sent (quality-bar videos, high-gen, next-gen, the four city frames) and write two lines per image.
+- [x] Towers out of the block cores behind the shops, set back so the frontage is the podium: `packages/world/src/district/towers.ts`, tuning in `packages/content/src/city/towers.ts`.
+- [x] Skyline ring of skyscrapers (40 to 235 m) replacing the haze boxes.
+- [x] Facades painted in code: curtain glass, stone, residential with balconies, dark glass with fins; colour, roughness and metal, relief normal, lit rooms (`apps/client/src/world/city/facadeMaps.ts`).
+- [x] Crowns: plant rooms, masts, lit bands, fin parapets.
+- [x] Signage from the brand bible: shop fascias and tower-crown names, one draw (`city/CitySigns.tsx`).
+- [ ] Screenshots of Market Row by day at 844x390 beside the refs; fix what does not match.
+- [ ] Car bonnet streaks: find the cause in a close shot and fix it.
+- [ ] Real paving and asphalt on the Row from the approved Poly Haven and ambientCG sets.
+- [ ] Palms in planters on the kerb.
+- [ ] HDRI sky by day and a golden hour as the backdrop.
+- [ ] Night: lit rooms, crown bands, facade wash lights, wet road reflections.
+- [ ] Podium shopfronts: double-height glass, lit interiors, dark frames.
+- [ ] Better cars: real CC0 models or Meshy, within budget.
+- [ ] The mall exterior and its atrium entrance.
+- [ ] The other districts on the same generator.
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.
 
-- [ ] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens.
-- [ ] **Systems: the bit engine.** Content (`content/src/comedy/`: BitDef, roles, five-way choice, reaction tables, excuses, nicknames). Sim (`sim/src/comedy/`: casting, director, beat runner, ripple through the real needs, ledger, patience and relationships, flat memory and callbacks, clip log). Server intents zod-checked.
-- [ ] **Systems: the Boss Lady** joins Flat 3B as its fourth flatmate. **The Freeloader owns the dog.**
-- [ ] **Systems: Wave 1's seventeen bits as data,** each tested: it fires, it answers every way, it leaves its mark.
+- [x] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens (eda94959).
+- [x] **Systems: the bit engine.** Content `content/src/comedy/`; sim `sim/src/comedy/` (cast, director, stage, resolve, apply, callbacks, flatScene); flat memory in `ai/memory.ts`; clip log. Server: `comedyChoice` intent (zod), `comedyStage` message, `apps/server/src/rooms/comedyDesk.ts` wired into HouseRoom's tick; purchases only through the real purse, receipt chips only when accepted.
+- [x] **Systems: the Boss Lady** joins Flat 3B (`FLATMATES`; `ROOMMATES` adds her once World gives her a model). **The Freeloader owns the dog** (`pet/dog.ts`, Biscuit).
+- [x] **Systems: Wave 1's seventeen bits as data,** each tested in `sim/src/comedy/wave1.test.ts`: fires from the real flat, answers every way, remembered next day.
+- [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
+- [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
+- [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
+- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).

@@ -3149,6 +3149,105 @@ The founder's words: "stop all other session … push all works to working branc
 
 - **Real furniture from public sources in every interior, now; doors that open by themselves; no code-built dog** (founder, 15 December, angry: "all currents looks should be off in any form … pull all sources … make use of high furnitures … near any door should open by itself … all rooms should have doors … don't build dogs in code"). The cause was ours: the asset gallery had shortlisted about a hundred CC0 pieces and they waited on the main coordinator's approval, behind a "material pass" condition, while every home still drew code-built furniture. 74 Poly Haven CC0 pieces were approved the same hour, and the material pass moves to intake. World swaps the furniture in every interior (Flat 3B, the showcase homes, The Overnight, the Mend, the mall), puts a door on every room that opens as anyone walks up, and makes every home a full house. The dog is Quaternius's CC0 Shiba Inu or Husky (glTF, animated) from its public download. The 13 December line that offered a code-built dog as a fallback is withdrawn.
 
+- **A fourth agent, CITY, for skyscrapers, malls, shops and roads** (founder, 15 December: "No skyscrapers … malls shops etc the road too … pull anything useable … use meshy … the surroundings need to meet the founder level"). His earlier "three agents" is relaxed by one, for speed, because the city is the gap he sees first and one agent cannot do it alongside the interiors. CITY studies every reference he sent (the quality-bar videos first), writes `docs/design/CITY-LEVEL.md`, and builds downtown: towers and a skyline, podium shops with lit original signage, real paving, palms, lamps and road markings, day and golden-hour skies, night neon and wet reflections, then the mall and the other districts. Sources: approved Poly Haven CC0, Quaternius Downtown City MegaKit and Modular Streets (CC0), the procedural generator upgraded, and Meshy from our own prompts only, up to 300 credits before checking in, every spend logged first. WORLD keeps interiors, doors, camera and lighting.
+- **Account passwords are never used.** On 15 December the founder pasted his Fab login in chat. It was not used or stored, and he was asked to change it. Fab has no download API, so its free items are downloaded by a person. Sketchfab is reached through its official API with a token he pastes into the secure credential form, never into chat.
+
+## 15 December 2026, 01:00 UTC: furniture after World's first real-furniture pass (main coordinator)
+
+- **Merged:** 36 Poly Haven pieces draw fifteen furniture kinds; doorways get leaves that open on approach. Gate checked by the coordinator on the phone shot `docs/screens/furniture/flat-living-phone.jpg`.
+- **Verdict on that shot: not founder level yet, not shown to him.** The coffee table, cabinets and plants read as real. The code-built sofa (orange, broken folds), the plastic-white dining set, and the floating cut-wall stubs pull the room back to the old look.
+- **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
+- **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
+- **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).
+
+## 15 December 2026: Systems, the comedy engine
+
+- **The Boss Lady sleeps on `bed-b`'s side until World adds her room.** Flat 3B has two bedrooms; her bed is a bias, not a claim. She is in `FLATMATES` (the household's four) but not in `ROOMMATES` (the ones drawn) until she has a model, so no bit stages an actor the client cannot draw. Personality `bossy` ("In charge"). Barefoot by default, glasses on a chain.
+  - Why: the founder's fourth flatmate, without inventing a room or a model ahead of World.
+- **A bit buys only through the real purse.** A ripple names a catalogue id (`fridge-lock` is new in the shop), never a sum; the room runs it through `buyItem` at the catalogue's price, and a receipt chip appears only for a purchase the purse accepted. A roommate has no purse on the server, so a roommate's purchase is not made.
+  - Why: the money guardrail: a joke may cause a real economy event, never announce one that did not happen.
+- **The client answers a bit with a run id and one of ten answers.** The server checks the run is live, the sender is its chooser and the bit offers the answer. A roommate chooser answers in character at once; a player who lets `choiceTimeoutMinutes` pass is answered in character.
+- **The dog is Biscuit, the Freeloader's** (`packages/content/src/pet/dog.ts`), data side only; the body is World's CC0 dog (see above).
+
+## 15 December 2026, 01:15 UTC: a fifth agent, MALL (main coordinator)
+
+- The founder asked for the mall to be modern inside, with staff, people everywhere and many, many shops (`docs/refs/chat-prompts/2026-12-15-mall-full-of-life.md`). The mall shell exists (`apps/client/src/world/mall/`, `packages/content/src/mall/`), but it is empty: no people, no staff, and bare units.
+- Both World (interior furniture and doors) and City (the downtown skyline) are mid-job. So a fifth agent, **MALL**, owns the mall inside and out until it is full: staff on the rota, shopper crowds, fitted shops, a food court, kiosks, signage and sound.
+- Free sources only (approved Poly Haven, CC0 packs through the gallery). Meshy only for hero pieces, at most 150 credits, logged first. People use the existing raccoon cast and crowd system, scaled to the 0.82 size.
+- **Online, the server holds the flat a bit reads** (`packages/sim/src/comedy/hold.ts`), with the solo game's rules: dirt per occupant-hour, a real larder stocked on move-in, a bin that fills with living and goes out on bin day, and routines for the flatmates nobody plays, read off their own schedules (asleep in the sleep band, a meal at the start of each meal band, tidying in tidy bands). Rent and the jar stay the players': the server never charges or announces money it did not move, but the rent day itself is critical and no bit fires on it. A player's own needs live on their device; the server keeps only what bits did to them. A "delivery is due" when anybody in the flat ordered food at a counter today.
+  - Why: every Wave 1 bit must be able to fire online from real state, not a guess.
+- **A lock a player buys goes on the fridge and stays.** It is a fitting, not a scar: the midnight raid becomes `the-combination` (a new bit, kept apart from Wave 1's seventeen) until the lock comes off. Only a purchase the purse accepted fits anything.
+- **The wrong-bedroom bit asks for a tired culprit, not an exhausted one** (energy below 50, was 30). The Freeloader's real night (up until two after a day awake) leaves him in the forties; at 30 the bit could never fire from a real flat.
+
+## 15 December 2026, 01:00 UTC: furniture after World's first real-furniture pass (main coordinator)
+
+- **Merged:** 36 Poly Haven pieces draw fifteen furniture kinds; doorways get leaves that open on approach. Gate checked by the coordinator on the phone shot `docs/screens/furniture/flat-living-phone.jpg`.
+- **Verdict on that shot: not founder level yet, not shown to him.** The coffee table, cabinets and plants read as real. The code-built sofa (orange, broken folds), the plastic-white dining set, and the floating cut-wall stubs pull the room back to the old look.
+- **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
+- **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
+- **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).
+
+## CITY (Agent 4), 15 December 2026
+
+- **Downtown is towers on a podium, out of the data** (founder: "No skyscrapers … malls shops etc the road too"). Each street block grows a tower from its core, set back 7 m behind every street edge so the shops become its podium (`packages/world/src/district/towers.ts`, rule `TOWER_RULES.downtown`). A ring of 240 skyscrapers, 40 to 235 m, replaces the haze boxes past the district. Seeded on its own stream, so no shop, lot or lamp moved. Reason: `ref-retail-street-towers-dusk.jpg` and `ref-tower-podium-skybridge.jpg` in one rule, and the generator keeps every district reproducible from a few kilobytes.
+- **The street wall is redrawn, not the kit patched.** Every ordinary (non-landmark) shophouse, tenement and tower on a lot becomes a 5 m shopfront podium with a glass canopy, a painted facade climbing 4 to 20 storeys, and a coping (`district/frontage.ts`, `STREET_WALL`). Same footprint, door and obstacles. Landmarks (Number 14, the Mend, the Overnight, the shops with interiors) keep their hand-made fronts. Reason: the three-storey cream boxes were the "small town" he rejected, and the kit's box-per-window approach cannot reach forty storeys within the draw-call budget.
+- **Facades are painted in code, five families, one draw call each** (`apps/client/src/world/city/facadeMaps.ts`): curtain glass, stone, residential with balcony rails, dark glass with fins, and the shopfront with a lit shop interior behind the glass. Each family paints colour, roughness and metalness (glass mirrors the sky), a relief normal (frames and fins catch the sun) and lit rooms for night. About 21 MB of GPU texture, generated, nothing downloaded. Reason: real depth and night light at a cost a phone carries; one material per family keeps the whole city to seven draw calls.
+- **Every name on the street is from the brand bible** (`city/CitySigns.tsx`): a fascia over each redrawn shop and a name on all four faces of each downtown tower crown, through the bible's own `signSvg` and `signAtlas`, one draw call, the night atlas after dark. No real brands.
+- **The sky backdrop is three approved Poly Haven panoramas** (wide-street-01 by day, the-sky-is-on-fire at golden hour, rooftop-night at dusk), cut to 2k WebP (78 to 125 KB), fetched when the street opens, never on first load (`city/CitySky.tsx`). The light stays OutdoorLight's and SkyLight's.
+- **Street haze halved** (`HEIGHT_FOG.density` 0.0035 to 0.0017, a lighting-file change kept to one number). At the old density a tower two blocks away was a grey ghost; the references have clear air with haze only on the far skyline.
+- **The dev-only street camera aims a little above the horizon** (`render/StreetLevelView.tsx`, look height 1.1 to 3.4 m), as the founder's own frames do. A player never reaches this camera; it is the proof vantage.
+
+## 15 December 2026, 02:00 UTC: the homes from outside, a sixth agent HOMES (main coordinator)
+
+- The founder sent two references for how the roommates' homes and apartments look from outside (`docs/refs/chat-prompts/2026-12-15-homes-outside-and-airport.md`): a modern duplex row and a leafy suburban street. He asked for a third look made from the best of both.
+- **The third look, ruled: "Leafy Modern".**
+  - The architecture comes from the duplex row: cream timber-clad upper boxes over dark stone or brick ground floors, black-framed big windows, glass balconies, flat roofs with a thin dark parapet.
+  - The street comes from the suburb: mature trees in full leaf with dappled shade, grass verges, pavements with stone kerbs, clipped hedges, driveways with cars, street signs, lamps and a few poles.
+  - Variety along the street: some houses get pitched-roof cousins in the same cladding, and colour accents (a timber door, a warm render) stop it reading as a copy-paste row.
+  - Apartment blocks use the same palette at four to eight storeys, with balconies.
+- **A sixth agent, HOMES**, owns the residential streets and home and apartment exteriors, plus how people go up and down inside homes.
+  - Every home with more than one floor gets a stair.
+  - Apartment blocks over three storeys get a lift.
+  - No house gets a lift unless its design calls for one (the Boss's duplex may).
+- World keeps interiors: complete clean walls, a door on every doorway, rooms that flow.
+- City keeps downtown.
+- Mall keeps the mall.
+
+## 15 December 2026, 02:10 UTC: the airport is below the bar; MALL takes it next (main coordinator)
+
+- Fresh shots of the current build are in `docs/screens/airport/now-{hall,security,gate}-*.jpg`.
+- **Verdict: alive but plain.** The queues, seated travellers and staff are there. But the floor is a flat tile grid, the counters are boxes, there is no ceiling, no aircraft at the windows, flat lighting, and the departure boards and signage are barely visible.
+- **Ruled:** once the mall is full, the MALL agent takes the airport, since it is the same kind of job (a big modern public interior with crowds and staff). It gets:
+  - polished stone and reflective floors;
+  - a high ceiling with skylights and linear lights;
+  - real check-in desks with screens and baggage belts;
+  - lit departure boards;
+  - aircraft at the gate windows;
+  - shops and a café airside;
+  - the same quality bar as the mall.
+
+## 15 December 2026, 02:25 UTC: the skyscrapers are rebuilt; district atlas; a seventh agent DISTRICTS (main coordinator)
+
+The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-15-city-life-districts.md`) and said the skyscraper looks very bad. He is right: the towers are flat grey slabs with painted windows.
+
+- **Towers, ruled (CITY).**
+  - No flat slab remains anywhere in view.
+  - Glass curtain walls with real mullions and spandrels, reflecting a sky environment map.
+  - Every tower a distinct silhouette: setbacks, chamfers, a diagonal-grid hero tower (ref 08), stone-and-glass towers with crowns (ref 12).
+  - Podium roof gardens and lit lobbies.
+  - Atmospheric depth: far towers fade into the sky, never into grey.
+  - Until a tower meets this, it is hidden, not shown.
+- **"Countries vibes", ruled.** The founder's chat outranks the global-game rule in CLAUDE.md §5 here, so districts may carry the feel of different parts of the world. Still never a real flag, country name, landmark, brand, real script or currency: the vibe comes from architecture, climate, planting, transport and light.
+- **The district atlas.** Each district is unique and complete:
+  1. **Downtown (CITY):** the tower rebuild; a boulevard with a planted median and stone-and-glass towers (12); a rain-and-neon market street with string lights and a lit gate (01); a bright crossing street with dense vertical signage, a yellow box junction, railings, palms and buses (10); a tower amenity deck with an infinity pool and a marble lobby (08).
+  2. **Leafy Modern homes (HOMES):** as ruled at 02:00. Plus a sculpted villa street at dusk (11), a tropical villa estate with courtyard pools (04), a longhouse villa (09), and a community clubhouse with a pool, playground and roundabout (05).
+  3. **Coastal tram town (DISTRICTS):** a seaside road with a tram line, level crossings with signals, poles and wires, low apartment blocks, and a seaside station (02, 16).
+  4. **Station quarter (DISTRICTS):** a raised station platform with a canopy, boards, vending machines and benches (13).
+  5. **Lakeside resort (DISTRICTS):** glass terraces, a pool deck, a lake and pine forest (06).
+  6. **Podium park (DISTRICTS):** a pool deck over amphitheatre steps, winding paths, dense planting and fire pits, ringed by offices (03).
+  7. **Interiors (WORLD):** apartments to refs 07, 14 and 15: warm minimal, oak, concrete, cream textiles, big garden windows, pendant lights.
+- **A seventh agent, DISTRICTS**, builds atlas items 3 to 6. It reuses the existing coast, sea, rail and transit code. Systems' lane14-rail stays the rail rules; the look of the rail belongs to DISTRICTS.
+
 ## 15 December 2026: Screens, the identity guard
 
 - **`own`: the family's states on a button's own skin.** What: a state-only member in `ui/family.module.css` (focus ring, press scale, disabled face, motion; nothing visual at rest). 38 buttons in 20 classes that wear a skin of their own (the phone's, seats on a seat map, pause cards, the jump keys) compose it, which brings "buttons outside the family" from 67 to 29 under a cap of 36 that was not raised. Why: composing the full `control` look and cancelling it with local values loses in dev, because Vite inlines a copy of every composed family rule into each composing sheet, so which rule wins depends on load order. A member with no visual properties cannot repaint anything. Moving one of these onto a full member (control, row, chip) is a look change for its screen, done with shots.

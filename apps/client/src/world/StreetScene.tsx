@@ -41,7 +41,13 @@ import {
   MARKET_ROW_LAYOUT,
   MARKET_ROW_OBSTACLES,
   MARKET_ROW_PLANTING,
+  MARKET_ROW_CITY_BOXES,
+  MARKET_ROW_KIT_LAYOUT,
+  MARKET_ROW_SIGNS,
 } from './marketRow.ts';
+import { CityTowers } from './city/CityTowers.tsx';
+import { CitySigns } from './city/CitySigns.tsx';
+import { CitySky } from './city/CitySky.tsx';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
 import { Planting } from './landscape/Planting.tsx';
@@ -49,8 +55,7 @@ import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
 import { marketStallInstances } from './MarketStalls.tsx';
-import { OutdoorLight, outdoorSky } from './OutdoorLight.tsx';
-import { Skyline } from './Skyline.tsx';
+import { OutdoorLight } from './OutdoorLight.tsx';
 import { installHeightFog } from '../render/heightFog.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { SkyLight } from '../render/SkyLight.tsx';
@@ -230,7 +235,6 @@ export function StreetScene({
     };
   }, [tier]);
   const city = useMemo(() => ({ settings, viewerRef: viewer }), [settings]);
-  const haze = useMemo(() => outdoorSky(sky.hour, weather.id).behind, [sky.hour, weather.id]);
   /*
    * How wet the ground is: a little by day, damp after dark — the night
    * reference is a street after rain — and soaked when it is raining. One
@@ -427,7 +431,9 @@ export function StreetScene({
         <SkyLight night={sky.night} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
-        <Skyline bounds={MARKET_ROW_LAYOUT.bounds} haze={haze} night={sky.night} />
+        <CityTowers boxes={MARKET_ROW_CITY_BOXES} night={sky.night} shadows={settings.shadows} />
+        <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
+        <CitySky hour={sky.hour} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
         ) : (
@@ -439,7 +445,7 @@ export function StreetScene({
           />
         )}
         <DistrictView
-          layout={MARKET_ROW_LAYOUT}
+          layout={MARKET_ROW_KIT_LAYOUT}
           viewer={viewer.current}
           viewerRef={viewer}
           night={sky.night}

@@ -133,7 +133,15 @@ describe('what is on his feet', () => {
       CHARACTERS.filter((one) => one.ownFootwear === feet)
         .map((one) => one.id)
         .sort();
-    expect(byFeet('none')).toEqual(['boss', 'caretaker', 'cook', 'server', 'shopkeeper']);
+    /* The Boss Lady has no approved sheet yet, so she is barefoot, the default. */
+    expect(byFeet('none')).toEqual([
+      'boss',
+      'bosslady',
+      'caretaker',
+      'cook',
+      'server',
+      'shopkeeper',
+    ]);
     expect(byFeet('slippers')).toEqual(['nightowl']);
     expect(byFeet('sandals')).toEqual(['cryptodegen', 'freeloader']);
     expect(byFeet('socks')).toEqual([]);

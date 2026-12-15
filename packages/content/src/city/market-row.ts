@@ -342,4 +342,10 @@ export const MARKET_ROW = {
    * either side, a street people live on rather than a wall of bonnets.
    */
   dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 8, planters: 5 },
+  /**
+   * Downtown's towers, out of the core of each block behind the shops
+   * (`docs/design/CITY-LEVEL.md`, 15 December): the frontage becomes the
+   * podium and the city climbs behind it.
+   */
+  towers: 'downtown',
 } as const;

@@ -56,9 +56,9 @@ export type GoalReasons = Partial<Record<ReasonCause, readonly string[]>> & {
 };
 
 /**
- * Four phrasings per entry wherever the cause can fire, one per
+ * Five phrasings per entry wherever the cause can fire, one per
  * personality, in the order `PERSONALITIES` declares them: chill, messy,
- * hustler, night owl. `reasonLines` asserts that length, so a new
+ * hustler, night owl, in charge. `reasonLines` asserts that length, so a new
  * personality cannot be added without somebody writing it a voice.
  */
 export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
@@ -68,18 +68,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'Sleeping wherever I land. Do not film it.',
       'I cannot earn anything unconscious. Four hours, maximum.',
       'Even I have a limit. This is it.',
+      'Lights out. That is an order, to me.',
     ],
     low: [
       'A lie down would not hurt anybody.',
       'Bed is the tidiest place in here.',
       'Twenty minutes. I am setting an alarm.',
       'It is nearly bright out. Time for bed.',
+      'Bed on time. Somebody has to set the example.',
     ],
     habit: [
       'This is roughly when I stop.',
       'Bed found me. I did not resist.',
       'Rest is work. That is how I see it.',
       'The flat is finally quiet. Now I sleep.',
+      'Early night. The rota starts at seven.',
     ],
   },
   eat: {
@@ -88,18 +91,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'Eating whatever is nearest and not asking.',
       'Hungry is slow. I cannot afford slow.',
       'It is three in the morning and I am starving.',
+      'Before I chair another meeting, I need food.',
     ],
     low: [
       'A snack would improve this whole day.',
       'There is something in the fridge. Probably.',
       'Fuel. Quickly. I have things on.',
       'Breakfast at this hour is still breakfast.',
+      'A proper meal, at the table, like adults.',
     ],
     habit: [
       'It is about food time, I think.',
       'I eat when the kitchen reminds me.',
       'Eating at my desk. It counts.',
       'Everyone else ate hours ago. Typical.',
+      'Dinner at the agreed time. As minuted.',
     ],
   },
   wash: {
@@ -108,18 +114,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'Right, this has gone far enough.',
       'Nobody does business smelling like this.',
       'I will not be seen like this tonight.',
+      'Hygiene is respect. Shower, now.',
     ],
     low: [
       'A shower would set me up nicely.',
       'I will wash. It is on the list somewhere.',
       'Clean is quick and quick is cheap.',
       'Washing now so the evening is mine.',
+      'Washing before anyone can comment.',
     ],
     habit: [
       'Hot water is one of the good things.',
       'Water, eventually, for everyone.',
       'Ten minutes to look like I am coping.',
       'The bathroom is free for once.',
+      'Shower first. Then I inspect the bathroom.',
     ],
   },
   tidy: {
@@ -128,18 +137,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'Fine. I will move it. It was mine anyway.',
       'I am not paying rent to look at that.',
       'That has been there since last night. Enough.',
+      'Who left this? Do not answer. I know.',
     ],
     low: [
       'The place is turning. I can feel it.',
       'This pile is becoming a feature.',
       'A grim flat costs you later. Sorting it.',
       'I cannot settle with that in the corner.',
+      'This flat will not run itself. I will.',
     ],
     habit: [
       'Tidying because I am up anyway.',
       'Putting one thing away. One.',
       'Clean flat, clear head, more earned.',
       'Nobody is watching. Good. I will tidy.',
+      'A tidy flat is a respectful flat.',
     ],
   },
   work: {
@@ -148,12 +160,14 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'Earning something before it is all gone.',
       'There is money in this hour. Taking it.',
       'Working nights suits me. Always has.',
+      'Someone has to keep this place solvent.',
     ],
     habit: [
       'Doing my bit. Quietly.',
       'Work, then. I will find my notes.',
       'Every hour not earning is an hour lost.',
       'Starting late. Finishing later.',
+      'Working. Leading by example, as usual.',
     ],
   },
   fun: {
@@ -162,18 +176,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'If I do one more chore I will scream.',
       'Even I have to stop. Briefly.',
       'The flat has gone strange. Sitting down.',
+      'Five minutes off. I have earned them.',
     ],
     low: [
       'Something that is not the washing up.',
       'I have earned this. Loosely.',
       'A short break. Then straight back.',
       'This is my part of the day.',
+      'A break. Scheduled. On the rota.',
     ],
     habit: [
       'Doing nothing, properly, on purpose.',
       'This is my hobby. Being here.',
       'Resting on schedule. It is strategy.',
       'The good hours are the late ones.',
+      'Doing nothing, on purpose, with a timetable.',
     ],
   },
   social: {
@@ -182,18 +199,21 @@ export const REASONS: Readonly<Record<GoalId, GoalReasons>> = {
       'There is a conversation happening. Joining it.',
       'Worth knowing who is about.',
       'A flat with people in it. Rare. Staying.',
+      'Somebody is here. Good. I have an agenda.',
     ],
     low: [
       'I have started talking to the kettle.',
       'I need somebody to witness this.',
       'Quiet flats make me uneasy. Finding someone.',
       'Too quiet. Someone must be awake.',
+      'I need someone to agree with me.',
     ],
     habit: [
       'Sitting where the people are.',
       'Being around. That is the whole plan.',
       'Checking in. Briefly. Then on.',
       'This is when the flat gets interesting.',
+      'Checking on the household. Informally.',
     ],
   },
 };

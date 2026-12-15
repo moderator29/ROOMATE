@@ -134,9 +134,9 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   toilet: [seat(0.42, { dv: 0.05 })],
   sofa: [
     /* Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. */
-    seat(0.66, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
+    seat(0.52, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
     /* A nap runs along it, head on one arm. */
-    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.66, facing: 270, clip: 'lie' },
+    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.52, facing: 270, clip: 'lie' },
   ],
   banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
   'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],

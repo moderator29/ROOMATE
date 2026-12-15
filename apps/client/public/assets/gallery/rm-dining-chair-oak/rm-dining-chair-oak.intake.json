@@ -1,0 +1,79 @@
+{
+  "name": "rm-dining-chair-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-dining-chair-oak/rm-dining-chair-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-dining-chair-oak (Meshy text-to-3d, our prompt)",
+    "credit": null
+  },
+  "sourceTriangles": 2084,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2084,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 120364,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-chair-oak/rm-dining-chair-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 49708,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-chair-oak/rm-dining-chair-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 18792,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-chair-oak/rm-dining-chair-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 188864,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

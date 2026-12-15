@@ -19,6 +19,7 @@ import {
   type MessId,
 } from '@roomate/content';
 import { HouseScene } from '../scene/HouseScene.tsx';
+import { useGameStore } from '../game/store.ts';
 import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
 import { CatRig } from '../scene/CatRig.tsx';
 import { restFrameFor } from '@roomate/sim';
@@ -49,6 +50,36 @@ function Standing({
       build={build}
     />
   );
+}
+
+/**
+ * Dev only: `guest=x,z` stands a second raccoon there, a flatmate in the
+ * household's list, so whatever reacts to flatmates (a door opening as one
+ * walks up) can be filmed beside the player's own spot.
+ */
+function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.Element {
+  useEffect(() => {
+    const before = useGameStore.getState().agents;
+    useGameStore.setState({
+      agents: [
+        {
+          id: 'billpayer',
+          x,
+          z,
+          facing: 0,
+          speed: 0,
+          anim: null,
+          rest: null,
+          gesture: null,
+          objectId: null,
+          verb: null,
+          goal: null,
+        },
+      ],
+    });
+    return () => useGameStore.setState({ agents: before });
+  }, [x, z]);
+  return <Standing characterId="billpayer" x={x} z={z} />;
 }
 
 /**
@@ -222,12 +253,23 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const resting = (interior?.objects ?? FLAT_3B.objects).find(
     (one) => one.id === query.get('rest'),
   );
+  /* `at=x,z` stands him on that spot: by a doorway, to film the door opening for him. */
+  const at = (query.get('at') ?? '').split(',').map(Number);
+  const standing = at.length === 2 && at.every(Number.isFinite) ? at : undefined;
+  const guestAt = (query.get('guest') ?? '').split(',').map(Number);
+  const guest = guestAt.length === 2 && guestAt.every(Number.isFinite) ? guestAt : undefined;
+  if (standing !== undefined) {
+    motion.current.x = standing[0] ?? 0;
+    motion.current.z = standing[1] ?? 0;
+  }
   const aim: readonly [number, number, number] =
-    resting !== undefined
-      ? [resting.x, 0, resting.z]
-      : interior === undefined
-        ? [5.2, 0, 2.6]
-        : [interior.width / 2, 0, interior.depth / 2];
+    standing !== undefined
+      ? [standing[0] ?? 0, 0, standing[1] ?? 0]
+      : resting !== undefined
+        ? [resting.x, 0, resting.z]
+        : interior === undefined
+          ? [5.2, 0, 2.6]
+          : [interior.width / 2, 0, interior.depth / 2];
   if (query.has('ghost')) {
     motion.current.x = aim[0];
     motion.current.z = aim[2];
@@ -243,6 +285,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
       >
         <CostMeter />
         <RestDriver query={query} motion={motion} />
+        {guest === undefined ? null : <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} />}
         {query.has('ghost') ? <Ghosts characterId={characterId} at={aim} /> : null}
         {query.has('cats') ? <CatLineUp /> : null}
         {query.has('builds') ? (

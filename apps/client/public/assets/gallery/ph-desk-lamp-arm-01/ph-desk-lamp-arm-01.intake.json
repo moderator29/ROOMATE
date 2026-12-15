@@ -1,0 +1,79 @@
+{
+  "name": "ph-desk-lamp-arm-01",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "author": "Yann Kervran, Kuutti Siitonen",
+    "title": "Desk Lamp Arm 01",
+    "credit": null
+  },
+  "sourceTriangles": 24102,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1161,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 133016,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48464,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 117,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 18296,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 199776,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

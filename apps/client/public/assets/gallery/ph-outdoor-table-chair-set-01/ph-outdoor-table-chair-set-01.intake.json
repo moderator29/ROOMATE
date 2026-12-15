@@ -1,0 +1,79 @@
+{
+  "name": "ph-outdoor-table-chair-set-01",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+    "author": "James Ray Cock",
+    "title": "Outdoor Table Chair Set 01",
+    "credit": null
+  },
+  "sourceTriangles": 9828,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4847,
+        "materials": 2,
+        "meshes": 3,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 349456,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 3,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 144784,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 472,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 52980,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 547220,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

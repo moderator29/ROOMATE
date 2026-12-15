@@ -437,7 +437,8 @@ describe('a walk to a random seat', () => {
       satIn += 1;
     }
     expect(satIn).toBeGreaterThanOrEqual(3);
-  });
+    // Every interior, five seeds each: about 2.5 s alone, past 5 s on a loaded machine.
+  }, 20_000);
 
   it('IN EACH NEW HOME: the roof terrace and the pool deck', () => {
     const terrace = home('roof-terrace', 12, 9, ROOF_TERRACE);

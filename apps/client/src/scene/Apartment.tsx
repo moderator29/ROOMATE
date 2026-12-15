@@ -28,6 +28,7 @@ import {
   type InteriorRoomDef,
   type WallDef,
   type WallFinish,
+  CUT_SECTION,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { interiorSwap } from './props/swap.ts';
@@ -37,6 +38,7 @@ import { box, decal, placeParts, type Part, type PlacedPart } from './props/shap
 import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
 import { useCameraLevel } from './cameraView.ts';
+import { AutoDoors } from './AutoDoors.tsx';
 
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
@@ -542,10 +544,12 @@ function plainWall(run: WallRun, finish: WallFinish): Part[] {
 /** One wall run, in its own space: length on X, height on Y. */
 function wallParts(run: WallRun, finish: WallFinish): Part[] {
   const { length: l, thickness: t, height: h } = run;
-  // A cut wall is a plain pale lip, like a skirting at the edge of the floor.
+  // A cut wall is drawn in section: a darker body under a dark cap.
   if (h <= CUT_HEIGHT + 0.001) {
+    const cap = CUT_SECTION.capHeight;
     return [
-      box(PALETTE.trimWhite, [0, h / 2, 0], [l, h, t]),
+      box(CUT_SECTION.body, [0, (h - cap) / 2, 0], [l, h - cap, t]),
+      box(CUT_SECTION.cap, [0, h - cap / 2, 0], [l + 0.004, cap, t + 0.004]),
       // A thin shadow line down the outer face, so the lip has an edge
       // without turning into a dark plank when seen from above.
       box(FLOOR.slabEdge, [0, 0.02, t / 2 + 0.004], [l, 0.04, 0.008]),
@@ -802,6 +806,15 @@ export function Apartment({
       <Scenery objects={props} structure={structure} swap={swap} />
       {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
       <KitLife objects={objects} />
+      {focusRef === undefined ? null : (
+        <AutoDoors
+          walls={walls}
+          cut={cutIds}
+          objects={apartment.objects}
+          doorHead={heights.doorHead}
+          focusRef={focusRef}
+        />
+      )}
     </>
   );
 }

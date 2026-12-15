@@ -8,6 +8,6 @@ ROOMATE-owned. The textures it wears are CC0 1.0; no credit is required.
 
 ## Sources
 
-- Geometry: written in code by EBEN STUDIO for ROOMATE, `tools/props/kit/flat-rooms.ts`.
+- Geometry: written in code by EBEN STUDIO for ROOMATE, `tools/props/kit/index.ts`.
 
 For review in the Asset Gallery only. Not in the game until the main coordinator approves it.

@@ -5,7 +5,7 @@
  * product sizes; brushed steel, oak, warm white ceramic and matte black.
  */
 
-import { barHandle, bottle, bowl } from './forms.ts';
+import { barHandle, bottle } from './forms.ts';
 import { filleted, lathe, panel, place, puck, slab, sweep, type Part, type Vec3 } from '../mesh.ts';
 import { fronts, recipe, REG } from './recipe.ts';
 import type { KitRecipe } from './types.ts';
@@ -365,75 +365,6 @@ const choppingBoard = k(
   },
 );
 
-const utensilCrock = k(
-  'kit/kitchen/utensil-crock',
-  'Utensil crock with spoons, a whisk and a spatula',
-  'prop-small',
-  'surface',
-  'By the hob',
-  () => {
-    const crock = lathe(
-      [
-        [0, 0],
-        [0.058, 0],
-        [0.062, 0.01],
-        [0.062, 0.15],
-        [0.058, 0.155],
-        [0.054, 0.15],
-        [0.054, 0.012],
-        [0, 0.012],
-      ],
-      24,
-      'p:terracotta',
-    );
-    const tools: Part[] = [];
-    const lean: [number, number, number][] = [
-      [0.02, 0.01, 8],
-      [-0.025, 0.015, -10],
-      [0.01, -0.025, 4],
-      [-0.01, 0.02, -4],
-    ];
-    lean.forEach(([x, z, tilt], i) => {
-      const top: Vec3 = [x * 3, 0.32, z * 3];
-      tools.push(sweep([[x, 0.02, z], top], 0.006, i === 3 ? 'p:matte-black' : 'p:wood-light', 8));
-      if (i < 2)
-        tools.push(
-          place(
-            slab([0.045, 0.06, 0.008], 0.004, 'p:wood-light', 1),
-            [top[0], 0.34, top[2]],
-            [0, 0, tilt],
-          ),
-        );
-      if (i === 2)
-        tools.push(
-          place(
-            lathe(
-              [
-                [0, 0],
-                [0.022, 0.02],
-                [0.026, 0.05],
-                [0.015, 0.08],
-                [0, 0.085],
-              ],
-              10,
-              'p:brushed-steel',
-            ),
-            [top[0], 0.3, top[2]],
-          ),
-        );
-      if (i === 3)
-        tools.push(
-          place(
-            slab([0.06, 0.07, 0.004], 0.006, 'p:matte-black', 1),
-            [top[0], 0.35, top[2]],
-            [0, 0, tilt],
-          ),
-        );
-    });
-    return [crock, ...tools];
-  },
-);
-
 const spiceRack = k(
   'kit/kitchen/spice-rack',
   'Wall spice rack, oak, with jars',
@@ -496,20 +427,6 @@ const spiceRack = k(
       place(slab([0.4, 0.34, 0.012], 0.004, 's:oak', 1, 'x'), [0, 0.16, -0.05]),
     ];
   },
-);
-
-const oilBottles = k(
-  'kit/kitchen/oil-bottles',
-  'Oil and vinegar bottles',
-  'prop-small',
-  'surface',
-  'By the hob, an oil ring under them',
-  () => [
-    ...bottle(0.032, 0.28, 'p:ochre', 'p:matte-black', { neck: 0.012, capHeight: 0.03 }),
-    ...bottle(0.028, 0.24, 'p:wood-dark', 'p:brushed-steel', { neck: 0.011, capHeight: 0.025 }).map(
-      (part) => place(part, [0.075, 0, 0.02]),
-    ),
-  ],
 );
 
 const pan = k(
@@ -697,31 +614,6 @@ const dishRack = k(
     out.push(...mug('p:cream').map((part) => place(part, [0.03, 0.11, 0.07], [180, -40, 0])));
     return out;
   },
-);
-
-const sinkDishes = k(
-  'kit/kitchen/sink-dishes',
-  'Dirty dishes for the sink',
-  'prop-small',
-  'surface',
-  'In the sink; the sim picks how many from the mess level',
-  () => [
-    ...[0, 1, 2].map((i) => place(plate(0.12, 'p:porcelain'), [0, i * 0.013, 0], [3 * i, 0, 4])),
-    place(bowl(0.08, 0.06, 0.004, 'p:sage'), [0.1, 0.03, 0.06], [12, 0, 0]),
-    ...mug('p:terracotta').map((part) => place(part, [-0.1, 0.04, 0.07], [0, 50, 70])),
-    place(
-      sweep(
-        [
-          [0.05, 0.05, -0.05],
-          [0.2, 0.06, 0],
-        ],
-        0.003,
-        'p:brushed-steel',
-        6,
-      ),
-      [0, 0, 0],
-    ),
-  ],
 );
 
 const spongeSoap = k(
@@ -1014,13 +906,10 @@ export const FLAT_KITCHEN: readonly KitRecipe[] = [
   coffeeMachine,
   knifeBlock,
   choppingBoard,
-  utensilCrock,
   spiceRack,
-  oilBottles,
   pan,
   pot,
   dishRack,
-  sinkDishes,
   spongeSoap,
   breadBin,
   pedalBin,

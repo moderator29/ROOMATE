@@ -1,7 +1,7 @@
 {
-  "bytes": 183928,
-  "triangles": 464,
-  "vertices": 372,
+  "bytes": 212892,
+  "triangles": 1568,
+  "vertices": 1070,
   "meshes": 1,
   "nodes": 1,
   "materials": ["kit-palette", "linen-cream"],
@@ -37,9 +37,9 @@
     }
   ],
   "textureBytes": 166476,
-  "sizeMetres": [1.2, 0.673, 0.082],
-  "min": [-0.6, 0, -0.041],
-  "max": [0.6, 0.673, 0.041],
+  "sizeMetres": [1.244, 0.785, 0.07],
+  "min": [-0.622, 0, -0.035],
+  "max": [0.622, 0.785, 0.035],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

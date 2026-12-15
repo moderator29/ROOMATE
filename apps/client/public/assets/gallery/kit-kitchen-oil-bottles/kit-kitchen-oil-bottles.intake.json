@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-oil-bottles",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-oil-bottles/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Oil and vinegar bottles, glass",
+    "credit": null
+  },
+  "sourceTriangles": 2256,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1162,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 76464,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 488,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 28264,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 118,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 12376,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.lod2.glb"
+    }
+  ],
+  "totalBytes": 117104,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "kit-luxe-sofa-curved",
+  "pieces": [
+    {
+      "site": "Sketchfab",
+      "url": "https://sketchfab.com/3d-models/5c123f31ae894d5db5b82a546998b92a",
+      "title": "Sofa from MRS Collection by Roman Plyus",
+      "creator": "sdsketch",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"Sofa from MRS Collection by Roman Plyus\" (https://sketchfab.com/3d-models/5c123f31ae894d5db5b82a546998b92a) by sdsketch (https://sketchfab.com/sdsketch), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+    }
+  ],
+  "ownParts": false,
+  "triangles": 49280,
+  "size": [2.928, 0.74, 1.327]
+}

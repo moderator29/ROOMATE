@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-rattan-sofa",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/e8ffe7c914b24d3488cd1636902d72dd",
+    "author": "sixonetwo",
+    "title": "Woven outdoor sofa with cushions",
+    "credit": "\"Outdoor Couch Scan MEDPOLY\" (https://sketchfab.com/3d-models/e8ffe7c914b24d3488cd1636902d72dd) by sixonetwo (https://sketchfab.com/evan4129), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 18288,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4868,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 224652,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1976,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 182048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 498,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 54816,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.lod2.glb"
+    }
+  ],
+  "totalBytes": 461516,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

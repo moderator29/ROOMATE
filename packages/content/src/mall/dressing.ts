@@ -85,7 +85,8 @@ function ferns(): MallPlacement[] {
 function galleryPlants(): MallPlacement[] {
   return MALL_GALLERY_PLANTERS.flatMap((p) => {
     const y = mallLevelY(p.level) + MALL_GALLERY_PLANTER.height - 0.05;
-    return [at(p.x - 0.55, y, p.z, p.x, 1.3), at(p.x + 0.55, y, p.z, p.z, 1.3)];
+    /* Four plants shoulder to shoulder, each turned its own way, so the box reads full. */
+    return [-0.85, -0.3, 0.3, 0.85].map((du, i) => at(p.x + du, y, p.z, p.x + i * 1.9, 1.7));
   });
 }
 

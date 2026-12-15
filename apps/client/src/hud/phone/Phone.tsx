@@ -29,7 +29,7 @@ import {
   UserPlus,
   CalendarDays,
   Car,
-  Coins,
+  PiggyBank,
   Hammer,
   Map as MapIcon,
   MessageSquare,
@@ -98,7 +98,7 @@ const APPS: readonly AppDef[] = [
     id: 'wallet',
     tint: 'var(--c-earned)',
     label: t('phone.app.wallet'),
-    icon: <Coins {...ICON} aria-hidden />,
+    icon: <PiggyBank {...ICON} aria-hidden />,
     target: { app: 'wallet' },
   },
   {
@@ -254,9 +254,11 @@ export function Phone(): React.JSX.Element | null {
       >
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
-          <span className={styles.statusCoins}>
-            <Coins size={14} strokeWidth={2} aria-hidden />
-            {formatCoins(balance)}
+          {/* The flat's Jar, never the player's own coins (those are the
+              HUD's crown coin): the piggy bank and the word, every time. */}
+          <span className={styles.statusCoins} data-testid="phone-status-jar">
+            <PiggyBank size={14} strokeWidth={2} aria-hidden />
+            {t('phone.status.jar', { amount: formatCoins(balance) })}
           </span>
         </div>
 

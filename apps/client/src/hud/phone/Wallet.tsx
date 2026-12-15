@@ -11,7 +11,7 @@
  * here computes a price, and nothing here decides a balance.
  */
 
-import { ArrowUpRight, Coins } from '../../ui/icons/index.ts';
+import { ArrowUpRight, PiggyBank } from '../../ui/icons/index.ts';
 import { formatCoins, t } from '@roomate/content';
 import { useGameStore } from '../../game/store.ts';
 import styles from './phone.module.css';
@@ -35,7 +35,7 @@ export function Wallet({ onOpenJar }: WalletProps): React.JSX.Element {
     <div className={styles.wallet} data-testid="phone-wallet">
       <p className={styles.balanceLabel}>{t('phone.wallet.balance')}</p>
       <p className={styles.balance} data-testid="phone-balance">
-        <Coins size={18} strokeWidth={2} aria-hidden />
+        <PiggyBank size={18} strokeWidth={2} aria-hidden />
         {formatCoins(balance)}
       </p>
       <p className={styles.rent} data-rent={days <= 1 ? 'soon' : undefined}>

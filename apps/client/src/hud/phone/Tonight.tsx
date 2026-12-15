@@ -66,6 +66,10 @@ export function Tonight(): React.JSX.Element | null {
   const [requestId] = useState(
     () => `phone-${String(clock.day)}-${String(Math.floor(clock.minuteOfDay))}`,
   );
+  /* Coins never move on one tap: the price is asked, then confirmed. */
+  const [confirming, setConfirming] = useState(false);
+  /* A retry is a new request, so the box office does not read it as a repeat. */
+  const [attempt, setAttempt] = useState(0);
 
   const seed = programmeSeed(flatCode);
   const night = useMemo(() => pickNight(clock.day, seed), [clock.day, seed]);
@@ -110,7 +114,33 @@ export function Tonight(): React.JSX.Element | null {
             <Ticket size={18} strokeWidth={2} aria-hidden />
             {t('phone.tonight.held')}
           </span>
-        ) : answer?.kind !== 'refused' ? (
+        ) : confirming && !asking ? (
+          <span className={styles.confirm} data-testid="phone-tonight-confirm">
+            <button
+              type="button"
+              className={styles.cancel}
+              onClick={() => {
+                tap();
+                setConfirming(false);
+              }}
+              data-testid="phone-tonight-cancel"
+            >
+              {t('phone.tonight.cancel')}
+            </button>
+            <button
+              type="button"
+              className={styles.buy}
+              onClick={() => {
+                tap();
+                setConfirming(false);
+                buy(event, clock, `${requestId}-${event.id}-${String(attempt)}`);
+              }}
+              data-testid="phone-tonight-pay"
+            >
+              {t('phone.tonight.pay', { amount: formatCoins(event.entry.priceMinor) })}
+            </button>
+          </span>
+        ) : answer?.kind === 'refused' ? null : (
           <button
             type="button"
             className={styles.buy}
@@ -118,23 +148,35 @@ export function Tonight(): React.JSX.Element | null {
             data-testid="phone-tonight-buy"
             onClick={() => {
               tap();
-              buy(event, clock, `${requestId}-${event.id}`);
+              setConfirming(true);
             }}
           >
             {asking
               ? t('phone.tonight.buying')
               : t('phone.tonight.buy', { amount: formatCoins(event.entry.priceMinor) })}
           </button>
-        ) : null}
+        )}
       </div>
       {ticket !== undefined ? (
         <p className={styles.note} data-testid="phone-tonight-paid">
           {t('phone.tonight.paid', { amount: formatCoins(ticket.paidMinor) })}
         </p>
-      ) : answer?.kind === 'refused' ? (
-        <p className={styles.refusal} role="status" data-testid="phone-tonight-refused">
-          {answer.reason}
-        </p>
+      ) : answer?.kind === 'refused' && !confirming ? (
+        <div className={styles.refusal} role="status" data-testid="phone-tonight-refused">
+          <p>{answer.reason}</p>
+          <button
+            type="button"
+            className={styles.retry}
+            onClick={() => {
+              tap();
+              setAttempt((n) => n + 1);
+              setConfirming(true);
+            }}
+            data-testid="phone-tonight-retry"
+          >
+            {t('phone.tonight.retry')}
+          </button>
+        </div>
       ) : null}
     </section>
   );

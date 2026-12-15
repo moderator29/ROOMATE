@@ -257,9 +257,9 @@ Owner: Systems (one of the three agents). Branch: `systems`. Queue: `docs/handov
      listed district (the three showcase homes), so the Go sheet offers them;
    - one `pool`, `lounger`, `parasol` builder (Lane 27's); Lane 2's copies removed;
    - hotel desk and bar intents beside the counter, door and bar intents, all zod-checked, no price on the wire.
-   - [!] `tools/guards/identity.test.ts` "buttons outside the family": 61 against a cap of 36. The extra 25 come
-     from integration screens that never ran under the guard (Lane 4 phone, Lane 6 help and admin, Lane 1 booking
-     desk, Lane 18 jump, Lane 7 device panel). Needs Screens' sweep or the coordinator's ruling on the cap.
+   - [x] (Screens, 29 of 36 with `own`) `tools/guards/identity.test.ts` "buttons outside the family": 61 against a cap of 36. The extra 25 come
+         from integration screens that never ran under the guard (Lane 4 phone, Lane 6 help and admin, Lane 1 booking
+         desk, Lane 18 jump, Lane 7 device panel). Needs Screens' sweep or the coordinator's ruling on the cap.
    - [!] `scene/duvet.test.ts` red as on integration (World).
 3. [ ] Merge `lane29-sound` under Lane 16's rulings.
 4. [ ] `cloud-a/lane14-rail`: the ticket machine (P2).
@@ -409,6 +409,8 @@ Takes Lanes 4, 5, 8, L15, 25, 35, 36, 39 and Lane 24's sheet (`docs/handover/202
    - [x] Weather in the ClockPill: the clock's icon is the hour and the sky (`hud/skyIcon.ts`, from `weatherOnDay`), shown at every size; the label reads "Afternoon · Rain". The bright weather is named "Clear".
    - [ ] For World: the flat at 22:30 is lit like the afternoon (`night-*.jpg`); the room does not take the hour.
 2. [ ] Lane 4: phone.spec and streak.spec at four sizes; shots through `jpegShot` (1280 wide at most).
+   - [x] The phone key crashed the phone ("Rendered more hooks"): a hook sat after an early return in `Phone.tsx`. Fixed.
+         2b. [x] Identity guard: buttons outside the family 67 to 29 (cap 36, not raised). 38 buttons in 20 classes (phone, Nosy, Tonight, help, admin, booking desk, seat map, jump, device panel, status chip, pause cards) compose the new state-only member `own`: the family's focus ring, press and disabled face on their own skin. Lucide guard green.
 3. [ ] Lane 8: story and hud-layout e2e at four sizes; title, decision, offer, finding and walk shots; place label at 780x360.
 4. [ ] Lane 35: re-spin at 844/780, cast names, icons through `shell/icons.ts`, home hotbar 44 px at 780x360.
 5. [ ] Lane 36: ItemThumb on Shop, Bag, Larder, Work; ScreenSheet on every life screen.

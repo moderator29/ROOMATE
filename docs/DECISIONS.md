@@ -3247,3 +3247,7 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
   6. **Podium park (DISTRICTS):** a pool deck over amphitheatre steps, winding paths, dense planting and fire pits, ringed by offices (03).
   7. **Interiors (WORLD):** apartments to refs 07, 14 and 15: warm minimal, oak, concrete, cream textiles, big garden windows, pendant lights.
 - **A seventh agent, DISTRICTS**, builds atlas items 3 to 6. It reuses the existing coast, sea, rail and transit code. Systems' lane14-rail stays the rail rules; the look of the rail belongs to DISTRICTS.
+
+## 15 December 2026: Screens, the identity guard
+
+- **`own`: the family's states on a button's own skin.** What: a state-only member in `ui/family.module.css` (focus ring, press scale, disabled face, motion; nothing visual at rest). 38 buttons in 20 classes that wear a skin of their own (the phone's, seats on a seat map, pause cards, the jump keys) compose it, which brings "buttons outside the family" from 67 to 29 under a cap of 36 that was not raised. Why: composing the full `control` look and cancelling it with local values loses in dev, because Vite inlines a copy of every composed family rule into each composing sheet, so which rule wins depends on load order. A member with no visual properties cannot repaint anything. Moving one of these onto a full member (control, row, chip) is a look change for its screen, done with shots.

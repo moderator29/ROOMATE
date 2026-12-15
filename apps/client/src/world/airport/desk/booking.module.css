@@ -56,15 +56,11 @@
 }
 
 .flight {
-  composes: row from '../../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  font-weight: inherit;
+  composes: own from '../../../ui/family.module.css';
 }
 
 .seatRow {
-  composes: row from '../../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  font-weight: inherit;
+  composes: own from '../../../ui/family.module.css';
 }
 
 .flight,

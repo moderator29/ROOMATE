@@ -3196,3 +3196,19 @@ The founder's words: "stop all other session … push all works to working branc
 - **The sky backdrop is three approved Poly Haven panoramas** (wide-street-01 by day, the-sky-is-on-fire at golden hour, rooftop-night at dusk), cut to 2k WebP (78 to 125 KB), fetched when the street opens, never on first load (`city/CitySky.tsx`). The light stays OutdoorLight's and SkyLight's.
 - **Street haze halved** (`HEIGHT_FOG.density` 0.0035 to 0.0017, a lighting-file change kept to one number). At the old density a tower two blocks away was a grey ghost; the references have clear air with haze only on the far skyline.
 - **The dev-only street camera aims a little above the horizon** (`render/StreetLevelView.tsx`, look height 1.1 to 3.4 m), as the founder's own frames do. A player never reaches this camera; it is the proof vantage.
+
+## 15 December 2026, 02:00 UTC: the homes from outside, a sixth agent HOMES (main coordinator)
+
+- The founder sent two references for how the roommates' homes and apartments look from outside (`docs/refs/chat-prompts/2026-12-15-homes-outside-and-airport.md`): a modern duplex row and a leafy suburban street. He asked for a third look made from the best of both.
+- **The third look, ruled: "Leafy Modern".**
+  - The architecture comes from the duplex row: cream timber-clad upper boxes over dark stone or brick ground floors, black-framed big windows, glass balconies, flat roofs with a thin dark parapet.
+  - The street comes from the suburb: mature trees in full leaf with dappled shade, grass verges, pavements with stone kerbs, clipped hedges, driveways with cars, street signs, lamps and a few poles.
+  - Variety along the street: some houses get pitched-roof cousins in the same cladding, and colour accents (a timber door, a warm render) stop it reading as a copy-paste row.
+  - Apartment blocks use the same palette at four to eight storeys, with balconies.
+- **A sixth agent, HOMES**, owns the residential streets and home and apartment exteriors, plus how people go up and down inside homes.
+  - Every home with more than one floor gets a stair.
+  - Apartment blocks over three storeys get a lift.
+  - No house gets a lift unless its design calls for one (the Boss's duplex may).
+- World keeps interiors: complete clean walls, a door on every doorway, rooms that flow.
+- City keeps downtown.
+- Mall keeps the mall.

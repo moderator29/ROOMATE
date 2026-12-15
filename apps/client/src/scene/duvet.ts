@@ -61,7 +61,7 @@ const GROW = 4;
 /** Within this many cells of a point the cloth keeps its full height over it. */
 const HOLD = 1.5;
 /** Cells over which the sides and foot fall into the tuck: a slope, not a cliff. */
-const FALL = 5;
+const FALL = 9;
 
 /**
  * Start a grid from the first read of the body. Its extent is fixed here;
@@ -73,8 +73,8 @@ export interface DrapeBed {
   readonly across?: number | undefined;
 }
 
-/** How far the duvet may lip over a bed's edge. */
-const LIP = 0.03;
+/** How far the duvet may lip over a bed's edge: inside any side rail, so no rail runs through it. */
+const LIP = 0.004;
 /** Over a bed's edge, how far the duvet hangs down its side. */
 const HANG = 0.13;
 
@@ -218,6 +218,8 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
   }
   /* The sides and the foot fall into the mattress and tuck under it. */
   for (let r = 0; r < nz; r++) {
+    /* Under the turned edge he is drawn, so there it may not go through him. */
+    const drawn = squashAt(grid, t, r) > 0.99;
     for (let i = 0; i < nx; i++) {
       const fromSide = Math.min(i, nx - 1 - i);
       const fromFoot = r;
@@ -226,9 +228,13 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
       const k = r * nx + i;
       const e = edge / FALL;
       const keep = e * e * (3 - 2 * e);
-      /* Never down through him: where he is near the edge it hangs from there.
-         Where he is not, nothing holds it up and it tucks under the mattress. */
-      const under = him[k] ?? 0;
+      /*
+       * Under the turned edge, never down through him: where he is near the
+       * edge it hangs from there. Below it he is not drawn, and where he is
+       * not, nothing holds it up: it rounds over and tucks under the
+       * mattress, never a wall of cloth standing at the bed's edge.
+       */
+      const under = drawn ? (him[k] ?? 0) : 0;
       const tucked = (h[k] ?? 0) * keep - TUCK * (1 - keep);
       h[k] = under > 0 ? Math.max(tucked, under) : tucked;
     }
@@ -253,7 +259,7 @@ export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
   const colours = new Float32Array(rows * cols * 3);
   const duvet = new Color(t.colour);
   const sheet = new Color(t.sheetColour);
-  const out = 0.012;
+  const out = 0.006;
   for (let r = 0; r < rows; r++) {
     const skirtRow = r === 0;
     const last = r === rows - 1;

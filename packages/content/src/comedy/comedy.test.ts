@@ -60,7 +60,7 @@ describe('comedy content', () => {
   it('keeps every joke line short, plain and free of figures', () => {
     expect(lines.length).toBeGreaterThan(100);
     for (const line of lines) {
-      expect(line, line).not.toMatch(/[0-9{}$£€¥%]/);
+      expect(line, line).not.toMatch(/[0-9{}$\u00a3\u20ac\u00a5%]/u);
       expect(words(line), line).toBeLessThanOrEqual(12);
       expect(line.trim(), line).not.toBe('');
     }

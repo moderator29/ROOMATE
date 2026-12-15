@@ -80,6 +80,8 @@ export interface PerfStats {
    * outside, and the debug read-out shows it.
    */
   cameraLevel: string;
+  /** Indoors, in debug: the share of the frame that is the room the player is in; -1 outside one. */
+  roomShare: number;
   /** The camera's compass bearing in degrees, as drawn: the stick is read against it. */
   cameraYaw: number;
   /** Which way the local raccoon faces, in radians, 0 towards +Z. */
@@ -148,6 +150,7 @@ export const perfStats: PerfStats = {
   nearestRaccoonM: Infinity,
   nearFadeMin: 1,
   cameraLevel: 'room',
+  roomShare: -1,
   cameraYaw: 45,
   facing: 0,
   driveSpeedMps: 0,

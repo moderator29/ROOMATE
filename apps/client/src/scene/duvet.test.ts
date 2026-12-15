@@ -100,7 +100,7 @@ describe('the draped duvet', () => {
 
   it('stays on the bed, and hangs over its edges', () => {
     const grid = startDrape(body(), HEIGHT, REST.cover, { mattressY: 0, across: 0.5 });
-    expect(grid.half).toBeLessThanOrEqual(0.25 + 0.03 + 1e-6);
+    expect(grid.half).toBeLessThanOrEqual(0.25 + 0.004 + 1e-6);
     const mesh = drapeMesh(grid, REST.cover);
     expect(Math.min(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeLessThan(-0.1);
   });

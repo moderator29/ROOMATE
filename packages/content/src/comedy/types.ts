@@ -48,7 +48,7 @@ export type ComedyMoment =
   | 'bill';
 
 /** The five ways out for the one caught: honest, funny, sneaky, physical, generous. */
-export type CulpritChoice = 'own-it' | 'excuse' | 'blame' | 'bolt' | 'amends';
+export type CulpritChoice = 'own-it' | 'excuse' | 'blame' | 'run' | 'amends';
 /** The five, turned round, for the one wronged or watching. */
 export type VictimChoice = 'confront' | 'film' | 'snitch' | 'join-in' | 'let-go';
 export type ChoiceKind = CulpritChoice | VictimChoice;
@@ -57,7 +57,7 @@ export const CULPRIT_CHOICES: readonly CulpritChoice[] = [
   'own-it',
   'excuse',
   'blame',
-  'bolt',
+  'run',
   'amends',
 ];
 export const VICTIM_CHOICES: readonly VictimChoice[] = [

@@ -179,7 +179,7 @@ const MIDNIGHT_THIEF: BitDef = {
       ),
     ),
     choice(
-      'bolt',
+      'run',
       'Run for it with the sandwich',
       out(
         [
@@ -280,7 +280,7 @@ const LAST_SLICE: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Grab it and run',
       out(
         [
@@ -391,7 +391,7 @@ const MIDNIGHT_CHEF: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Leave the toast and go to bed',
       out([leave('culprit', at.room('bedroom-a'), true), say('owner', 'Unbelievable.')], {
         cleanliness: -6,
@@ -484,7 +484,7 @@ const MISSING_MILK: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Slip away to the bathroom',
       out([leave('culprit', at.room('bathroom'), true)], {
         grudge: { who: 'owner', about: 'culprit' },
@@ -574,7 +574,7 @@ const INVISIBLE_CLEANER: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Remember an urgent errand',
       out([leave('culprit', at.door, true)], { grudge: { who: 'owner', about: 'culprit' } }),
     ),
@@ -658,7 +658,7 @@ const BATHROOM_OCCUPATION: BitDef = {
       out([say('witness', 'It is boiling. I can see the steam.')], { bonds: soured(4, 6) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Lock the door again',
       out([leave('culprit', at.room('bathroom'), true), shout('owner', 'Unbelievable!')], {
         needs: [{ who: 'owner', deltas: { hygiene: -8, sanity: -6 } }],
@@ -738,7 +738,7 @@ const FAKE_CHORE: BitDef = {
       out([say('owner', 'It is your handwriting. And your pen.')], { bonds: soured(6, 8) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Pretend to hear the doorbell',
       out([leave('culprit', at.door, true)], {
         grudge: { who: 'owner', about: 'culprit' },
@@ -822,7 +822,7 @@ const RUBBISH_ARGUMENT: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Walk off mid-sentence',
       out([leave('culprit', at.room('bedroom-a'), true), shout('owner', 'We are not finished!')], {
         grudge: { who: 'owner', about: 'culprit' },
@@ -919,7 +919,7 @@ const INSPECTION: BitDef = {
       ),
     ),
     choice(
-      'bolt',
+      'run',
       'Leave the meeting',
       out([leave('culprit', at.door, true), shout('authority', 'Minutes will be taken!')], {
         grudge: { who: 'authority', about: 'culprit' },
@@ -998,7 +998,7 @@ const THERMOSTAT_WAR: BitDef = {
       out([say('owner', 'The weather does not have paws.')], { bonds: soured(4, 6) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Turn it up and run',
       out(
         [go('culprit', at.room('bedroom-b'), 'run'), place('thermostat-sign', at.room('corridor'))],
@@ -1096,7 +1096,7 @@ const GOSSIP_LEAK: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Change the subject and leave',
       out([say('culprit', 'Anyway. Lovely weather.'), leave('culprit', at.room('kitchen'), true)], {
         grudge: { who: 'owner', about: 'culprit' },
@@ -1179,7 +1179,7 @@ const WRONG_BEDROOM: BitDef = {
       out([say('owner', 'My photo is on the wall.'), sting('trombone')], { bonds: soured(4, 6) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Roll off and crawl away',
       out([fall('culprit'), withPrev(sting('fall')), go('culprit', at.room('corridor'), 'sneak')], {
         needs: [{ who: 'culprit', deltas: { energy: -4 } }],
@@ -1258,7 +1258,7 @@ const REMOTE_IN_FRIDGE: BitDef = {
       out([say('witness', 'It smells of your cheese.')], { bonds: soured(4, 6) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Throw it to them and run',
       out([go('culprit', at.room('corridor'), 'run'), say('owner', 'It is frozen!')], {
         scar: 'remote-on-a-string',
@@ -1339,7 +1339,7 @@ const FAKE_PHONE_CALL: BitDef = {
       out([say('owner', 'He does not have your number.')], { bonds: soured(5, 7) }),
     ),
     choice(
-      'bolt',
+      'run',
       'Keep talking and walk out',
       out([leave('culprit', at.door, true)], { grudge: { who: 'owner', about: 'culprit' } }),
     ),
@@ -1500,7 +1500,7 @@ const MYSTERIOUS_SMELL: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Grab it and run outside',
       out([hide('culprit', 'mystery-sandwich'), leave('culprit', at.door, true)], {
         cleanliness: 4,
@@ -1586,7 +1586,7 @@ const DELIVERY_ARGUMENT: BitDef = {
       }),
     ),
     choice(
-      'bolt',
+      'run',
       'Grab the bag and run',
       out(
         [

@@ -904,7 +904,7 @@ export const COMEDY_CHOICES = [
   'own-it',
   'excuse',
   'blame',
-  'bolt',
+  'run',
   'amends',
   'confront',
   'film',

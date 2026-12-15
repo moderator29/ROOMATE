@@ -28,6 +28,7 @@ import {
   CAMERA_VIEWS,
   CAMERA_ZOOM,
   ROOM_FRAME,
+  INTERIOR_KIT,
   ZOOM_LEVEL,
   ladderIndexOf,
   type CameraLevel,
@@ -38,7 +39,7 @@ import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
-import { perfStats } from '../perf/stats.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
 import {
   cameraOffset,
@@ -58,6 +59,7 @@ import {
 import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
 import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './roomFrame.ts';
 import { useCameraDirector } from './cameraDirector.ts';
+import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
 
@@ -335,13 +337,17 @@ export function CameraRig({
       else
         fit.current +=
           (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
-      framed = clampDistance(
-        framing.distance * easedPush.current * view.distanceScale * fit.current,
-        pitch,
-        t[1],
-        size.height,
-        outdoors ? { fov } : null,
-      );
+      const fitted = framing.distance * easedPush.current * view.distanceScale * fit.current;
+      framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
+      /*
+       * Indoors the lens has to stay high enough to clear the walls, so in a
+       * small room it often cannot come in as far as the fit asks. What the
+       * distance could not give, the lens gives instead: it narrows by the
+       * same share, and the room fills the frame from where the camera is.
+       */
+      if (!outdoors && framed > fitted) {
+        fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (fitted / framed)) * 180) / Math.PI;
+      }
     }
 
     /*
@@ -504,6 +510,11 @@ export function CameraRig({
     perfStats.cameraYaw = easedYaw.current;
     perfStats.cameraDistance = framed;
     perfStats.cameraLevel = cameraView.level;
+    /* The proof that a room shot is the room: how much of the frame it fills. */
+    if (debugEnabled()) {
+      perfStats.roomShare =
+        room === undefined ? -1 : roomShare(camera, room, 0, INTERIOR_KIT.ceiling);
+    }
   });
 
   // The locator rides with the rig rather than with the scene: it is the

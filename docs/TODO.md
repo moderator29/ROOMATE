@@ -80,6 +80,15 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Weather in the flat (B):** sun and hard shadows come through the windows on rain and overcast days (`HouseScene.tsx:272`). The street outside stays dry and the sky stays clear (`StreetScene.tsx:267`).
 - [ ] **Lane H (day recap):** Continue is below the fold at 844x390 (`DayRecap.tsx:281`); pin it and make it gold. The recap is a dark card over a black scrim, and the sim runs on under it.
 - [ ] **Lane H (Ranks):** the Ranks screen says "Season 1" with no season system behind it (`copy.ts:195`). Drop the heading until seasons exist.
+- [ ] **Cooking (B):** the cooker's Cook does nothing (`prepare` is unhandled, `interactions.ts:546-561`). It shows twice (`:547`, `:565`), and `cook-meal` ignores the larder. Eating at the table and the fridge uses no food (`:604-614`, `:887-895`).
+- [ ] **Creator (C + systems):** brand shelves sell undrawn wearables that show as a wooden block (`WornItems.tsx:252`). The picked personality is ignored in play (`localGame.ts:374-375,516`), and the picked build never reaches the rig (`LocalPlayer.tsx:224-231`).
+- [ ] **Number 14 (B):** there is no way up to the roof: the 5th floor has only stairs down and lifts (`building/index.ts:286-310`), the lift plate stops at 5 (`lift.ts:44-67`), and the top floor draws a stair up to nothing (`number-14.ts:120-133`). Third-floor doors read 3A, 3C, 3B (`:258,271,280`). "Two doors, a landing" shows three doors (`city/places.ts:438`).
+- [ ] **Rent by tier (systems, money):** rent is 1,200 in every home; each tier's `weeklyMinor` (`homes/tiers.ts:42`) is never read (`economy/household.ts:85`).
+- [ ] **Lane H (screens):**
+  - Events: two jobs can never be ticked (`EventsScreen.tsx:63-64`), and the week grid ticks the wrong days after week one (`:125`).
+  - Friends lists every roommate, not the flat's cast (`household.ts:44-46`).
+  - Badges un-earn because they read 7-day history (`ProfileScreen.tsx:44,62`), and winning one is silent. Give it a gold earned moment.
+  - No app-level error boundary: a crash leaves a blank page (`App.tsx:152-163`). This is already H's first item.
 
 ## Lane A: THE CITY (`real-world`)
 

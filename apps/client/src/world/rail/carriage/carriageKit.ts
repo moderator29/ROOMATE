@@ -29,7 +29,17 @@ import {
 } from '../../vehicles/build/geo.ts';
 
 export type CarriageSlot =
-  'moquette' | 'plastic' | 'steel' | 'rubber' | 'glass' | 'lit' | 'button' | 'route';
+  | 'moquette'
+  | 'plastic'
+  | 'lining'
+  | 'floor'
+  | 'steel'
+  | 'rubber'
+  | 'glass'
+  | 'lit'
+  | 'button'
+  | 'route'
+  | 'ads';
 
 export type CarriageParts = Map<CarriageSlot, BufferGeometry[]>;
 
@@ -41,8 +51,71 @@ const RAIL_TOP = -RIVERSIDE_CENTRAL.platforms.height;
 const ROOF = RAIL_TOP + T.carHeight;
 /** The lit ceiling inside, and the rails the straps hang from. */
 /* Just under the roof's eaves (`Train.tsx`), so the lining is what a rider sees. */
-export const CEILING_Y = 2.06;
-export const RAIL_Y = 1.92;
+export const CEILING_Y = 2.31;
+export const RAIL_Y = 1.98;
+/**
+ * The cove: the angled lining from the window heads up to the ceiling, where
+ * the ad cards and the route strip hang. Measured from the wall: it leaves
+ * the wall at `COVE.foot` and meets the ceiling `COVE.reach` in from it.
+ */
+export const COVE = { footY: 2.04, foot: 0.06, reach: 0.4 } as const;
+const COVE_RISE = CEILING_Y - COVE.footY;
+const COVE_RUN = COVE.reach - COVE.foot;
+const COVE_LEN = Math.hypot(COVE_RISE, COVE_RUN);
+/** Up the cove, as a share of its rise per metre along it. */
+export const COVE_UP = COVE_RISE / COVE_LEN;
+/** The cove's middle, for one side, and its tilt about the car's length. */
+export function coveMiddle(side: 1 | -1): { y: number; z: number; tilt: number } {
+  return {
+    y: (COVE.footY + CEILING_Y) / 2,
+    z: side * (W - (COVE.foot + COVE.reach) / 2),
+    tilt: side * -Math.atan2(COVE_RUN, COVE_RISE),
+  };
+}
+/** A point just proud of the cove's middle, towards the rider. */
+function onCove(side: 1 | -1, proud: number): { y: number; z: number; tilt: number } {
+  const mid = coveMiddle(side);
+  const run = COVE_RUN / COVE_LEN;
+  return { y: mid.y - run * proud, z: mid.z - side * COVE_UP * proud, tilt: mid.tilt };
+}
+/** The ad cards and the route strip on the cove: size, and the strip's length. */
+export const AD_CARD = { width: 0.62, height: 0.22, pitch: 0.74 } as const;
+export const ROUTE_STRIP = { length: 1.6, height: 0.16 } as const;
+
+/** Every ad card in a car: where along it, which side, and which card. */
+export interface AdCard {
+  readonly x: number;
+  readonly side: 1 | -1;
+  readonly index: number;
+}
+
+/** Where the route strips go: one over the middle of each long bench run. */
+export function routeStripCentres(): readonly number[] {
+  return RAIL_SEAT.benches
+    .filter(([from, to]) => to - from >= 2)
+    .map(([from, to]) => (from + to) / 2);
+}
+
+/** The ad cards, either side of each route strip and along the short runs. */
+export function adCards(count: number): readonly AdCard[] {
+  const out: AdCard[] = [];
+  let n = 0;
+  for (const side of [-1, 1] as const) {
+    for (const [from, to] of RAIL_SEAT.benches) {
+      const mid = (from + to) / 2;
+      const strip = to - from >= 2 ? ROUTE_STRIP.length / 2 + 0.08 : -AD_CARD.pitch / 2;
+      for (const dir of [-1, 1]) {
+        for (let k = 0; ; k += 1) {
+          const x = mid + dir * (strip + AD_CARD.pitch / 2 + k * AD_CARD.pitch);
+          if (x - AD_CARD.width / 2 < from - 0.02 || x + AD_CARD.width / 2 > to + 0.02) break;
+          out.push({ x, side, index: (n * 3 + (side === 1 ? 1 : 0)) % count });
+          n += 1;
+        }
+      }
+    }
+  }
+  return out;
+}
 const RAIL_Z = 0.62;
 /** Door centres along a car, from its middle. */
 export const CARRIAGE_DOOR_X = [-6.2, 0, 6.2] as const;
@@ -143,15 +216,20 @@ function benches(parts: CarriageParts): void {
         );
       }
     }
-    /* The lining below the windows, the cove above them, and the floor's edge. */
+    /* The sill rail below the windows, and the cove above them. */
+    const cove = coveMiddle(side);
     add(
       parts,
       'plastic',
       tint(put(box(T.carLength - 0.4, 0.06, 0.04), { at: [0, 0.97, side * (W - 0.09)] }), c.lining),
+    );
+    add(
+      parts,
+      'lining',
       tint(
-        put(box(T.carLength - 0.4, 0.3, 0.04), {
-          at: [0, 2.16, side * (W - 0.14)],
-          turn: [side * -0.5, 0, 0],
+        put(box(T.carLength - 0.2, COVE_LEN, 0.02), {
+          at: [0, cove.y, cove.z],
+          turn: [cove.tilt, 0, 0],
         }),
         c.lining,
       ),
@@ -164,6 +242,35 @@ function poles(parts: CarriageParts, straps: BufferGeometry[]): void {
   for (const x of CARRIAGE_DOOR_X) {
     for (const z of [-0.42, 0.42]) {
       add(parts, 'steel', rod([x, FLOOR, z], [x, CEILING_Y, z], 0.019, 12));
+      /* A turned flange where the pole meets the floor, and a cap at the ceiling. */
+      add(
+        parts,
+        'steel',
+        put(
+          turned(
+            [
+              [0.05, 0],
+              [0.05, 0.012],
+              [0.026, 0.05],
+              [0.02, 0.06],
+            ],
+            16,
+          ),
+          { at: [x, FLOOR, z], turn: [0, 0, Math.PI / 2] },
+        ),
+        put(
+          turned(
+            [
+              [0.02, -0.06],
+              [0.026, -0.05],
+              [0.046, -0.012],
+              [0.046, 0],
+            ],
+            16,
+          ),
+          { at: [x, CEILING_Y, z], turn: [0, 0, Math.PI / 2] },
+        ),
+      );
     }
   }
   /* A pole in the middle of each long bench bay, from the seat edge to the rail. */
@@ -219,17 +326,28 @@ function ceiling(parts: CarriageParts): void {
   const c = CARRIAGE_COLOURS;
   add(
     parts,
-    'plastic',
+    'lining',
     tint(
-      put(box(T.carLength - 0.3, 0.03, T.carWidth - 0.1), { at: [0, CEILING_Y + 0.02, 0] }),
+      put(box(T.carLength - 0.2, 0.03, T.carWidth - 2 * COVE.reach + 0.04), {
+        at: [0, CEILING_Y + 0.015, 0],
+      }),
       c.lining,
     ),
   );
-  for (const z of [-0.78, 0.78]) {
-    add(parts, 'lit', put(box(T.carLength - 1.2, 0.02, 0.22), { at: [0, CEILING_Y - 0.005, z] }));
+  /* Two runs of diffuser panels, each in a slim steel frame, with gaps. */
+  for (const z of [-0.74, 0.74]) {
+    for (let x = -T.carLength / 2 + 1.1; x < T.carLength / 2 - 1; x += 1.5) {
+      add(parts, 'lit', put(box(1.3, 0.02, 0.3), { at: [x + 0.65, CEILING_Y - 0.012, z] }));
+      add(
+        parts,
+        'steel',
+        put(box(1.36, 0.016, 0.02), { at: [x + 0.65, CEILING_Y - 0.01, z - 0.16] }),
+        put(box(1.36, 0.016, 0.02), { at: [x + 0.65, CEILING_Y - 0.01, z + 0.16] }),
+      );
+    }
   }
   for (let x = -T.carLength / 2 + 2; x < T.carLength / 2 - 1; x += 4) {
-    add(parts, 'plastic', tint(put(box(0.6, 0.012, 0.28), { at: [x, CEILING_Y, 0] }), '#b9bcc0'));
+    add(parts, 'lining', tint(put(box(0.6, 0.012, 0.28), { at: [x, CEILING_Y, 0] }), '#d2d5d9'));
     add(
       parts,
       'plastic',
@@ -250,18 +368,116 @@ function ceiling(parts: CarriageParts): void {
   }
 }
 
-/** The route strip over each window bay: one textured panel per bench run. */
-function routeStrips(parts: CarriageParts): void {
-  for (const side of [-1, 1]) {
-    for (const [from, to] of RAIL_SEAT.benches) {
-      if (to - from < 2) continue;
+/** The route strip over each long bench, and the ad cards either side, on the cove. */
+function coveCards(parts: CarriageParts, adCount: number): void {
+  for (const side of [-1, 1] as const) {
+    const card = onCove(side, 0.012);
+    const back = onCove(side, 0.006);
+    for (const x of routeStripCentres()) {
       add(
         parts,
         'route',
-        put(box(to - from, 0.13, 0.01), {
-          at: [(from + to) / 2, 1.98, side * (W - 0.14)],
-          turn: [side * -0.5, side === 1 ? Math.PI : 0, 0],
+        put(box(ROUTE_STRIP.length, ROUTE_STRIP.height, 0.006), {
+          at: [x, card.y, card.z],
+          turn: [card.tilt, 0, 0],
         }),
+      );
+      add(
+        parts,
+        'rubber',
+        tint(
+          put(box(ROUTE_STRIP.length + 0.04, ROUTE_STRIP.height + 0.04, 0.006), {
+            at: [x, back.y, back.z],
+            turn: [back.tilt, 0, 0],
+          }),
+          '#9da1a6',
+        ),
+      );
+    }
+  }
+  for (const ad of adCards(adCount)) {
+    const card = onCove(ad.side, 0.012);
+    const back = onCove(ad.side, 0.006);
+    add(
+      parts,
+      'ads',
+      put(box(AD_CARD.width, AD_CARD.height, 0.006), {
+        at: [ad.x, card.y, card.z],
+        turn: [card.tilt, 0, 0],
+      }),
+    );
+    /* The frame: a brushed edge round the card. */
+    add(
+      parts,
+      'steel',
+      tint(
+        put(box(AD_CARD.width + 0.04, AD_CARD.height + 0.04, 0.006), {
+          at: [ad.x, back.y, back.z],
+          turn: [back.tilt, 0, 0],
+        }),
+        '#c4c8cc',
+      ),
+    );
+  }
+}
+
+/** The floor, one piece per car, painted in `carriageTextures.ts`. */
+function floor(parts: CarriageParts): void {
+  add(
+    parts,
+    'floor',
+    put(box(T.carLength - 0.2, 0.006, T.carWidth - 0.1), { at: [0, FLOOR + 0.004, 0] }),
+  );
+}
+
+/**
+ * The rubber round every window from inside, and the rubber nosing up each
+ * doorway's edges.
+ */
+function seals(parts: CarriageParts): void {
+  const c = CARRIAGE_COLOURS;
+  const sill = FLOOR + 0.95;
+  const head = FLOOR + T.doorHeight;
+  const edges = CARRIAGE_DOOR_X.flatMap((x) => [x - T.doorWidth / 2, x + T.doorWidth / 2]);
+  const spans: [number, number][] = [];
+  let from = -T.carLength / 2;
+  for (let i = 0; i < edges.length; i += 2) {
+    spans.push([from, edges[i] ?? from]);
+    from = edges[i + 1] ?? from;
+  }
+  spans.push([from, T.carLength / 2]);
+  for (const side of [-1, 1]) {
+    const z = side * (W - 0.07);
+    for (const [a, b] of spans) {
+      const left = a + 0.4;
+      const right = b - 0.4;
+      if (right - left < 0.3) continue;
+      const mid = (left + right) / 2;
+      add(
+        parts,
+        'rubber',
+        tint(put(box(right - left + 0.06, 0.035, 0.03), { at: [mid, sill + 0.015, z] }), c.rubber),
+        tint(put(box(right - left + 0.06, 0.035, 0.03), { at: [mid, head - 0.015, z] }), c.rubber),
+        tint(
+          put(box(0.035, head - sill, 0.03), { at: [left + 0.015, (sill + head) / 2, z] }),
+          c.rubber,
+        ),
+        tint(
+          put(box(0.035, head - sill, 0.03), { at: [right - 0.015, (sill + head) / 2, z] }),
+          c.rubber,
+        ),
+      );
+    }
+    for (const x of edges) {
+      add(
+        parts,
+        'rubber',
+        tint(
+          put(softBox(0.05, T.doorHeight, 0.05, 4), {
+            at: [x, FLOOR + T.doorHeight / 2, side * (W - 0.08)],
+          }),
+          c.rubber,
+        ),
       );
     }
   }
@@ -440,7 +656,7 @@ function body(parts: CarriageParts): void {
 }
 
 /** The whole kit for one car, and its straps apart. */
-export function buildCarriageKit(): {
+export function buildCarriageKit(adCount: number): {
   readonly parts: CarriageParts;
   readonly straps: BufferGeometry;
 } {
@@ -449,7 +665,9 @@ export function buildCarriageKit(): {
   benches(parts);
   poles(parts, straps);
   ceiling(parts);
-  routeStrips(parts);
+  coveCards(parts, adCount);
+  floor(parts);
+  seals(parts);
   buttons(parts);
   bogies(parts);
   body(parts);

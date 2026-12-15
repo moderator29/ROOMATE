@@ -19,10 +19,32 @@ import {
   Vector3,
   type InstancedMesh,
   type Material,
+  type Texture,
 } from 'three';
-import { RAIL_SEAT } from '@roomate/content';
-import { RAIL_Y, buildCarriageKit, joinedSlot, type CarriageSlot } from './carriageKit.ts';
+import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import {
+  AD_CARD,
+  COVE_UP,
+  RAIL_Y,
+  ROUTE_STRIP,
+  adCards,
+  buildCarriageKit,
+  coveMiddle,
+  joinedSlot,
+  routeStripCentres,
+  type CarriageSlot,
+} from './carriageKit.ts';
 import { routeStripTexture } from './routeStrip.ts';
+import {
+  AD_COLUMNS,
+  AD_COUNT,
+  AD_ROWS,
+  adsTexture,
+  floorTexture,
+  moquetteTexture,
+} from './carriageTextures.ts';
+
+const T = RIVERSIDE_CENTRAL.train;
 
 /** The rails the straps hang from, across the car. */
 const RAIL_Z = 0.62;
@@ -36,6 +58,9 @@ const SWAY_RATE = 1.7;
 const SLOTS: readonly CarriageSlot[] = [
   'moquette',
   'plastic',
+  'lining',
+  'floor',
+  'ads',
   'steel',
   'rubber',
   'glass',
@@ -44,10 +69,44 @@ const SLOTS: readonly CarriageSlot[] = [
   'route',
 ];
 
-function slotMaterial(slot: CarriageSlot, route: ReturnType<typeof routeStripTexture>): Material {
+interface Painted {
+  readonly route: Texture | null;
+  readonly moquette: Texture | null;
+  readonly floor: Texture | null;
+  readonly ads: Texture | null;
+}
+
+function slotMaterial(slot: CarriageSlot, paint: Painted): Material {
   switch (slot) {
     case 'moquette':
-      return new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+      return new MeshStandardMaterial({
+        vertexColors: true,
+        map: paint.moquette,
+        roughness: 0.95,
+      });
+    case 'lining':
+      /* Lit from the diffusers: a cool glow over the lining, brightest overhead. */
+      return new MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.7,
+        emissive: '#dfe8f3',
+        emissiveIntensity: 0.42,
+      });
+    case 'floor':
+      return new MeshStandardMaterial({
+        map: paint.floor,
+        color: paint.floor === null ? '#6a6f74' : '#ffffff',
+        roughness: 0.75,
+      });
+    case 'ads':
+      return new MeshStandardMaterial({
+        map: paint.ads,
+        color: paint.ads === null ? '#e8e4dc' : '#ffffff',
+        roughness: 0.45,
+        emissive: '#ffffff',
+        emissiveMap: paint.ads,
+        emissiveIntensity: 0.25,
+      });
     case 'steel':
       return new MeshStandardMaterial({ vertexColors: true, metalness: 0.85, roughness: 0.28 });
     case 'rubber':
@@ -64,8 +123,9 @@ function slotMaterial(slot: CarriageSlot, route: ReturnType<typeof routeStripTex
     case 'lit':
       return new MeshStandardMaterial({
         color: '#ffffff',
-        emissive: '#fff6e8',
-        emissiveIntensity: 1.4,
+        emissive: '#eef5ff',
+        emissiveIntensity: 2.2,
+        toneMapped: false,
       });
     case 'button':
       return new MeshStandardMaterial({
@@ -77,9 +137,12 @@ function slotMaterial(slot: CarriageSlot, route: ReturnType<typeof routeStripTex
       });
     case 'route':
       return new MeshStandardMaterial({
-        map: route,
-        color: route === null ? '#f4f2ec' : '#ffffff',
+        map: paint.route,
+        color: paint.route === null ? '#f4f2ec' : '#ffffff',
         roughness: 0.6,
+        emissive: '#ffffff',
+        emissiveMap: paint.route,
+        emissiveIntensity: 0.25,
       });
     default:
       return new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
@@ -87,23 +150,82 @@ function slotMaterial(slot: CarriageSlot, route: ReturnType<typeof routeStripTex
 }
 
 /**
- * Texture coordinates for the route strips: along each bench run, left to
- * right as a rider facing it reads it, and up the strip.
+ * Texture coordinates for a card on the cove: across it as a rider facing
+ * it reads it (that is towards -x on the +z side), and up it.
  */
-function routeUvs(geometry: BufferGeometry): void {
+function coveUv(
+  x: number,
+  y: number,
+  z: number,
+  centreX: number,
+  width: number,
+  height: number,
+): [number, number] {
+  const side = z > 0 ? 1 : -1;
+  const across = (x - centreX) / width;
+  const mid = coveMiddle(side);
+  const up = (y - mid.y) / (COVE_UP * height);
+  return [side === 1 ? 0.5 - across : 0.5 + across, Math.min(1, Math.max(0, up + 0.5))];
+}
+
+function nearest(values: readonly number[], x: number): number {
+  return values.reduce((best, v) => (Math.abs(v - x) < Math.abs(best - x) ? v : best), x);
+}
+
+function setUvs(
+  geometry: BufferGeometry,
+  map: (x: number, y: number, z: number, i: number) => [number, number],
+): void {
   const at = geometry.getAttribute('position');
   const uv = new Float32Array(at.count * 2);
   for (let i = 0; i < at.count; i += 1) {
-    const x = at.getX(i);
-    const y = at.getY(i);
-    const z = at.getZ(i);
-    const bench = RAIL_SEAT.benches.find(([from, to]) => x >= from - 0.01 && x <= to + 0.01);
-    const [from, to] = bench ?? [x, x + 1];
-    const along = (x - from) / Math.max(0.01, to - from);
-    uv[i * 2] = z > 0 ? along : 1 - along;
-    uv[i * 2 + 1] = Math.min(1, Math.max(0, (y - 1.925) / 0.11));
+    const [u, v] = map(at.getX(i), at.getY(i), at.getZ(i), i);
+    uv[i * 2] = u;
+    uv[i * 2 + 1] = v;
   }
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+
+/** Coordinates for each painted slot, worked out from where each vertex is. */
+function paintUvs(slot: CarriageSlot, geometry: BufferGeometry): void {
+  if (slot === 'route') {
+    const centres = routeStripCentres();
+    setUvs(geometry, (x, y, z) =>
+      coveUv(x, y, z, nearest(centres, x), ROUTE_STRIP.length, ROUTE_STRIP.height),
+    );
+  } else if (slot === 'ads') {
+    const cards = adCards(AD_COUNT);
+    setUvs(geometry, (x, y, z) => {
+      const side = z > 0 ? 1 : -1;
+      const card = cards
+        .filter((c) => c.side === side)
+        .reduce<(typeof cards)[number] | null>(
+          (best, c) => (best === null || Math.abs(c.x - x) < Math.abs(best.x - x) ? c : best),
+          null,
+        );
+      if (card === null) return [0, 0];
+      const [u, v] = coveUv(x, y, z, card.x, AD_CARD.width, AD_CARD.height);
+      const col = card.index % AD_COLUMNS;
+      const row = Math.floor(card.index / AD_COLUMNS);
+      return [(col + u) / AD_COLUMNS, 1 - (row + 1 - v) / AD_ROWS];
+    });
+  } else if (slot === 'floor') {
+    setUvs(geometry, (x, _y, z) => [
+      (x + T.carLength / 2) / T.carLength,
+      1 - (z + T.carWidth / 2) / T.carWidth,
+    ]);
+  } else if (slot === 'moquette') {
+    /* A box projection, a tile every quarter metre, on the face's own plane. */
+    const normal = geometry.getAttribute('normal');
+    setUvs(geometry, (x, y, z, i) => {
+      const nx = Math.abs(normal.getX(i));
+      const ny = Math.abs(normal.getY(i));
+      const nz = Math.abs(normal.getZ(i));
+      if (ny >= nx && ny >= nz) return [x * 4, z * 4];
+      if (nz >= nx) return [x * 4, y * 4];
+      return [z * 4, y * 4];
+    });
+  }
 }
 
 export interface CarriageKitProps {
@@ -116,13 +238,18 @@ export interface CarriageKitProps {
 
 export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): React.JSX.Element {
   const kit = useMemo(() => {
-    const built = buildCarriageKit();
-    const route = routeStripTexture(lineId);
+    const built = buildCarriageKit(AD_COUNT);
+    const paint: Painted = {
+      route: routeStripTexture(lineId),
+      moquette: moquetteTexture(),
+      floor: floorTexture(),
+      ads: adsTexture(),
+    };
     const slots = SLOTS.flatMap((slot) => {
       const geometry = joinedSlot(built.parts, slot);
       if (geometry === null) return [];
-      if (slot === 'route') routeUvs(geometry);
-      return [{ slot, geometry, material: slotMaterial(slot, route) }];
+      paintUvs(slot, geometry);
+      return [{ slot, geometry, material: slotMaterial(slot, paint) }];
     });
     /* The straps, split by rail, each moved so its rail is its own origin. */
     const sides = ([-1, 1] as const).map((side) => {
@@ -154,7 +281,7 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
       return { side, geometry: own };
     });
     const strapMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-    return { slots, sides, strapMaterial, straps: built.straps };
+    return { slots, sides, strapMaterial, straps: built.straps, paint };
   }, [lineId]);
 
   useEffect(
@@ -166,6 +293,8 @@ export function CarriageKit({ lineId, centres, travelRef }: CarriageKitProps): R
       for (const { geometry } of kit.sides) geometry.dispose();
       kit.straps.dispose();
       kit.strapMaterial.dispose();
+      const { route, moquette, floor, ads } = kit.paint;
+      for (const texture of [route, moquette, floor, ads]) texture?.dispose();
     },
     [kit],
   );

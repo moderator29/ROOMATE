@@ -36,7 +36,8 @@ const SKIRT = RAIL_TOP + 0.55;
 const DOOR_X = [-6.2, 0, 6.2] as const;
 
 /** Where the side wall turns into the curved roof. */
-const EAVES = ROOF - 0.55;
+/* A shallow crown, so there is standing room and a cove under it inside. */
+const EAVES = ROOF - 0.3;
 const WINDOW_SILL = FLOOR + 0.95;
 const WINDOW_HEAD = FLOOR + T.doorHeight;
 

@@ -5,8 +5,7 @@
  * Hard, manufactured forms only; real product sizes.
  */
 
-import { barHandle, bottle, bowl } from './forms.ts';
-import { cable, phone } from './flat-living-small.ts';
+import { bottle, bowl } from './forms.ts';
 import {
   disc,
   filleted,
@@ -295,35 +294,6 @@ const toothbrushes = bath(
   },
 );
 
-const toothpaste = bath(
-  'kit/bath/toothpaste-squeezed',
-  'Toothpaste tube, squeezed in the middle',
-  'prop-small',
-  'surface',
-  'On the basin edge',
-  () => [
-    place(
-      lathe(
-        [
-          [0, 0],
-          [0.018, 0],
-          [0.018, 0.08],
-          [0.012, 0.1],
-          [0.016, 0.14],
-          [0.004, 0.165],
-          [0, 0.166],
-        ],
-        14,
-        'p:warm-white',
-      ),
-      [0, 0.01, 0],
-      [0, 0, -90],
-      [1, 1, 0.55],
-    ),
-    place(puck(0.012, 0.018, 0.004, 'p:terracotta', 14), [-0.0, 0.01, 0], [0, 0, 90]),
-  ],
-);
-
 const soap = bath(
   'kit/bath/soap-dispenser',
   'Pump soap dispenser, ceramic',
@@ -359,46 +329,6 @@ const soap = bath(
     ),
     place(slab([0.05, 0.012, 0.014], 0.004, 'p:brass', 1), [0.015, 0.17, 0]),
   ],
-);
-
-const mirrorCabinet = bath(
-  'kit/bath/mirror-cabinet',
-  'Mirror cabinet, door ajar, shelves crammed',
-  'prop',
-  'wall',
-  'Over the basin',
-  () => {
-    const [w, h, d] = [0.6, 0.7, 0.14];
-    const out: Part[] = [
-      // An open carcass: back, sides, top and bottom, so the shelves inside show.
-      place(slab([w, h, 0.012], 0.003, 'p:warm-white', 1), [0, h / 2, -d / 2 + 0.006]),
-      ...[-1, 1].map((s) =>
-        place(slab([0.016, h, d], 0.004, 'p:warm-white', 2), [s * (w / 2 - 0.008), h / 2, 0]),
-      ),
-      ...[0.008, h - 0.008].map((y) =>
-        place(slab([w, 0.016, d], 0.004, 'p:warm-white', 2), [0, y, 0]),
-      ),
-      ...[0.24, 0.47].map((y) =>
-        place(slab([w - 0.03, 0.01, d - 0.03], 0.002, 'glass', 1), [0, y, 0]),
-      ),
-    ];
-    const bottles = ['p:soft-blue', 'p:clay', 'p:warm-white', 'p:sage', 'p:ochre', 'p:terracotta'];
-    bottles.forEach((colour, i) => {
-      const shelf = i < 3 ? 0.245 : 0.475;
-      out.push(
-        ...bottle(0.02 + (i % 2) * 0.006, 0.1 + (i % 3) * 0.03, colour, 'p:warm-white', {
-          capHeight: 0.02,
-        }).map((part) => place(part, [-0.17 + (i % 3) * 0.12, shelf + 0.005, 0])),
-      );
-    });
-    // The mirrored door, swung open about 40 degrees on its left hinge.
-    const door = [
-      place(slab([w, h, 0.02], 0.006, 'p:warm-white', 2), [w / 2, h / 2, 0.01]),
-      place(panel(w - 0.02, h - 0.02, 'p:mirror'), [w / 2, h / 2, 0.0205]),
-    ];
-    out.push(...door.map((part) => place(part, [-w / 2, 0, d / 2], [0, -40, 0])));
-    return out;
-  },
 );
 
 const shampoo = bath(
@@ -503,72 +433,6 @@ const scale = bath(
     place(slab([0.3, 0.008, 0.3], 0.02, 'glass', 2), [0, 0.022, 0]),
     place(slab([0.29, 0.016, 0.29], 0.02, 'p:warm-white', 2), [0, 0.01, 0]),
     place(slab([0.07, 0.002, 0.03], 0.002, 'p:screen', 1), [0, 0.027, -0.1]),
-  ],
-);
-
-const hairdryer = bath(
-  'kit/bath/hairdryer',
-  'Hairdryer with its cable wrapped round it',
-  'prop-small',
-  'surface',
-  'On the windowsill',
-  () => [
-    place(
-      lathe(
-        [
-          [0, 0],
-          [0.04, 0],
-          [0.045, 0.02],
-          [0.042, 0.16],
-          [0.03, 0.18],
-          [0, 0.18],
-        ],
-        20,
-        'p:warm-white',
-      ),
-      [0, 0.045, -0.06],
-      [90, 0, 0],
-    ),
-    place(
-      lathe(
-        [
-          [0, 0],
-          [0.018, 0],
-          [0.02, 0.14],
-          [0.012, 0.15],
-          [0, 0.152],
-        ],
-        14,
-        'p:warm-white',
-      ),
-      [0.03, 0.022, 0.0],
-      [0, 0, -90],
-    ),
-    ...[0, 1, 2].map((i) =>
-      place(
-        lathe(
-          [
-            [0.021, 0],
-            [0.025, 0.004],
-            [0.021, 0.008],
-          ],
-          14,
-          'p:charcoal',
-        ),
-        [0.09 + i * 0.012, 0.022, 0],
-        [0, 0, -90],
-      ),
-    ),
-    cable(
-      [
-        [0.17, 0.022, 0],
-        [0.2, 0.01, 0.03],
-        [0.22, 0.004, 0.09],
-        [0.18, 0.003, 0.14],
-      ],
-      'p:charcoal',
-      0.003,
-    ),
   ],
 );
 
@@ -694,76 +558,6 @@ const glass = bed(
       'p:water',
     ),
   ],
-);
-
-const alarmClock = bed(
-  'kit/bedroom/alarm-clock',
-  'Alarm clock with a glowing face',
-  'prop-small',
-  'surface',
-  'On the bedside table: the alarm war',
-  () => [
-    place(slab([0.15, 0.08, 0.07], 0.03, 's:oak', 3, 'x'), [0, 0.04, 0]),
-    place(slab([0.11, 0.045, 0.002], 0.004, 'p:screen', 1), [0, 0.042, 0.035]),
-    ...[-0.02, -0.006, 0.012, 0.026].map((x) =>
-      place(slab([0.009, 0.022, 0.001], 0.001, 'p:led-warm', 1), [x - 0.003, 0.043, 0.0365]),
-    ),
-    place(slab([0.002, 0.002, 0.001], 0.0008, 'p:led-warm', 1), [0.0035, 0.049, 0.0365]),
-    place(slab([0.002, 0.002, 0.001], 0.0008, 'p:led-warm', 1), [0.0035, 0.037, 0.0365]),
-  ],
-);
-
-const wardrobe = bed(
-  'kit/bedroom/wardrobe-oak',
-  'Wardrobe, oak, one door ajar with a sleeve out',
-  'furniture',
-  'floor',
-  'Against a bedroom wall',
-  () => {
-    const [w, h, d] = [1.0, 2.0, 0.58];
-    const out: Part[] = [
-      place(slab([w, h - 0.06, d - 0.02], 0.008, 's:oak', 2, 'y'), [
-        0,
-        0.06 + (h - 0.06) / 2,
-        -0.01,
-      ]),
-      place(slab([w - 0.04, 0.06, d - 0.08], 0.004, 'p:matte-black', 1), [0, 0.03, -0.02]),
-      place(slab([w / 2 - 0.006, h - 0.07, 0.02], 0.004, 's:oak', 2, 'y'), [
-        w / 4,
-        0.06 + (h - 0.06) / 2,
-        d / 2 - 0.01,
-      ]),
-      ...barHandle(0.3, [0.03, 1.05, d / 2], 'p:brushed-steel', true),
-    ];
-    // The left door, open 12 degrees on its hinge, with a sleeve caught in the gap.
-    const door = [
-      place(slab([w / 2 - 0.006, h - 0.07, 0.02], 0.004, 's:oak', 2, 'y'), [
-        w / 4,
-        0.06 + (h - 0.06) / 2,
-        0.01,
-      ]),
-      ...barHandle(0.3, [w / 2 - 0.03, 1.05, 0.02], 'p:brushed-steel', true),
-    ];
-    out.push(...door.map((part) => place(part, [-w / 2, 0, d / 2 - 0.02], [0, -12, 0])));
-    out.push(
-      sweep(
-        filleted(
-          [
-            [-0.02, 1.3, d / 2 - 0.05],
-            [-0.01, 1.25, d / 2 + 0.06],
-            [0.0, 1.0, d / 2 + 0.08],
-            [0.02, 0.86, d / 2 + 0.06],
-          ],
-          0.06,
-          5,
-        ),
-        0.035,
-        's:linen:ink-blue',
-        10,
-      ),
-    );
-    return out;
-  },
 );
 
 const desk = work(
@@ -1020,18 +814,6 @@ const mirrorFull = bed(
   },
 );
 
-const nightlight = bed(
-  'kit/bedroom/nightlight',
-  'Plug-in night light',
-  'prop-small',
-  'wall',
-  'In a socket by the bedroom door',
-  () => [
-    place(slab([0.07, 0.07, 0.02], 0.008, 'p:plastic-white', 2), [0, 0.035, 0]),
-    place(puck(0.026, 0.012, 0.005, 'p:warm-light', 20), [0, 0.035, 0.01], [90, 0, 0]),
-  ],
-);
-
 /* Hall and balcony */
 
 const coatHooks = hall(
@@ -1174,26 +956,6 @@ const umbrellaStand = hall(
   },
 );
 
-const intercom = hall(
-  'kit/hall/doorbell-panel',
-  'Intercom handset with a small screen',
-  'prop-small',
-  'wall',
-  'By the front door at shoulder height',
-  () => [
-    place(slab([0.12, 0.22, 0.03], 0.012, 'p:plastic-white', 2), [0, 0.11, 0]),
-    place(slab([0.08, 0.06, 0.002], 0.004, 'p:screen-on', 1), [0, 0.16, 0.0155]),
-    ...[0, 1].map((i) =>
-      place(
-        puck(0.009, 0.004, 0.0015, i === 0 ? 'p:status-green' : 'p:plastic-grey', 14),
-        [-0.02 + i * 0.04, 0.08, 0.016],
-        [90, 0, 0],
-      ),
-    ),
-    place(slab([0.05, 0.03, 0.002], 0.004, 'p:plastic-grey', 1), [0, 0.04, 0.0155]),
-  ],
-);
-
 const balconyChair = (at: Vec3, turn: number): Part[] => {
   const steel = 'p:powder-grey';
   const legPair = (s: number): Part[] => [
@@ -1285,128 +1047,28 @@ const deadPlant = hall(
   },
 );
 
-const dryingRack = hall(
-  'kit/hall/balcony-washing',
-  'Drying rack with washing',
-  'furniture',
-  'floor',
-  'On the balcony',
-  () => {
-    const out: Part[] = [];
-    for (const s of [-1, 1]) {
-      out.push(
-        sweep(
-          [
-            [s * 0.5, 0, -0.3],
-            [s * 0.5, 0.95, 0],
-            [s * 0.5, 0, 0.3],
-          ],
-          0.008,
-          'p:warm-white',
-          6,
-          false,
-        ),
-      );
-    }
-    for (let i = 0; i < 6; i += 1)
-      out.push(
-        sweep(
-          [
-            [-0.5, 0.95 - 0.02, -0.06 + i * 0.024],
-            [0.5, 0.95 - 0.02, -0.06 + i * 0.024],
-          ],
-          0.003,
-          'p:warm-white',
-          5,
-        ),
-      );
-    const cloth = (x: number, w: number, drop: number, colour: string): Part =>
-      place(
-        sweep(
-          filleted(
-            [
-              [0, -drop, 0.012],
-              [0, 0, 0.012],
-              [0, 0, -0.012],
-              [0, -drop, -0.012],
-            ],
-            0.01,
-            3,
-          ),
-          [
-            [-w / 2, -0.003],
-            [w / 2, -0.003],
-            [w / 2, 0.003],
-            [-w / 2, 0.003],
-          ],
-          colour,
-        ),
-        [x, 0.935, 0],
-        [0, 90, 0],
-      );
-    out.push(
-      cloth(-0.3, 0.3, 0.35, 's:linen:cream'),
-      cloth(0.0, 0.22, 0.25, 's:knit:sage'),
-      cloth(0.25, 0.35, 0.4, 's:terry:clay'),
-    );
-    return out;
-  },
-);
-
 export const FLAT_ROOMS: readonly KitRecipe[] = [
   vanity,
   mirrorRound,
   towelRail,
   showerScreen,
   toothbrushes,
-  toothpaste,
   soap,
-  mirrorCabinet,
   shampoo,
   toiletRolls,
   toiletBrush,
   scale,
-  hairdryer,
   bedside,
   bedsideLamp,
   glass,
-  alarmClock,
-  wardrobe,
   desk,
   deskSetup,
   monitorsThree,
   gymBench,
   mirrorFull,
-  nightlight,
   coatHooks,
   keyBowl,
   umbrellaStand,
-  intercom,
   balconyChairs,
   deadPlant,
-  dryingRack,
-  recipe(
-    'flat',
-    'kit/bedroom/charger-bedside',
-    'Phone charging on the bedside table',
-    REG.bedroom,
-    'prop-small',
-    'surface',
-    ['bedroom'],
-    'On the bedside table, its cable snaking to the socket',
-    () => [
-      ...phone([0, 0, 0], -12, 'p:screen-on'),
-      cable(
-        [
-          [0, 0.004, -0.078],
-          [-0.02, 0.003, -0.13],
-          [-0.07, 0.002, -0.16],
-          [-0.11, 0.002, -0.12],
-          [-0.15, 0.002, -0.17],
-        ],
-        'p:warm-white',
-        0.0018,
-      ),
-    ],
-  ),
 ];

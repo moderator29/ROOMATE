@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-trim-brass",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-luxe-trim-brass/kit-luxe-trim-brass.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-trim-brass/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Brass trim profile, 2 m",
+    "credit": null
+  },
+  "sourceTriangles": 24,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 24,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 3856,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 24,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 3856,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 24,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 3856,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-trim-brass/kit-luxe-trim-brass.lod2.glb"
+    }
+  ],
+  "totalBytes": 11568,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

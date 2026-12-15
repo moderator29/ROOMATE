@@ -1,0 +1,21 @@
+{
+  "bytes": 1315648,
+  "triangles": 18288,
+  "vertices": 10810,
+  "meshes": 2,
+  "nodes": 10,
+  "materials": ["LegMetal", "OutdoorCouch"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 266216 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 164280 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 142666 }
+  ],
+  "textureBytes": 573162,
+  "sizeMetres": [1.244, 0.8, 0.816],
+  "min": [-0.622, 0, -0.408],
+  "max": [0.622, 0.8, 0.408],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_texture_transform"],
+  "generator": "glTF-Transform v4.5.1"
+}

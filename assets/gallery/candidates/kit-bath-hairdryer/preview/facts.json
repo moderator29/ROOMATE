@@ -1,7 +1,7 @@
 {
-  "bytes": 20764,
-  "triangles": 648,
-  "vertices": 434,
+  "bytes": 62512,
+  "triangles": 2144,
+  "vertices": 1458,
   "meshes": 1,
   "nodes": 1,
   "materials": ["kit-palette"],
@@ -22,9 +22,9 @@
     }
   ],
   "textureBytes": 1508,
-  "sizeMetres": [0.26, 0.092, 0.202],
-  "min": [-0.13, 0, -0.101],
-  "max": [0.13, 0.092, 0.101],
+  "sizeMetres": [0.322, 0.118, 0.22],
+  "min": [-0.161, 0, -0.11],
+  "max": [0.161, 0.118, 0.11],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

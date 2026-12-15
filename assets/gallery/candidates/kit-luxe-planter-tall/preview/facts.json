@@ -1,0 +1,39 @@
+{
+  "bytes": 230196,
+  "triangles": 1312,
+  "vertices": 1097,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["concrete-stone"],
+  "textures": [
+    {
+      "name": "concrete-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 47170
+    },
+    {
+      "name": "concrete-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 65230
+    },
+    {
+      "name": "concrete-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 73050
+    }
+  ],
+  "textureBytes": 185450,
+  "sizeMetres": [0.56, 0.74, 0.56],
+  "min": [-0.28, 0, -0.28],
+  "max": [0.28, 0.74, 0.28],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

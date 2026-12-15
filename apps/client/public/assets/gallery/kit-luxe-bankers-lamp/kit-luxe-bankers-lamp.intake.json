@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-bankers-lamp",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-bankers-lamp/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Banker's desk lamp, brass and green glass",
+    "credit": null
+  },
+  "sourceTriangles": 1140,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1140,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 11592,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8444,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 115,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5508,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.lod2.glb"
+    }
+  ],
+  "totalBytes": 25544,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

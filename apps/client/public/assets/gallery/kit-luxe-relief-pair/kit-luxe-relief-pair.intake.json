@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-relief-pair",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-relief-pair/kit-luxe-relief-pair.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-relief-pair/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Relief art panels: arches and circles",
+    "credit": null
+  },
+  "sourceTriangles": 3120,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3120,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 21820,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 15804,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7692,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.lod2.glb"
+    }
+  ],
+  "totalBytes": 45316,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

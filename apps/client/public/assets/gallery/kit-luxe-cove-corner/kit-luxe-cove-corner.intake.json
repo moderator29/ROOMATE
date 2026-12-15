@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-cove-corner",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-luxe-cove-corner/kit-luxe-cove-corner.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-cove-corner/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Cove ceiling corner, 0.5 m each way",
+    "credit": null
+  },
+  "sourceTriangles": 864,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 864,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 9332,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 8872,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5532,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-cove-corner/kit-luxe-cove-corner.lod2.glb"
+    }
+  ],
+  "totalBytes": 23736,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

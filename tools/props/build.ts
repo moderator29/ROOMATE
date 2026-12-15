@@ -81,8 +81,9 @@ function uvsOf(part: Part, slot: Slot): number[] {
       i % 2 === 0 ? (cx + value) / LABEL_GRID : (cy + value) / LABEL_GRID,
     );
   }
-  if (part.uv) return part.uv;
   const tile = slot.kind === 'surface' ? SURFACES[slot.surface].tileMetres : 1;
+  // Hand-made UVs on a textured surface are in metres, so the weave keeps its real scale.
+  if (part.uv) return part.uv.map((value) => value / tile);
   const out: number[] = [];
   const p = part.position;
   const n = part.normal;

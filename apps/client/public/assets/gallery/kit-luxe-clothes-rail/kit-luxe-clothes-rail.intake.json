@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-clothes-rail",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-clothes-rail/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Brass clothes rail with hangers",
+    "credit": null
+  },
+  "sourceTriangles": 7176,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4846,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 117336,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1936,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 93264,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 19508,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.lod2.glb"
+    }
+  ],
+  "totalBytes": 230108,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-96 items: 67 film, 29 later. Done 3, in progress 0, assigned 16, open 76, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+98 items: 69 film, 29 later. Done 3, in progress 0, assigned 16, open 78, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -154,3 +154,12 @@ The three most player-visible items come first, each with file and line. The num
 | SYS-094 | A day's work covers most of a week's rent. | S    | H      | Systems    | film  | assigned (Systems, TODO routed 15 December) | At about 870 a day against 1,200 a week, money stops mattering by day 3. Write the target in content (rent is three to four good days of work), and tune the pay or the rent to it, with a test that holds the ratio.                      | new      |
 | SYS-095 | A full purse has nothing to buy.           | M    | H      | Systems, B | film  | assigned (Systems, TODO routed 15 December) | Give coins a daily use: food for the larder, a takeaway, a taxi home, a haircut, a new lamp for the flat. Each is a real wallet spend with a visible result in the world.                                                                  | new      |
 | SYS-096 | One sheet that shows the money of a week.  | S    | M      | Systems    | later | assigned (Systems, TODO routed 15 December) | A dev page or test print that runs a typical week and lists every coin in and out, for the player and for the flat. Every tuning change is checked against it before it lands.                                                             | new      |
+
+## Wave 103 (16 December): time at work and on the road as played
+
+Time spent at work and on the road as played, read in `apps/client/src/screens/work/workStore.ts` and `apps/client/src/map/travelStore.ts` on integration. Wave 28 (SYS-050 to SYS-065) and wave 80 (the economy) still stand. The two items, each with file and line: (1) A shift costs nothing but time: `spendMinutes` moves only the clock (`workStore.ts:284-288`, called at `:374` and `:408`), and no job in `packages/content/src/work/` carries a need cost, so ninety minutes of work leaves hunger and energy where they were (SYS-097). (2) The flat stands still while you are out: a journey lands by moving the clock (`travelStore.ts:232-236`), the same way, so the roommates, the mess and the needs do not move for the hours you were gone (SYS-098).
+
+| Id      | Item                                     | Size | Impact | Lane       | Round | Status | How to build                                                                                                                                                                                                                                          | Replaces |
+| ------- | ---------------------------------------- | ---- | ------ | ---------- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-097 | A shift costs no energy or hunger.       | S    | H      | Systems    | film  | open   | Give each job a need cost per hour in content (desk work drains sanity, a kitchen shift energy and hunger) and apply it with the minutes. Add a sim test: a 90-minute shift leaves the raccoon hungrier.                                              | new      |
+| SYS-098 | The flat stands still while you are out. | M    | H      | Systems, B | film  | open   | When the clock jumps for work or travel, step the flat's sim through those minutes in coarse steps (needs, roommates' routines, mess, bills), so you come home to what happened. Show one line on return ("While you were out: the sink filled up."). | new      |

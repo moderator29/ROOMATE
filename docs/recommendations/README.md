@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2360 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1742 film, 618 later. Done 155, in progress 72, assigned 278, open 1849, parked 6.
+**2362 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1744 film, 618 later. Done 155, in progress 72, assigned 278, open 1851, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 96    | 67   | 29    | 3    | 0           | 16       | 76   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 98    | 69   | 29    | 3    | 0           | 16       | 78   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
@@ -218,3 +218,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 101, 16 December:** badges and earned gold moments as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 102, 16 December:** phone messages as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Re-check 11, 16 December:** after the merge of efba197e: the bigger plan (702be11b) closes FLAT-197, 224, 258 and 263 and advances FLAT-209 and 210; Tuesday in the flat (6b60f96c) closes PET-017, 018 and 020; the 7.15 MB first load (78ba272a) closes SYS-029; the hood (df882f5c) advances FLAT-103. Waves 91 to 95 routed in TODO c632018e. The clothes ruling (c632018e) is not in the code yet (CHAR-099).
+- **Wave 103, 16 December:** time at work and on the road as played: 2 items in [systems.md](systems.md), with file and line.

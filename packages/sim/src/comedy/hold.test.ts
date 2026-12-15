@@ -12,9 +12,12 @@ import {
   flatCritical,
   flatFacts,
   holdScene,
+  playerLeft,
+  playerUsed,
   stepFlatHold,
   type FlatHold,
 } from './hold.js';
+import { createNeeds } from '../needs/needs.js';
 import type { ResolvedRipple } from './scene.js';
 
 const SEED = 'BCDF';
@@ -36,7 +39,7 @@ const NOTHING: ResolvedRipple = {
 function livedUntil(day: number, hour: number): { hold: FlatHold; clock: SimClock } {
   const start = createClock();
   const clock = { day, minuteOfDay: hour * 60 };
-  return { hold: stepFlatHold(createFlatHold(start.day), start, clock, 1), clock };
+  return { hold: stepFlatHold(createFlatHold(start.day), start, clock, ['p1']), clock };
 }
 
 function fires(bitId: string, hold: FlatHold, clock: SimClock): boolean {
@@ -83,7 +86,7 @@ describe('the held flat', () => {
       hold,
       clock,
       { day: binDay, minuteOfDay: FLAT_HOLD.binHour * 60 + 30 },
-      1,
+      ['p1'],
     );
     expect(after.binHours).toBeLessThan(FLAT_HOLD.binFullAfterHours);
   });
@@ -150,5 +153,47 @@ describe('the lock on the fridge', () => {
     expect(fires('the-combination', locked, clock)).toBe(true);
     expect(fires('the-combination', hold, clock)).toBe(false);
     expect(COMEDY_BITS.map((b) => b.id)).toContain('the-combination');
+  });
+});
+
+describe('the players in the held flat', () => {
+  it('run down while they are here, awake', () => {
+    const start = { day: 1, minuteOfDay: 8 * 60 };
+    const hold = stepFlatHold(createFlatHold(1), start, { day: 1, minuteOfDay: 14 * 60 }, ['p1']);
+    const fresh = createNeeds();
+    expect(hold.needs.p1?.hunger).toBeLessThan(fresh.hunger - 20);
+    expect(hold.needs.p1?.energy).toBeLessThan(fresh.energy);
+    expect(hold.needs.p2).toBeUndefined();
+  });
+
+  it('puts a player who has gone hungry up for the midnight raid', () => {
+    const { hold, clock } = livedUntil(2, 1);
+    expect(hold.needs.p1?.hunger).toBeLessThan(60);
+    const def = bitById('midnight-thief');
+    if (def === undefined) throw new Error('midnight-thief is a bit');
+    const scene = holdScene(
+      hold,
+      clock,
+      [{ id: 'p1', character: 'gymbro' }],
+      flatFacts(hold, clock, SEED),
+    );
+    expect(castBit(def, scene, createRng(1)).casting?.cast.culprit).toBe('p1');
+  });
+
+  it('take what they use, gated the way the solo game gates it', () => {
+    const hungry = {
+      ...createFlatHold(1),
+      needs: { p1: createNeeds({ hunger: 30, energy: 90 }) },
+    };
+    expect(playerUsed(hungry, 'p1', 'table', 'eat').needs.p1?.hunger).toBe(60);
+    // Too awake to sleep: the bed's gate turns him away and nothing moves.
+    expect(playerUsed(hungry, 'p1', 'bed', 'sleep')).toBe(hungry);
+    // A verb with nothing behind it changes nothing.
+    expect(playerUsed(hungry, 'p1', 'fridge', 'close')).toBe(hungry);
+  });
+
+  it('forgets a player who has left', () => {
+    const hold = { ...createFlatHold(1), needs: { p1: createNeeds(), boss: createNeeds() } };
+    expect(Object.keys(playerLeft(hold, 'p1').needs)).toEqual(['boss']);
   });
 });

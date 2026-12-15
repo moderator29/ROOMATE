@@ -7,6 +7,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -22,6 +23,13 @@ const OUT = 'docs/screens/streak';
 
 /** The database's day for the browser's clock, as `deviceDay` counts it. */
 const TODAY_SCRIPT = `Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440)`;
+
+/*
+ * The flat has to load and draw before the chip can be read, and on a
+ * software-rendered machine shared with other jobs that alone took most of
+ * the default 30 seconds (53 seconds seen, 15 December).
+ */
+test.describe.configure({ timeout: 120_000 });
 
 async function openWith(page: Page, back: number, current: number): Promise<void> {
   await page.addInitScript(`
@@ -47,7 +55,7 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
   await expect(chip).toHaveAccessibleName(/Not synced yet/);
   const box = await chip.boundingBox();
   expect(box?.height).toBeLessThanOrEqual(29);
-  await page.screenshot({ path: `${OUT}/hud-${size}.jpg`, quality: 82 });
+  await jpegShot(page, `${OUT}/hud-${size}.jpg`);
   const corner = await page.getByTestId('hud-corner').boundingBox();
   if (corner !== null) {
     await page.screenshot({

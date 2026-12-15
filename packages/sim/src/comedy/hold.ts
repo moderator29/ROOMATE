@@ -10,6 +10,12 @@
  * asleep in their sleeping band, a meal at the start of each meal band, some
  * tidying in their tidy bands.
  *
+ * The players in the flat are held too, where bits read them: their needs
+ * run down while they are here (a connected raccoon is awake), and a verb
+ * the room has checked lands its needs on them (`playerUsed`). Without that
+ * a player's hunger stood at move-in forever, and the bits that want a
+ * hungry or tired culprit could never cast one.
+ *
  * Rent and the jar are not held here: they are the players' own (the jar is
  * theirs, and the server never charges or announces money it did not move).
  * The rent day itself is still a critical moment, so no bit fires on it.
@@ -25,6 +31,7 @@ import {
   type CharacterId,
   type FlatFact,
   type FlatFitting,
+  type InteractionTargetKind,
   type RoommateDef,
   type ScheduleBand,
 } from '@roomate/content';
@@ -33,7 +40,9 @@ import { createHousehold, isRentDay, stepHousehold } from '../economy/household.
 import type { HouseholdState } from '../interact/interact.js';
 import { createLandlord, type LandlordState } from '../journey/eviction.js';
 import { contentsOf, emptyLarder, putAway, type Larder } from '../larder/larder.js';
-import { createNeeds, stepNeeds, type Needs } from '../needs/needs.js';
+import { applyNeedDeltas, createNeeds, stepNeeds, type Needs } from '../needs/needs.js';
+import { interactionsForKind } from '../interact/catalogue.js';
+import { gateRefusal } from '../interact/interact.js';
 import { weatherOnDay } from '../ai/crowd/weather.js';
 import type { Fondness, Grievance, Relationship } from '../ai/types.js';
 import { applyComedyRipple, settleComedyCooking, type FlatLife } from './apply.js';
@@ -46,8 +55,8 @@ export interface FlatHold {
   readonly landlord: LandlordState;
   /**
    * Needs by actor id: flatmates by character id, kept by their routine;
-   * players by session id, kept only as bits change them (a player's own
-   * needs live on their own device).
+   * players by session id, run down while they are in the flat and changed
+   * by what they use (`playerUsed`) and by bits.
    */
   readonly needs: Readonly<Record<string, Needs>>;
   readonly relationships: Readonly<Record<string, readonly Relationship[]>>;
@@ -141,14 +150,14 @@ function binOut(before: SimClock, after: SimClock): boolean {
 const STEP_MINUTES = 15;
 
 /**
- * Runs the flat from one moment to the next. `away` are flatmates out of the
- * flat; `players` is how many players are in it.
+ * Runs the flat from one moment to the next. `players` are the actor ids of
+ * the players in it: each one's needs run down, awake, as the step goes.
  */
 export function stepFlatHold(
   hold: FlatHold,
   from: SimClock,
   to: SimClock,
-  players: number,
+  players: readonly string[],
   mates: readonly RoommateDef[] = ROOMMATES,
 ): FlatHold {
   let next = hold;
@@ -172,7 +181,8 @@ export function stepFlatHold(
       if (stepped.meal !== undefined) meals[mate.id] = stepped.meal;
       if (stepped.tidying) tidiers += 1;
     }
-    const occupants = mates.length + players;
+    for (const id of players) needs[id] = stepNeeds(needs[id] ?? createNeeds(), dtHours);
+    const occupants = mates.length + players.length;
     // `previousDay` is today: the jar is the players', so no rent is charged here.
     const lived = stepHousehold(next.household, dtHours, occupants, after, after.day).household;
     const tidied = Math.min(
@@ -189,6 +199,34 @@ export function stepFlatHold(
     clock = after;
   }
   return next;
+}
+
+/**
+ * A player used something in the flat: the verb's needs land on them, the
+ * way the solo game lands them, unless a gate on the verb refuses it (too
+ * awake to sleep). The caller has already checked the object offers the
+ * verb and that the player is standing at it. Money is not touched: the
+ * purse and the jar are the players' own.
+ */
+export function playerUsed(
+  hold: FlatHold,
+  playerId: string,
+  kind: InteractionTargetKind,
+  verb: string,
+): FlatHold {
+  // A verb on the wire with no interaction behind it (the fridge's `close`) changes nothing.
+  const def = interactionsForKind(kind).find((d) => d.verb === verb);
+  if (def === undefined) return hold;
+  const before = hold.needs[playerId] ?? createNeeds();
+  if (gateRefusal(def, before) !== undefined) return hold;
+  return { ...hold, needs: { ...hold.needs, [playerId]: applyNeedDeltas(before, def.needDeltas) } };
+}
+
+/** A player has left the flat: nothing of them is held any more. */
+export function playerLeft(hold: FlatHold, playerId: string): FlatHold {
+  if (hold.needs[playerId] === undefined) return hold;
+  const { [playerId]: _gone, ...needs } = hold.needs;
+  return { ...hold, needs };
 }
 
 /** The parts of a flat its facts are read from, held online or played alone. */

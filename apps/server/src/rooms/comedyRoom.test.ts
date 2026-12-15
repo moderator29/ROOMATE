@@ -16,8 +16,9 @@ import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
 import { CULPRIT_CHOICES, VICTIM_CHOICES, bitById, type BitDef } from '@roomate/content';
-import { calendarAt, openCalendar, type SimClock } from '@roomate/sim';
+import { calendarAt, createNeeds, openCalendar, type Needs, type SimClock } from '@roomate/sim';
 import {
+  CLIENT_MESSAGE,
   COMEDY_CHOICES,
   SERVER_MESSAGE,
   comedyStageSchema,
@@ -35,12 +36,35 @@ const clock = { offsetMs: 0 };
 let bits: readonly BitDef[] = [];
 
 class ComedyHouse extends HouseRoom {
-  protected override nowMs(): number {
-    return Date.now() + clock.offsetMs;
-  }
+  /* The bits as they stood when this flat opened: a flat a test has left may still be ticking. */
+  readonly #bits = bits;
 
   protected override comedyBits(): readonly BitDef[] {
-    return bits;
+    return this.#bits;
+  }
+
+  /** What the held flat says of one actor's needs, for the test to read. */
+  needsOf(actorId: string): Needs | undefined {
+    return this.heldFlat?.needs[actorId];
+  }
+
+  /** A player kept fed: the hungry thief is then a flatmate, and the player owns the food. */
+  #fed: string | null = null;
+
+  feedEveryTick(actorId: string): void {
+    this.#fed = actorId;
+  }
+
+  /* Read at the start of every tick, so the player is topped up before the flat is stepped. */
+  protected override nowMs(): number {
+    const hold = this.heldFlat;
+    if (this.#fed !== null && hold !== null) {
+      this.heldFlat = {
+        ...hold,
+        needs: { ...hold.needs, [this.#fed]: createNeeds({ hunger: 100 }) },
+      };
+    }
+    return Date.now() + clock.offsetMs;
   }
 }
 
@@ -79,6 +103,7 @@ interface Flat {
   readonly room: Room;
   readonly stages: ComedyStageMessage[];
   readonly openedAt: number;
+  readonly house: ComedyHouse;
 }
 
 async function moveIn(characterId: CharacterId): Promise<Flat> {
@@ -94,7 +119,9 @@ async function moveIn(characterId: CharacterId): Promise<Flat> {
     stages.push(comedyStageSchema.parse(payload));
   });
   room.onMessage('*', () => undefined);
-  return { room, stages, openedAt };
+  const house = matchMaker.getLocalRoomById(made.roomId);
+  if (!(house instanceof ComedyHouse)) throw new Error('the flat is a comedy house');
+  return { room, stages, openedAt, house };
 }
 
 async function settle(ms: number): Promise<void> {
@@ -161,8 +188,18 @@ describe('the night bits fire through a real flat', () => {
       const flat = await moveIn('gymbro');
       const setup = await throughTheNights(flat, bitId);
       expect(setup, `${bitId} never fired`).toBeDefined();
-      // A fed, rested player is not the one at the fridge: a flatmate is, and answers at once.
-      expect(setup?.choice?.chooserId).not.toBe(flat.room.sessionId);
+      /*
+       * By the small hours the player is as hungry and tired as anyone, and
+       * is cast first: then the choice is theirs. A flatmate answers at once.
+       */
+      const choice = setup?.choice;
+      if (choice?.chooserId === flat.room.sessionId) {
+        flat.room.send(CLIENT_MESSAGE.comedyChoice, {
+          runId: setup?.runId,
+          choice: choice.options[0]?.kind,
+        });
+        await settle(300);
+      }
       const outcome = flat.stages.find((s) => s.part === 'outcome' && s.runId === setup?.runId);
       expect(outcome).toBeDefined();
       await flat.room.leave();
@@ -199,6 +236,8 @@ describe('the lock on the fridge, through a real flat', () => {
      */
     for (let attempt = 0; attempt < 6; attempt += 1) {
       const flat = await moveIn('billpayer');
+      // Fed all night, so the hungry thief is a flatmate and the player owns the food.
+      flat.house.feedEveryTick(flat.room.sessionId);
       await settle(200);
       const before = coinsOf(flat);
       expect(before).toBeGreaterThan(0);
@@ -221,4 +260,20 @@ describe('the lock on the fridge, through a real flat', () => {
     }
     throw new Error('the Bill-Payer was never cast as the owner');
   }, 120_000);
+});
+
+describe("a player's own needs, held where the bits read them", () => {
+  it('run down through the night while he is in, and go when he leaves', async () => {
+    bits = [];
+    const flat = await moveIn('gymbro');
+    const id = flat.room.sessionId;
+    await throughTheNight(flat, { day: 1, minuteOfDay: 20 * 60 }, { day: 2, minuteOfDay: 60 }, '');
+    const start = createNeeds();
+    const held = flat.house.needsOf(id);
+    expect(held?.hunger).toBeLessThan(start.hunger - 20);
+    expect(held?.energy).toBeLessThan(start.energy);
+    await flat.room.leave();
+    await settle(150);
+    expect(flat.house.needsOf(id)).toBeUndefined();
+  });
 });

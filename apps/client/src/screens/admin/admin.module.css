@@ -143,7 +143,7 @@
 }
 
 .rowButton {
-  composes: row from '../../ui/family.module.css';
+  composes: own from '../../ui/family.module.css';
   composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;

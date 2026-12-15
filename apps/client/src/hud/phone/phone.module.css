@@ -116,14 +116,7 @@
 }
 
 .back {
-  composes: iconKey from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  box-shadow: none;
-  backdrop-filter: none;
-  place-items: normal;
-  width: auto;
-  height: auto;
-  flex: 0 1 auto;
+  composes: own from '../../ui/family.module.css';
 }
 
 .back,

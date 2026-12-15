@@ -2566,3 +2566,13 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 - **Grow the eval from real questions.** Once the model is live, sample question lengths and topics from the usage counts (never the text) to see which topics players ask most, and add cases there. Small.
 - **A nightly mocked eval report.** Write the eval summary to `docs/screens/copilot/eval.txt` in CI so a drop in "model answered" shows up in review. Small.
 - **Limit headers for the sheet.** Return the remaining model questions for the minute in the stream's first event, so Nosy can say "two more this minute" before the player hits the wall. Small; Lane 24 draws it.
+
+## 15 December 2026: from the visual reboot (docs/design/VISUAL-REBOOT.md §4)
+
+1. Photo mode: free camera, depth of field, filters, share card. Medium.
+2. Weather that changes the city: wet reflective roads, puddles, umbrellas. Medium.
+3. A live city layer: timetabled buses, trams, aircraft overhead, delivery bikes, performers, pigeons. Large.
+4. Hour-by-hour lighting signatures with matching LUTs and sound beds. Small.
+5. A drone fly-in when arriving in each district. Small.
+6. Lived-in interior kits driven by the sim's real state. Medium.
+7. A road and traffic kit with engineered junctions. Medium.

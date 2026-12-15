@@ -124,9 +124,7 @@
 }
 
 .ticketHead {
-  composes: row from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  border-radius: 0;
+  composes: own from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-2);

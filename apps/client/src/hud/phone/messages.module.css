@@ -36,12 +36,7 @@
 }
 
 .action {
-  composes: control from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  box-shadow: none;
-  backdrop-filter: none;
-  line-height: inherit;
-  white-space: normal;
+  composes: own from '../../ui/family.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -122,10 +117,7 @@
 }
 
 .row {
-  composes: row from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  font-family: inherit;
-  font-weight: inherit;
+  composes: own from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -342,13 +334,7 @@
 }
 
 .retry {
-  composes: control from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  box-shadow: none;
-  backdrop-filter: none;
-  justify-content: normal;
-  line-height: inherit;
-  white-space: normal;
+  composes: own from '../../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -457,10 +443,7 @@
 }
 
 .send {
-  composes: iconKey from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  box-shadow: none;
-  backdrop-filter: none;
+  composes: own from '../../ui/family.module.css';
 }
 
 .send,
@@ -483,9 +466,7 @@
 }
 
 .iconKey {
-  composes: iconKey from '../../ui/family.module.css';
-  /* Its own look, not the family's glass: only the states come from the family. */
-  backdrop-filter: none;
+  composes: own from '../../ui/family.module.css';
   background: transparent;
   border-color: transparent;
   box-shadow: none;

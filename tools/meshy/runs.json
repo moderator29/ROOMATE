@@ -826,6 +826,46 @@
           "creditsSpent": 30
         }
       }
+    },
+    "rm-sofa-low-linen": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27731-9b09-7343-a122-6dad2802f573",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T00:54:33.729Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-dining-table-oak": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27732-8d5b-736d-9785-367b0b010ec4",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T00:55:35.053Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-dining-chair-oak": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27733-3efc-70d5-bf1f-40ef75ce1440",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T00:56:20.542Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-floor-lamp-linen": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27734-0510-7548-b3c6-e200bc3f5abf",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T00:57:11.717Z",
+          "creditsSpent": 15
+        }
+      }
     }
   },
   "spendLog": [
@@ -1633,6 +1673,34 @@
       "credits": 30,
       "committedAt": "2026-12-14T22:55:05.059Z",
       "taskId": "01a276c4-499d-7791-a8d2-750e2a3ee856"
+    },
+    {
+      "characterId": "rm-sofa-low-linen",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T00:54:29.184Z",
+      "taskId": "01a27731-9b09-7343-a122-6dad2802f573"
+    },
+    {
+      "characterId": "rm-dining-table-oak",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T00:55:31.337Z",
+      "taskId": "01a27732-8d5b-736d-9785-367b0b010ec4"
+    },
+    {
+      "characterId": "rm-dining-chair-oak",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T00:56:16.808Z",
+      "taskId": "01a27733-3efc-70d5-bf1f-40ef75ce1440"
+    },
+    {
+      "characterId": "rm-floor-lamp-linen",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T00:57:07.523Z",
+      "taskId": "01a27734-0510-7548-b3c6-e200bc3f5abf"
     }
   ]
 }

@@ -1,0 +1,79 @@
+{
+  "name": "rm-dining-table-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-dining-table-oak/rm-dining-table-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-dining-table-oak (Meshy text-to-3d, our prompt)",
+    "credit": null
+  },
+  "sourceTriangles": 1899,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1899,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 93056,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-table-oak/rm-dining-table-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1899,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 40004,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-table-oak/rm-dining-table-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 485,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 16004,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-dining-table-oak/rm-dining-table-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 149064,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

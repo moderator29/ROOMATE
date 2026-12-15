@@ -15,7 +15,7 @@ import { Suspense, useEffect, useMemo } from 'react';
 
 import {
   DEVICE_OF_KIND,
-  FURNITURE_MODELS,
+  furnitureModelFor,
   PALETTE,
   swapColour,
   type FurnitureModel,
@@ -167,7 +167,7 @@ export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): R
        * part of it (a fan's blades, a lamp's light): those stay built until
        * the model carries the same names.
        */
-      const model = FURNITURE_MODELS[object.kind];
+      const model = furnitureModelFor(object);
       if (model !== undefined && !(animatable && built.some((part) => part.node))) {
         real.push({ object, model });
         if (shadow) {

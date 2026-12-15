@@ -20,11 +20,14 @@ export interface Doorway {
   readonly width: number;
   /** One leaf or a pair. */
   readonly leaves: 1 | 2;
+  /** In a wall the cutaway has lowered: the leaf is drawn lowered with it. */
+  readonly cut: boolean;
 }
 
 export function doorways(
   walls: readonly WallDef[],
   objects: readonly InteriorObjectDef[],
+  cut: ReadonlySet<string> = new Set(),
 ): Doorway[] {
   const doors = objects.filter((o) => o.kind === 'door');
   const found: Doorway[] = [];
@@ -55,6 +58,7 @@ export function doorways(
         angle: Math.atan2(-(z2 - z1), x2 - x1),
         width: opening.width,
         leaves: opening.width > AUTO_DOOR.singleUpTo ? 2 : 1,
+        cut: cut.has(wall.id),
       });
     }
   }

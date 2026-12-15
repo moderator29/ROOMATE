@@ -11,6 +11,21 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
+
+Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.
+
+- [ ] **Lane B:** family-house tier carries a sale price while rented (`homes/tiers.ts`); null it and test that only owned tiers have a price.
+- [ ] **Lane B:** cook at the hob, not on a menu sheet; "Cold plate" shows a flame icon; the 3am fridge reads the real larder, not a fixed list of 27; larder lines need owners for `labelled-food`.
+- [ ] **Lane B:** the power bill from `sim/homes/devices.ts` is computed but never charged. Charge it weekly as a real bill transaction, shown on the phone.
+- [ ] **Lane B / A:** add the Musician's flat to `building/neighbours.ts`, with practice hours. Stage the Night Nurse at her door with the `nurse` model.
+- [ ] **Lane C:** a make-up interaction in `ai/memory.ts` that clears a grudge and adds a fond moment. Grudges stay between characters only.
+- [ ] **Lane C:** the speech bubble clamps inside the safe area (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`).
+- [ ] **Lane C:** fitted garments (the jumper renders as a cylinder); the "Flat cap" shows nothing; at-work cast barefoot, with glasses only where there's a reason.
+- [ ] **Lane D:** move Late Corner and Block Gate stops to the south kerb (ruling 15 December).
+- [ ] **Lane H:** dark sheets restyled in the light finish (phone, job board, shop, wardrobe). Open shifts first on the job board. `silentControls` widened. Clips record MP4 first, with a motto end card.
+- [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

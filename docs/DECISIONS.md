@@ -3712,3 +3712,10 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Code for hard things, sources for soft things.** Code builds the cabinets, shelving, appliances, frames and packaged goods, always with bevelled edges and turned profiles. The plants, cushions, fruit, clothes, slippers and chairs come from Poly Haven (CC0) or Sketchfab (CC0 or CC BY 4.0 only, licence checked on each model's page by `tools/sketchfab/licence.ts`), recoloured into the palette.
 - **Licence of what we make.** Recipes, and composites of several models, are registered as `ROOMATE-owned`. Each one's source page is its own `LICENCE.md`, which lists the recipe file and every third-party piece. A composite with any CC BY piece is registered as CC BY 4.0 and carries every credit line. `tools/assets/intake.ts` now maps `ROOMATE-owned` to the intake's licence of that name, which Lane 23's ledger already accepts.
 - **Nothing reaches the game unapproved.** Every candidate is registered as Shortlisted. The main coordinator approves, and `pnpm assets:intake` makes the LODs, KTX2 and meshopt files, which are lazy-loaded. Nothing goes into first load.
+
+## 15 December 2026, night: chores, bills and the Boss Lady in the house (main coordinator)
+
+- **Chores pay the Jar a small allowance, with a weekly ceiling.** This is intended in `economy.ts`: it is a real sim event the server decides, not a faked money moment. The ceiling stays in content.
+- **The power bill is charged.** `devices.ts` already computes it. It becomes a weekly bill transaction shown on the phone, so money goes out for a real reason.
+- **The flat sleeps four.** When a player joins, an AI roommate makes way, chosen by the seeded RNG, so the Boss Lady is never always the one left out.
+- **Late Corner and Block Gate stops move to the south kerb.** The player's cars keep their spots outside Number 14.

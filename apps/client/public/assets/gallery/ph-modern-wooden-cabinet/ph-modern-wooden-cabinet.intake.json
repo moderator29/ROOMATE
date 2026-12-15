@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 4849,
+        "triangles": 3102,
         "materials": 1,
         "meshes": 3,
         "textures": 3,
-        "textureSize": 1024,
+        "textureSize": 512,
         "skinned": false,
         "animations": 3
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 264084,
+      "bytes": 110104,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.lod2.glb"
     }
   ],
-  "totalBytes": 398064,
+  "totalBytes": 244084,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

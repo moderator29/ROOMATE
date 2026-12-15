@@ -20,6 +20,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import {
+  SHARED_MAPS,
+  type LibraryMaterialId,
+} from '../../packages/content/src/materials/library.ts';
 
 const USER_AGENT = 'roomate-asset-research/1.0';
 export const CACHE = fileURLToPath(new URL('./.cache/', import.meta.url));
@@ -41,6 +45,11 @@ export interface SurfaceDef {
   readonly contrast?: number;
   /** Multiplies the roughness map: lacquered wood is smoother than the raw scan. */
   readonly roughnessScale?: number;
+  /**
+   * The shared library material this surface is: a neutral surface worn with
+   * no tint takes the library's colour, and a fabric takes its sheen.
+   */
+  readonly material?: LibraryMaterialId;
 }
 
 export const SURFACES = {
@@ -48,22 +57,28 @@ export const SURFACES = {
     slug: 'oak_veneer_01',
     author: 'Jenelle van Heerden',
     mode: 'natural',
-    tileMetres: 1.83,
+    tileMetres: SHARED_MAPS['wood-grain'].metresPerTile,
     roughnessScale: 0.85,
+    material: 'oak',
   },
   walnut: {
-    slug: 'natural_walnut_veneer',
+    // One grain for every wood (MAT-004): the oak veneer greyed and worn in the library's walnut.
+    // The walnut veneer scan read as grey, bleached wood beside the kit's dark walnut finishes.
+    slug: 'oak_veneer_01',
     author: 'Jenelle van Heerden',
-    mode: 'natural',
-    tileMetres: 1,
-    roughnessScale: 0.8,
+    mode: 'neutral',
+    tileMetres: SHARED_MAPS['wood-grain'].metresPerTile,
+    contrast: 1.1,
+    roughnessScale: 0.9,
+    material: 'walnut',
   },
   linen: {
     slug: 'rough_linen',
     author: 'colormass, Rico Cilliers',
     mode: 'neutral',
-    tileMetres: 0.27,
+    tileMetres: SHARED_MAPS['linen-weave'].metresPerTile,
     contrast: 0.7,
+    material: 'linen',
   },
   boucle: {
     slug: 'wool_boucle',
@@ -71,13 +86,15 @@ export const SURFACES = {
     mode: 'neutral',
     tileMetres: 0.33,
     contrast: 0.8,
+    material: 'boucle',
   },
   leather: {
     slug: 'brown_leather',
     author: 'Rob Tuytel',
     mode: 'neutral',
-    tileMetres: 0.4,
+    tileMetres: SHARED_MAPS['leather'].metresPerTile,
     contrast: 0.6,
+    material: 'leather',
   },
   velvet: {
     slug: 'velour_velvet',
@@ -85,13 +102,15 @@ export const SURFACES = {
     mode: 'neutral',
     tileMetres: 0.28,
     contrast: 0.7,
+    material: 'velvet',
   },
   knit: {
     slug: 'knitted_fleece',
     author: 'colormass, Rico Cilliers',
     mode: 'neutral',
-    tileMetres: 0.27,
+    tileMetres: SHARED_MAPS['wool-knit'].metresPerTile,
     contrast: 0.8,
+    material: 'wool',
   },
   terry: {
     slug: 'terry_cloth',
@@ -104,8 +123,9 @@ export const SURFACES = {
     slug: 'concrete_floor_01',
     author: 'Rob Tuytel',
     mode: 'neutral',
-    tileMetres: 2,
+    tileMetres: SHARED_MAPS['concrete'].metresPerTile,
     contrast: 0.5,
+    material: 'concrete',
   },
   marble: {
     slug: 'marble_01',
@@ -114,21 +134,24 @@ export const SURFACES = {
     tileMetres: 1.5,
     contrast: 0.9,
     roughnessScale: 0.5,
+    material: 'marble',
   },
   'marble-veined': {
     slug: 'Marble012',
     site: 'ambientcg',
     author: 'ambientCG (Lennart Demes)',
     mode: 'neutral',
-    tileMetres: 1.2,
+    tileMetres: SHARED_MAPS['marble-veins'].metresPerTile,
     contrast: 1.3,
     roughnessScale: 0.35,
+    material: 'marble',
   },
   nubby: {
     slug: 'nubby',
     author: 'EBEN STUDIO for ROOMATE',
     mode: 'neutral',
-    tileMetres: 0.3,
+    tileMetres: SHARED_MAPS['boucle'].metresPerTile,
+    material: 'boucle',
   },
   leaves: {
     slug: 'leaves',
@@ -140,15 +163,26 @@ export const SURFACES = {
     slug: 'brushed',
     author: 'EBEN STUDIO for ROOMATE',
     mode: 'neutral',
-    tileMetres: 0.12,
+    tileMetres: SHARED_MAPS['brushed'].metresPerTile,
     metal: 1,
+    material: 'brushed-steel',
+  },
+  plaster: {
+    slug: 'Plaster001',
+    site: 'ambientcg',
+    author: 'ambientCG',
+    mode: 'neutral',
+    tileMetres: SHARED_MAPS.plaster.metresPerTile,
+    contrast: 0.6,
+    material: 'plaster',
   },
   terrazzo: {
     slug: 'terrazzo_tiles',
     author: 'Amal Kumar',
     mode: 'natural',
-    tileMetres: 2,
+    tileMetres: SHARED_MAPS['terrazzo'].metresPerTile,
     roughnessScale: 0.8,
+    material: 'terrazzo',
   },
 } as const satisfies Record<string, SurfaceDef>;
 

@@ -26,7 +26,7 @@
         "triangles": 2000,
         "textureSize": 1024
       },
-      "bytes": 88520,
+      "bytes": 42420,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.lod2.glb"
     }
   ],
-  "totalBytes": 199820,
+  "totalBytes": 153720,
   "downloadBudget": 500000,
   "pass": true,
   "date": "2026-12-15"

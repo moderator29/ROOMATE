@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 4968,
+        "triangles": 3912,
         "materials": 3,
         "meshes": 3,
         "textures": 8,
-        "textureSize": 1024,
+        "textureSize": 512,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 476044,
+      "bytes": 196056,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.lod2.glb"
     }
   ],
-  "totalBytes": 707300,
+  "totalBytes": 427312,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

@@ -10,6 +10,10 @@
  */
 
 import sharp from 'sharp';
+import {
+  MATERIAL_LIBRARY,
+  type LibraryMaterialId,
+} from '../../packages/content/src/materials/library.ts';
 
 export interface Swatch {
   /** sRGB colour. */
@@ -19,6 +23,12 @@ export interface Swatch {
   /** sRGB emissive colour, for lamp glow, LEDs and screens. */
   readonly glow?: string;
 }
+
+/** A plain finish read from the shared material library, so the kit and the game agree on it. */
+const fromLibrary = (id: LibraryMaterialId): Swatch => {
+  const material = MATERIAL_LIBRARY[id];
+  return { colour: material.colour, roughness: material.roughness, metal: material.metalness };
+};
 
 export const SWATCHES = {
   // Warm neutrals.
@@ -35,11 +45,11 @@ export const SWATCHES = {
   graphite: { colour: '#4a4c4f', roughness: 0.45, metal: 0.2 },
   rubber: { colour: '#2a2928', roughness: 0.9, metal: 0 },
   // Metals.
-  'brushed-steel': { colour: '#bcbebf', roughness: 0.32, metal: 1 },
+  'brushed-steel': fromLibrary('brushed-steel'),
   'dark-steel': { colour: '#6c6f72', roughness: 0.4, metal: 1 },
   chrome: { colour: '#dcdedf', roughness: 0.12, metal: 1 },
-  brass: { colour: '#c9a46a', roughness: 0.3, metal: 1 },
-  'powder-black': { colour: '#2c2d2e', roughness: 0.5, metal: 0.6 },
+  brass: fromLibrary('brass'),
+  'powder-black': fromLibrary('black-steel'),
   'powder-grey': { colour: '#6f7370', roughness: 0.5, metal: 0.4 },
   // Accents.
   sage: { colour: '#9caf94', roughness: 0.7, metal: 0 },
@@ -59,8 +69,8 @@ export const SWATCHES = {
   leaf: { colour: '#4d7440', roughness: 0.6, metal: 0 },
   'leaf-dark': { colour: '#33532c', roughness: 0.6, metal: 0 },
   soil: { colour: '#4a3a2e', roughness: 0.95, metal: 0 },
-  'wood-dark': { colour: '#5a4332', roughness: 0.6, metal: 0 },
-  'wood-light': { colour: '#c59d6e', roughness: 0.6, metal: 0 },
+  'wood-dark': fromLibrary('walnut'),
+  'wood-light': fromLibrary('oak'),
   cardboard: { colour: '#b88f63', roughness: 0.9, metal: 0 },
   paper: { colour: '#f2eee6', roughness: 0.85, metal: 0 },
   tomato: { colour: '#b9442f', roughness: 0.4, metal: 0 },
@@ -71,7 +81,7 @@ export const SWATCHES = {
   crumb: { colour: '#e4c999', roughness: 0.9, metal: 0 },
   // Street.
   asphalt: { colour: '#4b4b4a', roughness: 0.9, metal: 0 },
-  concrete: { colour: '#a9a59e', roughness: 0.9, metal: 0 },
+  concrete: fromLibrary('concrete'),
   'cast-iron': { colour: '#3a3a39', roughness: 0.7, metal: 0.5 },
   'safety-orange': { colour: '#d9703a', roughness: 0.55, metal: 0 },
   'signal-white': { colour: '#eeeee9', roughness: 0.4, metal: 0 },

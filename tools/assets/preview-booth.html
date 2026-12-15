@@ -78,8 +78,17 @@
         scene.environment = pmrem.fromEquirectangular(sky).texture;
         sky.dispose();
       }
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55));
-      const key = new THREE.DirectionalLight(0xfff4e6, 2.4);
+      /* `?light=night`: a warm lamp under a dark sky, for the materials board's night half. */
+      const night = new URLSearchParams(location.search).get('light') === 'night';
+      if (night) scene.environmentIntensity = 0.45;
+      scene.add(
+        night
+          ? new THREE.HemisphereLight(0x3a4866, 0x17130f, 0.3)
+          : new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55),
+      );
+      const key = night
+        ? new THREE.DirectionalLight(0xffc68c, 1.3)
+        : new THREE.DirectionalLight(0xfff4e6, 2.4);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
       key.shadow.bias = -0.0004;

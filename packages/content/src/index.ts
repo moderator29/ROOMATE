@@ -100,6 +100,7 @@ export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './travel/beats.js';
 export * from './humour.js';
+export * from './comedy/index.js';
 export * from './wardrobe/outfits.js';
 export * from './phone/index.js';
 export * from './homes/devices.js';

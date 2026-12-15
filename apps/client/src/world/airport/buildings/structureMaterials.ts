@@ -8,6 +8,7 @@
  */
 
 import {
+  BackSide,
   CanvasTexture,
   Color,
   DoubleSide,
@@ -127,6 +128,18 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ['foliage', new MeshStandardMaterial({ color: '#4d6b39', roughness: 0.9 })],
     ['bark', new MeshStandardMaterial({ color: '#6a563f', roughness: 0.95 })],
     ['road', surfaceMaterial('asphalt', 4, { tint: '#8d8d8d' })],
+    /* The hall's inner ceiling, seen from below: warm and matte. */
+    [
+      'ceiling',
+      new MeshStandardMaterial({
+        color: '#e4ddcf',
+        roughness: 0.7,
+        side: BackSide,
+        /* The daylight bounced up off the floor, which the scene's lights do not carry. */
+        emissive: '#b8b0a0',
+        emissiveIntensity: 0.42,
+      }),
+    ],
     /* Vehicle bodies: white, coloured per vehicle by the instance colour. */
     ['paint', new MeshStandardMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0.42 })],
     ['hivis', new MeshStandardMaterial({ color: '#d4e04a', emissive: '#2a2e08', roughness: 0.5 })],

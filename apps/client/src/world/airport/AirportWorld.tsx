@@ -17,6 +17,7 @@ import { SkyLight } from '../../render/SkyLight.tsx';
 import { AirportAircraft } from './aircraft/AirportAircraft.tsx';
 import { GroundVehicles } from './apron/GroundVehicles.tsx';
 import { JetBridges } from './apron/JetBridges.tsx';
+import { HallCeiling } from './buildings/HallCeiling.tsx';
 import { Landside } from './buildings/Landside.tsx';
 import { Piers } from './buildings/Piers.tsx';
 import { LandsideTraffic } from './landside/LandsideTraffic.tsx';
@@ -93,6 +94,7 @@ export function AirportWorld({ minute, night }: AirportWorldProps): React.JSX.El
       <JetBridges />
       <GroundVehicles />
       <Landside />
+      <HallCeiling />
       <LandsideTraffic />
     </group>
   );

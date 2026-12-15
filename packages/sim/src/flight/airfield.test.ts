@@ -146,3 +146,18 @@ describe('the door a bridge docks to', () => {
     expect(door.z).toBeCloseTo(AIRFRAMES.jet.length / 2 - AIRFRAMES.jet.doorAt);
   });
 });
+
+describe('the cargo and maintenance stands', () => {
+  it('keep their aircraft parked all day', () => {
+    const stays = STANDS.filter((s) => s.use === 'stay');
+    expect(stays.length).toBeGreaterThan(0);
+    for (const minute of [0, 400, 1439.5, 2000]) {
+      const here = airfieldAt(minute, SEED);
+      for (const stand of stays) {
+        const parked = here.filter((a) => a.standId === stand.id);
+        expect(parked).toHaveLength(1);
+        expect(parked[0]?.phase).toBe('parked');
+      }
+    }
+  });
+});

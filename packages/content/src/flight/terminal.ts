@@ -4,14 +4,15 @@
  * `docs/design/AIRPORT.md` §4 and §8, the Riverside column, built in the order
  * §12 sets: the landside hall and check-in with people queueing, security,
  * then the airside and the gate with people sitting at it. The glass along
- * the north side looks onto the apron, where the aircraft stand, so the view
- * out of the terminal is planes and hangars, never void.
+ * the north side looks onto the apron. The apron itself, its aircraft and
+ * its crews are the airfield's (`airfield.ts`, drawn by
+ * `apps/client/src/world/airport/AirportWorld.tsx`) at real size, so this
+ * plan stops at the glass.
  *
  * The plan, in metres, north at the top (z 0) and the doors at the bottom:
  *
  * ```
- *  z 0  +------------------------ apron ------------------------------+
- *       |  hangar    Hopscotch jet      hopper       Bandit Air jet  T |
+ *        (the apron and the airfield, to the north: airfield.ts)
  *  z 14 +=========================== glass ============================+
  *       |  check-in island      |sec|    gate seats       gate desk    |
  *       |  queue lanes          |   |                                  |
@@ -20,7 +21,7 @@
  *       x 0                    x 17                                x 44
  * ```
  *
- * North and west are full height, so the fixed south-east camera sees them
+ * The west wall is full height, so the fixed south-east camera sees it
  * behind the hall; south and east are low, like every interior in the game.
  */
 
@@ -126,8 +127,7 @@ export const AIRPORT_WALL_FINISH = {
 } as const satisfies WallFinish;
 
 const WALLS: readonly WallDef[] = [
-  { id: 'air-north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.25 },
-  { id: 'air-west', from: [0, 0], to: [0, DEPTH], kind: 'exterior', thickness: 0.25 },
+  { id: 'air-west', from: [0, GLASS_Z], to: [0, DEPTH], kind: 'exterior', thickness: 0.25 },
   {
     id: 'air-south',
     from: [0, DEPTH],
@@ -154,14 +154,6 @@ const WALLS: readonly WallDef[] = [
 ];
 
 const ROOMS = [
-  {
-    id: 'air-apron',
-    name: 'The apron',
-    x: [0, WIDTH],
-    z: [0, GLASS_Z],
-    floor: 'asphalt',
-    warmth: 'cool',
-  } as const,
   {
     id: 'air-landside',
     name: 'Check-in hall',
@@ -699,174 +691,6 @@ const GLASS: readonly Piece[] = [
   })),
 ];
 
-/* ------------------------------------------------------------------ apron */
-
-/** Where the aircraft at gate 2 stands: its middle, and its nose to the east. */
-export const GATE_AIRCRAFT = { x: 33.6, z: 6.6 } as const;
-
-const APRON: readonly Piece[] = [
-  {
-    id: 'air-aircraft-gate',
-    kind: 'aircraft',
-    room: 'air-apron',
-    x: GATE_AIRCRAFT.x,
-    z: GATE_AIRCRAFT.z,
-    width: 15,
-    depth: 12.6,
-    height: 3.6,
-    solid: true,
-  },
-  {
-    id: 'air-aircraft-west',
-    kind: 'aircraft',
-    room: 'air-apron',
-    x: 10.4,
-    z: 6.8,
-    width: 15,
-    depth: 12.6,
-    height: 3.6,
-    solid: true,
-  },
-  {
-    id: 'air-aircraft-hopper',
-    kind: 'aircraft',
-    room: 'air-apron',
-    x: 21.6,
-    z: 3.0,
-    width: 9,
-    depth: 8,
-    height: 2.8,
-    solid: true,
-  },
-  {
-    id: 'air-bridge',
-    kind: 'boarding-bridge',
-    room: 'air-apron',
-    x: 39.4,
-    z: 10.6,
-    width: 1.7,
-    depth: 6.4,
-    height: 2.4,
-    solid: true,
-  },
-  {
-    id: 'air-tug',
-    kind: 'apron-tug',
-    room: 'air-apron',
-    x: 42.4,
-    z: 5.4,
-    width: 1.4,
-    depth: 2.2,
-    height: 1.1,
-    rotation: 0,
-    solid: true,
-  },
-  {
-    id: 'air-carts',
-    kind: 'baggage-cart',
-    room: 'air-apron',
-    x: 29.0,
-    z: 11.6,
-    width: 5.4,
-    depth: 1.2,
-    height: 1.2,
-    solid: true,
-  },
-  {
-    id: 'air-belt-loader',
-    kind: 'belt-loader',
-    room: 'air-apron',
-    x: 27.4,
-    z: 9.6,
-    width: 1.1,
-    depth: 3.4,
-    height: 2.2,
-    rotation: 20,
-    solid: true,
-  },
-  {
-    id: 'air-fuel',
-    kind: 'fuel-truck',
-    room: 'air-apron',
-    x: 4.0,
-    z: 11.2,
-    width: 4.4,
-    depth: 1.8,
-    height: 2.0,
-    rotation: 0,
-    solid: true,
-  },
-  /* Lead-in lines to both stands, and a stand box under each nose. */
-  {
-    id: 'air-line-gate',
-    kind: 'apron-marking',
-    room: 'air-apron',
-    x: GATE_AIRCRAFT.x,
-    z: GATE_AIRCRAFT.z,
-    width: 21,
-    depth: 0.16,
-    height: 0.01,
-  },
-  {
-    id: 'air-line-west',
-    kind: 'apron-marking',
-    room: 'air-apron',
-    x: 10.4,
-    z: 6.8,
-    width: 19,
-    depth: 0.16,
-    height: 0.01,
-  },
-  {
-    id: 'air-line-taxi',
-    kind: 'apron-marking',
-    room: 'air-apron',
-    x: WIDTH / 2,
-    z: 1.2,
-    width: WIDTH - 1,
-    depth: 0.16,
-    height: 0.01,
-  },
-  ...[
-    [41.0, 12.6],
-    [41.9, 12.6],
-    [26.2, 12.8],
-    [3.2, 13.2],
-  ].map(([x, z], i): Piece => ({
-    id: `air-cone-${i + 1}`,
-    kind: 'traffic-cone',
-    room: 'air-apron',
-    x: x ?? 0,
-    z: z ?? 0,
-    width: 0.3,
-    depth: 0.3,
-    height: 0.45,
-  })),
-  /* Across the apron: a hangar and the tower, against the sky-painted wall. */
-  {
-    id: 'air-hangar',
-    kind: 'hangar',
-    room: 'air-apron',
-    x: 3.0,
-    z: 0.9,
-    width: 5.6,
-    depth: 1.6,
-    height: 2.5,
-    solid: true,
-  },
-  {
-    id: 'air-tower',
-    kind: 'control-tower',
-    room: 'air-apron',
-    x: 42.6,
-    z: 1.1,
-    width: 1.8,
-    depth: 1.8,
-    height: 3.6,
-    solid: true,
-  },
-];
-
 /* -------------------------------------------------------------- wayfinding */
 
 /** A flush granite band in the floor: a walkway a traveller follows without reading. */
@@ -934,14 +758,7 @@ const WAYFINDING: readonly Piece[] = [
   bins('air-bins-gate', 'air-airside', 43.3, 22.4, 270),
 ];
 
-const PIECES: readonly Piece[] = [
-  ...LANDSIDE,
-  ...SECURITY,
-  ...AIRSIDE,
-  ...GLASS,
-  ...APRON,
-  ...WAYFINDING,
-];
+const PIECES: readonly Piece[] = [...LANDSIDE, ...SECURITY, ...AIRSIDE, ...GLASS, ...WAYFINDING];
 
 const OBJECTS: readonly InteriorObjectDef[] = PIECES.map((piece) => ({
   id: piece.id,
@@ -987,6 +804,9 @@ export const AIRPORT_RAIL_ARRIVAL = { x: RAIL_DOOR_AT, z: DEPTH - 1.6 } as const
  * at the X-ray screen, two agents work the gate, and the ground crew works
  * the aircraft through the glass.
  */
+/** What the ground crew wear on the apron. */
+const CREW = { body: 'hi-vis-vest' } as const;
+
 export const AIRPORT_STANDERS: readonly StanderDef[] = [
   /* Check-in agents, behind the desks, facing the hall. */
   { id: 'agent-1', model: 'server', x: 3.6, z: 16.55, facing: 0, busy: true },
@@ -1030,10 +850,16 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
   { id: 'barista', model: 'cook', x: 34.4, z: 33.25, facing: 180, busy: true },
   { id: 'pax-cafe', model: 'landlord', x: 34.4, z: 31.6, facing: 0, busy: false },
   { id: 'shop-till', model: 'student', x: 25.2, z: 28.9, facing: 180, busy: true },
-  /* The ground crew, through the glass: a marshaller and two loaders. */
-  { id: 'marshaller', model: 'rider', x: 42.2, z: 3.6, facing: 270, busy: true },
-  { id: 'loader-1', model: 'gymbro', x: 28.6, z: 10.4, facing: 180, busy: true },
-  { id: 'loader-2', model: 'caretaker', x: 30.8, z: 10.6, facing: 270, busy: false },
+  /*
+   * The ground crew, through the glass, in hi-vis: a marshaller at each
+   * gate's stop bar and loaders at gate 2's holds, where the belt loaders
+   * and the baggage carts stand (`world/airport/crew/`).
+   */
+  { id: 'marshaller-2', model: 'rider', x: 36, z: 11.2, facing: 180, busy: true, worn: CREW },
+  { id: 'marshaller-1', model: 'caretaker', x: 12, z: -6.4, facing: 180, busy: true, worn: CREW },
+  { id: 'loader-1', model: 'gymbro', x: 30.2, z: -1.8, facing: 90, busy: true, worn: CREW },
+  { id: 'loader-2', model: 'meterreader', x: 30.6, z: -19.4, facing: 90, busy: false, worn: CREW },
+  { id: 'wing-walker', model: 'student', x: 55.5, z: -6.5, facing: 270, busy: false, worn: CREW },
 ];
 
 /**

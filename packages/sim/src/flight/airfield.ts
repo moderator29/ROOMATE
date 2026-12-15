@@ -58,7 +58,7 @@ export type AircraftPhase =
   | 'climb';
 
 /** Why an aircraft is on the field. */
-export type VisitKind = 'departure' | 'arrival' | 'other';
+export type VisitKind = 'departure' | 'arrival' | 'other' | 'stay';
 
 /** One aircraft's whole visit, in absolute real seconds since day one began. */
 export interface AircraftVisit {
@@ -216,6 +216,21 @@ function pushSeconds(stand: StandDef, airframe: AirframeId): number {
 const GATE_STANDS = STANDS.filter((s) => s.use === 'gate');
 const ARRIVAL_STANDS = STANDS.filter((s) => s.use === 'arrivals');
 const OTHER_STANDS = STANDS.filter((s) => s.use === 'ambient');
+const STAY_STANDS = STANDS.filter((s) => s.use === 'stay');
+
+/** The aircraft parked all day on the cargo and maintenance stands. */
+const STAYS: readonly AircraftVisit[] = STAY_STANDS.map((stand, i) => ({
+  id: `stay-${stand.id}`,
+  kind: 'stay',
+  stand,
+  airframe: stand.airframe,
+  livery: stand.airframe === 'freighter' ? 'freight' : (T.ambientLiveries[i] ?? 'lumen'),
+  label: null,
+  touchdown: -Infinity,
+  parkFrom: -Infinity,
+  pushAt: Infinity,
+  rollAt: Infinity,
+}));
 
 function liveryFor(stand: StandDef, seed: number, index: number): LiveryId {
   if (stand.airframe === 'freighter') return 'freight';
@@ -362,7 +377,7 @@ export function airfieldVisits(
   const seconds = minute * SPM;
   const day = Math.floor(minute / MINUTES_PER_DAY) + 1;
   const timetable = timetableVisits(day, seed);
-  return [...timetable.visits, ...otherVisits(seconds, seed, timetable)].filter(
+  return [...STAYS, ...timetable.visits, ...otherVisits(seconds, seed, timetable)].filter(
     (v) =>
       seconds >= v.touchdown - S.approachSeconds &&
       seconds <= v.rollAt + ROLL_SECONDS + S.climbSeconds,
@@ -434,6 +449,10 @@ function pose(
 export function visitPose(visit: AircraftVisit, seconds: number): AircraftPose | null {
   const { stand, airframe } = visit;
   const east = Math.PI / 2;
+  if (visit.kind === 'stay') {
+    const at = parkedCentre(stand, airframe);
+    return pose(visit, 'parked', at.x, at.z, 0, 0, 0, true, 0, seconds, Infinity);
+  }
   let t = seconds - (visit.touchdown - S.approachSeconds);
   if (t < 0) return null;
 

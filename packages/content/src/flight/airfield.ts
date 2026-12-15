@@ -139,10 +139,10 @@ export interface StandDef {
   readonly rotunda?: { readonly x: number; readonly z: number };
   /** The terminal gate this stand serves, for the two gates the player can board. */
   readonly gate?: string;
-  /** What normally parks here when no timetabled flight does. */
+  /** What normally parks here when no timetabled flight does; a `stay` stand's aircraft never leaves. */
   readonly airframe: AirframeId;
   /** Which use the stand has: the timetable's gates, arrivals, or the day's other traffic. */
-  readonly use: 'gate' | 'arrivals' | 'ambient';
+  readonly use: 'gate' | 'arrivals' | 'ambient' | 'stay';
 }
 
 /** The pier's glass line: the hall's airside glass carried east and west. */
@@ -227,6 +227,22 @@ export const STANDS: readonly StandDef[] = [
     airframe,
     use: 'ambient',
   })),
+  /* The cargo apron past them, and the maintenance stand west of the pier: parked all day. */
+  ...(
+    [
+      [700, 0, 'freighter', 'C1'],
+      [772, 0, 'freighter', 'C2'],
+      [-355, -6, 'long-jet', 'M1'],
+    ] as const
+  ).map(([x, noseZ, airframe, label]): StandDef => ({
+    id: `stand-${label.toLowerCase()}`,
+    label,
+    kind: 'remote',
+    x,
+    noseZ,
+    airframe,
+    use: 'stay',
+  })),
 ];
 
 /** The ground plan the aircraft move on. */
@@ -256,7 +272,7 @@ export const AIRFIELD = {
   /** How round a taxiway corner is, metres. */
   cornerRadius: 34,
   /** The apron's concrete, from the pier glass north to the inner taxiway. */
-  apron: { fromX: -320, toX: 700, fromZ: -160, toZ: 14 },
+  apron: { fromX: -420, toX: 830, fromZ: -160, toZ: 14 },
 } as const;
 
 /**
@@ -265,7 +281,7 @@ export const AIRFIELD = {
  * turned into seconds with `RAIL_REAL_SECONDS_PER_SIM_MINUTE`.
  */
 export const AIRFIELD_SHOW = {
-  taxiSpeed: 9,
+  taxiSpeed: 13,
   /** Easing on and off the brakes at each end of a taxi. */
   taxiEaseMetres: 30,
   pushbackSpeed: 1.6,
@@ -308,7 +324,7 @@ export const AIRFIELD_TURNS = {
   /** One take-off slot every this many seconds; landings fall half a slot later. */
   slotSeconds: 48,
   /** The other traffic lands this many slots before it takes off again. */
-  landingLeadSlots: 14,
+  landingLeadSlots: 13,
   /** Every this-many-th take-off slot is kept for aircraft the timetable brought in. */
   timetableSlotEvery: 5,
   /** Other traffic keeps clear of a timetabled take-off or landing by this many seconds. */

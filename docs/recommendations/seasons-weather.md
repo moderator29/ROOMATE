@@ -1,6 +1,6 @@
 # Seasons and weather
 
-55 items: 16 film, 39 later. Done 2, in progress 2, assigned 4, open 47, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+58 items: 19 film, 39 later. Done 2, in progress 2, assigned 4, open 50, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 14 (15 December): seasons and weather
 
@@ -84,3 +84,13 @@ Route-ready findings first. No festival exists in code yet: the only mentions ar
 | WX-053 | A keepsake from each festival.                     | S    | M      | C       | later | open   | One wearable per festival from the accessory sheets: a lantern pin, a fair wristband. Only earned by going, shown in the wardrobe with its year.                                                   | new      |
 | WX-054 | The phone calendar counts down to the next one.    | S    | M      | UI      | later | open   | The calendar app shows the next festival with its days left and one funny line. Never a "coming soon": if nothing is dated, the row is not drawn.                                                  | new      |
 | WX-055 | Best window in Number 14.                          | S    | M      | MP      | later | open   | In Lantern Week, every flat in a shared building can dress its window, and players vote once each from the street. The winner's window glows gold for a week.                                      | new      |
+
+## Wave 93 (16 December): weather in the flat as played
+
+Weather in the flat as played: the day's weather is rolled by the sim (`weatherOnDay`, shown on the clock chip, `apps/client/src/hud/ClockPill.tsx:38`) and the flat's sound already has rain on the glass (`packages/content/src/soundscape/zones.ts:867`). The picture does not follow. The three most player-visible items come first, each with file and line. (1) On a rain or overcast day the sun still throws a hard key and shadows through the windows: `SunRig` takes the hour only (`apps/client/src/scene/HouseScene.tsx:272`; `SunRig.tsx:156`), and the city rolls overcast 32 days in 100 and rain 16 (`packages/content/src/city/crowd.ts:560`) (WX-056). (2) The street seen from the flat is dry in the rain: only the street scene sets the shared wet uniform (`apps/client/src/world/StreetScene.tsx:267`), and the view round the flat (`Surround.tsx`) reads no weather at all (WX-057). (3) The sky above the view stays the clear sky of the hour, so rain heard on the glass falls from a blue sky (WX-058). Wet glass itself is WX-034, assigned (TODO 20d31ccf).
+
+| Id     | Item                                            | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                | Replaces |
+| ------ | ----------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| WX-056 | Sun through the window on a rain day.           | S    | H      | B    | film  | open   | Pass the day's weather to `SunRig`: on overcast, a softer, dimmer key with wide soft shadows; on rain, almost no sun patch, a cooler fill and the lamps on earlier. A pure mapping in content, with a test. | new      |
+| WX-057 | The street outside the flat is dry in the rain. | S    | M      | B, A | film  | open   | Set the shared wet value from the day's weather wherever a street is drawn, the flat's view included, not only in `StreetScene`. One hook both scenes call.                                                 | new      |
+| WX-058 | A blue sky over the rain.                       | S    | M      | B    | film  | open   | Give the view's sky the cloud cover of the day (grey and low on rain, broken on overcast), so what is heard on the glass matches what is seen above the rooftops.                                           | new      |

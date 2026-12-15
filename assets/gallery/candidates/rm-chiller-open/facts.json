@@ -1,0 +1,27 @@
+{
+  "bytes": 4028384,
+  "triangles": 2344,
+  "vertices": 2180,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["unnamed"],
+  "textures": [
+    {
+      "name": "unnamed",
+      "mimeType": "image/jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1488258
+    },
+    { "name": "unnamed", "mimeType": "image/png", "width": 2048, "height": 2048, "bytes": 1082847 },
+    { "name": "unnamed", "mimeType": "image/png", "width": 2048, "height": 2048, "bytes": 1357118 }
+  ],
+  "textureBytes": 3928223,
+  "sizeMetres": [0.4, 0.952, 0.323],
+  "min": [-0.2, -0.476, -0.164],
+  "max": [0.2, 0.476, 0.159],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

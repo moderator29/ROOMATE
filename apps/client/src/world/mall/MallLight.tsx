@@ -1,8 +1,11 @@
 /**
  * The mall's light: the luminaires as a warm, even fill that does not
  * change with the hour; daylight through the skylight and the west glass
- * by day, with the sun casting the ribs' shadows down the atrium; and an
- * environment for the polished floor, the steel and the glass to reflect.
+ * by day, with the sun casting the ribs' shadows down the atrium. The sky
+ * the polished floor, the steel and the glass reflect is the render
+ * foundation's (`RenderFoundation`, district `mall`); until its image has
+ * arrived, a studio room stands in, so the floor is never without a
+ * reflection.
  */
 
 import { useEffect, useMemo } from 'react';
@@ -45,9 +48,10 @@ export function MallLight({ hour }: MallLightProps): React.JSX.Element {
     const pmrem = new PMREMGenerator(gl);
     const room = new RoomEnvironment();
     const environment = pmrem.fromScene(room, 0.04).texture;
-    scene.environment = environment;
+    /* Only as a stand-in: the foundation's sky replaces it when it arrives. */
+    scene.environment ??= environment;
     return () => {
-      scene.environment = null;
+      if (scene.environment === environment) scene.environment = null;
       environment.dispose();
       room.dispose();
       pmrem.dispose();
@@ -55,7 +59,6 @@ export function MallLight({ hour }: MallLightProps): React.JSX.Element {
   }, [gl, scene]);
 
   useEffect(() => {
-    scene.environmentIntensity = 0.28 + daylight * 0.34;
     scene.background = NIGHT_SKY.clone().lerp(sky.behind, daylight);
     /* After dark the skylight is a deep blue roof, not a pale one. */
     const skylight = mallMaterials().byKey.skyGlass as MeshStandardMaterial;

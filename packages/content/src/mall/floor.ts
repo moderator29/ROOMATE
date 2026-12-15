@@ -10,7 +10,10 @@
  */
 
 import type { MallLevelId, PlanRect } from './types.js';
+import type { Brand } from '../brands/types.js';
 import { mallLevelY } from './layout.js';
+import { mallTenantById } from './tenants.js';
+import { MALL_UNITS } from './units.js';
 
 /** Where the atrium's columns stand along x, a metre back from the void on both sides. */
 export const MALL_COLUMN_XS: readonly number[] = [-22.5, -15, -7.5, 0, 7.5, 15, 22.5];
@@ -41,9 +44,10 @@ export const MALL_INFO_DESK = { x: -34.5, z: 7.6, radius: 1.3, height: 1.05 } as
  */
 export const MALL_FOOD_COURT = {
   level: 'l2' as MallLevelId,
-  hall: { x0: 30.8, x1: 39.2, z0: -10.6, z1: 10.6 } satisfies PlanRect,
+  /* The east edge stops short of the feature wall's food counters, with a walk between. */
+  hall: { x0: 30.8, x1: 38.9, z0: -10.6, z1: 10.6 } satisfies PlanRect,
   /** Table spacing across the hall, metres. */
-  pitchX: 2.1,
+  pitchX: 2.0,
   pitchZ: 2.65,
   tableTop: 0.74,
   tableSize: 0.8,
@@ -186,3 +190,80 @@ export const MALL_CLEAN_SPOTS = {
   spineNorth: { level: 'g' as MallLevelId, x: 18, z: 5.7 },
   spineSouth: { level: 'g' as MallLevelId, x: -12, z: -5.7 },
 } as const;
+
+/**
+ * The food hall's dressing beyond its tables (`docs/design/MALL-LEVEL.md`):
+ * a feature wall on the east side (a dark marble plinth, slatted oak
+ * panels either side of the tray return, and a row of lit menu boxes
+ * above), pendant clusters over the tables and the warm pools they throw.
+ * Heights are metres above the hall's floor.
+ */
+export const MALL_FOOD_HALL = {
+  /** The east wall's inside face. */
+  wallX: 39.98,
+  plinth: 0.35,
+  panelTop: 3.1,
+  /** The gap the tray return keeps clear in the middle of the wall, half-width. */
+  trayGap: 1.6,
+  menuBoxes: { count: 6, width: 2.5, height: 0.95, y: 3.55, depth: 0.14 },
+  /**
+   * The food counter under each menu box: a stone front with a lit, glazed
+   * display along the top, standing out from the wall by `depth`.
+   */
+  counter: {
+    width: 2.3,
+    depth: 0.62,
+    height: 1.02,
+    glassHeight: 0.34,
+    /** The trays in the display, left to right: bread, greens, roast, rice, curry, pastry. */
+    food: ['#c98f52', '#7a9a4a', '#8a5a3a', '#e8d9b8', '#b5652f', '#e3b46a'],
+  },
+  /** The tray return in the middle of the wall: its depth, width, and where someone stands at it. */
+  trays: { depth: 0.6, width: 2.4, stand: 0.4 },
+  /** Ceiling of the hall: the storey's clear height. */
+  ceiling: 4.65,
+  /** A cluster of three lamps over every other table, their bottoms this high. */
+  pendantDrops: [2.35, 2.6, 2.85] as const,
+  pendantSpread: 0.32,
+  /** The warm pool a cluster throws on the floor and the table under it. */
+  pool: { radius: 1.5, colour: '#ffcf8f', strength: 0.5 },
+} as const;
+
+/** Where each pendant cluster hangs: over every other table, so the hall has rhythm. */
+export function foodHallClusters(): readonly { readonly x: number; readonly z: number }[] {
+  return foodCourtTables().filter((_, i) => i % 2 === 0);
+}
+
+/** The hall's counters that sell from a menu, in unit order, one for each menu box. */
+export function foodHallBrands(): Brand[] {
+  const out: Brand[] = [];
+  for (const unit of MALL_UNITS) {
+    if (unit.category !== 'food-court' || unit.brandId === null) continue;
+    const brand = mallTenantById(unit.brandId);
+    if (brand?.menu !== undefined && brand.menu.length > 0) out.push(brand);
+  }
+  return out.slice(0, MALL_FOOD_HALL.menuBoxes.count);
+}
+
+/** Where someone stands to leave a tray at the return (x). */
+export function foodHallTrayStop(): number {
+  const h = MALL_FOOD_HALL;
+  return h.wallX - 0.06 - h.trays.depth - h.trays.stand;
+}
+
+/** Where each menu box hangs along the feature wall (z): half each side of the tray return. */
+export function foodHallMenuSpots(count: number): number[] {
+  const h = MALL_FOOD_HALL;
+  const f = MALL_FOOD_COURT;
+  const half = Math.ceil(count / 2);
+  const out: number[] = [];
+  for (const [a, b] of [
+    [f.hall.z0 + 0.4, -h.trayGap - 0.2],
+    [h.trayGap + 0.2, f.hall.z1 - 0.4],
+  ] as const) {
+    for (let i = 0; i < half && out.length < count; i += 1) {
+      out.push(a + ((b - a) * (i + 0.5)) / half);
+    }
+  }
+  return out;
+}

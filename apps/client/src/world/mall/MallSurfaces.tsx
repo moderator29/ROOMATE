@@ -3,14 +3,17 @@
  * terrazzo (`MALL_FLOOR_SURFACE`) on the public floor and the shops' floors,
  * and the plaster (`MALL_WALL_SURFACE`) on every wall and soffit. The first
  * frames show the drawn textures; when the KTX2 maps arrive they replace
- * them on the materials in place, so nothing waits and nothing is rebuilt.
+ * them on the materials in place. The columns, counters and the food
+ * court's feature wall take the baked PBR sets (`MALL_PBR`) the same way, so nothing waits and nothing is rebuilt.
  * Bytes are spent only by players who walk in.
  */
 
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
-import { MALL_FLOOR_SURFACE, MALL_WALL_SURFACE } from '@roomate/content';
+import { MALL_FLOOR_SURFACE, MALL_PBR, MALL_WALL_SURFACE, TEXTURE_LADDER } from '@roomate/content';
+import { loadPbrSet, wearPbr } from '../../render/foundation/pbr.ts';
+import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
 import { mallMaterials } from './mallMaterials.ts';
 
@@ -25,6 +28,33 @@ function tile(texture: Texture, metres: number): Texture {
 
 export function MallSurfaces(): null {
   const gl = useThree((state) => state.gl);
+  const { tier } = useGraphicsTier();
+  const size = TEXTURE_LADDER[tier];
+
+  /* Stone and timber in the baked PBR sets, at this device's size. */
+  useEffect(() => {
+    let live = true;
+    for (const [key, dress] of Object.entries(MALL_PBR) as [
+      keyof typeof MALL_PBR,
+      (typeof MALL_PBR)[keyof typeof MALL_PBR],
+    ][]) {
+      loadPbrSet(dress.set, size)
+        .then((maps) => {
+          const material = mallMaterials().byKey[key];
+          if (!live || !(material instanceof MeshStandardMaterial)) return;
+          /* The mall's UVs are metres, so a one-metre surface is the set's own tiling. */
+          wearPbr(material, dress.set, maps, { metres: [1, 1], normalScale: dress.normalScale });
+          material.color.set(dress.tint);
+        })
+        .catch(() => {
+          /* The drawn stand-in stays. */
+        });
+    }
+    return () => {
+      live = false;
+    };
+  }, [size]);
+
   useEffect(() => {
     let live = true;
     const loader = ktx2LoaderFor(gl);

@@ -26,6 +26,7 @@ import {
   MALL_FOOD_COURT,
   MALL_INFO_DESK,
   MALL_WALKWAYS,
+  foodHallTrayStop,
   mallLevelY,
   type EscalatorDef,
 } from '@roomate/content';
@@ -247,7 +248,7 @@ export function hallLoop(rand: Rand): RoutePoint[] {
   return [
     { x: 27.6, y, z: between(rand, -0.6, 0.6) },
     { x: aisleX, y, z: between(rand, -0.4, 0.4) },
-    { x: f.hall.x1 - 0.6, y, z: between(rand, -0.4, 0.4), pause: between(rand, 1, 4) },
+    { x: foodHallTrayStop(), y, z: between(rand, -0.4, 0.4), pause: between(rand, 1, 4) },
     { x: aisleX, y, z: between(rand, -0.4, 0.4) },
   ];
 }
@@ -284,7 +285,7 @@ export function cleanerRound(where: 'hall' | 'spine'): RoutePoint[] {
       { x: spot.x, y, z: -spot.z },
       { x: spot.x, y, z: spot.z, pause: pause.spot },
       { x: spot.x, y, z: 0.3 },
-      { x: f.hall.x1 - 0.6, y, z: 0.3, pause: pause.trays },
+      { x: foodHallTrayStop(), y, z: 0.3, pause: pause.trays },
       { x: spot.x, y, z: -0.3 },
     ];
   }

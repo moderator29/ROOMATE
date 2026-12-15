@@ -29,7 +29,13 @@ import {
   type Material,
   type Texture,
 } from 'three';
-import { VEHICLE_LOOK, vehicleKind, type VehicleKindId } from '@roomate/content';
+import {
+  VEHICLE_FINISH,
+  VEHICLE_LOOK,
+  VEHICLE_MODELS,
+  vehicleKind,
+  type VehicleKindId,
+} from '@roomate/content';
 import type { BuiltVehicle, WheelMount } from './geometry/carBody.ts';
 import { vehicleGeometry } from './geometry/catalog.ts';
 import { carWheel, spokedWheel } from './geometry/wheel.ts';
@@ -41,6 +47,7 @@ import {
   shadowMaterial,
   wheelMaterial,
 } from './materials.ts';
+import { loadStreetCars, ModelLayer } from './modelLayer.ts';
 
 /** Most wheels any kind has. */
 const WHEELS_PER_SLOT = 4;
@@ -141,6 +148,10 @@ export class VehicleFleet {
     readonly wheels: readonly number[];
   }[] = [];
   private readonly materials: readonly Material[];
+  /** The real modelled cars, once their file has streamed in. */
+  private models: ModelLayer | null = null;
+  private environment: Texture | null = null;
+  private disposed = false;
 
   constructor(readonly capacity: number) {
     const body = bodyMaterial();
@@ -184,10 +195,22 @@ export class VehicleFleet {
       this.lamps.mesh,
       this.glass.mesh,
     );
+    void loadStreetCars()
+      .then((cars) => {
+        if (this.disposed) return;
+        this.models = new ModelLayer(capacity, cars);
+        this.models.setEnvironment(this.environment);
+        this.object.add(this.models.object);
+      })
+      .catch(() => {
+        /* Offline or missing: the code-built bodies stay, which is the street as it was. */
+      });
   }
 
   /** Reflections for the paint and glass, when the scene has none of its own. */
   setEnvironment(texture: Texture | null): void {
+    this.environment = texture;
+    this.models?.setEnvironment(texture);
     for (const material of this.materials) {
       if ('envMap' in material) {
         material.envMap = texture;
@@ -241,13 +264,21 @@ export class VehicleFleet {
   private hide(slot: number): void {
     const ids = this.slots[slot];
     if (ids === undefined) return;
+    this.models?.hide(slot);
+    this.hideBuilt(slot);
+    shadowMatrix.makeScale(0, 0, 0);
+    this.shadows.setMatrixAt(slot, shadowMatrix);
+    this.shadows.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Hide the code-built parts of a slot only. */
+  private hideBuilt(slot: number): void {
+    const ids = this.slots[slot];
+    if (ids === undefined) return;
     this.body.mesh.setVisibleAt(ids.body, false);
     this.glass.mesh.setVisibleAt(ids.glass, false);
     this.lamps.mesh.setVisibleAt(ids.lamps, false);
     for (const wheel of ids.wheels) this.wheels.mesh.setVisibleAt(wheel, false);
-    shadowMatrix.makeScale(0, 0, 0);
-    this.shadows.setMatrixAt(slot, shadowMatrix);
-    this.shadows.instanceMatrix.needsUpdate = true;
   }
 
   /**
@@ -262,6 +293,7 @@ export class VehicleFleet {
     seconds = 0,
   ): void {
     const blinkOn = seconds % VEHICLE_LOOK.blinkSeconds < VEHICLE_LOOK.blinkSeconds / 2;
+    let glow = 0;
     for (let slot = first; slot < Math.min(last, this.capacity); slot += 1) {
       const vehicle = vehicles[slot - first];
       const ids = this.slots[slot];
@@ -287,6 +319,17 @@ export class VehicleFleet {
       turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
       vehicleMatrix.compose(position, turn, unitScale);
 
+      const model = VEHICLE_MODELS[vehicle.kindId];
+      if (this.models !== null && model !== undefined && this.models.cars.has(model)) {
+        this.hideBuilt(slot);
+        const modelLod = away < VEHICLE_FINISH.detailM ? 'near' : 'far';
+        this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
+        glow = Math.max(glow, vehicle.lamps?.head ?? 0);
+        this.writeShadow(slot, kind);
+        continue;
+      }
+      this.models?.hide(slot);
+
       this.place(this.body, ids.body, kind.body[lod], vehicleMatrix);
       this.body.mesh.setColorAt(ids.body, paint.set(vehicle.colour));
       if (kind.glass === null) this.glass.mesh.setVisibleAt(ids.glass, false);
@@ -297,16 +340,21 @@ export class VehicleFleet {
         this.lamps.mesh.setColorAt(ids.lamps, encodeLamps(vehicle.lamps, blinkOn));
       }
       this.writeWheels(ids.wheels, kind, vehicle, lod);
-
-      const look = VEHICLE_LOOK.shadow;
-      shadowMatrix.compose(
-        position.set(vehicle.x, 0.012, vehicle.z),
-        turn,
-        shadowScale.set(kind.width * look.widthShare, 1, kind.length * look.lengthShare),
-      );
-      this.shadows.setMatrixAt(slot, shadowMatrix);
-      this.shadows.instanceMatrix.needsUpdate = true;
+      this.writeShadow(slot, kind);
     }
+    this.models?.setLampGlow(glow);
+  }
+
+  /** The soft dark pad under a vehicle; `position` and `turn` hold its pose. */
+  private writeShadow(slot: number, kind: KindIds): void {
+    const look = VEHICLE_LOOK.shadow;
+    shadowMatrix.compose(
+      position.setY(0.012),
+      turn,
+      shadowScale.set(kind.width * look.widthShare, 1, kind.length * look.lengthShare),
+    );
+    this.shadows.setMatrixAt(slot, shadowMatrix);
+    this.shadows.instanceMatrix.needsUpdate = true;
   }
 
   private place(batch: Batch, instance: number, geometry: number, matrix: Matrix4): void {
@@ -356,6 +404,8 @@ export class VehicleFleet {
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.models?.dispose();
     this.body.mesh.dispose();
     this.glass.mesh.dispose();
     this.lamps.mesh.dispose();

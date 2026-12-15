@@ -12,6 +12,7 @@
 
 import type { VenueKind } from './venues.js';
 import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
+import { MALL_CASTING } from '../mall/people.js';
 
 /**
  * Where a person can be, in a routine. `home` and `work` are indoors.
@@ -1237,6 +1238,8 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
     { model: 'townsfolk-slim', weight: 2 },
     { model: 'townsfolk-runner', weight: 2 },
   ],
+  /* The mall's shoppers and staff, cast by job (`mall/people.ts`). */
+  ...MALL_CASTING,
 };
 
 /**

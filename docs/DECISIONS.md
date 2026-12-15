@@ -3316,3 +3316,34 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
   - SSR on wet roads, floors and glass is replaced by the wet-surface material reflecting the PMREM HDRI. That is the cubemap path the visual reboot already gave phones, and now every device uses it.
   - A planar reflector (drei `MeshReflectorMaterial`, already a dependency) remains an option for one hero floor on desktop, if a scene asks for it.
 - **@react-three/postprocessing: not added.** It is an optional peer of the takram packages, and we use their plain classes.
+
+## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+
+- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
+- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
+- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+
+## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+
+- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
+- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
+- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
+- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
+- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
+- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
+- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+
+## 15 December 2026, 03:30 UTC: MALL's choices while filling the mall (MALL)
+
+- **The mall's own tenants live outside the brand bible.** Toys, phones, jewellery, sports, sweets and phone cases are `MALL_TENANTS` in `packages/content/src/mall/tenants.ts`, read through `mallTenantById`. Adding them to `BRANDS` would break the bible's two-per-category rule for categories only the mall uses.
+- **`CrowdPerson.floorY` (optional).** The shared crowd renderer draws a person on their own floor, so one crowd covers all four mall levels and the escalators. Places that leave it out are unchanged.
+- **Real models are drawn instanced from the gallery.** `MallDressing.tsx` lifts a named part out of an approved file and draws one instanced mesh per material, so ninety-six chairs cost two draw calls. Shop fits stand models through `Fitter.model`, so a fit and its furniture stay in one place.
+- **Mall surfaces are streamed on entry.** The terrazzo (ambientCG Terrazzo013, approved) and the street's plaster set replace the drawn textures once they arrive, so the first load is untouched.
+
+## 15 December 2026, HOMES: the way up, gable roofs and the leaf specks
+
+- **Every multi-floor home has a stair in its data, and blocks over three storeys have a lift.** `StairDef.through` lets one stair rise from the street door through a stack of volumes, as `LiftBankDef.through` already did. `packages/content/src/homes/wayUp.test.ts` fails the build otherwise. Why: the founder asked for a way up in every home, and the audit found none in any house.
+- **The Boss's duplex is the only house with a lift.** The design calls for it (a four-storey tower). Every other house gets a stair only.
+- **The kit gains gable roofs** (`RoofType 'gable'`, with pitch, ridge direction and cover) and accent door leaves (`BayDef.finish` on a door). Why: the leafy suburb reference needs pitched cousins and accent doors for variety along a row.
+- **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
+- **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.

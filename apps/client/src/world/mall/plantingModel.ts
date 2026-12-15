@@ -6,7 +6,12 @@
  * atrium spine, shrubs round their rims, grasses in troughs on the galleries.
  */
 
-import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from '@roomate/content';
+import {
+  ATRIUM_PLANTERS,
+  MALL_GALLERY_PLANTER,
+  MALL_GALLERY_PLANTERS,
+  mallLevelY,
+} from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -95,21 +100,22 @@ export function buildMallPlanting(b: Builder): void {
     b.cylinder('bark', cx, rim - 0.1, cz, 0.16, 4.6, 10);
     b.cylinder('bark', cx + 0.5, rim + 1.6, cz + 0.2, 0.08, 2.6, 8);
     crown(b, cx, cz, r.x0 * 7 + r.z0);
-    const span = r.x1 - r.x0 - 1;
-    for (let i = 0; i < 6; i += 1) {
-      const x = r.x0 + 0.8 + (span * i) / 5;
-      clump(b, x, rim - 0.1, r.z0 + 0.7, 0.9, i * 13 + r.x0);
-      clump(b, x + 0.3, rim - 0.1, r.z1 - 0.7, 0.9, i * 17 + r.x1);
-    }
+    /* The ferns along both rims are real models (`MALL_DRESSING`); a low clump fills each end. */
+    clump(b, r.x0 + 0.8, rim - 0.1, cz, 0.9, r.x0);
+    clump(b, r.x1 - 0.8, rim - 0.1, cz, 0.9, r.x1);
   }
-  /* Planters with grasses along the galleries' glass, every other bay. */
-  for (const level of ['l1', 'l2'] as const) {
-    const y = mallLevelY(level);
-    for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
-      for (const x of [-18.75, 11.25]) {
-        b.span('darkMetal', x - 1.2, y, z - 0.4, x + 1.2, y + 0.5, z + 0.4);
-        for (let i = 0; i < 4; i += 1) clump(b, x - 0.9 + i * 0.6, y + 0.45, z, 0.5, i * 7 + x + z);
-      }
-    }
+  /* Planters along the galleries' glass, every other bay; their plants are real models. */
+  const p = MALL_GALLERY_PLANTER;
+  for (const planter of MALL_GALLERY_PLANTERS) {
+    const y = mallLevelY(planter.level);
+    b.span(
+      'darkMetal',
+      planter.x - p.length / 2,
+      y,
+      planter.z - p.depth / 2,
+      planter.x + p.length / 2,
+      y + p.height,
+      planter.z + p.depth / 2,
+    );
   }
 }

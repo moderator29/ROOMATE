@@ -833,6 +833,24 @@ wording below.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
 
+### 15 December — MALL, the mall full of life (not ranked yet)
+
+1. **Shop with the crowd.** A shopper the player bumps into turns, says a short line
+   and steps round; a cashier looks up when the player reaches the till. Small; the
+   marks and the near tier of the crowd are already there.
+2. **The ad screens play the player's story.** One cell in the screens' strip shows a
+   live line from the sim ("Flat 3B paid rent on time"), so the mall reacts to the flat.
+   Small; a canvas cell redrawn when the event lands.
+3. **Real retail fixtures.** Shortlist CC0 gondolas, wall bays and counters (Poly Haven,
+   Kenney retail sets with their licence pages checked) to replace the last code-built
+   shelving inside the shops. Medium, through the gallery register.
+4. **Rush hours you can feel.** Lunch and after-work peaks already swell the crowd; add a
+   queue spill outside the busiest food counters and a guard who closes a shutter at
+   closing time. Small.
+5. **Mall sound zones.** The walla is one bed today; a soft food-court clatter, a cafe
+   grinder and the supermarket's checkout beeps as positional sources near their units.
+   Small; quiet by default, never on the controls.
+
 ---
 
 ## Archive (superseded 14 December)

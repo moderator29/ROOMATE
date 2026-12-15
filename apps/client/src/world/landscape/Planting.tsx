@@ -26,13 +26,16 @@ import {
   BoxGeometry,
   Color,
   DataTexture,
+  DoubleSide,
   type InstancedBufferAttribute,
   InstancedMesh,
   LinearFilter,
   Matrix4,
   MeshBasicMaterial,
+  MeshDepthMaterial,
   MeshLambertMaterial,
   PlaneGeometry,
+  RGBADepthPacking,
   RGBAFormat,
   UnsignedByteType,
   Vector3,
@@ -59,6 +62,12 @@ export interface PlantingProps {
   readonly wind?: number;
   /** Radians: the way the wind blows across the ground. */
   readonly windBearing?: number;
+  /**
+   * Cast real shadows through the leaves: the dappled shade under a street
+   * of mature trees (the leafy suburb reference). Needs the scene's sun to
+   * cast; the soft ground discs give way to it. Off by default.
+   */
+  readonly castShadow?: boolean;
 }
 
 /** Re-tier only after the camera has moved this far. */
@@ -106,6 +115,7 @@ export function Planting({
   weather = 'bright',
   wind,
   windBearing = 0.65,
+  castShadow = false,
 }: PlantingProps): React.JSX.Element | null {
   const gl = useThree((state) => state.gl);
 
@@ -159,8 +169,18 @@ export function Planting({
        opaque surface, and sorting a few hundred plants is time for nothing. */
     mesh.sortObjects = false;
     mesh.frustumCulled = false;
+    if (castShadow) {
+      /* The leaf cards cut out of the shadow as they are cut out of the picture. */
+      mesh.castShadow = true;
+      mesh.customDepthMaterial = new MeshDepthMaterial({
+        depthPacking: RGBADepthPacking,
+        map: foliageAtlas(),
+        alphaTest: 0.42,
+        side: DoubleSide,
+      });
+    }
     return { mesh, slots };
-  }, [plants, species]);
+  }, [plants, species, castShadow]);
 
   /* The far cards: one per tree, filled per re-tier. */
   const far = useMemo(() => {
@@ -250,6 +270,7 @@ export function Planting({
   useEffect(
     () => () => {
       batch.mesh.dispose();
+      batch.mesh.customDepthMaterial?.dispose();
     },
     [batch],
   );
@@ -331,7 +352,7 @@ export function Planting({
   if (plants.length === 0) return null;
   return (
     <group>
-      <primitive object={ground.disc} />
+      {castShadow ? null : <primitive object={ground.disc} />}
       <primitive object={ground.boxes} />
       <primitive object={batch.mesh} />
       <primitive object={far.mesh} />

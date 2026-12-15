@@ -6,6 +6,37 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## MALL queue (15 December 2026): the mall full of life
+
+Founder: "Shopping mall with Moderna's looks inside staffs inside people around inside too
+complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Branch `mall`.
+
+- [x] (a) Study the references, write MALL-LEVEL.md.
+- [x] (b) People: about 380 a day at peak: shoppers on gallery loops, escalator riders,
+      bench sitters, talkers, browsers, queuers, shopping bags; staff from the rota
+      (guards, cleaners with carts, the info desk) and from every fit (assistants,
+      cashiers, cooks). The shared crowd renderer, raccoons at the 0.82 ruling.
+- [x] (c) Shops fitted one by one: the supermarket (checkouts, gondolas, trolleys), the
+      food court (counters with cooks, 24 tables), toys, phones, jewellery, books,
+      pharmacy, sports, fashion with fitting rooms; staff and tills in every other fit.
+- [x] (d) Kiosks on the concourse (coffee, sweets, phone cases) with sellers and queues;
+      digital ad screens over the void cycling the tenants' own ads; the atrium walla
+      follows the head count (`CrowdEar`).
+- [x] HIGH-GEN, first pass: the food court's and cafes' tables and chairs, ferns, gallery
+      plants, menu boards, wet-floor signs and showroom sofas, armchairs, coffee tables
+      and lamps are approved gallery models (instanced); the public floor is poured
+      terrazzo (ambientCG Terrazzo013, KTX2) and the walls take the CC0 plaster set,
+      both streamed only on entry.
+- [~] (e) Night version: the skylight darkens and the light lines carry the space; most
+  tenants shutter at their own hours. Still to do: a night LUT and warmer pools.
+- [ ] HIGH-GEN, next: real models for shop shelving and counters (needs a shortlist of
+      CC0 retail fixtures), real stone for counters and columns, Systems' HDRI and LUT
+      foundation once it lands, N8AO in the mall.
+- [ ] VISUAL-REBOOT §3 on every mall shot: eye-level views are in; the shop interiors'
+      code-built shelving still fails check 7.
+
+---
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**
@@ -67,6 +98,22 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [ ] Car bonnet streaks: headlamp lens faces on the sloped nose (all-corners rule tried, not enough; next: keep lenses off faces tilted up past the nose line).
 - [ ] Better cars: real CC0 models or Meshy, within budget.
 - [ ] Every street surface PBR (VISUAL-REBOOT 2.3), on Systems' texture foundation when it lands.
+
+## HOMES — the homes from outside (Agent 6, 15 December 2026; branch `homes`)
+
+Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md`, `docs/design/VISUAL-REBOOT.md`.
+
+- [x] (a) Two lines per reference, before shots, ranked options, the plan.
+- [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
+- [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
+- [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
+- [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
+- [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
+- [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.
+- [~] (e) The apartment-block street at dusk (19.6) and night (21.5): first shots taken. Still to fix: the night sky reads magenta, and the lamp pools are faint.
+- [ ] Adopt the lane into the game (Fern Close, Larkhill) once the chase camera lands.
+- [ ] Then: the villa street at dusk (11), the tropical estate (04), the longhouse villa (09), the clubhouse (05, 14), the gated compound from above (08).
+- [ ] Report to World: The Overnight floor 9 has no stair portal. Report to MALL: control-tower has 2 levels and no stair.
 
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 

@@ -68,6 +68,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (thumb reach):** the phone key sits top right (`Hud.tsx:205`); the phone's Back button is top left (`Phone.tsx:253`). Add a thumb-reach test for 844x390 and 780x360.
 - [ ] **Audio (Lane H or audio owner):** the airport hall falls back to the market bed (`audio/engine/rules.ts:96,105`). Hotel, tower lobby and mall atrium beds play only in previews (`zones.ts:627`, `Mall.tsx:44`). The parachute jump has no sound (`JumpExperience.tsx`, `JumpScene.tsx`).
 - [ ] **Multiplayer clock (server + client):** the room publishes one calendar (`schema.ts:94`, `HouseRoom.ts:1913`), but no client reads `state.calendar`, so each device keeps its own hour in a shared flat. The street keeps its own clock (`StreetScene.tsx:172`, `CityLife.tsx:110`). Add a drift test.
+- [ ] **Lane H (install):** no install invitation, and the web manifest still uses the old purple. Use the game's own colours and a friendly add-to-home-screen card.
+- [ ] **Hotel (Lane A):** Room 904 at the Overnight looks cheaper than the flat; a hotel night takes 12 real minutes; the stills date from 14 December. See `docs/recommendations/hotel.md`.
+- [ ] **Townsfolk (Lane C):** townsfolk never remember the player. Give them a small memory (name, last meeting, a favour).
+- [ ] **Pause (systems + H, top):** "Paused" pauses nothing: the flag stays in `FlatScreen.tsx:38` and the solo loop keeps stepping (`localGame.ts:1401`), so needs drain and rent day gets closer. Settings and Leave sit under seven cards (`PauseSheet.tsx:165-188`).
+- [ ] **Lane H (dark sheets):** the map and Go cards use the dark console look (`tokens.css:17`), and "Confirm and go" is not gold (`GoPanel.tsx:272`). The order sheet is dark, its pay button is not gold, and its head row scrolls away at 844x390 (`OrderPanel.tsx:155`).
+- [ ] **Travel:** a taxi is offered for an 80 m walk; raise the hail minimum from 50 m (`transit/fares.ts:71`) to about 400 m.
+- [ ] **Lane A (commerce):** the map still leads to the old plaza (`FlatGame.tsx:692`). Forkyard staff show as heads behind a 1.07 m counter (`FoodCounter.tsx:85-88`). **Lane D:** the showrooms sell nothing and show the old boxy car (`ShowroomParts.tsx:123`); wire buyVehicle.
 
 ## Lane A: THE CITY (`real-world`)
 

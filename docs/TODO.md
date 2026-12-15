@@ -1,3 +1,37 @@
+# PAUSED — 15 December 2026, about 12:10 (read this first)
+
+All three agents are paused while the founder decides the art direction.
+The question to him: a polished, stylised life sim (his life-sim reference,
+not photoreal), with our own raccoon and multiplayer identity and a cutaway
+home camera.
+
+Nothing below is merged. Each branch is local and must pass the full checks
+before it is merged.
+
+## `real-world` @ fda05979 (WIP)
+
+- Seven CC-BY cars, refined; traffic now draws real cars.
+- The credits for them (ASSETS.csv, CREDITS.md, register) are still to do.
+- Rooms behind the tower glass: built, never seen rendered.
+- Not green.
+
+## `real-look` @ 8530d32c
+
+- `tools/sketchfab/` (licence gate, refine, log): green at bc034720.
+- The first library batch is WIP: 22 MB, not checked by eye, some scales
+  wrong.
+- The capsule bug is a late load (the player GLB queues behind 13 crowd
+  models). It is not yet fixed.
+
+## `real-interface` @ 2a321efd (WIP)
+
+- Inter font, glass tokens, gold primary, new wordmark.
+- The front door is half-rebuilt; its city backdrop renders the towers black.
+- Bug found in `world/landscape/Planting.tsx`: it disposes a memoised mesh on
+  unmount, so a remount renders a dead mesh and `cityReflection.ts` throws.
+
+---
+
 # THE WIDE SWEEP — from 15 December 2026, 10:40 (read this first)
 
 The founder ruled that every area and every screen goes realistic, modern,

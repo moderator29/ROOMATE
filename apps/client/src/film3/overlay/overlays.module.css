@@ -16,6 +16,12 @@
   color: var(--c-cream);
 }
 
+/* The family icons draw at a fixed step; in the film they scale with the type. */
+.layer svg[data-icon='family'] {
+  width: 1em;
+  height: 1em;
+}
+
 /* ------------------------------------------------------------- motto */
 
 .motto {
@@ -26,7 +32,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 6);
-  background: radial-gradient(ellipse at 50% 42%, #2a2420 0%, var(--c-ink) 72%);
+  background: radial-gradient(ellipse at 50% 42%, var(--c-night-lift) 0%, var(--c-ink) 72%);
 }
 
 .mottoLine,
@@ -67,7 +73,7 @@
   align-items: stretch;
   padding: calc(var(--u) * 14) calc(var(--u) * 22) calc(var(--u) * 14) calc(var(--u) * 14);
   border-radius: calc(var(--u) * 14);
-  background: rgb(15 16 18 / 58%);
+  background: color-mix(in srgb, var(--c-scrim) 58%, transparent);
   backdrop-filter: blur(6px);
   box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 24) rgb(0 0 0 / 22%);
 }
@@ -107,7 +113,7 @@
   max-width: 70%;
   padding: calc(var(--u) * 9) calc(var(--u) * 18) calc(var(--u) * 9) calc(var(--u) * 9);
   border-radius: calc(var(--u) * 14);
-  background: rgb(15 16 18 / 66%);
+  background: color-mix(in srgb, var(--c-scrim) 66%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -136,7 +142,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 45%, #22252b 0%, #111316 80%);
+  background: radial-gradient(ellipse at 50% 45%, var(--c-night-lift) 0%, var(--c-night) 80%);
 }
 
 .mapArt {
@@ -173,16 +179,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0b0c0e;
+  background: var(--c-night-deep);
 }
 
 .satnav {
   width: calc(var(--u) * 640);
   padding: calc(var(--u) * 22);
   border-radius: calc(var(--u) * 26);
-  background: #1c1f24;
+  background: var(--c-night-lift);
   box-shadow:
-    inset 0 0 0 calc(var(--u) * 3) #2b2f36,
+    inset 0 0 0 calc(var(--u) * 3) var(--c-night-line),
     0 calc(var(--u) * 20) calc(var(--u) * 60) rgb(0 0 0 / 50%);
   text-align: center;
 }
@@ -190,7 +196,7 @@
 .satnavMap {
   border-radius: calc(var(--u) * 14);
   overflow: hidden;
-  background: #2a2e35;
+  background: var(--c-night-line);
 }
 
 .satnavMap svg {
@@ -217,8 +223,8 @@
   width: calc(var(--u) * 700);
   padding: calc(var(--u) * 18);
   border-radius: calc(var(--u) * 18);
-  background: #06121b;
-  box-shadow: inset 0 0 0 calc(var(--u) * 3) #173246;
+  background: color-mix(in srgb, var(--c-plan-block) 35%, var(--c-night-deep));
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--c-plan-block);
 }
 
 .xrayArt {
@@ -261,7 +267,7 @@
 .pill {
   padding: calc(var(--u) * 7) calc(var(--u) * 14);
   border-radius: calc(var(--u) * 10);
-  background: rgb(15 16 18 / 62%);
+  background: color-mix(in srgb, var(--c-scrim) 62%, transparent);
   font-weight: 700;
   font-size: calc(var(--u) * 16);
 }
@@ -273,8 +279,8 @@
   width: calc(var(--u) * 116);
   height: calc(var(--u) * 116);
   border-radius: 50%;
-  background: rgb(15 16 18 / 34%);
-  box-shadow: inset 0 0 0 calc(var(--u) * 3) rgb(242 240 235 / 45%);
+  background: color-mix(in srgb, var(--c-scrim) 34%, transparent);
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--c-cream) 45%, transparent);
 }
 
 .stickKnob {
@@ -284,7 +290,7 @@
   width: calc(var(--u) * 52);
   height: calc(var(--u) * 52);
   border-radius: 50%;
-  background: rgb(242 240 235 / 86%);
+  background: color-mix(in srgb, var(--c-cream) 86%, transparent);
   box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 10) rgb(0 0 0 / 25%);
 }
 
@@ -301,7 +307,7 @@
 .counter {
   padding: calc(var(--u) * 6) calc(var(--u) * 12);
   border-radius: calc(var(--u) * 10);
-  background: rgb(15 16 18 / 62%);
+  background: color-mix(in srgb, var(--c-scrim) 62%, transparent);
   font-weight: 700;
   font-size: calc(var(--u) * 16);
 }
@@ -351,7 +357,7 @@
   position: absolute;
   width: calc(var(--u) * 46);
   height: calc(var(--u) * 46);
-  border: calc(var(--u) * 4) solid rgb(242 240 235 / 88%);
+  border: calc(var(--u) * 4) solid color-mix(in srgb, var(--c-cream) 88%, transparent);
 }
 
 .vfCornerTl {
@@ -389,7 +395,7 @@
 .flash {
   position: fixed;
   inset: 0;
-  background: #fff;
+  background: white;
 }
 
 /* ---------------------------------------------------------- end card */
@@ -402,7 +408,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 10);
-  background: radial-gradient(ellipse at 50% 40%, #2a2420 0%, var(--c-ink) 72%);
+  background: radial-gradient(ellipse at 50% 40%, var(--c-night-lift) 0%, var(--c-ink) 72%);
 }
 
 .endMark {

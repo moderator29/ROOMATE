@@ -6,7 +6,7 @@
  * a frame is the same however it is reached.
  */
 
-import { Camera, Hand, Luggage, Plane, PlaneTakeoff, ScanLine } from 'lucide-react';
+import { Camera, Hand, Luggage, Plane, PlaneTakeoff, ScanLine } from '../../ui/icons/index.ts';
 import {
   CHARACTERS,
   TAKE_OFF_FPS,
@@ -191,7 +191,7 @@ function Route({ t, map }: { readonly t: number; readonly map: RouteMap }): Reac
       <div className={styles['mapEnds']}>
         <span>{map.start}</span>
         <span className={styles['mapArrow']}>
-          {map.kind === 'air' ? <PlaneTakeoff size="1em" /> : <Plane size="1em" />}
+          {map.kind === 'air' ? <PlaneTakeoff /> : <Plane />}
         </span>
         <span>{map.end}</span>
       </div>
@@ -275,7 +275,7 @@ function XRay({ t, insert }: { readonly t: number; readonly insert: Insert }): R
           />
         </svg>
         <p className={styles['xrayTag']} style={{ opacity: found }}>
-          <ScanLine size="1em" /> Snack detected
+          <ScanLine /> Snack detected
         </p>
       </div>
     </div>
@@ -394,7 +394,7 @@ function Hud({
           }}
           tabIndex={-1}
         >
-          <Icon size="1.25em" />
+          <Icon style={{ width: '1.25em', height: '1.25em' }} />
           <span>{moment.action}</span>
         </button>
       </div>

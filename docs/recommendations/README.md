@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2333 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1721 film, 612 later. Done 147, in progress 73, assigned 281, open 1826, parked 6.
+**2339 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1726 film, 613 later. Done 147, in progress 73, assigned 281, open 1832, parked 6.
 
 ## How to read an item
 
@@ -84,7 +84,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 4           | 20       | 74   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 27       | 106  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
-| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 2        | 78   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
@@ -212,3 +212,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Routing, 16 December:** CLUB-058 to 061, LORD-025 to 028, WX-056 to 058 and UI-234 to 238 marked assigned (TODO, routed 16 December).
 - **Wave 96, 16 December:** cooking and food as played: 9 items in [flat-actions.md](flat-actions.md), top three with file and line.
 - **Wave 97, 16 December:** the wardrobe and the creator as played: 6 items in [characters.md](characters.md), top three with file and line.
+- **Wave 98, 16 December:** the lift and the stairs at Number 14 as played: 6 items in [building.md](building.md), top three with file and line.

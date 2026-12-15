@@ -16,6 +16,7 @@ import {
   MALL_KIOSK_SIZE,
   SHOPFRONT_Z,
   mallLevelY,
+  foodHallBrands,
   foodHallClusters,
   foodHallMenuSpots,
   mallTenantById,
@@ -63,12 +64,14 @@ function foodCourt(b: Builder): void {
     b.box('soil', 35, y + 0.505, z, 6.2, 0.02, 0.3);
   }
   /* Tray return against the east wall, with its lit sign. */
-  b.box('steel', f.hall.x1 + 0.35, y + 0.5, 0, 0.6, 1.0, 2.4);
-  b.box('darkMetal', f.hall.x1 + 0.35, y + 1.02, 0, 0.62, 0.04, 2.42);
-  b.box('goodsGlow', f.hall.x1 + 0.6, y + 2.2, 0, 0.01, 0.4, 1.6, { colour: [0.98, 0.86, 0.6] });
-  featureWall(b, y);
-  /* Each pendant's cord, from the lamp's top to the ceiling. */
   const h = MALL_FOOD_HALL;
+  const trayX = h.wallX - 0.06 - h.trays.depth / 2;
+  b.box('steel', trayX, y + 0.5, 0, h.trays.depth, 1.0, h.trays.width);
+  b.box('darkMetal', trayX, y + 1.02, 0, h.trays.depth + 0.02, 0.04, h.trays.width + 0.02);
+  b.box('goodsGlow', h.wallX - 0.07, y + 2.2, 0, 0.01, 0.4, 1.6, { colour: [0.98, 0.86, 0.6] });
+  featureWall(b, y);
+  foodCounters(b, y);
+  /* Each pendant's cord, from the lamp's top to the ceiling. */
   const lampHeight = 0.95;
   for (const [k, c] of foodHallClusters().entries()) {
     h.pendantDrops.forEach((drop, i) => {
@@ -149,6 +152,43 @@ function featureWall(b: Builder, y: number): void {
       box.height + 0.08,
       box.width + 0.08,
     );
+  }
+}
+
+/**
+ * A food counter under each menu box: a travertine front on a dark plinth, a
+ * band in the brand's colour, a marble top, and a lit display of food behind
+ * a glass guard, so the wall reads as a row of real counters, not a backdrop.
+ */
+function foodCounters(b: Builder, y: number): void {
+  const h = MALL_FOOD_HALL;
+  const c = h.counter;
+  const brands = foodHallBrands();
+  const back = h.wallX - 0.08;
+  const x = back - c.depth / 2;
+  const front = back - c.depth;
+  for (const [i, z] of foodHallMenuSpots(h.menuBoxes.count).entries()) {
+    const brand = brands[i];
+    b.box('marbleDark', x + 0.03, y + 0.05, z, c.depth - 0.06, 0.1, c.width - 0.04);
+    b.box('travertine', x, y + 0.1 + (c.height - 0.14) / 2, z, c.depth, c.height - 0.14, c.width);
+    if (brand !== undefined) {
+      const band = { colour: rgb(brand.palette.primary) };
+      b.box('goods', front - 0.004, y + c.height - 0.2, z, 0.01, 0.08, c.width, band);
+    }
+    b.box('marble', x, y + c.height - 0.02, z, c.depth + 0.04, 0.04, c.width + 0.04);
+    /* The display: a warm-lit tray of food, glass in front, a steel rail on top. */
+    const shelf = y + c.height + 0.01;
+    b.box('goodsGlow', x + 0.05, shelf, z, c.depth - 0.2, 0.02, c.width - 0.2, {
+      colour: [0.98, 0.84, 0.58],
+    });
+    const trays = c.food.length;
+    c.food.forEach((hex, k) => {
+      const gz = z - c.width / 2 + 0.25 + (k * (c.width - 0.5)) / (trays - 1);
+      const tray = (k + i) % trays === 0 ? 0.1 : 0.07;
+      b.box('goods', x + 0.05, shelf + tray / 2 + 0.01, gz, 0.28, tray, 0.3, { colour: rgb(hex) });
+    });
+    b.box('glass', front + 0.1, shelf + c.glassHeight / 2, z, 0.01, c.glassHeight, c.width - 0.1);
+    b.box('steel', x + 0.05, shelf + c.glassHeight, z, c.depth - 0.1, 0.02, c.width - 0.1);
   }
 }
 

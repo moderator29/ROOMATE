@@ -27,13 +27,27 @@ complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Bran
       and lamps are approved gallery models (instanced); the public floor is poured
       terrazzo (ambientCG Terrazzo013, KTX2) and the walls take the CC0 plaster set,
       both streamed only on entry.
-- [~] (e) Night version: the skylight darkens and the light lines carry the space; most
-  tenants shutter at their own hours. Still to do: a night LUT and warmer pools.
-- [ ] HIGH-GEN, next: real models for shop shelving and counters (needs a shortlist of
-      CC0 retail fixtures), real stone for counters and columns, Systems' HDRI and LUT
-      foundation once it lands, N8AO in the mall.
+- [x] (e) Night version: the skylight darkens and the light lines carry the space; most
+      tenants shutter at their own hours; the mall's own night lean on the shared grade
+      (`content/mall/look.ts`, warmer and a touch darker from 18:00 to 20:00) and warm
+      pools under the food hall's pendants.
+- [x] Render foundation in the mall (15 December, second pass): `MallLook` puts the mall
+      on Systems' `RenderFoundation` (interior HDRI, haze, the graded LUT) and the
+      `PostStack` (N8AO on high); contact shades under every gallery model (tables, chairs,
+      planters, sofas); travertine columns and info desk, marble counter tops and kiosk
+      tops from the baked ref-16 PBR sets.
+- [x] Food hall back wall: dark-marble plinth and band, slatted oak either side of the tray
+      return, six lit menu boxes, a food counter under each (travertine front, brand band,
+      marble top, lit display behind glass), pendant clusters of three over every other
+      table with cords and brass roses, warm pools on floor and tables.
+- [~] Retail fixtures: no CC0 library has gondolas, wall bays, checkouts or jewellery
+  cases at the mall's realism, so eight were made with Meshy (120 credits) and sit in
+  the gallery as `discovered`, awaiting the coordinator's ruling. Once approved: swap
+  them into `fitKit.ts` fits in place of the code-built shelving (VISUAL-REBOOT check 7).
 - [ ] VISUAL-REBOOT §3 on every mall shot: eye-level views are in; the shop interiors'
-      code-built shelving still fails check 7.
+      code-built shelving still fails check 7 until the fixtures above are approved.
+- [ ] Next: warm downlight pools in the atrium at night; staff behind the food counters
+      (needs the hall's east wall moved back for a kitchen strip).
 
 ---
 

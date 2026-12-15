@@ -1,0 +1,525 @@
+{
+  "lane": "mall",
+  "assets": [
+    {
+      "id": "rm-gondola-stocked",
+      "name": "Stocked supermarket gondola",
+      "category": "Commercial environments",
+      "subcategory": "Supermarkets",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e1-64a2-7663-ad27-5b410bf98a7f",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2620,
+        "vertices": 2543,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2348798
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1567314
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2781340
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.958, 0.457, 0.204],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6812508
+      },
+      "intendedUse": "The supermarket aisles, in place of the code-built gondolas",
+      "replaces": "Code-built gondola shelving in apps/client/src/world/mall/fitKit.ts (supermarket fit)",
+      "qualityNotes": "Reads as a lit, curved deli-style display rather than a double-sided gondola: one-sided, white, well stocked with unbranded goods. Good density; needs scaling to 2 m long on intake. 2K textures to be cut to 1K WebP.",
+      "previews": ["assets/gallery/candidates/rm-gondola-stocked/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-gondola-stocked/rm-gondola-stocked.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-wall-bay-stocked",
+      "name": "Retail wall bay, oak on black steel",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e2-6f48-70aa-81a5-7216aab8c8a9",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2608,
+        "vertices": 2794,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2263501
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1202372
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2550208
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.586, 0.95, 0.158],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6139056
+      },
+      "intendedUse": "Wall bays in fashion, books, sports and phone shops",
+      "replaces": "Code-built wall shelving in fitKit.ts",
+      "qualityNotes": "Clean modern bay: black steel frame, oak shelves, folded goods and a box. Fits the warm-neutral palette. Comes out at about 1 m tall; scale to about 2.2 m. The back panel is a pale gradient that may need a darker tint in a shop.",
+      "previews": ["assets/gallery/candidates/rm-wall-bay-stocked/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-wall-bay-stocked/rm-wall-bay-stocked.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-checkout-counter",
+      "name": "Supermarket checkout counter",
+      "category": "Commercial environments",
+      "subcategory": "Supermarkets",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e3-403e-73c0-b2c3-6d57813a619e",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2126,
+        "vertices": 2328,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2573963
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1544444
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2948157
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.958, 0.304, 0.59],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7168820
+      },
+      "intendedUse": "The supermarket tills",
+      "replaces": "Code-built checkout desks in fitKit.ts (supermarket fit)",
+      "qualityNotes": "Weakest of the set: a black wrap-around island with a till and an impulse shelf behind it, more a kiosk than a belt checkout, and a faint stray grid above it. Usable as a service desk; a remake would be needed for a lane checkout.",
+      "previews": ["assets/gallery/candidates/rm-checkout-counter/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-checkout-counter/rm-checkout-counter.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-shop-counter-marble",
+      "name": "Boutique counter, marble top and fluted oak",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e4-ce8c-76d8-864c-469578aa8109",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1472,
+        "vertices": 1346,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2512859
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1038966
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2990895
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.958, 0.476, 0.583],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6605756
+      },
+      "intendedUse": "Service counters in boutiques, the pharmacy and the jewellery shop",
+      "replaces": "The fitKit counter() box with a marble top (apps/client/src/world/mall/fitKit.ts)",
+      "qualityNotes": "Fluted oak front and a pale top read well against the ref-16 palette. The top has a sunken basin-like recess that looks like a sink from above; acceptable at eye level, would need a fix for a top-down view.",
+      "previews": ["assets/gallery/candidates/rm-shop-counter-marble/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-shop-counter-marble/rm-shop-counter-marble.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-jewellery-case",
+      "name": "Jewellery display case",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e5-9090-7160-8715-f208571b7ee8",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2047,
+        "vertices": 1646,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2188217
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1165443
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2806264
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.699, 0.659, 0.957],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 6239428
+      },
+      "intendedUse": "The jewellery shop floor",
+      "replaces": "Code-built glass cases in the jewellery fit (fitKit.ts)",
+      "qualityNotes": "Glass box on a pale stone plinth with a velvet box inside; necklace stands and a ring sit in front of the glass rather than inside it. Clean, believable, low triangles.",
+      "previews": ["assets/gallery/candidates/rm-jewellery-case/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-jewellery-case/rm-jewellery-case.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-clothing-rail",
+      "name": "Clothing rail on an oak base",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e6-745b-7362-b73b-503e4f3172c1",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2869,
+        "vertices": 2573,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 3363843
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1410881
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 4347323
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.954, 0.857, 0.325],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9241092
+      },
+      "intendedUse": "Fashion and sports shop floors",
+      "replaces": "Code-built rails with painted garment boxes in fitKit.ts",
+      "qualityNotes": "The best of the set: a black steel rail, a row of shirts and jackets in muted colours on hangers, a bag and shoes on an oak base. Straight in after scaling and a texture cut.",
+      "previews": ["assets/gallery/candidates/rm-clothing-rail/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-clothing-rail/rm-clothing-rail.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-produce-stand",
+      "name": "Fresh produce stand",
+      "category": "Commercial environments",
+      "subcategory": "Supermarkets",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e7-42d0-73bb-aa16-a4d0fd17ff59",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2446,
+        "vertices": 2638,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2665658
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1556267
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 2889499
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.96, 0.689, 0.465],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7227492
+      },
+      "intendedUse": "The supermarket entrance (fruit and veg)",
+      "replaces": "Painted goods boxes on the supermarket fit's first gondola",
+      "qualityNotes": "Three tiers of wooden crates of fruit, peppers and greens: rich colour, reads instantly as fresh food. Good.",
+      "previews": ["assets/gallery/candidates/rm-produce-stand/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-produce-stand/rm-produce-stand.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    },
+    {
+      "id": "rm-chiller-open",
+      "name": "Supermarket chiller",
+      "category": "Commercial environments",
+      "subcategory": "Supermarkets",
+      "source": {
+        "site": "Meshy (generated for ROOMATE)",
+        "url": "https://api.meshy.ai/openapi/v2/text-to-3d/01a277e8-4052-70e8-bbef-11cb6b6b225a",
+        "creator": "EBEN STUDIO for ROOMATE (prompt in tools/meshy/make-furniture.ts)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "Owned by ROOMATE (Meshy paid-plan API output)",
+        "url": "https://www.meshy.ai/terms-of-use",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 2344,
+        "vertices": 2180,
+        "materials": 1,
+        "textures": "one PBR material: 2048 px base colour, normal and metal-roughness, to be cut to 1024 px WebP on intake",
+        "textureFiles": [
+          {
+            "name": "unnamed",
+            "mimeType": "image/jpeg",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1488258
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1082847
+          },
+          {
+            "name": "unnamed",
+            "mimeType": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "bytes": 1357118
+          }
+        ],
+        "scale": "Meshy output fitted to about one metre; scale to real size on intake",
+        "sizeMetres": [0.4, 0.952, 0.323],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4028384
+      },
+      "intendedUse": "The supermarket's back wall (dairy)",
+      "replaces": "Code-built chiller in fitKit.ts",
+      "qualityNotes": "Came out as a single glass-door fridge, not the open-front case asked for. Clean and unbranded; usable as a row of door chillers along a wall.",
+      "previews": ["assets/gallery/candidates/rm-chiller-open/preview/three-quarter.webp"],
+      "candidateFile": "assets/gallery/candidates/rm-chiller-open/rm-chiller-open.glb",
+      "status": "discovered",
+      "note": "Made with Meshy (meshy-t2.5, 15 credits) because no CC0 library has this fixture at the mall's realism."
+    }
+  ]
+}

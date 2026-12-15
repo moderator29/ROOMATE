@@ -996,6 +996,86 @@
           "creditsSpent": 15
         }
       }
+    },
+    "rm-gondola-stocked": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e1-64a2-7663-ad27-5b410bf98a7f",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:06:33.698Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-wall-bay-stocked": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e2-6f48-70aa-81a5-7216aab8c8a9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:07:42.352Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-checkout-counter": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e3-403e-73c0-b2c3-6d57813a619e",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:08:36.127Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-shop-counter-marble": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e4-ce8c-76d8-864c-469578aa8109",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:10:19.700Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-jewellery-case": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e5-9090-7160-8715-f208571b7ee8",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:11:06.968Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-clothing-rail": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e6-745b-7362-b73b-503e4f3172c1",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:12:05.194Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-produce-stand": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e7-42d0-73bb-aa16-a4d0fd17ff59",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:12:59.589Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-chiller-open": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277e8-4052-70e8-bbef-11cb6b6b225a",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T04:14:04.997Z",
+          "creditsSpent": 15
+        }
+      }
     }
   },
   "spendLog": [
@@ -1922,6 +2002,62 @@
       "credits": 15,
       "committedAt": "2026-12-15T02:18:00.785Z",
       "taskId": "01a2777e-1326-7163-98d0-3fcfe48145f6"
+    },
+    {
+      "characterId": "rm-gondola-stocked",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:06:29.394Z",
+      "taskId": "01a277e1-64a2-7663-ad27-5b410bf98a7f"
+    },
+    {
+      "characterId": "rm-wall-bay-stocked",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:07:37.993Z",
+      "taskId": "01a277e2-6f48-70aa-81a5-7216aab8c8a9"
+    },
+    {
+      "characterId": "rm-checkout-counter",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:08:31.477Z",
+      "taskId": "01a277e3-403e-73c0-b2c3-6d57813a619e"
+    },
+    {
+      "characterId": "rm-shop-counter-marble",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:10:13.467Z",
+      "taskId": "01a277e4-ce8c-76d8-864c-469578aa8109"
+    },
+    {
+      "characterId": "rm-jewellery-case",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:11:03.138Z",
+      "taskId": "01a277e5-9090-7160-8715-f208571b7ee8"
+    },
+    {
+      "characterId": "rm-clothing-rail",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:12:01.455Z",
+      "taskId": "01a277e6-745b-7362-b73b-503e4f3172c1"
+    },
+    {
+      "characterId": "rm-produce-stand",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:12:54.289Z",
+      "taskId": "01a277e7-42d0-73bb-aa16-a4d0fd17ff59"
+    },
+    {
+      "characterId": "rm-chiller-open",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T04:13:59.200Z",
+      "taskId": "01a277e8-4052-70e8-bbef-11cb6b6b225a"
     }
   ]
 }

@@ -21,12 +21,11 @@ import {
 import {
   MALL_FOOD_COURT,
   MALL_FOOD_HALL,
-  MALL_UNITS,
+  foodHallBrands,
   foodHallClusters,
   foodHallMenuSpots,
   formatCoins,
   mallLevelY,
-  mallTenantById,
   type Brand,
 } from '@roomate/content';
 
@@ -35,17 +34,6 @@ const CELL_W = 512;
 const CELL_H = Math.round(
   (CELL_W * MALL_FOOD_HALL.menuBoxes.height) / MALL_FOOD_HALL.menuBoxes.width,
 );
-
-/** The hall's counters that sell from a menu, in unit order. */
-function menuBrands(): Brand[] {
-  const out: Brand[] = [];
-  for (const unit of MALL_UNITS) {
-    if (unit.category !== 'food-court' || unit.brandId === null) continue;
-    const brand = mallTenantById(unit.brandId);
-    if (brand?.menu !== undefined && brand.menu.length > 0) out.push(brand);
-  }
-  return out.slice(0, MALL_FOOD_HALL.menuBoxes.count);
-}
 
 /** One box: the brand's band and name over three lines of its menu, on a warm lit ground. */
 function paintMenu(g: CanvasRenderingContext2D, brand: Brand, top: number): void {
@@ -147,7 +135,7 @@ function usePools(): InstancedMesh {
 }
 
 export function FoodHall(): React.JSX.Element {
-  const brands = useMemo(menuBrands, []);
+  const brands = useMemo(foodHallBrands, []);
   const strip = useMemo(() => menuStrip(brands), [brands]);
   const pools = usePools();
   const faces = useMemo(

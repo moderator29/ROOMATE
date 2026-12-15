@@ -16,7 +16,7 @@
  * candidate cache (`assets/gallery/candidates/<id>/`), and `pnpm
  * assets:intake` takes it from there like any other piece.
  *
- *   pnpm tsx tools/meshy/make-furniture.ts --set living|home [--dry-run]
+ *   pnpm tsx tools/meshy/make-furniture.ts --set living|home|ref16|mall [--dry-run]
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -30,15 +30,18 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 
 /** What each set may cost, on top of whatever the repo has already spent. */
-const SET_CAP: Readonly<Record<PieceSet, number>> = { living: 80, home: 80, ref16: 150 };
+const SET_CAP: Readonly<Record<PieceSet, number>> = { living: 80, home: 80, ref16: 150, mall: 150 };
 /** meshy-t2.5 with 2K textures, from the pricing page (read 15 December). */
 const COST = 15;
+
+/** Shop goods with no lettering at all: no brand, no logo, no price, nothing readable. */
+const UNBRANDED = 'plain unbranded packaging with no text, no labels, no logos';
 
 const STYLE =
   'clean modern Scandinavian design, realistic proportions, single object centred, ' +
   'front facing, no background, no text, no logo';
 
-type PieceSet = 'living' | 'home' | 'ref16';
+type PieceSet = 'living' | 'home' | 'ref16' | 'mall';
 
 interface Piece {
   readonly set: PieceSet;
@@ -179,6 +182,72 @@ const PIECES: readonly Piece[] = [
       'warm grey linen upholstery, crisp white cotton duvet and pillows, sage green knit runner',
     polycount: 4000,
   },
+  /*
+   * The mall's retail fixtures, ordered by the coordinator on 15 December:
+   * no CC0 library has a supermarket gondola, a wall bay, a checkout or a
+   * jewellery case at the realism of the mall (Poly Haven has wall shelves
+   * and crates only; Kenney's kits are flat-colour low-poly, which fails
+   * `docs/design/VISUAL-REBOOT.md` check 2).
+   */
+  {
+    set: 'mall',
+    id: 'rm-gondola-stocked',
+    prompt: `a supermarket gondola shelving unit, double sided, four shelves, about two metres long and one and a half metres tall, fully stocked with boxes, jars and bottles in ${UNBRANDED}, ${STYLE}`,
+    texture: `light grey powder-coated steel shelving, warm assorted product colours, ${UNBRANDED}`,
+    polycount: 3000,
+  },
+  {
+    set: 'mall',
+    id: 'rm-wall-bay-stocked',
+    prompt: `a modern retail wall bay, tall back panel with five shelves of folded goods, boxes and accessories, light oak shelves on a black steel frame, ${UNBRANDED}, ${STYLE}`,
+    texture: `light oak shelves, matte black steel uprights, muted assorted goods, ${UNBRANDED}`,
+    polycount: 3000,
+  },
+  {
+    set: 'mall',
+    id: 'rm-checkout-counter',
+    prompt: `a modern supermarket checkout counter with a black conveyor belt, a small card terminal and a flat screen till, a bagging area at the end, ${STYLE}`,
+    texture:
+      'warm white laminate body, black rubber belt, brushed steel trim, dark screen with nothing on it',
+    polycount: 2500,
+  },
+  {
+    set: 'mall',
+    id: 'rm-shop-counter-marble',
+    prompt: `a modern boutique shop service counter, a long block with a thick pale marble top and a fluted oak front, ${STYLE}`,
+    texture:
+      'pale warm white marble top with soft grey veining, fluted light oak front, black plinth',
+    polycount: 1500,
+  },
+  {
+    set: 'mall',
+    id: 'rm-jewellery-case',
+    prompt: `a modern jewellery display case, a glass box on a slim pale stone plinth, small rings and necklaces on dark velvet stands inside, ${STYLE}`,
+    texture: 'clear glass, pale travertine plinth, dark navy velvet, small gold and silver pieces',
+    polycount: 2000,
+  },
+  {
+    set: 'mall',
+    id: 'rm-clothing-rail',
+    prompt: `a modern shop clothing rail, a slim black steel frame on a low oak base, hung with a row of shirts and jackets on wooden hangers, ${STYLE}`,
+    texture:
+      'matte black steel, light oak base, garments in cream, sage, navy, camel and charcoal fabric',
+    polycount: 3000,
+  },
+  {
+    set: 'mall',
+    id: 'rm-produce-stand',
+    prompt: `a supermarket fresh produce stand, three tiers of angled wooden crates full of apples, oranges, lemons, peppers and greens, ${STYLE}`,
+    texture: 'weathered light wooden crates, glossy fresh fruit and vegetables in natural colours',
+    polycount: 3000,
+  },
+  {
+    set: 'mall',
+    id: 'rm-chiller-open',
+    prompt: `a supermarket open-front refrigerated display case, tall, four lit shelves of milk bottles, juice cartons and yoghurt pots in ${UNBRANDED}, ${STYLE}`,
+    texture: `black steel body, bright white lit interior, cool white and pastel packaging, ${UNBRANDED}`,
+    polycount: 2500,
+  },
 ];
 
 interface TextTo3dOutput {
@@ -204,8 +273,8 @@ function inGame(id: string): boolean {
 function chosenSet(): PieceSet {
   const at = process.argv.indexOf('--set');
   const name = at === -1 ? undefined : process.argv[at + 1];
-  if (name === 'living' || name === 'home' || name === 'ref16') return name;
-  console.error('Name the set: --set living, home or ref16.');
+  if (name === 'living' || name === 'home' || name === 'ref16' || name === 'mall') return name;
+  console.error('Name the set: --set living, home, ref16 or mall.');
   process.exit(1);
 }
 

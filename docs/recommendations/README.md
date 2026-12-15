@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2106 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1578 film, 528 later. Done 124, in progress 61, assigned 155, open 1760, parked 6.
+**2118 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1583 film, 535 later. Done 124, in progress 61, assigned 155, open 1772, parked 6.
 
 ## How to read an item
 
@@ -102,7 +102,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 32    | 14   | 18    | 2    | 4           | 0        | 26   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
-| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 31    | 11   | 20    | 2    | 2           | 0        | 27   | 0      |
+| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 43    | 16   | 27    | 2    | 2           | 0        | 39   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 3    | 1           | 0        | 10   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 2        | 31   | 0      |
@@ -174,3 +174,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 60, 16 December:** the Mend as played: 10 items in [districts.md](districts.md); still-based items flagged for a re-shoot.
 - **Wave 61, 16 December:** safety between real players: 6 items in [multiplayer.md](multiplayer.md).
 - **Wave 62, 16 December:** story mode, second pass: 12 items in [story.md](story.md).
+- **Wave 63, 16 December:** weather in play: 12 items in [seasons-weather.md](seasons-weather.md).

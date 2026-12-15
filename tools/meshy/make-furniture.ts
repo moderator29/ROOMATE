@@ -247,6 +247,7 @@ const PIECES: readonly Piece[] = [
     prompt: `a supermarket open-front refrigerated display case, tall, four lit shelves of milk bottles, juice cartons and yoghurt pots in ${UNBRANDED}, ${STYLE}`,
     texture: `black steel body, bright white lit interior, cool white and pastel packaging, ${UNBRANDED}`,
     polycount: 2500,
+  },
   /* The last of the ref-16 set: the sink and the washer the coordinator
      ordered replaced on 15 December. Both are sim devices, so they keep
      their objects and only their look changes. */

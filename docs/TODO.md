@@ -84,13 +84,13 @@ first. After the videos, a brief round-up.
 - [x] Shaded faces (high priority, founder), done 15 December (0e0362a5; sheets in `docs/screens/faces-shaded/`): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
 - [x] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio. Film 1: 31 lines, 1,132 characters; film 2: 35 lines, 823.
 - [x] First load back under 8 MB: the Boss Lady comes home late (`LATE_HOME`), 7.81 MB measured (a580df9f).
-- [ ] Follow-up: the idle turns the head about 60 degrees after half a second on most rigs (pre-existing; seen in the sheets). Check it in play.
+- [x] The idle's head turn held to 20 degrees, 0 while a line or emote plays (`IDLE_HEAD`); shaded faces pushed 1.5x at the play camera; the peer ring gone (ddbc000d).
 - [ ] Follow-up: walk a late roommate in through the front door through the sim's own pathing, not a fade-up in place.
 - [ ] SH-01..15 showcase voices (`tools/voiceover/showcase.ts`).
 - [ ] CH-23 key and rim light (WIP commit), stills, including backlit.
 - [ ] CH-02 fur shingle (the Boss as the test case), CH-01 tail and ear springs.
-- [ ] Speech bubbles: clamp the whole box inside the safe area on both sides (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`), with a test for an anchor 20 px from each edge.
-- [ ] Wave 25: the wool jumper as a skinned garment on the 28-joint rig; a test that every slot listed as worn has a mesh ("Flat cap" shows nothing); one cap, one pair of glasses and one backpack proved on all nine rigs before anything new.
+- [x] Speech bubbles (365297e0): clamp the whole box inside the safe area on both sides (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`), with a test for an anchor 20 px from each edge.
+- [ ] Wave 25 (found 15 December: 36 sold wearables have no mesh at all, all in the body, legs, feet, neck and hands slots; the list is the starting point for the every-worn-slot test): the wool jumper as a skinned garment on the 28-joint rig; a test that every slot listed as worn has a mesh ("Flat cap" shows nothing); one cap, one pair of glasses and one backpack proved on all nine rigs before anything new.
 - [ ] Movement feel (wave 51, after the faces): MOVEMENT.walkSpeed 1.8 and the walk clip scaled by speed over authored speed now; author a walk at about 2 m/s; a blend table by from and to clip; a lean before the first step, a settle on stopping, a pivot clip for turns over 120 degrees; pick-up, put-down, door push and carry walk clips; check sit and lie have get-down and get-up phases.
 - [ ] Townsfolk (wave 55, after movement): no named roommate model in the crowd (`content/city/crowd.ts`), with a test; four more silhouettes (older raccoon with a cane, parent with child, office worker, worker in overalls); held props by role and weather (bag, coffee, phone, umbrella); winter outfits for the film 2 snow city.
 - [ ] Showcase clips, personality layers, the 3am thief reactions.

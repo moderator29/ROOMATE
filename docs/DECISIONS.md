@@ -3588,3 +3588,7 @@ The car, airport and plane leave film 2 for film 3. Lane A still upgrades the ai
   - Some lines still run past their bubble, by up to 1.4 s (A07). The bubble windows in the scene are shorter than the script's maximum lengths. Re-rendering with longer bubbles would fix it; the founder decides.
 - **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
 - **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.
+
+## 15 December 2026: the game first, then the films
+
+The user's words: "The game itself first then when the part is up to date then the video take in part." Every lane upgrades its areas and systems in the game itself first. Comedy, staff, sound and voices must work in normal play, not only in a directed film. A film is shot from an area only after that area is up to date in the game and the coordinator has approved its stills. A film-only fake (a set dressed just for the camera) is not allowed.

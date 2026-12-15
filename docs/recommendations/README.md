@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1399 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1110 film, 289 later. Done 50, in progress 8, assigned 122, open 1215, parked 4.
+**1420 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1122 film, 298 later. Done 50, in progress 8, assigned 123, open 1234, parked 5.
 
 ## How to read an item
 
@@ -105,6 +105,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
+| [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 1        | 19   | 1      |
 
 ## Waves after the clean-up
 
@@ -124,3 +125,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 16, 15 December:** the pets: 16 items in [pets.md](pets.md) (new file).
 - **Wave 17, 15 December:** the landlord: 14 items in [landlord.md](landlord.md) (new file).
 - **Wave 18, 15 December:** the showcase, the 3am kitchen thief, a deep pass for Lane B: 42 items in [comedy.md](comedy.md).
+- **Wave 19, 15 December:** story mode hooks: 21 items in [story.md](story.md) (new file).

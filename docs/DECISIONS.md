@@ -3537,3 +3537,7 @@ These names are fixed from now on; anything added later is added, not renamed.
 - **No new dependency.** Mixing uses plain Float32Array DSP. Loudness (-16 LUFS, two-pass `loudnorm`) and the AAC mux use the ffmpeg already used by the capture tools. Video streams are copied, never re-encoded.
 - **Library cues stream after first load.** They load through the engine's buffer bank the first time a scene warms them. Synth cues and voices are rendered in the client on demand, and voices at 24 kHz to halve the work on a phone. Why: the 8 MB first-load budget.
 - **The comedy stings now come from the cue table** (`comedy/stings.ts`). Before, they borrowed interface sounds at odd rates. Controls still make no sound: only scenes, bubbles and duets call the player.
+
+## 15 December 2026: real voice-over for the pitch films
+
+The user proposed recording real voice-over for the pitch films. Decided yes. Spoken lines carry the comedy far better than babble in a pitch. The script, with timings and slots, is in `docs/pitch/VOICE-OVER-SCRIPT.md`. The recordings replace the synthesized babble in the films only. The game keeps the babble voices for now, because they cost no download and suit a global game. Whether real voices go into the game is a later decision. Recordings are used only with the speaker's consent for commercial use.

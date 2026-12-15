@@ -3306,3 +3306,19 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
   - SSR on wet roads, floors and glass is replaced by the wet-surface material reflecting the PMREM HDRI. That is the cubemap path the visual reboot already gave phones, and now every device uses it.
   - A planar reflector (drei `MeshReflectorMaterial`, already a dependency) remains an option for one hero floor on desktop, if a scene asks for it.
 - **@react-three/postprocessing: not added.** It is an optional peer of the takram packages, and we use their plain classes.
+
+## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+
+- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
+- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
+- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+
+## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+
+- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
+- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
+- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
+- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
+- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
+- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
+- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.

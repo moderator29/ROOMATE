@@ -10,61 +10,15 @@
  * `OutdoorLight`'s and `SkyLight`'s: this is only the picture behind.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import {
-  EquirectangularReflectionMapping,
-  SRGBColorSpace,
-  TextureLoader,
-  type Texture,
-} from 'three';
 import { CITY_SKY } from '@roomate/content';
-
-type SkyName = 'day' | 'golden' | 'dusk';
-
-const URLS: Readonly<Record<SkyName, string>> = {
-  day: '/assets/sky/city-day-2k.webp',
-  golden: '/assets/sky/city-golden-2k.webp',
-  dusk: '/assets/sky/city-dusk-2k.webp',
-};
-
-const loaded = new Map<SkyName, Texture>();
-
-/** Which panorama an hour wants. */
-export function skyFor(hour: number): SkyName {
-  const h = ((hour % 24) + 24) % 24;
-  if (h >= CITY_SKY.dayFrom && h < CITY_SKY.dayTo) return 'day';
-  if (h >= CITY_SKY.goldenFrom && h < CITY_SKY.duskFrom) return 'golden';
-  if (h >= CITY_SKY.dawnFrom && h < CITY_SKY.dayFrom) return 'golden';
-  return 'dusk';
-}
+import { skyFor, useSkyTexture } from './skyTexture.ts';
 
 export function CitySky({ hour, night }: { readonly hour: number; readonly night: number }): null {
   const scene = useThree((state) => state.scene);
   const name = skyFor(hour);
-  const [texture, setTexture] = useState<Texture | null>(loaded.get(name) ?? null);
-
-  useEffect(() => {
-    const held = loaded.get(name);
-    if (held !== undefined) {
-      setTexture(held);
-      return;
-    }
-    let cancelled = false;
-    new TextureLoader()
-      .loadAsync(URLS[name])
-      .then((made) => {
-        made.mapping = EquirectangularReflectionMapping;
-        made.colorSpace = SRGBColorSpace;
-        loaded.set(name, made);
-        if (!cancelled) setTexture(made);
-      })
-      /* Without the picture the street keeps its flat sky colour: plainer, not broken. */
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [name]);
+  const texture = useSkyTexture(name);
 
   /*
    * Held every frame, because `OutdoorLight` sets the flat colour as the

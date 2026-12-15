@@ -113,18 +113,18 @@
       "qualityNotes": "Concrete; tags: 34, concrete, grey, light, plaster, smooth. Found by search \"plaster\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-concrete034/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -132,6 +132,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Smooth microcement for kitchens, ceilings and the loft look."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -179,11 +191,11 @@
       "qualityNotes": "Fabric; tags: 084, 84, blue, fabric, fabric084, fur, microfiber, soft. Found by search \"fabric\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-fabric084/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Saturated blue; off the cream and sage palette.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -198,6 +210,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Saturated blue; off the cream and sage palette."
         }
       ],
       "notes": [],
@@ -245,11 +263,11 @@
       "qualityNotes": "Fabric; tags: 085, 85, fabric, fabric085, orange, red, wool. Found by search \"fabric\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-fabric085/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Orange chunky knit; off palette.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -264,6 +282,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Orange chunky knit; off palette."
         }
       ],
       "notes": [],
@@ -311,18 +335,18 @@
       "qualityNotes": "Fabric; tags: 086, 86, fabric, fabric086. Found by search \"fabric\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-fabric086/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -330,6 +354,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Cream boucle-like weave for sofas and armchairs, ref 16."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -377,11 +413,11 @@
       "qualityNotes": "Fabric; tags: 087, 87, fabric, fabric087. Found by search \"fabric\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-fabric087/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Reads as tile grid, not fabric.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -396,6 +432,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Reads as tile grid, not fabric."
         }
       ],
       "notes": [],
@@ -665,18 +707,18 @@
       "qualityNotes": "Marble; tags: 012, 12, bathroom, elegant, glossy, gray, grey, kitchen. Found by search \"marble\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-marble012/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -684,6 +726,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "White marble for bathroom and coffee table tops."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -731,18 +785,18 @@
       "qualityNotes": "Marble; tags: 16, black, marble, reflective, shiny. Found by search \"marble\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-marble016/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -750,6 +804,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Dark veined stone for the dark kitchen counters in ref 16."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -797,11 +863,11 @@
       "qualityNotes": "Onyx; tags: 15, marble, onyx, polished, smooth, stone, white. Found by search \"marble\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-onyx015/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Too busy; marble012 covers the light stone need.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -816,6 +882,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Too busy; marble012 covers the light stone need."
         }
       ],
       "notes": [],
@@ -863,18 +935,18 @@
       "qualityNotes": "Painted Plaster; tags: 17, paint, painted, plaster, white. Found by search \"plaster\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-paintedplaster017/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -882,6 +954,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Painted plaster for feature and bedroom walls."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -1235,11 +1319,11 @@
       "qualityNotes": "Planks; tags: 37, floor, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-planks037a/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Rustic weathered planks; wrong for a modern flat.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -1254,6 +1338,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Rustic weathered planks; wrong for a modern flat."
         }
       ],
       "notes": [],
@@ -1373,18 +1463,18 @@
       "qualityNotes": "Plaster; tags: 001, 1, clean, matte, modern, outdoor, plaster, rough. Found by search \"plaster\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-plaster001/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -1392,6 +1482,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Clean warm plaster for main walls."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -1439,11 +1541,11 @@
       "qualityNotes": "Plaster; tags: 7, broken, old, paint, plaster, wall, white. Found by search \"plaster\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-plaster007/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Stained, dirty plaster; reads unfinished.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -1458,6 +1560,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Stained, dirty plaster; reads unfinished."
         }
       ],
       "notes": [],
@@ -1733,18 +1841,18 @@
       "qualityNotes": "Travertine; tags: 9, beige, light, marble, stone, travertine, white. Found by search \"marble\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-travertine009/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -1752,6 +1860,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Warm stone for large-format floors and bathrooms."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -1799,18 +1919,18 @@
       "qualityNotes": "Wood Floor; tags: 051, 51, brown, clean, floor, indoor, light, modern. Found by search \"wood floor\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodfloor051/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -1818,6 +1938,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Light wide oak, the ref 16 living floor; tint a touch paler at bake."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -1865,18 +1997,18 @@
       "qualityNotes": "Wood Floor; tags: 64, dark, floor, parquet, planks, wood. Found by search \"wood floor\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodfloor064/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -1884,6 +2016,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Warmer oak for bedrooms, matches the ref 16 bedroom floor."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -1931,11 +2075,11 @@
       "qualityNotes": "Wood Floor; tags: 070, 70, beige, brown, clean, floor, hardwood, modern. Found by search \"wood floor\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodfloor070/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Basket-weave parquet reads dated; not the ref 16 look.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -1950,6 +2094,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Basket-weave parquet reads dated; not the ref 16 look."
         }
       ],
       "notes": [],
@@ -1997,11 +2147,11 @@
       "qualityNotes": "Wood Siding; tags: 5, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodsiding005/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Reddish siding; clashes with the warm oak palette.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -2016,6 +2166,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Reddish siding; clashes with the warm oak palette."
         }
       ],
       "notes": [],
@@ -2063,18 +2219,18 @@
       "qualityNotes": "Wood Siding; tags: 8, dark, grunge, moss, nails, planks, siding, wall. Found by search \"wood siding\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodsiding008/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "assigned",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
-        "licenceVerifiedBy": "systems",
-        "approvedBy": null,
-        "approvedOn": null,
+        "why": "Bake for World's Flat 3B rebuild and every interior.",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -2082,6 +2238,18 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Slatted timber with dark reveals, the ref 16 slat wall and bar front."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Bake for World's Flat 3B rebuild and every interior."
         }
       ],
       "notes": [],
@@ -2129,11 +2297,11 @@
       "qualityNotes": "Wood Siding; tags: 9, house, plank, planks, siding, wall, wood. Found by search \"wood siding\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodsiding009/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Painted exterior siding; not an interior finish.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -2148,6 +2316,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Painted exterior siding; not an interior finish."
         }
       ],
       "notes": [],
@@ -2195,11 +2369,11 @@
       "qualityNotes": "Wood Siding; tags: 13, shingles, siding, weathered, wood. Found by search \"wood siding\". Judge the full set on the source page.",
       "previews": ["assets/gallery/candidates/acg-woodsiding013/preview/three-quarter.webp"],
       "candidateFile": null,
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "systems",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Found through the ambientCG API by systems for the high-gen upgrade.",
+        "why": "Weathered shingles; exterior and rustic.",
         "licenceVerifiedBy": "systems",
         "approvedBy": null,
         "approvedOn": null,
@@ -2214,6 +2388,12 @@
           "by": "systems",
           "on": "2026-12-15",
           "why": "Found through the ambientCG API by systems for the high-gen upgrade."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Weathered shingles; exterior and rustic."
         }
       ],
       "notes": [],

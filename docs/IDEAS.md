@@ -2576,3 +2576,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 5. A drone fly-in when arriving in each district. Small.
 6. Lived-in interior kits driven by the sim's real state. Medium.
 7. A road and traffic kit with engineered junctions. Medium.
+
+## CITY (Agent 4), 15 December 2026
+
+- **Per-tower reflection probes for the hero towers.** One extra cube bake from the hero's own position, so its glass mirrors the street it stands on rather than the district's middle. Small.
+- **Facade detail textures from ambientCG** (stone, brushed metal, glass grime) layered over the painted tiles with a second UV scale, so a facade holds up at two metres as well as two hundred. Medium; on Systems' texture loader.
+- **A "hero vantage" camera list per district** used by the proof pack, the drone fly-in and photo mode alike: one place where the best frames live. Small.
+- **Lit-window animation at dusk:** rooms switch on floor by floor over half an hour of sim time instead of all at once. Small.
+- **Skyline LOD:** ring towers past 300 m drawn as impostor cards baked from the real geometry, freeing budget for density nearer the street. Medium.

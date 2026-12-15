@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 4848,
+        "triangles": 3102,
         "materials": 1,
         "meshes": 2,
         "textures": 5,
-        "textureSize": 1024,
+        "textureSize": 512,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 208528,
+      "bytes": 105424,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.lod2.glb"
     }
   ],
-  "totalBytes": 347616,
+  "totalBytes": 244512,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

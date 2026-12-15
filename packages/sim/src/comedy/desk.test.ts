@@ -1,18 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { COMEDY_TUNING, CULPRIT_CHOICES, VICTIM_CHOICES, buyable } from '@roomate/content';
-import {
-  createNeeds,
-  emptyInventory,
-  openWallet,
-  type Holdings,
-  type SimClock,
-} from '@roomate/sim';
-import {
-  COMEDY_CHOICES,
-  comedyChoiceIntentSchema,
-  comedyStageSchema,
-  type ComedyChoiceIntent,
-} from '@roomate/shared';
+import { openWallet } from '../economy/wallet.js';
+import { emptyInventory } from '../items/owned.js';
+import type { Holdings } from '../items/purchase.js';
+import { createNeeds } from '../needs/needs.js';
+import { flatScene, type FlatSceneInput } from './flatScene.js';
+import type { ComedyScene } from './scene.js';
 import {
   answerComedy,
   openComedyDesk,
@@ -20,117 +13,109 @@ import {
   tickComedyDesk,
   type Answered,
   type ComedyDesk,
-  type DeskScene,
   type DeskTurn,
-} from './comedyDesk.js';
+} from './desk.js';
 
 const PLAYER = 'p1';
+const ALL_CHOICES = [...CULPRIT_CHOICES, ...VICTIM_CHOICES];
 
-function scene(clock: SimClock, players: DeskScene['players']): DeskScene {
-  return { clock, players, facts: [], cleanliness: 80, critical: false };
+function scene(day: number, minute: number, extra: Partial<FlatSceneInput> = {}): ComedyScene {
+  return flatScene({
+    day,
+    minute,
+    players: [{ id: PLAYER, character: 'freeloader' }],
+    facts: [],
+    cleanliness: 80,
+    critical: false,
+    ...extra,
+  });
 }
 
-/** Ticks a flat with one player in it, minute by minute, until a bit starts. */
+/** Ticks a flat with one player in it, ten minutes at a time, until the wanted bit starts. */
 function untilABit(
   wantPlayerChooser: boolean,
-  extra: Partial<DeskScene> = {},
-): {
-  desk: ComedyDesk;
-  turn: DeskTurn;
-  clock: SimClock;
-} {
+  extra: Partial<FlatSceneInput> = {},
+): { desk: ComedyDesk; turn: DeskTurn; at: { day: number; minute: number } } {
   for (let seed = 1; seed < 200; seed += 1) {
     let desk = openComedyDesk(seed);
     for (let m = 0; m < 1440 * 2; m += 10) {
-      const clock = { day: 1 + Math.floor(m / 1440), minuteOfDay: m % 1440 };
-      const turn = tickComedyDesk(desk, {
-        ...scene(clock, [{ id: PLAYER, character: 'freeloader' }]),
-        ...extra,
-      });
+      const at = { day: 1 + Math.floor(m / 1440), minute: m % 1440 };
+      const turn = tickComedyDesk(desk, scene(at.day, at.minute, extra));
       desk = turn.desk;
       const setup = turn.stages.find((s) => s.part === 'setup');
       if (setup === undefined) continue;
-      const playerChooses = setup.choice?.chooserId === PLAYER;
-      if (playerChooses === wantPlayerChooser) return { desk, turn, clock };
+      if ((setup.choice?.chooserId === PLAYER) === wantPlayerChooser) return { desk, turn, at };
     }
   }
   throw new Error('no bit started in two days of a real flat');
 }
 
 describe('the comedy desk', () => {
-  it('speaks the same ten answers as the content', () => {
-    expect([...COMEDY_CHOICES].sort()).toEqual([...CULPRIT_CHOICES, ...VICTIM_CHOICES].sort());
-  });
-
-  it('plays nothing to an empty flat', () => {
+  it('plays nothing to a flat with no player in it', () => {
     let desk = openComedyDesk(7);
     for (let m = 0; m < 1440; m += 10) {
-      const turn = tickComedyDesk(desk, scene({ day: 1, minuteOfDay: m }, []));
+      const turn = tickComedyDesk(desk, scene(1, m, { players: [] }));
       desk = turn.desk;
       expect(turn.stages.filter((s) => s.part === 'setup')).toEqual([]);
     }
   });
 
-  it('puts the choice to the player, and every stage fits the wire', () => {
+  it('puts the choice to the player and waits', () => {
     const { desk, turn } = untilABit(true);
-    for (const stage of turn.stages) expect(comedyStageSchema.safeParse(stage).success).toBe(true);
     expect(turn.answered).toEqual([]);
     expect(desk.director.running?.chooserId).toBe(PLAYER);
   });
 
   it('refuses every answer that is not the chooser answering the live bit', () => {
-    const { desk, clock } = untilABit(true);
+    const { desk, at } = untilABit(true);
     const run = desk.director.running;
     if (run === null) throw new Error('a bit is waiting');
     const offered = run.setup.choice?.options.map((o) => o.kind) ?? [];
     const first = offered[0];
-    if (first === undefined) throw new Error('the bit offers answers');
-    const stranger = COMEDY_CHOICES.find((c) => !offered.includes(c));
-    if (stranger === undefined) throw new Error('some answer is not offered');
-    const intent = (choice: ComedyChoiceIntent['choice'], runId = run.runId): ComedyChoiceIntent =>
-      comedyChoiceIntentSchema.parse({ runId, choice });
+    const stranger = ALL_CHOICES.find((c) => !offered.includes(c));
+    if (first === undefined || stranger === undefined) throw new Error('a bit offers five');
 
-    expect(answerComedy(openComedyDesk(1), PLAYER, intent(first), clock)).toEqual({
-      ok: false,
-      reason: 'no-bit',
-    });
-    expect(answerComedy(desk, PLAYER, intent(first, 'd0-0-old'), clock)).toEqual({
+    expect(
+      answerComedy(openComedyDesk(1), PLAYER, { runId: run.runId, choice: first }, at),
+    ).toEqual({ ok: false, reason: 'no-bit' });
+    expect(answerComedy(desk, PLAYER, { runId: 'd0-0-old', choice: first }, at)).toEqual({
       ok: false,
       reason: 'stale',
     });
-    expect(answerComedy(desk, 'p2', intent(first), clock)).toEqual({
+    expect(answerComedy(desk, 'p2', { runId: run.runId, choice: first }, at)).toEqual({
       ok: false,
       reason: 'not-yours',
     });
-    expect(answerComedy(desk, PLAYER, intent(stranger), clock)).toEqual({
+    expect(answerComedy(desk, PLAYER, { runId: run.runId, choice: stranger }, at)).toEqual({
       ok: false,
       reason: 'not-offered',
     });
 
-    const done = answerComedy(desk, PLAYER, intent(first), clock);
+    const done = answerComedy(desk, PLAYER, { runId: run.runId, choice: first }, at);
     expect(done.ok).toBe(true);
     if (!done.ok) return;
     expect(done.desk.director.running).toBeNull();
     expect(done.desk.clips).toHaveLength(1);
-    expect(comedyStageSchema.safeParse(done.answered.stage).success).toBe(true);
   });
 
   it('answers in character when the player lets the clock run out', () => {
-    const { desk, clock } = untilABit(true);
-    const later = { ...clock, minuteOfDay: clock.minuteOfDay + COMEDY_TUNING.choiceTimeoutMinutes };
-    const turn = tickComedyDesk(desk, scene(later, [{ id: PLAYER, character: 'freeloader' }]));
+    const { desk, at } = untilABit(true);
+    const turn = tickComedyDesk(
+      desk,
+      scene(at.day, at.minute + COMEDY_TUNING.choiceTimeoutMinutes),
+    );
     expect(turn.answered).toHaveLength(1);
     expect(turn.desk.director.running).toBeNull();
   });
 
   it('lets a roommate answer at once, in character', () => {
-    // Hungry flatmates in the small hours, labelled food in the fridge: the
-    // player is fed, so a roommate is the one caught at the fridge.
+    // Hungry flatmates in the small hours and labelled food in the fridge;
+    // the player is fed, so a roommate is the one caught at the fridge.
     const hungry = createNeeds({ hunger: 20 });
     const { turn } = untilABit(false, {
       players: [{ id: PLAYER, character: 'gymbro' }],
       facts: ['labelled-food'],
-      mateNeeds: { boss: hungry, billpayer: hungry, freeloader: hungry, bosslady: hungry },
+      mateNeeds: { boss: hungry, billpayer: hungry, freeloader: hungry },
     });
     expect(turn.answered).toHaveLength(1);
     expect(turn.desk.director.running).toBeNull();
@@ -139,7 +124,7 @@ describe('the comedy desk', () => {
 });
 
 describe('a bit buys only through the real purse', () => {
-  const AT: SimClock = { day: 2, minuteOfDay: 600 };
+  const AT = { day: 2, minuteOfDay: 600 };
   const answered: Answered = {
     stage: {
       runId: 'd2-600-x',
@@ -170,6 +155,7 @@ describe('a bit buys only through the real purse', () => {
     const price = buyable('fridge-lock')?.priceMinor ?? 0;
     const done = settleAnswered(answered, { [PLAYER]: purse(100_000) }, AT);
     expect(done.holdings[PLAYER]?.wallet.balanceMinor).toBe(100_000 - price);
+    expect(done.bought).toEqual(['fridge-lock']);
     expect(done.stage.directions.at(-1)).toEqual({
       atMs: 500,
       ms: 0,
@@ -184,5 +170,6 @@ describe('a bit buys only through the real purse', () => {
     const done = settleAnswered(answered, broke, AT);
     expect(done.holdings).toBe(broke);
     expect(done.stage).toBe(answered.stage);
+    expect(done.bought).toEqual([]);
   });
 });

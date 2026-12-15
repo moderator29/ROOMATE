@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLATMATES, WAVE_1, type BitDef, type ChoiceKind } from '@roomate/content';
+import { COMEDY_BITS, FLATMATES, WAVE_1, type BitDef, type ChoiceKind } from '@roomate/content';
 import { createNeeds } from '../needs/needs.js';
 import { createFlatMemory, nicknamesOf, scarUp, type FlatMemory } from '../ai/memory.js';
 import { createComedyDirector, tickComedy, type ComedyDirector } from './director.js';
@@ -48,7 +48,7 @@ describe('Wave 1: every bit fires from the real flat', () => {
     expect(WAVE_1).toHaveLength(17);
   });
 
-  for (const def of WAVE_1) {
+  for (const def of COMEDY_BITS) {
     describe(def.id, () => {
       it('fires from a real flat state and puts its choice to a cast actor', () => {
         const { run, scene } = firstStart(def);

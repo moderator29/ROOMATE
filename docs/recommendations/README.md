@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2291 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1683 film, 608 later. Done 142, in progress 73, assigned 174, open 1896, parked 6.
+**2291 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1683 film, 608 later. Done 142, in progress 73, assigned 226, open 1844, parked 6.
 
 ## How to read an item
 
@@ -82,36 +82,36 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 3    | 17          | 60       | 186  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 98    | 87   | 11    | 6    | 4           | 20       | 68   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 22       | 111  | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 27       | 106  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
-| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 0        | 107  | 0      |
+| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
-| [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 2        | 32   | 1      |
+| [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 109   | 81   | 28    | 0    | 1           | 2        | 106  | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 1        | 66   | 0      |
-| [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 5        | 66   | 0      |
-| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 43    | 39   | 4     | 7    | 4           | 2        | 30   | 0      |
+| [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 6        | 65   | 0      |
+| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 43    | 39   | 4     | 7    | 4           | 6        | 26   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
-| [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 2        | 33   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 226   | 180  | 46    | 1    | 0           | 13       | 211  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 1        | 28   | 1      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 6        | 29   | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 226   | 180  | 46    | 1    | 0           | 22       | 202  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 0        | 38   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 96    | 67   | 29    | 2    | 1           | 8        | 84   | 1      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 2        | 36   | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 96    | 67   | 29    | 2    | 1           | 14       | 78   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 55    | 16   | 39    | 2    | 2           | 0        | 51   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 0    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 24    | 9    | 15    | 3    | 1           | 0        | 20   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 2        | 31   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 11       | 26   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
 | [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 1    | 5           | 0        | 13   | 0      |
-| [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 0        | 6    | 0      |
+| [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 6        | 0    | 0      |
 
 ## Waves after the clean-up
 

@@ -1,6 +1,6 @@
 # Multiplayer
 
-44 items: 21 film, 23 later. Done 2, in progress 4, assigned 0, open 38, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+44 items: 21 film, 23 later. Done 2, in progress 4, assigned 2, open 36, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Multiplayer
 
@@ -74,7 +74,7 @@ The three most player-visible items come first, each with file and line. The shi
 
 Second pass on the multiplayer flat. Nothing in `apps/client/src/net`, `apps/server/src` or `localGame.ts` has changed since wave 68, so MP-033 to MP-042 stand as they are. One new gap, with file and line. (1) In a shared flat, each device keeps its own hour. The room keeps one calendar and publishes it (`apps/server/src/rooms/schema.ts:94`, written from `HouseRoom.ts:1913`), and judges tickets and ledger lines by it (`HouseRoom.ts:1903`). But no client code reads `state.calendar`, so one player can be at 3am while the other is at 15:00, and a ticket is judged on an hour neither of them sees (MP-043).
 
-| Id     | Item                                             | Size | Impact | Lane        | Round | Status | How to build                                                                                                                                                                                  | Replaces |
-| ------ | ------------------------------------------------ | ---- | ------ | ----------- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| MP-043 | Two players in one flat live at different hours. | S    | H      | MP, Systems | film  | open   | While connected, the local game clock follows the room's published calendar (easing to it, never jumping), and the HUD shows that hour. Offline play keeps its own clock as today.            | new      |
-| MP-044 | A test that two players see the same hour.       | S    | M      | MP          | film  | open   | An end-to-end with two browsers that join ten real minutes apart and check that both HUD clocks agree within one sim minute, and that a night-out ticket bought by one is "tonight" for both. | new      |
+| Id     | Item                                             | Size | Impact | Lane        | Round | Status                                      | How to build                                                                                                                                                                                  | Replaces |
+| ------ | ------------------------------------------------ | ---- | ------ | ----------- | ----- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| MP-043 | Two players in one flat live at different hours. | S    | H      | MP, Systems | film  | assigned (Systems, TODO routed 15 December) | While connected, the local game clock follows the room's published calendar (easing to it, never jumping), and the HUD shows that hour. Offline play keeps its own clock as today.            | new      |
+| MP-044 | A test that two players see the same hour.       | S    | M      | MP          | film  | assigned (Systems, TODO routed 15 December) | An end-to-end with two browsers that join ten real minutes apart and check that both HUD clocks agree within one sim minute, and that a night-out ticket bought by one is "tonight" for both. | new      |

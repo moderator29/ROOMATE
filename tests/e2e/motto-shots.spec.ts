@@ -23,6 +23,7 @@ const MODULES = {
   recap: '/src/state/dayRecap.ts',
   game: '/src/game/store.ts',
   comedy: '/src/comedy/useComedyView.ts',
+  stamp: '/src/motto/stamp.ts',
 } as const;
 
 const PROFILE = JSON.stringify({
@@ -49,7 +50,7 @@ function size(page: Page): string {
 }
 
 test.describe('the motto', () => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
 
   test('upright asks to be turned', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone-upright', 'Only the upright phone.');
@@ -147,20 +148,45 @@ test.describe('the motto', () => {
 
     /* The bit's sting breaks the calm; the first of a visit is stamped. */
     const stamp = page.getByTestId('motto-stamp');
-    await expect(stamp).toBeVisible({ timeout: 240_000 });
-    await page.waitForTimeout(700);
-    await jpegShot(page, `${OUT}/stamp-${at}.jpg`);
-    /* Never over the middle: it stays in the top quarter, left of centre. */
-    const box = await stamp.boundingBox();
-    const view = page.viewportSize();
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan((view?.height ?? 0) * 0.3);
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan((view?.width ?? 0) * 0.5);
+    await expect(stamp).toBeVisible({ timeout: 400_000 });
+    /*
+     * On a phone the shot lands inside the stamp's hold. On the big sizes a
+     * software renderer can spend longer over one round trip than the stamp
+     * holds, so the real stamp is proven above and photographed below, once
+     * the bit is over, held on screen through its own store.
+     */
+    const phone = (page.viewportSize()?.height ?? 0) < 500;
+    if (phone) await jpegShot(page, `${OUT}/stamp-${at}.jpg`);
 
     /* Answer, let the bit finish, and the calm comes back. */
     const sheet = page.getByTestId('comedy-choice');
     await expect(sheet).toBeVisible({ timeout: 120_000 });
     await sheet.getByRole('button').first().click();
     await expect(page.getByTestId('comedy-clip-it')).toBeVisible({ timeout: 180_000 });
+
+    await page.evaluate(async (url) => {
+      interface StampModule {
+        readonly useMottoStamp: {
+          readonly setState: (next: { readonly stamp: { id: number; phase: 'in' } | null }) => void;
+        };
+      }
+      const module = (await import(url)) as StampModule;
+      module.useMottoStamp.setState({ stamp: { id: 999, phase: 'in' } });
+    }, MODULES.stamp);
+    await expect(stamp).toBeVisible();
+    /* Never over the middle: top quarter, left of centre. */
+    const box = await stamp.boundingBox();
+    const view = page.viewportSize();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan((view?.height ?? 0) * 0.3);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan((view?.width ?? 0) * 0.5);
+    if (!phone) await jpegShot(page, `${OUT}/stamp-${at}.jpg`);
+    await page.evaluate(async (url) => {
+      interface StampModule {
+        readonly clearStamp: () => void;
+      }
+      const module = (await import(url)) as StampModule;
+      module.clearStamp();
+    }, MODULES.stamp);
 
     await page.evaluate(async (url) => {
       interface ViewModule {

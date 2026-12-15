@@ -129,6 +129,8 @@
   gap: 2px;
   margin: 0;
   text-align: center;
+  /* A half that has to wrap on a narrow sheet wraps evenly, never one word. */
+  text-wrap: balance;
 }
 
 .signCalm {

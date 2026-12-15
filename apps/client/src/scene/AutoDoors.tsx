@@ -20,7 +20,7 @@ import { playSound } from '../audio/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { doorOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
-import { doorways, easeSwing, sideOf, type Doorway } from './autoDoors.ts';
+import { doorways, easeSwing, inwardSide, sideOf, type Doorway } from './autoDoors.ts';
 
 const DEG = Math.PI / 180;
 
@@ -44,7 +44,10 @@ interface AutoDoorsProps {
 
 /** The node a door object's leaf hangs on, as the prop registry names it. */
 const DOOR_NODE = 'door';
-/** Which way a door object's leaf opens on approach: into the room, where it is seen. */
+/**
+ * How far a door object's leaf opens on approach. Which way is `inwardSide`,
+ * the same as `PropAnimator`: into the room it is opened from, where it is seen.
+ */
 const OBJECT_SWING = Math.PI / 2.2;
 
 /** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
@@ -83,7 +86,10 @@ export function AutoDoors({
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
   const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
-  const front = useMemo(() => objects.filter((o) => o.kind === 'door'), [objects]);
+  const front = useMemo(
+    () => objects.filter((o) => o.kind === 'door').map((o) => ({ ...o, side: inwardSide(o) })),
+    [objects],
+  );
   const scene = useThree((state) => state.scene);
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
@@ -129,7 +135,7 @@ export function AutoDoors({
         leaf = scene.getObjectByName(object.id)?.getObjectByName(DOOR_NODE);
         if (leaf !== undefined) leafOf.current.set(object.id, leaf);
       }
-      if (leaf !== undefined) leaf.rotation.y = easeSwing(swing.open) * OBJECT_SWING;
+      if (leaf !== undefined) leaf.rotation.y = easeSwing(swing.open) * OBJECT_SWING * object.side;
     }
 
     perfStats.doorsHung = list.length + front.length;

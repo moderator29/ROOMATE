@@ -35,6 +35,8 @@ interface ComedyStore {
   readonly receive: (stage: ComedyStageMessage) => void;
   readonly setAnswerer: (from: 'online' | 'solo', answerer: ComedyAnswerer | null) => void;
   readonly keepSolo: (soloFlat: SoloComedy) => void;
+  /** Start the solo flat's comedy over, for a new raccoon (`wipeSave`). */
+  readonly forgetSolo: () => void;
   /** The player's answer to the bit waiting on them. False with nobody to take it. */
   readonly answer: (runId: string, choice: ChoiceKind) => boolean;
 }
@@ -48,6 +50,7 @@ export const useComedy = create<ComedyStore>((set, get) => ({
   setAnswerer: (from, answerer) =>
     set(from === 'online' ? { online: answerer } : { solo: answerer }),
   keepSolo: (soloFlat) => set({ soloFlat }),
+  forgetSolo: () => set({ soloFlat: null, stages: [] }),
   answer: (runId, choice) => {
     const answerer = get().online ?? get().solo;
     if (answerer === null) return false;

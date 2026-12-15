@@ -11,6 +11,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -63,7 +64,7 @@ test.describe('the phone', () => {
     await expect(page.getByTestId('phone-apps')).toBeVisible();
     // The phone shows the hour and the purse; the HUD's chip never peeks out from under it.
     await expect(page.getByTestId('hud-clock')).toHaveCount(0);
-    await page.screenshot({ path: `${OUT}/apps-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/apps-${size}.jpg`);
 
     // The flat's news, pinned on top of Messages. Day one in a clean flat
     // still has the keys message on it, so there is always something real.
@@ -79,7 +80,7 @@ test.describe('the phone', () => {
 
     await page.getByTestId('phone-app-wallet').click();
     await expect(page.getByTestId('phone-balance')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/wallet-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/wallet-${size}.jpg`);
 
     await page.getByTestId('phone-close').click();
     await expect(phone).toHaveCount(0);
@@ -104,7 +105,7 @@ test.describe('the phone', () => {
     await page.getByTestId('phone-new-chat').click();
     await expect(page.getByTestId('phone-contacts')).toBeVisible();
     await expect(page.getByTestId('presence-dot').first()).toBeVisible();
-    await page.screenshot({ path: `${OUT}/contacts-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/contacts-${size}.jpg`);
 
     // An awake roommate: one whose dot is not asleep.
     const awake = page
@@ -129,7 +130,7 @@ test.describe('the phone', () => {
       },
     );
     await expect(page.getByTestId('phone-msg-theirs').first()).toBeVisible({ timeout: 10_000 });
-    await page.screenshot({ path: `${OUT}/conversation-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/conversation-${size}.jpg`);
 
     // It is still there after a reload.
     await page.reload();
@@ -137,7 +138,7 @@ test.describe('the phone', () => {
     await page.getByTestId('phone-key').click();
     await page.getByTestId('phone-app-messages').click();
     await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);
-    await page.screenshot({ path: `${OUT}/messages-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/messages-${size}.jpg`);
     await page.getByTestId('phone-thread-row').click();
     await expect(page.getByTestId('phone-msg-mine')).toContainText('Any food left?');
   });
@@ -156,7 +157,7 @@ test.describe('the phone', () => {
     const picks = page.getByTestId('phone-group-pick');
     await picks.nth(0).click();
     await picks.nth(1).click();
-    await page.screenshot({ path: `${OUT}/group-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/group-${size}.jpg`);
     await page.getByTestId('phone-group-make').click();
     await expect(page.getByTestId('phone-conversation')).toBeVisible();
     await expect(page.getByTestId('phone-chat-who')).toContainText('The Flat Crew');
@@ -221,7 +222,7 @@ test.describe('the phone', () => {
     const answer = page.getByTestId('nosy-answer').last();
     await expect(answer).toHaveAttribute('data-kind', 'answer');
     await expect(answer.getByTestId('nosy-card').first()).toBeVisible();
-    await page.screenshot({ path: `${OUT}/nosy-${size}.jpg`, quality: 82 });
+    await jpegShot(page, `${OUT}/nosy-${size}.jpg`);
     await page.getByTestId('nosy-field').fill('Where is the moon base?');
     await page.getByTestId('nosy-send').click();
     await expect(page.getByTestId('nosy-answer').last()).not.toHaveAttribute('data-kind', 'answer');

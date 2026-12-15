@@ -364,6 +364,39 @@
   cursor: not-allowed;
 }
 
+/* ---------- Own surface ---------- */
+/*
+ * A pressable thing that keeps a surface of its own, a skin the family does
+ * not draw (the phone's, a seat on a seat map, a card's door), and takes the
+ * family's states on it: the focus ring, the press, the disabled face and
+ * the motion. Nothing visual at rest, so no copy of this sheet can repaint
+ * it. Its hover stays the screen's own. Moving one onto a full member
+ * (control, iconKey, row, chip) is a screen-by-screen look change, with shots.
+ */
+.own {
+  cursor: pointer;
+  transition:
+    transform var(--motion-press) var(--ease-press),
+    background-color var(--motion-state) var(--ease-standard),
+    border-color var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.own:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.own:focus-visible {
+  outline: none;
+  box-shadow: var(--id-focus);
+}
+
+.own:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
 /* ---------- Shared states ---------- */
 
 /* Chosen: a bright edge on a lifted face, never gold. */
